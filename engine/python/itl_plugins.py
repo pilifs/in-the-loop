@@ -12,7 +12,13 @@ calls a provider brings its own map from ID to code. No text of the checkout eve
     catalog.explain(interface="loop-review/v1", project="java")       # a binding, with any problems in the answer
     chosen = catalog.attach({"docs.words": Implementation(load_words)}, interface="word-review/v1", project="docs")
     chosen.operations["count"](draft, limit=chosen.settings["limit"])
-    replay(root, saved_report, implementations)                       # the same choice, whatever the catalog says now
+    saved = record(root, chosen, request, inputs=digests(root, [draft_path]), result=answer)
+
+Three requests go back to a saved call. None of them may dispatch work.
+
+    inspect(root, saved, implementations, interface="word-review/v1")   # what differs by now, without loading code
+    replay(root, saved, implementations, interface="word-review/v1")    # the same code on the same inputs, or Gaps
+    compare(load(root), saved, implementations, project="docs")         # today's choice on the same inputs, with changes
 
 Standard library only, Python 3.11 or newer.
 """
@@ -37,6 +43,7 @@ LEVELS = ("repository", "project", "workflow", "invocation")  # over the contrac
 TYPES = {"integer": int, "boolean": bool, "string": str}
 ON_MISSING = ("unavailable", "reduced")
 EXPLANATION = "itl-plugin-explanation/v1"
+CALL = "itl-plugin-call/v1"
 
 NAME = re.compile(r"[a-z][a-z0-9-]*")
 SETTING = re.compile(r"[a-z][a-z0-9_]*")
@@ -54,6 +61,14 @@ class PluginError(ValueError):
 
 class Cycle(PluginError):
     """Providers that need each other. Never excused by an optional dependency."""
+
+
+class Gaps(PluginError):
+    """A saved call that cannot be repeated exactly. `gaps` holds one row for each difference. No provider was loaded."""
+
+    def __init__(self, gaps):
+        self.gaps = tuple(gaps)
+        super().__init__("\n".join(row["reason"] for row in self.gaps))
 
 
 def require(condition, message):
@@ -260,17 +275,18 @@ class Component:
 @dataclass(frozen=True)
 class Implementation:
     """How an application reaches one provider. LOAD returns its operations by name and runs only once it is selected.
-    FILES are the paths in the repository that identify the code. The answer pins their bytes."""
+    FILES are the paths in the repository that identify the code. The answer pins their bytes.
+    EXTERNAL gives the versions of the external dependencies that this application has checked. Python's is known."""
     load: Callable[[], dict]
     files: tuple = ()
+    external: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class Selection:
-    """A provider that was selected and loaded. Keep `report` to replay the same choice later."""
+    """A provider that was selected and loaded. Give it to `record` with a request to repeat that call later."""
     report: dict
     operations: dict
-    gaps: tuple = ()  # after a replay: what differs from the recorded files
 
     @property
     def settings(self):
@@ -280,12 +296,15 @@ class Selection:
 def _load(report, implementations):
     """The operations that the interface names, and no others."""
     chosen = report["id"]
-    require(chosen in implementations, f"this application has no implementation of {chosen}"
-            f" · it has {', '.join(sorted(implementations)) or 'none'}")
+    require(chosen in implementations, _absent(chosen, implementations))
     given = implementations[chosen].load()
     missing = [name for name in report["operations"] if not callable(given.get(name))]
     require(not missing, f"the implementation of {chosen} lacks {', '.join(missing)}")
     return {name: given[name] for name in report["operations"]}
+
+
+def _absent(chosen, implementations):
+    return f"this application has no implementation of {chosen} · it has {', '.join(sorted(implementations)) or 'none'}"
 
 
 def _pins(root, files):
@@ -300,31 +319,259 @@ def _pins(root, files):
     return rows
 
 
-def replay(root, report, implementations):
-    """Repeat a recorded selection with its recorded settings. The catalog of today has no say and is not read.
+def _runtime(implementation):
+    return {**(implementation.external if implementation else {}), "python": "%d.%d" % sys.version_info[:2]}
 
-    `gaps` names each recorded file whose bytes are different or gone. The caller decides if that still counts."""
-    require(isinstance(report, dict) and report.get("schema") == EXPLANATION, f"expected a saved {EXPLANATION} answer")
+
+# Saved calls
+
+def _digest(root, name):
+    try:
+        return sha256(read(root, name)).hexdigest()
+    except (OSError, PluginError):
+        return None
+
+
+def digests(root, paths):
+    """Each path with the SHA-256 of its bytes, or None if it cannot be read. The usual INPUTS of a saved call."""
+    return {name: _digest(root, name) for name in paths}
+
+
+def loaded(root):
+    """The files below ROOT that Python has imported so far, also those an operation imported only when it was called."""
+    base, found = Path(root).resolve(), set()
+    for module in list(sys.modules.values()):
+        source = getattr(module, "__file__", None)
+        if isinstance(source, str) and source.endswith(".py") and Path(source).resolve().is_relative_to(base):
+            found.add(Path(source).resolve().relative_to(base).as_posix())
+    return sorted(found)
+
+
+def fingerprint(value):
+    """Identify an answer that has a JSON form."""
+    return sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def record(root, chosen, request, *, inputs, result, code=()):
+    """What `inspect`, `replay` and `compare` need to go back to one call. Save it as JSON.
+
+    REQUEST is the application's own description of the call. INPUTS maps the name of everything that was read to its
+    digest, or to None for what was looked for and not there. CODE adds files that ran and that the implementation
+    does not list, such as those of `loaded`. Only a digest of RESULT is kept."""
+    listed = {row["path"] for row in chosen.report["code"]}
+    return dict(schema=CALL, selection=chosen.report, request=request, inputs=dict(sorted(inputs.items())),
+                code=_pins(root, sorted(set(code) - listed)), result=fingerprint(result))
+
+
+def _rows(value):
+    return isinstance(value, list) and all(isinstance(row, dict) for row in value)
+
+
+def _pinned(value):
+    return isinstance(value, dict) and isinstance(value.get("path"), str) and isinstance(value.get("sha256"), str)
+
+
+def _names(value):
+    return isinstance(value, list) and all(isinstance(name, str) for name in value)
+
+
+def _saved(saved):
+    """The selection in a saved answer, and the call if there is one. The file is data that anyone may have edited."""
+    call = saved if isinstance(saved, dict) and saved.get("schema") == CALL else None
+    report = call.get("selection") if call else saved
+    require(isinstance(report, dict) and report.get("schema") == EXPLANATION,
+            f"expected a saved {EXPLANATION} or {CALL} answer")
     require(report.get("problems") == [], "a selection with problems was never used and cannot be replayed")
-    code = report.get("code")
-    require(code is None or isinstance(code, list), "the saved answer is incomplete")
-    sources = [report.get("manifest"), report.get("contract"), *(code or ())]
-    settings = report.get("settings")
-    require(isinstance(report.get("id"), str) and isinstance(report.get("operations"), list)
-            and all(isinstance(name, str) for name in report["operations"])
+    settings, code, needs = report.get("settings"), report.get("code") or [], report.get("dependencies") or []
+    require(all(isinstance(report.get(key), str) for key in ("id", "interface", "version"))
+            and all(_names(report.get(key)) for key in ("operations", "provides", "effects"))
             and isinstance(settings, dict) and all(isinstance(row, dict) and "value" in row for row in settings.values())
-            and all(isinstance(row, dict) and isinstance(row.get("path"), str) and isinstance(row.get("sha256"), str)
-                    for row in sources), "the saved answer is incomplete")
-    gaps = []
-    for row in sources:
-        try:
-            if sha256(read(root, row["path"])).hexdigest() != row["sha256"]:
-                gaps.append(f"{row['path']} has changed since this selection was recorded")
-        except (OSError, PluginError):
-            gaps.append(f"{row['path']} can no longer be read")
-    if not report.get("code"):
-        gaps.append("the recorded selection does not identify the implementation")
-    return Selection(report, _load(report, implementations), tuple(gaps))
+            and _rows(code) and all(map(_pinned, [report.get("manifest"), report.get("contract"), *code]))
+            and _rows(report.get("requires")) and isinstance(report.get("runtime") or {}, dict)
+            and _rows(report.get("external")) and all(isinstance(row.get("name"), str) for row in report["external"])
+            and _rows(needs) and all(isinstance(row.get("interface"), str) and _rows(row.get("code") or [])
+                                     and isinstance(row.get("supplied_by"), str | None) and all(map(_pinned, filter(None, [
+                                         row.get("contract"), row.get("manifest"), *(row.get("code") or [])])))
+                                     for row in needs), "the saved answer is incomplete")
+    if call:
+        inputs = call.get("inputs")
+        require("request" in call and isinstance(call.get("result"), str) and _rows(call.get("code"))
+                and all(map(_pinned, call["code"])) and isinstance(inputs, dict)
+                and all(isinstance(value, str | None) for value in inputs.values()), "the saved call is incomplete")
+    return report, call
+
+
+def _gap(kind, name, reason, recorded=None, found=None):
+    return dict(kind=kind, name=name, recorded=recorded, found=found, reason=reason)
+
+
+def _dispatches(report):
+    """Repeating a call must stay harmless, so a provider that does more than read is never loaded for it."""
+    wrong = [effect for effect in report["effects"] if not effect.startswith("read-")]
+    return [_gap("effect", name, f"{report['id']} declares {name}, and a saved call is repeated only if it just reads")
+            for name in wrong]
+
+
+def _inputs(call, identify):
+    if call is None:
+        yield _gap("input", None, "only the choice was saved, without the request and its inputs")
+        return
+    for name, digest in call["inputs"].items():
+        now = identify(name)
+        if now != digest:
+            how = "is new" if digest is None else "can no longer be read" if now is None else "has changed"
+            yield _gap("input", name, f"{name} {how} since this call was recorded", digest, now)
+
+
+class _Check:
+    """Compare what was recorded with the files of today and with the application's own implementations."""
+
+    def __init__(self, root, moved):
+        self.root, self.moved, self.gaps = root, dict(moved or {}), []
+
+    def at(self, path):
+        return self.moved.get(path, path)
+
+    def gap(self, *row):
+        self.gaps.append(_gap(*row))
+
+    def bytes(self, kind, row):
+        now = _digest(self.root, self.at(row["path"]))
+        if now != row["sha256"]:
+            how = "can no longer be read" if now is None else "has changed since this selection was recorded"
+            self.gap(kind, row["path"], f"{row['path']} {how}", row["sha256"], now)
+        return now == row["sha256"]
+
+    def code(self, name, rows, implementations):
+        if name not in implementations:
+            return self.gap("provider", name, _absent(name, implementations))
+        if not rows:
+            return self.gap("code", name, "the recorded selection does not identify the implementation" + f" of {name}")
+        files = implementations[name].files
+        require(not isinstance(files, str), "cannot identify the implementation · expected a sequence of file paths")
+        for row in rows:
+            if self.at(row["path"]) in files:
+                self.bytes("code", row)
+            else:
+                self.gap("code", row["path"], f"this application's {name} no longer uses {row['path']}", row["sha256"])
+        for path in sorted(set(files) - {self.at(row["path"]) for row in rows}):
+            self.gap("code", path, f"this application's {name} uses {path}, which was not recorded", None,
+                     _digest(self.root, path))
+
+    def declarations(self, report):
+        """The manifest and the contract must have the same bytes and must say what the saved answer says."""
+        name, interface = report["id"], report["interface"]
+        if self.bytes("manifest", report["manifest"]):
+            said = Component.read(self.root, name, self.at(report["manifest"]["path"]))
+            if (said.version, list(said.provides), list(said.effects)) != tuple(
+                    report[key] for key in ("version", "provides", "effects")) or interface not in said.provides:
+                self.gap("manifest", name, f"the saved answer does not agree with the manifest of {name}")
+        if self.bytes("contract", report["contract"]):
+            contract = Contract.read(self.root, interface, self.at(report["contract"]["path"]), False)
+            if list(contract.operations) != report["operations"]:
+                self.gap("contract", interface, f"the saved answer does not agree with the contract of {interface}")
+            values = {key: row["value"] for key, row in report["settings"].items()}
+            for key in sorted(set(contract.settings) | set(values)):
+                reason = ("has no recorded value" if key not in values else "is not a setting of the interface"
+                          if key not in contract.settings else contract.misfit(contract.settings[key], values[key]))
+                if reason:
+                    self.gap("setting", key, f"the saved setting {key} {reason}", values.get(key))
+
+    def dependencies(self, report, implementations):
+        """Returns the external dependencies that nobody has checked, on either side."""
+        if report["requires"] and not report.get("dependencies"):
+            self.gap("dependency", report["id"], "the recorded selection does not identify what it requires")
+        for row in report.get("dependencies") or []:
+            if row.get("contract"):
+                self.bytes("dependency", row["contract"])
+            if row.get("manifest"):
+                self.bytes("dependency", row["manifest"])
+                self.code(row["supplied_by"], row.get("code"), implementations)
+        before, unchecked = report.get("runtime") or {}, []
+        now = _runtime(implementations.get(report["id"]))
+        for item in report["external"]:
+            name = item["name"]
+            if name not in before or name not in now:
+                if item.get("optional") is True:
+                    unchecked.append(name)
+                else:
+                    self.gap("dependency", name, f"{name} is required and its version "
+                             + ("was not recorded" if name not in before else "is not stated by this application"),
+                             before.get(name), now.get(name))
+            elif before[name] != now[name]:
+                self.gap("dependency", name, f"{name} was {before[name]} and is now {now[name]}", before[name], now[name])
+        return unchecked
+
+
+def inspect(root, saved, implementations, *, interface, identify=None, moved=None):
+    """Say what would keep SAVED from being repeated exactly. Loads no provider and doesn't read the catalog.
+
+    INTERFACE is the one this application calls. IDENTIFY gives today's digest of a recorded input, by default that of
+    the file at this path. MOVED maps a recorded path to where the application keeps the same bytes now. A new place
+    counts only if the digest agrees. Each row in `gaps` has a kind, a name, both identities and a reason."""
+    report, call = _saved(saved)
+    check = _Check(root, moved)
+    if report["interface"] != interface:
+        check.gap("interface", report["interface"], f"the saved selection is for {report['interface']}, not for {interface}",
+                  report["interface"], interface)
+    check.gaps += _dispatches(report)
+    check.declarations(report)
+    check.code(report["id"], report.get("code"), implementations)
+    unchecked = check.dependencies(report, implementations)
+    for row in call["code"] if call else ():
+        check.bytes("code", row)
+    check.gaps += _inputs(call, identify or (lambda name: _digest(root, check.at(name))))
+    return dict(schema="itl-plugin-inspection/v1", id=report["id"], interface=report["interface"], exact=not check.gaps,
+                gaps=check.gaps, unchecked=unchecked)
+
+
+def replay(root, saved, implementations, **request):
+    """Load the recorded provider with its recorded settings, or raise Gaps before anything is loaded.
+
+    Takes the same arguments as `inspect`. The catalog of today has no say and is not read. The application then makes
+    the call in `saved["request"]` and compares the `fingerprint` of its answer with `saved["result"]`."""
+    found = inspect(root, saved, implementations, **request)
+    if found["gaps"]:
+        raise Gaps(found["gaps"])
+    report, _ = _saved(saved)
+    return Selection(report, _load(report, implementations))
+
+
+def changes(before, after):
+    """The identities in which two selections differ, in rows of kind, name, recorded and current."""
+    def identities(report):
+        yield ("provider", "id"), report["id"]
+        yield ("provider", "version"), report["version"]
+        for kind in ("manifest", "contract"):
+            yield (kind, report[kind]["path"]), report[kind]["sha256"]
+        for name, row in report["settings"].items():
+            yield ("setting", name), row["value"]
+        for row in report.get("code") or []:
+            yield ("code", row["path"]), row["sha256"]
+        for row in report.get("dependencies") or []:
+            yield ("dependency", row["interface"]), row["supplied_by"]
+            for part in filter(None, [row.get("contract"), row.get("manifest"), *(row.get("code") or [])]):
+                yield ("dependency", part["path"]), part["sha256"]
+        for name, version in (report.get("runtime") or {}).items():
+            yield ("dependency", name), version
+    old, new = dict(identities(before)), dict(identities(after))
+    return [dict(kind=key[0], name=key[1], recorded=old.get(key), current=new.get(key))
+            for key in [*old, *(key for key in new if key not in old)] if old.get(key) != new.get(key)]
+
+
+def compare(catalog, saved, implementations, provider=None, *, identify=None, moved=None, **request):
+    """Load another choice for the recorded inputs, because the caller asks for it. Returns it with its `changes`.
+
+    PROVIDER and REQUEST select as in `Catalog.attach`, for the recorded interface. Changed inputs raise Gaps."""
+    report, call = _saved(saved)
+    places = moved or {}
+    gaps = list(_inputs(call, identify or (lambda name: _digest(catalog.root, places.get(name, name)))))
+    today = catalog.resolve(provider, interface=report["interface"], **request)
+    gaps += _dispatches(today)
+    if gaps:
+        raise Gaps(gaps)
+    chosen = catalog.attach(implementations, provider, interface=report["interface"], **request)
+    return chosen, changes(report, chosen.report)
 
 
 @dataclass
@@ -491,12 +738,24 @@ class Catalog:
     def attach(self, implementations, provider=None, **request):
         """Select a provider and load it from the application's own map of ID to Implementation.
 
-        The answer in `report` also pins the implementation's files. Permission to call it is the application's matter."""
+        The answer in `report` also pins the implementation's files, what it requires and the versions the application
+        states. Permission to call it is the application's matter."""
         report = self.resolve(provider, **request)
         chosen = implementations.get(report["id"])
-        code = _pins(self.root, chosen.files) if chosen else []
-        operations = _load(report, implementations)
-        return Selection(dict(report, code=code), operations)
+        report.update(code=_pins(self.root, chosen.files) if chosen else [], runtime=_runtime(chosen),
+                      dependencies=list(self._dependencies(report["requires"], implementations)))
+        return Selection(report, _load(report, implementations))
+
+    def _dependencies(self, rows, implementations):
+        """What each required interface was supplied by, with the digests that identify it."""
+        for row in rows:
+            contract, chosen = self.interfaces.get(row["interface"]), row["supplied_by"]
+            found = dict(interface=row["interface"], supplied_by=chosen, contract=contract and contract.source)
+            if chosen in self.providers:
+                code = _pins(self.root, implementations[chosen].files) if chosen in implementations else []
+                found.update(manifest=self.providers[chosen].source, code=code)
+            yield found
+            yield from self._dependencies(row.get("requires", []), implementations)
 
     def listing(self):
         return dict(schema="itl-plugin-list/v1", catalog=self.source, providers=[

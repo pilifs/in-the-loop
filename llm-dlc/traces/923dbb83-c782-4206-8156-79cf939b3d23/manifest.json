@@ -12,24 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T22:32:21.369Z",
-  "duration_seconds": 5893,
+  "ended": "2026-12-31T22:55:08.057Z",
+  "duration_seconds": 7260,
   "stats": {
-    "turns": 11,
-    "api_calls": 120,
-    "tool_calls": 168,
-    "tool_errors": 2,
-    "compactions": 1,
+    "turns": 16,
+    "api_calls": 152,
+    "tool_calls": 220,
+    "tool_errors": 3,
+    "compactions": 2,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 256,
-      "output_tokens": 242175,
-      "cache_read_input_tokens": 33427853,
-      "cache_creation_input_tokens": 805658
+      "input_tokens": 324,
+      "output_tokens": 329697,
+      "cache_read_input_tokens": 40437745,
+      "cache_creation_input_tokens": 1042597
     }
   },
   "tools": {
-    "Bash": 167,
+    "Bash": 216,
+    "ListAgents": 1,
+    "SendMessage": 1,
+    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-31T21:37:25.599Z",
-      "ended": "2026-12-31T22:32:21.369Z",
+      "ended": "2026-12-31T22:39:38.880Z",
       "turns": 3,
-      "api_calls": 50,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 89033,
-        "cache_read_input_tokens": 12507243,
-        "cache_creation_input_tokens": 359176
+        "input_tokens": 130,
+        "output_tokens": 121643,
+        "cache_read_input_tokens": 16603523,
+        "cache_creation_input_tokens": 411701
       },
-      "peak_context_tokens": 380727
+      "peak_context_tokens": 433252
+    },
+    {
+      "index": 2,
+      "started": "2026-12-31T22:40:56.494Z",
+      "ended": "2026-12-31T22:55:08.057Z",
+      "turns": 5,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 54912,
+        "cache_read_input_tokens": 2913612,
+        "cache_creation_input_tokens": 184414
+      },
+      "peak_context_tokens": 205965
     }
   ],
   "log": {
-    "sha256": "8e7dd4c7d73a4ac7432c15990382f991d2d624cbdd34374ea71fc98a748772a3",
-    "bytes": 2071218,
-    "lines": 1337,
+    "sha256": "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce",
+    "bytes": 2650957,
+    "lines": 1766,
     "gzip_bytes": null,
-    "cutId": "b7afa796e5c31a000d6e45b5ee246e2c733de2376be1986fe86b928d526e5c0e",
+    "cutId": "d73708c480015cd3585b16abc6a225b7faab17f6dbcf4f25a606e8c7c556f7b7",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -155,6 +172,14 @@
       "summary": "Merge the revised plugin plan with the status on the line",
       "body": "Two versions of restructure.md had come apart. The revision in the shared checkout narrows the plugin work and adds numbered follow-ups. The version on the line had the commits and test runs of P1 to P4. This keeps the revised text whole and takes the states and evidence from the line. The rows of the folder moves are as the revision has them.\n\nNew is P4.0, which protects the first turn of a session in today's launcher and waits for nothing else. The follow-ups P2.1, P2.2, P3.1 and P4.1 are ready, since what they depend on is done. The operations of a turn are planned as ordinary functions again, because nobody selects between implementations of them. Only harness-plan/v1 stays in the catalog.\n\nThe merged revision is the shared checkout's file with the SHA-256 c03c9c9230518786. Links are checked. Changed-test run 9da6a90856e6434fbbc326617c8c435a.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8e7dd4c7d73a4ac7432c15990382f991d2d624cbdd34374ea71fc98a748772a3"
+    },
+    {
+      "change_id": "sxzyylulstkvluroxklsmkokklxtqpso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat a saved plugin call exactly or refuse before loading",
+      "body": "Replaying a saved selection printed its gaps and then ran today's adapter anyway. It also pinned only the files that a binding lists. A Java list loads 52 more modules when it is called, and none of them was noticed.\n\nA saved call now holds the selection, the request, digests of the code that ran and of everything it read or looked for, and a digest of the answer. Three requests go back to it. inspect lists what differs by now, replay loads the provider only if nothing does, and compare answers the same request with another choice and names each changed identity. A changed helper, other code behind the same ID, a missing input, another interface, an edited setting or a changed dependency is refused with no provider loaded. The same bytes at a new place still count when the application names that place. A provider that does more than read is never loaded for any of the three.\n\nplugin_review.py takes --record, --inspect, --replay and --compare. A saved selection on its own explains the choice and is no longer replayed, because it says nothing about the inputs.\n\nVerified with run 2261c32508bf42dd9cbf9ca2f739ccfe, 688 tests and 261 replays, and with the installed client in adoption.rs. Each of 29 broken rules was noticed by a test. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce"
     }
   ],
   "logs": {
@@ -245,6 +270,15 @@
       "lines": 1337,
       "gzip_bytes": null,
       "cutId": "b7afa796e5c31a000d6e45b5ee246e2c733de2376be1986fe86b928d526e5c0e",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce": {
+      "url": null,
+      "bytes": 2650957,
+      "lines": 1766,
+      "gzip_bytes": null,
+      "cutId": "d73708c480015cd3585b16abc6a225b7faab17f6dbcf4f25a606e8c7c556f7b7",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 from hashlib import sha256
 import json
@@ -79,6 +81,38 @@ def strict_json(raw: bytes):
         raise ValueError("JSON nesting too deep") from None
 
 
+_SEEN: ContextVar[dict | None] = ContextVar("seen", default=None)
+
+
+@contextmanager
+def observed():
+    """Collect the identity of everything the readers below look at, also of what they don't find."""
+    token = _SEEN.set({})
+    try:
+        yield _SEEN.get()
+    finally:
+        _SEEN.reset(token)
+
+
+def _saw(kind, path, digest):
+    seen = _SEEN.get()
+    if seen is not None and seen.setdefault(f"{kind}:{path}", digest) != digest:
+        raise ValueError(f"{path} changed during this review")
+    return digest
+
+
+def identity(root: Path, name: str) -> str | None:
+    """Look again at one name that `observed` collected. The answer is a digest, or None if there is nothing."""
+    kind, _, path = name.partition(":")
+    look = {"file": lambda: _bytes(root, path), "files": lambda: files(root, path),
+            "folders": lambda: directories(root, path), "regular": lambda: regular(root, path)}.get(kind)
+    if look is None:
+        return None
+    with observed() as seen:
+        look()
+    return seen[name]
+
+
 def _open(root: Path, path: str, *, directory=False) -> int:
     """Walk from the trusted checkout with no links, including intermediate components."""
     parts = path.split("/")
@@ -96,7 +130,13 @@ def _open(root: Path, path: str, *, directory=False) -> int:
         os.close(fd)
 
 
-def _entries(root, path, accept):
+def _entries(root, path, kind, accept):
+    names = _names(root, path, accept)
+    _saw(kind, path, sha256(json.dumps(names).encode()).hexdigest())
+    return names
+
+
+def _names(root, path, accept):
     try:
         fd = _open(root, path, directory=True)
         try:
@@ -109,14 +149,20 @@ def _entries(root, path, accept):
 
 
 def files(root: Path, directory: str) -> list[str]:
-    return _entries(root, directory, lambda e: e.is_file(follow_symlinks=False))
+    return _entries(root, directory, "files", lambda e: e.is_file(follow_symlinks=False))
 
 
 def directories(root: Path, directory: str) -> list[str]:
-    return _entries(root, directory, lambda e: e.is_dir(follow_symlinks=False))
+    return _entries(root, directory, "folders", lambda e: e.is_dir(follow_symlinks=False))
 
 
 def regular(root: Path, path: str) -> bool:
+    found = _regular(root, path)
+    _saw("regular", path, "yes" if found else None)
+    return found
+
+
+def _regular(root, path):
     try:
         fd = _open(root, path)
         try:
@@ -129,6 +175,18 @@ def regular(root: Path, path: str) -> bool:
 
 def read(root: Path, path: str, role: str, *, expected: str | None = None) -> tuple[Source, bytes] | None:
     """Only a visible, regular, small document may contribute evidence."""
+    digest, raw = _bytes(root, path)
+    if digest is None or expected is not None and digest != expected:
+        return None
+    return Source(role, path, digest), raw
+
+
+def _bytes(root, path):
+    raw = _small(root, path)
+    return _saw("file", path, None if raw is None else sha256(raw).hexdigest()), raw
+
+
+def _small(root, path):
     limit = 8 * 1024 * 1024
     try:
         with os.fdopen(_open(root, path), "rb") as stream:
@@ -138,12 +196,7 @@ def read(root: Path, path: str, role: str, *, expected: str | None = None) -> tu
             raw = stream.read(info.st_size + 1)
     except (OSError, ValueError):
         return None
-    if len(raw) != info.st_size:
-        return None
-    digest = sha256(raw).hexdigest()
-    if expected is not None and digest != expected:
-        return None
-    return Source(role, path, digest), raw
+    return raw if len(raw) == info.st_size else None
 
 
 def _sources(sources):
