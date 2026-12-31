@@ -1,0 +1,17 @@
+schema = "itl-component/v1"
+id = "harness.agy"
+version = "1.0.0"
+owner = "factory-clients"
+provides = ["harness-plan/v1"]
+public = ["factory.clients.harness_plan.propose"]
+limits = [
+  "The host decides whether a queue role may use this client.",
+  "It lowers an effort that the model does not have to the highest one it has.",
+]
+
+[[external]]
+name = "python"
+version = ">=3.11"
+for = ["plan"]
+optional = false
+on_missing = "unavailable"

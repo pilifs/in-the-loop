@@ -1,10 +1,12 @@
 schema = "itl-component/v1"
 id = "harness.codex"
-version = "1.0.0"
+version = "1.1.0"
 owner = "factory-clients"
 provides = ["harness-plan/v1"]
-public = ["factory.clients.agent_client.plan"]
-limits = ["The host decides whether a queue role may use this client."]
+public = ["factory.clients.harness_plan.propose"]
+limits = [
+  "The host decides whether a queue role may use this client.",
+]
 
 [[external]]
 name = "python"

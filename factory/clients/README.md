@@ -8,9 +8,20 @@ describes a separate decision. No terminal recorder is installed by these worker
 
 ## See what a client declares
 
-`itl plugins explain harness.codex` and `itl plugins explain harness.pi` read the [catalog](../../.itl/plugins.toml).
-Both declare only [planning](harness-plan.toml). The other three clients are not listed yet. This answers what is declared.
-`agent_client.py` still decides every turn, and [`harness_plugins.py`](harness_plugins.py) maps a queue's client name to its ID.
+All five clients are in the [catalog](../../.itl/plugins.toml) and declare only [planning](harness-plan.toml).
+`itl plugins explain harness.codex` shows what one declares. To see what it would run for a request, ask for a plan.
+
+```sh
+python3 -m factory.clients.harness_plan --client codex --model claude-opus-5-6 --effort high --requires queued-role
+```
+
+The JSON answer keeps the requested and the effective values, a reason for every change and the model's own family,
+which stays the same through another CLI. A refusal gives its reasons and exits 1. `registered`, `capable`, `available`
+and `authorized` are separate answers, and the last two stay `unknown`: no tool is looked for and no permission is given.
+
+`agent_client.py` still decides every turn. The [plan](harness_plan.py) states the same rules a second time, and
+[its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
+the reviewer and a run's start. If you change a rule in one, change the other.
 
 ## Check the instruction sources
 
