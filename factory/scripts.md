@@ -1,0 +1,74 @@
+# Script targets
+
+Use [toolchains.toml](../toolchains.toml) from the checkout root. The following commands list the
+targets, inspect a group and run just the changed tests and replays.
+
+```sh
+python3 factory scripts
+python3 factory scripts preflight --json
+python3 factory scripts run quick
+```
+
+The default base for `quick` is the local `origin/develop`. Factory resolves it to a full Git
+commit before previewing and running `python3 lib/tools/test_costs.py run --changed --from COMMIT`.
+Use `--from BASE` on this target to name another Git commit. The output includes the run ID
+and private log path. The selection preview is beside it in `preview.log`. This is the ordinary
+[quick selection](../lib/README.md#how-changed-tests-are-selected), including its normal
+remeasurement draw. The slower suite and the promotion run remain separate.
+
+## Five independent checks
+
+Use `python3 factory scripts run NAME` for a single row or `python3 factory scripts run preflight`
+to run all five concurrently. Add `--json` for per-check results and the selected range.
+**Adding `--dry-run` to any target only prints its plan.** It starts no test or network request.
+To actually rehearse the checkpoint without a push, run the `rehearse` target.
+
+| Target | What passes |
+| --- | --- |
+| `quick` | The saved invocation names the base and tested tree, with a clean first pass and matching replays. An empty selection must be recorded by the runner. |
+| `security` | The [proof review check](services/claim_review.py) can read the committed verdicts, including partial job outputs. Every name needing review is in the watcher's private `sec-ok.txt`. Empty or unreadable inventories stop the check. Only counts leave the reader. |
+| `answers` | The [checkpoint reader](../llm-dlc/tools/checkpoint.py) clears holds and open answers on outgoing file versions, including merge parents. This includes the checks previously made by `push_asks.py`. |
+| `holds` | `python3 factory redaction impact --rev COMMIT --json` reports no hold in range. |
+| `rehearse` | `python3 llm-dlc/tools/sync.py checkpoint --dry-run --rev COMMIT` returns the expected receipt for the same base and target. It contacts origin. |
+
+Except for standalone `quick`, the default target revision is the writer line. Use `--rev REV`
+for an explicit committed Git revision. In a protected rehearsal only the authorized public
+selection is eligible. The checks alone grant no publication permission.
+
+For preflight, the test tree must match the selected commit. In a shared checkout with unrelated
+edits, give `--workspace PATH` pointing to a trusted, already prepared jj workspace at that commit.
+Factory never moves a workspace. Run the command from the integration checkout. Refresh stale
+tracking refs before retrying a stopped rehearsal. A revision already on develop has no push to rehearse.
+
+## Checkpoint develop
+
+Only the authorized watcher or a person requesting a checkpoint should use the publishing form.
+Here is the **plan only**.
+
+```sh
+python3 factory scripts run checkpoint --dry-run
+```
+
+For an authorized push, replace `--dry-run` with `--publish` and supply `--workspace PATH` if needed.
+Factory checks the watcher's private records, runs a fresh preflight and waits for all results.
+A previous invocation cannot supply passes. A changed writer selection or develop base stops this
+invocation. The [runner](services/checkpoint_scripts.py) calls the existing recording wrapper
+with `sync.py checkpoint --rev COMMIT`, then confirms the exact remote develop commit.
+An interrupted or unconfirmed request needs a status check before retrying. Neither main nor a
+release tag is a target. [Checkpoint rules](../llm-dlc/specification.md#checkpoints) still apply.
+
+The watcher keeps `sec-ok.txt`, `line-read.txt`, `land-queue.txt` and the optional `NO-PUSH`
+stop file in `~/.cache/in-the-loop/writer-tmp/`. Preserve those files outside Git. Missing
+review records stop the corresponding check. The recording wrapper is
+`~/.local/share/in-the-loop/itl-recording/rec`. The scratch scripts are not invoked.
+
+## Add a target
+
+Declare a summary, a reviewed action and tool IDs from `[tools]`, or group distinct checks with
+`parallel`. A group inherits their tool dependencies. Inspect pins with `python3 factory tools show TOOL`.
+These declarations describe dependencies. They never install packages or change the environment.
+Validate edits with `python3 factory lint toolchains.toml`.
+
+The [target reader](../lib/tools/script_targets.py) rejects shell text, unknown actions, repeated
+checks and nested groups. Adding an action requires reviewed code, tests and a manifest entry.
+Only `checkpoint` can publish, and it must depend on the full `preflight` group.

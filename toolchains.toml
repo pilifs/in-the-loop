@@ -78,3 +78,40 @@ lean = ["lib/lean/toolchain.json"]
 solvers = ["lib/solvers/bitwuzla/build.json"]
 testing = ["lib/.config/nextest.toml", "lib/tools/install-nextest.sh"]
 lint = ["ruff.toml"]
+
+# Factory script targets. Actions select reviewed code, never shell text.
+# List the graph with python3 factory scripts. Only checkpoint can publish.
+[scripts.quick]
+action = "changed-tests"
+tools = ["python", "git", "jj", "cargo"]
+summary = "Quick tests and replays since origin/develop"
+
+[scripts.security]
+action = "claim-review"
+tools = ["python", "git"]
+summary = "Check proof claims against the watcher's private review list"
+
+[scripts.answers]
+action = "held-results"
+tools = ["python", "git"]
+summary = "Check open answers and held results across outgoing file versions"
+
+[scripts.holds]
+action = "redaction-impact"
+tools = ["python", "git"]
+summary = "Check the outgoing range for redaction holds"
+
+[scripts.rehearse]
+action = "checkpoint-dry-run"
+tools = ["python", "git", "jj"]
+summary = "Rehearse the exact checkpoint without publishing"
+
+[scripts.preflight]
+parallel = ["quick", "security", "answers", "holds", "rehearse"]
+summary = "Run the five develop checks together on one revision"
+
+[scripts.checkpoint]
+action = "checkpoint"
+requires = "preflight"
+tools = ["python", "git", "jj", "bash"]
+summary = "Run preflight, then checkpoint the tested revision with explicit --publish"

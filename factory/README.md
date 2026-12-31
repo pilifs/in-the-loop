@@ -10,6 +10,8 @@ python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change explain PATH  # where new work belongs
 python3 factory change callers PATH  # who still uses an entry point
+python3 factory scripts              # named checks and parallel groups
+python3 factory scripts run quick    # tests and replays since local origin/develop
 python3 factory tools lint           # check lint tools for drift
 python3 factory tools plugin         # compare plugin requirements, pins and local tools
 python3 factory tools plugin harness.codex --operation plan --pins-only
@@ -24,6 +26,7 @@ python3 factory job show --help    # one command explained
 ```
 
 Type it from the top of a checkout. Every workspace runs its own version. The CLI uses the standard library.
+See [script targets](scripts.md) for the parallel checkpoint checks and the separate publication step.
 See [development tools and source lint](lint.md) for the optional linters and the root
 [toolchain manifest](../toolchains.toml).
 

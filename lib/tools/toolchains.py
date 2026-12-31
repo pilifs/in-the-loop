@@ -71,7 +71,7 @@ def snapshot(root):
     require(path.resolve() == path, "expected a regular manifest")
     raw = path.read_bytes()
     doc = tomllib.loads(raw.decode("utf-8"))
-    require(set(doc) == {"schema", "tools", "groups", "dependencies"} and doc["schema"] == "itl-toolchains/v2",
+    require(set(doc) - {"scripts"} == {"schema", "tools", "groups", "dependencies"} and doc["schema"] == "itl-toolchains/v2",
             "expected schema itl-toolchains/v2, tools, groups and dependencies")
     tools, groups, deps = doc["tools"], doc["groups"], doc["dependencies"]
     require(all(isinstance(x, dict) and x for x in (tools, groups, deps)), "expected nonempty tables")
@@ -123,6 +123,9 @@ def snapshot(root):
         for file in files:
             require(isinstance(file, str) and not Path(file).is_absolute() and ".." not in Path(file).parts
                     and (root / file).resolve() == root / file and (root / file).is_file(), f"missing dependency file {file}")
+    if "scripts" in doc:
+        import script_targets
+        script_targets.validate(doc["scripts"], tools)
     return doc, dict(path=MANIFEST, sha256=hashlib.sha256(raw).hexdigest())
 
 

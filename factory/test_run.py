@@ -28,6 +28,7 @@ NEW += ("test", "test failures", "test escapes", "test strategy", "test guards",
 NEW += ("test handoff",)
 NEW += ("change explain", "change callers")
 NEW += ("memory-limit", "lint", "tools", "tools show", "tools install", "tools sync", "tools upgrade", "tools rollback", "tools plugin")
+NEW += ("scripts", "scripts run")
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs changes", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close", "pairs finish", "pairs briefing", "pairs collect", "pairs receive", "pairs mailbox",
