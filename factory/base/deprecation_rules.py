@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-from .dependencies import RULES, VERSION
+from .dependencies import RULE_FOLDERS, RULES, VERSION
 
 
 def require(condition, message):
@@ -176,7 +176,7 @@ def decisions(tree):
     rules, edges = {}, {}
     for path, data in tree.contents(tree.records).items():
         try:
-            require(path.endswith(".json") and "/" not in path[len(RULES):], "expected one JSON file per decision")
+            require(path.endswith(".json") and path.rpartition("/")[0] + "/" in RULE_FOLDERS, "expected one JSON file per decision")
             rule = json.loads(data, object_pairs_hook=unique)
             targets, replacement = validate(tree, rule)
             name = rule["id"]

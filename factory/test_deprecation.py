@@ -118,6 +118,38 @@ class Decisions(unittest.TestCase):
         self.assertEqual(result["indirect"], [["test_read.py", CALLER, TARGET]])
         self.assertEqual(result["gaps"][0]["line"], 3)
 
+    def test_a_folder_moves_with_its_rule_map_and_rules_and_stays_closed(self):
+        old, new = "factory/base/", "build/libs/"
+        rule = dict(BASE, mode="visibility", targets={"files": [old + "a.py", old + "b.py"]}, visibleTo={"trees": [old]},
+                    replacement={"pythonModule": "factory.base.api"})
+        base = {RULE: json.dumps(rule), old + "a.py": "A = 1", old + "b.py": "B = 1", old + "api.py": "from . import a, b",
+                d.MAP: "FOLDERS = {'factory/base': 'base', 'build/libs': 'base'}\nAREAS = {'base': ''}"}
+        there = {path.replace(old, new): data for path, data in base.items() if path.startswith(old)}
+        gone = dict.fromkeys(path for path in base if path.startswith(old))
+        place = "build/checks/deprecations/legacy.json"
+        there[place] = base[RULE].replace(old, new).replace("factory.base", "build.libs")
+
+        def after(*edits):
+            tree = dict(base)
+            for edit in edits:
+                tree.update(edit)
+            return {path: data for path, data in tree.items() if data is not None}
+
+        moved = after(gone, {RULE: None}, there)
+        self.assertTrue(d.replay(base, moved)["ok"], d.replay(base, moved))
+        self.assertEqual(d.lookup(d.snapshot("moved", moved), new + "a.py")["area"], "base")
+        self.assertFalse(d.replay(moved, moved | {CALLER: "from build.libs import a"})["ok"])
+        self.assertTrue(d.replay(moved, moved | {CALLER: "from build.libs import api"})["ok"])
+        # An edit on the way, a file left out of the rule and a second set of rules each need a look of their own.
+        self.assertFalse(d.replay(base, moved | {new + "b.py": "B = 2"})["ok"])
+        self.assertFalse(d.replay(base, moved | {place: there[place].replace(f', "{new}b.py"', "")})["ok"])
+        for twice in ({RULE: base[RULE], old + "a.py": "A = 1", old + "b.py": "B = 1", old + "api.py": ""}, {d.MAP: base[d.MAP]}):
+            self.assertIn("at two places", d.replay(moved, moved | twice)["gaps"][0]["reason"])
+        # A name left behind is no second map, and it still leads to the file.
+        left = moved | {d.MAP: '"""Moved to build/libs/area_map.py."""', CALLER: "import factory.base.area_map"}
+        self.assertTrue(d.replay(moved, left)["ok"])
+        self.assertEqual(d.snapshot("left", left).moves, {d.MAP: new + "area_map.py"})
+
     def test_new_tool_resolution_rechecks_unchanged_users(self):
         base = tree(targets={"trees": ["scripts/"]})
         base.update({"scripts/one": "", CALLER: "from factory.areas import tool\ntool('./scripts/two', 'run')"})

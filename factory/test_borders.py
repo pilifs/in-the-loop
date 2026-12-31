@@ -41,7 +41,8 @@ class Borders(unittest.TestCase):
         there, moved = borders.modules(), borders.moved()
         self.assertEqual(moved["sync_commands.writer"], "factory.older.sync_commands.writer")
         for name, new in moved.items():
-            text = (borders.ROOT / borders.FLAT / f"{name.replace('.', '/')}.py").read_text()
+            folder = borders.ROOT if name.startswith("factory.") else borders.ROOT / borders.FLAT
+            text = (folder / f"{name.replace('.', '/')}.py").read_text()
             self.assertIn(new, there, name)
             self.assertIn(new, borders.used(text), name)
             self.assertLess(text.count("\n"), 14, f"{name}: the code belongs into {new}")
@@ -54,6 +55,21 @@ class Borders(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         said = subprocess.run([sys.executable, "-c", code, *names], cwd=borders.ROOT, env=env, capture_output=True, text=True)
         self.assertEqual((said.stdout, said.stderr), ("True\n", ""))
+
+    def test_a_folder_that_moved_keeps_its_area_and_its_old_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("factory/base", "build/libs", "build/landing", "build/orchestration/queue"):
+                (root / folder).mkdir(parents=True)
+            (root / "build/libs/refs.py").write_text("import factory.landing\nfrom build.orchestration.queue import order\n")
+            (root / "factory/base/refs.py").write_text('"""Moved to build/libs/refs.py. This file keeps the old name working."""\n')
+            (root / "build/landing/land.py").write_text("from factory.base import refs\nfrom ..libs import refs\n")
+            (root / "build/orchestration/queue/order.py").touch()
+            self.assertEqual({name: area for name, (area, _) in borders.modules(root).items()},
+                             {"build.libs.refs": "base", "build.landing.land": "landing", "build.orchestration.queue.order": "briefs"})
+            self.assertEqual(borders.moved(root), {"factory.base.refs": "build.libs.refs"})
+            self.assertEqual(borders.links(root), {("build.landing.land", "build.libs.refs"), ("build.libs.refs", "build.orchestration.queue.order")})
+            self.assertEqual(borders.wrong(root), {("build.libs.refs", "build.orchestration.queue.order")})
 
     def test_every_form_of_an_import_is_seen(self):
         text = ("import a, b.c as d\nfrom e import (f,\n    g as h)\n    import later  # inside a function\nfrom . import near\nfrom .near import x\n"

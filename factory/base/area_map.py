@@ -7,7 +7,13 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            "factory/contracts/pairs_board_v2": "tests", "factory/contracts/pairs_briefing_v1": "tests", "factory/campaign_rehearsal": "tests",
            "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
            "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
-           "llm-dlc/tools/publication_guard": "publish", "llm-dlc/tools/viewer_export": "viewer", "llm-dlc/tools/viewer_snapshot": "viewer"}
+           "llm-dlc/tools/publication_guard": "publish", "llm-dlc/tools/viewer_export": "viewer", "llm-dlc/tools/viewer_snapshot": "viewer",
+           # The planned places (layout.py), so that a file keeps its area when it moves. The folders where two areas meet
+           # (build/orchestration/pairs and campaigns, the project folders) get theirs from the change that splits them.
+           "build/libs": "base", "build/orchestration/clients": "clients", "build/landing": "landing", "build/orchestration/queue": "briefs",
+           "build/orchestration/runs": "briefs", "planning/briefs": "briefs", "planning/intake": "briefs", "build/jobs": "jobs",
+           "build/jobs/workloads": "jobs", "build/checks": "tests", "build/publication": "publish", "build/observability": "commands",
+           "build/scripts": "commands"}
 AREAS = {
     "base": """
         cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
@@ -45,11 +51,14 @@ AREAS = {
 }
 
 
-MOVED = re.compile(r'"""Moved to (factory/[\w/]+)\.py\.')
+MOVED = re.compile(r'"""Moved to ((?:build|factory|planning)/[\w/]+)\.py\.')
+FORWARDS = ("llm-dlc/tools/", "factory/", "jobs/", "lib/tools/")    # a file that moved can leave its old name behind here
+BARE = (FLAT, "jobs", "build/jobs")    # their packages go by the name below the folder
+PACKAGES = ("factory", "build/", "planning/")    # these go by the whole path, but for the two folders of bare modules
 
 
 def module(folder, stem):
     """The package name used by the border check, including the flat tools."""
-    package = next((folder[len(top):].strip("/") for top in (FLAT, "jobs") if folder.startswith(top + "/")),
-                   folder if folder.startswith("factory") else "")
+    package = next((folder[len(top):].strip("/") for top in BARE if folder == top or folder.startswith(top + "/")),
+                   folder if folder.startswith(PACKAGES) and folder != "build/checks" else "")
     return ".".join(part for part in (*package.split("/"), "" if stem == "__init__" else stem) if part)

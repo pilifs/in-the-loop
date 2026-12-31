@@ -7,6 +7,7 @@
     "factory/base/references.py",
     "factory/base/dependencies.py",
     "factory/base/area_map.py",
+    "factory/base/layout.py",
     "factory/base/retirement.py",
     "factory/commands/changes.py",
     "factory/commands/tests.py",
@@ -30,6 +31,14 @@
       "expected": "The accepted tree supplies the counts for the next comparison. Repetition, transfer and restoration add a use. A prior exception covers one exact route until its removal. Closing a tree excludes siblings."
     },
     {
+      "strategy": "replay",
+      "claim": "A closed folder can move with its rule and the area map, and the rule holds at the new place.",
+      "tests": ["replay:deprecations:made-up/folder-move"],
+      "rule": "factory/base/deprecation.py::compare",
+      "origin": "synthetic",
+      "expected": "The same bytes at the planned place under the same rule id are a move. One edited byte, or rules at both places, needs a person's look."
+    },
+    {
       "strategy": "deterministic test",
       "claim": "Resolve the supported Python forms, validate policy and distinguish ambiguous, unreadable and confirmed references.",
       "tests": [
@@ -44,7 +53,9 @@
         "factory/test_deprecation.py::Decisions.test_unreadable_source_stops_strict_checks_and_dynamic_uses_stay_advisory",
         "factory/test_deprecation.py::Decisions.test_retirement_needs_a_complete_entry_and_same_id",
         "factory/test_deprecation.py::Decisions.test_reverse_paths_separate_test_mentions_and_dynamic_calls",
-        "factory/test_deprecation.py::Decisions.test_new_tool_resolution_rechecks_unchanged_users"
+        "factory/test_deprecation.py::Decisions.test_new_tool_resolution_rechecks_unchanged_users",
+        "factory/test_deprecation.py::Decisions.test_a_folder_moves_with_its_rule_map_and_rules_and_stays_closed",
+        "factory/test_borders.py::Borders.test_a_folder_that_moved_keeps_its_area_and_its_old_names"
       ],
       "reason": "The replay trees omit malformed inputs, alternate import bindings, live register syntax, reverse paths, area changes and alternate operation spellings. These finite cases leave arbitrary dynamic Python outside coverage.",
       "alternative": "replay:deprecations:made-up/ratchet"
@@ -67,7 +78,8 @@
       "tests": [
         "factory/test_deprecation.py::Pins.test_merge_checks_each_parent_and_reads_git_objects_after_checkout_changes",
         "factory/test_deprecation_writer.py::Writer.test_preview_and_partial_submission_use_only_the_pinned_inputs",
-        "factory/test_deprecation_writer.py::Writer.test_a_rule_landing_during_admission_is_rechecked_on_the_merge"
+        "factory/test_deprecation_writer.py::Writer.test_a_rule_landing_during_admission_is_rechecked_on_the_merge",
+        "factory/test_deprecation_writer.py::Writer.test_the_checker_and_its_rules_move_and_judge_the_next_submission"
       ],
       "reason": "Recorded inputs assume the correct Git and jj trees and checker were selected. A changed checkout or stale line can invalidate that assumption.",
       "alternative": "replay:deprecations:made-up/integration",

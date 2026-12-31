@@ -12,6 +12,7 @@ import sys
 
 import artifacts
 import checkpoint
+from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.landing import change_log
 from factory.landing.commit_writer import BASE, ChecksRefused, WriterError, key
@@ -23,11 +24,11 @@ SHA = re.compile(r"[0-9a-f]{64}")
 
 
 _COMPARE = """
-import json, sys
+import importlib, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd()))
-from factory.base import deprecation
-report = deprecation.check(Path(sys.argv[1]), *sys.argv[2:])
+deprecation = importlib.import_module(sys.argv[1])
+report = deprecation.check(Path(sys.argv[2]), *sys.argv[3:])
 print(json.dumps([report, deprecation.lines(report)]))
 """
 
@@ -36,29 +37,42 @@ def _deprecations(authority, old, new, changed):
     """Even the integration working copy can have edits to the checker beside a partial commit."""
     from factory.landing.writer_outputs import materialize
 
-    folder, checker = "factory/deprecations", "factory/base/deprecation.py"
+    # The restructure moves both (base/layout.py). The commit after a move finds them at the new place.
+    folders, checkers = layout.places("factory/deprecations"), layout.places("factory/base/deprecation.py")
+    homes = [path.rpartition("/")[0] + "/" for path in checkers]
     regular = ("100644", "100755")
 
-    def modes(revision, path):
-        rows = authority.call("ls-tree", "-z", revision, "--", folder, path).decode().split("\0")
+    def modes(revision, *paths):
+        rows = authority.call("ls-tree", "-z", revision, "--", *folders, *paths).decode().split("\0")
         return {name: meta.split()[0] for row in rows if row for meta, name in [row.split("\t", 1)]}
 
-    prior = modes(old, "factory/base/")
-    if folder not in prior and not any(p == folder or p.startswith(folder + "/") for p in changed):
+    def real(revision, found):
+        """The checker itself. A name left behind at the old place only forwards. Of two real ones neither is chosen."""
+        at = [path for path in checkers if found.get(path) in regular
+              and not area_map.MOVED.match(authority.call("cat-file", "blob", f"{revision}:{path}").decode(errors="replace"))]
+        if len(at) > 1:
+            raise WriterError(f"two deprecation checkers at {revision}: {' and '.join(at)}")
+        return at[0] if at else None
+
+    prior = modes(old, *homes)
+    ruled = any(folder in prior for folder in folders)
+    if not ruled and not any(p == folder or p.startswith(folder + "/") for p in changed for folder in folders):
         return {}
-    if prior.get(checker) in regular:
+    if checker := real(old, prior):
+        home, _, name = checker.removesuffix(".py").rpartition("/")
         # Select the code from the admitted parent only. Neither revision under review
         # nor the caller's checkout is on the isolated interpreter's import path.
         with scratch("deprecations-") as tmp:
-            materialize(authority, old, [p for p, mode in prior.items() if p.endswith(".py") and mode in regular], Path(tmp))
+            materialize(authority, old, [p for p, mode in prior.items() if p.rpartition("/")[0] == home and p.endswith(".py") and mode in regular],
+                        Path(tmp))
             try:
-                result = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", _COMPARE,
+                result = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", _COMPARE, f"{home.replace('/', '.')}.{name}",
                                          str(authority.root.resolve()), old, new], cwd=tmp, check=True,
                                         capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
                 report, lines = json.loads(result.stdout)
             except (subprocess.SubprocessError, ValueError) as exc:
                 raise WriterError(f"could not run the deprecation checker at {old}") from exc
-    elif folder in prior or checker in prior:
+    elif ruled or any(path in prior for path in checkers):
         raise WriterError(f"missing deprecation checker at {old}")
     else:
         # The first installation has neither an admitted checker nor any rules.
@@ -67,10 +81,10 @@ def _deprecations(authority, old, new, changed):
         lines = deprecation.lines(report)
     if not report["ok"]:
         raise ChecksRefused("candidate refused: " + " | ".join(lines), deprecations=report)
-    if checker in changed or checker not in prior:
-        current = modes(new, checker)
-        if folder in current and current.get(checker) not in regular:
-            raise WriterError(f"active deprecation rules need a regular {checker} at {new}")
+    if not checker or not set(checkers).isdisjoint(changed):
+        current = modes(new, *checkers)
+        if not real(new, current) and any(folder in current for folder in folders):
+            raise WriterError(f"active deprecation rules need a regular {checker or checkers[0]} at {new}")
     return {"deprecations": report}
 
 

@@ -84,14 +84,15 @@ class LongRunning(unittest.TestCase):
 
     def test_the_writer_service_watches_every_place_outside_the_projects(self):
         from factory.services import watcher_gate_paths, writer_service
-        folders = [path for path in (*layout.PLANNED, *layout.SPLIT) if watcher_gate_paths.under(path, writer_service.FOLDERS)]
+        folders = [path for path in (*layout.PLANNED, *layout.SPLIT) if watcher_gate_paths.under(path, writer_service.FOLDERS)
+                   and path != "factory/deprecations"]    # rules, no code: the service never read them
         self.assertGreater(len(folders), 8)
         for folder in (*folders, "jobs/workloads"):
             for place in layout.places(folder):
                 if not place.startswith("projects/"):
                     self.assertTrue(watcher_gate_paths.under(place, writer_service.FOLDERS), place)
         for path in ("planning/accepted/a.md", "planning/inbox/auto/a.md", "build/jobs/pipeline.py", "build/checks/replay.py",
-                     "core/engine/python/itl_work.py", "build/landing/new.py"):
+                     "build/checks/deprecations/a.json", "core/engine/python/itl_work.py", "build/landing/new.py"):
             self.assertIsNotNone(watcher_gate_paths.reason(path, [("000000", "100644")], []), path)
 
     @cost("tool")

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:22:42.739Z",
-  "ended": "2026-12-31T21:38:30.089Z",
-  "duration_seconds": 947,
+  "ended": "2026-12-31T21:43:08.911Z",
+  "duration_seconds": 1226,
   "stats": {
     "turns": 6,
-    "api_calls": 30,
-    "tool_calls": 59,
+    "api_calls": 38,
+    "tool_calls": 68,
     "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 251260,
+    "peak_context_tokens": 286171,
     "usage": {
-      "input_tokens": 64,
-      "output_tokens": 47072,
-      "cache_read_input_tokens": 5041671,
-      "cache_creation_input_tokens": 229709
+      "input_tokens": 80,
+      "output_tokens": 67681,
+      "cache_read_input_tokens": 7185850,
+      "cache_creation_input_tokens": 264620
     }
   },
   "tools": {
-    "Bash": 58,
+    "Bash": 67,
     "ToolSearch": 1
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:22:42.739Z",
-      "ended": "2026-12-31T21:38:30.089Z",
+      "ended": "2026-12-31T21:43:08.911Z",
       "turns": 6,
-      "api_calls": 30,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 47072,
-        "cache_read_input_tokens": 5041671,
-        "cache_creation_input_tokens": 229709
+        "input_tokens": 80,
+        "output_tokens": 67681,
+        "cache_read_input_tokens": 7185850,
+        "cache_creation_input_tokens": 264620
       },
-      "peak_context_tokens": 251260
+      "peak_context_tokens": 286171
     }
   ],
   "log": {
-    "sha256": "8e7c18e084b6c084c99fddb1f75243926adea7587fbef1f2232e58cc2cb6ce99",
-    "bytes": 609855,
-    "lines": 443,
+    "sha256": "530590df6ca8e2094e8b9b495cd2006e5d830c8825801c75709dd8dc440c3469",
+    "bytes": 712249,
+    "lines": 521,
     "gzip_bytes": null,
-    "cutId": "5713abb218a38ea44e6488b2fbe49510c2714bf1e9826afd1b8c5c9ee6bf8a7f",
+    "cutId": "dea0d430e4c5584ab0450231261024384edf39d8043fb95d5d96b533df6c1888",
     "generation": 1,
     "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b"
   },
@@ -75,6 +75,14 @@
       "summary": "List a service's own code at today's and the planned places",
       "body": "The brief queue, the job runner and the writer service compare the code they loaded with the code on disk and hand over after a landing. The code that takes over has to report the same digest. If a file moved in the same commit that taught the list its new place, the old and the new code would list different files and the handover would be refused. The lists therefore name the planned places before anything moves.\n\nfactory/base/layout.py now also has the folders that the plan splits, and own_code.py looks at every place a part can have. That covers the queue and the runner without a change to either. The writer service watches the planned build and planning folders, and accepts a required file at any of its places. It leaves the project folders out, since they hold evidence by the ten thousand files. The paths that the watcher's pilot may not touch are closed at their planned places too.\n\nverification/schema stays where it is. It holds the first job format under the same file names as jobs/schema, and older records name it by a relative path. The plan says so now.\n\nVerified: today's lists are the same files as before (607 for the queue, 145 for the runner). 363 quick-test targets passed and 254 replays agreed (run 9dac0445a77342b18c2fc1334b9e428b). One slower test ran by name, because it checks this very handover in a fresh process: Preflight.test_clean_admitted_handlers_load_in_a_fresh_process_and_dirty_code_stops in llm-dlc/tools/test_writer_maintenance.py, passed. The slower suite hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8e7c18e084b6c084c99fddb1f75243926adea7587fbef1f2232e58cc2cb6ce99"
+    },
+    {
+      "change_id": "yrvplrnxvmywlkoqvrpywkrmozvxorzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the admission checker and its rules at either place",
+      "body": "The writer takes the deprecation checker from the admitted parent. It looked for it in factory/base only, so the commit after a move of that folder would have stopped every later submission with a missing checker. The checker, its rules and the area map are now found at today's place or the planned one. Two real ones are refused and neither is chosen. A name left behind at the old place only forwards and doesn't count.\n\nThe commit that moves the checker is judged by the checker before it, so this has to land before any such move. A rule that names several files can now move with them if each has the same bytes at its new place. Before, only a rule with one file could, and the rule that closes the checker's internals names three.\n\nBorders and the resolver give a file at its planned place the same area, and read a forward wherever an old name can stay behind.\n\nVerified: on today's tree the areas, forwards, import names, border links and a cold check of 2,826 callers are the same as before. A real writer admits the move, refuses a prohibited use in the next submission, refuses a second checker and accepts a repair. 365 quick-test targets passed and 255 replays agreed (run 8b27589b95724a519aa8c096015c8ea0). One slower test ran by name, because it checks the changed choice of the checker: Writer.test_preview_and_partial_submission_use_only_the_pinned_inputs in factory/test_deprecation_writer.py, passed. The slower suite hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "530590df6ca8e2094e8b9b495cd2006e5d830c8825801c75709dd8dc440c3469"
     }
   ],
   "logs": {
@@ -93,6 +101,15 @@
       "lines": 443,
       "gzip_bytes": null,
       "cutId": "5713abb218a38ea44e6488b2fbe49510c2714bf1e9826afd1b8c5c9ee6bf8a7f",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "530590df6ca8e2094e8b9b495cd2006e5d830c8825801c75709dd8dc440c3469": {
+      "url": null,
+      "bytes": 712249,
+      "lines": 521,
+      "gzip_bytes": null,
+      "cutId": "dea0d430e4c5584ab0450231261024384edf39d8043fb95d5d96b533df6c1888",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     }

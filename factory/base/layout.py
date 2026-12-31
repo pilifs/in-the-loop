@@ -17,6 +17,7 @@ PLANNED = {
     "factory/base": "build/libs",
     "factory/clients": "build/orchestration/clients",
     "factory/commands": "build/scripts",
+    "factory/deprecations": "build/checks/deprecations",
     "factory/landing": "build/landing",
     "factory/operational": "build/observability",
     "jobs": "build/jobs",

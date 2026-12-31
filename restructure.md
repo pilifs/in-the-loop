@@ -34,8 +34,8 @@ The existing clients and review commands remain authoritative during the pilots.
 | M1 | Active | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. Closes with its four parts. | Workspace `dual-layout` |
 | M1.1 | Prepared | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | Workspace `dual-layout` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before · next verify admission, then close |
 | M1.2 | Prepared | M1.1 | [Restart lists](factory/base/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | Workspace `dual-layout` · [checks](factory/test_layout.py) · today's lists and digests unchanged · next verify admission, then close |
-| M1.3 | Ready | M1.1 | Admission finds the deprecation checker, area map and rules at either place, also in the commit that moves them and the one after. | Workspace `dual-layout` |
-| M1.4 | Waiting | M1.2, M1.3 | Rehearse one whole-folder move in a disposable checkout with a real writer. Check discovery, borders, the next admission and the handover. | Workspace `dual-layout` |
+| M1.3 | Prepared | M1.1 | [Admission](factory/landing/writer_checks.py), the [resolver](factory/base/dependencies.py) and [borders](factory/borders.py) find the checker, its rules and the area map at either place, and refuse two of them. A folder can move together with its own rule. | Workspace `dual-layout` · [a real writer over a move](factory/test_deprecation_writer.py) · [replay](replays/deprecations/made-up-folder-move.json) · answers on today's tree unchanged · next verify admission, then close |
+| M1.4 | Active | M1.2, M1.3 | Rehearse one whole-folder move in a disposable checkout with a real writer. Check discovery, borders, the next admission and the handover. | Workspace `dual-layout` |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Prove one admission per approved revision, including interruption, amendment and duplicate delivery. | Unassigned |
@@ -428,7 +428,8 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   forwarders and omits dynamic calls and most tests.
 - **Protect inputs.** [Git ignores](.gitignore) name the planned folders under `build/` one by one, and anything else there
   is ignored without a word. Add a folder's line, and its row in the [table of moves](factory/base/layout.py) if it moves whole,
-  before creating it. The [layout test](factory/test_layout.py) compares every tracked file at both places. Verify tracked source, ignored generated output, model classes, fixtures,
+  before creating it. The commit that moves the admission checker is judged by the checker before it, so what a move needs has
+  to land first. The [layout test](factory/test_layout.py) compares every tracked file at both places. Verify tracked source, ignored generated output, model classes, fixtures,
   inspection targets, private inbox drops, pending attachments and runner state with `git check-ignore -v --no-index`.
 - **Teach readers first.** Land dual-layout support in the [writer](factory/landing/writer_checks.py),
   [resolver](factory/base/dependencies.py), [area map](factory/base/area_map.py), import checks, tests,

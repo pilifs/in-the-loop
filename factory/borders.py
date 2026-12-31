@@ -9,16 +9,16 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .base.area_map import AREAS, FLAT, FOLDERS, MOVED, module
+from .base.area_map import AREAS, FLAT, FOLDERS, FORWARDS, MOVED, PACKAGES, module
 
 ROOT = Path(__file__).resolve().parents[1]
+DOTTED = tuple(top.rstrip("/") + "." for top in PACKAGES)
 
 
-def moved(root: Path = ROOT) -> dict[str, str]:
-    """The old names that still work, with the module that each one stands for."""
+def _forwards(root: Path) -> dict[Path, str]:
+    """Each file that only keeps an old name working, with the file it stands for."""
     found = {}
-    tools = root / FLAT
-    for path in tools.rglob("*.py"):
+    for path in (path for top in FORWARDS for path in (root / top).rglob("*.py")):
         if path.name.startswith("test_"):
             continue
         with path.open() as source:
@@ -26,17 +26,21 @@ def moved(root: Path = ROOT) -> dict[str, str]:
             if header.startswith("#!"):
                 header = source.readline()
         if target := MOVED.match(header):
-            name = ".".join(path.relative_to(tools).with_suffix("").parts)
-            found[name] = target[1].replace("/", ".")
+            found[path] = target[1].replace("/", ".")
     return found
+
+
+def moved(root: Path = ROOT) -> dict[str, str]:
+    """The old names that still work, with the module that each one stands for."""
+    return {module(path.parent.relative_to(root).as_posix(), path.stem): target for path, target in _forwards(root).items()}
 
 
 def _names(root: Path):
     """Every module that is not a test: the name it is imported by, its folder and its file."""
-    old = moved(root)
+    old = _forwards(root)
     for folder in (*FOLDERS, FLAT):
         for path in (root / folder).glob("*.py"):
-            if path.name.startswith("test_") and path.name != "test_costs.py" or folder == FLAT and path.stem in old:
+            if path.name.startswith("test_") and path.name != "test_costs.py" or path in old:
                 continue
             name = module(folder, path.stem)
             if name and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
@@ -75,7 +79,7 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
         targets = {old.get(word, word) for word in used(path.read_text(), home)} & known
         # A named submodule already identifies its area. Keep the package itself for direct imports.
-        parents = {other.rpartition(".")[0] for other in targets if other.startswith("factory.")}
+        parents = {other.rpartition(".")[0] for other in targets if other.startswith(DOTTED)}
         found |= {(name, other) for other in targets - parents - {name}}
     return found
 
