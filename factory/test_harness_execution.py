@@ -225,6 +225,27 @@ class Turns(unittest.TestCase):
                 self.assertEqual(self.resume(thread).finish()["thread"], thread)
                 self.assertEqual(self.rehearsal.launches(), 2)
 
+    # guards: esc-493826d1720e4ec6a4b029efccdade39
+    @cost("tool")
+    def test_only_a_readable_first_turn_of_this_client_is_unsettled(self):
+        self.rehearse("codex")
+        first = self.rehearsal.state / "attempts" / self.session / "first-turn.json"
+        first.parent.mkdir(parents=True)
+        whole = dict(client="codex", attempts=1, attempt="001.jsonl", pending=dict(host=dict(pid=1), client=None))
+        for data, status, client in ((whole, "unsettled", "codex"), (dict(whole, client="agy"), "damaged", "agy"), (dict(whole, pending={}), "damaged", None),
+                                     ("{cut", "damaged", None), (None, "damaged", None)):
+            with self.subTest(status=status, data=data):
+                first.unlink(missing_ok=True)
+                first.symlink_to("nowhere") if data is None else first.write_text(data if isinstance(data, str) else json.dumps(data))
+                self.assertEqual(self.inspect(self.session), dict(status=status, client=client, thread=None, attempts=1 if client else None))
+        first.unlink()
+        self.assertEqual(self.inspect(self.session)["status"], "absent")
+        path = self.rehearsal.state / f"{self.session}.json"
+        for pending, status in ((whole["pending"], "unsettled"), ("text", "damaged"), ({}, "damaged"), (None, "ready")):
+            with self.subTest(pending=pending):
+                path.write_text(json.dumps(dict(client="codex", thread="t", attempts=1, pending=pending)))
+                self.assertEqual(self.inspect(self.session)["status"], status)
+
     @cost("tool")
     def test_the_binding_is_checked_again_after_this_check(self):
         """It can change between the two. The command refuses then, and starts nothing."""

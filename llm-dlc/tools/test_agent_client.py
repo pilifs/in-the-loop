@@ -1196,6 +1196,35 @@ class TheBinding(unittest.TestCase):
                 self.assertIn("is damaged", self.ask(command, client)[2])
         self.popen.assert_not_called()
 
+    # guards: esc-493826d1720e4ec6a4b029efccdade39
+    def test_a_malformed_mark_of_an_open_turn_holds_its_session_with_a_reason(self):
+        """Of a mark that nobody can read it is unknown whether a client is at work, for a first turn and for a later one."""
+        marks = ("text", [], {}, dict(host="x"), dict(host=None, client=self.ended), dict(client=self.ended), dict(host=self.ended, client=3),
+                 dict(host=self.ended, client={}), dict(host=dict(self.ended, pid="1")))
+        for pending in marks:
+            for first in (True, False):
+                path = self.lost(pending=pending) if first else self.path
+                if not first:
+                    agent_client.first_turn(self.session, self.cwd).unlink()
+                    self.bound(pending=pending)
+                kept = path.read_bytes()
+                for command in ("run", "exists", "reconcile"):
+                    with self.subTest(pending=pending, first=first, command=command):
+                        code, out, err = self.ask(command)
+                        self.assertEqual((code, out, path.read_bytes()), (2, "", kept))
+                        self.assertIn("is damaged", err)
+        first = self.lost()
+        whole = json.loads(first.read_text())
+        for wrong in (dict(whole, client=1), dict(whole, client=""), dict(whole, attempt=1), None):
+            first.unlink()
+            first.symlink_to("nowhere") if wrong is None else first.write_text(json.dumps(wrong))
+            for command in ("run", "exists", "reconcile"):
+                with self.subTest(wrong=wrong, command=command):
+                    code, out, err = self.ask(command)
+                    self.assertEqual((code, out), (2, ""))
+                    self.assertIn("is damaged", err)
+        self.popen.assert_not_called()
+
     # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
     def test_reconcile_finds_the_conversation_of_a_lost_first_turn_or_frees_the_session(self):
         named = dict(codex=dict(type="thread.started", thread_id="t"), agy=dict(event="init", init=dict(conversation_id="t")))

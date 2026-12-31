@@ -469,6 +469,70 @@ class SavedCalls(Repository):
         saved["selection"]["runtime"]["python"] = "3.1"
         self.assertIn("python was 3.1", self.refused("dependency", "dependency", saved=saved, mine=both))
 
+    # guards: esc-c6bfffbd75dd4e81988c559cc4d7ef89
+    def test_an_edited_answer_cannot_hide_what_the_provider_needs(self):
+        """The digest of the manifest is right each time. What it says decides, and not what the answer repeats of it."""
+        self.put("java/component.toml", component("java.run-review", REVIEW, requires=[PLAN]) + "".join(
+            f"[[{kind}]]\n{key} = '{name}'\nfor = ['compare']\n{more}" for kind, key, name, more in (
+                ("optional", "interface", TYPES, ""), ("external", "name", "jdk", "optional = false\non_missing = 'unavailable'\n"))))
+        self.put("pi/component.toml", component("harness.pi", PLAN, requires=[TYPES]))
+        self.catalog(f'[bindings]\n"{PLAN}" = "harness.pi"\n')
+        self.put("pi/plan.py", "plan")
+        both = self.mine(jdk="25") | self.mine("harness.pi", ("pi/plan.py",))
+        self.saved = self.save(both)
+        self.loaded.clear()
+        self.assertEqual(plugins.inspect(self.root, self.saved, both, interface=REVIEW)["gaps"], [])
+        chosen = self.saved["selection"]
+        rows, tree = chosen["dependencies"], chosen["requires"]
+        self.assertEqual([(row["interface"], row["supplied_by"]) for row in rows], [(PLAN, "harness.pi"), (TYPES, "host"), (TYPES, "host")])
+
+        def without(row, *keys):
+            return {key: value for key, value in row.items() if key not in keys}
+        bare = [dict(tree[0], requires=[]), tree[1]]
+        name = "pelican/component.toml"  # a listed provider of another interface, which requires the same as harness.pi
+        other = dict(path=name, sha256=plugins.digests(self.root, [name])[name])
+        both |= self.mine("pelican.run-review", ("pi/plan.py",))
+        for name, edits in dict(
+                nothing=dict(requires=[], dependencies=[]), rows=dict(dependencies=[]), tree=dict(requires=[]),
+                nested=dict(dependencies=rows[:1] + rows[2:], requires=[dict(tree[0], requires=[]), tree[1]]),
+                more=dict(dependencies=rows + rows[1:2], requires=tree + tree[1:]),
+                manifest=dict(dependencies=[without(rows[0], "manifest"), rows[2]], requires=bare),
+                contract=dict(dependencies=[without(rows[0], "contract"), *rows[1:]]),
+                supplier=dict(dependencies=[dict(without(rows[0], "manifest", "code"), supplied_by=None), rows[2]],
+                              requires=[dict(bare[0], supplied_by=None), tree[1]]),
+                other=dict(dependencies=[dict(rows[0], supplied_by="pelican.run-review", manifest=other), *rows[1:]],
+                           requires=[dict(tree[0], supplied_by="pelican.run-review"), tree[1]])).items():
+            with self.subTest(name):
+                saved = dict(self.saved, selection=dict(chosen, **edits))
+                self.assertIn("does not identify what it requires", self.refused("dependency", saved=saved, mine=both))
+        for edits in (dict(external=[]), dict(external=[dict(chosen["external"][0], optional=True)]), dict(limits=["none"]), dict(public=[])):
+            with self.subTest(edits):
+                self.assertIn("does not agree with the manifest", self.refused(
+                    "manifest", saved=dict(self.saved, selection=dict(chosen, **edits)), mine=both))
+        # An optional interface may have had no supplier.
+        lone = dict(rows[2], supplied_by=None)
+        saved = dict(self.saved, selection=dict(chosen, dependencies=[*rows[:2], lone], requires=[tree[0], dict(tree[1], supplied_by=None)]))
+        self.assertEqual(plugins.inspect(self.root, saved, both, interface=REVIEW)["gaps"], [])
+
+    # guards: esc-c6bfffbd75dd4e81988c559cc4d7ef89
+    def test_the_right_digest_of_the_wrong_file_is_a_gap(self):
+        wrong = [dict(path=name, sha256=digest) for name, digest in plugins.digests(self.root, ["notes.md", "pi/component.toml"]).items()]
+        for kind in ("manifest", "contract"):
+            for pin in wrong:
+                with self.subTest(kind, pin=pin["path"]):
+                    self.assertIn(f"{pin['path']} doesn't describe", self.refused(kind, saved=self.change(pin, "selection", kind)))
+
+    # guards: esc-c6bfffbd75dd4e81988c559cc4d7ef89
+    def test_a_comparison_names_a_changed_file_that_only_the_call_had_loaded(self):
+        def names():
+            chosen, changed = plugins.compare(plugins.load(self.root), self.saved, self.mine(), project="java")
+            return [(row["kind"], row["name"], row["current"]) for row in changed]
+        self.assertEqual(names(), [])
+        self.put("java/late.py", "changed")
+        self.assertEqual(names(), [("code", "java/late.py", plugins.digests(self.root, ["java/late.py"])["java/late.py"])])
+        (self.root / "java/late.py").unlink()
+        self.assertEqual(names(), [("code", "java/late.py", None)])
+
     def test_a_provider_that_does_more_than_read_is_never_loaded_again(self):
         self.put("java/component.toml", component("java.run-review", REVIEW, requires=[TYPES], effects=["read-notes", "run-client"]))
         saved = self.save(self.mine())
@@ -521,7 +585,8 @@ class SavedCalls(Repository):
                             (dict(chosen, settings=None), "incomplete"), (dict(chosen, code=123), "incomplete"),
                             (dict(chosen, code=[{"path": 1}]), "incomplete"), (dict(chosen, dependencies=[1]), "incomplete"),
                             (dict(chosen, external=[{}]), "incomplete"), (dict(chosen, runtime=[1]), "incomplete"),
-                            (dict(chosen, interface=None), "incomplete"), (dict(self.saved, inputs=[]), "call is incomplete"),
+                            (dict(chosen, interface=None), "incomplete"), (dict(chosen, requires=[dict(requires=1)]), "incomplete"),
+                            (dict(self.saved, inputs=[]), "call is incomplete"),
                             (dict(self.saved, inputs={"a": 1}), "call is incomplete"), (dict(self.saved, result=None), "call is incomplete"),
                             (dict(self.saved, code=[{}]), "call is incomplete"), (dict(self.saved, selection=None), "expected a saved")):
             with self.subTest(reason, bad=str(bad)[:60]), self.assertRaisesRegex(plugins.PluginError, reason) as caught:

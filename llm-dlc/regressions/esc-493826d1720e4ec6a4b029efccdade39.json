@@ -1,0 +1,53 @@
+{
+  "id": "esc-493826d1720e4ec6a4b029efccdade39",
+  "date": "2026-12-31",
+  "head": "df84452a3846838ea7c6062b470ca960f195722c",
+  "firstFailure": "df84452a3846838ea7c6062b470ca960f195722c",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "factory/clients/harness_execution.py"
+  ],
+  "component": "Session bindings of agent clients",
+  "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+  "strategy": "turn-binding",
+  "symptom": "A dead link in place of the first-turn record read as no first turn, and a malformed mark of an open turn ended in a traceback.",
+  "next": "Read the first damaged record of a real run and check what had written it.",
+  "expected": "A record that cannot be read holds its session and says why.",
+  "invariant": "Nothing starts in a session while its records leave open whether a client is at work.",
+  "cause": "The new record had its own reader, which did not repeat what the reader of the binding checks, and neither looked inside the mark.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests damaged the first-turn record only by cutting it off.",
+  "lesson": "Give a second record the same list of damaged forms as the first.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+    "failure": "A dead link gave no first turn, and a mark without processes raised AttributeError.",
+    "fixed": "Both are damaged records, for every command and in the rehearsal."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_malformed_mark_of_an_open_turn_holds_its_session_with_a_reason",
+      "strategy": "unit",
+      "claim": "Run, exists and reconcile refuse each damaged form and leave the file.",
+      "control": "A readable mark of ended processes is settled in the tests beside it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "factory/test_harness_execution.py::Turns.test_only_a_readable_first_turn_of_this_client_is_unsettled",
+      "strategy": "unit",
+      "claim": "The rehearsal tells damaged, unsettled and absent apart.",
+      "control": "A readable first turn of the same client is unsettled.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    }
+  ]
+}

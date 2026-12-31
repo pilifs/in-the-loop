@@ -61,12 +61,16 @@ class PluginReview(unittest.TestCase):
         self.assertEqual(report["settings"]["page_size"]["source"], "invocation")
         self.assertEqual([row["path"] for row in report["code"]],
                          ["loops/run_review.py", "loops/pelican-swarm-benchmark/runs/pelican_runs.py"])
+        java = json.loads(self.through("--project", "java", "--selection")[0])
+        self.assertEqual([Path(row["path"]).name for row in java["code"]], ["run_review.py", "java_runs.py", "sweeps.py", "queue_reader.py"])
         call = self.through("--project", "pelican", "--set", "page_size=2", "--record", "list")[0]
         self.assertEqual(json.loads(call)["selection"], report)
         with TemporaryDirectory() as folder:
             path = Path(folder, "saved.json")
             path.write_text(call)
             self.assertIn("2 of 3 entries", self.through("--replay", str(path))[0])
+            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                self.assertEqual([host.main([how, str(path)]) for how in ("--inspect", "--replay", "--compare")], [0, 0, 0])
             self.assertEqual(json.loads(self.through("--inspect", str(path))[0])["gaps"], [])
             self.assertIn("no other choice", self.through("--project", "java", "--replay", str(path))[1])
             self.assertIn("brings its own request", self.through("--replay", str(path), "list")[1])

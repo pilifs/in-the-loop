@@ -55,7 +55,7 @@ class Adapter:
         return found
 
     def implementation(self):
-        names = (self.module, *self.helpers)
+        names = (self.module, *self.helpers, *filter(None, [self.queue]))
         return itl_plugins.Implementation(self.load, ("loops/run_review.py", *(f"loops/{self.loop}/runs/{name}.py" for name in names)))
 
 
@@ -98,6 +98,7 @@ def replay(root, path):
                         "the same code and inputs gave another answer · something that was not recorded has a part in it"
                         " · --compare shows the answer of today")
     print(text, end="")
+    return 0
 
 
 def compare(root, path, choice):
@@ -113,6 +114,7 @@ def compare(root, path, choice):
     same = itl_plugins.fingerprint(text) == saved["result"]
     print(f"Answer · {'the same as' if same else 'different from'} the recorded one", file=sys.stderr)
     print(text, end="")
+    return 0
 
 
 def main(argv=None, root=ROOT):

@@ -2950,6 +2950,8 @@ assert fingerprint(answer) == saved["result"]
 - **A gap** is a changed or missing manifest, contract, code file, dependency or input, or another interface. Each has a
   `kind`, a `name`, both identities and a `reason`. `chosen.report` alone explains a choice. Without the call it has a gap.
 - **Today's catalog** has no say in `inspect` and `replay`, so a changed default has no effect.
+- **The saved file** is compared with the manifests themselves, so an edited answer cannot leave out what a provider needs. It is
+  no signature. Keep the file where only people you trust can write.
 - **A file that moved** still counts if its bytes are the same. Pass `moved={"old/path": "new/path"}`.
 - **External tools** that a provider requires need a version from you, as in `Implementation(words, files, {"jdk": "25"})`.
   Python's own is known. `inspect` lists optional ones without a version under `unchecked`.

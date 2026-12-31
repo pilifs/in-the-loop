@@ -1,0 +1,61 @@
+{
+  "id": "esc-c6bfffbd75dd4e81988c559cc4d7ef89",
+  "date": "2026-12-31",
+  "head": "df84452a3846838ea7c6062b470ca960f195722c",
+  "firstFailure": "df84452a3846838ea7c6062b470ca960f195722c",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "engine/python/itl_plugins.py"
+  ],
+  "component": "Saved plugin calls",
+  "evidence": "engine/cli/README.md#repeat-a-call-later",
+  "symptom": "A saved call whose list of requirements had been emptied counted as exact, and its provider was loaded with a changed dependency.",
+  "next": "Try the check on the first saved call that somebody keeps for longer than a week.",
+  "expected": "What a provider needs is read from its manifest, and an edited answer has a gap.",
+  "invariant": "A replay is exact only if everything that the manifests require was recorded and is unchanged.",
+  "cause": "The check compared the digest of the manifest and then took the requirements from the saved answer.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests changed files and single values. None left out a part of the answer or pointed it at another file.",
+  "lesson": "When a record repeats a pinned source, take the facts from the source and compare the record with it.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "engine/cli/README.md#repeat-a-call-later",
+    "failure": "Four edited answers were exact, two others ended in an unstructured error, and a comparison left out a changed helper.",
+    "fixed": "Each edit has a gap, no provider is loaded and the comparison names the helper."
+  },
+  "guards": [
+    {
+      "selector": "engine/python/test_plugins.py::SavedCalls.test_an_edited_answer_cannot_hide_what_the_provider_needs",
+      "strategy": "unit",
+      "claim": "Every way to leave out a requirement or a tool has a gap.",
+      "control": "The unedited call is exact, also with an optional interface that nobody supplied.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "engine/cli/README.md#repeat-a-call-later"
+      }
+    },
+    {
+      "selector": "engine/python/test_plugins.py::SavedCalls.test_the_right_digest_of_the_wrong_file_is_a_gap",
+      "strategy": "unit",
+      "claim": "A pin of another existing file gives a gap and no plain error.",
+      "control": "The same pins at the right files are exact.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "engine/cli/README.md#repeat-a-call-later"
+      }
+    },
+    {
+      "selector": "engine/python/test_plugins.py::SavedCalls.test_a_comparison_names_a_changed_file_that_only_the_call_had_loaded",
+      "strategy": "unit",
+      "claim": "A changed or missing helper of the call is named.",
+      "control": "Without a change nothing is named.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "engine/cli/README.md#repeat-a-call-later"
+      }
+    }
+  ]
+}

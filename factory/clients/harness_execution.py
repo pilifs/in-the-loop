@@ -232,11 +232,18 @@ class Rehearsal:
         except (OSError, ValueError):
             bound = None
         if not isinstance(bound, dict) or not bound.get("thread"):
-            status = "damaged" if os.path.lexists(path) or os.path.lexists(store) else "absent"
-            if status == "absent" and (self.state / "attempts" / session / "first-turn.json").exists():
-                status = "unsettled"  # its first turn has named no conversation yet
-            return dict(status=status, client=None, thread=None, attempts=None)
+            status, first = "damaged" if os.path.lexists(path) or os.path.lexists(store) else "absent", None
+            if status == "absent":
+                try:
+                    first = agent_client.read_first(self.state / "attempts" / session / "first-turn.json", session)
+                except agent_client.Problem:
+                    status = "damaged"
+            if first:  # it has named no conversation yet, and only its own client can be settled
+                status = "unsettled" if first["client"] == self.client else "damaged"
+            return dict(status=status, client=first and first["client"], thread=None, attempts=first and first.get("attempts"))
         mine = bound.get("client") == self.client
+        if bound.get("pending") is not None and not agent_client.marked(bound["pending"]):
+            mine = False  # nobody can tell from this mark if a client is at work
         usable = mine and not bound.get("pending") and (
             self.client in STANDINS or managed_worker.ready(bound, self.state, self.work, session))
         status = "ready" if usable else "unsettled" if mine and (bound.get("pending") or bound.get("status") == "pending") else "damaged"

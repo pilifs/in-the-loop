@@ -1,0 +1,41 @@
+{
+  "id": "esc-60866bd827ea4463ba2d7f1c920daa1c",
+  "date": "2026-12-31",
+  "head": "df84452a3846838ea7c6062b470ca960f195722c",
+  "firstFailure": "df84452a3846838ea7c6062b470ca960f195722c",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "loops/run_review.py"
+  ],
+  "component": "Shared run review",
+  "evidence": "loops/README.md#add-a-review-adapter",
+  "symptom": "A reader that returned no list of entries or sources ended in a traceback, and an entry with an empty ID was shown.",
+  "next": "Run the shared cases on the first reader that another project writes.",
+  "expected": "An answer of another shape is refused in words that name the reader.",
+  "invariant": "Every answer that is shown or saved has the shape of the shared types.",
+  "cause": "The check looked at the values inside the lists and took the lists for granted.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests gave wrong values inside well-formed entries.",
+  "lesson": "Check the container before its contents when the caller is not ours.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "loops/README.md#add-a-review-adapter",
+    "failure": "No list of entries, sources or phases raised TypeError.",
+    "fixed": "Each is a refusal with exit code 2."
+  },
+  "guards": [
+    {
+      "selector": "loops/test_run_review.py::Review.test_what_a_reader_returns_in_another_shape_is_refused_in_words",
+      "strategy": "unit",
+      "claim": "Each wrong shape is refused in words.",
+      "control": "Well-formed entries and comparisons pass unchanged.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "loops/README.md#add-a-review-adapter"
+      }
+    }
+  ]
+}
