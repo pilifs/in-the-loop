@@ -1,0 +1,119 @@
+{
+ "id": "made-up/rust",
+ "why": "The swarm consumer asks for the minimal engine. The work journal opts into persistence. Neither a shadow member nor a new unreviewed dependency may pass.",
+ "input": {
+  "members": {
+   "itl-engine": {
+    "manifest_path": "/repo/engine/Cargo.toml"
+   }
+  },
+  "edges": [
+   [
+    "itl-swarm",
+    {
+     "name": "itl-engine",
+     "target": null,
+     "kind": null,
+     "features": [],
+     "uses_default_features": false,
+     "path": "/repo/engine"
+    }
+   ],
+   [
+    "itl-swarm",
+    {
+     "name": "itl-engine",
+     "target": null,
+     "kind": null,
+     "features": [
+      "factory"
+     ],
+     "uses_default_features": false,
+     "path": "/repo/engine"
+    }
+   ],
+   [
+    "itl-swarm",
+    {
+     "name": "itl-engine",
+     "target": null,
+     "kind": null,
+     "features": [],
+     "uses_default_features": true,
+     "path": "/repo/engine"
+    }
+   ],
+   [
+    "itl-work",
+    {
+     "name": "itl-engine",
+     "target": null,
+     "kind": null,
+     "features": [
+      "journal"
+     ],
+     "uses_default_features": false,
+     "path": "/repo/engine"
+    }
+   ],
+   [
+    "itl-work",
+    {
+     "name": "itl-engine",
+     "target": null,
+     "kind": null,
+     "features": [],
+     "uses_default_features": false,
+     "path": "/elsewhere"
+    }
+   ],
+   [
+    "itl-engine",
+    {
+     "name": "serde",
+     "optional": true,
+     "target": null,
+     "kind": null
+    }
+   ],
+   [
+    "itl-engine",
+    {
+     "name": "serde",
+     "optional": false,
+     "target": null,
+     "kind": null
+    }
+   ],
+   [
+    "itl-engine",
+    {
+     "name": "unowned",
+     "path": "/repo/build/custom",
+     "kind": "dev",
+     "target": "cfg(unix)"
+    }
+   ]
+  ]
+ },
+ "answer": [
+  [],
+  [
+   "itl-swarm -> itl-engine (normal, all targets): unexpected features ['factory']"
+  ],
+  [
+   "itl-swarm -> itl-engine (normal, all targets): disable default features"
+  ],
+  [],
+  [
+   "itl-work -> itl-engine (normal, all targets): expected the local workspace member"
+  ],
+  [],
+  [
+   "itl-engine -> serde (normal, all targets): keep the minimal engine independent of external packages"
+  ],
+  [
+   "itl-engine -> unowned (dev, cfg(unix)): dependency outside the allowed crate boundary"
+  ]
+ ]
+}

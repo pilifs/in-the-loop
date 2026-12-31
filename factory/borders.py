@@ -6,26 +6,47 @@ base/area_map.py names the area of each file. Files that have moved leave a shor
 """
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
-from .base.area_map import AREAS, FLAT, FOLDERS, FORWARDS, MOVED, PACKAGES, module
+from .base.area_map import AREAS, BARE, FOLDERS, FORWARDS, MOVED, PACKAGES, PREFIXES, RECURSIVE, module, owner
+from .base.area_map import FLAT as FLAT
 
 ROOT = Path(__file__).resolve().parents[1]
-DOTTED = tuple(top.rstrip("/") + "." for top in PACKAGES)
+DOTTED = tuple(top + "." for top in PACKAGES)
+BARE_PREFIXES = tuple(top + "/" for top in BARE)
 
 
 def _named(word: str) -> str:
     """The one name a module has here, however it is written: build.checks.x and the bare x are the same file."""
     folder, _, stem = word.replace(".", "/").rpartition("/")
-    return module(folder, stem) if folder in FOLDERS else word
+    return module(folder, stem) if folder in FOLDERS or folder.startswith(BARE_PREFIXES) else word.replace("/", ".")
 
 
-def _forwards(root: Path) -> dict[Path, str]:
+def _sources(root):
+    """Include namespace packages too. Skip generated directories and never follow linked folders."""
+    for folder in RECURSIVE:
+        for directory, dirs, files in os.walk(root / folder):
+            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in
+                             {"build", "target", "out", "__pycache__", "node_modules"})
+            for file in sorted(files):
+                if file.endswith(".py") and (not file.startswith("test_") or file == "test_costs.py"):
+                    yield Path(directory) / file
+    for folder in FOLDERS:
+        if folder not in RECURSIVE and not folder.startswith(PREFIXES):
+            for path in (root / folder).glob("*.py"):
+                if not path.name.startswith("test_") and path.relative_to(root).as_posix() != "verification/pipeline.py":
+                    yield path
+
+
+def _forwards(root: Path, sources=None) -> dict[Path, str]:
     """Each file that only keeps an old name working, with the file it stands for."""
     found = {}
-    for path in (path for top in FORWARDS for path in (root / top).rglob("*.py")):
-        if path.name.startswith("test_"):
+    for path in _sources(root) if sources is None else sources:
+        if path.is_symlink():
+            raise ValueError(f"linked Python source: {path}")
+        if not path.relative_to(root).as_posix().startswith(FORWARDS):
             continue
         with path.open() as source:
             header = source.readline()
@@ -36,21 +57,22 @@ def _forwards(root: Path) -> dict[Path, str]:
     return found
 
 
+def _name(root, path):
+    return module(path.parent.relative_to(root).as_posix(), path.stem)
+
+
 def moved(root: Path = ROOT) -> dict[str, str]:
     """The old names that still work, with the module that each one stands for."""
-    return {module(path.parent.relative_to(root).as_posix(), path.stem): target for path, target in _forwards(root).items()}
+    return {_name(root, path): target for path, target in _forwards(root).items()}
 
 
-def _names(root: Path):
-    """Every module that is not a test: the name it is imported by, its folder and its file."""
-    old = _forwards(root)
-    for folder in (*FOLDERS, FLAT):
-        for path in (root / folder).glob("*.py"):
-            if path.name.startswith("test_") and path.name != "test_costs.py" or path in old:
-                continue
-            name = module(folder, path.stem)
-            if name and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
-                yield name, folder, path
+def _names(root: Path, sources, old):
+    """Every production module, including any whose area is still unknown."""
+    listed = {name: area for area, names in AREAS.items() for name in names.split()}
+    for path in sources:
+        if path not in old and (name := _name(root, path)):
+            folder = path.parent.relative_to(root).as_posix()
+            yield name, listed.get(name, owner(folder, FOLDERS)), path
 
 
 IMPORT = re.compile(r"^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)|import[ \t]+([^\n#;]+))", re.M)
@@ -71,31 +93,42 @@ def used(text: str, home: str = "") -> set[str]:
 
 def modules(root: Path = ROOT) -> dict[str, tuple[str | None, Path]]:
     """Each module with its area, or None for one that nobody has given one."""
-    listed = {name: area for area, names in AREAS.items() for name in names.split()}
-    return {name: (listed.get(name, FOLDERS.get(folder)), path) for name, folder, path in _names(root)}
+    sources = list(_sources(root))
+    return {name: (area, path) for name, area, path in _names(root, sources, _forwards(root, sources))}
+
+
+def _graph(root):
+    # A launcher and a package can share an import name (viewer_export).
+    # Keep every source file until we have read its imports.
+    sources = list(_sources(root))
+    forwards = _forwards(root, sources)
+    files = list(_names(root, sources, forwards))
+    old = {_name(root, path): target for path, target in forwards.items()}
+    known, found = {}, set()
+    for name, area, path in files:
+        if name in known and known[name] != area:
+            raise ValueError(f"conflicting areas for {name} at {path}")
+        known[name] = area
+    for name, _, path in files:
+        home = name if path.stem == "__init__" else name.rpartition(".")[0]
+        words = used(path.read_text(), home)
+        targets = {old.get(name, name) for name in map(_named, words)} & known.keys()
+        # A named submodule already identifies its area, by its old name too. Keep the package itself for direct imports.
+        parents = {other.rpartition(".")[0] for other in targets | words & old.keys() if other.startswith(DOTTED)}
+        found |= {(name, other) for other in targets - parents - {name}}
+    return known, found
 
 
 def links(root: Path = ROOT) -> set[tuple[str, str]]:
     """Who uses whom."""
-    # A launcher and a package can share an import name (viewer_export).
-    # Keep every source file until we have read its imports.
-    files = list(_names(root))
-    known, old, found = {name for name, _, _ in files}, moved(root), set()
-    for name, _, path in files:
-        home = name if path.stem == "__init__" else name.rpartition(".")[0]
-        words = used(path.read_text(), home)
-        targets = {old.get(name, name) for name in map(_named, words)} & known
-        # A named submodule already identifies its area, by its old name too. Keep the package itself for direct imports.
-        parents = {other.rpartition(".")[0] for other in targets | words & old.keys() if other.startswith(DOTTED)}
-        found |= {(name, other) for other in targets - parents - {name}}
-    return found
+    return _graph(root)[1]
 
 
 def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
     """The links to an area that comes later. A module that nobody has given an area is left out: the test names it."""
     rank = {area: n for n, area in enumerate(AREAS)}
-    place = {name: rank[area] for name, (area, _) in modules(root).items() if area}
-    return {(a, b) for a, b in links(root) if a in place and b in place and place[a] < place[b]}
+    areas, edges = _graph(root)
+    return {(a, b) for a, b in edges if areas[a] and areas[b] and rank[areas[a]] < rank[areas[b]]}
 
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.

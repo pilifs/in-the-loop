@@ -1,0 +1,119 @@
+"""Check the product crate boundaries in Cargo's declarations, without building or resolving a dependency graph."""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from .base import layout
+
+# Direct internal dependencies. Keep the loop independent of clients, tools and verification.
+ENGINE = {
+    "itl-engine": {"itl-sha"},
+    "itl-sha": set(),
+    "itl-adapters": set(),
+    "itl-standard": {"itl-engine"},
+    "itl-work": {"itl-engine"},
+    "itl-local": {"itl-engine", "itl-standard", "itl-work"},
+    "itl-swarm": {"itl-engine"},
+    "itl-bridge": {"itl-engine", "itl-sha"},
+    "itl": {"itl-engine", "itl-adapters", "itl-standard", "itl-work", "itl-local", "itl-swarm"},
+}
+WORKSPACES = {"engine": ENGINE, "lib": {"jvmcontract": set()}}
+INTERNAL = set().union(*WORKSPACES.values())
+
+# Maximum directly requested capabilities. Cargo's defaults on these two dependencies
+# would include more than a consumer asked for, even if its own feature list is empty.
+EXPLICIT = {
+    "itl-engine": {
+        "itl-standard": {"journal"}, "itl-work": {"journal"}, "itl-local": {"journal"},
+        "itl-swarm": set(), "itl-bridge": {"factory", "series", "delivery"}, "itl": {"journal", "graph"},
+    },
+    "itl-adapters": {"itl": {"git", "harness"}},
+}
+
+# Feature edges that may widen the dependency surface. New edges need review here.
+FEATURES = {
+    "itl-engine": {
+        "default": {"factory", "delivery", "series"}, "journal": {"dep:serde", "dep:serde_json"},
+        "graph": {"dep:serde"}, "analysis": {"journal", "graph"}, "factory": {"analysis"},
+        "delivery": {"journal"}, "series": {"journal"},
+    },
+    "itl-adapters": {"default": {"git", "jj", "harness"}, "git": set(), "jj": {"git", "dep:libc"}, "harness": {"dep:libc"}},
+    "itl": {"default": {"jj", "swarm"}, "jj": {"itl-adapters/jj"}, "swarm": {"dep:itl-swarm"},
+            "inbox-lab": {"itl-local/inbox-lab"}},
+    "itl-local": {"inbox-lab": set()},
+}
+
+
+def dependency_errors(name, dep, allowed, packages):
+    """Use Cargo's underlying package name even when the import is renamed."""
+    target = dep["name"]
+    edge = f"{name} -> {target} ({dep['kind'] or 'normal'}, {dep['target'] or 'all targets'})"
+    if not dep.get("path") and target not in INTERNAL:
+        if name in ("itl-engine", "itl-sha") and dep["kind"] != "dev":
+            if name == "itl-sha" or not dep["optional"] or target not in ("serde", "serde_json"):
+                yield f"{edge}: keep the minimal engine independent of external packages"
+        return
+
+    if target not in allowed or target not in packages:
+        yield f"{edge}: dependency outside the allowed crate boundary"
+        return
+    expected = Path(packages[target]["manifest_path"]).parent
+    if not dep.get("path") or Path(dep["path"]) != expected:
+        yield f"{edge}: expected the local workspace member"
+    if target in EXPLICIT and dep["uses_default_features"]:
+        yield f"{edge}: disable default features"
+    extra = set(dep["features"]) - EXPLICIT.get(target, {}).get(name, set())
+    if extra:
+        yield f"{edge}: unexpected features {sorted(extra)}"
+    if name == "itl" and target == "itl-swarm" and not dep["optional"]:
+        yield f"{edge}: swarm must stay optional"
+
+
+def violations(workspace, document):
+    """Compare member identities and every declared edge, including optional, dev, build and cfg targets."""
+    allowed = WORKSPACES[workspace]
+    members = set(document["workspace_members"])
+    packages = {p["name"]: p for p in document["packages"] if p["id"] in members}
+    if len(packages) != len(members):
+        yield f"{workspace}: incomplete or duplicate crate identities"
+    for name in sorted(allowed.keys() - packages.keys()):
+        yield f"{workspace}: missing crate {name}"
+    directory = Path(document["workspace_root"])
+    for name, package in sorted(packages.items()):
+        if name not in allowed:
+            yield f"{workspace}: unclassified crate {name}"
+            continue
+        if not Path(package["manifest_path"]).is_relative_to(directory):
+            yield f"{name}: member outside {workspace}"
+        for dep in package["dependencies"]:
+            yield from dependency_errors(name, dep, allowed[name], packages)
+
+        contract = FEATURES.get(name, {})
+        features = package["features"]
+        for feature in sorted(features.keys() | contract.keys()):
+            if feature not in contract or feature not in features or set(features[feature]) != contract[feature]:
+                yield f"{name}/{feature}: unreviewed feature definition {features.get(feature)}"
+
+
+def check(root):
+    """Read each workspace at exactly one location. No network, build scripts or target compilation."""
+    problems = []
+    for workspace in WORKSPACES:
+        paths = [root / place for place in layout.places(workspace) if (root / place / "Cargo.toml").is_file()]
+        if len(paths) != 1:
+            problems.append(f"{workspace}: expected one Cargo workspace, found {len(paths)}")
+            continue
+        path = paths[0]
+        result = subprocess.run(["cargo", "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
+                                cwd=path, capture_output=True, text=True, timeout=5, stdin=subprocess.DEVNULL,
+                                env={**os.environ, "RUSTUP_AUTO_INSTALL": "0"})
+        if result.returncode:
+            problems.append(f"{path}/Cargo.toml: cargo metadata failed: {result.stderr[:300]}")
+            continue
+        doc = json.loads(result.stdout)
+        if Path(doc["workspace_root"]) != path.resolve():
+            problems.append(f"{path}: unexpected Cargo workspace root")
+            continue
+        problems.extend(violations(workspace, doc))
+    return problems
