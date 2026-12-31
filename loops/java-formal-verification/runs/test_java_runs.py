@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import java_runs as app
+import queue_reader
 
 
 def line(**row):
@@ -38,7 +39,7 @@ class JavaHistory(unittest.TestCase):
         (self.root / app.LINKS).parent.mkdir(parents=True)
 
     def cards(self):
-        return {card.id: card for card in app.catalog(self.root).cards}
+        return {card.id: card for card in app.catalog(self.root, queue=queue_reader.history).cards}
 
     def link(self, *adds):
         docs = [{"kind": "study", "reportSha256": pin(self.page.read_bytes()), "admissions": list(map(pin, adds))}]
@@ -61,7 +62,7 @@ class JavaHistory(unittest.TestCase):
         self.assertEqual(first.sources[1].sha256, pin(resumed))
         self.assertTrue(other.sources[0].path.endswith(":5"))
         self.assertIn("Still open", str(cards["first"].details))
-        comparison = app.compare(self.root, "first", "second")
+        comparison = app.compare(self.root, "first", "second", queue=queue_reader.history)
         self.assertIn("Both entries cite the same report.", comparison.details)
         self.assertEqual(sum(s.role == "report" for s in comparison.sources), 1)
         self.page.rename(self.folder / "later-results.md")
@@ -91,7 +92,7 @@ class JavaHistory(unittest.TestCase):
         self.page.symlink_to(private / self.page.name)
         self.brief.unlink()
         (private / "queue.json").write_bytes(self.add)
-        visible = json.dumps(asdict(app.catalog(self.root)))
+        visible = json.dumps(asdict(app.catalog(self.root, queue=queue_reader.history)))
         for withheld in ("first", "Did it work?", "Still open", pin(self.add), pin(self.page.read_bytes())):
             self.assertNotIn(withheld, visible)
 
@@ -114,18 +115,18 @@ class JavaHistory(unittest.TestCase):
         tail.write_bytes(row)
         self.assertIn("done", repr(self.cards()["first"].details))
         tail.write_bytes(row + b" ")
-        index = app.catalog(self.root)
+        index = app.catalog(self.root, queue=queue_reader.history)
         self.assertIn("Invalid", str(index.notes))
         self.assertIn("report:report", self.cards())
         self.assertNotIn("first", self.cards())
         tail.unlink()
         self.log.write_bytes(self.add + b'{"action":"done","action":"done"}')
-        self.assertIn("Invalid", str(app.catalog(self.root).notes))
+        self.assertIn("Invalid", str(app.catalog(self.root, queue=queue_reader.history).notes))
 
     def test_a_copy_without_the_factory_reader_still_opens_reports(self):
         self.link(self.add)
         with patch.dict(sys.modules, {"phase_history": None}):
-            index = app.catalog(self.root)
+            index = app.catalog(self.root, queue=queue_reader.history)
         self.assertIn("Factory reader unavailable", str(index.notes))
         self.assertFalse(any(c.phases for c in index.cards))
         self.assertEqual([c.title for c in index.cards if c.id == "report:report"], ["Did it work?"])
@@ -140,7 +141,7 @@ class JavaHistory(unittest.TestCase):
         self.assertEqual(cards["file:domain-prompt-example"].kind, "document")
         self.assertEqual(cards["report:request"].sources[1].role, "candidate brief")
         self.assertFalse(any(c.phases for c in cards.values()))
-        self.assertEqual(app.catalog(self.root).inventory["visibleFiles"], 5)
+        self.assertEqual(app.catalog(self.root, queue=queue_reader.history).inventory["visibleFiles"], 5)
 
     def test_duplicate_admission_or_conflicting_run_never_merges_histories(self):
         self.log.write_bytes(self.add + self.start + self.add)

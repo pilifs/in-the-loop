@@ -12,24 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T22:39:06.506Z",
-  "duration_seconds": 6298,
+  "ended": "2026-12-31T23:00:41.911Z",
+  "duration_seconds": 7593,
   "stats": {
-    "turns": 11,
-    "api_calls": 129,
-    "tool_calls": 179,
-    "tool_errors": 2,
-    "compactions": 1,
+    "turns": 16,
+    "api_calls": 160,
+    "tool_calls": 234,
+    "tool_errors": 3,
+    "compactions": 2,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 274,
-      "output_tokens": 273977,
-      "cache_read_input_tokens": 37092691,
-      "cache_creation_input_tokens": 856375
+      "input_tokens": 340,
+      "output_tokens": 354381,
+      "cache_read_input_tokens": 42353870,
+      "cache_creation_input_tokens": 1106912
     }
   },
   "tools": {
-    "Bash": 178,
+    "Bash": 230,
+    "ListAgents": 1,
+    "SendMessage": 1,
+    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-31T21:37:25.599Z",
-      "ended": "2026-12-31T22:39:06.506Z",
+      "ended": "2026-12-31T22:39:38.880Z",
       "turns": 3,
-      "api_calls": 59,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 120835,
-        "cache_read_input_tokens": 16172081,
-        "cache_creation_input_tokens": 409893
+        "input_tokens": 130,
+        "output_tokens": 121643,
+        "cache_read_input_tokens": 16603523,
+        "cache_creation_input_tokens": 411701
       },
-      "peak_context_tokens": 431444
+      "peak_context_tokens": 433252
+    },
+    {
+      "index": 2,
+      "started": "2026-12-31T22:40:56.494Z",
+      "ended": "2026-12-31T23:00:41.911Z",
+      "turns": 5,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 79596,
+        "cache_read_input_tokens": 4829737,
+        "cache_creation_input_tokens": 248729
+      },
+      "peak_context_tokens": 270280
     }
   ],
   "log": {
-    "sha256": "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9",
-    "bytes": 2213628,
-    "lines": 1431,
+    "sha256": "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3",
+    "bytes": 2831700,
+    "lines": 1863,
     "gzip_bytes": null,
-    "cutId": "52d3c4e06f547cb1aad60505a299feb86f43081e7d2fee8d2e2762aa6f68d5da",
+    "cutId": "beed4353b079c03e5f5d8916b85fe96ed82438ea723b4b196dc15e6ab2cc7b0d",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -171,6 +188,22 @@
       "summary": "Keep the operations of an agent turn outside the plugin catalog",
       "body": "Starting, resuming, inspecting, compacting and recovering a turn were offered as six plugin interfaces. Nobody chooses between implementations of them, so they are ordinary functions of the rehearsal adapter now. A table there says what each client can do, and an operation that a client lacks is refused before anything runs. The five agent clients offer harness-plan/v1 alone, and their manifests go to version 2.0.0 because interfaces are gone.\n\nWith one interface each, a client can be asked for by its ID alone again. The guides and the test of the plugin tool checks are back to the shorter form.\n\nVerified by the changed-test run 10a2c0345e094677afd8542cd1ae2175 with 18 of 18 targets and 257 agreeing replays. The catalog check resolves 7 selections without a problem. The slower suite has not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9"
+    },
+    {
+      "change_id": "sxzyylulstkvluroxklsmkokklxtqpso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat a saved plugin call exactly or refuse before loading",
+      "body": "Replaying a saved selection printed its gaps and then ran today's adapter anyway. It also pinned only the files that a binding lists. A Java list loads 52 more modules when it is called, and none of them was noticed.\n\nA saved call now holds the selection, the request, digests of the code that ran and of everything it read or looked for, and a digest of the answer. Three requests go back to it. inspect lists what differs by now, replay loads the provider only if nothing does, and compare answers the same request with another choice and names each changed identity. A changed helper, other code behind the same ID, a missing input, another interface, an edited setting or a changed dependency is refused with no provider loaded. The same bytes at a new place still count when the application names that place. A provider that does more than read is never loaded for any of the three.\n\nplugin_review.py takes --record, --inspect, --replay and --compare. A saved selection on its own explains the choice and is no longer replayed, because it says nothing about the inputs.\n\nVerified with run 2261c32508bf42dd9cbf9ca2f739ccfe, 688 tests and 261 replays, and with the installed client in adoption.rs. Each of 29 broken rules was noticed by a test. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce"
+    },
+    {
+      "change_id": "xqtumxyzuzrrrvovowkxxuvxrtszzpuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test three run readers with one set of cases",
+      "body": "The loop-review/v1 contract had two readers, both written here, and no cases that another project could run. review_cases.py now holds them. It needs only the shared reader, and names each broken rule in words. The Java and Pelican adapters pass, and so does a third reader in a project outside this checkout that sees only the exported files. That project also records a call and repeats it, and gets a gap once its reader is gone.\n\nThe shared reader now refuses a repeated ID, a malformed source digest and an answer of another type from any adapter, also inside a phase. Before, a bad digest went into the review.\n\nThe Java adapter imported the factory's queue reader by itself and declared it as an external tool that nothing pinned. The application now hands it over as an optional argument, declared as the host interface queue-history/v1. Without it the reports and both sweeps stay readable. The answers on the real records are the same as before, with 891 entries. The tool check of main:4 no longer lists the queue reader.\n\nVerified with run 4a6a4b3be3a14560bba55171034e87ba, 177 tests and 261 replays. Each of 12 broken rules was noticed by a test. check_history.py fails here and on the mainline before this change, because three result pages no longer have the bytes that links.json names. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3"
     }
   ],
   "logs": {
@@ -180,6 +213,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "e88176e0cfcdd80e9524ffe68ad5d1c2a63fd33ba1fa766357759d6862e94dda",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3": {
+      "bytes": 2831700,
+      "lines": 1863,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "beed4353b079c03e5f5d8916b85fe96ed82438ea723b4b196dc15e6ab2cc7b0d",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "316284e41c44a7a1ffe0cdf094a3f3cab87c5e7409534aa93abe7f35cc833d01": {
+      "bytes": 1940964,
+      "lines": 1256,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0d1f506aa178a8d9e8e4a23e33e4f8998bb4336b33265e79bbcd0ad8bbeb03e8",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     },
@@ -210,12 +261,39 @@
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     },
+    "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9": {
+      "bytes": 2213628,
+      "lines": 1431,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "52d3c4e06f547cb1aad60505a299feb86f43081e7d2fee8d2e2762aa6f68d5da",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
     "8897695a7859aad03283fcaf5add0d9158b899ecec3ab897721d1175ed930eba": {
       "bytes": 1356639,
       "lines": 896,
       "gzip_bytes": null,
       "url": null,
       "cutId": "4bdcbdbd55a234df301830ffacaed369c445d600fbdfe952fb3a598b5bea1d29",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "8e7dd4c7d73a4ac7432c15990382f991d2d624cbdd34374ea71fc98a748772a3": {
+      "bytes": 2071218,
+      "lines": 1337,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b7afa796e5c31a000d6e45b5ee246e2c733de2376be1986fe86b928d526e5c0e",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8": {
+      "bytes": 2196131,
+      "lines": 1410,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c895055d2a4d0ccb604acb9cdb3f422a50bf9e8676caab91880f05d7db7aa529",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     },
@@ -246,39 +324,12 @@
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     },
-    "316284e41c44a7a1ffe0cdf094a3f3cab87c5e7409534aa93abe7f35cc833d01": {
-      "url": null,
-      "bytes": 1940964,
-      "lines": 1256,
+    "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce": {
+      "bytes": 2650957,
+      "lines": 1766,
       "gzip_bytes": null,
-      "cutId": "0d1f506aa178a8d9e8e4a23e33e4f8998bb4336b33265e79bbcd0ad8bbeb03e8",
-      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
-      "generation": 1
-    },
-    "8e7dd4c7d73a4ac7432c15990382f991d2d624cbdd34374ea71fc98a748772a3": {
       "url": null,
-      "bytes": 2071218,
-      "lines": 1337,
-      "gzip_bytes": null,
-      "cutId": "b7afa796e5c31a000d6e45b5ee246e2c733de2376be1986fe86b928d526e5c0e",
-      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
-      "generation": 1
-    },
-    "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8": {
-      "url": null,
-      "bytes": 2196131,
-      "lines": 1410,
-      "gzip_bytes": null,
-      "cutId": "c895055d2a4d0ccb604acb9cdb3f422a50bf9e8676caab91880f05d7db7aa529",
-      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
-      "generation": 1
-    },
-    "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9": {
-      "url": null,
-      "bytes": 2213628,
-      "lines": 1431,
-      "gzip_bytes": null,
-      "cutId": "52d3c4e06f547cb1aad60505a299feb86f43081e7d2fee8d2e2762aa6f68d5da",
+      "cutId": "d73708c480015cd3585b16abc6a225b7faab17f6dbcf4f25a606e8c7c556f7b7",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

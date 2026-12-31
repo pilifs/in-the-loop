@@ -2918,7 +2918,7 @@ Run `itl python --plugins DIR` to export the client. `load(root).resolve("docs.w
 `explain` and raises `PluginError` if there is a problem. To call a provider, bring your own map from ID to code.
 
 ```python
-from itl_plugins import Implementation, load, replay
+from itl_plugins import Implementation, digests, fingerprint, load, record, replay
 
 def words():  # runs only once this provider was selected
     import words
@@ -2926,12 +2926,36 @@ def words():  # runs only once this provider was selected
 
 mine = {"docs.words": Implementation(words, files=("tools/words.py",))}
 chosen = load(root).attach(mine, interface="word-review/v1", project="docs")
-chosen.operations["count"](draft, limit=chosen.settings["limit"])
+answer = chosen.operations["count"](draft, limit=chosen.settings["limit"])
 ```
 
-Save `chosen.report` as JSON to repeat the choice later. `replay(root, report, mine)` uses the recorded provider and
-settings and never reads the catalog, so a changed default has no effect. `gaps` names each recorded file that has
-changed or gone. Only the files you list identify the code, not what they import.
+### Repeat a call later
+
+Save the call as JSON, with the names of the files it read. Only a digest of the answer is kept.
+
+```python
+saved = record(root, chosen, {"draft": "draft.md"}, inputs=digests(root, ["draft.md"]), result=answer)
+
+again = replay(root, saved, mine, interface="word-review/v1")
+answer = again.operations["count"](draft, limit=again.settings["limit"])
+assert fingerprint(answer) == saved["result"]
+```
+
+| Request | What it does |
+| --- | --- |
+| `inspect` | Lists the gaps between the saved call and today. Loads no provider. |
+| `replay` | Loads the recorded provider with its recorded settings. Any gap raises `Gaps` first, and then nothing is loaded. |
+| `compare` | Loads the choice you ask for on the recorded inputs, and lists every identity that changed. |
+
+- **A gap** is a changed or missing manifest, contract, code file, dependency or input, or another interface. Each has a
+  `kind`, a `name`, both identities and a `reason`. `chosen.report` alone explains a choice. Without the call it has a gap.
+- **Today's catalog** has no say in `inspect` and `replay`, so a changed default has no effect.
+- **A file that moved** still counts if its bytes are the same. Pass `moved={"old/path": "new/path"}`.
+- **External tools** that a provider requires need a version from you, as in `Implementation(words, files, {"jdk": "25"})`.
+  Python's own is known. `inspect` lists optional ones without a version under `unchecked`.
+- **Effects** other than `read-…` in the manifest are a gap, so none of these requests starts work.
+- **What identifies the code** is what you list in `files`. Pass `code=loaded(root)` to `record` to add every module of
+  the repository that Python had imported by then. Compare the answer as above to notice an influence that nobody recorded.
 
 ## Why did today's run differ?
 

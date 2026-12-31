@@ -75,7 +75,8 @@ Keep uncertain matches separate. A filename match earns a candidate link only.
 - An entry with no linked report can still have a brief, phase runs, a preparation or a recorded queue action. An admission or a reserved preparation alone establishes no launch.
 - `list --json` gives counts for the visible file families, including round files, inputs and journal shards. It counts regular files separately from review records. Those counts do not certify completeness. The reader leaves earlier trace metrics, nested round contents, private receipts, costs and session reconstruction outside this view.
 
-[Phase history](phase_history.py) uses the existing [ordered journal reader](../../../llm-dlc/tools/viewer_snapshot/watcher_history.py) and [lifecycle rules](../../../llm-dlc/tools/brief_lifecycle.py).
+The launcher hands the adapter its [queue reader](queue_reader.py). Without one the reports and both sweeps stay readable, and the
+notes say that queue attribution is missing. [Phase history](phase_history.py) uses the existing [ordered journal reader](../../../llm-dlc/tools/viewer_snapshot/watcher_history.py) and [lifecycle rules](../../../llm-dlc/tools/brief_lifecycle.py).
 A frozen line has a one-based line number and its own byte digest. Each append must match its filename digest.
 A malformed journal suppresses phase history while reports remain readable.
 A missing file can leave a partial history. Entries require a unique visible admission and its public input.

@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plugin_review as host
@@ -60,17 +61,82 @@ class PluginReview(unittest.TestCase):
         self.assertEqual(report["settings"]["page_size"]["source"], "invocation")
         self.assertEqual([row["path"] for row in report["code"]],
                          ["loops/run_review.py", "loops/pelican-swarm-benchmark/runs/pelican_runs.py"])
+        call = self.through("--project", "pelican", "--set", "page_size=2", "--record", "list")[0]
+        self.assertEqual(json.loads(call)["selection"], report)
         with TemporaryDirectory() as folder:
             path = Path(folder, "saved.json")
-            path.write_text(saved)
-            self.assertIn("2 of 3 entries", self.through("--replay", str(path), "list")[0])
-            self.assertEqual(self.through("--replay", str(path), "--selection")[0], saved)
-            self.assertIn("no other choice", self.through("--replay", str(path), "--project", "java", "list")[1])
-            for bad in ({}, {"page_size": {"value": "2"}}, {"page_size": {"value": True}}, {"page_size": {"value": 0}}):
-                path.write_text(json.dumps(dict(report, settings=bad)))
-                _, message, code = self.through("--replay", str(path), "list")
-                self.assertEqual(code, 2)
-                self.assertIn("invalid page_size", message)
+            path.write_text(call)
+            self.assertIn("2 of 3 entries", self.through("--replay", str(path))[0])
+            self.assertEqual(json.loads(self.through("--inspect", str(path))[0])["gaps"], [])
+            self.assertIn("no other choice", self.through("--project", "java", "--replay", str(path))[1])
+            self.assertIn("brings its own request", self.through("--replay", str(path), "list")[1])
+            again, notes, _ = self.through("--set", "page_size=1", "--compare", str(path))
+            self.assertIn("1 of 3 entries", again)
+            self.assertEqual(notes, "Changed · setting page_size · 2 → 1\nAnswer · different from the recorded one\n")
+            self.assertIn("Answer · the same as", self.through("--set", "page_size=2", "--compare", str(path))[1])
+            path.write_text(saved)  # the choice alone explains, and proves no answer
+            text, message, code = self.through("--replay", str(path))
+            self.assertEqual((text, code), ("", 2))
+            self.assertIn("only the choice was saved", message)
+            for request in (["browse", str(Path(folder, "page.html"))], [], "list", [1]):
+                path.write_text(json.dumps(dict(json.loads(call), request=request)))
+                for how in ("--inspect", "--replay", "--compare"):
+                    text, message, code = self.through(how, str(path))
+                    self.assertEqual((text, code), ("", 2))
+                    self.assertIn("is not list, show or compare", message)
+            self.assertEqual([entry.name for entry in Path(folder).iterdir()], ["saved.json"])
+            path.write_text(json.dumps(dict(json.loads(call), result="0")))
+            text, message, code = self.through("--replay", str(path))
+            self.assertEqual((text, code), ("", 2))
+            self.assertIn("gave another answer", message)
+
+    def test_a_saved_comparison_of_java_runs_is_repeated_or_refused_before_its_adapter_loads(self):
+        argv = ["compare", "proof-backlog-sweep-2", "proof-backlog-sweep-3", "--json"]
+        call = json.loads(self.through("--project", "java", "--record", *argv)[0])
+        self.assertEqual(len(call["inputs"]), 3)
+        with TemporaryDirectory() as folder:
+            path = Path(folder, "saved.json")
+            path.write_text(json.dumps(call))
+            self.assertEqual(self.through("--replay", str(path))[0], self.direct("java.run-review", *argv)[0])
+            name = next(iter(call["inputs"]))
+            path.write_text(json.dumps(dict(call, inputs=dict(call["inputs"], **{name: "0" * 64}))))
+            with patch.object(host.Adapter, "load", side_effect=AssertionError("loaded")):
+                found, _, code = self.through("--inspect", str(path))
+                self.assertEqual((code, json.loads(found)["gaps"][0]["name"]), (1, name))
+                for how in ("--replay", "--compare"):
+                    text, message, code = self.through(how, str(path))
+                    self.assertEqual((text, message, code), ("", f"Gap · {name} has changed since this call was recorded\n", 2))
+
+    def test_the_reader_notes_everything_it_looked_at_and_what_was_missing(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "runs").mkdir()
+            (root / "runs/a.md").write_text("one")
+            with run_review.observed() as seen:
+                self.assertIsNone(run_review.read(root, "runs/a.md", "report", expected="0" * 64))
+                self.assertIsNone(run_review.read(root, "runs/b.md", "report"))
+                self.assertEqual(run_review.files(root, "runs"), ["a.md"])
+                self.assertEqual(run_review.directories(root, "runs"), [])
+                self.assertTrue(run_review.regular(root, "runs/a.md"))
+            self.assertEqual(list(seen), ["file:runs/a.md", "file:runs/b.md", "files:runs", "folders:runs", "regular:runs/a.md"])
+            self.assertIsNone(seen["file:runs/b.md"])
+
+            def differing():
+                return [name for name in seen if run_review.identity(root, name) != seen[name]]
+            self.assertEqual(differing(), [])
+            (root / "runs/b.md").write_text("two")
+            self.assertEqual(differing(), ["file:runs/b.md", "files:runs"])
+            (root / "runs/a.md").write_text("changed")
+            self.assertEqual(differing(), ["file:runs/a.md", "file:runs/b.md", "files:runs"])
+            (root / "runs/a.md").unlink()
+            (root / "runs/c").mkdir()
+            self.assertEqual(differing(), list(seen))
+            self.assertIsNone(run_review.identity(root, "other:runs"))
+            with self.assertRaisesRegex(ValueError, "changed during this review"), run_review.observed():
+                run_review.read(root, "runs/b.md", "report")
+                (root / "runs/b.md").write_text("three")
+                run_review.read(root, "runs/b.md", "report")
+            self.assertEqual(run_review.read(root, "runs/b.md", "report")[1], b"three")
 
     def test_an_unbound_project_is_refused_before_a_reader_is_loaded(self):
         text, message, code = self.through("--project", "absent", "list")

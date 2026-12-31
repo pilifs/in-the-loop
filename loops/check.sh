@@ -36,6 +36,8 @@ python3 "$pelican/test_panel.py"
 python3 "$pelican/test_gallery.py"
 python3 loops/test_run_review.py
 python3 loops/test_run_html.py
+python3 loops/test_plugin_review.py
+python3 loops/test_review_contract.py
 python3 "$java/runs/test_java_runs.py"
 python3 "$java/runs/test_sweeps.py"
 python3 "$pelican/runs/test_pelican_runs.py"

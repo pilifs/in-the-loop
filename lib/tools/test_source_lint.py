@@ -425,10 +425,7 @@ readiness = "{key}"
         probe.assert_called_once_with("python", preview["tools"]["python"]["pin"])
         self.assertEqual(report["tools"]["python"]["observation"]["path"], "/fixture/python")
         rows = self.cli(*java, "--operation", "catalog")["providers"][0]["external"]
-        self.assertEqual([(r["name"], r["state"]) for r in rows],
-                         [("python", "ok"), ("factory-queue-reader", "unpinned")])
-        self.assertEqual(rows[1]["on_missing"], "reduced")
-        self.assertIsNone(rows[1]["localMatches"])
+        self.assertEqual([(r["name"], r["state"]) for r in rows], [("python", "ok")])
         probe.return_value = dict(version="3.12.1", state="drift")
         drift = self.cli("tools", "plugin", "harness.codex", code=3)["providers"][0]["external"][0]
         self.assertEqual((drift["state"], drift["localMatches"]), ("drift", True))
