@@ -1,0 +1,41 @@
+{
+  "id": "build-boundaries",
+  "behavior": "Do package and crate boundaries survive a source move?",
+  "paths": ["factory/borders.py", "factory/base/area_map.py", "factory/base/dependencies.py", "factory/rust_borders.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Inherit area ownership and preserve bare Python module names across moves.",
+      "rule": "factory/base/area_map.py::owner",
+      "origin": "synthetic",
+      "tests": ["replay:build-boundaries:made-up/layouts"],
+      "expected": "New host subtrees without owners stay unclassified. The nearest package assignment wins."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Reject Rust dependency edges and feature requests outside the reviewed boundary.",
+      "rule": "factory/rust_borders.py::dependency_errors",
+      "origin": "synthetic",
+      "tests": ["replay:build-boundaries:made-up/rust"],
+      "expected": "A minimal consumer cannot request engine defaults. Identity, path and explicit feature choices all matter."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Discover nested packages, unknown areas and invalid imports in both layouts.",
+      "tests": [
+        "factory/test_borders.py::Borders.test_nested_modules_keep_owners_and_edges_across_a_move",
+        "factory/test_borders.py::Borders.test_a_new_package_needs_an_owner_and_generated_files_stay_out"
+      ],
+      "reason": "A classification replay already assumes discovery. Temporary files test the directory walk, forwarded imports, relative names and agreement with the pinned reader.",
+      "alternative": "replay:build-boundaries:made-up/layouts"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The active and relocated manifests expose the same permitted crate graph to Cargo.",
+      "tests": ["factory/test_borders.py::Borders.test_rust_boundaries_in_both_layouts"],
+      "reason": "A recorded edge cannot show how Cargo reports an optional renamed dependency in a target-specific build table.",
+      "alternative": "replay:build-boundaries:made-up/rust",
+      "shrink": "Copy only manifests, add empty target stubs and read offline metadata without dependency resolution or compilation."
+    }
+  ]
+}

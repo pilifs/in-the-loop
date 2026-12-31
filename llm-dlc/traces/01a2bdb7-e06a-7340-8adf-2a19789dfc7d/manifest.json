@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T22:10:53.238Z",
-  "duration_seconds": 275730,
+  "ended": "2026-12-31T22:48:18.948Z",
+  "duration_seconds": 277975,
   "stats": {
-    "turns": 18,
-    "api_calls": 589,
-    "tool_calls": 1007,
-    "tool_errors": 15,
+    "turns": 21,
+    "api_calls": 678,
+    "tool_calls": 1175,
+    "tool_errors": 17,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 1091236,
-      "output_tokens": 231906,
-      "cache_read_input_tokens": 145160689,
+      "input_tokens": 1234556,
+      "output_tokens": 269979,
+      "cache_read_input_tokens": 182460432,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 536,
-    "Bash": 452,
+    "exec": 622,
+    "Bash": 534,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T22:10:53.238Z",
-      "turns": 6,
-      "api_calls": 277,
+      "ended": "2026-12-31T22:48:18.948Z",
+      "turns": 9,
+      "api_calls": 366,
       "usage": {
-        "input_tokens": 332100,
-        "output_tokens": 91554,
-        "cache_read_input_tokens": 50627673,
+        "input_tokens": 475420,
+        "output_tokens": 129627,
+        "cache_read_input_tokens": 87927416,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 335532
+      "peak_context_tokens": 477980
     }
   ],
   "log": {
-    "sha256": "cd15a23ee8b176ab2ab2dcdaf5629ffbd49353e0049c28ed343b09e8cac862cc",
-    "bytes": 7496254,
-    "lines": 4601,
+    "sha256": "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc",
+    "bytes": 8750814,
+    "lines": 5287,
     "gzip_bytes": null,
-    "cutId": "635500d0fade753685c20d0bb195cbe58fe00c56bce00cf98be1567a168fc53e",
+    "cutId": "f0e3fc388bad166940a4184bded95f536a8e603b0cf998a7354369aa2ecc6340",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -230,6 +230,14 @@
       "summary": "Link the macro location regression to its verified fix",
       "body": "Run ea7f3c018c6c434d9a3f393d84c5b807 covered the parser change and record from 0f73ef0f9e81 with 83 tests and 258 matching replay cases.\n\n- Escapes esc-ed9df57d0d5d4211b68f0a4eaa974766. The mixed macro replay matched.",
       "log_sha256": "cd15a23ee8b176ab2ab2dcdaf5629ffbd49353e0049c28ed343b09e8cac862cc"
+    },
+    {
+      "change_id": "owntlxnyxwotspnmnsnwqtnoqskxxqlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check nested Python ownership and Rust boundaries in both layouts",
+      "body": "Extend the shared area map and pinned reader to classify nested production packages and expose uncovered modules. Preserve bare imports, qualified names and forwarding paths across moves. Read Cargo metadata offline to check workspace membership, dependency direction and feature declarations without compiling crates. Leave caller restrictions for M1.6.\n\nM1.5 builds on the dual-layout changes admitted before ee8017ed4ff2. Run fae4b72cb32747c1bc4cef3d02a0973f passed 327 targets with 3480 executed and 13 skipped. All 263 replays agreed. Each of the three new tests passed on its first attempt. Lint, links and inventory checks passed. The slower suite has not run.\n\n- Escapes esc-780586c199b34e0ea63c9da1b6146da6 and esc-eecbcd1f7be54bd3acce972f8d720955. All three flat-module and forwarding guard links matched.",
+      "log_sha256": "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc"
     }
   ],
   "logs": {
@@ -401,6 +409,15 @@
       "lines": 4601,
       "gzip_bytes": null,
       "cutId": "635500d0fade753685c20d0bb195cbe58fe00c56bce00cf98be1567a168fc53e",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc": {
+      "url": null,
+      "bytes": 8750814,
+      "lines": 5287,
+      "gzip_bytes": null,
+      "cutId": "f0e3fc388bad166940a4184bded95f536a8e603b0cf998a7354369aa2ecc6340",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }
