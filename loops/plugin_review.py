@@ -59,6 +59,9 @@ def select(args, root=ROOT):
         itl_plugins.require(not (args.project or args.workflow or args.set), "a replay takes no other choice of its own")
         selection = itl_plugins.replay(root, run_review.strict_json(args.replay.read_bytes()), implementations)
         itl_plugins.require(selection.report.get("interface") == INTERFACE, f"the saved selection is not for {INTERFACE}")
+        page_size = selection.settings.get("page_size")
+        itl_plugins.require(type(page_size) is int and 1 <= page_size <= 1000,
+                            "the saved selection has an invalid page_size setting")
         return selection
     return itl_plugins.load(root).attach(implementations, interface=INTERFACE, project=args.project, workflow=args.workflow,
                                          settings=[itl_plugins.assignment(raw) for raw in args.set])

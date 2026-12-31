@@ -178,6 +178,8 @@ class Settings(Repository):
         report = plugins.load(self.root).explain(interface=REVIEW, project="java")
         self.assertEqual((report["missing_settings"], report["settings"]), (["page_size"], {}))
         self.assertIn("needs a value for page_size", report["problems"][0])
+        self.put("contracts/review.toml", REVIEW_CONTRACT.replace("default = 12\n", "").replace("minimum = 1", "minimum = 200"))
+        self.assertIn("minimum 200 is above maximum 100", "\n".join(plugins.load(self.root).check()["problems"]))
 
 
 class Declarations(Repository):
@@ -233,6 +235,9 @@ class Declarations(Repository):
         self.assertIn("supplied by the host", self.problems(catalog))
         self.assertIn("supplied by the host", catalog.explain(interface=TYPES)["problems"][0])
         self.assertEqual(catalog.resolve("java.run-review")["requires"], [dict(interface=TYPES, supplied_by="host")])
+        # Binding one interface of a multi-interface provider must not skip checking its other provided interfaces.
+        self.put("java/component.toml", component("java.run-review", REVIEW, TYPES, requires=[TYPES]))
+        self.assertIn("supplied by the host", self.problems(plugins.load(self.root)))
 
     def test_a_contract_answers_only_to_its_own_name_and_a_provided_one_must_be_declared(self):
         self.put("contracts/plan.toml", contract("other-plan/v1", "plan"))
@@ -313,8 +318,14 @@ class Calls(Repository):
         with self.assertRaisesRegex(plugins.PluginError, "lacks compare"):
             catalog.attach(self.implementations("java.run-review", compare=None), interface=REVIEW, project="java")
         (self.root / "java/review.py").unlink()
-        with self.assertRaisesRegex(plugins.PluginError, "cannot identify the implementation"):
+        with self.assertRaisesRegex(plugins.PluginError, r"cannot identify the implementation · java/review\.py"):
             catalog.attach(java, interface=REVIEW, project="java")
+        (self.root / "java/review.py").symlink_to(self.root / "contracts/review.toml")
+        with self.assertRaisesRegex(plugins.PluginError, "symlinks are not followed"):
+            catalog.attach(java, interface=REVIEW, project="java")
+        bad_files = {"java.run-review": plugins.Implementation(lambda: {}, "java/review.py")}
+        with self.assertRaisesRegex(plugins.PluginError, "sequence of file paths"):
+            catalog.attach(bad_files, interface=REVIEW, project="java")
 
     def test_a_replay_keeps_its_provider_and_settings_when_the_catalog_changes(self):
         both = self.implementations("java.run-review", "pelican.run-review")
@@ -340,7 +351,8 @@ class Calls(Repository):
         self.loaded.clear()
         refused = plugins.load(self.root).explain(interface=REVIEW)
         for bad, reason in ((refused, "never used"), (dict(saved, schema="other"), "expected a saved"), ([], "expected a saved"),
-                            (dict(saved, settings=None), "incomplete"), (dict(saved, code=[{"path": 1}]), "incomplete"),
+                            (dict(saved, settings=None), "incomplete"), (dict(saved, code=123), "incomplete"),
+                            (dict(saved, code=[{"path": 1}]), "incomplete"),
                             (dict(saved, id="docs.other"), "no implementation of docs.other")):
             with self.subTest(reason), self.assertRaisesRegex(plugins.PluginError, reason):
                 plugins.replay(self.root, bad, both)
