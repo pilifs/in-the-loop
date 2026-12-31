@@ -90,6 +90,50 @@ class Lint(unittest.TestCase):
             self.put("ruff.toml", wrong)
             with self.subTest(wrong):
                 self.assertEqual(run.run(["lint", "a.py"], err=lambda _: None), 3)
+        self.put("elsewhere.toml", 'extend-exclude = ["saved/study"]')
+        (self.root / "ruff.toml").unlink()
+        (self.root / "ruff.toml").symlink_to("elsewhere.toml")
+        self.assertEqual(run.run(["lint", "a.py", "--dry-run"], err=lambda _: None), 3)
+
+    def test_clippy_takes_its_rules_and_the_kept_findings_from_one_file(self):
+        self.put("lib/Cargo.toml")
+        self.put("clippy-lint.toml", 'allow = ["type_complexity"]\n[kept]\n"lib/a.rs" = ["len_zero", "never_loop"]\n"engine/b.rs" = ["precedence"]\n')
+        found = [("a.rs", "len_zero"), ("a.rs", "manual_map"), ("c.rs", "len_zero")]
+        rows = [dict(reason="compiler-message", target={}, message=dict(level="warning", message="m", code=dict(code="clippy::" + rule),
+                spans=[dict(is_primary=True, file_name=name, line_start=1, column_start=1)])) for name, rule in found]
+        output = "\n".join(map(json.dumps, [*rows, dict(reason="build-finished", success=True)]))
+        with patch.object(source_lint, "invoke", return_value=subprocess.CompletedProcess([], 0, output, "")) as invoke:
+            check, = self.cli("lint", "lib/Cargo.toml", "--only", "rust", code=1)["checks"]
+            self.assertEqual(invoke.call_args.args[1][-3:], ["--", "--cap-lints=warn", "-Aclippy::type_complexity"])
+        self.assertEqual([(f["path"], f["rule"]) for f in check["findings"]],
+                         [("lib/a.rs", "clippy::manual_map"), ("lib/c.rs", "clippy::len_zero"), ("clippy-lint.toml", "stale-entry")])
+        self.assertEqual(check["kept"], 1)
+        self.assertIn("lib/a.rs no longer has a finding of never_loop", check["findings"][-1]["message"])
+        with patch.object(source_lint, "changes", return_value={"clippy-lint.toml"}):
+            targets = {c["language"]: c["targets"] for c in self.cli("lint", "--changed", "--dry-run")["checks"]}
+        self.assertEqual(targets["rust"], ["engine/Cargo.toml", "lib/Cargo.toml"])
+        for wrong in ("allow = [1]", 'allow = ["clippy::len_zero"]', "other = 1", "kept = 1", "bad ="):
+            self.put("clippy-lint.toml", wrong)
+            with self.subTest(wrong):
+                self.assertIn("clippy-lint.toml", self.cli("lint", "lib/Cargo.toml", "--only", "rust", code=3)["checks"][0]["problems"][0]["reason"])
+
+    def test_a_setting_for_a_path_that_moved_is_a_finding(self):
+        self.put("ruff.toml", """extend-exclude = ["saved", "old/study"]
+[per-file-target-version]
+"jobs/a.py" = "py312"
+"jobs/moved.py" = "py312"
+[lint.per-file-ignores]
+"cases/[0-9]*/**" = ["F401"]
+"studies/*/**" = ["F401"]
+""")
+        for name in ("a.py", "saved/b.py", "jobs/a.py", "cases/12-x/c.py"):
+            self.put(name)
+        with (patch.object(toolchains, "ruff", return_value="ruff"),
+              patch.object(source_lint, "invoke", return_value=subprocess.CompletedProcess([], 0, "[]", ""))):
+            found = self.cli("lint", "a.py", code=1)["checks"][0]["findings"]
+        self.assertEqual([(f["path"], f["rule"], f["message"].split(" matches ")[1].split(". ")[0]) for f in found],
+                         [("ruff.toml", "stale-path", name) for name in ("old/study", "jobs/moved.py", "studies/*/**")])
+        self.assertEqual(source_lint.stale_paths(ROOT), [])
 
     def test_reports_keep_partial_findings_when_another_tool_fails(self):
         self.put("ruff.toml")

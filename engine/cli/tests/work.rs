@@ -152,7 +152,7 @@ fn a_simulator_that_is_stopped_takes_its_disks_with_it() {
         let folder = tempfile::tempdir_in(memory()).unwrap();
         let run = Command::new("python3").args(["-E", "-s", "-B", "../tools/power_cut.py", env!("CARGO_BIN_EXE_itl"), scenario, "--kills", "--threads", "3", "--folder"])
             .arg(folder.path()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().expect("run power_cut.py");
-        let (start, at_work) = (Instant::now(), || Command::new("find").arg(folder.path()).args(["-name", "log-KILL-1"]).output().unwrap().stdout.len() > 0);
+        let (start, at_work) = (Instant::now(), || !Command::new("find").arg(folder.path()).args(["-name", "log-KILL-1"]).output().unwrap().stdout.is_empty());
         while !at_work() {
             assert!(start.elapsed() < Duration::from_secs(60), "{scenario} does not begin");
             std::thread::sleep(Duration::from_millis(20));

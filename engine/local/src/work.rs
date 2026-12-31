@@ -342,7 +342,7 @@ impl Shared {
         for path in [self.dir.parent().unwrap_or(&self.dir), &self.dir] { File::open(path)?.sync_all()?; }
         let ends = Ends::load(&self.dir)?.settled::<Entries>(&self.dir)?;
         let journal = ends.part(&self.dir, Part::Events)?;
-        Ok(Open::<Entries>::renew(&self.dir, Some(lock), journal, Rc::default())?)
+        Open::<Entries>::renew(&self.dir, Some(lock), journal, Rc::default())
     }
 
     /// Read the whole history, check it and compare the rows with a replay.

@@ -12,25 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T21:46:38.697Z",
-  "duration_seconds": 2155,
+  "ended": "2026-12-31T22:07:18.074Z",
+  "duration_seconds": 3394,
   "stats": {
-    "turns": 13,
-    "api_calls": 51,
-    "tool_calls": 83,
+    "turns": 17,
+    "api_calls": 83,
+    "tool_calls": 115,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 314303,
+    "peak_context_tokens": 436931,
     "usage": {
-      "input_tokens": 118,
-      "output_tokens": 72310,
-      "cache_read_input_tokens": 10734580,
-      "cache_creation_input_tokens": 295164
+      "input_tokens": 192,
+      "output_tokens": 113187,
+      "cache_read_input_tokens": 22790926,
+      "cache_creation_input_tokens": 417151
     }
   },
   "tools": {
-    "Bash": 80,
+    "Bash": 111,
     "Agent": 1,
+    "Read": 1,
     "ToolSearch": 1,
     "WebSearch": 1
   },
@@ -39,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:10:43.743Z",
-      "ended": "2026-12-31T21:46:38.697Z",
-      "turns": 13,
-      "api_calls": 51,
+      "ended": "2026-12-31T22:07:18.074Z",
+      "turns": 17,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 72310,
-        "cache_read_input_tokens": 10734580,
-        "cache_creation_input_tokens": 295164
+        "input_tokens": 192,
+        "output_tokens": 113187,
+        "cache_read_input_tokens": 22790926,
+        "cache_creation_input_tokens": 417151
       },
-      "peak_context_tokens": 314303
+      "peak_context_tokens": 436931
     }
   ],
   "log": {
-    "sha256": "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449",
-    "bytes": 785251,
-    "lines": 681,
+    "sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77",
+    "bytes": 1152791,
+    "lines": 968,
     "gzip_bytes": null,
-    "cutId": "c53c29792d6c980770b167232af945c62218068477d941b114744c810f77284d",
+    "cutId": "14c2179ccc6c847f88a43fce53e519a4f138864028a9ae3029e5f2a428588cf6",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -139,9 +140,42 @@
       "summary": "Declare individual and parallel checkpoint scripts in toolchains.toml",
       "body": "Expose the five develop checks, a parallel preflight and an explicit checkpoint through Factory. Pin the range and tested tree, keep review data private and refuse incomplete evidence, changed selections or a watcher stop. Use the existing recorded checkpoint path and verify develop afterward.\n\nThe real quick target passed in run 66d4cec9a43b4828a05df67a3eafcc40. Final changed run 366b638310214186a03a58305c764fdc passed 326 targets with 13 skips and 256 agreeing replays. All five new tests passed on the first attempt. Publication used stand-ins only. No push or slower suite ran.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Command inventory and action parity guards both matched.",
       "log_sha256": "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449"
+    },
+    {
+      "change_id": "pqnmqswwklmtpslpqtkvunuvktsnnymr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Ruff on changed Python files in change check",
+      "body": "Python lint is at zero findings, and nothing kept it there. factory change check now runs factory lint for Python whenever a Python file or ruff.toml changed, with the same --from scope as the other checks. A finding stops the check. So does a missing Ruff, because an unread file is not a clean one. Clippy builds both workspaces and stays a command of its own.\n\nA test required that no tool but the test runner receives --only. Lint has its own --only for its language, so the test now expects the exact lint command and keeps the rule for every other tool.\n\nVerified with a planted unused import, which stopped the check, and with change check itself, run 51ec5209e9384ab9a1dde768bd35d803, 324 of 324 targets and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "09a80dc2800d3134a926dfca497eaf6a422803d07594e09e731023cf0b600bc9"
+    },
+    {
+      "change_id": "wxxwrttoownqryttomomlqrvoqxtrtmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give both Rust workspaces one list of Clippy rules",
+      "body": "clippy-lint.toml leaves out nine rules on shape and layout and lists the style findings that stay in files whose SHA-256 a record names. Factory passes the rules on the command line, because lib/Cargo.toml is such a file too. An entry that no longer matches is a finding.\n\nFrom a review of the Ruff work: a symlinked ruff.toml is refused in a preview as well, and a path in ruff.toml that matches nothing is reported as stale-path, so a move cannot silently drop an exclusion. A test helper reads the runtime record of a replay again. The open review of B023 is written down in factory/lint.md.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77"
+    },
+    {
+      "change_id": "qsoklkstzsykvmpwuwnsvorszqwktxrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the engine workspace to zero Clippy findings",
+      "body": "Small rewrites without a change in behavior. Two reads in the Git hook stay unbuffered: a buffer would take in message text after the subcommand, which the hook must never read. The reason now stands beside them.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77"
     }
   ],
   "logs": {
+    "09a80dc2800d3134a926dfca497eaf6a422803d07594e09e731023cf0b600bc9": {
+      "bytes": 791397,
+      "lines": 690,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8beed9720573a455fd275e675bf7523f7574f490aae010fb14615b58e442f814",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
     "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4": {
       "bytes": 248797,
       "lines": 231,
@@ -184,6 +218,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "c53c29792d6c980770b167232af945c62218068477d941b114744c810f77284d",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77": {
+      "bytes": 1152791,
+      "lines": 968,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "14c2179ccc6c847f88a43fce53e519a4f138864028a9ae3029e5f2a428588cf6",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     },

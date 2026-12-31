@@ -1,7 +1,7 @@
 # Development tools and source lint
 
-From the repository root, start with the tools for your task. Lint is an explicit development check.
-Existing commit, test and admission checks continue independently.
+From the repository root, start with the tools for your task. `python3 factory change check` runs Ruff on the changed Python files. A finding stops it, and so does a missing Ruff.
+Other lint is an explicit development check. Commit and admission checks continue independently.
 
 ```sh
 python3 factory tools lint
@@ -251,6 +251,15 @@ Drivers, controls and studies beside results keep their style, and the bug rules
 SHA-256 a record names, or whose bytes are part of a cache key, have their exceptions in the same file.
 For a deliberate exception in other code write `# noqa: CODE  Reason.` on the line. An unused import can be one that
 others read through the module, so look for its readers before removing it.
+After moving a file or folder update its paths in ruff.toml. Lint reports a path there that matches nothing as `stale-path`.
+
+Open: `B023`, closures over loop variables, is off. On 31 December 2026 it had 465 findings in maintained code.
+A syntax search found three places, all in tests, where such a closure is stored or yielded. Nested functions
+were not traced. Review the findings outside tests before turning the rule on.
+
+Both workspaces share the rules in [clippy-lint.toml](../clippy-lint.toml). Factory passes them to Clippy, so a plain
+`cargo clippy` reports more. The file also lists style findings that stay in files whose SHA-256 a record names.
+`kept` in the JSON answer counts them. An entry there that no longer matches is reported as `stale-entry`.
 
 The standalone Clippy invocation passes `--cap-lints=warn` to collect findings across targets even
 when a lint normally stops compilation. Factory still exits 1 for findings. Ordinary Cargo builds and tests

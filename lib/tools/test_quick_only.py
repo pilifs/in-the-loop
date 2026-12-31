@@ -387,7 +387,10 @@ class Refusal(test_quick_history.QuickFixture):
             if path == tests.RUNNER and args[0] == "run":
                 commands.append(args)
                 return self.invoke(*args[1:]) if refuse else ok
-            self.assertTrue({"--only", "--python-jobs"}.isdisjoint(args))
+            if path == "factory":  # Lint names its own language, whatever the test runner was asked.
+                self.assertEqual(args, ("lint", "--changed", "--only", "python"))
+            else:
+                self.assertTrue({"--only", "--python-jobs"}.isdisjoint(args))
             return tests.Said(0, "", self.root/"other")
 
         with (patch.object(tests, "tool", tool), patch.object(changes, "tool", tool),
