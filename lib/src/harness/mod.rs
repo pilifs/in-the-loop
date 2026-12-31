@@ -342,10 +342,7 @@ impl Computed {
         let params: Vec<Param> = self.reads.iter().zip(slots).enumerate().map(|(i, (r, s))| Param { name: format!("read__{i}"), ty: r.ty.clone(), slot: *s }).collect();
         let text = self.text_over_reads();
         let e = expr::parse_value(&text, &params, None, slots.iter().map(|s| s + 2).max().unwrap_or(0))?;
-        let fits = match (expr::ty_of(&self.ty), e.ty()) {
-            (Some(expr::Ty::Long), expr::Ty::Int | expr::Ty::Long) | (Some(expr::Ty::Int), expr::Ty::Int) | (Some(expr::Ty::Boolean), expr::Ty::Boolean) => true,
-            _ => false,
-        };
+        let fits = matches!((expr::ty_of(&self.ty), e.ty()), (Some(expr::Ty::Long), expr::Ty::Int | expr::Ty::Long) | (Some(expr::Ty::Int), expr::Ty::Int) | (Some(expr::Ty::Boolean), expr::Ty::Boolean));
         if !fits || !matches!(self.ty, Type::Int | Type::Long | Type::Boolean) {
             return Err(Error::new(format!("{} is {}, and the field it gives is {}", self.text(&|p| p.to_string()), match e.ty() { expr::Ty::Int => "an int", expr::Ty::Long => "a long", expr::Ty::Boolean => "a boolean" }, self.ty.java_name())));
         }

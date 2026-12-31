@@ -274,7 +274,7 @@ impl Mapping {
     fn means(&self, p: &Proposal, whole: bool) -> Vec<String> {
         let mut out = Vec::new();
         for (i, a) in self.inputs.iter().zip(&p.arguments) {
-            if (!i.leads && i.candidates.len() > 0) || (whole && i.anchor == Anchor::Internal && i.fields.is_none()) {
+            if (!i.leads && !i.candidates.is_empty()) || (whole && i.anchor == Anchor::Internal && i.fields.is_none()) {
                 out.push(format!("{} = {a}", i.old));
             }
             let prefix = format!("old.{}.", i.old);

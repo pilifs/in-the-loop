@@ -27,8 +27,9 @@ const METADATA: &[&str] = &["META-INF/spring-configuration-metadata.json", "META
 const PROFILE_KEYS: &[&str] = &["spring.config.activate.on-profile", "spring.profiles"];
 
 /// How a key is bound: one value, a list (`key[0]`, `key[1]` or a comma-separated scalar) or a map of further keys.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Shape {
+    #[default]
     Exact,
     List,
     Map,
@@ -81,12 +82,6 @@ pub struct Deprecation {
     pub replacement: Option<String>,
     pub since: Option<String>,
     pub reason: Option<String>,
-}
-
-impl Default for Shape {
-    fn default() -> Self {
-        Shape::Exact
-    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -199,7 +194,7 @@ fn properties(text: &str) -> Documents {
     let mut pending = String::new();
     let mut start = 0;
     for (i, raw) in text.lines().enumerate() {
-        let line = if pending.is_empty() { raw.trim_start() } else { raw.trim_start() };
+        let line = raw.trim_start();
         if pending.is_empty() {
             start = i + 1;
             if line.is_empty() {
@@ -948,7 +943,7 @@ fn ends_with_unit(v: &str, units: &[&str]) -> bool {
     if is_integer(lower) {
         return true;
     }
-    units.iter().any(|u| lower.strip_suffix(u).is_some_and(|n| is_integer(n)))
+    units.iter().any(|u| lower.strip_suffix(u).is_some_and(is_integer))
 }
 
 /// Why `value` is not a `ty`, if it is not; `None` when it is, or when the type is not one the check knows.
@@ -1085,7 +1080,7 @@ pub fn analyse(cp: &ClassPath, local: Option<&BTreeSet<String>>, resources: &[Pa
         }
     }
     // Longest pattern first, so that `a.b.*` wins over `a.*`.
-    patterns.sort_by(|x, y| y.0.len().cmp(&x.0.len()));
+    patterns.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
 
     let known: Vec<String> = keys.keys().filter(|k| !k.ends_with("[]") && !k.ends_with(".*")).cloned().chain(declared.iter().filter(|(_, d)| d.deprecation.is_none()).map(|(k, _)| k.clone())).collect();
 
@@ -1185,8 +1180,8 @@ pub fn analyse(cp: &ClassPath, local: Option<&BTreeSet<String>>, resources: &[Pa
     }
 
     let members = keys
-        .into_iter()
-        .map(|(_, mut k)| {
+        .into_values()
+        .map(|mut k| {
             // The default profile's value first, then the profiles in file order.
             k.values.sort_by_key(|(profile, _)| profile.is_some());
             let mut line = k.display.clone();

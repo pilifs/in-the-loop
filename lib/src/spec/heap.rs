@@ -929,7 +929,7 @@ fn field_relations(correspondence: &Correspondence, old_name: &str, new_name: &s
             return Err(about(format!("overlaps the one for {}: state the relations for a path as one, joined by &&", other.observation(old_name))));
         }
         let mut relation = FieldRelation { path: path.to_string(), holds: r.holds.clone(), pieces: Vec::new(), reads: Vec::new() };
-        for piece in pieces_of(&r.holds).map_err(&about)? {
+        for piece in pieces_of(&r.holds).map_err(about)? {
             match piece {
                 Ok(plain) => relation.pieces.push(Piece::Text(plain)),
                 Err((previous, root, path)) if path.is_empty() => return Err(about(whole_read(previous, &root))),
@@ -987,7 +987,7 @@ pub(crate) fn identity_relations(correspondence: &Correspondence, pairs: &[(Stri
         let mut relation = IdentityRelation { pair: pair.clone(), holds: r.holds.clone(), pieces: Vec::new(), reads: Vec::new() };
         let only = format!("an output relation for an identity relation reads only that relation in each version, old.{x} == old.{y} and new.{x} == new.{y}");
         let reference = |root: &str, path: &str| if path.is_empty() { root.to_string() } else { format!("{root}.{path}") };
-        let mut pieces = pieces_of(&r.holds).map_err(&about)?.into_iter().peekable();
+        let mut pieces = pieces_of(&r.holds).map_err(about)?.into_iter().peekable();
         while let Some(piece) = pieces.next() {
             let (previous, root, path) = match piece {
                 Ok(plain) => {
@@ -1351,7 +1351,7 @@ class B extends A { B() { super(1); } int size() { return new A(2).v + new A(3).
         assert_eq!(r[0].pair, ("result".to_string(), "q".to_string()));
         assert_eq!(r[0].observation(), "identity:result==q");
         assert_eq!(r[0].reads, vec![true, false]);
-        assert_eq!(r[0].text(&|previous| format!("{}", if previous { "OLD" } else { "NEW" })), "OLD && !NEW");
+        assert_eq!(r[0].text(&|previous| if previous { "OLD" } else { "NEW" }.to_string()), "OLD && !NEW");
         assert!(r[0].eval(true, false).unwrap() && !r[0].eval(true, true).unwrap() && !r[0].eval(false, false).unwrap());
         // "Holds before iff it holds now", written out, and a relation of nested references.
         let iff = identity_relations(&with("identity:result.amount==q.amount", "(old.result.amount == old.q.amount) == (new.result.amount == new.q.amount)"), &pairs).unwrap();
