@@ -195,6 +195,14 @@
       "summary": "Clear Clippy findings in the verifier outside the engine core",
       "body": "Each edit was read by hand and is meant to keep the behavior. Files whose SHA-256 a record names are unchanged.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nThis is the change of 65ca0ec584a5, put on the present line without the two commits that repeated a fix the line already had.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835"
+    },
+    {
+      "change_id": "lrxlrysqxnsnuowtkxpkosumpsolklkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear Clippy findings in the proof engine",
+      "body": "Small rewrites in seven files, each read by hand. Two suggestions were wrong here and have a reason beside them: a single range that covers a whole text is no list of indices, and two gap rules with the same body stay separate rules. mod.rs, strings.rs and throwables.rs are unchanged, because records name their SHA-256.\n\nJob 20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e ran the proof-tier tests of every file except heap.rs on the first version. Nine of ten passed. The tenth, box_office_examples_compare_as_their_boundary_diffs_say, could not start there, because a job has no Gradle. It passed in run bae26f7efbc340f484d1bb9217773f06 in the workspace.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nThis is the change of 1d065ff773ea, put on the present line without the two commits that repeated a fix the line already had.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835"
     }
   ],
   "logs": {

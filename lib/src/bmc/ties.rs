@@ -562,10 +562,9 @@ impl Engine<'_> {
         }
         // The classes whose static state the code reads are initialized, or have no initializer to run.
         for c in uses.iter() {
-            if !matches!(path.classes.get(c), Some(ClassState::Done | ClassState::Assumed)) {
-                if self.cp.is_application(c) && !crate::shared::initializers(self.cp, c)?.is_empty() {
-                    return None;
-                }
+            if !matches!(path.classes.get(c), Some(ClassState::Done | ClassState::Assumed))
+                && self.cp.is_application(c) && !crate::shared::initializers(self.cp, c)?.is_empty() {
+                return None;
             }
         }
         // The receiver: nothing reads it after the call, so what the call leaves in it is no part of the outcome.
