@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T21:56:15.706Z",
-  "duration_seconds": 274852,
+  "ended": "2026-12-31T22:00:11.060Z",
+  "duration_seconds": 275087,
   "stats": {
     "turns": 17,
-    "api_calls": 537,
-    "tool_calls": 910,
+    "api_calls": 557,
+    "tool_calls": 947,
     "tool_errors": 15,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 1045122,
-      "output_tokens": 213959,
-      "cache_read_input_tokens": 128844852,
+      "input_tokens": 1063012,
+      "output_tokens": 221628,
+      "cache_read_input_tokens": 134832834,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 485,
-    "Bash": 406,
+    "exec": 505,
+    "Bash": 423,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T21:56:15.706Z",
+      "ended": "2026-12-31T22:00:11.060Z",
       "turns": 5,
-      "api_calls": 225,
+      "api_calls": 245,
       "usage": {
-        "input_tokens": 285986,
-        "output_tokens": 73607,
-        "cache_read_input_tokens": 34311836,
+        "input_tokens": 303876,
+        "output_tokens": 81276,
+        "cache_read_input_tokens": 40299818,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 289991
+      "peak_context_tokens": 307621
     }
   ],
   "log": {
-    "sha256": "864382af021b184472a91bf671eb9485e36108aa318a0f3ea19a3c432bfde17c",
-    "bytes": 7070071,
-    "lines": 4181,
+    "sha256": "5220e225da1b3c72d39db82f2cd20ced51d6da720634cb2e49e841bd7419e8a1",
+    "bytes": 7237649,
+    "lines": 4348,
     "gzip_bytes": null,
-    "cutId": "e3de1a094345d16bf1d03ca3cb49eedec5523630b2373b37d30e25d90e2a7dc9",
+    "cutId": "3cbf79cae31dca3700ded2b22f635f91d42b0373ca7e9db8809b06a39231c0ab",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -206,6 +206,14 @@
       "summary": "Read one checkpoint receipt independently of progress output",
       "body": "Require one complete standalone receipt for the selected destination and range. Skip unrelated JSON values as units. Check the existing TMPDIR and fallback behavior in process without launching a checkpoint.\n\nThe new guard failed against aa08fbd57519 in 818d30fac4ec43e7bec89520586e245a. Run 9172e4f5030f43678627e1d7614a302f passed 325 targets with 13 skips and 256 agreeing replays. No publication or slow suite ran.\n\n- Escapes esc-47b3d063ffb042048db16353e34d7f1c. Mixed receipt guard matched and was demonstrated against the previous implementation.",
       "log_sha256": "864382af021b184472a91bf671eb9485e36108aa318a0f3ea19a3c432bfde17c"
+    },
+    {
+      "change_id": "kmqnwkqkyxtswpvxrlunrynptslsouom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every provider interface and flag optional tool conflicts",
+      "body": "Inventory a named provider through strict interface selections. Filter operations before probing and share probes across interfaces. Limit reduced mode to absent or unpinned optional tools. Report each blocking requirement explicitly.\n\nRun d68db856d1b24ca08b1f6df26f0a58f4 against aa08fbd57519 passed 324 targets with 13 skips and 257 agreeing replays. All three new tests passed on their first attempts. A stand-in checkout with the proposed P4 declarations from 88ea9c1645d1 checked 29 interfaces across seven providers without probing or loading code. The slower suite has not run.\n\n- Escapes esc-47b3d063ffb042048db16353e34d7f1c. First-pass receipt guard matched. Recorded the fix at e06e0a8c3891.",
+      "log_sha256": "5220e225da1b3c72d39db82f2cd20ced51d6da720634cb2e49e841bd7419e8a1"
     }
   ],
   "logs": {
@@ -350,6 +358,15 @@
       "lines": 4181,
       "gzip_bytes": null,
       "cutId": "e3de1a094345d16bf1d03ca3cb49eedec5523630b2373b37d30e25d90e2a7dc9",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "5220e225da1b3c72d39db82f2cd20ced51d6da720634cb2e49e841bd7419e8a1": {
+      "url": null,
+      "bytes": 7237649,
+      "lines": 4348,
+      "gzip_bytes": null,
+      "cutId": "3cbf79cae31dca3700ded2b22f635f91d42b0373ca7e9db8809b06a39231c0ab",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

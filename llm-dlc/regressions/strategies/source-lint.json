@@ -12,6 +12,14 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "Apply a reduced fallback only to absent or unpinned optional tools.",
+      "tests": ["replay:source-lint:made-up/plugin-policy"],
+      "rule": "lib/tools/plugin_tools.py::blocks",
+      "origin": "synthetic",
+      "expected": "Conflicting pins, drift, inconclusive observations and incompatibility block the check even when a missing dependency could reduce functionality."
+    },
+    {
+      "strategy": "replay",
       "claim": "Compare plugin bounds with the declared pin and the observed version independently.",
       "tests": ["replay:source-lint:made-up/plugin-tools"],
       "rule": "lib/tools/plugin_tools.py::assess",
@@ -22,6 +30,7 @@
       "strategy": "deterministic test",
       "claim": "Use only the selected interface and operation declarations, with local evidence from reviewed probes.",
       "tests": [
+        "lib/tools/test_source_lint.py::Lint.test_provider_inventory_scopes_interfaces_and_probes",
         "lib/tools/test_source_lint.py::Lint.test_plugin_tools_bind_declarations_without_attaching_providers",
         "lib/tools/test_source_lint.py::Lint.test_plugin_tools_reject_unmapped_and_conflicting_requirements_before_dispatch"
       ],
