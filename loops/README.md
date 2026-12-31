@@ -48,7 +48,15 @@ The commands read visible files without starting work or contacting a service.
 
 Declare the adapter in a `component.toml` beside it and bind it to its project in the [catalog](../.itl/plugins.toml).
 `itl plugins explain --interface loop-review/v1 --project java` shows the [contract](loop-review.toml) and settings.
-The launchers don't read the catalog yet and keep their twelve entries.
+[`plugin_review.py`](plugin_review.py) asks through the catalog and gives the same answers as a loop's own launcher.
+
+```sh
+python3 loops/plugin_review.py --project pelican compare cover-only cover-and-title
+python3 loops/plugin_review.py --project java --set page_size=4 list
+python3 loops/plugin_review.py --project java --selection > saved.json   # then --replay saved.json list
+```
+
+Add the code of a new adapter to its `ADAPTERS`. The launchers stay, and don't read the catalog.
 
 Use the [shared reader](run_review.py) and [optional HTML renderer](run_html.py) from a loop's own `runs/review.py`.
 Supply an explicit catalog and comparison function. They own eligibility, public source selection and domain interpretation.

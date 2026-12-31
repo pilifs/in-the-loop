@@ -14,28 +14,19 @@ class HarnessPlugins(unittest.TestCase):
         self.assertEqual(report["problems"], [])
         self.assertGreaterEqual(report["selections"], 4)
 
-    def test_a_listed_client_is_known_by_its_queue_name_and_an_unlisted_one_is_refused(self):
+    def test_a_client_is_known_by_its_queue_name_and_only_for_what_it_declares(self):
         exposed = {name for name in itl_plugins.load(ROOT).manifests if name.startswith("harness.")}
-        self.assertEqual(exposed, {"harness.codex", "harness.pi"})
-        self.assertLessEqual(exposed, {harness_plugins.provider(client) for client in agent_client.ADAPTERS})
-        for client in ("codex", "pi"):
+        self.assertEqual(exposed, {harness_plugins.provider(client) for client in agent_client.ADAPTERS})
+        for client in agent_client.ADAPTERS:
             report = harness_plugins.named(client)
             self.assertEqual((report["selected_by"], report["operations"]), ("exact ID", ["plan"]))
             self.assertEqual(report["answers"]["authorized"], "unknown")
-        for client in ("claude", "unknown"):
-            with self.assertRaisesRegex(itl_plugins.PluginError, "is not listed"):
-                harness_plugins.named(client)
-        with self.assertRaisesRegex(itl_plugins.PluginError, "does not provide|is not declared"):
+            self.assertEqual(report["public"], ["factory.clients.harness_plan.propose"])
+            self.assertEqual("Not eligible for any queue role." in report["limits"], client in agent_client.OFFLINE_CLIENTS)
+        with self.assertRaisesRegex(itl_plugins.PluginError, "is not listed"):
+            harness_plugins.named("unknown")
+        with self.assertRaisesRegex(itl_plugins.PluginError, "is not declared"):
             harness_plugins.named("pi", "harness-execution/v1")
-
-    def test_declared_entry_points_exist_and_pi_says_what_its_plan_refuses(self):
-        # A test may import a provider. The resolver never does.
-        self.assertEqual(harness_plugins.named("codex")["public"], ["factory.clients.agent_client.plan"])
-        self.assertTrue(callable(agent_client.plan))
-        self.assertFalse(agent_client.plan("pi", "fixture/local", "low")["queueEligible"])
-        with self.assertRaises(agent_client.Problem):
-            agent_client.plan("pi", "gpt-6.3-astra", "low")
-        self.assertIn("Not eligible for any queue role.", harness_plugins.named("pi")["limits"])
 
     def test_both_reviews_keep_twelve_entries_and_need_no_agent(self):
         catalog = itl_plugins.load(ROOT)
