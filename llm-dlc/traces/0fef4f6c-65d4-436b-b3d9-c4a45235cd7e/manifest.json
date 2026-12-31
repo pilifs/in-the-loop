@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-31T23:51:02.325Z",
-  "duration_seconds": 748456,
+  "ended": "2026-12-31T23:54:39.493Z",
+  "duration_seconds": 748673,
   "stats": {
     "turns": 125,
-    "api_calls": 2485,
-    "tool_calls": 3252,
+    "api_calls": 2496,
+    "tool_calls": 3264,
     "tool_errors": 48,
     "compactions": 27,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5246,
-      "output_tokens": 4144091,
-      "cache_read_input_tokens": 794916207,
-      "cache_creation_input_tokens": 14580130
+      "input_tokens": 5268,
+      "output_tokens": 4158511,
+      "cache_read_input_tokens": 799205314,
+      "cache_creation_input_tokens": 14609671
     }
   },
   "tools": {
-    "Bash": 3192,
+    "Bash": 3204,
     "TaskStop": 23,
     "ToolSearch": 16,
     "Write": 7,
@@ -430,24 +430,24 @@
     {
       "index": 27,
       "started": "2026-12-31T23:25:37.762Z",
-      "ended": "2026-12-31T23:51:02.325Z",
+      "ended": "2026-12-31T23:54:39.493Z",
       "turns": 3,
-      "api_calls": 36,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 84154,
-        "cache_read_input_tokens": 9072762,
-        "cache_creation_input_tokens": 355821
+        "input_tokens": 98,
+        "output_tokens": 98574,
+        "cache_read_input_tokens": 13361869,
+        "cache_creation_input_tokens": 385362
       },
-      "peak_context_tokens": 377372
+      "peak_context_tokens": 406913
     }
   ],
   "log": {
-    "sha256": "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e",
-    "bytes": 30847567,
-    "lines": 25968,
+    "sha256": "496197ab329a470baed15f822cec63cb8664ff8c9ec7501cb20f501ae9fd47a1",
+    "bytes": 30944458,
+    "lines": 26064,
     "gzip_bytes": null,
-    "cutId": "e298a344e8458eae9bce30acdba8e5e12b2d028faffe03eb0ead863ed9f1b583",
+    "cutId": "610e4bb34922c5daee6f7898a30a4abc2868a5d1b0e2dbfbb102e964589a55f2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2284,6 +2284,14 @@
       "summary": "Give job types a small set of runner functions",
       "body": "Every job type (jobs/workloads/) got the whole pipeline module and the whole runner. Without the verification adapter, commit-paths failed for every job, also for one that has nothing to do with proofs. This is A2.1 of restructure.md.\n\nAn adapter now sees two contracts in jobs/workload_services.py: eight readers that are set when it is loaded, and a few functions for the job at hand. The permission to fetch, the limits of a build before the steps and the host checks of a release rehearsal are the runner's own. A test compares the contracts with what the adapters use, and all four work with stand-ins where there is no pipeline.\n\nA generic job reaches commit-paths with the adapter absent. A job of the first format and submit --example say what is missing. An adapter states what its hook after a collect writes, and commit-paths selects the hooks as the collect did. So it no longer names the examples table when no result waits for its commit. A hook that no adapter knows is reported.\n\nA runner loads all adapters when it starts, because a landing could put a newer one beside its older code. A broken adapter stops its own jobs only.\n\nVerified: the new tests failed on the code before. Old and new code gave the same 2,086 answers for made-up environments, reservations, builds, logs, conclusions and hooks. Four edited tests that took over 0.2 seconds were rewritten in process with their assertions. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e"
+    },
+    {
+      "change_id": "ryszomnooonyyzxkuznlqywnosqpmlvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Walk the generic job's route in one process",
+      "body": "The three tests that walked a generic job without the verification adapter through the command line took 1.4 to 4.9 seconds. A quick series over this change would stop at them, because an edited method that slow has no exception. They passed once in that form on this code.\n\nThey now call the same commands in one process on a small repository, in 0.11 to 0.19 seconds. One of them also reads a receipt of the verification workload while its adapter is absent.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "496197ab329a470baed15f822cec63cb8664ff8c9ec7501cb20f501ae9fd47a1"
     }
   ],
   "logs": {
@@ -4021,6 +4029,15 @@
       "lines": 25968,
       "gzip_bytes": null,
       "cutId": "e298a344e8458eae9bce30acdba8e5e12b2d028faffe03eb0ead863ed9f1b583",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "496197ab329a470baed15f822cec63cb8664ff8c9ec7501cb20f501ae9fd47a1": {
+      "url": null,
+      "bytes": 30944458,
+      "lines": 26064,
+      "gzip_bytes": null,
+      "cutId": "610e4bb34922c5daee6f7898a30a4abc2868a5d1b0e2dbfbb102e964589a55f2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

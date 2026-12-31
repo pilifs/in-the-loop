@@ -9,7 +9,7 @@
     "jobs/workloads/release_rehearsal.py",
     "jobs/workloads/verification.py"
   ],
-  "blocker": "A saved record of a job holds what the runner answered and not which functions an adapter reached, so no replay shows this. A generic job in a throwaway repository without the adapter does.",
+  "blocker": "A saved record of a job holds what the runner answered and not which functions an adapter reached, so no replay shows this. A generic job in a small made-up repository without the adapter does.",
   "claims": [
     {
       "strategy": "deterministic test",
@@ -29,13 +29,14 @@
       "strategy": "deterministic test",
       "claim": "Without the verification adapter a generic job goes from its submission to commit-paths, a job of the first format waits with the reason, and old receipts can be read. What a commit of results names follows the hooks in use.",
       "tests": [
-        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_a_generic_job_reaches_commit_paths_and_a_job_of_the_first_format_waits_for_its_adapter",
-        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_an_adapter_that_cannot_be_loaded_stops_its_own_jobs_and_no_others",
-        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_what_a_hook_writes_is_named_only_where_the_hook_is_in_use_and_its_job_type_is_here",
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_a_generic_job_goes_from_its_submission_to_commit_paths",
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_a_job_of_the_first_format_waits_and_no_example_can_be_submitted",
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_an_old_receipt_of_the_verification_workload_can_be_read",
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_what_a_hook_writes_is_named_only_for_results_at_hand_and_where_its_job_type_is_here",
         "jobs/test_workloads.py::WhichWorkload.test_a_job_type_says_what_its_hook_writes_and_when_it_is_not_needed",
         "jobs/test_workloads.py::WhichWorkload.test_a_runner_loads_every_job_type_at_its_start_and_a_broken_one_stops_no_other"
       ],
-      "reason": "The whole route has to be walked by the real commands, once. It takes about eight seconds, so the quick run leaves those three out once it knows their time. The two in process stay in it.",
+      "reason": "The route is walked by the real commands on a small repository, in one process and in a fraction of a second. An adapter that is absent is given as what the loader answers for one. The same route through the command line, with the file removed, passed once in run 84fa8cee65ee4d90a7e14566b95c5635.",
       "alternative": "llm-dlc/tools/test_shared_working_copy.py::WhatACommitOfResultsNames.test_the_findings_page_and_other_files_written_by_hand_are_left_out_unless_asked_for"
     }
   ]

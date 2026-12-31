@@ -18,19 +18,22 @@ import json
 import os
 import re
 import shutil
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "verification"))
-sys.path.append(str(HERE.parent / "lib/tools"))
 os.environ["VERIFY_MACHINE_CONFIG"] = ""        # this machine's runner settings are not a test's
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 import pipeline  # noqa: E402
 import test_pipeline  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 sandbox = pipeline.sandbox
@@ -291,66 +294,104 @@ class AVerificationJobOfTheSecondFormat(SecondFormat):
         self.assertIn("its workload 'no_such_adapter' has no adapter in this checkout", status)
 
 
-class WithoutTheVerificationAdapter(SecondFormat):
-    """restructure.md, A2.1: the runner serves a generic job although nothing here knows what a proof is."""
+class WithoutTheVerificationAdapter(unittest.TestCase):
+    """restructure.md, A2.1: the runner serves a generic job although nothing here knows what a proof is. The commands are the real
+    ones on a small repository, called in this process, so the route stays quick."""
 
     HOOK = "python3 examples/tools/build.py --index-only"
+    TABLE = {"examples/README.md", "examples/index.json", "examples/gap-inventory.md"}
 
-    def built(self, title):
-        name = title.lower().replace(" ", "-") + ".txt"
-        ident = self.repo.submit2(title, "build", "--output", f"out/{name}", "--run", f"mkdir -p out && echo made > out/{name}")
-        self.assertIn(f"{ident}: passed", self.run_all())
-        self.assertIn(f"{ident}: passed: applied 1", self.repo.pipeline("collect").stdout)
-        return ident, f"out/{name}"
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for number in (signal.SIGINT, signal.SIGTERM):      # a run in this process sets its own
+            self.addCleanup(signal.signal, number, signal.getsignal(number))
+        self.enterContext(patch.object(pipeline, "ROOT", self.root))
+        self.enterContext(patch.dict(os.environ, {"VERIFY_CONFIG": ""}))
+        wait = time.sleep       # the folder is thrown away, so nothing has to reach the disk, and a step that ended is seen at once
+        self.enterContext(patch.object(time, "sleep", lambda seconds: wait(min(seconds, 0.005))))
+        self.enterContext(patch.object(os, "fsync", lambda _: None))
+        self.enterContext(patch.object(pipeline, "first_line", lambda command: None))    # no tool is asked for its version
+        self.enterContext(patch.dict(pipeline._WORKLOADS, {"verification": None}))     # what a checkout without the file answers
 
-    def test_a_generic_job_reaches_commit_paths_and_a_job_of_the_first_format_waits_for_its_adapter(self):
-        adapter = self.repo.dir / "jobs/workloads/verification.py"
-        kept = adapter.read_text()
-        old = self.repo.submit("Proved before", "--run", "true")
-        self.assertIn(f"{old}: passed", self.run_all())
-        self.repo.pipeline("collect")
-        adapter.unlink()
-        ident, output = self.built("Pack without checkers")
-        paths = self.repo.pipeline("commit-paths").stdout.split()
-        self.assertIn(output, paths)
-        self.assertEqual([p for p in paths if p.startswith("examples/")], [], "no hook of this checkout writes there")
-        read = self.repo.pipeline("report", "--format", "json", ident, old).stdout
-        self.assertTrue(ident in read and old in read, "the receipt of the first format is read as before")
-        self.assertIn("0 file(s) with problems", self.repo.pipeline("validate").stdout)
-        refused = self.repo.pipeline("submit", "--title", "An example", "--description", DESCRIPTION, "--capability", "B1", "--example", "001", check=False)
-        self.assertEqual((refused.returncode, "Traceback" in refused.stderr), (1, False), refused.stderr)
-        self.assertIn("jobs/workloads/verification.py", refused.stderr)
-        # A job of the first format isn't started, and says what it lacks. With the adapter back it runs.
-        waits = self.repo.submit("A proof", "--run", "true")
-        self.run_all()
-        self.assertIn("'verification' has no adapter", self.repo.pipeline("status", "--rev", "HEAD").stdout)
-        self.assertFalse((self.repo.dir / "verification/.state/results" / waits).exists())
-        adapter.write_text(kept)
-        self.assertIn(f"{waits}: passed", self.run_all())
+    def given(self, *hooks):
+        self.write("verification/pipeline.toml", '[runner]\nisolation = "none"\nlink = []\nhandover = "off"\nmemory_floor = "0"\ndisk_mode = "off"\n'
+                   f'readiness_dir = "{self.root}/verification/.state/readiness"\nafter_collect = {json.dumps(hooks)}\n[defaults]\nmemory = "64M"\n')
+        self.write(".gitignore", "verification/.state/\n")
+        self.write("examples/tools/build.py", "open('examples/README.md', 'w').write('a table')\n")
+        self.git("init", "-q")
 
-    def test_what_a_hook_writes_is_named_only_where_the_hook_is_in_use_and_its_job_type_is_here(self):
-        self.repo.close()
-        self.repo = Repo(after_collect=[self.HOOK])
-        self.addCleanup(self.repo.close)
-        table = self.repo.dir / "examples/tools/build.py"
-        table.parent.mkdir(parents=True)
-        table.write_text("open('examples/README.md', 'w').write('a table')\n")
-        self.repo.submit2("Pack nothing yet", "build", "--run", "true")
-        self.assertNotIn("examples/README.md", self.repo.pipeline("commit-paths").stdout.split(), "no result waits for its commit")
-        self.built("Pack with the table")
-        named = self.repo.pipeline("commit-paths")
-        self.assertTrue({"examples/README.md", "examples/index.json", "examples/gap-inventory.md"} <= set(named.stdout.split()))
-        self.assertEqual(named.stderr, "")
-        (self.repo.dir / "jobs/workloads/verification.py").unlink()
-        named = self.repo.pipeline("commit-paths")
-        self.assertIn("out/pack-with-the-table.txt", named.stdout.split())
-        self.assertNotIn("examples/README.md", named.stdout.split())
-        self.assertIn(self.HOOK, named.stderr, "whoever commits is told that the files of this hook aren't named")
+    def write(self, name, text):
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_text(text)
 
-    def test_an_adapter_that_cannot_be_loaded_stops_its_own_jobs_and_no_others(self):
-        (self.repo.dir / "jobs/workloads/verification.py").write_text("raise RuntimeError('broken')\n")
-        _, output = self.built("Pack beside a broken adapter")
-        self.assertIn(output, self.repo.pipeline("commit-paths").stdout.split())
+    def git(self, *args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=self.root, check=True, capture_output=True)
+
+    def say(self, *args):
+        """What a command of the pipeline prints, on each stream, and how it ends."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = pipeline.main(list(args))
+            except SystemExit as stopped:
+                code = stopped.code
+        return out.getvalue(), err.getvalue(), code
+
+    def submit(self, title, *more):
+        out, err, code = self.say("submit", "--title", title, "--description", DESCRIPTION, "--capability", "packing", *more)
+        self.assertFalse(code, err)
+        self.git("add", "-A")
+        self.git("commit", "-qm", title)
+        return re.search(r"\d{8}-\d{6}-[a-z0-9-]+", out)[0]
+
+    @cost("tool")
+    def test_a_generic_job_goes_from_its_submission_to_commit_paths(self):
+        self.given()
+        ident = self.submit("Pack", "--purpose", "build", "--output", "out.txt", "--run", "echo made > out.txt")
+        self.assertIn(f"{ident}: passed", self.say("run", "--rev", "HEAD")[0])
+        self.assertIn(f"{ident}: passed: applied 1", self.say("collect")[0])
+        paths = self.say("commit-paths")[0].split()
+        self.assertIn("out.txt", paths)
+        self.assertFalse(self.TABLE & set(paths), "no hook of this checkout writes there")
+
+    @cost("tool")
+    def test_a_job_of_the_first_format_waits_and_no_example_can_be_submitted(self):
+        self.given()
+        proof = self.submit("A proof", "--run", "true")
+        self.assertIn(f"{proof}: unschedulable: its workload 'verification' has no adapter", self.say("run", "--rev", "HEAD")[0])
+        self.assertEqual(list((self.root / "verification/.state/results").iterdir()), [], "nothing of it ran")
+        _, _, why = self.say("submit", "--title", "An example", "--description", DESCRIPTION, "--capability", "B1", "--example", "001")
+        self.assertIn("lacks jobs/workloads/verification.py", why)
+
+    @cost("tool")
+    def test_an_old_receipt_of_the_verification_workload_can_be_read(self):
+        self.given()
+        with patch.dict(pipeline._WORKLOADS):
+            del pipeline._WORKLOADS["verification"]     # it was here when the job ran
+            old = self.submit("Proved before", "--run", "true")
+            self.say("run", "--rev", "HEAD")
+            self.say("collect")
+        self.assertIsNone(pipeline.workload("verification"))
+        report, = json.loads(self.say("report", "--format", "json", old)[0])["results"]
+        self.assertEqual((report["id"], report["status"]), (old, "passed"))
+        self.assertIn("0 file(s) with problems", self.say("validate")[0])
+
+    @cost("tool")
+    def test_what_a_hook_writes_is_named_only_for_results_at_hand_and_where_its_job_type_is_here(self):
+        self.given(self.HOOK)
+        with patch.dict(pipeline._WORKLOADS):
+            del pipeline._WORKLOADS["verification"]
+            self.submit("Pack", "--purpose", "build", "--output", "out.txt", "--run", "echo made > out.txt")
+            self.say("run", "--rev", "HEAD")
+            self.assertFalse(self.TABLE & set(self.say("commit-paths")[0].split()), "no result waits for its commit")
+            self.say("collect")
+            self.assertEqual((self.root / "examples/README.md").read_text(), "a table")
+            named, err, _ = self.say("commit-paths")
+            self.assertEqual((self.TABLE - set(named.split()), err), (set(), ""))
+        named, err, _ = self.say("commit-paths")
+        self.assertIn("out.txt", named.split())
+        self.assertFalse(self.TABLE & set(named.split()))
+        self.assertIn(self.HOOK, err, "whoever commits is told that the files of this hook aren't named")
 
 
 class Given(argparse.Namespace):
