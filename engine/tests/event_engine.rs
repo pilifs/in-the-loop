@@ -462,9 +462,8 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
     let rule = StepProgress::new(1.0, 100.0, 2.0).unwrap();
     let batches = [[poll(0, 3.)], [sample(0, 0, None)], [poll(0, 7.)]];
     let mut writer = segments::create(&path, ID, rule).unwrap();
-    let mut number = 0;
     // Once in the first segment, which starts with a header, and once after a rotation.
-    for (round, first) in [(0, 0), (1, 2)] {
+    for (number, (round, first)) in [(0, 0), (1, 2)].into_iter().enumerate() {
         let seen = (writer.head().clone(), writer.committed_bytes());
         let pin = writer.generation().clone();
         let mut ends = vec![seen.clone()];
@@ -554,7 +553,6 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         assert!(part.group::<Input>(ends[2].1).unwrap().is_none());
         assert_eq!(part.previous().is_some(), round == 1);
         writer = writer.stage().unwrap().activate().unwrap();
-        number += 1;
     }
     drop(writer);
     fs::remove_dir_all(path).unwrap();
@@ -2143,11 +2141,11 @@ fn gate_recovery_preserves_missing_inputs_and_all_known_blockers() {
 fn parallel_cutovers_match_independent_replay_across_uneven_groups() {
     use precedence::{rollout::cutovers, Finding::*, Gate, Source, State, Step, Visibility::*};
     let steps: Vec<_> = (0..158).map(|i: u32| Step {
-        supported: i % 23 != 0,
-        selected: i % 5 != 0,
-        visibility: if i % 3 == 0 { Later } else if i % 7 == 0 { Unknown } else { Earlier },
-        sources: vec![Source(i.checked_sub(1).filter(|_| i % 4 != 0), i % 17 == 0, i % 19 == 0),
-                      Source(i.checked_sub(13).filter(|_| i % 6 == 0), false, false)],
+        supported: !i.is_multiple_of(23),
+        selected: !i.is_multiple_of(5),
+        visibility: if i.is_multiple_of(3) { Later } else if i.is_multiple_of(7) { Unknown } else { Earlier },
+        sources: vec![Source(i.checked_sub(1).filter(|_| !i.is_multiple_of(4)), i.is_multiple_of(17), i.is_multiple_of(19)),
+                      Source(i.checked_sub(13).filter(|_| i.is_multiple_of(6)), false, false)],
     }).collect();
     let labels: Vec<_> = (0..steps.len()).map(|i| [i % 3 == 1, i % 7 == 2, i % 4 != 1]).collect();
     let cuts: Vec<_> = (0..151).filter(|i| i % 11 != 3).collect();
@@ -3416,7 +3414,7 @@ fn monotone_budget_windows_match_full_replay_at_every_tick() {
     let terms = |multiplier| Terms { budget: Policy { multiplier, floor: 1.25 }, threshold: 2. };
     let row = |i: usize| {
         let estimate = (i % 19 + 1) as f64 / 7.;
-        let explicit = (i % 11 == 0).then_some(5.25);
+        let explicit = i.is_multiple_of(11).then_some(5.25);
         let ceiling = 3. + (i % 13) as f64 / 3.;
         let before = explicit.unwrap_or((4. * estimate).max(1.25)).min(ceiling);
         let stages = [None, Some(0.), Some(2.), Some(3.75)].into_iter().enumerate().map(|(k, cap)| {
@@ -3429,8 +3427,8 @@ fn monotone_budget_windows_match_full_replay_at_every_tick() {
             };
             Stage { explicit: cap, before: limit, elapsed }
         }).collect();
-        let request = (i % 17 != 0).then_some(Request { estimate, explicit, ceiling, before, stages });
-        Row { group: (i % 4) as u8, request, signal: None, passed: i % 3 == 0, linked: None }
+        let request = (!i.is_multiple_of(17)).then_some(Request { estimate, explicit, ceiling, before, stages });
+        Row { group: (i % 4) as u8, request, signal: None, passed: i.is_multiple_of(3), linked: None }
     };
     let index = Index::new(terms(4.), (0..121).map(row).collect()).unwrap();
     let grid = Grid { first: 16, last: 64, scale: 16 };
@@ -4185,7 +4183,7 @@ mod stall_comparison {
         let same = Trace { timeout: 0., last: Some(1.), samples: vec![
             Reading(1., None, 1), Reading(1., Some(0.), 2), Reading(1., Some(0.), 2),
         ] };
-        let (clock, _) = Timeline::verify(vec![1.; 3], 12., 0., &[same.clone()]).unwrap();
+        let (clock, _) = Timeline::verify(vec![1.; 3], 12., 0., std::slice::from_ref(&same)).unwrap();
         assert_eq!(clock.replay(0., 0.), Ok(Complete { samples: 3, stop: Some((2, Stop::Stalled)) }));
         assert_eq!(Timeline::verify(vec![1.; 4], 12., 0., &[same]).unwrap_err(), Invalid::AfterStop);
         let hard = Trace { timeout: 9., last: Some(2.), samples: Vec::new() };

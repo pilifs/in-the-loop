@@ -148,6 +148,14 @@
       "summary": "Give both Rust workspaces one list of Clippy rules",
       "body": "clippy-lint.toml leaves out nine rules on shape and layout and lists the style findings that stay in files whose SHA-256 a record names. Factory passes the rules on the command line, because lib/Cargo.toml is such a file too. An entry that no longer matches is a finding.\n\nFrom a review of the Ruff work: a symlinked ruff.toml is refused in a preview as well, and a path in ruff.toml that matches nothing is reported as stale-path, so a move cannot silently drop an exclusion. A test helper reads the runtime record of a replay again. The open review of B023 is written down in factory/lint.md.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77"
+    },
+    {
+      "change_id": "qsoklkstzsykvmpwuwnsvorszqwktxrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the engine workspace to zero Clippy findings",
+      "body": "Small rewrites without a change in behavior. Two reads in the Git hook stay unbuffered: a buffer would take in message text after the subcommand, which the hook must never read. The reason now stands beside them.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77"
     }
   ],
   "logs": {

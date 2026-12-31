@@ -22,6 +22,8 @@ fn word<'a>(bytes: &mut impl Iterator<Item = io::Result<u8>>, choices: &[&'a [u8
     Err("missing Git command".into())
 }
 
+// A buffer would hold the message text after the subcommand.
+#[allow(clippy::unbuffered_bytes)]
 fn command(input: impl Read) -> Result<&'static str> {
     let mut bytes = input.take(64 * 1024).bytes();
     word(&mut bytes, &[])?; // argv[0]
@@ -54,6 +56,8 @@ fn executable(pid: u32, file: &Path) -> Result<bool> {
 
 /// The installed wrapper runs in one /bin/sh directly under Git. Do not
 /// search further up the tree for any Git that happens to be running.
+// As in `command`, nothing past the script is read.
+#[allow(clippy::unbuffered_bytes)]
 fn git_process(root: &Path, common: &Path, hook: &str, action: &str) -> Result<(u32, u64)> {
     let shell = process("self")?.0;
     if !executable(shell, Path::new("/bin/sh"))? { return Err("unknown hook parent".into()); }

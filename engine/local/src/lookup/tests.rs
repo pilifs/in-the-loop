@@ -81,7 +81,9 @@ struct Dice(u64);
 
 impl Dice {
     fn roll(&mut self, sides: u64) -> u64 {
-        (self.0 ^= self.0 << 13, self.0 ^= self.0 >> 7, self.0 ^= self.0 << 17);
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
         self.0 % sides
     }
 }
@@ -282,7 +284,7 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
         ("a listing less", Box::new(|| edit(tip.clone(), &|bytes| {
             let text = String::from_utf8(bytes).unwrap();
             let at = text.find("\"tables\":[").unwrap() + 10;
-            format!("{}{}", &text[..at], &text[text.find("]}}").map_or(at, |end| end)..]).into_bytes()
+            format!("{}{}", &text[..at], &text[text.find("]}}").unwrap_or(at)..]).into_bytes()
         }))),
     ];
     let next = || session(100 + fs::metadata(dir.join("events")).unwrap().len());

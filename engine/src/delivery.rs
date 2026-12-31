@@ -73,7 +73,7 @@ impl Plan {
     fn check(&self, state: &State) -> Result<(), Error> {
         let end = state.acknowledged.saturating_add(self.width).min(self.items.len());
         if state.acknowledged > self.items.len()
-            || (state.acknowledged != self.items.len() && state.acknowledged % self.width != 0)
+            || (state.acknowledged != self.items.len() && !state.acknowledged.is_multiple_of(self.width))
             || (state.issued != state.acknowledged && state.issued != end)
         {
             return Err(Error::InvalidState);
