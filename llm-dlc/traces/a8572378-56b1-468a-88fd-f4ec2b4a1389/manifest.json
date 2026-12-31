@@ -1,0 +1,127 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+  "status": "open",
+  "title": "CI tooling configuration audit",
+  "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-31T21:10:43.743Z",
+  "ended": "2026-12-31T21:17:09.331Z",
+  "duration_seconds": 386,
+  "stats": {
+    "turns": 6,
+    "api_calls": 10,
+    "tool_calls": 30,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 135295,
+    "usage": {
+      "input_tokens": 22,
+      "output_tokens": 20071,
+      "cache_read_input_tokens": 821577,
+      "cache_creation_input_tokens": 116158
+    }
+  },
+  "tools": {
+    "Bash": 27,
+    "Agent": 1,
+    "ToolSearch": 1,
+    "WebSearch": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-31T21:10:43.743Z",
+      "ended": "2026-12-31T21:17:09.331Z",
+      "turns": 6,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 20071,
+        "cache_read_input_tokens": 821577,
+        "cache_creation_input_tokens": 116158
+      },
+      "peak_context_tokens": 135295
+    }
+  ],
+  "log": {
+    "sha256": "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4",
+    "bytes": 248797,
+    "lines": 231,
+    "gzip_bytes": null,
+    "cutId": "fdac50462622b9d6094024df0a2a082cdeee622942ab307cedc5ca25f36e6933",
+    "generation": 1,
+    "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
+  },
+  "subagents": [
+    {
+      "agent": "agent-a4e4e4c05ce12d39e",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 3,
+        "tool_calls": 4,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 46460,
+        "usage": {
+          "input_tokens": 8,
+          "output_tokens": 8074,
+          "cache_read_input_tokens": 46746,
+          "cache_creation_input_tokens": 46456
+        }
+      },
+      "log": {
+        "sha256": "fd68c5cf94a793e36ca83a935db423df4e70514ac22e22d243ef1baec9fc2a9b",
+        "bytes": 99874,
+        "lines": 30,
+        "gzip_bytes": null,
+        "cutId": "da7e1f99a4af7096cd6e5bd7a474ea86d6b0ef5510ad92eed11bcfd904912127",
+        "generation": 1,
+        "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389/agent-a4e4e4c05ce12d39e"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "pkplvvwworptzymqqqyvyuxzpqyzxyqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preview managed tool upgrades and rollback with readiness keys",
+      "body": "Derive Ruff and Nextest release proposals from the existing checked request. Use reviewed stable versions and archive digests, retain source restrictions and reject mismatched rollback inputs. Report both pins and immutable installation paths without touching the queue, files or installations.\n\nRun fd15685535284ad3ab6e2687caff60ab passed 322 targets with 13 skips. All 252 replays agreed. Round trips restored the original pins for both tools. Lint and guide checks passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. Command inventory guard matched in the changed run and focused run e214e8d46c15408a955c126a8606e46b.",
+      "log_sha256": "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4"
+    }
+  ],
+  "logs": {
+    "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4": {
+      "url": null,
+      "bytes": 248797,
+      "lines": 231,
+      "gzip_bytes": null,
+      "cutId": "fdac50462622b9d6094024df0a2a082cdeee622942ab307cedc5ca25f36e6933",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "fd68c5cf94a793e36ca83a935db423df4e70514ac22e22d243ef1baec9fc2a9b": {
+      "url": null,
+      "bytes": 99874,
+      "lines": 30,
+      "gzip_bytes": null,
+      "cutId": "da7e1f99a4af7096cd6e5bd7a474ea86d6b0ef5510ad92eed11bcfd904912127",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389/agent-a4e4e4c05ce12d39e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

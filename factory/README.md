@@ -12,6 +12,8 @@ python3 factory change explain PATH  # where new work belongs
 python3 factory change callers PATH  # who still uses an entry point
 python3 factory tools lint           # check lint tools for drift
 python3 factory tools sync lint testing --dry-run  # preview both groups together
+python3 factory tools upgrade --help  # preview a release and its readiness request
+python3 factory tools rollback --help # preview a previous pin
 python3 factory tools show rustc     # local version, development pin and installer
 python3 factory lint --changed       # Ruff, TOML and affected Cargo workspaces
 python3 factory change check         # what would stop a commit

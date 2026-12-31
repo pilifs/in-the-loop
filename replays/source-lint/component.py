@@ -3,8 +3,9 @@ from pathlib import Path
 
 import source_lint
 import toolchains
+import tool_updates
 
-WATCH = [source_lint, toolchains]
+WATCH = [source_lint, toolchains, tool_updates]
 
 
 def history():
@@ -13,6 +14,8 @@ def history():
 
 
 def answer(given):
+    if isinstance(given, dict) and "releases" in given:
+        return [tool_updates.direction(*pair) for pair in given["releases"]]
     if isinstance(given, dict) and "sync" in given:
         return [toolchains.sync_action(**item) for item in given["sync"]]
     if isinstance(given, dict) and "install" in given:

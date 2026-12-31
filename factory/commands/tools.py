@@ -97,3 +97,43 @@ def sync(group, *more: "GROUP", dry_run=False):
             detail = f"{spec['installer']}  {spec.get('package', row['tool'])}  {row['state']}  {detail}"
         lines.append(f"{row['action']}  {row['tool']}  {pin}  {detail}".rstrip())
     return Answer(lines, data, code=LATER if data["blocked"] else 0)
+
+
+def change_preview(tool, **kwargs):
+    try:
+        data = load("tool_updates").preview(ROOT, tool, **kwargs)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    except OSError as error:
+        raise Refused(str(error), LATER) from None
+    platform = data["platform"]
+    old, new = data["current"], data["proposed"]
+    lines = [f"{data['action'].title()} preview · {tool} {old['exact']} to {new['exact']}",
+             "Groups  " + ", ".join(data["groups"]),
+             f"Keep request  {old[platform]['readiness']}",
+             f"{data['request'].title()}  {data['requestPath']}",
+             f"[tools.{tool}]  # change only exact",
+             f'exact = "{new["exact"]}"', f"[tools.{tool}.{platform}]",
+             *(f'{key} = "{value}"' for key, value in new[platform].items()),
+             "No changes made. Use --json for the readiness operation and both pins."]
+    return Answer(lines, data)
+
+
+@command("tools upgrade")
+def upgrade(tool, version, *, sha256: "HEX", url: "URL" = None):
+    """Preview a newer Ruff or Nextest release and its readiness operation.
+
+    Supply the published SHA-256 and, for Ruff, the PyPI wheel URL. Nextest uses its release URL.
+    Stable X.Y.Z versions only. No downloads, submissions, edits or installations.
+    """
+    return change_preview(tool, version=version, sha256=sha256, url=url)
+
+
+@command("tools rollback")
+def rollback(tool, key):
+    """Preview a return to an earlier Ruff or Nextest release by its full readiness key.
+
+    Use the saved key from the previous pin. The request must still match this tool and recipe.
+    No downloads, submissions, edits or installations.
+    """
+    return change_preview(tool, rollback=key)

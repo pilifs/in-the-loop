@@ -268,6 +268,74 @@ readiness = "{key}"
         wheel.unlink()
         self.assertEqual(self.cli("tools", "sync", "lint")["tools"][0]["action"], "keep")
 
+    def test_release_previews_round_trip_the_pin_without_writes(self):
+        import readiness
+        import tool_updates
+
+        manifest = (ROOT / "toolchains.toml").read_text().split("[dependencies]")[0] + "[dependencies]\nlint = []\n"
+        original = toolchains.read(ROOT)["tools"]
+        platform = toolchains.PLATFORM
+        for name in toolchains.MANAGED:
+            key = original[name][platform]["readiness"]
+            path = f"verification/readiness/{key}.json"
+            self.put(path, (ROOT / path).read_text())
+        self.enterContext(patch.object(toolchains.subprocess, "run", side_effect=AssertionError))
+        self.enterContext(patch.object(toolchains, "readiness_store", side_effect=AssertionError))
+        self.enterContext(patch.object(toolchains, "store", side_effect=AssertionError))
+
+        def files():
+            return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+        for name in ("ruff", "nextest"):
+            current = original[name]
+            pin = current[platform]
+            old = current["exact"]
+            version = old.rsplit(".", 1)[0] + "." + str(int(old.split(".")[-1]) + 1)
+            url = pin["url"].replace(old, version)
+            cmd = ["tools", "upgrade", name, version, "--sha256", "a" * 64]
+            if name == "ruff":
+                cmd += ["--url", url]
+            self.put("toolchains.toml", manifest)
+            before = files()
+            change = self.cli(*cmd)
+            self.assertEqual(before, files())
+            new = change["proposed"][platform]
+            self.assertEqual(change["current"], current)
+            self.assertEqual(change["request"], "submit")
+            self.assertEqual(new["url"], url)
+            self.assertEqual(readiness.key(change["operation"]), new["readiness"])
+            self.assertFalse(readiness.problems(change["operation"]))
+            self.assertNotEqual(change["previousPath"], change["proposedPath"])
+            self.assertEqual(change["groups"], ["lint" if name == "ruff" else "testing"])
+            pending = self.put(change["requestPath"], json.dumps(change["operation"]))
+            self.assertEqual(self.cli(*cmd)["request"], "reuse")
+            updated = manifest.replace(f'exact = "{old}"', f'exact = "{version}"')
+            for field, value in pin.items():
+                updated = updated.replace(value, new[field])
+            self.put("toolchains.toml", updated)
+            before = files()
+            reverse = self.cli("tools", "rollback", name, pin["readiness"])
+            self.assertEqual(reverse["proposed"], current)
+            self.assertEqual(reverse["proposedPath"], change["previousPath"])
+            self.assertEqual(reverse["request"], "reuse")
+            self.assertEqual(before, files())
+            pending.write_text(json.dumps(dict(change["operation"], level="other")))
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                tool_updates.preview(self.root, name, rollback=pin["readiness"])
+            pending.unlink()
+
+        self.put("toolchains.toml", manifest)
+        key = original["nextest"][platform]["readiness"]
+        for kwargs in (dict(rollback="../bad"), dict(rollback=key), dict(version="latest"),
+                       dict(version="0.0.1"), dict(version="99.0.0", sha256="bad"),
+                       dict(version="99.0.0", sha256="b" * 64, url=original["ruff"][platform]["url"])):
+            with self.assertRaises(ValueError):
+                tool_updates.preview(self.root, "ruff", **kwargs)
+        with self.assertRaisesRegex(ValueError, "outside Factory"):
+            tool_updates.preview(self.root, "git", version="99.0.0")
+        with self.assertRaises(FileNotFoundError):
+            tool_updates.preview(self.root, "ruff", rollback="b" * 64)
+
     def test_manifest_rejects_bad_fields_and_matches_readiness(self):
         doc = toolchains.read(ROOT)
         for name in toolchains.MANAGED:

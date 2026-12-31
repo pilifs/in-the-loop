@@ -5,9 +5,25 @@
     "factory/commands/lint.py",
     "factory/commands/tools.py",
     "lib/tools/source_lint.py",
-    "lib/tools/toolchains.py"
+    "lib/tools/toolchains.py",
+    "lib/tools/tool_updates.py"
   ],
   "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Distinguish upgrades, unchanged pins and rollbacks for stable releases.",
+      "tests": ["replay:source-lint:made-up/upgrades"],
+      "rule": "lib/tools/tool_updates.py::direction",
+      "origin": "synthetic",
+      "expected": "Use numeric release components, including when one field gains a digit."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preview both directions with matching immutable readiness operations.",
+      "tests": ["lib/tools/test_source_lint.py::Lint.test_release_previews_round_trip_the_pin_without_writes"],
+      "reason": "The command must restore both original pins and paths, reject damaged and unrelated requests and leave files untouched. A direction comparison cannot check those bindings.",
+      "alternative": "replay:source-lint:made-up/upgrades"
+    },
     {
       "strategy": "replay",
       "claim": "Keep matching tools and require prepared inputs for managed changes.",

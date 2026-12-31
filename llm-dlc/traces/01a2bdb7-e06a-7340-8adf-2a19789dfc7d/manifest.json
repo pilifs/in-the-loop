@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T21:14:48.234Z",
-  "duration_seconds": 272365,
+  "ended": "2026-12-31T21:20:48.281Z",
+  "duration_seconds": 272725,
   "stats": {
-    "turns": 13,
-    "api_calls": 375,
-    "tool_calls": 619,
+    "turns": 14,
+    "api_calls": 402,
+    "tool_calls": 665,
     "tool_errors": 11,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 851076,
-      "output_tokens": 160068,
-      "cache_read_input_tokens": 98524111,
+      "input_tokens": 878441,
+      "output_tokens": 168784,
+      "cache_read_input_tokens": 101518767,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 328,
-    "Bash": 273,
+    "exec": 354,
+    "Bash": 293,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T21:14:48.234Z",
-      "turns": 1,
-      "api_calls": 63,
+      "ended": "2026-12-31T21:20:48.281Z",
+      "turns": 2,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 91940,
-        "output_tokens": 19716,
-        "cache_read_input_tokens": 3991095,
+        "input_tokens": 119305,
+        "output_tokens": 28432,
+        "cache_read_input_tokens": 6985751,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 97421
+      "peak_context_tokens": 124502
     }
   ],
   "log": {
-    "sha256": "a189dd8d82b7642e8ae577dcc735343e7dbde269f66814904c062cbd38e43832",
-    "bytes": 5292890,
-    "lines": 2942,
+    "sha256": "54cd347a9a1540d4cb99fc0fe35aecb847aa51e99eafc6858b4afa758c82c2f2",
+    "bytes": 5542670,
+    "lines": 3152,
     "gzip_bytes": null,
-    "cutId": "8bf17e1b1035658192ca23bac820cf35f6949224b041b78f43f3a75a6492cce0",
+    "cutId": "b6474bd4683654e8e1804b614fc65ab6dbff6d6ef4ec5cd692414208ff61d1cd",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -157,6 +157,14 @@
       "summary": "Sync pinned tool groups from readiness inputs (verification pending)",
       "body": "Preview and apply each tool once across selected groups. Reuse exact matches, leave external installers manual and validate the selected operation and local bytes before publishing. The watcher handles missing inputs.\n\nJob 20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315 checks the real Nextest release in scratch. The GitHub release source is unlisted under the runner warning policy. Source permissions are unchanged.\n\nRun ab65b5ab6bc344a0862c47d30c9fb38e passed 322 targets with 13 skips and 251 matching replays. Verified preview, install and reuse with a real Ruff wheel. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Both command inventory and action parity guards matched.",
       "log_sha256": "a189dd8d82b7642e8ae577dcc735343e7dbde269f66814904c062cbd38e43832"
+    },
+    {
+      "change_id": "pkplvvwworptzymqqqyvyuxzpqyzxyqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preview managed tool upgrades and rollback with readiness keys",
+      "body": "Derive Ruff and Nextest release proposals from the existing checked request. Use reviewed stable versions and archive digests, retain source restrictions and reject mismatched rollback inputs. Report both pins and immutable installation paths without touching the queue, files or installations.\n\nRun fd15685535284ad3ab6e2687caff60ab passed 322 targets with 13 skips. All 252 replays agreed. Round trips restored the original pins for both tools. Lint and guide checks passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. Command inventory guard matched in the changed run and focused run e214e8d46c15408a955c126a8606e46b.",
+      "log_sha256": "54cd347a9a1540d4cb99fc0fe35aecb847aa51e99eafc6858b4afa758c82c2f2"
     }
   ],
   "logs": {
@@ -247,6 +255,15 @@
       "lines": 2942,
       "gzip_bytes": null,
       "cutId": "8bf17e1b1035658192ca23bac820cf35f6949224b041b78f43f3a75a6492cce0",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "54cd347a9a1540d4cb99fc0fe35aecb847aa51e99eafc6858b4afa758c82c2f2": {
+      "url": null,
+      "bytes": 5542670,
+      "lines": 3152,
+      "gzip_bytes": null,
+      "cutId": "b6474bd4683654e8e1804b614fc65ab6dbff6d6ef4ec5cd692414208ff61d1cd",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

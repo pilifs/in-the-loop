@@ -40,6 +40,11 @@ def require(condition, message):
 MANAGED = {"ruff": ("python-wheel", "ruff"), "nextest": ("archive", "cargo-nextest")}
 
 
+def nextest_url(version):
+    release = "cargo-nextest-" + version
+    return f"https://github.com/nextest-rs/nextest/releases/download/{release}/{release}-x86_64-unknown-linux-gnu.tar.gz"
+
+
 def validate_pin(name, spec):
     installer, _ = MANAGED[name]
     pin = spec.get(PLATFORM)
@@ -52,9 +57,7 @@ def validate_pin(name, spec):
         require(pin["url"].startswith("https://files.pythonhosted.org/") and pin["url"].endswith(".whl"),
                 "invalid Ruff artifact")
     else:
-        release = "cargo-nextest-" + spec["exact"]
-        require(pin["url"] == f"https://github.com/nextest-rs/nextest/releases/download/{release}/{release}-x86_64-unknown-linux-gnu.tar.gz",
-                "invalid nextest release URL")
+        require(pin["url"] == nextest_url(spec["exact"]), "invalid nextest release URL")
 
 
 def read(root):
@@ -292,22 +295,42 @@ def readiness_store():
     return local
 
 
-def prepared(root, info):
-    """Accept a job view or a locally satisfied request. Never start a resolver."""
+def request_file(root, key):
+    require(isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key), "expected a full readiness key")
+    path = root.resolve() / "verification/readiness" / (key + ".json")
+    require(path.resolve() == path, "expected a regular readiness request")
+    return path
+
+
+def request(root, key):
     import readiness
 
-    name, key = info["tool"], info["readiness"]
+    operation = json.loads(request_file(root, key).read_text())
+    try:
+        valid = isinstance(operation, dict) and not readiness.problems(operation) and readiness.key(operation) == key
+    except (KeyError, TypeError, AttributeError):
+        valid = False
+    require(valid, f"readiness operation does not match its key {key}")
+    return operation
+
+
+def pinned_request(root, info):
+    name = info["tool"]
     variable, filename = VIEWS[name]
-    path = root / "verification/readiness" / (key + ".json")
-    operation = json.loads(path.read_text())
+    operation = request(root, info["readiness"])
     expected = dict(path=filename, url=info["url"], sha256=info["sha256"])
-    if (not isinstance(operation, dict) or operation.get("schema") != "itl-readiness-operation/v1"
-            or operation.get("view") != {"env": variable} or operation.get("pinned") != [expected]
-            or not isinstance(operation.get("describes"), dict)
+    if (operation.get("view") != {"env": variable} or operation.get("pinned") != [expected]
             or operation["describes"].get("version") != info["version"]
-            or operation["describes"].get("platform") != info["platform"]
-            or readiness.key(operation) != key):
+            or operation["describes"].get("platform") != info["platform"]):
         raise ValueError(f"{name} readiness operation does not match its pin")
+    return operation
+
+
+def prepared(root, info):
+    """Accept a job view or a locally satisfied request. Never start a resolver."""
+    pinned_request(root, info)
+    key = info["readiness"]
+    variable, filename = VIEWS[info["tool"]]
     if view := os.environ.get(variable):
         source = Path(view) / filename
     else:

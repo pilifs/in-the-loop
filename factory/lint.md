@@ -65,6 +65,40 @@ environment. Some older installers follow moving releases. Check their results a
   Keep executable commands out of the manifest. Use `python3 factory lint toolchains.toml` to validate it
   without running the tools.
 
+## Preview an upgrade or rollback
+
+For Ruff or Nextest, start with a reviewed stable release in `X.Y.Z` form and its published
+lowercase SHA-256. Use the Linux x86-64 GNU archive for Nextest. For Ruff, supply the matching
+manylinux x86-64 wheel URL from PyPI. The [preview](../lib/tools/tool_updates.py) uses those
+inputs offline. It cannot establish that the release exists or that the publisher supplied the digest.
+
+```sh
+python3 factory tools upgrade nextest VERSION --sha256 HEX
+python3 factory tools upgrade ruff VERSION --sha256 HEX --url WHEEL_URL
+python3 factory tools rollback ruff PREVIOUS_READINESS_KEY
+```
+
+Both commands are read-only. They inspect the current manifest and saved requests without probing
+tools, submitting jobs or installing anything. Use `--json` for the `factory-tool-change/v1` report.
+It gives both tool tables, affected groups, paths relative to the tool store, and the complete
+`operation` for the proposed release. Keep the previous full key from `current.linux-x86_64.readiness`.
+The key identifies the original request. It differs from the archive checksum.
+
+1. Review the proposed version, URL, digest and request together. The task and source restrictions
+   carry forward. A newer release needs a different archive digest. A rollback needs an older
+   release with a saved request matching the same recipe. A missing or modified request stops it.
+2. For `request=submit`, give the JSON **operation field alone** to the
+   [consumer submission](../jobs/README.md#setup-a-running-case-asks-for) as
+   `--needs-readiness FILE`. Check the resulting key against the preview. For `request=reuse`,
+   retain the existing file. Reuse says nothing about availability on this machine.
+3. To adopt a reviewed proposal, change only `exact` and the platform fields of that tool in
+   [toolchains.toml](../toolchains.toml). Keep other fields, older requests and installations.
+   Validate with `python3 factory lint toolchains.toml`, preview sync for the listed groups, then
+   [sync and check those groups](#synchronize-tool-groups). Commit new requests and jobs with the pin.
+
+For externally managed tools, review version, package, installer and related pins together
+with `tools show TOOL`. Their installers and version formats vary.
+
 ## Synchronize tool groups
 
 ```sh
