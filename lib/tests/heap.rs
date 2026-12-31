@@ -1469,15 +1469,22 @@ fn a_required_field_under_an_output_relation_is_unresolved_until_approved_and_th
         claim.observations.push(field);
         claim
     };
-    let check = |build: &str, claim: &jvmcontract::spec::CanonicalClaim| jvmcontract::spec::heap::check(claim, &root.join("before"), &root.join(build)).expect("supported");
+    // One claim is judged under no approval and under three. The proof is the same each time, so it is made once and then stored.
+    let proofs = tempfile::tempdir().unwrap();
+    let judged = |build: &str, claim: &jvmcontract::spec::CanonicalClaim| {
+        let mut reused = jvmcontract::spec::heap::Reused::default();
+        let o = jvmcontract::spec::heap::check_with(claim, &root.join("before"), &root.join(build), Some(proofs.path()), &mut reused).expect("supported");
+        (o, reused.exact.is_some())
+    };
+    let check = |build: &str, claim: &jvmcontract::spec::CanonicalClaim| judged(build, claim).0;
     // Without the relation, rounding up is refuted in the price as left.
     let o = check("rounded", &claim_of(dollars_and_cents()));
     assert_eq!(o.verdict, V::Refuted, "{o:?}");
     assert_eq!(state_of(&o, "field:p.cents"), ObservationState::Refuted, "{o:?}");
     // Under the relation, the contract still requires equality: unresolved, never verified, until a person approves.
     let mut claim = claim_of(rounded_up());
-    let o = check("rounded", &claim);
-    assert_eq!(o.verdict, V::Unresolved, "{o:?}");
+    let (o, stored) = judged("rounded", &claim);
+    assert_eq!((o.verdict, stored), (V::Unresolved, false), "{o:?}");
     assert_eq!(state_of(&o, "field:p.cents"), ObservationState::Unresolved);
     assert_eq!(state_of(&o, "result"), ObservationState::Preserved);
     assert!(o.problem.as_deref().unwrap().contains("compares field:p.cents in place of equality"), "{o:?}");
@@ -1490,8 +1497,8 @@ fn a_required_field_under_an_output_relation_is_unresolved_until_approved_and_th
     // Approved, by its path or the object's: changed with approval where it holds, refuted where it doesn't.
     for approved in ["field:p.cents", "field:p"] {
         claim.contract.approved_changes = vec![ApprovedChange { observation: approved.into(), text: "rounded up to whole dollars".into() }];
-        let o = check("rounded", &claim);
-        assert_eq!(o.verdict, V::Verified, "{approved}: {o:?}");
+        let (o, stored) = judged("rounded", &claim);
+        assert_eq!((o.verdict, stored), (V::Verified, true), "{approved}: an approval asks for no other proof: {o:?}");
         assert_eq!(state_of(&o, "field:p.cents"), ObservationState::ChangedWithApproval);
         assert_eq!(state_of(&o, "exception"), ObservationState::Preserved);
     }
