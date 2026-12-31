@@ -1,6 +1,5 @@
 """Disposable joint rehearsal. Invented dispatch, intake and campaign identities share one Work journal."""
 from contextlib import contextmanager
-from pathlib import Path
 import subprocess
 import time
 from unittest.mock import patch

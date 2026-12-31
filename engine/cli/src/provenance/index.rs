@@ -146,15 +146,15 @@ fn select(root: &Path, rows: &Rows, wanted: &HashSet<&str>, windows: bool) -> Re
 fn indexed(root: &Path, head: &str, wanted: &HashSet<&str>, windows: bool) -> Result<(Vec<Message>, bool)> {
     let mut rows = Rows::open(&directory(root, true)?, "writer-v1")?;
     if rows.cursor.is_some() {
-        match advance(root, head, &mut rows) {
-            Ok(()) => match select(root, &rows, wanted, windows) {
+        // A rewind or fork can invalidate the checkpoint.
+        if advance(root, head, &mut rows).is_ok() {
+            match select(root, &rows, wanted, windows) {
                 // Repeating an over-budget selection after a rebuild buys
                 // nothing. Only damaged rows justify a second pass here.
                 Err(e) if matches!(e.downcast_ref::<itl_local::work::Trouble>(),
                     Some(itl_local::work::Trouble::Rows(_))) => {}
                 result => return result,
-            },
-            Err(_) => {} // A rewind or fork can invalidate the checkpoint.
+            }
         }
         rows.clear()?;
     }

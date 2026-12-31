@@ -1,5 +1,5 @@
 """Which alternatives reached debate, and what would a wider choice have offered?"""
-from debate_question import Debate, CAP, KEEP, POLL
+from debate_question import Debate, CAP, KEEP, POLL  # noqa: F401  Others read it through this module.
 import rivals
 from rivals_review import DESIGN, FACTORS, PREVIOUS
 

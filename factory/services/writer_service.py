@@ -26,7 +26,7 @@ TRIED = "ITL_MAINTENANCE_TRIED"
 # so a tool that goes there needs its own row.
 FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py",
            "build/jobs", "build/landing", "build/libs", "build/observability", "build/orchestration", "build/publication",
-           "build/scripts", "planning/briefs", "planning/intake",
+           "build/commands", "planning/briefs", "planning/intake",
            "projects/java-proof-workflow/workflow", "projects/java-proof-workflow/workloads")
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", "factory/older/sync.py", "factory/older/sync_commands/writer.py", "factory/services/writer_service.py",

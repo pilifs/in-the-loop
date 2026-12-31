@@ -142,7 +142,6 @@ def readings(h,c,events,p,i,source,table,identical,refs):
 
 
 def assess(h,c,events,p,i,source,table,refs):
-    t = c["inquest"]
     keys = books(p,i)
     identical = pairs.identities(h,c,events,source,table,keys,"inquest","witness")
     readings(h,c,events,p,i,source,table,identical,refs)

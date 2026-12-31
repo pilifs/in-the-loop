@@ -798,7 +798,7 @@ fn what_an_agent_runs_joins_its_session_and_nobody_elses() {
         assert_eq!((&lineage[0], &last["source"], &last["id"]), (job, &json!(source), &job["call"]));
         if source == "hook/codex" {
             assert_eq!((lineage.len(), &lineage[1]["id"]), (3, &result));
-            assert_eq!(events(&["--from", result.as_str().unwrap(), "--kind", "ToolStarted"]), [last.clone()]);
+            assert_eq!(events(&["--from", result.as_str().unwrap(), "--kind", "ToolStarted"]), std::slice::from_ref(last));
         } else {
             assert_eq!(lineage.len(), 2);
         }

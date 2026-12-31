@@ -450,7 +450,6 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(sync.stored_digest(sync.CheckCache(redact, path=None), broken), "unreadable")
 
     def test_a_manifest_key_that_is_no_digest_touches_no_file_and_a_log_that_cannot_be_read_is_left_where_it_is(self):
-        import gzip
         with self.at(self.a):
             (self.a / ".gitignore").write_text("llm-dlc/traces/*/logs/\n")
             kept = self.stored_log("session-x", b'{"a sound": "log"}\n')
@@ -1055,7 +1054,8 @@ class Workspaces(unittest.TestCase):
     def test_resolving_one_host_object_writes_zero_workspace_files_and_skips_unrelated_object(self):
         # Acceptance 3: resolving one verified host object creates zero workspace payload files
         # and does not touch or read the unrelated host object.
-        import artifacts, gzip
+        import artifacts
+        import gzip
         data1, data2 = b'{"obj": 1}\n', b'{"obj": 2}\n'
         with self.at(self.a):
             b = self.base_dir / "b"
@@ -1093,7 +1093,8 @@ class Workspaces(unittest.TestCase):
     def test_single_digest_materialization_and_corrupt_evicted_withdrawn_resealed_handling(self):
         # Acceptance 4: explicit single-digest materialization creates exactly one verified file,
         # and corrupt, evicted, withdrawn, or resealed inputs receive the appropriate recovery or refusal.
-        import artifacts, gzip
+        import artifacts
+        import gzip
         data1, data2, data3 = b'{"n": 1}\n', b'{"n": 2}\n', b'{"n": 3}\n'
         with self.at(self.a):
             b = self.base_dir / "b"

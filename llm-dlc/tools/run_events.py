@@ -4,7 +4,7 @@ from pathlib import Path
 
 from factory.landing.commit_writer import key
 from factory_events import Group, checked_link, fields, identity
-from factory_launch import destination
+from factory_launch import destination  # noqa: F401  Others read it through this module.
 from factory.landing.writer_ledger import Ledger, fact_document
 import writer_events
 

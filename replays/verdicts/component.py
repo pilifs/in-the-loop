@@ -1,5 +1,4 @@
 """The verdict on each question of a published assessment, and its outcome, as its review recorded them."""
-import json
 from pathlib import Path
 
 import finite_review

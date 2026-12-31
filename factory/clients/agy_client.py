@@ -339,7 +339,7 @@ def _bind_conv(ac, conv: str, session: str, cwd: Path, model: str, effort: str, 
         return (f"the client resumed conversation {turn.thread}, and session {session} is bound to "
                 f"{before.get('thread')}: the turn was ended and the binding left as it was")
     ac.bind(session, cwd, client="agy", thread=turn.thread, folder=str(cwd), workspace=str(ac.root_of(cwd)),
-            model=model, effort=effort, attempts=n, attempt=str(attempt),
+            model=model, effort=effort, attempts=n, attempt=str(attempt), pending=turn.pending,
             **({"started": ac.now()} if not before else {}), **({"parent": parent} if parent else {}))
     return None
 
@@ -377,7 +377,7 @@ def _read_agy_stream(ac, events, attempt: Path, session: str, cwd: Path, model: 
                     observe("check_conversation", ev["init"]["conversation_id"], "init")
                 observe("binding", turn.thread)
                 ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
-                         "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
+                         "thread_id": turn.thread, "model": model, "cwd": str(cwd), **ac.after_missed(before)})
         elif kind == "step_update":
             step = ev.get("step_update") or {}
             # The display can synthesize a tool use for a terminal update.
@@ -429,6 +429,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
         raise ac.Problem(f"the parent session {session} has no bound conversation to resume")
     if before and before.get("client") != "agy":
         raise ac.Problem(f"session {session} is bound to {before.get('client')}: a session keeps its client")
+    before = ac.settled(session, cwd, before)
     n = int((before or {}).get("attempts") or 0) + 1
     attempt = ac.attempt_path(session, cwd, n)
     turn = ac.Turn(session, cwd, attempt, client="agy", resumed=(before or {}).get("thread"))
@@ -446,15 +447,10 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)},
              "client": "agy", "model": model, "effort": effort,
              **({"compactAt": compact_at} if compact_at else {}),
-             "resumed": (before or {}).get("thread"), "started": ac.now()}
+             "resumed": (before or {}).get("thread"), "started": ac.now(), **ac.after_missed(before)}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
     argv, observe = ac.observed_launch(env, turn, n, given, sandbox, command)
-    try:
-        child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                 stderr=open(turn.stderr, "w"), text=True)
-    except OSError as e:
-        observe("failed")
-        raise ac.Problem(f"could not start {argv[0]}: {e.strerror}")
+    child = ac.launch(turn, n, before, argv, env, observe)
     cancelled: list[int] = []
 
     def stop(signum, _frame):
@@ -481,7 +477,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
             _emit_client_report(ac, session, denial)
             turn.error = f"tool permission denied: {denial}"[:2000]
     if before or turn.thread:
-        ac.bind(session, cwd, attempts=n, attempt=str(attempt),
+        ac.bind(session, cwd, attempts=n, attempt=str(attempt), pending=None,
                 last={"ended": ac.now(), "exit": code, "result": turn.ended and not turn.error},
                 **({"tokens": turn.totals} if turn.totals else {}))
     if turn.thread and not mismatch and not cancelled:

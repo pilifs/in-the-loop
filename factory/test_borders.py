@@ -10,7 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import borders  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class Borders(unittest.TestCase):

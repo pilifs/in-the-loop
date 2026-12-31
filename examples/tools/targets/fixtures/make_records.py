@@ -16,7 +16,6 @@ Rerunning it rewrites them; the recorded ones change only with the JDK or the jv
 
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys

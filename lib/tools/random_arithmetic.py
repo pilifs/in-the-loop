@@ -499,7 +499,7 @@ class Method:
         d, e = r.choice(SMALL + [45, 60, 360, 1000]), r.choice(SMALL)
         known = r.choice([n(d), n(d), n(d), n(-d), f"({b} < 0 ? {n(d)} : {n(e)})", f"({b} & 3) + {n(d)}"])
         x = r.choice([a, a, a, f"{a} * {n(e)}", f"{a} + {b}", f"-{a}", f"{a} / {n(e)}"])
-        self.lines += [f"{kind} x = {x}, y = {known};", f"{kind} g = {r.choice([f'{name}(x, y)', f'{name}(x, y)', f'{name}(y, x)', f'common(x, Math.abs(y))'])};"]
+        self.lines += [f"{kind} x = {x}, y = {known};", f"{kind} g = {r.choice([f'{name}(x, y)', f'{name}(x, y)', f'{name}(y, x)', 'common(x, Math.abs(y))'])};"]
         self.names += [("x", kind), ("g", kind)]
         for k in range(r.randint(1, 3)):
             z = r.choice(["x", "y", a])
@@ -729,14 +729,14 @@ class Method:
         lines += [empty] if r.random() < .8 else [f"try {{ {'char' if text else of} no = {first.format(0)}; }} catch ({'StringIndexOutOfBoundsException' if text else 'ArrayIndexOutOfBoundsException'} e) {{ return -3; }}"]
         for k in range(r.randint(0, 3)):
             if text:
-                lines.append(r.choice([f"v = v + v.charAt({at()});", f"v = v.substring({at()});", f"if (v.charAt({at()}) == v.charAt({at()})) v = v.substring(0, 1);", f"if (v.compareTo(\"b0\") > 0) v = \"b\" + v;",
+                lines.append(r.choice([f"v = v + v.charAt({at()});", f"v = v.substring({at()});", f"if (v.charAt({at()}) == v.charAt({at()})) v = v.substring(0, 1);", "if (v.compareTo(\"b0\") > 0) v = \"b\" + v;",
                                        f"v = {self.word('int')} + v;", "v = v.toLowerCase();", f"StringBuilder all{k} = new StringBuilder(v); all{k}.append('b').append(v); all{k}.setCharAt({at()}, 'z'); v = all{k}.toString();"]))
             else:
-                own = [f"v[{at()}] ^= {cell()};", f"for (int i = 1; i < v.length; i++) v[i] &= v[i - 1];"] if flags else [
-                    f"v[{at()}]++;", f"v[{at()}] += {self.word(wide)};", f"for (int i = 1; i < v.length; i++) v[i] += v[i - 1];",
+                own = [f"v[{at()}] ^= {cell()};", "for (int i = 1; i < v.length; i++) v[i] &= v[i - 1];"] if flags else [
+                    f"v[{at()}]++;", f"v[{at()}] += {self.word(wide)};", "for (int i = 1; i < v.length; i++) v[i] += v[i - 1];",
                     f"for (int i = 1; i < v.length; i++) if (v[i - 1] > v[i]) {{ {of} t = v[i]; v[i] = v[i - 1]; v[i - 1] = t; }}"]
                 lines.append(r.choice(own + [
-                    f"v[{at()}] = {cell()};", f"v[{at()}] = v[{at()}];", f"if ({self.condition()}) v[{at()}] = {cell()};", f"System.arraycopy(v, 0, v, {long} - 1, 1);", f"System.arraycopy(v, 1, v, 0, v.length - 1);",
+                    f"v[{at()}] = {cell()};", f"v[{at()}] = v[{at()}];", f"if ({self.condition()}) v[{at()}] = {cell()};", f"System.arraycopy(v, 0, v, {long} - 1, 1);", "System.arraycopy(v, 1, v, 0, v.length - 1);",
                     f"v = Arrays.copyOf(v, v.length + {r.choice([0, 1, 2])});", "v = v.clone();", f"v = Arrays.copyOfRange(v, {at()}, v.length);" if of in ("byte", "char") else "v[0]--;" if not flags else "v[0] = !v[0];", f"{of}[] w{k} = v; w{k}[{at()}] = {cell()};", f"Arrays.fill(v, {at()}, v.length, {cell()});",
                     f"{of}[] w{k} = new {of}[v.length]; for (int i = 0; i < v.length; i++) w{k}[v.length - 1 - i] = v[i]; if (Arrays.equals(v, w{k})) v[0] = {cell()}; else v = w{k};"]))
         for k in range(r.randint(1, 3)):

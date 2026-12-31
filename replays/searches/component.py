@@ -12,7 +12,7 @@ import result_format
 WATCH = [checker_output]
 ROOT = Path(__file__).resolve().parents[2]
 code: Path  # the revision selected by replay.components
-schema = json.loads((code / "examples/schema/result.schema.json").read_text())
+schema = json.loads((code / "examples/schema/result.schema.json").read_text())  # noqa: F821  The replay runner sets it.
 validator = validator_for(schema)(schema["properties"]["search"])
 
 

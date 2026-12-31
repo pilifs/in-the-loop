@@ -152,9 +152,11 @@ def reassess(measurement, specs, approvals, *, prior):
         failures=[]
         outside=0
         for before in old:
-            k=digest(before[0]); after=new[k]
+            k=digest(before[0])
+            after=new[k]
             for field in spec["fields"]:
-                cell=(k,field);i=columns.index(field)
+                cell=(k,field)
+                i=columns.index(field)
                 expected=permitted.get(cell,before[i])
                 outside+=cell not in permitted
                 if digest(after[i])!=digest(expected):

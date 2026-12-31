@@ -12,7 +12,6 @@ import unittest
 from cost_tier import cost
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 HELPER = Path(__file__).resolve().parents[1] / "tests/fixtures/application-core/compile.py"
 

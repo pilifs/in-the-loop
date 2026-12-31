@@ -9,9 +9,7 @@ vectors, four negative bytecode controls, and the five-archive compatibility-mat
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
-import shutil
 import struct
 import sys
 import tempfile
@@ -23,7 +21,7 @@ if str(FOLLOW_UPS) not in sys.path:
     sys.path.insert(0, str(FOLLOW_UPS))
 
 from stream_machine import Arr, Deployment, J, Machine, Obj, Refuse, Sym  # noqa: E402
-from stripe_relation import Lz4Stream, P5, Shapes, State, check_scalar, same  # noqa: E402
+from stripe_relation import Lz4Stream, P5, State, check_scalar, same  # noqa: E402
 import warm_premise  # noqa: E402
 
 STREAM_ABSTRACT = "net/jpountz/xxhash/StreamingXXHash32"

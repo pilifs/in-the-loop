@@ -64,7 +64,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from transfer_budget import (ATTEMPTS_CEILING, BACKOFF_CEILING, EARLIER_SLACK_MS, LARGE_BYTES, RECEIPT_LATE,
+from transfer_budget import (ATTEMPTS_CEILING, BACKOFF_CEILING, EARLIER_SLACK_MS, LARGE_BYTES, RECEIPT_LATE,  # noqa: F401  Others read it through this module.
                              SLOT_HELD_LONG, Budget, Busy, backoff, budget, classify, home, hosts_own, settings)
 
 
@@ -103,7 +103,7 @@ def peak(rows: list[dict], only_writes: bool = False) -> int:
         if only_writes and not r.get("write"):
             continue
         try:
-            start = datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%S.%fZ")
+            start = datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%S.%fZ")  # noqa: DTZ007  Only differences are read.
         except (KeyError, ValueError):
             continue
         held = r["held_ms"] if "held_ms" in r else max(0.0, (r.get("ms") or 0) - EARLIER_SLACK_MS)
@@ -162,7 +162,7 @@ def custody(days: float = 7) -> dict | None:
         return None
     try:
         since = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        took, parse = [], lambda t: datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ").timestamp()
+        took, parse = [], lambda t: datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
         for r in archive.db.execute("SELECT sealed_at, verified_at FROM objects WHERE state='remote_verified' AND verified_at>=?", (since,)):
             took.append(parse(r["verified_at"]) - parse(r["sealed_at"]))
         now, ages = time.time(), {"under 1 h": 0, "1 h to 1 d": 0, "over 1 d": 0}

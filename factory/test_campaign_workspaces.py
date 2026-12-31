@@ -1,7 +1,6 @@
 """CAM-03 on a disposable jj repository and journal. Every agent, receipt and edit is invented."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 import shutil
 import subprocess

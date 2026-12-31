@@ -896,7 +896,7 @@ def main(words):
             steps(record)
             rows = record.catch_up()
         # Without a scenario nobody can take it for a demonstration
-        kept = dict(at=datetime.date.today().isoformat(), scenario=None, sources=rows, versions=dict({part: found[0] for part, found in versions.items()}, tree=evidence.tree()))
+        kept = dict(at=datetime.date.today().isoformat(), scenario=None, sources=rows, versions=dict({part: found[0] for part, found in versions.items()}, tree=evidence.tree()))  # noqa: DTZ011  The machine's day.
         (Path(words[0]) / f"{name}.json").write_text(json.dumps(kept, separators=(",", ":"), sort_keys=True) + "\n")
         print(f"{name}: {len(rows)} records")
     return 0

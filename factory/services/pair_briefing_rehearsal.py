@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import secrets
 import signal
-import socket
 import sys
 import tempfile
 from threading import Event, Thread
@@ -20,7 +19,6 @@ if __name__ == "__main__" and not __package__:
     sys.path[0] = str(Path(__file__).resolve().parents[2])
 
 from factory import ROOT
-from factory.contracts.pairs_briefing_v1 import check as wire
 from factory.operational import pairs_wire
 from factory.rules.pair_briefing_script import review
 from factory.services import pairs_provider, pair_briefing_provider as transport

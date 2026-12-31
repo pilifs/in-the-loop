@@ -1755,6 +1755,22 @@ class TheContextOfASession(unittest.TestCase):
         self.add(a_call(input_tokens=30, cache_creation_input_tokens=40_000, output_tokens=500))
         self.assertEqual(self.context()["contextTokens"], 40_530, "and once it has worked again, that call's")
 
+    def test_a_damaged_binding_leaves_the_context_and_the_record_unknown_and_is_no_missing_session(self):
+        from factory.briefs import brief_records
+        bound = self.tmp / "bindings" / f"{PARENT}.json"
+        bound.parent.mkdir()
+        self.folder.mkdir()
+        for client in ("codex", "agy"):
+            bound.write_text(json.dumps({"client": client, "thread": "t"}))
+            self.assertTrue(single_run.has_session(self.folder, client, PARENT))
+            self.assertIs(brief_records._session_binding_info(self.folder, None, client, PARENT)["availableOnHost"], True)
+            bound.write_text("{cut")
+            self.assertEqual(self.context(client)["contextTokens"], None)
+            self.assertIn("could not be read", self.context(client)["basis"])
+            self.assertIs(brief_records._session_binding_info(self.folder, None, client, PARENT)["availableOnHost"], False)
+            with self.assertRaisesRegex(single_run.Problem, "is damaged"):  # False would let the queue start afresh
+                single_run.has_session(self.folder, client, PARENT)
+
     def near(self, client):
         """What a domain start and a review do with the session at 450,000 tokens."""
         from factory.briefs import brief_queue

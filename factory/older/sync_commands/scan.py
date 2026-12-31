@@ -8,7 +8,7 @@ from collections import Counter
 
 
 def run(services: Services, args: list[str]) -> int:
-    src, full = services.traces.claude_project_dir(), services.state.full_audit(args)
+    full = services.state.full_audit(args)
     args = [a for a in args if a != "--full"]
     named = args not in ([], ["--all"])
     paths = [services.traces.transcript_of(a) for a in args] if named else services.traces.session_transcripts()

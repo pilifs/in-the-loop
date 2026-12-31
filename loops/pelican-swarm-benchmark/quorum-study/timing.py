@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import sys
 
-from quick import ARMS, SOURCE, describe, load
+from quick import SOURCE, describe, load
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/"engine/python"))
 from itl_inference import Ledger, encode, require

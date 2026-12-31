@@ -346,7 +346,7 @@ fn a_write_that_fails_at_any_point_changes_nothing_in_the_end() {
         // One program keeps what it knows, the other starts anew.
         let (mut writer, mut errors, mut warnings) = (shared.writer(), 0, 0);
         for (n, request) in script.iter().enumerate() {
-            let mut apply = || if (n + broken) % 3 > 0 { writer.one(request, || 0) } else { shared.apply(request, 0) };
+            let mut apply = || if !(n + broken).is_multiple_of(3) { writer.one(request, || 0) } else { shared.apply(request, 0) };
             // The caller cannot tell whether it was recorded, so it asks again.
             let applied = apply().or_else(|error| { errors += 1; assert!(matches!(error.fault, Fault::Storage(Trouble::Io(_))), "{error:?}"); apply() }).unwrap();
             warnings += usize::from(applied.warning.or(writer.upkeep()).is_some());

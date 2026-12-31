@@ -121,10 +121,13 @@ def changed() -> list[str]:
 
 
 def checks(files: list[str], since: str | None) -> dict[str, tuple]:
-    """What to ask before a commit. The register of the tests takes a while, and only a changed test can break it."""
+    """What to ask before a commit. The register of the tests takes a while, and only a changed test can break it.
+    Ruff reads only the changed Python files. Clippy builds, so it stays a command of its own."""
     from_ = ("--from", since) if since else ()
     about_tests = any(tests.can_hold_tests(f) or "/tests/" in f for f in files)
+    python = any(f.endswith((".py", ".pyi")) or f == "ruff.toml" for f in files)
     return {"tests": (RUNNER, "run", "--changed", *from_), "guides": (GUIDES, *(from_ or ("--changed",))), "retired names": (RETIRED, "check"),
+            **({"lint": ("factory", "lint", *(from_ or ("--changed",)), "--only", "python")} if python else {}),
             **({"test register": (RUNNER, "lint")} if about_tests else {})}
 
 
@@ -147,7 +150,7 @@ def said_check(name: str, run: Said, *, with_draw=True) -> list[str]:
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
 def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False,
           python_jobs: "N" = None, only: "python" = None):
-    """Check quick tests, links, deprecations, retired names and the test register.
+    """Check quick tests, links, deprecations, retired names, Python lint and the test register.
 
     Compare direct uses and new files with the parent or --from REV. See change explain PATH
     for replacements and --json for the check alongside related defects.

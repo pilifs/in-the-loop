@@ -31,7 +31,8 @@ def api(routes):
 
 class ProjectComparison(unittest.TestCase):
     def test_numbered_projects_use_the_explicit_locked_jdk_in_an_empty_job_home(self):
-        import os, sys
+        import os
+        import sys
         sys.path.append(str(Path(__file__).resolve().parents[2] / "examples/tools"))
         from targets import runtime_jdk
         with tempfile.TemporaryDirectory() as tmp:

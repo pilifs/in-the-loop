@@ -2,7 +2,7 @@
 from pathlib import Path
 import os
 
-from factory_events import Events, Group, event, fields, identity, merge
+from factory_events import Events, Group, event, fields, identity, merge  # noqa: F401  Others read it through this module.
 import factory_launch
 import merge_discovery as discovery
 from merge_provider import digest

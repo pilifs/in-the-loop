@@ -49,7 +49,6 @@ del test_door, test_formats, test_readiness   # their tests are their own: only 
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 CONSUME = 'ITL_READINESS_OUT="$PWD" bash build.sh && mv built.txt read.txt'
 

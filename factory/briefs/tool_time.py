@@ -439,7 +439,7 @@ def analyse(sessions: dict[str, tuple[str, dict]]) -> dict:
 
 def markdown(a: dict, missing: list[str], top: int = 15) -> str:
     pct = lambda x: f"{100 * x:.0f}%"
-    lines = [f"# Where the loops' time went", "",
+    lines = ["# Where the loops' time went", "",
              f"{a['sessions']} sessions in {a['loops']} loops. Active agent time {_h(a['active_ms'])}h: the model "
              f"{_h(a['model_ms'])}h, blocked on tools {_h(a['tool_ms'])}h.", ""]
     if missing:

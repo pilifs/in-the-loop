@@ -573,7 +573,7 @@ class Checks(unittest.TestCase):
                          ["the tests did not run to their end (exit 2, 1 s)", "  a", "  no such revision", "  all it said: /l"])
 
     def test_only_a_changed_test_asks_for_the_slow_check_of_the_register(self):
-        self.assertEqual(list(changes.checks(["jobs/pipeline.py"], None)), ["tests", "guides", "retired names"])
+        self.assertEqual(list(changes.checks(["jobs/pipeline.py"], None)), ["tests", "guides", "retired names", "lint"])
         asked = changes.checks(["jobs/test_view.py"], "abc")
         self.assertEqual(asked["test register"][1:], ("lint",))
         self.assertEqual((asked["tests"][-2:], asked["guides"][1:]), (("--from", "abc"), ("--from", "abc")))
@@ -593,6 +593,13 @@ class Checks(unittest.TestCase):
             selection.changed_paths.side_effect = SystemExit("unknown revision")
             with self.assertRaisesRegex(Refused, "unknown revision"):
                 changes.check(from_="missing")
+
+    def test_a_changed_python_file_or_ruff_setting_asks_for_ruff_alone(self):
+        for file in ("jobs/pipeline.py", "stubs/a.pyi", "ruff.toml"):
+            self.assertEqual(changes.checks(["notes.md", file], None)["lint"], ("factory", "lint", "--changed", "--only", "python"))
+        self.assertEqual(changes.checks(["jobs/pipeline.py"], "abc")["lint"], ("factory", "lint", "--from", "abc", "--only", "python"))
+        for file in ("notes.md", "engine/src/lib.rs", "toolchains.toml"):
+            self.assertNotIn("lint", changes.checks([file], None))
 
     def test_registering_tests_stops_at_the_first_failure_and_reports_the_tag_changes_on_success(self):
         paths = ("jobs/test_view.py", "lib/tests/case.rs", "engine/cli/src/module.rs")

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 code: Path  # the revision selected by replay.components
-spec = spec_from_file_location("measurement_commands", code / "verification/measurement_commands.py")
+spec = spec_from_file_location("measurement_commands", code / "verification/measurement_commands.py")  # noqa: F821  The replay runner sets it.
 commands = module_from_spec(spec)
 spec.loader.exec_module(commands)
 WATCH = [commands]

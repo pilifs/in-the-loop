@@ -1,9 +1,8 @@
 """Invented loss, immutable backup and retained source. No externally supplied recovery inputs."""
 from __future__ import annotations
 
-from contextlib import closing, contextmanager
+from contextlib import closing
 from dataclasses import replace
-from hashlib import sha256
 import io
 import json
 import os
@@ -18,7 +17,7 @@ from factory.base.refs import key
 from factory.services import session_capture as capture, session_events as events, session_owner as owners
 from factory.services import session_stream_repair as repair
 from factory.session_archive_fixture import permission
-from factory.session_owner_fixture import Stage, environment, line
+from factory.session_owner_fixture import Stage, environment
 
 need = repair.need
 

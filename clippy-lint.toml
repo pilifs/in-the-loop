@@ -1,0 +1,26 @@
+# The Clippy rules of `python3 factory lint`, for engine/ and lib/ alike. Factory passes them on the command line,
+# because records name the SHA-256 of lib/Cargo.toml. Clippy keeps its default rules apart from these few, which
+# judge shape and layout.
+allow = [
+    "doc_lazy_continuation",
+    "items_after_test_module",
+    "large_enum_variant",
+    "needless_range_loop",
+    "precedence",
+    "result_large_err",
+    "suspicious_assignment_formatting",
+    "too_many_arguments",
+    "type_complexity",
+]
+
+# Records in the repository name the SHA-256 of these files, and all their findings are style. Fix them when a file
+# changes anyway, then remove its line. Lint reports a rule here that no longer finds anything.
+[kept]
+"lib/src/bmc/mod.rs" = ["duplicated_attributes", "redundant_closure", "redundant_locals", "unnecessary_map_on_constructor", "unnecessary_map_or"]
+"lib/src/bmc/strings.rs" = ["never_loop", "wrong_self_convention"]
+"lib/src/bmc/throwables.rs" = ["question_mark"]
+"lib/src/classpath.rs" = ["filter_next"]
+"lib/src/equivalence.rs" = ["duplicated_attributes", "redundant_pattern_matching"]
+"lib/src/property.rs" = ["needless_borrow"]
+"lib/src/reuse.rs" = ["needless_borrows_for_generic_args"]
+"lib/src/reuse/footprint.rs" = ["needless_borrows_for_generic_args"]

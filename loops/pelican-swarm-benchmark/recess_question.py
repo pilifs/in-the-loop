@@ -1,5 +1,5 @@
 """Reopen an early agreement, a blind ballot or a worker negotiation."""
-from debate_question import Debate, CAP, KEEP, POLL
+from debate_question import Debate, CAP, KEEP, POLL  # noqa: F401  Others read it through this module.
 import recess
 from recess_review import DESIGN, FACTORS, PREVIOUS, BLIND, readings
 

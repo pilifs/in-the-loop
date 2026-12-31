@@ -13,7 +13,7 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            "build/libs": "base", "build/orchestration/clients": "clients", "build/landing": "landing", "build/orchestration/queue": "briefs",
            "build/orchestration/runs": "briefs", "planning/briefs": "briefs", "planning/intake": "briefs", "build/jobs": "jobs",
            "build/jobs/workloads": "jobs", "build/checks": "tests", "build/publication": "publish", "build/observability": "commands",
-           "build/scripts": "commands"}
+           "build/commands": "commands"}
 AREAS = {
     "base": """
         cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events

@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 import hashlib
 import hmac
 import http.client
-import json
 import re
 from secrets import token_hex
 import time
@@ -126,7 +125,7 @@ class Origin:
 
     # What goes over the wire
 
-    def _send(self, method, name="", *, query={}, headers={}, body=None, limit=0, until=None, check=lambda: None):
+    def _send(self, method, name="", *, query={}, headers={}, body=None, limit=0, until=None, check=lambda: None):  # noqa: B006  Only read.
         """One request within the host's transfer budget. Answers status, headers and body, or raises what may happen next."""
         write = method == "PUT"
         key = self._config.writer if write else self._config.reader

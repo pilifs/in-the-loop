@@ -1,6 +1,5 @@
 """Verify the policy question using historical Rust annotations, without executing the tests."""
 import json
-import os
 from pathlib import Path
 import re
 import subprocess

@@ -4280,7 +4280,6 @@ def cmd_hold_jdks(args) -> int:
     role gate of a project's proof reads (llm-dlc/tools/project_environment.py): one way a JDK gets here, by its
     publisher's checksum, and one form in which a later stage reads it. Nothing is fetched here, and a folder that
     is already held is read, not written again."""
-    import pipeline as runner
     request = load(Path(args.request))
     try:
         lock = json.loads((ROOT / folder_of(request) / "input-lock.json").read_text())

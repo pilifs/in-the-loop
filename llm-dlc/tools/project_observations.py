@@ -1,12 +1,11 @@
 """Qualify supplemental evidence on a reopened comparison and retain each failed attempt."""
 from assessment_evidence import original_bytes
-from project_registration import linked_questions, assess_measurement, linked_verdicts, attach_registration
+from project_registration import linked_questions, assess_measurement, linked_verdicts, attach_registration  # noqa: F401  Others read it through this module.
 import json
 import re
 
 import project_pr
 from project_evidence import JobOutput, digest, load, within
-from project_environment import qualify
 
 
 def attach(root, pair, review, view):

@@ -9,7 +9,7 @@ from edition_trial import ARMS, MODELS, cell, shown, passes
 import jury_review
 import replay
 import scorecard
-from itl_inference import encode, pin, require
+from itl_inference import pin, require
 from workshop import private
 
 COLUMNS = [(m,a) for m in MODELS for a in ARMS]

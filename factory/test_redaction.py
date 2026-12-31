@@ -19,7 +19,6 @@ from cost_tier import cost  # noqa: E402
 import held_results as held  # noqa: E402
 import hold_impact  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 @cost("tool")

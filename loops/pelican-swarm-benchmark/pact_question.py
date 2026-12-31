@@ -1,5 +1,5 @@
 """Reopen an assessment of a Pact negotiation."""
-from debate_question import Debate, CAP, KEEP, POLL
+from debate_question import Debate, CAP, KEEP, POLL  # noqa: F401  Others read it through this module.
 import pact
 from pact_review import DESIGN, FACTORS
 

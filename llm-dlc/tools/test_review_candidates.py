@@ -374,7 +374,7 @@ class ReviewsPublishedBefore(Checkout):
 
     def test_the_comparisons_of_a_batch_that_is_held_are_never_rewritten_whoever_forgets_to_name_them(self):
         subject = review(INTENT, CONTROL, REGRESSED)
-        free = self.old(subject, CASE)
+        self.old(subject, CASE)
         held_folder = "verification/projects/acme/widgets/21/" + PAIR
         held = self.old({**subject, "url": "https://github.com/acme/widgets/pull/21"}, held_folder)
         loops = self.root / "llm-dlc/loops"

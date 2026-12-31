@@ -2054,7 +2054,7 @@ def summary(doc: dict, shadow: dict | None = None) -> str:
              f"Originals by state of their bytes: {h['originals'] or 'none'}; {h['job_gaps']} job(s) are disclosed gaps. "
              + (f"Note: {doc['archive_note']}." if doc.get("archive_note") else ""),
              f"Commit bindings: {h['bindings']}.",
-             f"Default run: " + (f"a passed run covers the tree (tree {test['tree'][:12]}, {test['when']})." if test else "no passed run covers the tree."),
+             "Default run: " + (f"a passed run covers the tree (tree {test['tree'][:12]}, {test['when']})." if test else "no passed run covers the tree."),
              "", f"## Open: {len(doc['open'])}", ""]
     lines += [f"- {item}" for item in doc["open"][:40]] + ([f"- ... and {len(doc['open']) - 40} more"] if len(doc["open"]) > 40 else [])
     lines.append(f"\n{'CLOSED: every expected member has a receipt, and a run covers the tree.' if doc['closed'] else 'NOT CLOSED.'}")

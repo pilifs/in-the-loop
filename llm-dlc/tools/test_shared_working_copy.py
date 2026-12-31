@@ -32,7 +32,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 # sync.py as a made-up checkout has it: the real `commit` (cmd_commit, with beside, traces_into and only_report),
 # on the checkout it is in. What a commit's sync does that matters here is kept: it writes a manifest into the

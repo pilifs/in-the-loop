@@ -246,7 +246,7 @@ class DurableQueue(unittest.TestCase):
                 q.write(root, doc)
                 target = root / q.QUEUE
                 changed = {**doc, "entries": [q.new_entry("sample")]}
-                write, recover, unlink = attempts.write_durably, q.recover_audit, Path.unlink
+                write, unlink = attempts.write_durably, Path.unlink
                 def cut_write(path, data):
                     if path == target and cut == "before state":
                         raise InterruptedError(cut)

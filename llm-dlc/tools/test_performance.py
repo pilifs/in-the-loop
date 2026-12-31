@@ -3405,7 +3405,7 @@ class Coordinator(unittest.TestCase):
                 self.assertEqual(json.loads(op.journal_path.read_text())["steps"][key]["kind"], "describe")
             self.assertFalse(op.journal_path.exists())
             with self.assertRaises(ZeroDivisionError), sync.journaled("sync"):
-                1 / 0
+                1 / 0  # noqa: B018  It raises.
             self.assertTrue(op.journal_path.exists())  # an exception leaves it, as a kill does
             op.end("2")
         self.assertFalse(op.journal_path.exists())

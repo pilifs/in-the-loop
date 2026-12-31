@@ -9,7 +9,7 @@ import re
 from factory.briefs import durable_brief
 from factory.briefs import queue_settings
 from factory.briefs import queue_state
-from factory_events import Events, Group, checked_link, digest, fields, identity, key
+from factory_events import Events, Group, checked_link, digest, fields, identity, key  # noqa: F401  Others read it through this module.
 import factory_launch
 
 SETTINGS = ("kind client model effort session handover handoverCompactAt "

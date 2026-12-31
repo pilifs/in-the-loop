@@ -14,7 +14,7 @@ python3 factory scripts              # named checks and parallel groups
 python3 factory scripts run quick    # tests and replays since local origin/develop
 python3 factory tools lint           # check lint tools for drift
 python3 factory tools plugin         # compare plugin requirements, pins and local tools
-python3 factory tools plugin harness.codex --operation plan --pins-only
+python3 factory tools plugin harness.codex --interface harness-plan/v1 --pins-only
 python3 factory tools sync lint testing --dry-run  # preview both groups together
 python3 factory tools upgrade --help  # preview a release and its readiness request
 python3 factory tools rollback --help # preview a previous pin
@@ -27,7 +27,8 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version. The CLI uses the standard library.
 See [script targets](scripts.md) for the parallel checkpoint checks and the separate publication step.
-See [development tools and source lint](lint.md) for the optional linters and the root
+`change check` includes Ruff for changed Python files.
+See [development tools and source lint](lint.md) for the other linters and the root
 [toolchain manifest](../toolchains.toml).
 
 `python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, results held for a person,

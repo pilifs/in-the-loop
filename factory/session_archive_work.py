@@ -223,7 +223,7 @@ def failures(origin, method):
         def interrupt(phase, verb, kind):
             if (phase, verb, kind) == ("before", "PUT", "current"):
                 if fault == "held":
-                    history.closed.add(digest(data))
+                    history.closed.add(digest(data))  # noqa: F821  Deleted only after the last call.
                 elif fault == "throttled":
                     raise Retry("429")
             if (phase, verb, kind) == ("after", "PUT", "current"):

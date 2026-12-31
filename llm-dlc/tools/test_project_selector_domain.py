@@ -48,7 +48,8 @@ class PublicDomain(unittest.TestCase):
                     env = {**os.environ,"GIT_AUTHOR_NAME":"Fixture","GIT_COMMITTER_NAME":"Fixture",
                            "GIT_AUTHOR_EMAIL":"fixture@example.invalid","GIT_COMMITTER_EMAIL":"fixture@example.invalid"}
                     return subprocess.check_output(["git",*args],cwd=root,env=env,input=data,text=True).strip()
-                git("init","-q"); git("add","verification")
+                git("init","-q")
+                git("add","verification")
                 revision = git("commit-tree",git("write-tree"),"-m","Registered synthetic selector and control")
                 job = "20260101-000000-public-domain"
                 loc = Path("runs")/job/"observations.json"

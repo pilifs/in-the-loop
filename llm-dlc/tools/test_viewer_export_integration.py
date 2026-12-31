@@ -40,7 +40,6 @@ from viewer_export import (  # noqa: E402
     wire,
 )
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 @contextlib.contextmanager

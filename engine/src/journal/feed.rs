@@ -135,7 +135,7 @@ impl<R: SingleFlight> Recovered<R, Feed<R>> {
         let owner = &mut self.writer.owner;
         super::replay(&owner.rule, &mut owner.states, &mut owner.next, &mut owner.scratch,
                       link.offset, std::slice::from_ref(&event), |at, decision, effects| {
-            let row = super::Receipt { at, decision, effects: effects.drain(..).collect() };
+            let row = super::Receipt { at, decision, effects: std::mem::take(effects) };
             result = Some(self.pending.observe::<R>(&event.input, row, || digest_hex(link.digest)));
         }).map_err(|e| invalid(e.to_string()))?;
         let decision = result.expect("one event was applied")?;

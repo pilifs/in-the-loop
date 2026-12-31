@@ -23,7 +23,6 @@ from factory.operational.test_pairs_wire import example
 from factory.operational.test_source import fixture
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 SCOPE = "3"*32
 ACCESS = policy.Permit(SCOPE, "4"*32, "fixture", "5"*64)

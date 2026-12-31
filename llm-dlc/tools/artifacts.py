@@ -1593,7 +1593,7 @@ class Archive:
             states = {i: (self.db.execute("SELECT state FROM occurrences WHERE id=?", (i,)).fetchone() or ["unknown"])[0] for i in ids}
             return [(i, s) for i, s in states.items() if s not in final]
         self.prioritize(ids)
-        while (left := pending()) and time.time() < deadline:
+        while pending() and time.time() < deadline:
             done = self.drain(only=ids, deadline=deadline)
             if done is None:  # another uploader is at work on this spool, and reads the same priorities
                 time.sleep(1.0)
@@ -2365,7 +2365,7 @@ def check_members(members: list[dict]) -> None:
     path twice, a file where another member needs a folder, a link that leaves the tree."""
     seen, kinds = set(), {}
     for m in members:
-        p = safe_member_path(m["path"])
+        safe_member_path(m["path"])
         if m["path"] in seen:
             raise ManifestError(f"two members are named {m['path']!r}")
         seen.add(m["path"])

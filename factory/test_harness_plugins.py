@@ -19,14 +19,14 @@ class HarnessPlugins(unittest.TestCase):
         self.assertEqual(exposed, {harness_plugins.provider(client) for client in agent_client.ADAPTERS})
         for client in agent_client.ADAPTERS:
             report = harness_plugins.named(client)
-            self.assertEqual((report["selected_by"], report["operations"]), ("exact ID", ["plan"]))
+            self.assertEqual((report["selected_by"], report["operations"], report["public"][0]),
+                             ("exact ID", ["plan"], "factory.clients.harness_plan.propose"))
             self.assertEqual(report["answers"]["authorized"], "unknown")
-            self.assertEqual(report["public"], ["factory.clients.harness_plan.propose"])
             self.assertEqual("Not eligible for any queue role." in report["limits"], client in agent_client.OFFLINE_CLIENTS)
         with self.assertRaisesRegex(itl_plugins.PluginError, "is not listed"):
             harness_plugins.named("unknown")
-        with self.assertRaisesRegex(itl_plugins.PluginError, "is not declared"):
-            harness_plugins.named("pi", "harness-execution/v1")
+        with self.assertRaisesRegex(itl_plugins.PluginError, "does not provide"):
+            harness_plugins.named("claude", "harness-execution/v1")
 
     def test_both_reviews_keep_twelve_entries_and_need_no_agent(self):
         catalog = itl_plugins.load(ROOT)

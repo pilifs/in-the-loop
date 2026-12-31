@@ -44,7 +44,7 @@ class Client(unittest.TestCase):
         moment = datetime(2026, 12, 23, 5, 33, 20, 125999, timezone(timedelta(hours=2)))
         self.assertEqual(itl_work.utc(moment), "2026-12-23T03:33:20.125Z")
         with self.assertRaises(Invalid):
-            itl_work.utc(datetime(2026, 12, 23))
+            itl_work.utc(datetime(2026, 12, 23))  # noqa: DTZ001  The missing zone is the case.
 
     def test_an_unknown_outcome_is_repeated_with_the_same_request(self):
         reply = {"request": "r", "head": "h", "repeated": True, "replies": [{"changed": True}]}

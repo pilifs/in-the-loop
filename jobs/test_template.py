@@ -34,7 +34,6 @@ import test_setup  # noqa: E402
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 FOLDER = "verification/setups/made-up"
 

@@ -1,7 +1,7 @@
 # Development tools and source lint
 
-From the repository root, start with the tools for your task. Lint is an explicit development check.
-Existing commit, test and admission checks continue independently.
+From the repository root, start with the tools for your task. `python3 factory change check` runs Ruff on the changed Python files. A finding stops it, and so does a missing Ruff.
+Other lint is an explicit development check. Commit and admission checks continue independently.
 
 ```sh
 python3 factory tools lint
@@ -69,7 +69,7 @@ environment. Some older installers follow moving releases. Check their results a
 
 ```sh
 python3 factory tools plugin
-python3 factory tools plugin harness.codex --operation plan --pins-only
+python3 factory tools plugin harness.codex --interface harness-plan/v1 --pins-only
 python3 factory tools plugin --interface loop-review/v1 --project java --operation catalog --json
 ```
 
@@ -79,7 +79,8 @@ Factory checks the direct `[[external]]` declarations of providers in the
 Keep compatibility bounds and the operations that need the dependency in the component manifest.
 Keep exact pins in the root manifest. A name without a pin stays `unpinned` and never becomes a command.
 
-Omit the ID for a catalog inventory, or use a provider ID or project binding as in
+Omit the ID for a catalog inventory, or use a provider ID or project binding. A provider with several
+interfaces also needs `--interface`, as in
 [`itl plugins explain`](../engine/cli/README.md#see-which-plugins-a-repository-exposes).
 An operation filter checks only requirements that apply to that operation. For example, the
 [Java review adapter](../loops/java-formal-verification/runs/component.toml) uses Python for both
@@ -236,13 +237,29 @@ HEAD or the selected commit. Lint reads the current files on disk. The report do
 
 | Check | What it covers |
 | --- | --- |
-| Ruff | `.py` and `.pyi` files with the [repository settings](../ruff.toml). Check imports, names, local style, mutable defaults and closures over loop variables. A changed `ruff.toml` selects all tracked Python files. No rewrites or cache writes. |
+| Ruff | `.py` and `.pyi` files with the [repository settings](../ruff.toml). Check imports, names, statements and likely bugs. A changed `ruff.toml` selects all tracked Python files outside its excluded folders. No rewrites or cache writes. |
 | TOML | UTF-8, syntax and duplicate keys. Also validate the root toolchain manifest and referenced paths. Application-specific checks still own the other schemas. |
 | Clippy | A Rust source, Cargo manifest, lock or Clippy configuration in `engine/` or `lib/` selects that workspace. Check all targets with default features, locked and offline, omitting dependency lint. Cargo can write build outputs. A deleted Rust source still selects its workspace. |
 
 Tracked links, deleted files, standalone Rust experiments and `lib/benchmark/` Rust snapshots appear in
 `skipped` where relevant. Session traces, decision logs, archived jobs and results and the private brief
 inbox stay outside source discovery. These checks do not establish whole-program reachability.
+
+Python files under the `extend-exclude` folders of [ruff.toml](../ruff.toml) are saved evidence. A folder or changed
+scope passes over them without listing them as skipped. Name one to check it anyway. Entries there are folders, not patterns.
+Drivers, controls and studies beside results keep their style, and the bug rules still apply to them. Files whose
+SHA-256 a record names, or whose bytes are part of a cache key, have their exceptions in the same file.
+For a deliberate exception in other code write `# noqa: CODE  Reason.` on the line. An unused import can be one that
+others read through the module, so look for its readers before removing it.
+After moving a file or folder update its paths in ruff.toml. Lint reports a path there that matches nothing as `stale-path`.
+
+Open: `B023`, closures over loop variables, is off. On 31 December 2026 it had 465 findings in maintained code.
+A syntax search found three places, all in tests, where such a closure is stored or yielded. Nested functions
+were not traced. Review the findings outside tests before turning the rule on.
+
+Both workspaces share the rules in [clippy-lint.toml](../clippy-lint.toml). Factory passes them to Clippy, so a plain
+`cargo clippy` reports more. The file also lists style findings that stay in files whose SHA-256 a record names.
+`kept` in the JSON answer counts them. An entry there that no longer matches is reported as `stale-entry`.
 
 The standalone Clippy invocation passes `--cap-lints=warn` to collect findings across targets even
 when a lint normally stops compilation. Factory still exits 1 for findings. Ordinary Cargo builds and tests

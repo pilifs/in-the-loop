@@ -1,7 +1,6 @@
 """Exercise installed questions in disposable projects. Only synthetic local commands run."""
 from itertools import permutations
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess

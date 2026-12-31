@@ -28,7 +28,6 @@ import template  # noqa: E402
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 JDKS = [j for j in template.machine_jdks() if j["feature"] >= 17 and j.get("implementor") == "Eclipse Adoptium"]
 

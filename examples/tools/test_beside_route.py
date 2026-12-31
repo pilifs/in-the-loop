@@ -26,7 +26,6 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.append(str(REPO / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 SOURCE = "lib/src/main/java/fx/Gate.java"
 MEMBER = "fx/Gate.java"

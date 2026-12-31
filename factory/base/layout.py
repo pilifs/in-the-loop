@@ -16,7 +16,7 @@ PLANNED = {
     "examples": f"{JAVA}/examples",
     "factory/base": "build/libs",
     "factory/clients": "build/orchestration/clients",
-    "factory/commands": "build/scripts",
+    "factory/commands": "build/commands",
     "factory/deprecations": "build/checks/deprecations",
     "factory/landing": "build/landing",
     "factory/operational": "build/observability",
@@ -33,13 +33,13 @@ PLANNED = {
 }
 SPLIT = {    # folders whose files go to several places
     "factory/briefs": ("build/orchestration/queue", "build/orchestration/runs", "planning/briefs", "planning/intake"),
-    "factory/older": ("build/publication", "build/scripts"),
+    "factory/older": ("build/publication", "build/commands"),
     "factory/rules": ("build/orchestration/campaigns", "build/orchestration/pairs", f"{JAVA}/workflow"),
     "factory/services": ("build/landing", "build/observability", "build/orchestration/campaigns", "build/orchestration/pairs"),
     # The runner stays general. What knows of Java goes to the project: the verification workload, class paths and case setup.
     "jobs": ("build/jobs", f"{JAVA}/workloads"),
     "jobs/workloads": ("build/jobs/workloads", f"{JAVA}/workloads"),
-    "llm-dlc/tools": ("build/libs", "build/observability", "build/publication", "build/scripts", f"{JAVA}/verification"),
+    "llm-dlc/tools": ("build/libs", "build/observability", "build/publication", "build/commands", f"{JAVA}/verification"),
 }
 ROOTS = frozenset(place.partition("/")[0] for place in PLANNED.values())
 

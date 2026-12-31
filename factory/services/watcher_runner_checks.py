@@ -6,7 +6,7 @@ import json
 import re
 import subprocess
 
-from factory.base.refs import key, encoded, WriterError
+from factory.base.refs import encoded, WriterError
 from factory.landing import writer_workspace
 from factory.services import watcher_gate_git as graph, watcher_gate_paths as paths
 

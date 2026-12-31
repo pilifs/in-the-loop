@@ -232,5 +232,5 @@ class UploadRecord:
             if state is None:
                 del self.entries[key]
             else:
-                self.entries[key] = {"state": state, "at": datetime.now().isoformat(timespec="seconds")}
+                self.entries[key] = {"state": state, "at": datetime.now().isoformat(timespec="seconds")}  # noqa: DTZ005  Local time, for a person.
             self.write(self.path, json.dumps(self.entries, indent=1, sort_keys=True) + "\n", private=True)

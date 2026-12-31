@@ -24,7 +24,6 @@ import held_back  # noqa: E402
 import pipeline  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 DAY = "verification/results/2026/12/24"
 HELD, SECOND, THIRD = (f"20261224-00000{n}-{name}" for n, name in enumerate(("secretive", "second", "third")))

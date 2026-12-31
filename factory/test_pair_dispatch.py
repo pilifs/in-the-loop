@@ -669,7 +669,7 @@ class Review(unittest.TestCase):
 
 class Commands(unittest.TestCase):
     def test_no_live_fallback_and_no_agent_confirmation(self):
-        from factory import commands, run
+        from factory import commands, run  # noqa: F401  Importing it registers the commands.
         from unittest.mock import patch
         with patch.dict(os.environ, ITL_DISPATCH_TRIAL=""):
             for words, expected in [("dispatch inbox", 1), ("dispatch rehearse", 4),

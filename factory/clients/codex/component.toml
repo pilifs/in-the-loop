@@ -1,16 +1,26 @@
 schema = "itl-component/v1"
 id = "harness.codex"
-version = "1.1.0"
+version = "1.3.0"
 owner = "factory-clients"
-provides = ["harness-plan/v1"]
-public = ["factory.clients.harness_plan.propose"]
+provides = [
+  "harness-plan/v1",
+  "harness-instructions/v1",
+  "harness-execution/v1",
+  "harness-session/v1",
+  "harness-events/v1",
+  "harness-compaction/v1",
+  "harness-recovery/v1",
+]
+public = ["factory.clients.harness_plan.propose", "factory.clients.harness_execution.attach"]
+effects = ["run-stand-in", "write-session-state"]
 limits = [
   "The host decides whether a queue role may use this client.",
+  "Everything but planning and checking instructions is rehearsed with a stand-in. No live turn goes through this entry.",
 ]
 
 [[external]]
 name = "python"
 version = ">=3.11"
-for = ["plan"]
+for = ["plan", "verify", "start", "resume", "cancel", "inspect", "summarize", "compact", "recover"]
 optional = false
 on_missing = "unavailable"

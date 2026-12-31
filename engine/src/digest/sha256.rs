@@ -42,7 +42,7 @@ pub(super) fn finish(mut state: [u32; 8], processed: u64, remaining: &[u8]) -> [
     padding[end - 8..end].copy_from_slice(&bits.to_be_bytes());
     compress(&mut state, padding[..end].as_chunks::<64>().0);
     let mut output = [0; 32];
-    for (chunk, word) in output.chunks_exact_mut(4).zip(state) {
+    for (chunk, word) in output.as_chunks_mut::<4>().0.iter_mut().zip(state) {
         chunk.copy_from_slice(&word.to_be_bytes());
     }
     output

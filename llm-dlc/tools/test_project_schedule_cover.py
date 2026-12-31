@@ -438,7 +438,7 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
 
     def fake_replay(self, case_dir, record=False, authored=False):
         comp = json.loads((case_dir / "comparison.json").read_bytes())
-        rt = json.loads((case_dir / "runtime.json").read_bytes())
+        json.loads((case_dir / "runtime.json").read_bytes())  # A replay needs a readable runtime record.
         obs = []
         for q in comp["questions"]:
             for side in ("parent", "fix"):

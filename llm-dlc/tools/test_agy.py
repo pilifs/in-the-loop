@@ -37,18 +37,15 @@ from factory.clients import agent_client  # noqa: E402
 import agy_guard  # noqa: E402
 import agy_transcript  # noqa: E402
 import artifacts  # noqa: E402
-import decisions_store  # noqa: E402
 import delegation  # noqa: E402
 import metrics  # noqa: E402
 import redaction_rules  # noqa: E402
-from factory.briefs import run_record  # noqa: E402
 from factory.briefs import session_costs  # noqa: E402
 from factory.briefs import single_run  # noqa: E402
 from factory.older import sync  # noqa: E402
 from factory.briefs import tool_time  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 STANDIN = ROOT / "factory/clients/agy_standin.py"
 CONV_ID = "11111111-2222-4333-8444-555555555555"
@@ -550,8 +547,8 @@ print(json.dumps(dict(added=[])))
                       mock.patch("sys.stderr", new=io.StringIO()) as err):
                     observe = agent_client.event_observer(env, turn, 1, given, ["agy", "-p", "test"])
                     observe("supplied")
-                    agy_client._read_agy_stream(mock.Mock(), agy_client.kept_events(child, attempt), attempt, self.session, self.dir,
-                                                "local", "high", 1, None, None, turn, observe)
+                    agy_client._read_agy_stream(mock.Mock(after_missed=agent_client.after_missed), agy_client.kept_events(child, attempt),
+                                                attempt, self.session, self.dir, "local", "high", 1, None, None, turn, observe)
                     self.assertTrue(turn.ended)
                     observe("finished", 0, "success")
                 recorded = [dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows]

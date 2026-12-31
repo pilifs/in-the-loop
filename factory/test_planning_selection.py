@@ -15,7 +15,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical, decode, digest
 from factory.rules.planning_selection import reference
-from factory.services import selection_fixture as lab, selection_sources as sources
+from factory.services import selection_fixture as lab
 from factory.services.selection_ledger import Ledger, STREAM
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

@@ -819,7 +819,7 @@ class Snapshots(Here):
         one, _ = self.first()
         landed = [one.commit("a", "one\n")["candidate"]]
         one.recover()
-        early = one.checkpoint(self.vault / "early")
+        one.checkpoint(self.vault / "early")
         landed.append(one.commit("b", "two\n")["candidate"])
         one.recover()
         late = one.checkpoint(self.vault / "late")

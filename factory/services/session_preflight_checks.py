@@ -9,7 +9,7 @@ from factory.base.refs import key
 from factory.landing import session_inventory as legacy
 from factory.services import session_events as events, session_occurrences, session_pages as pages
 from factory.services import session_scale as scale, session_store_parity as parity
-from factory.services.session_history import encode, digest, require
+from factory.services.session_history import encode, require
 
 SOURCES = legacy.CAPTURES + legacy.EVENTS
 

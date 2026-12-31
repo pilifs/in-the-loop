@@ -12,7 +12,6 @@ from factory.base.places import watcher_root
 from factory.base.problem import Problem
 from factory.base.refs import LINE, PLACES, PREFIX, encoded, key
 from factory.landing import campaign_line
-from factory.landing.commit_writer import WriterError
 from factory.older.sync_commands import writer as canonical
 from factory.rules import campaign_admission as rules
 from factory.rules.campaign_integration import SETTLED

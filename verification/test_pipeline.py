@@ -1017,7 +1017,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(self.repo.result(short)["status"], "passed")
         hold.unlink()
         out = proc.communicate(timeout=60)[0]
-        self.assertIn(f"finished 2 job(s)", out)
+        self.assertIn("finished 2 job(s)", out)
         self.assertLess(self.repo.result(short)["finishedAt"], self.repo.result(long, False)["finishedAt"])
         self.assertEqual(self.repo.result(long, False)["runner"]["assignment"], claim)
         self.assertEqual((claim["sequence"], claim["active"], claim["early"]), (1, [], False))

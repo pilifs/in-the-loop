@@ -28,14 +28,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import door  # noqa: E402
 import readiness  # noqa: E402
-import sandbox  # noqa: E402
 import template  # noqa: E402
 import test_readiness as fixture  # noqa: E402
 
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 # A stand-in for a build tool. With a door (ITL_READINESS_DOOR) it asks there for each file and its checksum, into a
 # cache in its home, which is empty at every start; without one it reads what its view lays under m2/.

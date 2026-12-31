@@ -222,7 +222,7 @@ def controls():
                     history.closed.clear()
                 if i == 3:
                     result["groupedRetry" if grouped else "serialRetry"] = recover(
-                        origin, history, writer, lease, req, ancestor)
+                        origin, history, writer, lease, req, ancestor)  # noqa: F821  Set by an earlier pass of the loop.
                 else:
                     submit(writer, lease, history, req, i, BytesIO(payload(i)))
                 # Even before a grouped pointer moves, an exact verified request must work.
