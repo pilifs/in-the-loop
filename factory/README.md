@@ -10,7 +10,8 @@ python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change explain PATH  # where new work belongs
 python3 factory change callers PATH  # who still uses an entry point
-python3 factory tools lint           # check the development tools for lint
+python3 factory tools lint           # check lint tools for drift
+python3 factory tools show rustc     # local version, development pin and installer
 python3 factory lint --changed       # Ruff, TOML and affected Cargo workspaces
 python3 factory change check         # what would stop a commit
 python3 factory change commit -m "Summary line" -m "What changed, why, and how it was verified."

@@ -19,21 +19,51 @@ as `engine`, `jvmcontract`, `examples`, `lean`, `clients` or `lint`. Use `--json
 probes, requirements and dependency files. The full inventory includes optional tasks. A missing solver
 outside the requested group does not require installing it to run lint.
 
-- `present` means the executable or shared library exists. `ok` means a version probe or Python distribution
-  lookup succeeded and any version constraint passed. The client group only checks presence. No agent
-  launch, login, hook or live request is part of these checks.
-- `missing`, `unavailable` or `wrong-version` leave the group incomplete (exit 3).
-  The Python version is the interpreter running Factory. Cargo subcommands use the active toolchain.
-  The shared Rust minimum covers the engine workspace. For an independent verifier build see its
-  [own minimum](../lib/Cargo.toml).
-- Add a named entry to `[tools]` and list it in the groups that use it. Use one of `minimum`, `major`
-  or `exact` for numeric versions. A bare entry checks PATH. New version probes need a reviewed
-  command in [the reader](../lib/tools/toolchains.py). Keep commands and shell snippets out of the manifest.
-  `[dependencies]` lists the files that own package versions and transitive resolution for that group.
-  Keep Cargo, npm, Gradle and Lean inputs in their native formats.
-- The manifest describes checkout development. A job still declares its own runner requirements.
-  The [example setup guide](../examples/setup/README.md), pinned case inputs and
-  [machine assessment](../llm-dlc/tools/doctor.py) cover project-specific provisioning, isolation and capacity.
+Use `python3 factory tools show rustc` to see the selected path, local version, development pin,
+installer, package and groups that use it. For the full machine-readable inventory use
+`python3 factory tools --json` (schema `factory-tools/v2`). A group checks only its tools.
+Each row includes the manifest requirement and the observation. Non-matches appear first.
+
+| State | Meaning |
+| --- | --- |
+| `ok` | The observed version or artifact matches the pin. |
+| `drift` | The version differs within the stated compatibility bounds, or artifact bytes differ. |
+| `wrong-version` | The installed version violates a declared minimum or major version. |
+| `missing` | Factory could not locate the required command, package or artifact. |
+| `unavailable` | Factory could not establish its identity, for example after a failed version probe. |
+
+All selected tools must match for exit 0. A mismatch or incomplete observation exits 3.
+An invalid manifest or request exits 2. A mismatch leaves the installation unchanged.
+A one-tool lookup does not establish that the whole group works.
+
+## How the development baseline works
+
+The first `itl-toolchains/v2` pins reflect this checkout's Linux x86-64 development environment on
+31 December 2026 and existing project pins. `exact` includes version suffixes. An optional
+`minimum` or `major` describes compatibility separately. A compatible upgrade still shows drift.
+Keep the minimum supported version of a standalone product in its own manifest, such as the
+[verifier's Cargo file](../lib/Cargo.toml).
+
+Every tool declares an `installer` and can name a different `package`. These name the intended
+provisioning route. They do not attest who installed the current copy. Only Ruff has an automatic
+Factory installer today. The [Ubuntu setup guide](../examples/setup/README.md) covers the wider
+environment. Some older installers follow moving releases. Check their results against the pins.
+
+- Python is the running interpreter. Installed distributions use local package metadata. Rustup
+  components use the active Rust toolchain. Nextest uses its [pinned release](../lib/tools/install-nextest.sh).
+- Maven and Gradle use the installation's versioned JAR names. Factory checks the TLC JAR named
+  by the wrapper and the Bitwuzla shared library selected by `JVMCONTRACT_BITWUZLA` or the default
+  installation. Lean and Lake are checked in the named [proof toolchain](../lib/lean/toolchain.json)
+  under elan, independently of the user's default.
+- Claude Code uses its versioned installation path. Codex and npm use package metadata.
+  Antigravity has no reliable passive version label here, so its exact pin is the executable SHA-256.
+  The client group starts no agents. For digest pins, any version shown is the label of the matching
+  artifact. A version-only match cannot attest to identical bytes.
+- To update a pin, review the source, version and any artifact digest together. Keep related
+  components together and check the affected groups and consumers. Preserve native package manifests,
+  lockfiles, job requirements and pinned case inputs. New probes belong in the [reader](../lib/tools/toolchains.py).
+  Keep executable commands out of the manifest. Use `python3 factory lint toolchains.toml` to validate it
+  without running the tools.
 
 ## Install Ruff
 

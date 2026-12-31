@@ -1,0 +1,78 @@
+{
+ "id": "made-up/pins",
+ "why": "An exact match includes release suffixes. A changed compatible release is drift, an unsupported version violates the compatibility constraint and an absent observation cannot match. Digest-only tools need matching bytes.",
+ "input": {
+  "pins": [
+   {
+    "spec": {
+     "exact": "1.89.0",
+     "minimum": "1.82"
+    },
+    "version": "1.89.0"
+   },
+   {
+    "spec": {
+     "exact": "1.89.0",
+     "minimum": "1.82"
+    },
+    "version": "1.89.0-nightly"
+   },
+   {
+    "spec": {
+     "exact": "1.89.0",
+     "minimum": "1.82"
+    },
+    "version": "1.90.0"
+   },
+   {
+    "spec": {
+     "exact": "1.89.0",
+     "minimum": "1.82"
+    },
+    "version": "1.9.0"
+   },
+   {
+    "spec": {
+     "exact": "25.0.5",
+     "major": 25
+    },
+    "version": "21.0.3"
+   },
+   {
+    "spec": {
+     "exact": "25.0.5",
+     "major": 25
+    },
+    "version": "25.0.6"
+   },
+   {
+    "spec": {
+     "exact": "25.0.5"
+    }
+   },
+   {
+    "spec": {
+     "sha256": "expected"
+    },
+    "sha256": "different"
+   },
+   {
+    "spec": {
+     "sha256": "expected"
+    },
+    "sha256": "expected"
+   }
+  ]
+ },
+ "answer": [
+  "ok",
+  "drift",
+  "drift",
+  "wrong-version",
+  "wrong-version",
+  "drift",
+  "unavailable",
+  "drift",
+  "ok"
+ ]
+}

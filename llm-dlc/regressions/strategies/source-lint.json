@@ -10,6 +10,14 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "Compare the exact development pin independently of compatibility bounds.",
+      "tests": ["replay:source-lint:made-up/pins"],
+      "rule": "lib/tools/toolchains.py::verdict",
+      "origin": "synthetic",
+      "expected": "Different suffixes and compatible upgrades drift. An incompatible major or minimum is unsupported. Missing evidence cannot match a pin."
+    },
+    {
+      "strategy": "replay",
       "claim": "Distinguish completed lint findings from incomplete process output.",
       "tests": ["replay:source-lint:made-up/verdicts"],
       "rule": "lib/tools/source_lint.py::interpret",

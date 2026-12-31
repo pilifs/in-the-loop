@@ -1,6 +1,6 @@
 # Direct development dependencies. Each task asks for a group, so a reader of
 # the Rust library does not need Java or any agent client.
-schema = "itl-toolchains/v1"
+schema = "itl-toolchains/v2"
 
 [groups]
 checkout = ["python", "git", "jj", "bash"]
@@ -16,40 +16,43 @@ jobs = ["python", "git", "bash", "bwrap", "systemd-run"]
 clients = ["claude", "codex", "agy"]
 testing = ["python", "cargo", "nextest"]
 
-# A bare entry checks presence only. Versions are compared numerically.
+# Development baseline for Linux x86-64. Minimum and major describe compatibility.
+# Installer and package identify the provisioning route, not a command to run.
 [tools]
-python = { command = "python3", minimum = "3.11" }
-jsonschema = { distribution = "jsonschema" }
-git = { minimum = "2.43" }
-jj = {}
-bash = {}
-cargo = { minimum = "1.89" }
-rustc = { minimum = "1.89" }
-clippy = { cargo = "clippy" }
-nextest = { cargo = "nextest", exact = "0.9.151" }
-cc = {}
-cxx = { command = "c++" }
-java = { major = 25 }
-javac = { major = 25 }
-gradle = {}
-maven = { command = "mvn" }
-jbmc = { major = 6 }
-tlc = {}
-z3 = {}
-cvc5 = {}
-bitwuzla = { library = "libbitwuzla.so", home = "~/tools/bitwuzla/current", env = "JVMCONTRACT_BITWUZLA" }
-lean = {}
-lake = {}
-node = {}
-npm = {}
-bwrap = {}
-systemd-run = {}
-claude = {}
-codex = {}
-agy = {}
+python = { exact = "3.14.4", minimum = "3.11", installer = "system", package = "python3" }
+jsonschema = { exact = "4.19.2", installer = "system", package = "python3-jsonschema", distribution = "jsonschema" }
+git = { exact = "2.53.0", minimum = "2.43", installer = "system" }
+jj = { exact = "0.47.1-d16ee1fc88a72c54142241b079a34bbf3b033bc0", installer = "archive", package = "jj-vcs/jj" }
+bash = { exact = "5.3.9", installer = "system" }
+cargo = { exact = "1.99.1", minimum = "1.89", installer = "rustup", package = "cargo" }
+rustc = { exact = "1.99.1", minimum = "1.89", installer = "rustup", package = "rustc" }
+clippy = { exact = "0.1.99", installer = "rustup", package = "clippy", cargo = "clippy" }
+nextest = { exact = "0.9.151", installer = "archive", package = "nextest-rs/nextest", cargo = "nextest" }
+cc = { exact = "15.2.0", installer = "system", package = "gcc" }
+cxx = { exact = "15.2.0", installer = "system", package = "g++" }
+java = { exact = "25.0.5", major = 25, installer = "sdkman", package = "java@25.0.5.0+8-tem" }
+javac = { exact = "25.0.5", major = 25, installer = "sdkman", package = "java@25.0.5.0+8-tem" }
+gradle = { exact = "9.8.2", installer = "sdkman" }
+maven = { exact = "3.10.0", installer = "sdkman" }
+jbmc = { exact = "6.11.0", major = 6, installer = "system", package = "cbmc" }
+tlc = { exact = "1.7.4", installer = "archive", package = "tlaplus/tlaplus", sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88" }
+z3 = { exact = "5.3.3", installer = "archive", package = "Z3Prover/z3" }
+cvc5 = { exact = "1.4.2", installer = "archive", package = "cvc5/cvc5" }
+bitwuzla = { exact = "0.8.2", installer = "source-build", package = "bitwuzla/bitwuzla", sha256 = "eac09e6d6f892ae07e5940c4c2e5c6ac2624d7e236c3968703f69b555b6edf99" }
+lean = { exact = "4.36.0", installer = "elan", package = "leanprover/lean4:v4.36.0", sha256 = "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00" }
+lake = { exact = "5.0.0-src+611c117", installer = "elan", package = "leanprover/lean4:v4.36.0", sha256 = "42678ccbc2605e2f892540dc7236e009fdd1224e823d104dfd72725d2f1a52d2" }
+node = { exact = "24.21.0", installer = "archive", package = "nodejs/node" }
+npm = { exact = "11.19.0", installer = "bundled", package = "node" }
+bwrap = { exact = "0.11.1", installer = "system", package = "bubblewrap" }
+systemd-run = { exact = "259.9-0ubuntu0.1", installer = "system", package = "systemd" }
+claude = { exact = "2.1.358", installer = "external", package = "Claude Code" }
+codex = { exact = "0.180.0", installer = "npm", package = "@openai/codex" }
+# No passive version metadata on this installation. Pin the binary itself.
+agy = { installer = "external", package = "Antigravity CLI", sha256 = "043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9" }
 
 # Published wheel metadata from https://pypi.org/pypi/ruff/0.14.10/json.
 [tools.ruff]
+installer = "python-wheel"
 exact = "0.14.10"
 [tools.ruff.linux-x86_64]
 readiness = "87847acf9b7015acfa2e7db6d90fb1a8453b2e0e3fda5dd8cf3b615fe5eef56d"

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T20:09:43.392Z",
-  "duration_seconds": 268460,
+  "ended": "2026-12-31T20:22:06.903Z",
+  "duration_seconds": 269203,
   "stats": {
-    "turns": 9,
-    "api_calls": 272,
-    "tool_calls": 435,
+    "turns": 11,
+    "api_calls": 305,
+    "tool_calls": 492,
     "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 499178,
+    "peak_context_tokens": 541844,
     "usage": {
-      "input_tokens": 712889,
-      "output_tokens": 118872,
-      "cache_read_input_tokens": 73650328,
+      "input_tokens": 755849,
+      "output_tokens": 135993,
+      "cache_read_input_tokens": 90728207,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 230,
-    "Bash": 187,
+    "exec": 261,
+    "Bash": 213,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -41,24 +41,24 @@
     {
       "index": 0,
       "started": "2026-12-28T17:35:23.671Z",
-      "ended": "2026-12-31T20:09:43.392Z",
-      "turns": 9,
-      "api_calls": 272,
+      "ended": "2026-12-31T20:22:06.903Z",
+      "turns": 11,
+      "api_calls": 305,
       "usage": {
-        "input_tokens": 712889,
-        "output_tokens": 118872,
-        "cache_read_input_tokens": 73650328,
+        "input_tokens": 755849,
+        "output_tokens": 135993,
+        "cache_read_input_tokens": 90728207,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499178
+      "peak_context_tokens": 541844
     }
   ],
   "log": {
-    "sha256": "eca7f72449df420ce778010dcdb3f1ebe75582075d6255fc18b83104dc6412ec",
-    "bytes": 4142027,
-    "lines": 2121,
+    "sha256": "16828cbcdde82b6cd8425d46db2f361b68604b36b8a48e32f4c36685c36ecdaf",
+    "bytes": 4493345,
+    "lines": 2391,
     "gzip_bytes": null,
-    "cutId": "e2c03580012edaf01e0c1bb94acbcec2ebd62e7c98d6e64acc0ed7cfc4c2ee25",
+    "cutId": "a34d1bffeb6cca571748a20824e96833d4f967ddc87ed75b5570f3d55dbc64b3",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -103,6 +103,14 @@
       "summary": "Keep lint inventories complete across targets (verification pending)",
       "body": "Ruff 0.14.10 read Factory command help strings as type references. Ignore only those annotation positions, keep real unknown names visible, and select the Python 3.12 grammar for two pipeline tools. The first Clippy inventory stopped early at a deny-level lint. Collect lint warnings across all targets in this standalone check, still reporting findings with exit 1 and build failures separately.\n\nVerified the approved, SHA-256-pinned Ruff wheel and checked 2,784 Python files, including a clean pass on the changed Python sources. Exercised Clippy with a deny-by-default warning and a second crate in a disposable workspace. Series run 14a3fdde8afa4efb9fa7b092851b34bc passed 323 targets and 248 replays.\n\nUpdated jobs 20261231-200755-collect-clippy-diagnostics-for-both-rust and 20261231-200755-check-factory-lint-with-the-pinned-ruff check the workspaces and queued installation on this revision.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888 matched the command inventory and parity guards in the series. No linked gaps.",
       "log_sha256": "eca7f72449df420ce778010dcdb3f1ebe75582075d6255fc18b83104dc6412ec"
+    },
+    {
+      "change_id": "wstvoykzmxoxwloqxorsukrkzvvtrwkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin development tools and report version drift in Factory",
+      "body": "Record installer routes and exact releases for the Linux x86-64 development baseline. Check the Antigravity executable by digest where no passive release metadata is available. Distinguish drift from violated compatibility bounds and show the selected artifact and groups for one tool. The inventory does not install or upgrade tools.\n\nAll 30 local identities matched. Changed run 72f1f022b9164f59a77c6da070849a20 passed 321 targets and 249 replays. Focused run 08ac5e73477f4ab591ef6e21ed4f3e86 covered the command inventory, installer and drift controls. Lint, guide links, retirement and deprecation checks passed.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b matched the command inventory guard. No linked gap.",
+      "log_sha256": "16828cbcdde82b6cd8425d46db2f361b68604b36b8a48e32f4c36685c36ecdaf"
     }
   ],
   "logs": {
@@ -148,6 +156,15 @@
       "lines": 2121,
       "gzip_bytes": null,
       "cutId": "e2c03580012edaf01e0c1bb94acbcec2ebd62e7c98d6e64acc0ed7cfc4c2ee25",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "16828cbcdde82b6cd8425d46db2f361b68604b36b8a48e32f4c36685c36ecdaf": {
+      "url": null,
+      "bytes": 4493345,
+      "lines": 2391,
+      "gzip_bytes": null,
+      "cutId": "a34d1bffeb6cca571748a20824e96833d4f967ddc87ed75b5570f3d55dbc64b3",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

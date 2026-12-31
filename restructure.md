@@ -25,6 +25,8 @@ The existing clients and review commands remain authoritative during the pilots.
 | P2 | Waiting | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Unassigned |
 | P3 | Waiting | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | Unassigned |
 | P4 | Waiting | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Unassigned |
+| T1 | Prepared | — | [Exact development pins, installer declarations and drift detection](factory/lint.md#how-the-development-baseline-works) for the [root manifest](toolchains.toml). | Factory tools · [pin controls](replays/source-lint/made-up-pins.json) · verify admission |
+| T2 | Waiting | T1 | Provide a common installer interface and isolated versioned installations. Preserve the existing Ruff installation and active workspaces. | Unassigned |
 | M1 | Ready | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. | Unassigned |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |

@@ -3,26 +3,53 @@ from ..areas import ROOT, load
 from ..run import Answer, CHANGE, LATER, WRONG, Refused, command
 
 
-@command("tools", group=True)
-def tools(group=None):
-    """Check the external dependencies in toolchains.toml for one group or the whole checkout.
-
-    Try tools lint, tools engine or tools examples. A present tool has no version requirement.
-    --json includes all groups, version requirements and native dependency files.
-    """
+def report(group=None, tool=None):
     try:
-        report = load("toolchains").check(ROOT, group)
+        data = load("toolchains").check(ROOT, group, tool=tool)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:
         raise Refused(str(error), LATER) from None
-    rows = report["tools"]
-    lines = [f"Tools · {group or 'all groups'} · {len(rows)} checked"]
-    for row in sorted(rows, key=lambda item: item["state"] in ("ok", "present")):
+    rows = data["tools"]
+    issues = sum(row["state"] != "ok" for row in rows)
+    lines = [f"Tools · {group or tool or 'all groups'} · {len(rows)} checked · {issues} outside baseline"]
+    for row in sorted(rows, key=lambda item: item["state"] == "ok"):
         spec = row["requirement"]
-        wanted = next((f"{key} {spec[key]}" for key in ("minimum", "exact", "major") if key in spec), "")
-        lines.append("  ".join(filter(None, [row["tool"], row["state"], row.get("version"), wanted, row.get("reason")])))
-    return Answer(lines, report, code=0 if report["ok"] else LATER)
+        expected = spec.get("exact") or "sha256 " + spec["sha256"][:12]
+        actual = row.get("version") or (f"sha256 {row['sha256'][:12]}" if row.get("sha256") else "unknown")
+        wanted = f"expected {expected}" if row["state"] != "ok" else ""
+        lines.append("  ".join(filter(None, [row["tool"], row["state"], actual, wanted, spec["installer"], row.get("reason")])))
+        if tool:
+            lines.append(f"  Package  {spec.get('package', tool)}")
+            lines.append("  Groups  " + ", ".join(g for g, names in data["groups"].items() if tool in names))
+            if row.get("path"):
+                lines.append("  Checked  " + row["path"])
+            for key in ("exact", "minimum", "major", "sha256"):
+                if key in spec:
+                    lines.append(f"  {key}  {spec[key]}")
+            for platform, pin in spec.items():
+                if isinstance(pin, dict):
+                    lines.extend([f"  {platform}  {pin['url']}", f"  Archive SHA-256  {pin['sha256']}"])
+    return Answer(lines, data, code=0 if data["ok"] else LATER)
+
+
+@command("tools", group=True)
+def tools(group=None):
+    """Compare local tools with the development pins in toolchains.toml.
+
+    Try tools lint, tools engine or tools examples. Drift and missing tools appear first and exit 3.
+    --json includes all groups, requirements, installer declarations and native dependency files.
+    """
+    return report(group=group)
+
+
+@command("tools show")
+def show(tool):
+    """Show one tool's installed version, pin, installer, package and consumers.
+
+    This checks the local installation without fetching or updating anything.
+    """
+    return report(tool=tool)
 
 
 @command("tools install", CHANGE)

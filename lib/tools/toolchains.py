@@ -4,10 +4,12 @@ from __future__ import annotations
 import hashlib
 from importlib import metadata
 import io
+import json
 import os
 from pathlib import Path
 import platform
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -17,7 +19,13 @@ import zipfile
 
 MANIFEST = "toolchains.toml"
 PLATFORM = "linux-x86_64"
-VERSION = re.compile(r"[0-9]+(?:\.[0-9]+)+")
+VERSION = re.compile(r"[0-9]+(?:\.[0-9]+)+(?:[-+a-zA-Z][0-9A-Za-z.+-]*)?")
+INSTALLERS = {"system", "archive", "source-build", "rustup", "sdkman", "elan", "bundled", "external", "npm", "python-wheel"}
+# The manifest is data. Only reviewed probes may run a subprocess.
+COMMANDS = {"python", "git", "jj", "bash", "cargo", "rustc", "cc", "cxx", "java", "javac",
+            "jbmc", "z3", "cvc5", "node", "bwrap", "systemd-run", "ruff"}
+DIGESTS = {"agy", "bitwuzla", "tlc", "lean", "lake"}
+METADATA = {"claude", "codex", "npm", "maven", "gradle"}
 OFFLINE = {"CARGO_NET_OFFLINE": "true", "RUSTUP_AUTO_INSTALL": "0"}
 
 
@@ -31,32 +39,43 @@ def read(root):
     path = root / MANIFEST
     require(path.resolve() == path, "expected a regular manifest")
     doc = tomllib.loads(path.read_text(encoding="utf-8"))
-    require(set(doc) == {"schema", "tools", "groups", "dependencies"} and doc["schema"] == "itl-toolchains/v1",
-            "expected schema itl-toolchains/v1, tools, groups and dependencies")
+    require(set(doc) == {"schema", "tools", "groups", "dependencies"} and doc["schema"] == "itl-toolchains/v2",
+            "expected schema itl-toolchains/v2, tools, groups and dependencies")
     tools, groups, deps = doc["tools"], doc["groups"], doc["dependencies"]
     require(all(isinstance(x, dict) and x for x in (tools, groups, deps)), "expected nonempty tables")
     for name, spec in tools.items():
-        if isinstance(spec, dict) and "library" in spec:
-            require(set(spec) == {"library", "home", "env"} and all(isinstance(v, str) and v for v in spec.values())
-                    and Path(spec["library"]).name == spec["library"] and re.fullmatch(r"[A-Z_]+", spec["env"]),
-                    f"invalid shared library for {name}")
-            continue
-        require(isinstance(spec, dict) and set(spec) <= {"command", "cargo", "distribution", "minimum", "exact", "major", PLATFORM},
-                f"unknown fields for {name}")
-        require(len(set(spec) & {"command", "cargo", "distribution"}) <= 1, f"several providers for {name}")
-        for value in [name, *(spec[k] for k in ("command", "cargo", "distribution") if k in spec)]:
-            require(isinstance(value, str) and re.fullmatch(r"[a-z][a-z0-9_+.-]*", value), f"invalid tool name for {name}")
-        require(len(set(spec) & {"minimum", "exact", "major"}) <= 1, f"several versions for {name}")
-        for field in ("minimum", "exact"):
-            if field in spec:
-                require(isinstance(spec[field], str) and VERSION.fullmatch(spec[field]), f"invalid {field} for {name}")
+        require(isinstance(spec, dict) and set(spec) <= {"installer", "package", "cargo", "distribution", "minimum",
+                                                         "exact", "major", "sha256", PLATFORM}, f"unknown fields for {name}")
+        require(isinstance(spec.get("installer"), str) and spec["installer"] in INSTALLERS, f"unknown installer for {name}")
+        package = spec.get("package", name)
+        require(isinstance(package, str) and package.strip() and package.isprintable(), f"invalid package for {name}")
+        require(not ("distribution" in spec and "cargo" in spec), f"conflicting probes for {name}")
+        if "distribution" in spec:
+            require(name == "jsonschema" and spec["distribution"] == name, f"unknown distribution for {name}")
+        elif "cargo" in spec:
+            require(name in ("clippy", "nextest") and spec["cargo"] == name, f"unknown Cargo component {name}")
+        else:
+            require(name in COMMANDS | DIGESTS | METADATA, f"no version probe for {name}")
+        if name in DIGESTS:
+            require(isinstance(spec.get("sha256"), str) and re.fullmatch("[0-9a-f]{64}", spec["sha256"]),
+                    f"missing or invalid artifact digest for {name}")
+        else:
+            require("sha256" not in spec, f"no digest probe for {name}")
+        if name != "agy":
+            require(isinstance(spec.get("exact"), str) and VERSION.fullmatch(spec["exact"]), f"expected an exact version for {name}")
+        else:
+            require(not spec.keys() & {"exact", "major", "minimum"}, "agy uses a digest pin only")
+        require(not ("major" in spec and "minimum" in spec), f"two compatibility constraints for {name}")
         if "major" in spec:
             require(type(spec["major"]) is int and spec["major"] > 0, f"invalid major for {name}")
-        if "cargo" in spec:
-            require(spec["cargo"] in ("clippy", "nextest"), f"unknown Cargo version probe for {name}")
-        elif set(spec).intersection(("minimum", "exact", "major")) and "distribution" not in spec:
-            require(spec.get("command", name) in ("python3", "git", "cargo", "rustc", "java", "javac", "jbmc", "ruff"),
-                    f"no version probe for {name}")
+        if "minimum" in spec:
+            require(isinstance(spec["minimum"], str) and re.fullmatch(r"\d+(?:\.\d+)+", spec["minimum"]), f"invalid minimum for {name}")
+        if "exact" in spec:
+            require(compatible(spec, spec["exact"]), f"pin outside compatibility range for {name}")
+        if name in ("lean", "lake"):
+            require(re.fullmatch(r"leanprover/lean4:v[0-9.]+", package), f"invalid elan package for {name}")
+        if name == "ruff":
+            require(spec["installer"] == "python-wheel", "Ruff requires the python-wheel installer")
         if PLATFORM in spec:
             pin = spec[PLATFORM]
             require(name == "ruff" and isinstance(pin, dict) and set(pin) == {"url", "sha256", "readiness"}
@@ -64,6 +83,9 @@ def read(root):
                     and pin["url"].startswith("https://files.pythonhosted.org/") and pin["url"].endswith(".whl")
                     and all(re.fullmatch("[0-9a-f]{64}", pin[k]) for k in ("sha256", "readiness")), "invalid Ruff artifact")
     require("ruff" in tools and "exact" in tools["ruff"] and PLATFORM in tools["ruff"], "missing pinned Ruff")
+    if "lean" in tools and "lake" in tools:
+        require(tools["lean"]["package"] == tools["lake"]["package"] == "leanprover/lean4:v" + tools["lean"]["exact"],
+                "Lean and Lake need the same pinned toolchain")
     require(set(deps) <= groups.keys(), "unknown dependency group")
     for group, names in groups.items():
         require(isinstance(names, list) and names and all(isinstance(n, str) and n in tools for n in names)
@@ -81,63 +103,123 @@ def location(spec):
     return base / "in-the-loop" / "toolchains" / spec[PLATFORM]["sha256"] / "ruff"
 
 
-def matches(spec, found):
+def compatible(spec, found):
     if "major" in spec:
         return found.split(".")[0] == str(spec["major"])
-    if "exact" in spec:
-        return found == spec["exact"]
     if "minimum" in spec:
-        value = tuple(map(int, found.split(".")))
+        value = tuple(map(int, re.match(r"[0-9.]+", found)[0].split(".")))
         lower = tuple(map(int, spec["minimum"].split(".")))
         return value + (0,) * max(0, len(lower) - len(value)) >= lower
     return True
 
 
+def matches(spec, found):
+    return compatible(spec, found) and spec.get("exact", found) == found
+
+
+def verdict(spec, version=None, sha256=None):
+    """Distinguish a usable version outside the development pin from an unsupported one."""
+    if "sha256" in spec:
+        if not sha256:
+            return "unavailable"
+        if spec["sha256"] != sha256:
+            return "drift"
+        if version is None:
+            return "ok"
+    if not version or not VERSION.fullmatch(version):
+        return "unavailable"
+    if not compatible(spec, version):
+        return "wrong-version"
+    return "ok" if spec.get("exact", version) == version else "drift"
+
+
+def artifact(name, spec, exe):
+    if name == "bitwuzla":
+        home = Path(os.environ.get("JVMCONTRACT_BITWUZLA") or "~/tools/bitwuzla/current").expanduser()
+        if home.is_file():
+            return home
+        lib = home / "lib"
+        return next((p for p in [lib / "libbitwuzla.so", *sorted(lib.glob("*/libbitwuzla.so"))] if p.is_file()), None)
+    if name in ("lean", "lake"):
+        # Query the proof toolchain itself. Calling an elan shim can download another release.
+        home = Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan")
+        folder = spec["package"].replace("/", "--").replace(":", "---")
+        return home / "toolchains" / folder / "bin" / name
+    if name == "tlc" and exe:
+        # The checkout's installer wraps the JAR in a small shell launcher.
+        with Path(exe).open() as wrapper:
+            words = shlex.split(wrapper.read(4096), comments=True)
+        if "-cp" not in words or words.index("-cp") + 1 >= len(words):
+            raise ValueError("unknown TLC launcher")
+        jar = Path(words[words.index("-cp") + 1])
+        if not jar.is_absolute():
+            raise ValueError("expected absolute TLC classpath")
+        return jar
+    return Path(exe) if exe else None
+
+
+def observed(name, path):
+    if name == "claude":
+        return path.name if path.parent.name == "versions" else None
+    if name in ("npm", "codex"):
+        package = json.loads((path.parent.parent / "package.json").read_text())
+        if not isinstance(package, dict) or package.get("name") != {"npm": "npm", "codex": "@openai/codex"}[name]:
+            raise ValueError("unexpected npm package identity")
+        return package.get("version")
+    if name in ("gradle", "maven"):
+        prefix = "gradle-launcher-" if name == "gradle" else "maven-core-"
+        jars = list((path.parent.parent / "lib").glob(prefix + "*.jar"))
+        return jars[0].stem[len(prefix):] if len(jars) == 1 else None
+    args = {"cc": ["-dumpfullversion"], "cxx": ["-dumpfullversion"],
+            "clippy": ["clippy", "--version"], "nextest": ["nextest", "--version"]}
+    run = subprocess.run([str(path), *args.get(name, ["--version"])], capture_output=True, stdin=subprocess.DEVNULL,
+                         text=True, errors="replace", timeout=10, env={**os.environ, **OFFLINE})
+    first = (run.stdout or run.stderr).splitlines()
+    match = VERSION.search(first[0]) if first else None
+    return match[0] if run.returncode == 0 and match else None
+
+
 def probe(name, spec):
-    """Presence checks never launch agents, proof tools or package managers."""
+    """Inspect local evidence without launching a client, resolving packages or installing tools."""
     row = dict(tool=name, requirement=spec, state="missing")
     try:
-        if "library" in spec:
-            home = Path(os.environ.get(spec["env"]) or spec["home"]).expanduser()
-            candidates = [home, home / "lib" / spec["library"], *sorted((home / "lib").glob("*/" + spec["library"]))]
-            return dict(row, state="present") if any(p.is_file() for p in candidates) else row
         if "distribution" in spec:
             version = metadata.version(spec["distribution"])
         else:
-            command = spec.get("command", name)
-            if "cargo" in spec:
-                command = "cargo"
+            command = {"cxx": "c++", "maven": "mvn", "clippy": "cargo", "nextest": "cargo"}.get(name, name)
             exe = sys.executable if name == "python" else shutil.which(command)
             if name == "ruff" and location(spec).is_file():
                 exe = str(location(spec))
-            if not exe:
+            path = artifact(name, spec, exe)
+            if not path or not path.is_file() or (name in ("lean", "lake") and not os.access(path, os.X_OK)):
                 return row
+            row["path"] = str(path)
+            if name in DIGESTS:
+                with path.open("rb") as handle:
+                    digest = hashlib.file_digest(handle, "sha256").hexdigest()
+                state = verdict(spec, sha256=digest)
+                return dict(row, state=state, sha256=digest, version=spec.get("exact") if state == "ok" else None)
             row["executable"] = exe
-            if not set(spec).intersection(("minimum", "exact", "major", "cargo")):
-                return dict(row, state="present")
-            argv = [exe, *([spec["cargo"]] if "cargo" in spec else []), "--version"]
-            run = subprocess.run(argv, capture_output=True, stdin=subprocess.DEVNULL, text=True, errors="replace",
-                                 timeout=10, env={**os.environ, **OFFLINE})
-            first = (run.stdout or run.stderr).splitlines()
-            match = VERSION.search(first[0]) if first else None
-            if run.returncode or not match:
-                return dict(row, state="unavailable", reason=f"{command} version check failed")
-            version = match[0]
-        return dict(row, version=version, state="ok" if matches(spec, version) else "wrong-version")
+            version = observed(name, path.resolve() if name in METADATA else path)
+        if not isinstance(version, str) or not VERSION.fullmatch(version):
+            return dict(row, state="unavailable", reason="cannot identify installed version")
+        return dict(row, version=version, state=verdict(spec, version))
     except metadata.PackageNotFoundError:
         return row
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return dict(row, state="unavailable", reason=str(exc))
 
 
-def check(root, group):
+def check(root, group=None, *, tool=None):
     doc = read(root)
-    if group and group not in doc["groups"]:
+    if group is not None and group not in doc["groups"]:
         raise ValueError("choose a group from " + ", ".join(doc["groups"]))
-    names = doc["groups"][group] if group else doc["tools"]
+    if tool is not None and tool not in doc["tools"]:
+        raise ValueError("unknown tool " + tool)
+    names = [tool] if tool is not None else doc["groups"][group] if group is not None else doc["tools"]
     rows = [probe(k, doc["tools"][k]) for k in names]
-    return dict(schema="factory-tools/v1", group=group, tools=rows, dependencies=doc["dependencies"],
-                groups=doc["groups"], ok=all(row["state"] in ("ok", "present") for row in rows))
+    return dict(schema="factory-tools/v2", group=group, tools=rows, dependencies=doc["dependencies"],
+                groups=doc["groups"], ok=all(row["state"] == "ok" for row in rows))
 
 
 def wheel_path(pin):

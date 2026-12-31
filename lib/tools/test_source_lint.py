@@ -116,12 +116,13 @@ print(json.dumps([dict(filename="file.py", code="F401", message="unused", locati
 sys.exit(1)
 """)
         digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
-        self.put("toolchains.toml", f'''schema = "itl-toolchains/v1"
+        self.put("toolchains.toml", f'''schema = "itl-toolchains/v2"
 [groups]
 lint = ["ruff"]
 [dependencies]
 lint = ["ruff.toml"]
 [tools.ruff]
+installer = "python-wheel"
 exact = "1.2.3"
 [tools.ruff.linux-x86_64]
 url = "https://files.pythonhosted.org/test.whl"
@@ -132,6 +133,12 @@ readiness = "{'1'*64}"
         self.assertTrue(Path(installed["path"]).is_relative_to(self.root / "state"))
         self.assertEqual(subprocess.check_output([installed["path"], "--version"], text=True), "ruff 1.2.3\n")
         self.assertEqual(self.cli("tools", "lint")["tools"][0]["version"], "1.2.3")
+        manifest = self.root / "toolchains.toml"
+        original = manifest.read_text()
+        manifest.write_text(original.replace('exact = "1.2.3"', 'exact = "1.2.4"'))
+        drift = self.cli("tools", "show", "ruff", code=3)["tools"][0]
+        self.assertEqual((drift["version"], drift["state"], drift["requirement"]["exact"]), ("1.2.3", "drift", "1.2.4"))
+        manifest.write_text(original)
         result = self.cli("lint", "file.py", code=1)
         self.assertEqual(result["checks"][0]["findings"][0]["rule"], "F401")
         wheel.write_bytes(b"changed")
@@ -148,12 +155,23 @@ readiness = "{'1'*64}"
         for spec, version, ok in [({"major": 25}, "25.0.1", True), ({"minimum": "3.11"}, "3.9.4", False),
                                   ({"exact": "1.2.0"}, "1.2.1", False), ({"minimum": "1.2.0"}, "1.2", True)]:
             self.assertEqual(toolchains.matches(spec, version), ok)
-        self.put("toolchains.toml", 'schema = "itl-toolchains/v1"\nunknown = true\n')
+        self.put("toolchains.toml", 'schema = "itl-toolchains/v2"\nunknown = true\n')
         result = self.cli("lint", "toolchains.toml", code=1)
         self.assertEqual(result["checks"][0]["findings"][0]["rule"], "toolchains")
-        with patch.object(toolchains.subprocess, "run", side_effect=AssertionError):
-            for tool in ("claude", "codex", "agy"):
-                self.assertIn(toolchains.probe(tool, doc["tools"][tool])["state"], ("missing", "present"))
+        text = (ROOT / "toolchains.toml").read_text()
+        for key, value in (("installer", "unknown"), ("minimum", "999.0"), ("exact", "latest")):
+            site = f'{key} = "{doc["tools"]["python"][key]}"'
+            self.put("toolchains.toml", text.replace(site, f'{key} = "{value}"', 1))
+            with self.assertRaises(ValueError):
+                toolchains.read(self.root)
+        self.assertEqual(toolchains.verdict({"exact": "1.2.3"}, "1.2.3rc1"), "drift")
+        self.assertEqual(toolchains.verdict({"exact": "1.2.3"}, "unknown"), "unavailable")
+        fake = self.put("versions/2.1.358", "fixture")
+        with (patch.object(toolchains.subprocess, "run", side_effect=AssertionError),
+              patch.object(toolchains.shutil, "which", return_value=str(fake))):
+            self.assertEqual(toolchains.probe("claude", doc["tools"]["claude"])["version"], fake.name)
+            self.assertEqual(toolchains.probe("codex", doc["tools"]["codex"])["state"], "unavailable")
+            self.assertEqual(toolchains.probe("agy", doc["tools"]["agy"])["state"], "drift")
 
     @cost("tool")
     def test_git_checkout_and_nul_delimited_paths(self):

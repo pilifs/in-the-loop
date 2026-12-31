@@ -2,8 +2,9 @@
 from pathlib import Path
 
 import source_lint
+import toolchains
 
-WATCH = [source_lint]
+WATCH = [source_lint, toolchains]
 
 
 def history():
@@ -12,6 +13,8 @@ def history():
 
 
 def answer(given):
+    if isinstance(given, dict) and "pins" in given:
+        return [toolchains.verdict(**case) for case in given["pins"]]
     if isinstance(given, dict):
         return list(source_lint.without_labels(given["diagnostics"], lambda path: given["files"][path].encode()))
     return [source_lint.interpret(Path("/repo"), **item) for item in given]
