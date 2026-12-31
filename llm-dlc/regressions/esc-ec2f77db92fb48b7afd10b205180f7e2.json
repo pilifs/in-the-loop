@@ -1,0 +1,44 @@
+{
+  "id": "esc-ec2f77db92fb48b7afd10b205180f7e2",
+  "date": "2026-12-31",
+  "stage": "review",
+  "classification": "new requirement",
+  "head": "e9aa5b65a11e386ac9edb01027e41f584f63f173",
+  "firstFailure": "e9aa5b65a11e386ac9edb01027e41f584f63f173",
+  "component": "Rust workspace borders",
+  "paths": [
+    "factory/rust_borders.py",
+    "factory/test_borders.py"
+  ],
+  "symptom": "An old workspace manifest forwarding to the relocated jvmcontract package was reported as a second checker.",
+  "expected": "The original plan allowed a forwarding workspace. Cargo rejected it, so the move now removes the old manifest.",
+  "evidence": "factory/README.md#rechecking-cargo-workspace-selection",
+  "next": "Leave no Cargo.toml in lib/ when moving the checker.",
+  "invariant": "There is one checker manifest across both locations.",
+  "cause": "The proposed forwarding workspace points outside its root.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier test ran Cargo only from the new location.",
+  "lesson": "Check Cargo metadata from each proposed workspace root before allowing a forwarding manifest.",
+  "strategy": "build-boundaries",
+  "guards": [
+    {
+      "selector": "factory/test_borders.py::Borders.test_checker_move_requires_removing_the_old_manifest",
+      "strategy": "unit",
+      "claim": "Reject a leftover manifest even when it names only the relocated checker.",
+      "control": "The relocated package alone and a directory link to the same package each have one owner.",
+      "reason": "Cargo rejects the former forwarding workspace. The boundary check must catch it before launching Cargo.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rechecking-cargo-workspace-selection"
+      },
+      "replaces": "factory/test_borders.py::Borders.test_checker_forwarding_manifest_is_not_a_second_crate"
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rechecking-cargo-workspace-selection",
+    "failure": "An old workspace manifest forwarding to the relocated jvmcontract package was reported as a second checker.",
+    "fixed": "Inspect the relocated checker once and preserve ambiguity for two real or unreadable candidates."
+  },
+  "fix": "07a0a9b4ff15f22a008cc10132a078b798abff8f"
+}

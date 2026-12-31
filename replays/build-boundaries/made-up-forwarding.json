@@ -1,0 +1,18 @@
+{
+ "id": "made-up/forwarding",
+ "why": "Old flat imports and intermediate package names reach the same final owner. An unchanged bare import name is valid.",
+ "input": {
+  "aliases": {
+   "commit_writer": "factory.landing.commit_writer",
+   "factory.landing.commit_writer": "build.landing.commit_writer",
+   "flat": "flat",
+   "another": "factory.landing.commit_writer"
+  }
+ },
+ "answer": {
+  "commit_writer": "build.landing.commit_writer",
+  "factory.landing.commit_writer": "build.landing.commit_writer",
+  "flat": "flat",
+  "another": "build.landing.commit_writer"
+ }
+}

@@ -1,8 +1,8 @@
 """Replay ownership and Cargo decisions without reading a checkout or invoking Cargo."""
-from factory import rust_borders
+from factory import borders, rust_borders
 from factory.base import area_map
 
-WATCH = [area_map, rust_borders]
+WATCH = [area_map, borders, rust_borders]
 
 
 def history():
@@ -10,6 +10,8 @@ def history():
 
 
 def answer(given):
+    if "aliases" in given:
+        return borders.destinations(given["aliases"])
     if "folders" in given:
         return [[area_map.module(folder, "reader"), area_map.owner(folder, given["folders"])]
                 for folder in given["paths"]]
