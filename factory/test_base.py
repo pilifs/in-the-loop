@@ -12,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, run  # noqa: E402
-from factory.base import decided, git_pinned, own_code, person, places, refs  # noqa: E402
+from factory.base import decided, git_pinned, own_code, person, places, processes, refs  # noqa: E402
 from factory.base.headings import headings, section  # noqa: E402
 from factory.base.problem import Problem, shown  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
@@ -45,6 +45,12 @@ class Person(unittest.TestCase):
         self.assertEqual(person.session(), "a session")
         with mock.patch.dict(os.environ, {"CODEX_THREAD_ID": "t1"}):
             self.assertEqual(person.session(), "Codex thread t1")
+        me = processes.identity()
+        for bad in (None, [], {**me, "boot": ""}, {**me, "boot": None}, {**me, "pid": 0}, {**me, "pid": -1},
+                    {**me, "pid": False}, {**me, "pid": True}, {**me, "started": "bad"}, {**me, "started": True},
+                    {k: v for k, v in me.items() if k != "started"} | {"pid": 2**22 + 1}):
+            self.assertIs(processes.gone(bad), False, bad)
+        self.assertIs(processes.gone({**me, "started": None}), True)
 
     def test_every_tool_asks_this_one_question(self):
         for module in ("decisions_store", "sync", "run_record", "single_run", "prune_workspaces", "pipeline"):

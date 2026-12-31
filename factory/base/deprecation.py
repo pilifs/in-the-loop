@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 from . import deprecation_rules as policy, retirement
-from .dependencies import MAP, MAPS, RULES, VERSION, Tree, is_rule, parsed, pinned, snapshot
+from .dependencies import MAP as MAP, MAPS, RULES, VERSION, Tree, is_rule, parsed, pinned, snapshot
 from .git_pinned import GitPinned
 
 ERRORS = (ValueError, SyntaxError, OSError, subprocess.SubprocessError, RecursionError)
@@ -80,7 +80,7 @@ def uses(tree, rule, selected, callers, gaps):
             if why or (ref.kind == "tool" and not verb and rule.get("interfaces")):
                 gaps.append(dict(rule=rule["id"], path=path, line=ref.line, revision=tree.revision,
                                  reason=why or "unknown operation", spelling=ref.spelling,
-                                 stop=rule["mode"] != "warn" and why == "missing or non-regular destination"))
+                                 stop=rule["mode"] != "warn" and why in ("missing or non-regular destination", "circular module forwarding")))
                 continue
             found[path, ref.definition, ref.kind, ref.spelling, verb, alias, target].append(ref.line)
     return found

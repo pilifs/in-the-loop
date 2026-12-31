@@ -70,7 +70,7 @@ class Tree:
         self.records = sorted(filter(is_rule, paths))
         only({at for at in RULE_FOLDERS for p in self.records if (p + "/").startswith(at)}, "deprecation rules")
         self.names = defaultdict(set)
-        self.moves, self.areas = {}, {}
+        self.moves, self.cycles, self.areas = {}, set(), {}
         self.folders, self.listed = {}, {}
         # A name left behind at the old place is a forward and holds no table.
         maps = self.contents([p for p in MAPS if p in paths])
@@ -79,9 +79,15 @@ class Tree:
         self.flat = {name: area for area, names in self.listed.items() for name in names.split()}
         wrappers = self.contents([p for p in self.python if p.startswith(area_map.FORWARDS)
                                   and not p.split("/")[-1].startswith("test_") and paths[p]])
-        for path, data in wrappers.items():
-            if target := moved(data):
-                self.moves[path] = target
+        direct = {path: target for path, data in wrappers.items() if (target := moved(data))}
+        for path in direct:
+            seen, target = {path}, direct[path]
+            while target in direct and target not in seen:
+                seen.add(target)
+                target = direct[target]
+            if target in seen:
+                self.cycles.add(path)
+            self.moves[path] = target
         for path in self.python:
             self.names[name_of(path)].add(path)
             for root in ROOTS:
@@ -127,7 +133,9 @@ class Tree:
         path, = paths
         target = self.moves.get(path, path)
         why = ref.uncertain
-        if not self.paths.get(path) or not self.paths.get(target):
+        if path in self.cycles:
+            why = why or "circular module forwarding"
+        elif not self.paths.get(path) or not self.paths.get(target):
             why = why or "missing or non-regular destination"
         return path, target, why
 
