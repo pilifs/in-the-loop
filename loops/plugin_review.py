@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 from contextlib import redirect_stdout
 from dataclasses import dataclass
+from functools import partial
 import importlib
 from io import StringIO
 import json
@@ -40,13 +41,18 @@ class Adapter:
     module: str
     helpers: tuple
     featured: tuple
+    queue: str | None = None  # the module whose `history` this application supplies as the adapter's optional input
 
     def load(self):
         folder = str(HERE / self.loop / "runs")
         if folder not in sys.path:
             sys.path.insert(0, folder)
         module = importlib.import_module(self.module)
-        return dict(catalog=module.catalog, compare=module.compare)
+        found = dict(catalog=module.catalog, compare=module.compare)
+        if self.queue:
+            history = importlib.import_module(self.queue).history
+            found = {name: partial(operation, queue=history) for name, operation in found.items()}
+        return found
 
     def implementation(self):
         names = (self.module, *self.helpers)
@@ -54,8 +60,8 @@ class Adapter:
 
 
 ADAPTERS = {
-    "java.run-review": Adapter("java-formal-verification", "java_runs", ("sweeps", "phase_history"),
-                               ("proof-backlog-sweep-2", "proof-backlog-sweep-3")),
+    "java.run-review": Adapter("java-formal-verification", "java_runs", ("sweeps",),
+                               ("proof-backlog-sweep-2", "proof-backlog-sweep-3"), queue="queue_reader"),
     "pelican.run-review": Adapter("pelican-swarm-benchmark", "pelican_runs", (), ("cover-only", "cover-and-title")),
 }
 

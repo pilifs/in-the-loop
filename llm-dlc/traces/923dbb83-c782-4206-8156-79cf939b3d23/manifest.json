@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T22:55:08.057Z",
-  "duration_seconds": 7260,
+  "ended": "2026-12-31T23:00:41.911Z",
+  "duration_seconds": 7593,
   "stats": {
     "turns": 16,
-    "api_calls": 152,
-    "tool_calls": 220,
+    "api_calls": 160,
+    "tool_calls": 234,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 324,
-      "output_tokens": 329697,
-      "cache_read_input_tokens": 40437745,
-      "cache_creation_input_tokens": 1042597
+      "input_tokens": 340,
+      "output_tokens": 354381,
+      "cache_read_input_tokens": 42353870,
+      "cache_creation_input_tokens": 1106912
     }
   },
   "tools": {
-    "Bash": 216,
+    "Bash": 230,
     "ListAgents": 1,
     "SendMessage": 1,
     "ToolSearch": 1,
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-31T22:40:56.494Z",
-      "ended": "2026-12-31T22:55:08.057Z",
+      "ended": "2026-12-31T23:00:41.911Z",
       "turns": 5,
-      "api_calls": 22,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 54912,
-        "cache_read_input_tokens": 2913612,
-        "cache_creation_input_tokens": 184414
+        "input_tokens": 64,
+        "output_tokens": 79596,
+        "cache_read_input_tokens": 4829737,
+        "cache_creation_input_tokens": 248729
       },
-      "peak_context_tokens": 205965
+      "peak_context_tokens": 270280
     }
   ],
   "log": {
-    "sha256": "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce",
-    "bytes": 2650957,
-    "lines": 1766,
+    "sha256": "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3",
+    "bytes": 2831700,
+    "lines": 1863,
     "gzip_bytes": null,
-    "cutId": "d73708c480015cd3585b16abc6a225b7faab17f6dbcf4f25a606e8c7c556f7b7",
+    "cutId": "beed4353b079c03e5f5d8916b85fe96ed82438ea723b4b196dc15e6ab2cc7b0d",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -180,6 +180,14 @@
       "summary": "Repeat a saved plugin call exactly or refuse before loading",
       "body": "Replaying a saved selection printed its gaps and then ran today's adapter anyway. It also pinned only the files that a binding lists. A Java list loads 52 more modules when it is called, and none of them was noticed.\n\nA saved call now holds the selection, the request, digests of the code that ran and of everything it read or looked for, and a digest of the answer. Three requests go back to it. inspect lists what differs by now, replay loads the provider only if nothing does, and compare answers the same request with another choice and names each changed identity. A changed helper, other code behind the same ID, a missing input, another interface, an edited setting or a changed dependency is refused with no provider loaded. The same bytes at a new place still count when the application names that place. A provider that does more than read is never loaded for any of the three.\n\nplugin_review.py takes --record, --inspect, --replay and --compare. A saved selection on its own explains the choice and is no longer replayed, because it says nothing about the inputs.\n\nVerified with run 2261c32508bf42dd9cbf9ca2f739ccfe, 688 tests and 261 replays, and with the installed client in adoption.rs. Each of 29 broken rules was noticed by a test. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fd74a6d200bd2a93bfadffbe6f3b1f4b1a613405314677cd5637a00cf527e5ce"
+    },
+    {
+      "change_id": "xqtumxyzuzrrrvovowkxxuvxrtszzpuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test three run readers with one set of cases",
+      "body": "The loop-review/v1 contract had two readers, both written here, and no cases that another project could run. review_cases.py now holds them. It needs only the shared reader, and names each broken rule in words. The Java and Pelican adapters pass, and so does a third reader in a project outside this checkout that sees only the exported files. That project also records a call and repeats it, and gets a gap once its reader is gone.\n\nThe shared reader now refuses a repeated ID, a malformed source digest and an answer of another type from any adapter, also inside a phase. Before, a bad digest went into the review.\n\nThe Java adapter imported the factory's queue reader by itself and declared it as an external tool that nothing pinned. The application now hands it over as an optional argument, declared as the host interface queue-history/v1. Without it the reports and both sweeps stay readable. The answers on the real records are the same as before, with 891 entries. The tool check of main:4 no longer lists the queue reader.\n\nVerified with run 4a6a4b3be3a14560bba55171034e87ba, 177 tests and 261 replays. Each of 12 broken rules was noticed by a test. check_history.py fails here and on the mainline before this change, because three result pages no longer have the bytes that links.json names. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3"
     }
   ],
   "logs": {
@@ -279,6 +287,15 @@
       "lines": 1766,
       "gzip_bytes": null,
       "cutId": "d73708c480015cd3585b16abc6a225b7faab17f6dbcf4f25a606e8c7c556f7b7",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3": {
+      "url": null,
+      "bytes": 2831700,
+      "lines": 1863,
+      "gzip_bytes": null,
+      "cutId": "beed4353b079c03e5f5d8916b85fe96ed82438ea723b4b196dc15e6ab2cc7b0d",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

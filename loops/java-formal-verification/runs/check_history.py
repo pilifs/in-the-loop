@@ -4,6 +4,7 @@ from pathlib import Path
 
 import java_runs
 import phase_history
+import queue_reader
 import sweeps
 
 
@@ -24,7 +25,7 @@ def check(root):
     data = "".join(" ".join(map(str, row)) + "\n" for row in phases)
     if sha256(data.encode()).hexdigest() != PHASES or counts["admissions"] != 285:
         raise ValueError("the admitted briefs, phase identities or start counts differ")
-    index = java_runs.catalog(root)
+    index = java_runs.catalog(root, queue=queue_reader.history)
     if index.inventory["linkedEntries"] < 10 or index.inventory["readableReports"] < 97:
         raise ValueError("historical reports or admission links need review")
     if not java_runs.compare(root, sweeps.EARLIER, sweeps.FOLLOWUP).complete:

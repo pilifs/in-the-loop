@@ -1,6 +1,6 @@
 schema = "itl-component/v1"
 id = "java.run-review"
-version = "1.0.0"
+version = "2.0.0"
 owner = "java"
 provides = ["loop-review/v1"]
 requires = ["review-types/v1"]
@@ -14,9 +14,7 @@ for = ["catalog", "compare"]
 optional = false
 on_missing = "unavailable"
 
-# Without it the list shows documents and leaves out who queued and ran them.
-[[external]]
-name = "factory-queue-reader"
-for = ["catalog"]
-optional = true
-on_missing = "reduced"
+# Without it a review shows documents and leaves out who queued and ran them.
+[[optional]]
+interface = "queue-history/v1"
+for = ["catalog", "compare"]

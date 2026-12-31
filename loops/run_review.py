@@ -10,6 +10,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import stat
 from typing import Callable
 
@@ -199,6 +200,34 @@ def _small(root, path):
     return raw if len(raw) == info.st_size else None
 
 
+def checked(view, kind):
+    """What a reader returned, or ValueError. A reader can come from another project, and its answer becomes a record."""
+    def need(condition, what):
+        if not condition:
+            raise ValueError(f"this reader returned {what}")
+
+    def sources(items, owner):
+        for source in items:
+            need(isinstance(source, Source) and isinstance(source.path, str) and isinstance(source.sha256, str)
+                 and re.fullmatch("[0-9a-f]{64}", source.sha256), f"a source without a path and a SHA-256 for {owner}")
+
+    need(isinstance(view, kind), f"no {kind.__name__}")
+    if kind is Comparison:
+        need(type(view.complete) is bool, "a comparison that doesn't say if it is complete")
+        sources(view.sources, "the comparison")
+        return view
+    seen = set()
+    for card in view.cards:
+        need(isinstance(card, Card) and isinstance(card.id, str), "an entry that is no Card")
+        need(card.id not in seen, f"the ID {card.id} twice")
+        seen.add(card.id)
+        sources(card.sources, card.id)
+        for phase in card.phases:
+            need(isinstance(phase, Phase), f"a phase of {card.id} that is no Phase")
+            sources(phase.sources, f"{card.id} · {phase.phase}")
+    return view
+
+
 def _sources(sources):
     for s in sources:
         yield f"  {s.role} · {s.path}  {s.sha256[:12]}"
@@ -252,14 +281,14 @@ def main(root: Path, loop: str, catalog: Callable[[Path], Catalog],
     result = dict(schema="loop-review/v1", loop=loop, command=args.command)
     try:
         if args.command == "compare":
-            view = compare(root, args.left, args.right)
+            view = checked(compare(root, args.left, args.right), Comparison)
             result.update(left=args.left, right=args.right, comparison=asdict(view))
             lines = [view.title, "Complete" if view.complete else "Partial", *view.details, *_sources(view.sources)]
         else:
-            index = catalog(root)
+            index = checked(catalog(root), Catalog)
             if args.command == "browse":
                 import run_html
-                html = run_html.render(root, loop, index.cards, compare(root, *featured), index.notes)
+                html = run_html.render(root, loop, index.cards, checked(compare(root, *featured), Comparison), index.notes)
                 _write(root, args.destination, html)
                 return
             result.update(notes=index.notes, inventory=index.inventory)
