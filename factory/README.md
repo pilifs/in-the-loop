@@ -27,7 +27,7 @@ python3 factory job show --help    # one command explained
 
 Type it from the top of a checkout. Every workspace runs its own version. The CLI uses the standard library.
 See [script targets](scripts.md) for the parallel checkpoint checks and the separate publication step.
-`change check` includes Ruff for changed Python files.
+`change check` includes Ruff for changed Python files and Clippy for changed Rust sources.
 See [development tools and source lint](lint.md) for the other linters and the root
 [toolchain manifest](../toolchains.toml).
 

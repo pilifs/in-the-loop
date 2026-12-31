@@ -113,6 +113,13 @@ def regular(root, name):
     return path.is_file() and path.resolve() == path
 
 
+def workspace_of(name):
+    """The Cargo workspace that a path is an input of, as Clippy sees it. The benchmark's projects are not in one."""
+    folder = name.partition("/")[0]
+    source = name.endswith(".rs") or Path(name).name in ("Cargo.toml", "Cargo.lock", "clippy.toml", ".clippy.toml")
+    return folder if source and folder in WORKSPACES and not name.startswith("lib/benchmark/") else None
+
+
 def select(root, paths, changed, base, only):
     """Keep both sides of Rust moves. A deleted Python or TOML file has no current bytes."""
     named = set()
@@ -159,10 +166,8 @@ def select(root, paths, changed, base, only):
                 targets[lang].add(name)
             else:
                 skipped.append(name)
-        if "rust" in targets and (name.endswith(".rs") or Path(name).name in
-                                  ("Cargo.toml", "Cargo.lock", "clippy.toml", ".clippy.toml")):
-            folder = name.partition("/")[0]
-            if folder in WORKSPACES and not name.startswith("lib/benchmark/"):
+        if "rust" in targets:
+            if folder := workspace_of(name):
                 targets["rust"].add(folder + "/Cargo.toml")
             elif name.endswith(".rs"):
                 skipped.append(name)

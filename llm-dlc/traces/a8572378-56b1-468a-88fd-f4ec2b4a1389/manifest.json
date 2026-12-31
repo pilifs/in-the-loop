@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T23:11:26.630Z",
-  "duration_seconds": 7243,
+  "ended": "2026-12-31T23:12:39.244Z",
+  "duration_seconds": 7316,
   "stats": {
     "turns": 21,
-    "api_calls": 132,
-    "tool_calls": 182,
+    "api_calls": 134,
+    "tool_calls": 184,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 458716,
     "usage": {
-      "input_tokens": 310,
-      "output_tokens": 174334,
-      "cache_read_input_tokens": 34825856,
-      "cache_creation_input_tokens": 691982
+      "input_tokens": 314,
+      "output_tokens": 177549,
+      "cache_read_input_tokens": 35379104,
+      "cache_creation_input_tokens": 698531
     }
   },
   "tools": {
-    "Bash": 173,
+    "Bash": 175,
     "SendMessage": 3,
     "ToolSearch": 3,
     "Agent": 1,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-31T22:25:28.062Z",
-      "ended": "2026-12-31T23:11:26.630Z",
+      "ended": "2026-12-31T23:12:39.244Z",
       "turns": 3,
-      "api_calls": 41,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 49518,
-        "cache_read_input_tokens": 8456568,
-        "cache_creation_input_tokens": 253046
+        "input_tokens": 104,
+        "output_tokens": 52733,
+        "cache_read_input_tokens": 9009816,
+        "cache_creation_input_tokens": 259595
       },
-      "peak_context_tokens": 274713
+      "peak_context_tokens": 281262
     }
   ],
   "log": {
-    "sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835",
-    "bytes": 1704739,
-    "lines": 1546,
+    "sha256": "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd",
+    "bytes": 1724759,
+    "lines": 1566,
     "gzip_bytes": null,
-    "cutId": "cd6c105c99d230333a5c29d1c9fd99289e84abb11e64768b8b4cbca45761ef1a",
+    "cutId": "13dd73889f3ac5428eaf14bb60932337d5cab9faf36ccf3bf706d2891b242c2d",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -203,6 +203,14 @@
       "summary": "Clear Clippy findings in the proof engine",
       "body": "Small rewrites in seven files, each read by hand. Two suggestions were wrong here and have a reason beside them: a single range that covers a whole text is no list of indices, and two gap rules with the same body stay separate rules. mod.rs, strings.rs and throwables.rs are unchanged, because records name their SHA-256.\n\nJob 20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e ran the proof-tier tests of every file except heap.rs on the first version. Nine of ten passed. The tenth, box_office_examples_compare_as_their_boundary_diffs_say, could not start there, because a job has no Gradle. It passed in run bae26f7efbc340f484d1bb9217773f06 in the workspace.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nThis is the change of 1d065ff773ea, put on the present line without the two commits that repeated a fix the line already had.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835"
+    },
+    {
+      "change_id": "uqsspzvvwqzqzxyuxqvrsqzyponlyrkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Clippy on changed Rust workspaces in change check",
+      "body": "Both workspaces are at zero findings, and change check now keeps them there. It leaves Clippy out with --only python, like the Rust tests. A planted finding stopped it after 5 seconds, build included.\n\nWhich files count is the linter's own rule, so the check starts exactly where Clippy has something to read. A first version had a list of its own. It started for the benchmark's Rust files, which Clippy leaves out, and missed clippy.toml in a workspace. A reviewer found that.\n\nThe tests of the commands, the linter and the quick selection pass, 80 in all.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd"
     }
   ],
   "logs": {
@@ -284,6 +292,15 @@
       "lines": 1546,
       "gzip_bytes": null,
       "cutId": "cd6c105c99d230333a5c29d1c9fd99289e84abb11e64768b8b4cbca45761ef1a",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd": {
+      "url": null,
+      "bytes": 1724759,
+      "lines": 1566,
+      "gzip_bytes": null,
+      "cutId": "13dd73889f3ac5428eaf14bb60932337d5cab9faf36ccf3bf706d2891b242c2d",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }
