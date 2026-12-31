@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:22:42.739Z",
-  "ended": "2026-12-31T23:14:52.635Z",
-  "duration_seconds": 6730,
+  "ended": "2026-12-31T23:21:15.451Z",
+  "duration_seconds": 7113,
   "stats": {
-    "turns": 15,
-    "api_calls": 127,
-    "tool_calls": 211,
+    "turns": 16,
+    "api_calls": 133,
+    "tool_calls": 217,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 396295,
     "usage": {
-      "input_tokens": 274,
-      "output_tokens": 229515,
-      "cache_read_input_tokens": 31777674,
-      "cache_creation_input_tokens": 723799
+      "input_tokens": 288,
+      "output_tokens": 235489,
+      "cache_read_input_tokens": 34042898,
+      "cache_creation_input_tokens": 740721
     }
   },
   "tools": {
-    "Bash": 206,
+    "Bash": 212,
     "TaskStop": 3,
     "ToolSearch": 2
   },
@@ -52,24 +52,24 @@
     {
       "index": 1,
       "started": "2026-12-31T22:27:13.490Z",
-      "ended": "2026-12-31T23:14:52.635Z",
-      "turns": 8,
-      "api_calls": 63,
+      "ended": "2026-12-31T23:21:15.451Z",
+      "turns": 9,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 100131,
-        "cache_read_input_tokens": 15745959,
-        "cache_creation_input_tokens": 350143
+        "input_tokens": 154,
+        "output_tokens": 106105,
+        "cache_read_input_tokens": 18011183,
+        "cache_creation_input_tokens": 367065
       },
-      "peak_context_tokens": 371696
+      "peak_context_tokens": 388616
     }
   ],
   "log": {
-    "sha256": "84e4842d68c67478207f511bcb43fef37a1bfd7512ebabc21430df4c087e98fa",
-    "bytes": 2022548,
-    "lines": 1661,
+    "sha256": "f5f01a4202482798b3a4b9cec81743c2b4a67de8a5a545ad0322ff7cac171d93",
+    "bytes": 2079523,
+    "lines": 1715,
     "gzip_bytes": null,
-    "cutId": "abea8ca07a284bbefff0f372f2d2a293e29115250f68eb082bec7e10ce3b7550",
+    "cutId": "1ff3dc4e8a9eea061115c684c4a3c369b2d7de79dbfa9e261f6164848a380e58",
     "generation": 1,
     "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b"
   },
@@ -178,6 +178,14 @@
       "summary": "Merge the line and settle the review of the build name and checker",
       "body": "A review of e49f61bf1300 and 4c627249e2c9 found two faults. A script beside examples/tools/build.py got that file for the package build even where build/ has an __init__.py, so what the package prepares was skipped. The file becomes the real package now and runs its __init__.py, and older code still reads and patches the names it knew. The checker rule took a linked Cargo.toml, or a lone manifest of something else, for the checker. A manifest counts now only as a real file that names the crate jvmcontract.\n\n4c627249e2c9 also had a fault of its own. Loading the verification workload needed a file outside jobs/, so a copy of the job tools could not submit an example. Only a job that builds the checker asks for the rule now, and a quick test covers it.\n\nThe plan says that the move of the checker leaves no manifest at lib/, as the crate check demands. Cargo refuses one that points to a crate outside its folder. M1.1 to M1.5 are on the line and marked done.\n\nVerified: the quick tests of the whole series against df84452a3846 and the replays passed (run ef4fa983bf894920aede258b18ffed6b). By name: 53 tests of the job pipeline, four files of example tests and the handover of the maintenance service. The rule answers as before over all 519 commits named by past receipts. The slower suite hasn't run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "84e4842d68c67478207f511bcb43fef37a1bfd7512ebabc21430df4c087e98fa"
+    },
+    {
+      "change_id": "unwpryqwkxsmxvxprsytkwlkwrlntorx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hand off the first part of the runner's separation",
+      "body": "A2 goes to a pair. The plan has a row A2.1 for its first part, which needs no move and so doesn't wait for A1. The section below it says what each job type takes from the pipeline module today, what fails without the verification adapter, what the tests already hold, and an order of work. Nothing of A2 is built.\n\nVerified: the names were read from the code, and the failure without the adapter was reproduced. Links resolve. The quick tests of the change and the replays passed (run b2776265b841498fbf7c0ec09e91d29a). The slower suite hasn't run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f5f01a4202482798b3a4b9cec81743c2b4a67de8a5a545ad0322ff7cac171d93"
     }
   ],
   "logs": {
@@ -295,6 +303,15 @@
       "lines": 1661,
       "gzip_bytes": null,
       "cutId": "abea8ca07a284bbefff0f372f2d2a293e29115250f68eb082bec7e10ce3b7550",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "f5f01a4202482798b3a4b9cec81743c2b4a67de8a5a545ad0322ff7cac171d93": {
+      "url": null,
+      "bytes": 2079523,
+      "lines": 1715,
+      "gzip_bytes": null,
+      "cutId": "1ff3dc4e8a9eea061115c684c4a3c369b2d7de79dbfa9e261f6164848a380e58",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     }
