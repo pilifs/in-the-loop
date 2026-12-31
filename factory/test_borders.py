@@ -16,6 +16,86 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 
 
 class Borders(unittest.TestCase):
+    def test_consequential_operations_have_their_designated_callers(self):
+        report = borders.callers()
+        self.assertEqual(report, {"errors": [], "gaps": []}, "Review unresolved calls separately from confirmed callers")
+
+    def test_callers_survive_moves_without_granting_the_rest_of_the_area_access(self):
+        for landing, commands, intake in (("factory/landing", "factory/older", "factory/briefs"),
+                                          ("build/landing", "build/commands", "planning/intake")):
+            with self.subTest(landing=landing), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+
+                def put(path, source):
+                    file = root / path
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text(source)
+                    return file
+
+                writer = landing.replace("/", ".") + ".writer_commit"
+                put(landing + "/writer_commit.py", "def commit(): pass\n")
+                command = put(commands + "/sync_commands/commit.py",
+                              f"import {writer} as w\ndef run():\n    w.commit()\n    w.commit()\n")
+                put(intake + "/intake_delivery.py", "def apply(): _apply()\ndef _apply(): _finish()\n"
+                    "def finish(): _finish()\ndef _finish(): pass\n")
+                put(intake + "/brief_intake.py", "def _cli():\n    from .intake_delivery import apply as send, finish\n"
+                    "    send()\n    finish()\n")
+                if landing == "build/landing":
+                    put("factory/landing/writer_commit.py", '"""Moved to build/landing/writer_commit.py."""')
+                put("jobs/old.py", '"""Moved to factory/landing/writer_commit.py."""')
+                put(commands + "/test_fixture.py", "from old import commit\ncommit()")
+                self.assertEqual(borders.callers(root), {"errors": [], "gaps": []})
+                command.write_text("from old import commit\ndef run(): commit()\n")
+                self.assertEqual(borders.callers(root), {"errors": [], "gaps": []})
+                if landing == "build/landing":
+                    forward = root / "factory/landing/writer_commit.py"
+                    header = forward.read_text()
+                    forward.unlink()
+                    self.assertIn("unresolved operation module", str(borders.callers(root)["errors"]))
+                    forward.write_text(header)
+                put("factory/base/illegal.py", f"import {writer}\n")
+                self.assertIn(("factory.base.illegal", writer), borders.wrong(root))
+                put(commands + "/peer.py", "from jobs.old import commit as save\nsave()\n")
+                put(intake + "/deep/peer.py", "from .. import intake_delivery as d\nd.finish()\nd._apply()\n")
+                self.assertEqual(borders.wrong(root), {("factory.base.illegal", writer)})
+                errors = borders.callers(root)["errors"]
+                self.assertEqual(len(errors), 3, errors)
+                for operation in ("old.commit", "intake_delivery.finish", "intake_delivery._apply"):
+                    self.assertIn(operation + ": unexpected direct caller", str(errors))
+                command.write_text(f"from {writer} import commit\ndef other(): commit()\n")
+                errors = borders.callers(root)["errors"]
+                self.assertIn("missing direct caller factory/older/sync_commands/commit.py::run", str(errors))
+                self.assertIn("other -> " + writer + ".commit: unexpected direct caller", str(errors))
+                command.unlink()
+                self.assertIn("expected one implementation, found []", str(borders.callers(root)["errors"]))
+
+    def test_dynamic_uses_do_not_supply_a_missing_direct_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "factory/older/sync_commands/commit.py"
+            target.parent.mkdir(parents=True)
+            target.write_text(
+                "from factory.landing import writer_commit as w\n"
+                "def run():\n    callback = w.commit\n    callback()\n    getattr(w, name)()\n"
+                "def other(w): w.commit()\n"
+                "alias = w\nalias.commit()\n")
+            peer = root / "factory/peer.py"
+            peer.write_text("from factory.areas import load as get\nget(name).commit()\n")
+            report = borders.callers(root)
+            self.assertIn("missing direct caller factory/older/sync_commands/commit.py::run", str(report["errors"]))
+            self.assertEqual(len(report["gaps"]), 5, report)
+            for reason in ("indirect use", "dynamic attribute", "w may be shadowed", "dynamic module", "indirect module use"):
+                self.assertIn(reason, str(report["gaps"]))
+            peer.write_text("import importlib\nimportlib.import_module('factory.briefs.intake_delivery').apply()\n")
+            self.assertIn("intake_delivery.apply: unexpected direct caller", str(borders.callers(root)["errors"]))
+            peer.write_text("from factory.landing.writer_commit import *\ncommit()\n")
+            self.assertIn("writer_commit.commit: commit may be shadowed", str(borders.callers(root)["gaps"]))
+            peer.write_text("from factory.areas import load\nfrom factory.landing import writer_commit as w\n"
+                            "a = load(name='factory.landing.writer_commit')\na.commit()\n"
+                            "b: object = w\n(c := w).commit()\nself.w = w\n")
+            gaps = [g for g in borders.callers(root)["gaps"] if g.startswith("factory/peer.py:")]
+            self.assertEqual([g.split(": ")[-1] for g in gaps], ["indirect module load"] + ["indirect module use"] * 3)
+
     def test_every_module_has_one_area_and_every_listed_one_is_there(self):
         known, listed = borders.modules(), [name for names in borders.AREAS.values() for name in names.split()]
         self.assertEqual([name for name, (area, _) in known.items() if area is None], [], "give a new module its area in factory/base/area_map.py")

@@ -10,6 +10,7 @@ import os
 import re
 from pathlib import Path
 
+from .base import operation_callers
 from .base.area_map import AREAS, BARE, FOLDERS, FORWARDS, MOVED, PACKAGES, PREFIXES, RECURSIVE, module, owner
 from .base.area_map import FLAT as FLAT
 
@@ -89,6 +90,18 @@ def _aliases(root, forwards):
 def moved(root: Path = ROOT) -> dict[str, str]:
     """The old names that still work, with the module that each one stands for."""
     return _aliases(root, _forwards(root))
+
+
+def callers(root: Path = ROOT):
+    """Check the same production sources as the import graph, including old entry points."""
+    paths = list(_sources(root))
+    forwards = _forwards(root, paths)
+    aliases = _aliases(root, forwards)
+    # A flat launcher such as jobs/old.py can be imported as both old and jobs.old.
+    for path in forwards:
+        whole = path.relative_to(root).with_suffix("").as_posix().removesuffix("/__init__").replace("/", ".")
+        aliases[whole] = aliases[_name(root, path)]
+    return operation_callers.check(((p.relative_to(root).as_posix(), p.read_bytes()) for p in paths), aliases)
 
 
 def _names(root: Path, sources, old):

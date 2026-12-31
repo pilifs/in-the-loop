@@ -461,7 +461,22 @@ the same command without `--dry-run`.
   the [pinned reader](base/deprecation.py). Bare imports under `lib/tools` and `jobs` keep the same
   names under `build/checks` and `build/jobs`. The check follows chains of declared forwarders
   to the final owner and rejects cycles and conflicting destinations. It skips generated directories,
-  tests other than the test runner and archived verification data. Dynamic dispatch is outside this check.
+  tests other than the test runner and archived verification data.
+- The [direct caller check](base/operation_callers.py) looks inside those modules. Only
+  `sync_commands.commit.run` calls `writer_commit.commit` in production. Both branches belong to
+  that one caller. Only `brief_intake._cli` calls `intake_delivery.apply` and `finish`. Their
+  private steps also have named callers. The disposable session exercises and event demo are
+  listed by definition and operation. They cannot stand in for a missing production caller.
+  A permitted import gives no other function permission to call an operation.
+
+  Run `python3 -c 'from factory import borders; print(borders.callers())'` for the two lists.
+  Errors include missing owners and unexpected direct calls through imports, aliases and old
+  module names. Gaps include shadowed bindings, computed attributes on a known module and
+  operations passed as values. The border test asks for review of either list. A module
+  assigned directly is visible, but one passed through an argument, return value, default
+  or container can escape detection. Re-exports, computed imports and runtime dispatch can
+  also hide calls. The walk excludes `loops/`, `examples/tools/`, `engine/python/`,
+  `projects/` and `verification/experiments/`. Keep the writer and intake checks at the point of action.
 - The [Rust reader](rust_borders.py) expects one location for each workspace in the
   [layout table](base/layout.py). When moving the checker, remove `lib/Cargo.toml`.
   A second manifest stops the check even if it only lists the moved crate as a workspace member.

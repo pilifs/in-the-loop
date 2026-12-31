@@ -1,0 +1,26 @@
+{
+ "id": "made-up/callers",
+ "why": "A second writer caller in the same area is still a second caller. An exercise and a dynamic choice cannot establish production ownership.",
+ "input": {
+  "sources": {
+   "build/landing/writer_commit.py": "def commit(): pass",
+   "factory/older/sync_commands/commit.py": "def run():\n    from old import commit as write\n    write()",
+   "factory/older/sync_commands/peer.py": "from build.landing import writer_commit as w\nw.commit()",
+   "factory/briefs/intake_delivery.py": "def apply(): _apply()\ndef _apply(): _finish()\ndef finish(): _finish()\ndef _finish(): pass",
+   "factory/briefs/brief_intake.py": "from . import intake_delivery as d\ndef _cli():\n    d.finish()\n    getattr(d, action)()",
+   "factory/older/event_demo.py": "from factory.briefs.intake_delivery import apply\ndef intake(): apply()"
+  },
+  "aliases": {
+   "old": "build.landing.writer_commit"
+  }
+ },
+ "answer": {
+  "errors": [
+   "factory/briefs/intake_delivery.py::apply: missing direct caller factory/briefs/brief_intake.py::_cli",
+   "factory/older/sync_commands/peer.py:2 <module> -> build.landing.writer_commit.commit: unexpected direct caller"
+  ],
+  "gaps": [
+   "factory/briefs/brief_intake.py:4 _cli -> factory.briefs.intake_delivery: dynamic attribute"
+  ]
+ }
+}

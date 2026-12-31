@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T23:38:42.306Z",
-  "duration_seconds": 355666,
+  "ended": "2026-12-31T23:51:53.265Z",
+  "duration_seconds": 702057,
   "stats": {
-    "turns": 70,
-    "api_calls": 5850,
-    "tool_calls": 10809,
-    "tool_errors": 139,
-    "compactions": 13,
+    "turns": 71,
+    "api_calls": 5943,
+    "tool_calls": 10994,
+    "tool_errors": 141,
+    "compactions": 14,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 8484974,
-      "output_tokens": 1809836,
-      "cache_read_input_tokens": 1662379680,
+      "input_tokens": 9101700,
+      "output_tokens": 1834437,
+      "cache_read_input_tokens": 1672498910,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5188,
-    "Bash": 4945,
-    "apply_patch": 364,
+    "exec": 5280,
+    "Bash": 5026,
+    "apply_patch": 376,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -49,6 +49,8 @@
     "~/code/in-the-loop-factory-views/docs/architecture.md",
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
+    "~/code/in-the-loop-factory-views/factory/base/operation_callers.py",
+    "~/code/in-the-loop-factory-views/factory/base/references.py",
     "~/code/in-the-loop-factory-views/factory/borders.py",
     "~/code/in-the-loop-factory-views/factory/briefs/compaction_watch.py",
     "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
@@ -178,6 +180,7 @@
     "~/code/in-the-loop-factory-views/factory/services/reviewer_fallback_lab.py",
     "~/code/in-the-loop-factory-views/factory/services/selection-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/selection_review.py",
+    "~/code/in-the-loop-factory-views/factory/test_borders.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_admission.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_dispatch.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_integration.py",
@@ -231,6 +234,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/build-boundaries.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-dispatch.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-queue.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/dispatch-blanket.json",
@@ -252,10 +256,12 @@
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_writer_publication.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
+    "~/code/in-the-loop-factory-views/replays/build-boundaries/component.py",
     "~/code/in-the-loop-factory-views/replays/compactions/component.py",
     "~/code/in-the-loop-factory-views/replays/cycles/component.py",
     "~/code/in-the-loop-factory-views/replays/drain/component.py",
     "~/code/in-the-loop-factory-views/replays/spans/component.py",
+    "~/code/in-the-loop-factory-views/restructure.md",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
     "~/code/in-the-loop-inventory-next/factory/commands/now.py",
@@ -477,24 +483,38 @@
     {
       "index": 13,
       "started": "2026-12-27T21:09:55.014Z",
-      "ended": "2026-12-27T23:38:42.306Z",
+      "ended": "2026-12-31T23:25:42.654Z",
       "turns": 1,
-      "api_calls": 481,
+      "api_calls": 482,
       "usage": {
-        "input_tokens": 823576,
-        "output_tokens": 139406,
-        "cache_read_input_tokens": 131024833,
+        "input_tokens": 1293645,
+        "output_tokens": 142238,
+        "cache_read_input_tokens": 131034177,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 479330
+      "peak_context_tokens": 479413
+    },
+    {
+      "index": 14,
+      "started": "2026-12-31T23:25:42.673Z",
+      "ended": "2026-12-31T23:51:53.265Z",
+      "turns": 1,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 146657,
+        "output_tokens": 21769,
+        "cache_read_input_tokens": 10109886,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 155446
     }
   ],
   "log": {
-    "sha256": "999f26be986d5bc4aef61f12b35a15e517b30e7698e7b01d5e1005a6f29c2094",
-    "bytes": 56442498,
-    "lines": 46745,
+    "sha256": "247b58e01db8154ce9c7e4d93fd74c2b3d6c385e3272d54d6023cc3ea34ad982",
+    "bytes": 57703335,
+    "lines": 47432,
     "gzip_bytes": null,
-    "cutId": "13478a7152fe6cec25f8e6bd9f7d9de9060aca84c4e9c73691acafbb4eb9ca03",
+    "cutId": "cf95a4e5cc3a43e2165b2f96b0da800fecd42284704d6018db67514672b13388",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1771,6 +1791,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "999f26be986d5bc4aef61f12b35a15e517b30e7698e7b01d5e1005a6f29c2094"
+    },
+    {
+      "change_id": "xzkozrrssnrrqlzmqpkrsmmqmloytvnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check direct callers of writer commit and intake delivery",
+      "body": "The import order alone lets a second function in an allowed area call a consequential operation. Require the named production definitions through both layouts and forwarding chains. Report uncertain paths separately and keep disposable exercises from satisfying production ownership. Leave runtime authority and admission unchanged.\n\nQ262 covers M1.6. The border tests and a synthetic replay distinguish a missing owner, a same-area caller and a dynamic use. Record the separate plain commit and submission routes as M3. Verified the quick series from 44cb24646fc0 with run ac970c233b3a4cddabc28126a6af3145. The slower suite was not run.",
+      "log_sha256": "247b58e01db8154ce9c7e4d93fd74c2b3d6c385e3272d54d6023cc3ea34ad982"
     }
   ],
   "logs": {
@@ -3076,6 +3104,15 @@
       "lines": 46745,
       "gzip_bytes": null,
       "cutId": "13478a7152fe6cec25f8e6bd9f7d9de9060aca84c4e9c73691acafbb4eb9ca03",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "247b58e01db8154ce9c7e4d93fd74c2b3d6c385e3272d54d6023cc3ea34ad982": {
+      "url": null,
+      "bytes": 57703335,
+      "lines": 47432,
+      "gzip_bytes": null,
+      "cutId": "cf95a4e5cc3a43e2165b2f96b0da800fecd42284704d6018db67514672b13388",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

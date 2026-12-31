@@ -52,34 +52,43 @@ class _Scope:
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             return node.value
 
-    def helper(self, call):
-        root, suffix = call.func, ""
+    def names(self, root):
+        suffix = ""
         while isinstance(root, ast.Attribute):
             suffix = "." + root.attr + suffix
             root = root.value
         if not isinstance(root, ast.Name):
             return
         for source, hidden in self.lookup(root.id):
-            if isinstance(source, str) and source + suffix in HELPERS:
-                kind = (source + suffix).split(".")[-1]
+            if isinstance(source, str):
+                yield source + suffix, f"{root.id} may be shadowed" if hidden else ""
+
+    def argument(self, call, key):
+        first = call.args[0] if call.args else next((k.value for k in call.keywords if k.arg == key), None)
+        return self.string(first)
+
+    def helper(self, call):
+        for name, hidden in self.names(call.func):
+            if name in HELPERS:
+                kind = name.split(".")[-1]
                 key = "path" if kind == "tool" else "name"
-                first = call.args[0] if call.args else next((k.value for k in call.keywords if k.arg == key), None)
-                spelling, words = self.string(first), []
+                spelling, words = self.argument(call, key), []
                 if kind == "tool":
                     for arg in call.args[1:]:
                         word = self.string(arg)
                         if word is None or word.startswith("-"):
                             break
                         words.append(word)
-                why = f"{root.id} may be shadowed" if hidden else ("dynamic argument" if spelling is None else "")
+                why = hidden or ("dynamic argument" if spelling is None else "")
                 return Reference(kind, spelling or "", self.definition or "<module>", call.lineno, tuple(words), why)
 
 
-def scan(source: bytes, package: str) -> tuple[Reference, ...]:
+def scan(source: bytes, package: str, *, operations=(), home="") -> tuple[Reference, ...]:
     """Count every spelling, including repeats. A 'from' member may be a submodule if the tree says so."""
     found, calls, definitions = [], [], {}
     module = _Scope()
     check_helpers = False
+    uses, roles = [], {}
 
     def imports(node, scope):
         # Only statements can contain imports. Most files need no inspection of expressions.
@@ -109,9 +118,23 @@ def scan(source: bytes, package: str) -> tuple[Reference, ...]:
                     check_helpers = True
                     for helper in HELPERS:
                         scope.bind(helper.split(".")[-1], helper)
+                if operations and alias.name == "*":
+                    # A star may bring in the module or one of its members.
+                    # The wildcard binding keeps both possibilities uncertain.
+                    for operation in operations:
+                        owner, _, member = operation.rpartition(".")
+                        if owner == base:
+                            scope.bind(member, operation)
+                        elif owner.rpartition(".")[0] == base:
+                            scope.bind(owner.rpartition(".")[2], owner)
             return
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            scope.bind(node.name)
+            local = f"{home}.{node.name}"
+            if scope is module and local in operations and not isinstance(node, ast.ClassDef):
+                scope.bind(node.name, local)
+                found.append(Reference("defines", local, "<module>", node.lineno))
+            else:
+                scope.bind(node.name)
             scope = definitions[node] = _Scope(scope, node.name, isinstance(node, ast.ClassDef))
         for field in ("body", "orelse", "finalbody", "handlers", "cases"):
             for child in getattr(node, field, ()):
@@ -143,6 +166,8 @@ def scan(source: bytes, package: str) -> tuple[Reference, ...]:
                 if not isinstance(child, ast.comprehension):
                     visit(child, inner)
             return
+        if operations and isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+            roles[node.value] = "assigned"
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             scope.bind(node.targets[0].id, node.value if isinstance(node.value, ast.Constant) else None)
             visit(node.value, scope)
@@ -169,16 +194,67 @@ def scan(source: bytes, package: str) -> tuple[Reference, ...]:
                 scope.bind(name)
         elif isinstance(node, ast.Call):
             calls.append((scope, node))
+            if operations:
+                roles[node.func] = "invoked"
+        if operations and isinstance(node, (ast.Name, ast.Attribute, ast.Call)):
+            uses.append((scope, node))
+            if isinstance(node, ast.Attribute):
+                roles[node.value] = "receiver"
         for child in ast.iter_child_nodes(node):
             visit(child, scope)
 
     try:
         tree = ast.parse(source)
         imports(tree, module)
-        if check_helpers:
+        if check_helpers or operations:
             visit(tree, module)
     except RecursionError as exc:
         raise ValueError("Python source is too deeply nested to check") from exc
     # A name bound later in a function is local throughout its body.
     found.extend(ref for scope, call in calls if (ref := scope.helper(call)))
+    if operations:
+        found.extend(_operation_uses(uses, roles, operations))
     return tuple(sorted(found, key=lambda ref: ref.line))
+
+
+def _operation_uses(uses, roles, operations):
+    """Only a direct call through a known binding can witness ownership."""
+    modules = {name.rpartition(".")[0] for name in operations}
+    for scope, node in uses:
+        definition = scope.definition or "<module>"
+        role = roles.get(node)
+        indirect = "" if role == "invoked" else "indirect use"
+        if isinstance(node, ast.Call):
+            if role != "receiver" and any(
+                    name in ("factory.areas.load", "importlib.import_module") for name, _ in scope.names(node.func)):
+                if (base := scope.argument(node, "name")) in modules:
+                    yield Reference("call", base, definition, node.lineno, uncertain="indirect module load")
+            if isinstance(node.func, ast.Name) and node.func.id == "getattr" and len(node.args) >= 2:
+                for base, why in scope.names(node.args[0]):
+                    if base not in modules:
+                        continue
+                    member = scope.string(node.args[1])
+                    if member is None:
+                        yield Reference("call", base, definition, node.lineno, uncertain="dynamic attribute")
+                    elif (name := base + "." + member) in operations:
+                        if any(scope.lookup("getattr")):
+                            why = "getattr may be shadowed"
+                        yield Reference("call", name, definition, node.lineno, uncertain=why or indirect)
+            continue
+        if not isinstance(node.ctx, ast.Load):
+            continue
+        for name, why in scope.names(node):
+            if name in modules and role == "assigned":
+                yield Reference("call", name, definition, node.lineno, uncertain="indirect module use")
+            if name in operations:
+                yield Reference("call", name, definition, node.lineno, uncertain=why or indirect)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Call):
+            loader = node.value
+            for source, why in scope.names(loader.func):
+                if source not in ("factory.areas.load", "importlib.import_module"):
+                    continue
+                base = scope.argument(loader, "name")
+                if base is None and any(op.endswith("." + node.attr) for op in operations):
+                    yield Reference("call", node.attr, definition, node.lineno, uncertain="dynamic module")
+                elif base and (name := base + "." + node.attr) in operations:
+                    yield Reference("call", name, definition, node.lineno, uncertain=why or indirect)
