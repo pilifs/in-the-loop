@@ -35,15 +35,23 @@ def identity(pid=None):
 
 def gone(who):
     """Whether the process has certainly ended. False also means that it cannot be known from here, as on another host."""
+    if not isinstance(who, dict):
+        return False
     here = _here()
     try:
         if who["host"] != here["host"]:
             return False
-        if who["boot"] != here["boot"]:
+        boot = who["boot"]
+        if not isinstance(boot, str) or not boot:
+            return False
+        if boot != here["boot"]:
             return True
         if who["space"] != here["space"]:
             return False
-        found = _stat(int(who["pid"]))
+        pid, started = who["pid"], who["started"]
+        if type(pid) is not int or pid <= 0 or (started is not None and type(started) is not int):
+            return False
+        found = _stat(pid)
     except (KeyError, TypeError, ValueError, OSError):
         return False
-    return found is None or found[2] != who["started"] or found[0] in "ZX" and found[1] <= 1
+    return found is None or found[2] != started or found[0] in "ZX" and found[1] <= 1

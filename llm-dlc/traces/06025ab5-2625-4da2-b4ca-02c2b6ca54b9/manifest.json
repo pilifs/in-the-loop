@@ -12,32 +12,40 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-31T21:33:19Z",
-  "ended": "2026-12-31T21:49:45Z",
-  "duration_seconds": 986,
+  "ended": "2026-12-31T23:07:07Z",
+  "duration_seconds": 5628,
   "stats": {
-    "turns": 1,
-    "api_calls": 52,
-    "tool_calls": 165,
-    "tool_errors": 8,
-    "compactions": 0,
-    "peak_context_tokens": 467553,
+    "turns": 3,
+    "api_calls": 109,
+    "tool_calls": 294,
+    "tool_errors": 20,
+    "compactions": 1,
+    "peak_context_tokens": 477474,
     "usage": {
-      "input_tokens": 726041,
-      "output_tokens": 84269,
-      "cache_read_input_tokens": 16548490,
+      "input_tokens": 1209700,
+      "output_tokens": 177035,
+      "cache_read_input_tokens": 34215563,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 77,
-    "Read": 66,
+    "Bash": 150,
+    "Read": 107,
+    "Edit": 14,
     "manage_task": 12,
-    "update_steps": 6,
-    "Edit": 4
+    "update_steps": 11
   },
   "files_touched": [
+    "engine/cli/tests/adoption.rs",
     "engine/python/itl_plugins.py",
     "engine/python/test_plugins.py",
+    "factory/base/dependencies.py",
+    "factory/base/deprecation.py",
+    "factory/base/processes.py",
+    "factory/test_base.py",
+    "factory/test_deprecation.py",
+    "lib/tools/plugin_tools.py",
+    "lib/tools/test_source_lint.py",
     "loops/plugin_review.py",
     "loops/test_plugin_review.py"
   ],
@@ -45,24 +53,38 @@
     {
       "index": 0,
       "started": "2026-12-31T21:33:19Z",
-      "ended": "2026-12-31T21:49:45Z",
+      "ended": "2026-12-31T22:48:37Z",
+      "turns": 2,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 744108,
+        "output_tokens": 92587,
+        "cache_read_input_tokens": 18892918,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 477474
+    },
+    {
+      "index": 1,
+      "started": "2026-12-31T22:48:37Z",
+      "ended": "2026-12-31T23:07:07Z",
       "turns": 1,
       "api_calls": 52,
       "usage": {
-        "input_tokens": 726041,
-        "output_tokens": 84269,
-        "cache_read_input_tokens": 16548490,
+        "input_tokens": 465592,
+        "output_tokens": 84448,
+        "cache_read_input_tokens": 15322645,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 467553
+      "peak_context_tokens": 440256
     }
   ],
   "log": {
-    "sha256": "4cb2996eef1f87fc2c7b9de5da58dd83b3a6fcd6a00b5d8319ff523007aeaf0d",
-    "bytes": 1408009,
-    "lines": 227,
+    "sha256": "a9c61f1f0f2f36f5d0323d28979d09c184e0bef3f63ae261f6d5ce24ad1fe624",
+    "bytes": 2630727,
+    "lines": 426,
     "gzip_bytes": null,
-    "cutId": "db2af2f24d83cb9a5ea205b6be70f0e6961d6e480e53772f7659b9552a39ebea",
+    "cutId": "114483c0b7cdeaad10701e44e49e70563fb208da8134304196afeeb2008450ff",
     "generation": 1,
     "stream": "06025ab5-2625-4da2-b4ca-02c2b6ca54b9"
   },
@@ -75,6 +97,14 @@
       "summary": "Tighten plugin catalog validation and replay input checks",
       "body": "Fix four validation gaps in engine/python/itl_plugins.py and one replay gap in loops/plugin_review.py:\n- Catalog.check() tracked bound provider names rather than (provider, interface) pairs, so binding a multi-interface provider to one interface skipped validating its remaining provided interfaces.\n- Contract.read() validated integer minimum and maximum bounds separately without rejecting minimum > maximum when default is omitted.\n- _pins() now rejects a bare string for files, reports the full relative path on OSError, and reports symlinks consistently with document().\n- replay() now validates that saved code metadata is None or a list before unpacking, turning malformed non-iterable code values into PluginError instead of TypeError.\n- loops/plugin_review.py now validates saved page_size on --replay (integer in 1..1000) so tampered replay files exit cleanly with status 2 instead of raising KeyError or TypeError.\n\nVerified on base f495215ebf46 in workspace restructure-review-fixes: run a7d0ab1a0c5a4e148ff7ed256ebc87f2 passed 13/13 changed targets (36 sub-targets, 591 cases, 0 skips, 255/255 replays matched, 6 slow methods omitted for --slow, 1 remeasurement draw in test_quick_history.py). First run 372a98444f854cefa6b4c5caf8618746 hit the pre-existing uncaptured stdout interleaving in engine/cli/tests/adoption.rs (59 passed, 58 parsed). Also passed test_costs.py lint, doc_links.py --changed, retired.py check, and Ruff under both mainline and expanded rules. The slower suite has not run.\n\n- Escapes none",
       "log_sha256": "4cb2996eef1f87fc2c7b9de5da58dd83b3a6fcd6a00b5d8319ff523007aeaf0d"
+    },
+    {
+      "change_id": "uqyslxmsrplnkkykqwwpzmxwolqlnzsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden multi-hop forwarding, process checks and adoption test capture",
+      "body": "Fix four mainline issues found during restructure review:\n\n1. factory/base/dependencies.py & factory/base/deprecation.py: resolve multi-hop module forwarding chains (e.g. llm-dlc/tools -> factory/landing -> build/landing) transitively so pinned deprecation and visibility rules catch callers using older flat names after a second move, and report forwarding cycles as stopping gaps. Also mark the MAP re-export in deprecation.py explicitly (MAP as MAP) to clear a pre-existing Ruff F401 finding.\n2. factory/base/processes.py: fail closed in gone() on non-dict records, empty/non-string boot IDs, non-positive or boolean PIDs, and missing or non-integer start times instead of reporting them as certainly ended.\n3. engine/cli/tests/adoption.rs: capture child stdout/stderr on ten .spawn() calls (including itl run --once at line 3836) so child session notices do not interleave into parallel cargo test output lines under test_costs.py.\n\nVerified in ~/code/in-the-loop-restructure-review-fixes:\n- Run 4adfb5bd3492404e832207c6ed4907a7 (clean-pass): 329 of 329 targets passed (362 Python test files + engine workspace, including 59/59 in adoption.rs), 263/263 replays matched; 2313 default-tier methods >0.2 s omitted by the quick filter (4 drawn for remeasurement); slower suite has not run.\n- Ran time-filtered guard factory.test_harness_execution.Turns.test_after_a_killed_host_the_conversation_waits_for_its_client_and_then_goes_on directly (OK, 2.23 s).\n- test_costs.py lint, doc_links.py --changed (249 guides), retired.py check, and factory lint --changed (Ruff 5/5 clean, Clippy 1/1 clean) all passed.\n\n- Escapes esc-8fb31e026f804e918f05b18816822b1a and esc-eecbcd1f7be54bd3acce972f8d720955. All five guards passed (four in 4adfb5bd3492404e832207c6ed4907a7 and the time-filtered killed-host guard run directly).",
+      "log_sha256": "a9c61f1f0f2f36f5d0323d28979d09c184e0bef3f63ae261f6d5ce24ad1fe624"
     }
   ],
   "logs": {
@@ -84,6 +114,15 @@
       "lines": 227,
       "gzip_bytes": null,
       "cutId": "db2af2f24d83cb9a5ea205b6be70f0e6961d6e480e53772f7659b9552a39ebea",
+      "stream": "06025ab5-2625-4da2-b4ca-02c2b6ca54b9",
+      "generation": 1
+    },
+    "a9c61f1f0f2f36f5d0323d28979d09c184e0bef3f63ae261f6d5ce24ad1fe624": {
+      "url": null,
+      "bytes": 2630727,
+      "lines": 426,
+      "gzip_bytes": null,
+      "cutId": "114483c0b7cdeaad10701e44e49e70563fb208da8134304196afeeb2008450ff",
       "stream": "06025ab5-2625-4da2-b4ca-02c2b6ca54b9",
       "generation": 1
     }

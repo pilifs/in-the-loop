@@ -28,7 +28,7 @@ fn script(path: &Path, body: &str) {
     // Keep the executable's writable descriptor out of the test process.
     // A concurrent fork can otherwise inherit it and our first exec gets ETXTBSY.
     let mut install = command(path.parent().unwrap(), "install").args(["-m", "700", "/dev/stdin"])
-        .arg(path).stdin(Stdio::piped()).spawn().unwrap();
+        .arg(path).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
     writeln!(install.stdin.take().unwrap(), "#!/bin/sh\n{body}").unwrap();
     assert!(install.wait().unwrap().success());
 }
@@ -39,7 +39,7 @@ fn dirty() -> (TempDir, PathBuf) {
     fs::create_dir(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
     let mut import = command(&repo, "git").args(["fast-import", "--quiet"])
-        .stdin(Stdio::piped()).spawn().unwrap();
+        .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
     import.stdin.take().unwrap().write_all(b"commit refs/heads/main\ncommitter A <a@example.invalid> 1 +0000\ndata 4\nbase\nM 100644 inline tracked\ndata 3\nold\n\ndone\n").unwrap();
     assert!(import.wait().unwrap().success());
     git(&repo, &["read-tree", "--reset", "-u", "HEAD"]);
@@ -334,7 +334,7 @@ fn a_history_with_one_file_for_all_payloads_answers_the_same_and_can_go_back() {
     many("before");
     let event = |n: u32| serde_json::json!({"source": "many", "key": n.to_string(), "kind": "Noted", "version": 1, "inputs": [], "data": {"n": n}});
     let batch = serde_json::Value::Array((0..600).map(event).collect()).to_string();
-    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(batch.as_bytes()).unwrap();
     assert!(child.wait().unwrap().success());
     let shown = (changes(), read(&repo, &["replay"]), read(&repo, &["show"]));
@@ -551,7 +551,7 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
         log.split_whitespace().skip_while(|&s| s != "invocation").nth(1).unwrap().to_string()
     };
     let mut late = itl(&repo, &["run", "--output", "absent", "--", "sh", "-c", "read x"])
-        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().unwrap();
     let mut note = String::new();
     let mut stderr = BufReader::new(late.stderr.take().unwrap());
     stderr.read_line(&mut note).unwrap();
@@ -664,7 +664,7 @@ fn choose_from_a_committed_prefix_and_follow_both_consumers_offline() {
     let no_winner = itl(&repo, &["pick", failed.trim(), "--id", empty.trim(), "--json"])
         .stdout(writer).output().unwrap();
     assert_eq!(no_winner.status.code(), Some(1));
-    let mut append = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut append = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let records = serde_json::json!([
         {"source":"checks","kind":"Chosen","key":"one","version":1,"data":{},"inputs":[stable,stable]},
         {"source":"checks","kind":"Skipped","key":"two","version":1,"data":{},"inputs":[empty.trim()]}
@@ -701,7 +701,7 @@ fn waiting_for_one_choice_stops_before_the_next_success() {
     let blocked = |file| {
         let id = read(&repo, &["id"]).trim().to_owned();
         let mut child = itl(&repo, &["run", "--once", &id, "--output", file, "--", "sh", "-c", "read x"])
-            .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+            .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().unwrap();
         let mut note = String::new();
         BufReader::new(child.stderr.take().unwrap()).read_line(&mut note).unwrap();
         assert!(note.contains(&id));
@@ -967,7 +967,7 @@ fn a_declared_conversation_survives_a_pick_a_split_and_a_later_trial() {
     let id = || read(&repo, &["id"]).trim().to_owned();
     let a = id();
     let mut child = itl(&repo, &["run", "--once", &a, "--", "sh", "-c", "read x"])
-        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().unwrap();
     let mut note = String::new();
     BufReader::new(child.stderr.take().unwrap()).read_line(&mut note).unwrap();
     assert!(note.contains(&a));
@@ -3806,7 +3806,7 @@ fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
     cli(&["run","--input",step,"result","--","true"]);
     assert!(cli(&["show"]).contains(step));
     let mut later = itl(&repo, &["events","import-claude",step])
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     later.stdin.take().unwrap().write_all(reply.stdout.split_inclusive(|&b| b == b'\n').next().unwrap()).unwrap();
     good(later.wait_with_output().unwrap());
     let view = cli(&["show",step]);
@@ -3833,7 +3833,7 @@ fn tool_summary_finds_late_failures_and_pins_each_inspection_to_the_same_head() 
     let cli = |args: &[&str]| read(&repo, args);
     let record = |id: &str, exits: &[i32]| {
         let mut child = itl(&repo, &["run","--once",id,"--label","private-label","--tools","codex","--","cat"])
-            .stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+            .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().unwrap();
         let mut input = child.stdin.take().unwrap();
         writeln!(input, r#"{{"type":"turn.started"}}"#).unwrap();
         for (n, exit) in exits.iter().enumerate() {
@@ -4077,7 +4077,7 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
 
     // Copies made before attachment support included just the journal and tip.
     let row = format!(r#"[{{"source":"docs","kind":"Edited","version":1,"key":"1","inputs":["{b}"],"data":{{}}}}]"#);
-    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    let mut child = itl(&repo, &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
     child.stdin.take().unwrap().write_all(row.as_bytes()).unwrap();
     assert!(child.wait().unwrap().success());
     let legacy = tmp.path().join(dir.file_name().unwrap());

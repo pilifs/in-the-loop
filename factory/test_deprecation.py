@@ -167,6 +167,21 @@ class Decisions(unittest.TestCase):
             two = left | other | {RULE: rule}
             decision = d.replay(two, two | call)
             self.assertEqual([gap["reason"] for gap in decision["gaps"]], ["ambiguous module"], other)
+        # A chain of two forwarders still reaches the final owner, and a forwarding cycle stops admission.
+        flat, mid, final = "llm-dlc/tools/chained.py", "factory/landing/chained.py", "build/landing/chained.py"
+        chained = {flat: f'"""Moved to {mid}. This file keeps the old name working."""',
+                   mid: f'"""Moved to {final}. This file keeps the old name working."""',
+                   final: "", RULE: json.dumps(BASE | {"targets": {"files": [final]}, "replacement": {"procedure": "Ask."}})}
+        decision = d.replay(chained, chained | {CALLER: "import chained"})
+        self.assertEqual([(row["alias"], row["target"]) for row in decision["findings"] if row["stop"]], [(flat, final)])
+        self.assertFalse(decision["ok"])
+        a, b = "factory/landing/loop_a.py", "factory/landing/loop_b.py"
+        cycle = {a: f'"""Moved to {b}. This file keeps the old name working."""',
+                 b: f'"""Moved to {a}. This file keeps the old name working."""',
+                 RULE: json.dumps(BASE | {"targets": {"files": [a]}, "replacement": {"procedure": "Ask."}})}
+        cyclic = d.replay(cycle, cycle | {CALLER: "import factory.landing.loop_a"})
+        self.assertFalse(cyclic["ok"])
+        self.assertEqual([gap["reason"] for gap in cyclic["gaps"] if gap["stop"]], ["circular module forwarding"])
 
     def test_new_tool_resolution_rechecks_unchanged_users(self):
         base = tree(targets={"trees": ["scripts/"]})
