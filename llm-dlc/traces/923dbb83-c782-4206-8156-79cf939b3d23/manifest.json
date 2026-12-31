@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T21:12:50.290Z",
-  "duration_seconds": 1122,
+  "ended": "2026-12-31T21:15:55.005Z",
+  "duration_seconds": 1307,
   "stats": {
     "turns": 7,
-    "api_calls": 34,
-    "tool_calls": 58,
+    "api_calls": 39,
+    "tool_calls": 63,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 298905,
+    "peak_context_tokens": 319627,
     "usage": {
-      "input_tokens": 72,
-      "output_tokens": 83012,
-      "cache_read_input_tokens": 6763192,
-      "cache_creation_input_tokens": 279485
+      "input_tokens": 82,
+      "output_tokens": 98628,
+      "cache_read_input_tokens": 8298954,
+      "cache_creation_input_tokens": 300207
     }
   },
   "tools": {
-    "Bash": 57,
+    "Bash": 62,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-31T20:54:08.442Z",
-      "ended": "2026-12-31T21:12:50.290Z",
+      "ended": "2026-12-31T21:15:55.005Z",
       "turns": 7,
-      "api_calls": 34,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 83012,
-        "cache_read_input_tokens": 6763192,
-        "cache_creation_input_tokens": 279485
+        "input_tokens": 82,
+        "output_tokens": 98628,
+        "cache_read_input_tokens": 8298954,
+        "cache_creation_input_tokens": 300207
       },
-      "peak_context_tokens": 298905
+      "peak_context_tokens": 319627
     }
   ],
   "log": {
-    "sha256": "03fa7b35ec827cfc381c3b01f278c95af3836a689061a3cb89501a28ae3455d5",
-    "bytes": 730644,
-    "lines": 443,
+    "sha256": "6d32c4e9acae191436d9cfc98b6b0a02afd109bc274f4e4d5be3030d30df87eb",
+    "bytes": 795033,
+    "lines": 484,
     "gzip_bytes": null,
-    "cutId": "e88176e0cfcdd80e9524ffe68ad5d1c2a63fd33ba1fa766357759d6862e94dda",
+    "cutId": "73fceb21480633aee72935609a750d42e2f6fe9498335d3b03a479e57c364fe0",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -77,6 +77,14 @@
       "summary": "Plan a turn for all five agent clients through the plugin catalog",
       "body": "The catalog now lists Claude Code, Codex, Antigravity, OpenCode and Pi. For a client, model and effort, factory/clients/harness_plan.py answers what the client would run or why it refuses, with a reason for every change and the model's own family. It starts nothing and looks for no tool. Whether a role may use the client stays the host's decision.\n\nThis is step P3 of restructure.md, a comparison. The new plan states the client rules a second time and takes the operator's model equivalences as data. agent_client.plan still decides every turn and no caller was switched.\n\nVerified over every combination of six client names, 17 models and 8 efforts, with no difference from agent_client.plan, and with the queue's checks for the domain, setup and review roles, the automatic reviewer and a run's start. Eight rules broken one at a time were each noticed. The changed-test run 889379454f514ad1aec01742111654e9 passed 27 of 27 targets and 252 replays agree, two of them new. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "03fa7b35ec827cfc381c3b01f278c95af3836a689061a3cb89501a28ae3455d5"
+    },
+    {
+      "change_id": "mqtrymlnwytpxnrsmqsknowlpxmrptuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call a selected plugin with an application's code and replay the choice",
+      "body": "An application can now select a provider and call it. It supplies its own map from provider ID to code, which loads only after the selection. A saved selection repeats the same provider and settings without reading the catalog, and names every recorded file that has changed or gone.\n\nloops/plugin_review.py is the first such application. It lists and compares the Java and Pelican runs through the catalog. This is step P2 of restructure.md. Both loops keep their own launchers.\n\nThe Java reader counted its files in the order of a set, so the key order of its JSON changed from run to run. It now sorts them first. The counts are the same.\n\nVerified by comparing both routes on the real records with 18 requests, including refusals. Sixteen matched to the byte at once. The two Java JSON lists differed only in that key order, and after the fix the full Java list was identical through both routes. A third provider worked in a clean repository outside this checkout. 26 rules of the resolver broken one at a time were each noticed. The changed-test run 1d2d1f538d3c4979b7161ba91b608a87 passed 19 of 19 targets and 252 replays agree. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6d32c4e9acae191436d9cfc98b6b0a02afd109bc274f4e4d5be3030d30df87eb"
     }
   ],
   "logs": {
@@ -95,6 +103,15 @@
       "lines": 443,
       "gzip_bytes": null,
       "cutId": "e88176e0cfcdd80e9524ffe68ad5d1c2a63fd33ba1fa766357759d6862e94dda",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "6d32c4e9acae191436d9cfc98b6b0a02afd109bc274f4e4d5be3030d30df87eb": {
+      "url": null,
+      "bytes": 795033,
+      "lines": 484,
+      "gzip_bytes": null,
+      "cutId": "73fceb21480633aee72935609a750d42e2f6fe9498335d3b03a479e57c364fe0",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

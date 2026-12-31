@@ -108,7 +108,7 @@ def _candidates(root, stem, flat):
 
 def catalog(root: Path) -> Catalog:
     flat = set(files(root, BASE))
-    counts = _inventory(root, flat)
+    counts = _inventory(root, sorted(flat))  # a set has another order in each process
     notes = []
     # The factory reader brings its own tool and policy files. A portable copy
     # can omit them and retain report navigation and roster comparisons.

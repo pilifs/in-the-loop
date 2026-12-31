@@ -177,7 +177,7 @@ def _write(root, destination, html):
 
 
 def main(root: Path, loop: str, catalog: Callable[[Path], Catalog],
-         compare: Callable[[Path, str, str], Comparison], featured: tuple[str, str], argv=None):
+         compare: Callable[[Path, str, str], Comparison], featured: tuple[str, str], argv=None, *, page_size=12):
     parser = argparse.ArgumentParser(description=f"Review {loop} from visible local evidence.")
     commands = parser.add_subparsers(required=True, dest="command")
     listing = commands.add_parser("list", help="find a question, report or phase run")
@@ -229,8 +229,8 @@ def main(root: Path, loop: str, catalog: Callable[[Path], Catalog],
                 cards = [c for c in index.cards if matches(c)]
                 if args.json:
                     result["cards"] = [asdict(c) for c in cards]
-                elif not args.all and not args.kind and not args.query and args.source is None and len(cards) > 12:
-                    cards = cards[:12]
+                elif not args.all and not args.kind and not args.query and args.source is None and len(cards) > page_size:
+                    cards = cards[:page_size]
                     index.notes.append("Use list --all, list QUERY or browse FILE to explore the rest.")
                 lines = [f"{c.id}  [{c.kind}] {c.title}" for c in cards]
                 lines.append(f"{len(cards)} of {len(index.cards)} entries")

@@ -15,15 +15,15 @@ python3 factory guide restructure.md#plugin-contracts
 
 ## Migration status
 
-**P1 is prepared.** Try `itl plugins list`, `check` and `explain` from [this checkout's catalog](.itl/plugins.toml),
-and see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes). Once it is on the line,
-[P2](#p2-call-the-two-review-adapters) and [P3](#p3-plan-a-turn-without-starting-it) can start independently.
+**P1, P2 and P3 are prepared.** Try `itl plugins list`, `check` and `explain` from [this checkout's catalog](.itl/plugins.toml),
+and see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes). Once they are admitted,
+the next step is [P4](#p4-rehearse-execution-separately), which rehearses execution with stand-ins.
 The existing clients and review commands remain authoritative during the pilots.
 
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
 | --- | --- | --- | --- | --- |
 | P1 | Prepared | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | Workspace `plugin-catalog` · [resolver](engine/python/itl_plugins.py) and [its tests](engine/python/test_plugins.py) · [clean consumer](engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged · next verify admission, then close |
-| P2 | Waiting | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Unassigned |
+| P2 | Prepared | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Workspace `plugin-catalog` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](loops/plugin_review.py) and [comparison](loops/test_plugin_review.py) · third provider in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept · next verify admission, then close |
 | P3 | Prepared | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | Workspace `plugin-catalog` · [plan](factory/clients/harness_plan.py) · [comparison](factory/test_harness_plan.py) over every client, model and effort, no difference · [replays](replays/harness-plans/) · no caller switched · next verify admission, then close |
 | P4 | Waiting | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Unassigned |
 | T1 | Done | — | [Exact development pins, installer declarations and drift detection](factory/lint.md#how-the-development-baseline-works) for the [root manifest](toolchains.toml). | Factory tools · `471cab4ac02c` · [pin controls](replays/source-lint/made-up-pins.json) · run `72f1f022b9164f59a77c6da070849a20` · 30 matched |

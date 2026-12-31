@@ -2912,8 +2912,26 @@ on_missing = "unavailable"
 - **`public`** names the entry points for a reader. The application keeps its own map from ID to implementation.
   Keep secrets out of settings, because the answers print them.
 
-For the same answers in Python run `itl python --plugins DIR`, then
-`load(root).resolve("docs.words")`. It raises `PluginError` where `explain` lists a problem.
+### Call one from your program
+
+Run `itl python --plugins DIR` to export the client. `load(root).resolve("docs.words")` gives the answer of
+`explain` and raises `PluginError` if there is a problem. To call a provider, bring your own map from ID to code.
+
+```python
+from itl_plugins import Implementation, load, replay
+
+def words():  # runs only once this provider was selected
+    import words
+    return {"count": words.count}
+
+mine = {"docs.words": Implementation(words, files=("tools/words.py",))}
+chosen = load(root).attach(mine, interface="word-review/v1", project="docs")
+chosen.operations["count"](draft, limit=chosen.settings["limit"])
+```
+
+Save `chosen.report` as JSON to repeat the choice later. `replay(root, report, mine)` uses the recorded provider and
+settings and never reads the catalog, so a changed default has no effect. `gaps` names each recorded file that has
+changed or gone. Only the files you list identify the code, not what they import.
 
 ## Why did today's run differ?
 

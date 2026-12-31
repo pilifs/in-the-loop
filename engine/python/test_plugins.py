@@ -279,6 +279,74 @@ class Dependencies(Repository):
         self.assertIn("need each other", "\n".join(catalog.check()["problems"]))
 
 
+class Calls(Repository):
+    """An application brings the code. The catalog only says which of it is meant."""
+
+    def setUp(self):
+        super().setUp()
+        self.put("java/review.py", "raise AssertionError('no text of the repository is imported')")
+        self.loaded = []
+
+    def implementations(self, *names, **operations):
+        def load(name):
+            self.loaded.append(name)
+            return dict(dict(catalog=lambda: name, compare=lambda *pair: (name, *pair), extra=print), **operations)
+        return {name: plugins.Implementation(lambda name=name: load(name), ("java/review.py",)) for name in names}
+
+    def test_only_the_selected_provider_is_loaded_and_only_the_contracts_operations_come_back(self):
+        both = self.implementations("java.run-review", "pelican.run-review")
+        chosen = plugins.load(self.root).attach(both, interface=REVIEW, project="pelican")
+        self.assertEqual((self.loaded, list(chosen.operations)), (["pelican.run-review"], ["catalog", "compare"]))
+        self.assertEqual(chosen.operations["compare"]("a", "b"), ("pelican.run-review", "a", "b"))
+        self.assertEqual((chosen.settings, chosen.gaps), (dict(page_size=8), ()))
+        self.assertEqual([row["path"] for row in chosen.report["code"]], ["java/review.py"])
+
+    def test_nothing_is_loaded_after_a_refusal(self):
+        catalog = plugins.load(self.root)
+        java = self.implementations("java.run-review")
+        for request, reason in ((dict(interface=REVIEW, project="pelican"), "no implementation of pelican.run-review"),
+                                (dict(interface=REVIEW, project="java", settings=dict(page_size=0)), "below the minimum"),
+                                (dict(interface=REVIEW), "is not bound")):
+            with self.subTest(reason), self.assertRaisesRegex(plugins.PluginError, reason):
+                catalog.attach(java, **request)
+        self.assertEqual(self.loaded, [])
+        with self.assertRaisesRegex(plugins.PluginError, "lacks compare"):
+            catalog.attach(self.implementations("java.run-review", compare=None), interface=REVIEW, project="java")
+        (self.root / "java/review.py").unlink()
+        with self.assertRaisesRegex(plugins.PluginError, "cannot identify the implementation"):
+            catalog.attach(java, interface=REVIEW, project="java")
+
+    def test_a_replay_keeps_its_provider_and_settings_when_the_catalog_changes(self):
+        both = self.implementations("java.run-review", "pelican.run-review")
+        saved = json.loads(json.dumps(plugins.load(self.root).attach(both, interface=REVIEW, project="pelican").report))
+        self.put(".itl/plugins.toml", CATALOG.replace("page_size = 8", "page_size = 3").replace(
+            f'"{REVIEW}" = "pelican.run-review"', f'"{REVIEW}" = "java.run-review"'))
+        now = plugins.load(self.root).attach(both, interface=REVIEW, project="pelican")
+        self.assertEqual((now.report["id"], now.settings), ("java.run-review", dict(page_size=3)))
+        (self.root / ".itl/plugins.toml").write_text("broken")
+        again = plugins.replay(self.root, saved, both)
+        self.assertEqual((again.report, again.settings, again.gaps), (saved, dict(page_size=8), ()))
+        self.assertEqual(again.operations["catalog"](), "pelican.run-review")
+
+    def test_a_replay_names_what_it_cannot_recover_and_refuses_what_was_never_used(self):
+        both = self.implementations("java.run-review", "pelican.run-review")
+        saved = plugins.load(self.root).attach(both, interface=REVIEW, project="java").report
+        self.put("java/review.py", "changed")
+        (self.root / "contracts/review.toml").unlink()
+        gaps = plugins.replay(self.root, saved, both).gaps
+        self.assertEqual(gaps, ("contracts/review.toml can no longer be read",
+                                "java/review.py has changed since this selection was recorded"))
+        self.assertIn("does not identify the implementation", plugins.replay(self.root, dict(saved, code=[]), both).gaps[-1])
+        self.loaded.clear()
+        refused = plugins.load(self.root).explain(interface=REVIEW)
+        for bad, reason in ((refused, "never used"), (dict(saved, schema="other"), "expected a saved"), ([], "expected a saved"),
+                            (dict(saved, settings=None), "incomplete"), (dict(saved, code=[{"path": 1}]), "incomplete"),
+                            (dict(saved, id="docs.other"), "no implementation of docs.other")):
+            with self.subTest(reason), self.assertRaisesRegex(plugins.PluginError, reason):
+                plugins.replay(self.root, bad, both)
+        self.assertEqual(self.loaded, [])
+
+
 class CommandLine(Repository):
     def test_text_and_json_come_from_the_same_answer(self):
         code, out, _ = self.run_cli("explain", "--interface", REVIEW, "--project", "pelican", "--set", "page_size=4", "--json")

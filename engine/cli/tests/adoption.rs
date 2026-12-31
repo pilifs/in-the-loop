@@ -4166,6 +4166,24 @@ on_missing = "unavailable"
 print(json.dumps(load('.').resolve(interface='word-review/v1', project='docs')))";
     let library = good(command(&repo, "/usr/bin/python3").args(["-I", "-B", "-c", script]).arg(&client).output().unwrap());
     assert_eq!(serde_json::from_str::<serde_json::Value>(&library).unwrap(), answer);
+
+    // An application outside this checkout supplies its own code, and a replay outlives the catalog.
+    let script = "import json, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1])
+from itl_plugins import Implementation, load, replay
+def words(): return dict(count=lambda text, limit: len(text.split()[:limit]))
+mine = {'docs.words': Implementation(words, ('tools/words.py',))}
+chosen = load('.').attach(mine, interface='word-review/v1', project='docs')
+count = lambda selection: selection.operations['count']('a ' * 20, selection.settings['limit'])
+assert count(chosen) == 8 and not chosen.gaps
+Path('.itl/plugins.toml').unlink()
+assert load('.').explain('docs.words')['answers']['registered'] == 'no'
+again = replay('.', json.loads(json.dumps(chosen.report)), mine)
+assert count(again) == 8 and not again.gaps
+Path('tools/words.py').write_text('changed')
+print(replay('.', chosen.report, mine).gaps)";
+    let gaps = good(command(&repo, "/usr/bin/python3").args(["-I", "-B", "-c", script]).arg(&client).output().unwrap());
+    assert!(gaps.contains("tools/words.py has changed"), "{gaps}");
+    assert!(!repo.join("unexpected").exists());
 }
 
 #[test]

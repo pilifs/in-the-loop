@@ -2,13 +2,17 @@
 
 A root catalog, `.itl/plugins.toml`, lists every provider that may be used here. Each provider describes itself in a
 component manifest and each interface in a contract. This module reads those three kinds of file and answers which
-provider is selected, with which settings and why. It imports, starts, probes and downloads nothing, so whether a
-dependency is installed stays unknown, and whether an operation is allowed stays with the host.
+provider is selected, with which settings and why. Reading imports, starts, probes and downloads nothing, so whether a
+dependency is installed stays unknown, and whether an operation is allowed stays with the host. An application that
+calls a provider brings its own map from ID to code. No text of the checkout ever names code to import.
 
     from itl_plugins import load
     catalog = load(root)
     catalog.resolve("harness.codex", interface="harness-plan/v1")     # an exact ID, or PluginError
     catalog.explain(interface="loop-review/v1", project="java")       # a binding, with any problems in the answer
+    chosen = catalog.attach({"docs.words": Implementation(load_words)}, interface="word-review/v1", project="docs")
+    chosen.operations["count"](draft, limit=chosen.settings["limit"])
+    replay(root, saved_report, implementations)                       # the same choice, whatever the catalog says now
 
 Standard library only, Python 3.11 or newer.
 """
@@ -24,6 +28,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+from typing import Callable
 
 CATALOG = ".itl/plugins.toml"
 PROJECTS = ".itl/project.toml"
@@ -31,6 +36,7 @@ LIMIT = 1024 * 1024
 LEVELS = ("repository", "project", "workflow", "invocation")  # over the contract's own defaults, later ones win
 TYPES = {"integer": int, "boolean": bool, "string": str}
 ON_MISSING = ("unavailable", "reduced")
+EXPLANATION = "itl-plugin-explanation/v1"
 
 NAME = re.compile(r"[a-z][a-z0-9-]*")
 SETTING = re.compile(r"[a-z][a-z0-9_]*")
@@ -248,6 +254,69 @@ class Component:
                    texts(data.get("limits", []), f"{path} · limits"), tuple(external), source)
 
 
+@dataclass(frozen=True)
+class Implementation:
+    """How an application reaches one provider. LOAD returns its operations by name and runs only once it is selected.
+    FILES are the paths in the repository that identify the code. The answer pins their bytes."""
+    load: Callable[[], dict]
+    files: tuple = ()
+
+
+@dataclass(frozen=True)
+class Selection:
+    """A provider that was selected and loaded. Keep `report` to replay the same choice later."""
+    report: dict
+    operations: dict
+    gaps: tuple = ()  # after a replay: what differs from the recorded files
+
+    @property
+    def settings(self):
+        return {name: row["value"] for name, row in self.report["settings"].items()}
+
+
+def _load(report, implementations):
+    """The operations that the interface names, and no others."""
+    chosen = report["id"]
+    require(chosen in implementations, f"this application has no implementation of {chosen}"
+            f" · it has {', '.join(sorted(implementations)) or 'none'}")
+    given = implementations[chosen].load()
+    missing = [name for name in report["operations"] if not callable(given.get(name))]
+    require(not missing, f"the implementation of {chosen} lacks {', '.join(missing)}")
+    return {name: given[name] for name in report["operations"]}
+
+
+def _pins(root, files):
+    try:
+        return [dict(path=name, sha256=sha256(read(root, name)).hexdigest()) for name in files]
+    except OSError as exc:
+        raise PluginError(f"cannot identify the implementation · {exc.filename or ''} {exc.strerror}") from None
+
+
+def replay(root, report, implementations):
+    """Repeat a recorded selection with its recorded settings. The catalog of today has no say and is not read.
+
+    `gaps` names each recorded file whose bytes are different or gone. The caller decides if that still counts."""
+    require(isinstance(report, dict) and report.get("schema") == EXPLANATION, f"expected a saved {EXPLANATION} answer")
+    require(report.get("problems") == [], "a selection with problems was never used and cannot be replayed")
+    sources = [report.get("manifest"), report.get("contract"), *(report.get("code") or [])]
+    settings = report.get("settings")
+    require(isinstance(report.get("id"), str) and isinstance(report.get("operations"), list)
+            and all(isinstance(name, str) for name in report["operations"])
+            and isinstance(settings, dict) and all(isinstance(row, dict) and "value" in row for row in settings.values())
+            and all(isinstance(row, dict) and isinstance(row.get("path"), str) and isinstance(row.get("sha256"), str)
+                    for row in sources), "the saved answer is incomplete")
+    gaps = []
+    for row in sources:
+        try:
+            if sha256(read(root, row["path"])).hexdigest() != row["sha256"]:
+                gaps.append(f"{row['path']} has changed since this selection was recorded")
+        except (OSError, PluginError):
+            gaps.append(f"{row['path']} can no longer be read")
+    if not report.get("code"):
+        gaps.append("the recorded selection does not identify the implementation")
+    return Selection(report, _load(report, implementations), tuple(gaps))
+
+
 @dataclass
 class Catalog:
     """One root catalog with what its manifests and contracts say. `problems` holds what could not be read."""
@@ -355,7 +424,7 @@ class Catalog:
 
         SETTINGS are this request's own overrides, a mapping or pairs. They cannot change which provider is selected."""
         answers = dict(registered="unknown", capable="unknown", available="unknown", authorized="unknown")
-        report = dict(schema="itl-plugin-explanation/v1", id=provider, interface=interface, project=project,
+        report = dict(schema=EXPLANATION, id=provider, interface=interface, project=project,
                       workflow=workflow, answers=answers, problems=[])
         try:
             self._explain(report, answers, provider, interface, project, workflow,
@@ -408,6 +477,16 @@ class Catalog:
         report = self.explain(provider, **request)
         require(not report["problems"], "\n".join(report["problems"]))
         return report
+
+    def attach(self, implementations, provider=None, **request):
+        """Select a provider and load it from the application's own map of ID to Implementation.
+
+        The answer in `report` also pins the implementation's files. Permission to call it is the application's matter."""
+        report = self.resolve(provider, **request)
+        chosen = implementations.get(report["id"])
+        code = _pins(self.root, chosen.files) if chosen else []
+        operations = _load(report, implementations)
+        return Selection(dict(report, code=code), operations)
 
     def listing(self):
         return dict(schema="itl-plugin-list/v1", catalog=self.source, providers=[
