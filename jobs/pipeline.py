@@ -611,26 +611,29 @@ _WORKLOADS = {}
 
 
 def workload(name):
-    """The adapter of that name, or None when this checkout has none: its job is then not run here."""
+    """The adapter of that name, or None when this checkout has none or it can't be loaded: its job is then not run here, and every
+    other one goes on. Asked once in a process."""
     if name not in _WORKLOADS:
         path = Path(__file__).resolve().parent / "workloads" / f"{name}.py"
         adapter = None
         if re.fullmatch(r"[a-z][a-z0-9_]*", name or "") and path.is_file():
-            adapter = records.load(f"jobs_workload_{name}", path)
-            adapter.services = SERVICES
+            try:
+                adapter = records.load(f"jobs_workload_{name}", path)
+                adapter.services = SERVICES
+            except Exception as e:  # noqa: BLE001
+                if name == "generic":       # the others fall back on it, so nothing works without it
+                    raise
+                adapter = None
+                print(f"jobs/workloads/{name}.py can't be loaded, and its jobs wait: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         _WORKLOADS[name] = adapter
     return _WORKLOADS[name]
 
 
 def load_workloads():
     """Load every job type before a runner starts its first job. A landing changes the files under a runner that is at work, and
-    its own code must never meet a newer adapter. One that can't be loaded stops its own jobs and no others."""
+    its own code must never meet a newer adapter."""
     for name in workload_names():
-        try:
-            workload(name)
-        except Exception as e:  # noqa: BLE001
-            _WORKLOADS[name] = None
-            print(f"jobs/workloads/{name}.py can't be loaded, and its jobs wait: {type(e).__name__}: {e}", flush=True)
+        workload(name)
 
 
 def workload_names():

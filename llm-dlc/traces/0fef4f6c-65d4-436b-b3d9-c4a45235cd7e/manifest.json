@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-31T23:54:54.698Z",
-  "duration_seconds": 748688,
+  "ended": "2026-12-31T23:57:28.883Z",
+  "duration_seconds": 748843,
   "stats": {
-    "turns": 125,
-    "api_calls": 2497,
-    "tool_calls": 3265,
+    "turns": 126,
+    "api_calls": 2504,
+    "tool_calls": 3272,
     "tool_errors": 48,
     "compactions": 27,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5270,
-      "output_tokens": 4159292,
-      "cache_read_input_tokens": 799612225,
-      "cache_creation_input_tokens": 14612201
+      "input_tokens": 5286,
+      "output_tokens": 4165946,
+      "cache_read_input_tokens": 802513639,
+      "cache_creation_input_tokens": 14627221
     }
   },
   "tools": {
-    "Bash": 3205,
+    "Bash": 3212,
     "TaskStop": 23,
     "ToolSearch": 16,
     "Write": 7,
@@ -430,24 +430,24 @@
     {
       "index": 27,
       "started": "2026-12-31T23:25:37.762Z",
-      "ended": "2026-12-31T23:54:54.698Z",
-      "turns": 3,
-      "api_calls": 48,
+      "ended": "2026-12-31T23:57:28.883Z",
+      "turns": 4,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 99355,
-        "cache_read_input_tokens": 13768780,
-        "cache_creation_input_tokens": 387892
+        "input_tokens": 116,
+        "output_tokens": 106009,
+        "cache_read_input_tokens": 16670194,
+        "cache_creation_input_tokens": 402912
       },
-      "peak_context_tokens": 409443
+      "peak_context_tokens": 424463
     }
   ],
   "log": {
-    "sha256": "dbca30134cabdc3618107cdeb3d8fba7a66f563f66ec178bed04f26513f41819",
-    "bytes": 30951451,
-    "lines": 26071,
+    "sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450",
+    "bytes": 31005212,
+    "lines": 26132,
     "gzip_bytes": null,
-    "cutId": "412ddcb7fa021694186863044cb1d63dc7c6594ee35e36d88d4ce5afdebdd7a7",
+    "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2300,6 +2300,14 @@
       "summary": "Merge the writer line into the job type services",
       "body": "The line brought the stricter Python and Rust border checks. No conflict and no edit by hand. The quick series runs on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dbca30134cabdc3618107cdeb3d8fba7a66f563f66ec178bed04f26513f41819"
+    },
+    {
+      "change_id": "zolqzqonqmwpxppzqsktkxlzyktknlko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a broken job type stop only its own jobs everywhere",
+      "body": "la-r found that an adapter that can't be loaded still broke commit-paths and collect where a hook is configured, as it is here. Only the start of a runner handled it.\n\nThe common loader handles it now: it says so once on stderr, and the job type counts as absent. A broken generic adapter still raises, because the others fall back on it. A test asks for the hook's files with a broken adapter before and in the place of the one that knows it. la-r's reproduction passes in its five cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450"
     }
   ],
   "logs": {
@@ -4055,6 +4063,15 @@
       "lines": 26071,
       "gzip_bytes": null,
       "cutId": "412ddcb7fa021694186863044cb1d63dc7c6594ee35e36d88d4ce5afdebdd7a7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450": {
+      "url": null,
+      "bytes": 31005212,
+      "lines": 26132,
+      "gzip_bytes": null,
+      "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -138,7 +138,7 @@ built tool, and running a command before the steps under the runner's limits. A 
 permission to fetch. What an adapter needs beyond that is a new field there, with its reason. The checks that decide over
 the machine stay in the runner, among them who may start a release rehearsal.
 
-A checkout can lack an adapter. Its jobs then wait, and `status` says why. Everything else goes on, up to the commit of
+A checkout can lack an adapter, or hold one that can't be loaded. Its jobs then wait, and `status` says why. Everything else goes on, up to the commit of
 the results. `commit-paths` names what the commands of `after_collect` wrote for the results that wait for a commit, as the
 adapters state it (`COLLECT_HOOKS`). Where no adapter knows a command, it and `collect` say so on stderr. A runner loads all adapters when it starts, so a landing never puts
 a newer one beside its older code.

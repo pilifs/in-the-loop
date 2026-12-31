@@ -99,18 +99,26 @@ class WhichWorkload(unittest.TestCase):
         self.assertEqual(said.getvalue().count("no commit of these results names it"), 1)
 
     def test_a_runner_loads_every_job_type_at_its_start_and_a_broken_one_stops_no_other(self):
-        real, said = pipeline.workload, io.StringIO()
+        real, said, table = pipeline.records.load, io.StringIO(), "python3 examples/tools/build.py --index-only"
 
-        def broken(name):
-            if name == "verification":
+        def load(name, path):
+            if path.stem in broken:
                 raise SyntaxError("half a file")
-            return real(name)
-        with mock.patch.object(pipeline, "_WORKLOADS", {}), mock.patch.object(pipeline, "workload", broken), contextlib.redirect_stdout(said):
-            pipeline.load_workloads()
-            loaded = dict(pipeline._WORKLOADS)
-        self.assertEqual(set(loaded), {"generic", "release_rehearsal", "resolution", "verification"})
-        self.assertEqual([name for name, adapter in loaded.items() if adapter is None], ["verification"])
-        self.assertIn("verification.py can't be loaded, and its jobs wait: SyntaxError: half a file", said.getvalue())
+            return real(name, path)
+        with mock.patch.object(pipeline.records, "load", load), contextlib.redirect_stderr(said):
+            # The hook is asked of the adapters in turn. A broken one that knows it leaves it unclaimed, and one before it is passed over.
+            for broken, names in (({"verification"}, []), ({"release_rehearsal"}, ["examples/README.md", "examples/index.json", "examples/gap-inventory.md"])):
+                with self.subTest(broken), mock.patch.object(pipeline, "_WORKLOADS", {}):
+                    self.assertEqual((list(pipeline.hook_outputs([table])), pipeline.collect_hooks({"runner": {"after_collect": [table]}}, ["out.txt"])),
+                                     (names, [table]))
+                    pipeline.load_workloads()
+                    self.assertEqual({name for name, adapter in pipeline._WORKLOADS.items() if adapter is None}, broken)
+                    self.assertEqual(set(pipeline._WORKLOADS), {"generic", "release_rehearsal", "resolution", "verification"})
+        self.assertEqual(said.getvalue().splitlines(), [f"jobs/workloads/{name}.py can't be loaded, and its jobs wait: SyntaxError: half a file"
+                                                       for name in ("verification", "release_rehearsal")], "each is told once")
+        broken = {"generic"}
+        with mock.patch.object(pipeline.records, "load", load), mock.patch.object(pipeline, "_WORKLOADS", {}), self.assertRaises(SyntaxError):
+            pipeline.workload("generic")
 
 
 class WhatAWorkloadGets(unittest.TestCase):
