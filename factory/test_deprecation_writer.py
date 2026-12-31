@@ -55,6 +55,25 @@ class Writer(unittest.TestCase):
         self.assertEqual(self.line(), base)
 
     @cost("tool")
+    def test_the_checker_and_its_rules_move_and_judge_the_next_submission(self):
+        f = self.f
+        base = f.commit("Install rules", {**self.sources, RULE: POLICY})
+        f.send("install", base)
+        there = {path.replace("factory/base/", "build/libs/"): data for path, data in self.sources.items() if path.startswith("factory/base/")}
+        moved = f.commit("Move the checker", {**there, RULE.replace("factory/", "build/checks/"): POLICY},
+                         delete=[RULE, *(path for path in self.sources if path.startswith("factory/base/"))])
+        self.assertTrue(f.send("move", moved, expected=base)["evidence"]["deprecations"]["ok"])
+        self.assertEqual(self.line(), moved)
+        use = f.commit("Use old name", {CALLER: "import doc_links\n"})
+        self.assertIn(CALLER, f.send("use", use, expected=moved, status=1)["reason"])
+        f.jj("new", moved)
+        second = f.commit("Bring the old one back", {CHECKER: self.sources[CHECKER]})
+        self.assertIn("two deprecation checkers", f.send("second", second, expected=moved, status=1)["reason"])
+        f.jj("new", moved)
+        repair = f.commit("Use the package", {CALLER: "from factory.older import doc_links\n"})
+        self.assertTrue(f.send("repair", repair, expected=moved)["evidence"]["deprecations"]["ok"])
+
+    @cost("tool")
     def test_a_rule_landing_during_admission_is_rechecked_on_the_merge(self):
         f = self.f
         base = f.commit("Install checker", self.sources)

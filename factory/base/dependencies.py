@@ -7,13 +7,14 @@ from functools import lru_cache
 import os
 from pathlib import PurePosixPath
 
-from . import area_map, references
+from . import area_map, layout, references
 from .git_pinned import GitPinned
 
 MAP = "factory/base/area_map.py"
 RULES = "factory/deprecations/"
+MAPS, RULE_FOLDERS = layout.places(MAP), layout.places(RULES)    # the restructure moves both. One tree has each at one place
 VERSION = "factory-deprecation/v1"
-ROOTS = ("llm-dlc/tools/", "lib/tools/", "jobs/", "verification/")
+ROOTS = ("llm-dlc/tools/", "lib/tools/", "jobs/", "verification/", "build/checks/", "build/jobs/")
 
 
 def tables(data):
@@ -33,6 +34,18 @@ def tables(data):
     return values["FOLDERS"], values["AREAS"]
 
 
+def is_rule(path):
+    """A file of the rules, or an entry that stands where their folder belongs."""
+    return path.startswith(RULE_FOLDERS) or path + "/" in RULE_FOLDERS
+
+
+def only(found, what):
+    """The place in use. Two of them could each say something else, so neither is chosen."""
+    if len(found) > 1:
+        raise ValueError(f"{what} at two places: {' and '.join(sorted(found))}")
+    return next(iter(found), None)
+
+
 def name_of(path):
     return path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
 
@@ -44,7 +57,7 @@ def moved(data):
         return match[1] + ".py"
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=8192)    # both trees of the largest comparison. Each rule reads them again, and parsing is most of the time
 def parsed(version, source, package):
     # Cache syntax only, never a resolution, policy decision or fact about another revision.
     return references.scan(source, package)
@@ -54,14 +67,17 @@ class Tree:
     def __init__(self, revision, paths, read):
         self.revision, self.paths, self.read = revision, paths, read
         self.python = {p for p in paths if p.endswith(".py")}
-        self.records = sorted(p for p in paths if p.startswith(RULES) or p == RULES[:-1])
+        self.records = sorted(filter(is_rule, paths))
+        only({at for at in RULE_FOLDERS for p in self.records if (p + "/").startswith(at)}, "deprecation rules")
         self.names = defaultdict(set)
         self.moves, self.areas = {}, {}
         self.folders, self.listed = {}, {}
-        if MAP in paths:
-            self.folders, self.listed = tables(self.contents([MAP])[MAP])
+        # A name left behind at the old place is a forward and holds no table.
+        maps = self.contents([p for p in MAPS if p in paths])
+        if at := only({p for p, data in maps.items() if not moved(data)}, "area map"):
+            self.folders, self.listed = tables(maps[at])
         self.flat = {name: area for area, names in self.listed.items() for name in names.split()}
-        wrappers = self.contents([p for p in self.python if p.startswith(ROOTS[0])
+        wrappers = self.contents([p for p in self.python if p.startswith(area_map.FORWARDS)
                                   and not p.split("/")[-1].startswith("test_") and paths[p]])
         for path, data in wrappers.items():
             if target := moved(data):
@@ -89,14 +105,22 @@ class Tree:
             return None
         if folder not in self.folders and folder != area_map.FLAT:
             return None
-        if path == "verification/pipeline.py" or (folder == area_map.FLAT and path in self.moves):
+        if path == "verification/pipeline.py" or path in self.moves:
             return None
         name = area_map.module(folder, file[:-3])
         return self.flat.get(name, self.folders.get(folder)) if name else None
 
+    def named(self, spelling):
+        """The files an import can mean. A name left behind beside its own destination is one module, and the old name
+        speaks for both, so that a rule on either still sees the use. Two real files or two old names stay two."""
+        paths = self.names.get(spelling, set())
+        if len(paths) == 2 and (old := {p for p in paths if self.moves.get(p) in paths}) and len(old) == 1:
+            return old
+        return paths
+
     def resolve(self, ref):
         """Return the first path, implementation and uncertainty. Never choose between competing imports."""
-        paths = {str(PurePosixPath(ref.spelling))} if ref.kind == "tool" else self.names.get(ref.spelling, set())
+        paths = {str(PurePosixPath(ref.spelling))} if ref.kind == "tool" else self.named(ref.spelling)
         if len(paths) != 1:
             return "", "", "ambiguous module" if paths else ref.uncertain
         path, = paths

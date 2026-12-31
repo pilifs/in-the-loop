@@ -1,0 +1,92 @@
+{
+ "id": "made-up/bare-name",
+ "why": "A flat folder's old name stands beside the module it leads to, and both answer to one bare name. A new use of the closed module is stopped, however it is written. Two real files of one name stay ambiguous.",
+ "input": {
+  "before": {
+   "factory/deprecations/runner.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"runner\", \"mode\": \"no-new-uses\", \"owner\": \"jobs\", \"targets\": {\"files\": [\"build/jobs/run.py\"]}, \"reason\": \"Use the public command.\", \"replacement\": {\"procedure\": \"Ask the runner.\"}}",
+   "jobs/run.py": "\"\"\"Moved to build/jobs/run.py. This file keeps the old name working.\"\"\"",
+   "build/jobs/run.py": ""
+  },
+  "edits": [
+   {
+    "factory/commands/read.py": "import run"
+   },
+   {
+    "factory/commands/read.py": "import build.jobs.run"
+   },
+   {
+    "jobs/run.py": "X = 1",
+    "factory/commands/read.py": "import run"
+   }
+  ]
+ },
+ "answer": [
+  [
+   false,
+   [
+    {
+     "rule": "runner",
+     "mode": "no-new-uses",
+     "owner": "jobs",
+     "reason": "Use the public command.",
+     "replacement": {
+      "procedure": "Ask the runner."
+     },
+     "path": "factory/commands/read.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "import",
+     "spelling": "run",
+     "operation": "",
+     "count": 1,
+     "line": 1,
+     "alias": "jobs/run.py",
+     "target": "build/jobs/run.py"
+    }
+   ],
+   []
+  ],
+  [
+   false,
+   [
+    {
+     "rule": "runner",
+     "mode": "no-new-uses",
+     "owner": "jobs",
+     "reason": "Use the public command.",
+     "replacement": {
+      "procedure": "Ask the runner."
+     },
+     "path": "factory/commands/read.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "import",
+     "spelling": "build.jobs.run",
+     "operation": "",
+     "count": 1,
+     "line": 1,
+     "alias": "build/jobs/run.py",
+     "target": "build/jobs/run.py"
+    }
+   ],
+   []
+  ],
+  [
+   true,
+   [],
+   [
+    {
+     "rule": "runner",
+     "path": "factory/commands/read.py",
+     "line": 1,
+     "revision": "candidate",
+     "reason": "ambiguous module",
+     "spelling": "run",
+     "stop": false
+    }
+   ]
+  ]
+ ]
+}

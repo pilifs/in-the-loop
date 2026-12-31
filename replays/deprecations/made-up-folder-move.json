@@ -1,0 +1,198 @@
+{
+ "id": "made-up/folder-move",
+ "why": "A closed folder moves together with its rule and the area map. An edit on the way is refused, the exact move is accepted, and the rule holds at the new place. Rules at both places are refused.",
+ "input": {
+  "before": {
+   "factory/deprecations/inside.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"inside\", \"mode\": \"visibility\", \"owner\": \"base\", \"targets\": {\"files\": [\"factory/base/a.py\", \"factory/base/b.py\"]}, \"visibleTo\": {\"trees\": [\"factory/base/\"]}, \"reason\": \"Use the public module.\", \"replacement\": {\"pythonModule\": \"factory.base.api\"}}",
+   "factory/base/a.py": "A = 1",
+   "factory/base/b.py": "B = 1",
+   "factory/base/api.py": "from . import a, b",
+   "factory/base/area_map.py": "FOLDERS = {'factory/base': 'base', 'build/libs': 'base'}\nAREAS = {'base': ''}"
+  },
+  "edits": [
+   {
+    "factory/deprecations/inside.json": null,
+    "factory/base/a.py": null,
+    "factory/base/b.py": null,
+    "factory/base/api.py": null,
+    "factory/base/area_map.py": null,
+    "build/checks/deprecations/inside.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"inside\", \"mode\": \"visibility\", \"owner\": \"base\", \"targets\": {\"files\": [\"build/libs/a.py\", \"build/libs/b.py\"]}, \"visibleTo\": {\"trees\": [\"build/libs/\"]}, \"reason\": \"Use the public module.\", \"replacement\": {\"pythonModule\": \"build.libs.api\"}}",
+    "build/libs/a.py": "A = 1",
+    "build/libs/b.py": "B = 2",
+    "build/libs/api.py": "from . import a, b",
+    "build/libs/area_map.py": "FOLDERS = {'factory/base': 'base', 'build/libs': 'base'}\nAREAS = {'base': ''}"
+   },
+   {
+    "factory/deprecations/inside.json": null,
+    "factory/base/a.py": null,
+    "factory/base/b.py": null,
+    "factory/base/api.py": null,
+    "factory/base/area_map.py": null,
+    "build/checks/deprecations/inside.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"inside\", \"mode\": \"visibility\", \"owner\": \"base\", \"targets\": {\"files\": [\"build/libs/a.py\", \"build/libs/b.py\"]}, \"visibleTo\": {\"trees\": [\"build/libs/\"]}, \"reason\": \"Use the public module.\", \"replacement\": {\"pythonModule\": \"build.libs.api\"}}",
+    "build/libs/a.py": "A = 1",
+    "build/libs/b.py": "B = 1",
+    "build/libs/api.py": "from . import a, b",
+    "build/libs/area_map.py": "FOLDERS = {'factory/base': 'base', 'build/libs': 'base'}\nAREAS = {'base': ''}"
+   },
+   {
+    "factory/commands/read.py": "from build.libs import a"
+   },
+   {
+    "factory/deprecations/inside.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"inside\", \"mode\": \"visibility\", \"owner\": \"base\", \"targets\": {\"files\": [\"build/libs/a.py\", \"build/libs/b.py\"]}, \"visibleTo\": {\"trees\": [\"build/libs/\"]}, \"reason\": \"Use the public module.\", \"replacement\": {\"pythonModule\": \"build.libs.api\"}}"
+   },
+   {
+    "factory/commands/read.py": "from build.libs import api"
+   }
+  ]
+ },
+ "answer": [
+  [
+   false,
+   [
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "factory/deprecations/",
+     "message": "review changed policy",
+     "stop": false
+    },
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "factory.base.api"
+     },
+     "path": "factory/base/a.py",
+     "message": "missing retirement under the same id",
+     "stop": true
+    },
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "build/libs/a.py",
+     "message": "new implementation",
+     "stop": false
+    },
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "build/libs/b.py",
+     "message": "new implementation",
+     "stop": false
+    },
+    {
+     "path": "build/libs/area_map.py",
+     "message": "review area assignments",
+     "stop": false
+    }
+   ],
+   []
+  ],
+  [
+   true,
+   [
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "factory/deprecations/",
+     "message": "review changed policy",
+     "stop": false
+    },
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "build/libs/a.py",
+     "message": "new implementation",
+     "stop": false
+    },
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "build/libs/b.py",
+     "message": "new implementation",
+     "stop": false
+    },
+    {
+     "path": "build/libs/area_map.py",
+     "message": "review area assignments",
+     "stop": false
+    }
+   ],
+   []
+  ],
+  [
+   false,
+   [
+    {
+     "rule": "inside",
+     "mode": "visibility",
+     "owner": "base",
+     "reason": "Use the public module.",
+     "replacement": {
+      "pythonModule": "build.libs.api"
+     },
+     "path": "factory/commands/read.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "from",
+     "spelling": "build.libs.a",
+     "operation": "",
+     "count": 1,
+     "line": 1,
+     "alias": "build/libs/a.py",
+     "target": "build/libs/a.py"
+    }
+   ],
+   []
+  ],
+  [
+   false,
+   [],
+   [
+    {
+     "stop": true,
+     "reason": "deprecation rules at two places: build/checks/deprecations/ and factory/deprecations/",
+     "action": "Restore the pinned inputs or fix the rule."
+    }
+   ]
+  ],
+  [
+   true,
+   [],
+   []
+  ]
+ ]
+}

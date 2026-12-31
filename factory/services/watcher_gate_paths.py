@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from factory.base import layout
 from factory.base.refs import path_scope
 from factory.briefs import queue_settings, run_record
 from factory.landing import merge_resolution
@@ -19,6 +20,7 @@ RESERVED = ("verification/jobs", "verification/results", "verification/readiness
             "briefs/inbox", "examples/tools", "verification/pipeline.py", "llm-dlc/specification.md",
             "llm-dlc/finding-confirmation.md", "llm-dlc/README.md", "factory/README.md",
             "verification/README.md", "lib/README.md", "briefs/README.md")
+RESERVED = tuple(place for path in RESERVED for place in layout.places(path))    # a move opens none of them
 CONTROL = re.compile(r"(^|[./_-])(hooks?|settings|permissions?|grants?|policy|policies|rules|systemd|"
                      r"authoriz(?:ation|e)|allowlist|approvals?|redaction|reviewed-findings|delegation|"
                      r"watcher|guard|runner|service|timer|socket|target|mount|path-unit|cron)([./_-]|$)")

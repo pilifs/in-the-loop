@@ -1,14 +1,14 @@
 """Public queries and admission decisions for Factory deprecation and visibility rules."""
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 
 from . import deprecation_rules as policy, retirement
-from .dependencies import MAP, RULES, VERSION, Tree, parsed, pinned, snapshot
+from .dependencies import MAP, MAPS, RULES, VERSION, Tree, is_rule, parsed, pinned, snapshot
 from .git_pinned import GitPinned
 
 ERRORS = (ValueError, SyntaxError, OSError, subprocess.SubprocessError, RecursionError)
@@ -88,9 +88,10 @@ def uses(tree, rule, selected, callers, gaps):
 
 def compare_rule(result, old, new, rule, changed, previous, current, cold):
     strict = rule["mode"] != "warn"
+    remapped = not changed.isdisjoint(MAPS)
     before, after = targets(rule, old), targets(rule, new)
     # A new path also has to respect the old folder assignment.
-    if MAP in changed and (areas := rule["targets"].get("areas")):
+    if remapped and (areas := rule["targets"].get("areas")):
         after.update(p for p in new.python - old.python if old.area(p) in areas and p not in rule.get("public", ()))
     findings, gaps = result["findings"], result["gaps"]
     closed = rule.get("noNewFiles", False)
@@ -116,7 +117,7 @@ def compare_rule(result, old, new, rule, changed, previous, current, cold):
 
     def in_scope(p):
         return (applicable(rule, p, new.areas.get(p)) or
-                applicable(rule, p, old.area(p)) and (p in old.paths or MAP in changed))
+                applicable(rule, p, old.area(p)) and (p in old.paths or remapped))
 
     callers = {p for p in scope if p.endswith(".py") and in_scope(p)}
     # A link is a tracked entry, never Python source in the tree it points at.
@@ -170,16 +171,16 @@ def compare(old: Tree, new: Tree, changed, cold=False):
             gone = targets(previous, old) - new.paths.keys()
             exact = gone.intersection(previous["targets"].get("files", ()))
             if exact or (not current and gone):
-                # An explicit same-ID retarget can accompany a file move.
+                # An explicit same-ID retarget can accompany a move, of one file or of a folder: the same bytes, each once.
                 moved = current and set(current["targets"].get("files", ())) - set(previous["targets"].get("files", ()))
-                identical = moved and len(moved) == len(exact) == 1 and old.paths[next(iter(exact))] == new.paths[next(iter(moved))]
+                identical = moved and exact and Counter(old.paths[p] for p in exact) == Counter(new.paths[p] for p in moved)
                 if not identical and (current or not retired(new, name, gone)):
                     result["findings"].append(advice(previous, min(exact or gone), "missing retirement under the same id", True))
         for rule in [previous, current if previous != current else None]:
             if rule:
                 compare_rule(result, old, new, rule, changed, previous, current, cold)
-    if MAP in changed and base:
-        result["findings"].append(dict(path=MAP, message="review area assignments", stop=False))
+    if base and (maps := changed.intersection(MAPS)):
+        result["findings"].append(dict(path=min(maps), message="review area assignments", stop=False))
     for key in ("findings", "gaps"):
         result[key] = list({json.dumps(row, sort_keys=True): row for row in result[key]}.values())
         if any(item["stop"] for item in result[key]):
@@ -213,7 +214,7 @@ def check(root: Path, before: str, candidate: str, *, cold=False):
         after = pinned(new)
         # Non-Python evidence cannot change an exact set of Python routes. Validate
         # policy once, without a second inventory or parsing the callers.
-        if not cold and not any(p.endswith(".py") or p.startswith(RULES) or p == RULES[:-1] for p in changed):
+        if not cold and not any(p.endswith(".py") or is_rule(p) for p in changed):
             rules = policy.decisions(after)
             if all(set(r["targets"]) == {"files"} and not changed.intersection(r["targets"]["files"])
                    and r["replacement"].get("path") not in changed for r in rules.values()):

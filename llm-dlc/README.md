@@ -617,9 +617,9 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 6 | 2 | open |
-| 2026-12-31 21:10 UTC | [CI tooling configuration audit](traces/a8572378-56b1-468a-88fd-f4ec2b4a1389/summary.md) | 13 | 5 | open |
-| 2026-12-31 20:54 UTC | [Plugin architecture implementation plan](traces/923dbb83-c782-4206-8156-79cf939b3d23/summary.md) | 8 | 6 | open |
+| 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 7 | 9 | open |
+| 2026-12-31 21:10 UTC | [CI tooling configuration audit](traces/a8572378-56b1-468a-88fd-f4ec2b4a1389/summary.md) | 17 | 9 | open |
+| 2026-12-31 20:54 UTC | [Plugin architecture implementation plan](traces/923dbb83-c782-4206-8156-79cf939b3d23/summary.md) | 11 | 10 | open |
 | 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 16 | 15 | open |
 | 2026-12-28 04:03 UTC | [6df465ec-3f5d-4e33-88eb-410eca279c59](traces/6df465ec-3f5d-4e33-88eb-410eca279c59/summary.md) | 2 | 6 | open |
 | 2026-12-27 23:39 UTC | [01a2b9e0-08bb-7873-a89e-55fb8ffe3594](traces/01a2b9e0-08bb-7873-a89e-55fb8ffe3594/summary.md) | 12 | 42 | open |

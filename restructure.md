@@ -15,32 +15,50 @@ python3 factory guide restructure.md#plugin-contracts
 
 ## Migration status
 
-**P1 to P3 are done and P4 is prepared.** Try `itl plugins list`, `check` and `explain` from [this checkout's catalog](.itl/plugins.toml),
-and see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes). After P4,
-[C2](#migration-status) and A1 depend only on M1 and its successors. A live switch of any client is a decision of its own.
-The existing clients and review commands remain authoritative during the pilots.
+**P1, P2 and P3 are done.** The numbered follow-ups below have their own acceptance checks. A first pass of P4 is on the
+line. Existing clients and review commands remain authoritative, and a live switch of any client is a decision of its own.
+[Inspect the catalog](.itl/plugins.toml) with `itl plugins list`, `check` and `explain`
+or see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes).
+
+**31 December · Direction.** Use `build/` for how this repository builds software. Make ordinary interfaces
+[easy to find](#finding-an-interface) without registration. Keep the two provider pilots focused on
+selection. Give users a [common view of an agent turn](#agent-turns-across-clients) independent of the launcher.
 
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
 | --- | --- | --- | --- | --- |
 | P1 | Done | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | `a390e9e85ae3` · run `db90b3ac685a4f7393def115194e89c0` · [resolver](engine/python/itl_plugins.py) and [its tests](engine/python/test_plugins.py) · [clean consumer](engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged |
-| P2 | Done | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | `63f873eccbaa` · run `1d2d1f538d3c4979b7161ba91b608a87` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](loops/plugin_review.py) and [comparison](loops/test_plugin_review.py) · third provider in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept |
+| P2 | Done | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | `63f873eccbaa` · run `1d2d1f538d3c4979b7161ba91b608a87` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](loops/plugin_review.py) and [comparison](loops/test_plugin_review.py) · custom `word-review/v1` in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept |
+| P2.1 | Ready | P2 | Separate [inspection, exact replay and comparison](#replaying-a-selection). Change the implementation behind an unchanged ID. A mismatch must yield a gap before any provider loads. | Workspace `plugin-catalog` · starts once the resolver fixes of `restructure-review-fixes` have landed |
+| P2.2 | Ready | P2 | [Test the public contract](#distribution-check) with a third `loop-review/v1` reader outside the checkout. Run the same cases against all three readers. | Workspace `plugin-catalog` · the T5 test that names the queue reader as an unpinned tool changes with it |
 | P3 | Done | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | `733d0bda6d39` · run `889379454f514ad1aec01742111654e9` · [plan](factory/clients/harness_plan.py) · [comparison](factory/test_harness_plan.py) over every client, model and effort, no difference · [replays](replays/harness-plans/) · no caller switched |
-| P4 | Prepared | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Workspace `plugin-catalog` · [adapter](factory/clients/harness_execution.py) · [tests](factory/test_harness_execution.py) · [replay](replays/harness-turns/) · [abilities](factory/clients/README.md#rehearse-a-turn-through-the-catalog) · [two faults of the live command](factory/clients/README.md#after-a-killed-host-or-a-damaged-binding) found and fixed · next verify admission, then close |
+| P3.1 | Ready | P3 | [Freeze the planning decision](#p3-plan-a-turn-without-starting-it). Change a model mapping and recover the original effective request and its basis. Identify the one rule to keep after parity. | Workspace `plugin-catalog` |
+| P4.0 | Active | P3 | [Protect the first turn](#p4-rehearse-execution-separately) of a session in today's launcher. Kill the host before the client names its conversation. No second client may start, and an uncertain attempt is held until it is reconciled. | Workspace `plugin-catalog` · later turns are [protected](factory/clients/README.md#after-a-killed-host-or-a-damaged-binding) since `9421239b8f53` |
+| P4.1 | Ready | P3 | Define [agent turn events](#agent-turns-across-clients) for ITL consumers. Have one independent reader explain two clients' attempts, tool outcomes, usage and gaps from offline fixtures. | Workspace `plugin-catalog` · [launch, binding, tools and results](llm-dlc/tools/client_events.py) exist · usage, compaction and a missed end have no event yet |
+| P4 | Waiting | P4.0, P2.1, P3.1, P4.1 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Interrupt before send, after possible delivery and after settlement. Prove continuity, one result per settled attempt and no duplicate launch. Live dispatch stays unchanged. | Workspace `plugin-catalog` · first pass `88ea9c1645d1` and `9421239b8f53` · run `341aecee15c4409d86f51a86fb17f9e1` · [adapter](factory/clients/harness_execution.py) · [tests](factory/test_harness_execution.py) · [replay](replays/harness-turns/) · [abilities](factory/clients/README.md#rehearse-a-turn-through-the-catalog) · live launchers untouched |
 | T1 | Done | — | [Exact development pins, installer declarations and drift detection](factory/lint.md#how-the-development-baseline-works) for the [root manifest](toolchains.toml). | Factory tools · `471cab4ac02c` · [pin controls](replays/source-lint/made-up-pins.json) · run `72f1f022b9164f59a77c6da070849a20` · 30 matched |
 | T2 | Done | T1 | [Install isolated versions](factory/lint.md#install-a-pinned-tool) of Ruff and Nextest. Preserve the original Ruff directory and Cargo fallback. | Factory tools · `fbd3e3d939bc` · [selection replay](replays/source-lint/made-up-install.json) · run `4f15dd23aa0144b6923270d5e634c385` · real Ruff wheel and synthetic Nextest archives |
 | T3 | Prepared | T2 | [Plan and synchronize tool groups](factory/lint.md#synchronize-tool-groups) with pinned readiness inputs and explicit manual steps. | Factory tools · [decision replay](replays/source-lint/made-up-sync.json) · pending [Nextest verification](verification/jobs/2026/12/31/20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315.json) |
 | T4 | Done | T3 | [Preview upgrades and rollback](factory/lint.md#preview-an-upgrade-or-rollback) for managed pins without changing installations or requests. | Factory tools · `9b95286397cf` · [release comparison](replays/source-lint/made-up-upgrades.json) · run `fd15685535284ad3ab6e2687caff60ab` · both pin round trips are offline, independent of T3’s pending release job |
 | T5 | Done | T4, P1 | [Check plugin tools](factory/lint.md#check-a-plugins-tools) by ID, project binding or operation, with source digests and separate pin and machine evidence. | Factory tools · `83dcd524c8d6` · [compatibility replay](replays/source-lint/made-up-plugin-tools.json) · run `326822115d6e41e6b72e8114b60b3c5f` · 7 providers, optional Java queue reader unpinned |
-| M1 | Ready | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. | Unassigned |
-| C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
-| C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
-| B1 | Waiting | M1 | Separate authoring and [intake](#planning). Prove one admission per approved revision, including interruption, amendment and duplicate delivery. | Unassigned |
-| A1 | Waiting | M1, P2 | Move Pelican and shared review support. Preserve project IDs and saved comparisons. | Unassigned |
-| A2 | Waiting | A1 | Separate the generic runner and Java workload. Verify a job without a JDK, both job formats and historical lookup by ID. | Unassigned |
-| A3 | Waiting | A2 | Move the checker, examples and active Java workflow in separate slices. Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
-| H1 | Waiting | M1 | Relocate checks, libraries and command adapters by capability. Verify both entry paths and test selection before switching defaults. | Unassigned |
+| M1 | Active | — | [Prepare both layouts](#before-a-move) for `factory/` → `build/`. Extend [existing boundary checks](#build). Verify ignores, classification, admission, service handover and discovery in a disposable checkout. Closes with its six parts. | M1.1 to M1.4 prepared in workspace `dual-layout` · M1.5 at work in workspace `build-boundaries` · M1.6 open · next verify admission of the first four |
+| M1.1 | Prepared | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | Workspace `dual-layout` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before · next verify admission, then close |
+| M1.2 | Prepared | M1.1 | [Restart lists](factory/base/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | Workspace `dual-layout` · [checks](factory/test_layout.py) · today's lists and digests unchanged · next verify admission, then close |
+| M1.3 | Prepared | M1.1 | [Admission](factory/landing/writer_checks.py), the [resolver](factory/base/dependencies.py) and [borders](factory/borders.py) find the checker, its rules and the area map at either place, and refuse two of them. A folder can move together with its own rule. | Workspace `dual-layout` · [a real writer over a move](factory/test_deprecation_writer.py) · [replay](replays/deprecations/made-up-folder-move.json) · answers on today's tree unchanged · next verify admission, then close |
+| M1.4 | Prepared | M1.2, M1.3 | [Rehearse a whole-folder move](factory/services/rehearse_move.py) in a disposable copy. It checks tracking, old names, borders, handover lists, admission of the move and the next admission, and lists what to edit by hand. | Workspace `dual-layout` · `factory/base`, `landing`, `clients` and `operational` pass but for the name `build` (N1) · the tools before M1 fail the same rehearsal · `factory/commands` and `lib/tools` are not ready, see [before a move](#before-a-move) · next verify admission, then close |
+| M1.5 | Active | M1.3 | [Check ownership](#build) of Python modules in nested packages and of Rust crate dependencies and features, in both layouts. A new module that no area covers is reported. | Workspace `build-boundaries` · [borders](factory/borders.py) read only the files directly inside a listed folder, so they miss `factory/campaign_evidence/` |
+| M1.6 | Ready | M1.3 | [Restrict consequential operations](#build) to their designated production callers. Test a second direct caller inside an allowed area and a missing owner, and report dynamic calls. | Unassigned · neither the writer commit caller nor intake delivery has such a rule yet |
+| N1 | Ready | M1.4 | Free the import name `build` before the first move into `build/`. [Example tools](examples/tools/build.py) import `examples/tools/build.py` as `build`, and a process that has loaded it finds nothing below a folder of that name. Keep the command, and give the module another name. | Unassigned · [what the review found](#what-the-review-of-m1-found) · the planned `python3 build` needs the name too · the lint work on these files has landed |
+| M2 | Waiting | M1 | [Find an interface](#finding-an-interface) from a path or command. Demonstrate a plain Python feature, a script target and a selectable adapter. Only the adapter needs catalog exposure. | Unassigned |
+| C1 | Waiting | M1 | Move the Rust workspace intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Unassigned |
+| C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
+| B1 | Waiting | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | Unassigned |
+| A1 | Waiting | M1, P2.1, P2.2 | Move Pelican and shared review support first. Keep project IDs and reproduce a saved comparison across the move using the public reader contract. | Unassigned |
+| A2 | Waiting | A1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
+| A3 | Waiting | A2 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
+| H1 | Waiting | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | Unassigned |
+| H1.1 | Waiting | M1 | [Adopt two existing Python checks](#build) as named script targets. Compare their plans and results with the current commands. Keep the five required preflight checks unchanged. | Unassigned |
 | H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
-| R1 | Waiting | A3, H2 | Account for remaining callers, record permanent compatibility routes and retire obsolete paths individually. | Unassigned |
+| R1 | Waiting | A3, H2, M2, H1.1 | Account for remaining callers. Retire obsolete paths individually. Verify [historical references](#paths-with-continuing-obligations) after removing a forwarder and record any permanent compatibility routes. | Unassigned |
 
 ### Leave a usable handoff
 
@@ -105,10 +123,27 @@ The host continues to own thresholds, operator choices and actual dispatch.
 | `build/publication/` | Redaction, archive, transfer, release and viewer tools under [llm-dlc](llm-dlc/README.md). Expose independent review, custody and disclosure operations. | Private stores and authorized destinations. Preserve the [publication guard](llm-dlc/publication-guard.md) and existing approval paths. |
 | `build/observability/` | [Operational views](factory/operational/README.md), ITL observers and [launch attribution](engine/python/factory_launch.py). Expose projections and recorded evidence. | Read verified ledgers and receipts. Keep projected state separate from execution authority. |
 | `build/checks/` | [Test selection](lib/tools/test_costs.py), inventory, guards and replay under `lib/tools/`, [borders](factory/borders.py), deprecation and retirement. Expose checks with scope, gaps and verdicts. | Git, jj, test runners and pinned policy. Move inventory generators, Rust tier lint, case selection and historical selector readers together. |
-| `build/scripts/` | [Factory commands](factory/commands/), [CLI runner](factory/run.py) and maintained launchers from `factory/older/` and `llm-dlc/tools/`. Parse arguments, select providers and render results. | Public component APIs. Keep `python3 factory` working through the transition. Route substantive logic to its owner. |
+| `build/commands/` | [Factory commands](factory/commands/), [CLI runner](factory/run.py) and maintained launchers from `factory/older/` and `llm-dlc/tools/`. Parse arguments, select providers and render results. | Public component APIs. Keep `python3 factory` as a thin compatibility route to `python3 build` during the transition. Route substantive logic to its owner. |
 
 Group each capability's rules, service and tests together. A helper belongs in a shared library once multiple
 consumers need it and its imports respect the [area order](factory/README.md#the-areas-behind-the-commands).
+
+**M1 · Check ownership.** Extend the [area map](factory/base/area_map.py), [border tests](factory/test_borders.py)
+and [visibility rules](factory/deprecation.md) across both layouts. Check new Python modules in nested
+packages and Rust crate dependencies and features. A move must not make a dependency disappear from
+coverage. Use the existing caller checks to restrict consequential operations to their designated
+production owners. Start with the [writer commit caller](factory/older/sync_commands/commit.py) and
+[intake delivery](factory/briefs/intake_delivery.py). Test an illegal import, a second direct caller
+inside an allowed area and a missing owner. Report dynamic calls the checks cannot resolve.
+Keep authority checks where the action occurs.
+
+**H1.1 · Reuse [script targets](factory/scripts.md).** Start with the guide links and retired names
+checks already called by [change check](factory/commands/changes.py). Share the reviewed Python
+actions between both routes. Use the existing [targets and tool IDs](toolchains.toml), plans,
+dry runs and result reporting. In [the target reader](lib/tools/script_targets.py), separate the
+set of allowed actions from the five required by `preflight` before extending it. Match the old
+scope, findings and exit codes on clean and failing inputs. Verify a standalone check cannot replace
+a required check or publish. Keep shell text out of declarations. Leave one-off scripts local.
 
 ### Projects
 
@@ -122,6 +157,14 @@ consumers need it and its imports respect the [area order](factory/README.md#the
 | `projects/pelican-swarm-benchmark/` | [Pelican](loops/pelican-swarm-benchmark/README.md), its reviews, scripted rehearsals and production workflow. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
 | `projects/` shared support | [Run review](loops/run_review.py), [HTML renderer](loops/run_html.py) and [discovery examples](loops/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
 
+**A2 · Exercise the entire job.** Replace the [pipeline module](jobs/pipeline.py) passed to workloads
+with narrow services for source reads, preparation and evidence. Keep resource limits, execution and
+output approval with the runner. Derive collection paths from the approved hooks in use. Extend the
+[generic job test](jobs/test_formats.py) through `commit-paths` without importing verification code.
+A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.
+Restore it and check both formats. Preserve the host checks for [resolution](jobs/workloads/resolution.py)
+and [release rehearsal](jobs/workloads/release_rehearsal.py).
+
 ### Planning
 
 | Destination | Current source and public interface | Dependencies and limits |
@@ -129,6 +172,13 @@ consumers need it and its imports respect the [area order](factory/README.md#the
 | `planning/{inbox,accepted,artifacts,templates}/` | [Briefs](briefs/README.md), preferences and [authoring guidance](llm-dlc/loops/product-planning-handoff-v2.md). Expose reviewed definitions and artifact references. | Manual and automatic intake retain distinct meanings. Ignore private notes and pending attachments. Keep one watched inbox during cutover. |
 | `planning/briefs/` | [Record reader](factory/base/brief_record.py) and definition parsing, validation, rendering and amendments from [durable briefs](factory/briefs/durable_brief.py). | Text, versioned schemas and digests. Separate parsing from client launch, queue mutation and delivery. |
 | `planning/intake/` | Split [inbox](factory/briefs/brief_inbox.py), [preview](factory/briefs/brief_intake.py) and [delivery](factory/briefs/intake_delivery.py). Hand off the reviewed revision, settings, digest and attachment references. | The host rechecks the approved inputs and admits once under queue ownership. Execution prompts belong to the host or project. |
+
+**B1 · Preserve approval.** The [artifact path](factory/briefs/brief_artifacts.py) appears in both
+settings and the body covered by the [definition digest](factory/briefs/durable_brief.py). Keep
+existing approved artifacts at their recorded paths. Use the new root for new definitions after
+cutover. Teach [historical reads](factory/briefs/brief_read.py), [queue snapshots](factory/briefs/brief_queue.py)
+and [merge checks](factory/landing/writer_workspace.py) both layouts first. Check conflicting edits to
+the same brief across roots. Refuse a missing pinned file even if a namesake exists under the other root.
 
 ### Paths with continuing obligations
 
@@ -139,25 +189,80 @@ work across a move. Preserve frozen handoffs, historical reports, session record
 
 Of 116,449 tracked paths at the baseline, 74,223 were under `verification/`, including 40,970 under
 `results/` and 5,068 under `jobs/`. These are file counts. Moving a pending specification can change
-the revision it tests. [The layout reader](verification/layout.py) explains this rule. Preserve job IDs,
+the revision it tests. [The layout reader](verification/layout.py) explains this rule. Keep `verification/schema/` too.
+Records of the first job format name it by a relative path, and `jobs/schema/` has files of the same names. Preserve job IDs,
 the selected source commit and the link between a job and its receipts across any new layout.
+
+**A3 · Resolve by revision.** Give the [builder](jobs/workloads/verification.py) and
+[evidence validator](llm-dlc/tools/project_first_evidence.py) one rule for locating the checker in the
+job's source commit. Each verifies the tree at that revision. Use it for cache lookup, build inputs
+and the existing `libTree` receipt. Test a pre-move job on the new runner, a new job, an old shim,
+two conflicting checker roots and a warm cache with a changed tree. Refuse ambiguity.
+
+**R1 · Keep saved references meaningful.** For persisted references that need translation, preserve
+the original value and resolve it on read to a stable ID. Keep its current location separate. Test
+two moves and removal of the old launcher. Unknown or ambiguous references stay visible as gaps.
+Never rewrite an approved record or redirect a published identity to another component.
+
+### What the review of M1 found
+
+The first handoff of M1 (`2d9e9e81ff31`) read a moved folder only by its whole name. `jobs/` and `lib/tools/` are flat, and their
+modules go by bare names. Two readers were wrong for them. No folder had moved, so nothing on the line was affected.
+
+| Fault | On the first handoff | Now |
+| --- | --- | --- |
+| A bare name with its old file left behind | Two files answered to it, so the resolver called it ambiguous. A new use of a closed module passed. | A name beside its own destination is one module. Two real files, or two old names, stay ambiguous. |
+| A link through such an old name, or a whole name like `build.jobs.x` | Borders knew neither and dropped the link. | One name for each module, however it is written. Six links inside `jobs/` that were never seen before show too. |
+
+`jobs/` was also listed as a whole although its Java part goes to the project. The places of that part were neither watched by the
+writer service nor closed to the watcher's pilot. Both are now. The rehearsal had missed all this because no flat folder was
+rehearsed. One check now goes through every row of the table, with and without an old name left behind.
+
+Admission parsed each file up to three times. For the move of `factory/base` in the whole repository that took 28 of the 60 seconds
+that the writer allows on a quiet machine. It takes 17 now.
+
+## Finding an interface
+
+Start with [command help](factory/README.md#add-a-command), [script targets](factory/scripts.md) or
+`python3 factory change explain PATH`. Extend these views and [guide lookup](factory/commands/guides.py)
+so an agent can find the owner, supported entry point, inputs, outputs, effects, dependencies and a
+working example or test. Link to the owning README, native package exports and existing declarations.
+Use `change callers` for observed uses and coverage gaps. Avoid maintaining a second inventory.
+
+| What someone wants to add | Smallest change |
+| --- | --- |
+| A helper or new feature in one area | Write ordinary code and tests there. Private helpers inherit the area's rules. |
+| A reusable function, command or data type | Expose it through the owning module, package or command help. Document a working example. |
+| A repeated build check | Reuse a reviewed action or add one [script target](factory/scripts.md#add-a-target) with its tools. |
+| A choice between implementations of the same operation | Document who selects, what varies and how to test interchangeability. Use the [plugin catalog](#plugin-contracts) when the host needs that choice. |
+
+For M2, give an agent a path and a task in a clean checkout. It should find the supported call and
+its test, then add a normal feature without editing a central catalog. Repeat with a named check
+and a project-bound reader. Show the provider selection only for the reader. Discovery must work
+without loading providers or probing the machine.
 
 ## Plugin contracts
 
-**One place to describe a component, one place to expose it.** A component owns its versioned interface
-and requirements. The consuming repository owns the final list of exposed plugins in `.itl/plugins.toml`.
-An installed package may offer more providers than a particular repository chooses to expose.
+The contract owner defines the operations and compatibility cases once. Each provider declares
+its implementation and requirements. The consuming repository chooses the exposed subset in
+`.itl/plugins.toml`. Keep domain logic callable through ordinary code outside the catalog.
+
+Before expanding either pilot, show what someone can now change independently. For example,
+bind a third reader to a project without editing the resolver. If adding a client still requires
+editing a central switch and duplicating its policy in a manifest, keep the direct adapter and
+simplify the declaration. Keep client-specific features available through their own interfaces
+until another consumer needs a shared operation.
 
 ### At each folder boundary
 
-Give each independently maintained folder a short README section named **Interface and dependencies**.
-State its owner, purpose, supported imports or commands, input and output types, errors, side effects,
-external requirements and the command or example that checks compatibility. Mark private subfolders
-in the parent's inventory. A private folder inherits its parent's restrictions.
+Give each independently maintained area a short README section named **Interface and dependencies**.
+Name the owner and link to the supported calls, types, errors, effects, requirements and a working
+example. Reuse command help and package metadata. Private folders inherit the area's restrictions.
 
-For a separately consumed component, keep a `component.toml` beside the implementation. Name the public
-entry points and the consumers that may use them. Treat all other modules as private. Give the component a
-stable ID independent of its directory. It can provide zero or more versioned interfaces. Declare direct
+For a provider exposed through the catalog, keep a `component.toml` beside the implementation.
+Ordinary libraries and commands need no plugin manifest. Name the provider's public entry points
+and give it a stable ID independent of its directory. Keep visibility in the existing build rules.
+A provider can implement one or more versioned interfaces. Declare direct
 internal dependencies by interface and version, including optional ones. For each external package, executable,
 service or data store give the operation that needs it, required version or compatibility test, whether it is
 optional and what happens when unavailable. Reference the owning manifest or lock for exact versions.
@@ -344,6 +449,24 @@ phases, sources, digests, partial coverage, outcomes, text limits, invalid IDs a
 Change a default and prove that a pinned replay stays unchanged. Preserve both launchers and compare
 a third provider in a clean consumer before relying on the new route.
 
+### Replaying a selection
+
+**P2.1** builds on [the selection report](engine/python/itl_plugins.py) and the
+[review host](loops/plugin_review.py). Today a gap can be printed while the current adapter still
+runs. Distinguish three requests in both the API and its output.
+
+- **Inspect** the recorded choice and report gaps without loading code.
+- **Replay** the recorded operation on the same pinned inputs. Before loading, check the expected
+  interface, provider ID and version, actual implementation artifact, required dependencies and
+  input identities against the trusted host binding. Return structured gaps if exact recovery is
+  impossible. A saved selection alone can explain the choice without proving an old result.
+- **Compare** a different implementation or policy on those inputs by explicit request. Show
+  which identities changed. None of these requests may dispatch work.
+
+Test a change to a loaded helper, replacement of the callable behind an unchanged ID, a missing
+input and the wrong interface. Count zero provider loads for rejected exact requests. Moving identical
+bytes to a verified new locator or changing today's defaults must preserve a recoverable replay.
+
 ### P3 Plan a turn without starting it
 
 The proposed `harness-plan/v1` contract takes the selected client, requested model and effort,
@@ -372,6 +495,30 @@ Check [durable brief validation](factory/briefs/durable_brief.py), [queue settin
 the same requests. Include unknown clients, unmapped models, conflicting settings and stored bindings.
 Save representative inputs and expected decisions as replays. Resolve each difference before switching callers. No live calls are needed.
 
+**P3.1** retains the resolved selection, mapping and policy identities, requested capabilities,
+effective request and reasons alongside the host's decision. Preserve the existing CLI response.
+Test a later mapping change against the frozen decision. All five manifests currently name
+[one planner](factory/clients/harness_plan.py). Keep the duplicate rules only for comparison.
+After parity and an approved switch, use one decision function for both paths and keep the saved
+cases as independent expectations. New model aliases and effort settings belong in policy data.
+
+### Agent turns across clients
+
+**P4.1 · Product contract.** A reader using only ITL should be able to answer which attempt ran,
+which tools completed, what it cost and what remains unknown across different agent clients.
+Build on [existing events](engine/python/events.md) and [attempt attribution](llm-dlc/tools/client_events.py).
+Put the reusable event definitions and examples in core. Keep native decoding, launch and recovery
+in the host. Preserve [Claude-compatible output](factory/clients/agent_client.py) for existing callers.
+
+Use versioned events for attempt reservation, launch, session binding or resume, message progress,
+tool start and outcome, compaction, cancellation, usage and settlement. Correlate attempts, turns
+and tool calls. Distinguish per-turn usage from cumulative counters, missing data from zero and
+last output from a confirmed end. Carry permitted evidence references and mark partial coverage.
+
+Give a clean consumer equivalent offline traces from two clients and a truncated trace. With no
+provider packages or catalog it must recover the same supported facts, identify the interrupted
+attempt and avoid double counting after resume. Keep the original client identity visible.
+
 ### P4 Rehearse execution separately
 
 Split the stateful operations from planning. Exercise instruction verification, fresh launch, resume,
@@ -382,6 +529,14 @@ and [turn tests](llm-dlc/tools/test_agent_client.py). Verify missing and changed
 one closing result, usage attribution, interrupted completion and recovery without a duplicate launch.
 A missing resume capability must never start a new conversation.
 
+Record fresh, resume or reconcile intent before handing off a turn. Extend the
+[offline reconciliation rules](factory/clients/managed_worker.py) to both launch routes. Interrupt
+before send, after possible delivery but before a thread ID arrives, and after settlement before
+acknowledgement. Only a proven unsent request qualifies for retry under current authority.
+Hold an uncertain attempt for reconciliation. Recover an exact completion once. Count actual
+stand-in launches, closing results and usage in each case. A missing binding alone proves neither
+a first turn nor a failed send.
+
 The [shell loop](llm-dlc/tools/feature-loop.sh) launches Claude directly and uses the Python adapter
 for Codex and Antigravity. Preserve those paths while comparing plans and event streams. The host owns
 session bindings, permissions, sandboxing, budgets and dispatch. Keep OpenCode and Pi fixture-only.
@@ -389,11 +544,22 @@ The Rust [foreground harness](engine/adapters/src/harness.rs) runs processes and
 [hook clients](engine/cli/src/events/hooks.rs) describe recording. Neither determines queue eligibility.
 Live cutover requires a separate decision and evidence for the selected client and role.
 
-The rehearsal split session handling into three interfaces, because the clients differ. Antigravity has no command for
-compaction and only the offline workers can tell how a missed turn ended. Claude Code lists no execution at all,
-since the shell loop starts its turns.
+**P4.0** comes first and waits for nothing else, because it is a fault of today's loops. A session gets its binding only
+when the client names the conversation. A host killed before that leaves no trace, and the next start launches a second
+client beside the first.
+
+**What stays in the catalog.** Nobody selects between implementations of starting, resuming, inspecting, compacting or
+recovering a turn, or of reading its stream. Keep these as ordinary functions of the
+[rehearsal adapter](factory/clients/harness_execution.py) with their tests. The clients differ there. Antigravity has no
+command for compaction, only the offline workers can tell how a missed turn ended, and the shell loop starts the turns of
+Claude Code. Until a consumer needs to choose one of them, only `harness-plan/v1` belongs in the catalog. The change for
+P4.0 takes the others out.
 
 ### Other extension points
+
+These are candidates for ordinary interfaces. Promote one to a plugin only when a consumer needs
+to select between interchangeable implementations. A second implementation alone can use direct
+calls or an explicit argument.
 
 | Priority | Opportunity | Smallest useful contract and control |
 | --- | --- | --- |
@@ -404,16 +570,27 @@ since the shell loop starts its turns.
 | When adding a recording client | [Agent hooks](engine/cli/src/agents.rs) | Describe supported events and versions separately from turn execution. Exercise synthetic input and preserve explicit user activation. |
 
 Use ordinary configuration for [build profiles](jobs/profiles/README.md), prompts, model aliases and
-per-project settings. Add a plugin when a second implementation changes behavior behind a common contract.
+per-project settings. Keep a single implementation directly callable.
 Keep writer admission, redaction, disclosure, approval and publication decisions outside plugin selection.
 
 ### Distribution check
 
-Ship the interface definitions, validator, resolver and minimal working example with ITL. Keep the list
-for this repository in this repository. In a clean consumer outside the checkout, build the minimal engine,
-install the client, register a third provider using only the public contract and a new root catalog, and
-exercise list, explain, selection and replay. Remove the provider and check the diagnostic. The example
-must work without this repository's Python paths, Java tools, private stores or agent accounts.
+Ship the public definitions, validator, resolver and minimal example with ITL. Give each public plugin
+contract a reusable suite of required cases and cases for declared optional capabilities. Keep test
+helpers separate from runtime imports. This repository owns its own exposure list.
+
+**P2.2** keeps the [custom word counter](engine/cli/tests/adoption.rs) as a test of new interfaces.
+Also implement a third `loop-review/v1` reader from the exported contract and [review types](loops/run_review.py)
+alone. Use the same fixtures for Java, Pelican and the external reader. Check serialized successes
+and errors, partial coverage, missing IDs, duplicate IDs and a malformed nested source digest.
+Treat the optional [Java queue reader](loops/java-formal-verification/runs/component.toml) as a
+host-supplied capability. Replace the unpinned tool declaration with an explicit optional input
+to `catalog`. Exercise its absence without installing a tool or losing document comparisons.
+
+For C2, build the minimal engine and install the client outside the checkout. Verify that the
+advertised definitions and cases are present in the distribution. With a new root catalog exercise
+list, explain, selection and exact replay. Remove the provider and check the diagnostic. Require
+no source checkout on the import path, Java tools, private stores or agent accounts.
 
 The [Rust workspace](engine/Cargo.toml) currently has nine packages marked `publish = false`.
 Before distribution, decide how dependency versions, packaged manifests, supported interface versions and
@@ -427,8 +604,10 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   jobs separately. At the baseline, [borders](factory/borders.py) found 81 classified modules outside
   `factory/` with a resolved dependency into it and 399 links in the other direction. The map normalizes
   forwarders and omits dynamic calls and most tests.
-- **Protect inputs.** [Git ignores](.gitignore) currently cover `build/` at every depth. Narrow the exclusions
-  before creating that source root. Verify tracked source, ignored generated output, model classes, fixtures,
+- **Protect inputs.** [Git ignores](.gitignore) name the planned folders under `build/` one by one, and anything else there
+  is ignored without a word. Add a folder's line, and its row in the [table of moves](factory/base/layout.py) if it moves whole,
+  before creating it. The commit that moves the admission checker is judged by the checker before it, so what a move needs has
+  to land first. The [layout test](factory/test_layout.py) compares every tracked file at both places. Verify tracked source, ignored generated output, model classes, fixtures,
   inspection targets, private inbox drops, pending attachments and runner state with `git check-ignore -v --no-index`.
 - **Teach readers first.** Land dual-layout support in the [writer](factory/landing/writer_checks.py),
   [resolver](factory/base/dependencies.py), [area map](factory/base/area_map.py), import checks, tests,
@@ -436,9 +615,16 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   `factory/base/` in isolation and reads `factory/deprecations/`. Exercise a permitted repair, a new prohibited
   use, a partial commit, a stale merge and the next admission after the move. Check restart after changing
   just a manifest as well as after changing code.
+- **Rehearse.** Run `python3 factory/services/rehearse_move.py FOLDER` for a Python folder that moves whole. Leave no old name for a
+  module that a visibility rule keeps inside its folder. Three results so far need a decision from the row that moves them.
+  `factory/commands` takes `ROOT` and its loader from the package above it, so H1 has to give those a home first.
+  `factory/clients` goes one level deeper, and its modules find the checkout by counting folders.
+  The modules of `lib/tools` would load twice, by their bare names and as `build.checks`, so H1 has to choose one name.
+  The rehearsal says nothing about shell scripts, services outside the checkout, Rust, Java or pinned jobs.
 - **Switch in stages.** Add the supported interface and its compatibility tests. Compare old and new answers
   before switching defaults. Use [visibility and deprecation](factory/deprecation.md) to keep internals private,
-  observe old routes, block new uses and close old folders to additions. Avoid adding a second writer,
+  observe old routes, block new uses and close old folders to additions. A long-running program hands over only to code
+  that lists the same files, so land a new place in the [table](factory/base/layout.py) before the move that needs it. Avoid adding a second writer,
   watcher or live dispatcher. On disagreement keep the old route authoritative and retain the evidence.
 - **Verify and close.** Follow the repository's [test procedure](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
   and [application controls](loops/README.md#check-a-change). Compare identities and execution counts.

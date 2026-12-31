@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 
+from factory.base import layout
 from factory.base.problem import shown
 from factory.landing.commit_writer import Authority, LINE, WriterError, key
 from git_objects import git_blob_id
@@ -20,7 +21,13 @@ from factory.landing import writer_maintenance as control
 CARRY = "ITL_MAINTENANCE_HANDOVER"
 TRIED = "ITL_MAINTENANCE_TRIED"
 # A handover (`--handover`) compares the old code's answer over this list with the new code's. All of factory/ is on it.
-FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py")
+# So are the folders where the restructure puts their files, before any moves: the two answers have to agree over a move too.
+# Of the project folders only the two with code are here. The third (its verification/) holds evidence by the ten thousand files,
+# so a tool that goes there needs its own row.
+FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py",
+           "build/jobs", "build/landing", "build/libs", "build/observability", "build/orchestration", "build/publication",
+           "build/commands", "planning/briefs", "planning/intake",
+           "projects/java-proof-workflow/workflow", "projects/java-proof-workflow/workloads")
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", "factory/older/sync.py", "factory/older/sync_commands/writer.py", "factory/services/writer_service.py",
             "factory/briefs/writer_upcoming.py", "factory/briefs/queue_keeping.py",
@@ -55,7 +62,7 @@ def code(authority):
                     raise WriterError("indirect maintenance module")
                 actual[name] = ["100755" if path.stat().st_mode & 0o100 else "100644",
                                 git_blob_id(path.read_bytes(), len(revision))]
-    if not REQUIRED <= admitted.keys():
+    if any(admitted.keys().isdisjoint(layout.places(path)) for path in REQUIRED):
         raise WriterError("incomplete admitted maintenance code")
     return key(actual), key(admitted)
 
