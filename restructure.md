@@ -35,14 +35,15 @@ The existing clients and review commands remain authoritative during the pilots.
 | M1.1 | Prepared | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | Workspace `dual-layout` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before · next verify admission, then close |
 | M1.2 | Prepared | M1.1 | [Restart lists](factory/base/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | Workspace `dual-layout` · [checks](factory/test_layout.py) · today's lists and digests unchanged · next verify admission, then close |
 | M1.3 | Prepared | M1.1 | [Admission](factory/landing/writer_checks.py), the [resolver](factory/base/dependencies.py) and [borders](factory/borders.py) find the checker, its rules and the area map at either place, and refuse two of them. A folder can move together with its own rule. | Workspace `dual-layout` · [a real writer over a move](factory/test_deprecation_writer.py) · [replay](replays/deprecations/made-up-folder-move.json) · answers on today's tree unchanged · next verify admission, then close |
-| M1.4 | Prepared | M1.2, M1.3 | [Rehearse a whole-folder move](factory/services/rehearse_move.py) in a disposable copy. It checks tracking, old names, borders, handover lists, admission of the move and the next admission, and lists what to edit by hand. | Workspace `dual-layout` · `factory/base`, `landing`, `clients` and `operational` pass · the tools before M1 fail the same rehearsal · `factory/commands` is not ready, see [before a move](#before-a-move) · next verify admission, then close |
+| M1.4 | Prepared | M1.2, M1.3 | [Rehearse a whole-folder move](factory/services/rehearse_move.py) in a disposable copy. It checks tracking, old names, borders, handover lists, admission of the move and the next admission, and lists what to edit by hand. | Workspace `dual-layout` · `factory/base`, `landing`, `clients` and `operational` pass but for the name `build` (N1) · the tools before M1 fail the same rehearsal · `factory/commands` and `lib/tools` are not ready, see [before a move](#before-a-move) · next verify admission, then close |
+| N1 | Ready | M1.4 | Free the import name `build` before the first move into `build/`. [Example tools](examples/tools/build.py) import `examples/tools/build.py` as `build`, and a process that has loaded it finds nothing below a folder of that name. Keep the command, and give the module another name. | Unassigned · [what the review found](#what-the-review-of-m1-found) · these files are part of the open lint work, so start after it lands |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Prove one admission per approved revision, including interruption, amendment and duplicate delivery. | Unassigned |
 | A1 | Waiting | M1, P2 | Move Pelican and shared review support. Preserve project IDs and saved comparisons. | Unassigned |
-| A2 | Waiting | A1 | Separate the generic runner and Java workload. Verify a job without a JDK, both job formats and historical lookup by ID. | Unassigned |
+| A2 | Waiting | A1, N1 | Separate the generic runner and Java workload. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Verify a job without a JDK, both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2 | Move the checker, examples and active Java workflow in separate slices. Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
-| H1 | Waiting | M1 | Relocate checks, libraries and command adapters by capability. Verify both entry paths and test selection before switching defaults. | Unassigned |
+| H1 | Waiting | M1, N1 | Relocate checks, libraries and command adapters by capability. Verify both entry paths and test selection before switching defaults. | Unassigned |
 | H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
 | R1 | Waiting | A3, H2 | Account for remaining callers, record permanent compatibility routes and retire obsolete paths individually. | Unassigned |
 
@@ -146,6 +147,23 @@ Of 116,449 tracked paths at the baseline, 74,223 were under `verification/`, inc
 the revision it tests. [The layout reader](verification/layout.py) explains this rule. Keep `verification/schema/` too.
 Records of the first job format name it by a relative path, and `jobs/schema/` has files of the same names. Preserve job IDs,
 the selected source commit and the link between a job and its receipts across any new layout.
+
+### What the review of M1 found
+
+The first handoff of M1 (`2d9e9e81ff31`) read a moved folder only by its whole name. `jobs/` and `lib/tools/` are flat, and their
+modules go by bare names. Two readers were wrong for them. No folder had moved, so nothing on the line was affected.
+
+| Fault | On the first handoff | Now |
+| --- | --- | --- |
+| A bare name with its old file left behind | Two files answered to it, so the resolver called it ambiguous. A new use of a closed module passed. | A name beside its own destination is one module. Two real files, or two old names, stay ambiguous. |
+| A link through such an old name, or a whole name like `build.jobs.x` | Borders knew neither and dropped the link. | One name for each module, however it is written. Six links inside `jobs/` that were never seen before show too. |
+
+`jobs/` was also listed as a whole although its Java part goes to the project. The places of that part were neither watched by the
+writer service nor closed to the watcher's pilot. Both are now. The rehearsal had missed all this because no flat folder was
+rehearsed. One check now goes through every row of the table, with and without an old name left behind.
+
+Admission parsed each file up to three times. For the move of `factory/base` in the whole repository that took 28 of the 60 seconds
+that the writer allows on a quiet machine. It takes 17 now.
 
 ## Plugin contracts
 
@@ -440,9 +458,10 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   use, a partial commit, a stale merge and the next admission after the move. Check restart after changing
   just a manifest as well as after changing code.
 - **Rehearse.** Run `python3 factory/services/rehearse_move.py FOLDER` for a Python folder that moves whole. Leave no old name for a
-  module that a visibility rule keeps inside its folder. Two results so far need a decision from the row that moves them.
+  module that a visibility rule keeps inside its folder. Three results so far need a decision from the row that moves them.
   `factory/commands` takes `ROOT` and its loader from the package above it, so H1 has to give those a home first.
   `factory/clients` goes one level deeper, and its modules find the checkout by counting folders.
+  The modules of `lib/tools` would load twice, by their bare names and as `build.checks`, so H1 has to choose one name.
   The rehearsal says nothing about shell scripts, services outside the checkout, Rust, Java or pinned jobs.
 - **Switch in stages.** Add the supported interface and its compatibility tests. Compare old and new answers
   before switching defaults. Use [visibility and deprecation](factory/deprecation.md) to keep internals private,

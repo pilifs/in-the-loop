@@ -22,10 +22,12 @@ CARRY = "ITL_MAINTENANCE_HANDOVER"
 TRIED = "ITL_MAINTENANCE_TRIED"
 # A handover (`--handover`) compares the old code's answer over this list with the new code's. All of factory/ is on it.
 # So are the folders where the restructure puts their files, before any moves: the two answers have to agree over a move too.
-# The project folders are left out. They hold evidence by the ten thousand files, and a rule that goes there needs its own row.
+# Of the project folders only the two with code are here. The third (its verification/) holds evidence by the ten thousand files,
+# so a tool that goes there needs its own row.
 FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py",
            "build/jobs", "build/landing", "build/libs", "build/observability", "build/orchestration", "build/publication",
-           "build/scripts", "planning/briefs", "planning/intake")
+           "build/scripts", "planning/briefs", "planning/intake",
+           "projects/java-proof-workflow/workflow", "projects/java-proof-workflow/workloads")
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", "factory/older/sync.py", "factory/older/sync_commands/writer.py", "factory/services/writer_service.py",
             "factory/briefs/writer_upcoming.py", "factory/briefs/queue_keeping.py",

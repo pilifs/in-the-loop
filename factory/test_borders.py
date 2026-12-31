@@ -38,13 +38,12 @@ class Borders(unittest.TestCase):
             self.assertEqual(borders.wrong(root), {("viewer_export", "loop_events"), ("viewer_export", "run_events")})
 
     def test_a_file_that_moved_leaves_only_its_old_name_behind(self):
-        there, moved = borders.modules(), borders.moved()
+        there, moved, left = borders.modules(), borders.moved(), borders._forwards(borders.ROOT)
         self.assertEqual(moved["sync_commands.writer"], "factory.older.sync_commands.writer")
-        for name, new in moved.items():
-            folder = borders.ROOT if name.startswith("factory.") else borders.ROOT / borders.FLAT
-            text = (folder / f"{name.replace('.', '/')}.py").read_text()
+        for name, new in left.items():
+            text = name.read_text()
             self.assertIn(new, there, name)
-            self.assertIn(new, borders.used(text), name)
+            self.assertIn(new, set(map(borders._named, borders.used(text))), name)
             self.assertLess(text.count("\n"), 14, f"{name}: the code belongs into {new}")
 
     @cost("tool")

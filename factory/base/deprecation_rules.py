@@ -134,7 +134,7 @@ def validate(tree, rule):
         path_name(value)
         require(tree.paths.get(value), f"missing replacement {value}")
     elif kind == "pythonModule":
-        paths = tree.names.get(value, set())
+        paths = tree.named(value)
         require(len(paths) == 1 and tree.paths.get(next(iter(paths))), f"missing or ambiguous replacement {value}")
         value, = paths
     if kind != "procedure" and value in tree.moves:
@@ -159,7 +159,7 @@ def validate(tree, rule):
                 paths = {spelling}
                 require(operation(rule, tuple(row["operation"].split())) == row["operation"], "undeclared operation")
             else:
-                paths = tree.names.get(spelling, set())
+                paths = tree.named(spelling)
             require(len(paths) == 1 and any(p in targets or tree.moves.get(p) in targets for p in paths),
                     f"exception needs an unambiguous target {spelling}")
             key = exception_key(row)

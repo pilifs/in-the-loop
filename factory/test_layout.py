@@ -9,7 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from factory.base import layout, own_code  # noqa: E402
+from factory import borders  # noqa: E402
+from factory.base import area_map, dependencies, layout, own_code  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 
@@ -32,17 +33,19 @@ class Ignores(unittest.TestCase):
     @cost("tool")
     def test_every_tracked_file_is_as_visible_at_its_planned_place(self):
         listed = subprocess.check_output(["git", "ls-tree", "-rz", "--name-only", "HEAD"], cwd=ROOT).decode().split("\0")
-        moves = {path: place for path in listed if (place := layout.planned(path))}
+        moves = {path: places for path in listed if (places := layout.places(path)[1:])}
         self.assertGreater(len(moves), 10_000)
-        hidden = self.ignored([*moves, *moves.values()])
-        self.assertEqual([place for path, place in moves.items() if (path in hidden) != (place in hidden)][:20], [])
-        self.assertEqual(len(set(moves.values())), len(moves), "two files get one place")
+        hidden = self.ignored([*moves, *(place for places in moves.values() for place in places)])
+        self.assertEqual([place for path, places in moves.items() for place in places if (path in hidden) != (place in hidden)][:20], [])
+        whole = [places[0] for path, places in moves.items() if layout.planned(path)]
+        self.assertEqual(len(set(whole)), len(whole), "two files get one place")
 
     @cost("tool")
     def test_private_notes_and_outputs_stay_out_and_the_source_folder_is_no_output(self):
         for old in ("briefs/inbox/note.md", "briefs/inbox/manual/draft.md", "briefs/artifacts/.pending-1/file",
                     "examples/.checkpoints/kept", "jobs/build/out", "engine/target/debug/itl", "factory/base/__pycache__/a.pyc"):
-            self.assertEqual(self.ignored([old, layout.planned(old)]), {old, layout.planned(old)})
+            self.assertGreater(len(layout.places(old)), 1)
+            self.assertEqual(self.ignored(layout.places(old)), set(layout.places(old)))
         # A build tool that writes to the root folder leaves nothing to track.
         outputs = {"build/classes/A.txt", "build/reports/tests.html", "build/tmp/x"}
         self.assertEqual(self.ignored(outputs), outputs)
@@ -66,7 +69,48 @@ class Places(unittest.TestCase):
         self.assertIsNone(layout.planned("factory/briefs/run_record.py"))
         self.assertEqual(layout.places("factory/briefs/run_record.py")[:2], ("factory/briefs/run_record.py", "build/orchestration/queue/run_record.py"))
         self.assertEqual(layout.places("verification/jobs/2026/a.json"), ("verification/jobs/2026/a.json",))
+        self.assertEqual(layout.places("jobs/workloads/verification.py")[1:],
+                         ("build/jobs/workloads/verification.py", "projects/java-proof-workflow/workloads/verification.py"))
         self.assertFalse(layout.PLANNED.keys() & layout.SPLIT.keys())
+
+    # guards: esc-eecbcd1f7be54bd3acce972f8d720955 esc-780586c199b34e0ea63c9da1b6146da6
+    def test_every_row_keeps_a_module_known_to_both_readers_with_and_without_its_old_name(self):
+        """One small file for each folder and place that can hold tools, all in one tree. A new row is covered by being there."""
+        files, moved = {}, []
+        for folder in (*(folder for folder in area_map.FOLDERS if not folder.startswith(("build/", "planning/"))), area_map.FLAT):
+            for place in layout.places(folder)[1:]:
+                if place not in area_map.FOLDERS:
+                    continue    # its area comes with the change that splits it, and borders names a module without one
+                for left in (True, False):
+                    old, new = (f"{at}/m{len(moved)}.py" for at in (folder, place))
+                    files[new] = ""
+                    if left:
+                        files[old] = f'"""Moved to {new}. This file keeps the old name working."""\n'
+                    moved.append((old, new, left))
+        self.assertGreater(len(moved), 30)
+        self.assertLessEqual({"jobs", "lib/tools", "factory/base", "llm-dlc/tools"}, {old.rpartition("/")[0] for old, _, _ in moved})
+
+        def dotted(path):
+            return path.removesuffix(".py").replace("/", ".")
+
+        def called(path):
+            folder, _, stem = path.removesuffix(".py").rpartition("/")
+            return area_map.module(folder, stem)
+
+        words = {word: new for old, new, left in moved for word in {dotted(new), called(new), *([called(old)] if left else [])}}
+        user = "factory/older/user.py"
+        files[user] = "".join(f"import {word}\n" for word in words)
+        files[dependencies.MAP] = (ROOT / dependencies.MAP).read_text()
+        tree = dependencies.snapshot("made up", files)
+        (_, refs, problem), = tree.references([user])
+        self.assertEqual((problem, len(refs)), ("", len(words)))
+        self.assertEqual([(ref.spelling, *tree.resolve(ref)) for ref in refs if tree.resolve(ref)[1:] != (words[ref.spelling], "")], [])
+        with tempfile.TemporaryDirectory() as tmp:
+            for path, text in files.items():
+                (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / path).write_text(text)
+            links = borders.links(Path(tmp))
+        self.assertEqual({called(new) for _, new, _ in moved} - {name for who, name in links if who == "factory.older.user"}, set())
 
 
 class LongRunning(unittest.TestCase):
@@ -89,11 +133,15 @@ class LongRunning(unittest.TestCase):
         self.assertGreater(len(folders), 8)
         for folder in (*folders, "jobs/workloads"):
             for place in layout.places(folder):
-                if not place.startswith("projects/"):
+                if place != f"{layout.JAVA}/verification":    # evidence. A tool that goes there needs its own row
                     self.assertTrue(watcher_gate_paths.under(place, writer_service.FOLDERS), place)
         for path in ("planning/accepted/a.md", "planning/inbox/auto/a.md", "build/jobs/pipeline.py", "build/checks/replay.py",
-                     "build/checks/deprecations/a.json", "core/engine/python/itl_work.py", "build/landing/new.py"):
+                     "build/checks/deprecations/a.json", "projects/java-proof-workflow/workloads/verification.py", "core/engine/python/itl_work.py", "build/landing/new.py"):
             self.assertIsNotNone(watcher_gate_paths.reason(path, [("000000", "100644")], []), path)
+        # A guide or folder that goes to a place without a row would leave the closed list behind without a word.
+        lost = [path for path in watcher_gate_paths.RESERVED if not path.startswith(tuple(f"{root}/" for root in layout.ROOTS))
+                and not any((ROOT / place).exists() for place in layout.places(path))]
+        self.assertEqual(lost, [], "these moved: give them a row in factory/base/layout.py")
 
     @cost("tool")
     def test_the_writer_service_asks_for_a_restart_over_a_move_and_misses_no_required_file(self):
@@ -138,7 +186,10 @@ class Rehearsal(unittest.TestCase):
     def test_a_whole_folder_of_this_checkout_can_move_and_the_answer_names_what_stops_it(self):
         from factory.services import rehearse_move
         said = rehearse_move.rehearse("factory/operational", "HEAD")
-        self.assertTrue(said["ok"], said["checks"])
+        stops = {name: answer for name, answer in said["checks"].items() if answer is not True}
+        # examples/tools/build.py is imported as `build`, which hides the folder of that name from the whole process.
+        self.assertIn("examples/tools/test_build.py", stops.pop("no other module is called build"))
+        self.assertEqual(stops, {})
         self.assertGreater(said["names"], 20)
         self.assertTrue(any(line.startswith("factory/operational/revision.py") for line in said["byHand"]))
         with self.assertRaisesRegex(ValueError, "no whole-folder move"):

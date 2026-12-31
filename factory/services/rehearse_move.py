@@ -9,6 +9,7 @@ changes, and the copy is deleted at the end.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 import os
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if __name__ == "__main__":
     sys.path[:0] = [str(ROOT), str(ROOT / "llm-dlc/tools")]
 
-from factory.base import layout
+from factory.base import area_map, layout
 from factory.base.places import scratch
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
@@ -65,7 +66,9 @@ NAMES = """
 import importlib
 say = {}
 for old, new in asked:
-    try: say[old] = importlib.import_module(old) is importlib.import_module(new)
+    try:
+        one, two = importlib.import_module(old), importlib.import_module(new)
+        say[old] = one is two or ("loads twice, by its bare name and as " + new if one.__file__ == two.__file__ else f"loads {one.__file__}")
     except Exception as exc: say[old] = f"{type(exc).__name__}: {exc}"
 """
 BORDERS = """
@@ -114,8 +117,22 @@ def by_hand(root: Path, folder: str) -> list[str]:
     return todo
 
 
+def taken(root: Path, rev: str, name: str) -> list[str]:
+    """Live tools that import another module by the bare name of the new root folder. Once one is loaded, Python finds
+    nothing below that folder in the same process. Records and saved experiments are never run beside the moved code."""
+    found = subprocess.run(["git", "-C", str(root), "grep", "-lE", rf"^\s*(import {name}(\s|,|$)|from {name} import)", rev, "--", "*.py",
+                            ":!verification", ":!lib/benchmark"], capture_output=True, text=True)
+    return [line.partition(":")[2] for line in found.stdout.splitlines()]
+
+
+def name_of(path: str) -> str:
+    """How borders calls the module of a file. A flat folder's modules go by their bare names."""
+    folder, _, stem = path.removesuffix(".py").rpartition("/")
+    return area_map.module(folder, stem)
+
+
 def move(root: Path, folder: str, place: str) -> dict[str, str]:
-    """Move the folder, with the rules where it holds their checker. Answers the old module names with the new ones."""
+    """Move the folder, with the rules where it holds their checker. Answers each old name left behind with its new file."""
     names, dotted, inner = {}, (folder.replace("/", "."), place.replace("/", ".")), closed(root)
     (root / place).mkdir(parents=True)
     for path in sorted(p for p in git(root, "ls-files", folder).splitlines()):
@@ -129,7 +146,7 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
                 (root / path).write_text(f'"""The old names of {place}."""\n')
             else:
                 (root / path).write_text(FORWARD.format(path=layout.planned(path), package=package, name=inside.stem))
-                names[".".join([dotted[0], *inside.with_suffix("").parts])] = f"{package}.{inside.stem}"
+                names[path] = layout.planned(path)
     if folder == "factory/base":
         for path in git(root, "ls-files", RULES).splitlines():
             new = root / layout.planned(path)
@@ -141,7 +158,7 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
 
 def rehearse(folder: str, rev: str) -> dict:
     place = layout.PLANNED.get(folder)
-    if not place or not folder.startswith(("factory/", "jobs")):
+    if not place or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
@@ -154,31 +171,47 @@ def rehearse(folder: str, rev: str) -> dict:
         subprocess.run(["git", "clone", "-q", str(before), str(after)], check=True, capture_output=True)
         held = len(git(after, "ls-files", folder).splitlines())
         was = ask(before, before, BORDERS)
-        areas, todo = was["areas"], by_hand(before, folder)
+        todo = by_hand(before, folder)
         names = move(after, folder, place)
         moved = commit(after, "Move")
-        now = ask(after, after, BORDERS)
         (after / "factory/commands/rehearsed.py").write_text(f"from {(place if folder == 'factory/base' else 'factory/base').replace('/', '.')} import dependencies\n")
         misuse = commit(after, "Use an internal module")
         git(after, "reset", "-q", "--hard", moved)
-        old, new = ask(before, after, LISTS), ask(after, after, LISTS)
-        back = {new: old for old, new in names.items()}
-        wrong = {tuple(back.get(name, name) for name in link) for link in now["wrong"]} - {tuple(link) for link in was["known"]}
-        renamed = sum(folder.replace("/", ".") in name for link in was["known"] for name in link)
-        if renamed:
-            todo.append(f"factory/borders.py ({renamed} old names in KNOWN)")
-        loaded = ask(after, after, NAMES, sorted(names.items()))
-        first, second = ask(before, after, ADMIT, [base, moved]), ask(after, after, ADMIT, [moved, misuse])
+
+        def answered(question):
+            """A moved tool that doesn't even start is an answer too, and the other questions still get theirs."""
+            try:
+                return ask(*question)
+            except RuntimeError as exc:
+                return str(exc).splitlines()[-1]
+
+        def check(said, judge):
+            return said if isinstance(said, str) else judge(said) or True
+
+        loads = sorted((name_of(old), new.removesuffix(".py").replace("/", ".")) for old, new in names.items())
+        with ThreadPoolExecutor(3) as pool:    # each is a process of its own and only reads
+            now, old, new, loaded, first, second = pool.map(answered, (
+                (after, after, BORDERS), (before, after, LISTS), (after, after, LISTS), (after, after, NAMES, loads),
+                (before, after, ADMIT, [base, moved]), (after, after, ADMIT, [moved, misuse])))
+        back, known = {name_of(new): name_of(old) for old, new in names.items()}, {tuple(link) for link in was["known"]}
+        root_name = place.partition("/")[0]
         checks = {
             "every moved file is tracked": len(git(after, "ls-files", place).splitlines()) == held,
-            "the old names load the moved modules": [f"{n}: {said}" for n, said in loaded.items() if said is not True] or True,
-            "each module keeps its area": [f"{o}: {areas.get(o)} is now {now['areas'].get(n)}" for o, n in names.items() if areas.get(o) != now["areas"].get(n)]
-            or now["homeless"] or True,
-            "no new link breaks the order of the areas": sorted(wrong) or True,
-            "the code before and after the move lists the same files": [k for k in old if old[k] != new[k] or not old["clean"]] or True,
-            "admission accepts the move": first["ok"] or first["why"],
-            "the next admission still refuses a closed module": not second["ok"] and "dependencies" in second["why"] or second,
+            f"no other module is called {root_name}": taken(ROOT, rev, root_name) or True,
+            "the old names load the moved modules": check(loaded, lambda said: [f"{name}: {ok}" for name, ok in said.items() if ok is not True]),
+            "each module keeps its area": check(now, lambda said: said["homeless"] or [
+                f"{b}: {was['areas'].get(b)} is now {said['areas'].get(a)}" for a, b in back.items() if was["areas"].get(b) != said["areas"].get(a)]),
+            "no new link breaks the order of the areas": check(now, lambda said: sorted(
+                {tuple(back.get(name, name) for name in link) for link in said["wrong"]} - known)),
+            "the code before and after the move lists the same files": old if isinstance(old, str) else check(new, lambda said: [
+                part for part in old if old[part] != said[part] or not old["clean"]]),
+            "admission accepts the move": check(first, lambda said: not said["ok"] and said["why"]),
+            "the next admission still refuses a closed module": check(second, lambda said: (said["ok"] or "dependencies" not in said["why"]) and said),
         }
+        new_name = {name_of(old): name_of(new) for old, new in names.items()}
+        renamed = sum(new_name.get(name, name) != name for link in was["known"] for name in link)
+        if renamed:
+            todo.append(f"factory/borders.py ({renamed} old names in KNOWN)")
         return {"folder": folder, "place": place, "rev": rev, "files": held, "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
 

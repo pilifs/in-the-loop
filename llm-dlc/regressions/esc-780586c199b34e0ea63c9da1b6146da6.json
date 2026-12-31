@@ -1,0 +1,41 @@
+{
+  "id": "esc-780586c199b34e0ea63c9da1b6146da6",
+  "date": "2026-12-31",
+  "stage": "review",
+  "classification": "escape",
+  "head": "2d9e9e81ff31ceef55498c97375ef4a4fb688dac",
+  "submitted": "2d9e9e81ff31ceef55498c97375ef4a4fb688dac",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "restructure.md#what-the-review-of-m1-found",
+  "component": "Area borders",
+  "paths": [
+    "factory/borders.py"
+  ],
+  "symptom": "A link to a module of a flat planned folder was dropped, through an old name left behind or by its whole name.",
+  "next": "Record the fix once committed.",
+  "expected": "Each import of a known module is a link, however it is written.",
+  "invariant": "An old name and the module it forwards to are one module for every reader.",
+  "cause": "The destination was turned into a whole dotted name, while the modules of a flat folder are listed by their bare names.",
+  "miss": "missing scenario",
+  "whyMissed": "The test of a moved folder used only folders whose modules go by their whole name.",
+  "lesson": "Use the one function that names a module on both sides of a comparison.",
+  "guards": [
+    {
+      "selector": "factory/test_layout.py::Places.test_every_row_keeps_a_module_known_to_both_readers_with_and_without_its_old_name",
+      "strategy": "unit",
+      "claim": "Borders finds a link for every row by the bare, whole and old name.",
+      "control": "The same rows without an old name left behind are found too.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-review-of-m1-found"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "restructure.md#what-the-review-of-m1-found",
+    "failure": "With the borders of the first handoff the links to flat folders were missing.",
+    "fixed": "All rows have their link with the borders of the fix."
+  }
+}

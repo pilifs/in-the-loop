@@ -1,0 +1,53 @@
+{
+  "id": "esc-eecbcd1f7be54bd3acce972f8d720955",
+  "date": "2026-12-31",
+  "stage": "review",
+  "classification": "escape",
+  "head": "2d9e9e81ff31ceef55498c97375ef4a4fb688dac",
+  "submitted": "2d9e9e81ff31ceef55498c97375ef4a4fb688dac",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "restructure.md#what-the-review-of-m1-found",
+  "component": "Deprecation resolver",
+  "paths": [
+    "factory/base/dependencies.py",
+    "factory/base/deprecation_rules.py"
+  ],
+  "symptom": "With a file moved from lib/tools or jobs to its planned folder and its old name left behind, every bare import of it was called ambiguous. A new use of a closed module by that name passed.",
+  "next": "Record the fix once committed.",
+  "expected": "A name left behind beside its own destination is one module, and a rule on either file sees the use.",
+  "invariant": "An old name and the module it forwards to are one module for every reader.",
+  "cause": "The planned flat folders were added to the import roots, so the old file and the new one both answered to the bare name.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests and rehearsals moved only folders whose modules go by their whole name.",
+  "lesson": "When a table gains rows, check every row through every reader of the table, with and without an old name left behind.",
+  "strategy": "deprecations",
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_a_bare_name_beside_its_own_destination_is_one_module_and_every_other_pair_stays_two",
+      "strategy": "unit",
+      "claim": "A closed module is found by its bare name through the old file.",
+      "control": "Two real files, or two old names of one module, stay ambiguous.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-review-of-m1-found"
+      }
+    },
+    {
+      "selector": "factory/test_layout.py::Places.test_every_row_keeps_a_module_known_to_both_readers_with_and_without_its_old_name",
+      "strategy": "unit",
+      "claim": "The resolver names one file for each spelling of a module at every planned place.",
+      "control": "The same rows without an old name left behind resolve too.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-review-of-m1-found"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "restructure.md#what-the-review-of-m1-found",
+    "failure": "On the first handoff the new use was not stopped, and the rows of flat folders came back ambiguous.",
+    "fixed": "Both checks pass with the resolver of the fix."
+  }
+}

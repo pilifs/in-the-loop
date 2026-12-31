@@ -57,7 +57,7 @@ def moved(data):
         return match[1] + ".py"
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=8192)    # both trees of the largest comparison. Each rule reads them again, and parsing is most of the time
 def parsed(version, source, package):
     # Cache syntax only, never a resolution, policy decision or fact about another revision.
     return references.scan(source, package)
@@ -110,9 +110,17 @@ class Tree:
         name = area_map.module(folder, file[:-3])
         return self.flat.get(name, self.folders.get(folder)) if name else None
 
+    def named(self, spelling):
+        """The files an import can mean. A name left behind beside its own destination is one module, and the old name
+        speaks for both, so that a rule on either still sees the use. Two real files or two old names stay two."""
+        paths = self.names.get(spelling, set())
+        if len(paths) == 2 and (old := {p for p in paths if self.moves.get(p) in paths}) and len(old) == 1:
+            return old
+        return paths
+
     def resolve(self, ref):
         """Return the first path, implementation and uncertainty. Never choose between competing imports."""
-        paths = {str(PurePosixPath(ref.spelling))} if ref.kind == "tool" else self.names.get(ref.spelling, set())
+        paths = {str(PurePosixPath(ref.spelling))} if ref.kind == "tool" else self.named(ref.spelling)
         if len(paths) != 1:
             return "", "", "ambiguous module" if paths else ref.uncertain
         path, = paths

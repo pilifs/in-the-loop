@@ -32,8 +32,8 @@
     },
     {
       "strategy": "replay",
-      "claim": "A closed folder can move with its rule and the area map, and the rule holds at the new place.",
-      "tests": ["replay:deprecations:made-up/folder-move"],
+      "claim": "A closed folder can move with its rule and the area map, and the rule holds at the new place by every name of its modules.",
+      "tests": ["replay:deprecations:made-up/folder-move", "replay:deprecations:made-up/bare-name"],
       "rule": "factory/base/deprecation.py::compare",
       "origin": "synthetic",
       "expected": "The same bytes at the planned place under the same rule id are a move. One edited byte, or rules at both places, needs a person's look."
@@ -55,6 +55,8 @@
         "factory/test_deprecation.py::Decisions.test_reverse_paths_separate_test_mentions_and_dynamic_calls",
         "factory/test_deprecation.py::Decisions.test_new_tool_resolution_rechecks_unchanged_users",
         "factory/test_deprecation.py::Decisions.test_a_folder_moves_with_its_rule_map_and_rules_and_stays_closed",
+        "factory/test_deprecation.py::Decisions.test_a_bare_name_beside_its_own_destination_is_one_module_and_every_other_pair_stays_two",
+        "factory/test_layout.py::Places.test_every_row_keeps_a_module_known_to_both_readers_with_and_without_its_old_name",
         "factory/test_borders.py::Borders.test_a_folder_that_moved_keeps_its_area_and_its_old_names"
       ],
       "reason": "The replay trees omit malformed inputs, alternate import bindings, live register syntax, reverse paths, area changes and alternate operation spellings. These finite cases leave arbitrary dynamic Python outside coverage.",

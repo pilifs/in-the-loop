@@ -150,6 +150,24 @@ class Decisions(unittest.TestCase):
         self.assertTrue(d.replay(moved, left)["ok"])
         self.assertEqual(d.snapshot("left", left).moves, {d.MAP: new + "area_map.py"})
 
+    # guards: esc-eecbcd1f7be54bd3acce972f8d720955
+    def test_a_bare_name_beside_its_own_destination_is_one_module_and_every_other_pair_stays_two(self):
+        old, new, call = "lib/tools/tool.py", "build/checks/tool.py", {CALLER: "import tool"}
+        rule = json.dumps(BASE | {"targets": {"files": [new]}, "replacement": {"procedure": "Ask."}})
+        left = {old: f'"""Moved to {new}. This file keeps the old name working."""', new: ""}
+        # Closing the destination or the name left behind stops a new use, and a use that was there stays allowed.
+        for target in (new, old):
+            base = left | {RULE: rule.replace(new, target)}
+            decision = d.replay(base, base | call)
+            self.assertEqual([(row["alias"], row["target"]) for row in decision["findings"] if row["stop"]], [(old, new)], target)
+            self.assertTrue(d.replay(base | call, base | call | {CALLER: "import tool\nX = 1"})["ok"])
+        # The bare name can be what a rule recommends.
+        self.assertTrue(d.replay(left | tree(), left | tree(replacement={"pythonModule": "tool"}))["ok"])
+        for other in ({old: "X = 1"}, {"llm-dlc/tools/tool.py": left[old]}, {"jobs/tool.py": ""}):
+            two = left | other | {RULE: rule}
+            decision = d.replay(two, two | call)
+            self.assertEqual([gap["reason"] for gap in decision["gaps"]], ["ambiguous module"], other)
+
     def test_new_tool_resolution_rechecks_unchanged_users(self):
         base = tree(targets={"trees": ["scripts/"]})
         base.update({"scripts/one": "", CALLER: "from factory.areas import tool\ntool('./scripts/two', 'run')"})

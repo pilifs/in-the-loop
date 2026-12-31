@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 DOTTED = tuple(top.rstrip("/") + "." for top in PACKAGES)
 
 
+def _named(word: str) -> str:
+    """The one name a module has here, however it is written: build.checks.x and the bare x are the same file."""
+    folder, _, stem = word.replace(".", "/").rpartition("/")
+    return module(folder, stem) if folder in FOLDERS else word
+
+
 def _forwards(root: Path) -> dict[Path, str]:
     """Each file that only keeps an old name working, with the file it stands for."""
     found = {}
@@ -26,7 +32,7 @@ def _forwards(root: Path) -> dict[Path, str]:
             if header.startswith("#!"):
                 header = source.readline()
         if target := MOVED.match(header):
-            found[path] = target[1].replace("/", ".")
+            found[path] = _named(target[1])
     return found
 
 
@@ -78,7 +84,7 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
     for name, _, path in files:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
         words = used(path.read_text(), home)
-        targets = {old.get(word, word) for word in words} & known
+        targets = {old.get(name, name) for name in map(_named, words)} & known
         # A named submodule already identifies its area, by its old name too. Keep the package itself for direct imports.
         parents = {other.rpartition(".")[0] for other in targets | words & old.keys() if other.startswith(DOTTED)}
         found |= {(name, other) for other in targets - parents - {name}}
