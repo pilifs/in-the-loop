@@ -1,0 +1,12 @@
+# What a review adapter supplies to loops/run_review.py. A project binds the adapter that reads its own runs.
+schema = "itl-interface/v1"
+id = "loop-review/v1"
+summary = "List the recorded runs of one loop and compare two of them. Returns data only."
+operations = ["catalog", "compare"]
+
+[settings.page_size]
+type = "integer"
+summary = "How many entries an unfiltered text list shows."
+default = 12
+minimum = 1
+maximum = 1000

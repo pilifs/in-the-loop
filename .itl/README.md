@@ -21,6 +21,12 @@ It checks three readings. The JVM verdict stays unchanged.
 In another worktree use `itl questions list` for its own declarations and inputs.
 [Start with an inventory](../engine/cli/README.md#start-with-an-inventory) if it has none.
 
+## See which plugins are exposed
+
+`itl plugins list` reads [plugins.toml](plugins.toml), the complete list of providers this checkout exposes.
+`itl plugins explain --interface loop-review/v1 --project java` shows which one a project uses and why.
+[Declare your own](../engine/cli/README.md#declare-one).
+
 ## Explore the two sample projects
 
 ```sh

@@ -1,0 +1,22 @@
+schema = "itl-component/v1"
+id = "java.run-review"
+version = "1.0.0"
+owner = "java"
+provides = ["loop-review/v1"]
+requires = ["review-types/v1"]
+public = ["java_runs.catalog", "java_runs.compare"]
+effects = ["read-project-evidence"]
+
+[[external]]
+name = "python"
+version = ">=3.11"
+for = ["catalog", "compare"]
+optional = false
+on_missing = "unavailable"
+
+# Without it the list shows documents and leaves out who queued and ran them.
+[[external]]
+name = "factory-queue-reader"
+for = ["catalog"]
+optional = true
+on_missing = "reduced"

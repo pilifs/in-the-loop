@@ -7,7 +7,7 @@ use std::{env, ffi::OsString, io::Write, path::Path, process::{Child, Command, S
 const LAUNCHER: &str = r#"
 import sys
 if sys.version_info < (3, 11):
-    sys.exit("itl questions needs Python 3.11 or newer")
+    sys.exit("this itl command needs Python 3.11 or newer")
 import atexit, hashlib, json, os, types
 # Whoever reads this may have enough by now, like head. Python would take that for a failure as it ends.
 @atexit.register
@@ -45,7 +45,8 @@ for name, source in sources:
     made, code = ready.get(name, (None, None))
     code = marshal.loads(code) if made == pin else compile(source.decode(), module.__file__, 'exec')
     exec(code, vars(module))
-sys.exit(sys.modules['itl_catalog'].main(sys.argv[1], sys.argv[2], modules, sys.argv[4:], binary=sys.argv[3]))
+# The last source is the command. It may use the ones before it.
+sys.exit(sys.modules[sources[-1][0]].main(sys.argv[1], sys.argv[2], modules, sys.argv[4:], binary=sys.argv[3]))
 "#;
 
 // Written by build.rs from the sources below: a line naming the one interpreter
@@ -61,6 +62,10 @@ static SOURCES: [(&str, &str); 6] = [
     ("itl_catalog_render", include_str!("../../python/itl_catalog_render.py")),
     ("itl_catalog", include_str!("../../python/itl_catalog.py")),
 ];
+
+/// `itl plugins` needs none of the above. One short file compiles at each start.
+static PLUGINS: [(&str, &str); 1] = [("itl_plugins", include_str!("../../python/itl_plugins.py"))];
+const UNCOMPILED: &[u8] = b"{\"python\":\"\",\"code\":{}}\n";
 
 pub(crate) fn run(args: &[OsString]) -> Result<i32> {
     // A received answer and a separately supplied inventory travel without Git.
@@ -84,10 +89,12 @@ pub(crate) fn run(args: &[OsString]) -> Result<i32> {
         (root, state)
     };
     let mut command = launcher(&root, &state)?;
-    let (mut child, written) = start(command.args(args), COMPILED)?;
+    command.args(args);
+    let (mut child, written) = if args[0] == "plugins" { start(&mut command, &PLUGINS, UNCOMPILED)? }
+        else { start(&mut command, &SOURCES, COMPILED)? };
     let status = child.wait()?;
     // An interpreter that is too old exits before it reads. Its message stands.
-    if status.success() { written.map_err(|_| "python3 ended before it had read the questions program")?; }
+    if status.success() { written.map_err(|_| "python3 ended before it had read the program")?; }
     Ok(status.code().unwrap_or(2))
 }
 
@@ -103,14 +110,14 @@ fn launcher(root: &Path, state: &Path) -> Result<Command> {
     Ok(command)
 }
 
-fn start(command: &mut Command, compiled: &[u8]) -> Result<(Child, std::io::Result<()>)> {
+fn start(command: &mut Command, sources: &[(&str, &str)], compiled: &[u8]) -> Result<(Child, std::io::Result<()>)> {
     let mut child = command.spawn()
-        .map_err(|e| format!("cannot start Python 3.11+ for project questions ({e})"))?;
+        .map_err(|e| format!("cannot start Python 3.11+ ({e})"))?;
     // Only the above constants cross this pipe. Questions and evidence are data.
     // As bytes: a start pays for no escaping here and no parsing there.
-    let mut input = serde_json::to_vec(&SOURCES.map(|(name, source)| (name, source.len())))?;
+    let mut input = serde_json::to_vec(&sources.iter().map(|(name, source)| (name, source.len())).collect::<Vec<_>>())?;
     input.push(b'\n');
-    for (_, source) in SOURCES {
+    for (_, source) in sources {
         input.extend_from_slice(source.as_bytes());
     }
     input.extend_from_slice(compiled);
@@ -121,13 +128,12 @@ fn start(command: &mut Command, compiled: &[u8]) -> Result<(Child, std::io::Resu
 #[cfg(test)]
 mod tests {
     use super::*;
-    const NONE: &[u8] = b"{\"python\":\"\",\"code\":{}}\n";
 
     fn help(compiled: &[u8]) -> std::process::Output {
         let cwd = env::current_dir().unwrap();
         let mut command = launcher(&cwd, Path::new("")).unwrap();
         command.args(["questions", "--help"]).stdout(Stdio::piped()).stderr(Stdio::piped());
-        let (child, written) = start(&mut command, compiled).unwrap();
+        let (child, written) = start(&mut command, &SOURCES, compiled).unwrap();
         written.unwrap();
         child.wait_with_output().unwrap()
     }
@@ -140,7 +146,7 @@ mod tests {
         let first = COMPILED.split(|byte| *byte == b'\n').next().unwrap();
         let built: serde_json::Value = serde_json::from_slice(first).unwrap();
         if built["python"] == "" {
-            assert_eq!(COMPILED, NONE);
+            assert_eq!(COMPILED, UNCOMPILED);
         } else {
             let mut length = first.len() + 1;
             for (name, source) in SOURCES {
@@ -159,7 +165,7 @@ mod tests {
             "python": "other", "code": {"itl_inference": [digest, 0]}
         })).unwrap();
         other.push(b'\n');
-        let plain = help(NONE);
+        let plain = help(UNCOMPILED);
         assert!(plain.status.success() && !plain.stdout.is_empty(), "{plain:?}");
         for got in [help(COMPILED), help(&other)] {
             assert_eq!(got, plain);

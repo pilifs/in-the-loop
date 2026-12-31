@@ -11,6 +11,8 @@ That exports `itl_events.py` alongside the analysis client. Start with a word co
 
 For session inputs, transformations and competing interpretations, [investigate a decision](inference.md).
 
+To [select a repository's plugins](../cli/README.md#see-which-plugins-a-repository-exposes) from your own program, run `itl python --plugins .`.
+
 ## Try a review without a project or provider
 
 ```python

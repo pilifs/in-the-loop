@@ -15,13 +15,14 @@ python3 factory guide restructure.md#plugin-contracts
 
 ## Migration status
 
-**Next proposed step is [P1a](#p1-one-catalog-with-two-kinds-of-consumer).** Describe Codex and Pi without launching either.
-Use Java and Pelican to check that the same resolver handles project-selected providers.
+**P1 is prepared.** Try `itl plugins list`, `check` and `explain` from [this checkout's catalog](.itl/plugins.toml),
+and see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes). Once it is on the line,
+[P2](#p2-call-the-two-review-adapters) and [P3](#p3-plan-a-turn-without-starting-it) can start independently.
 The existing clients and review commands remain authoritative during the pilots.
 
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
 | --- | --- | --- | --- | --- |
-| P1 | Ready | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | Unassigned |
+| P1 | Prepared | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | Workspace `plugin-catalog` · [resolver](engine/python/itl_plugins.py) and [its tests](engine/python/test_plugins.py) · [clean consumer](engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged · next verify admission, then close |
 | P2 | Waiting | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Unassigned |
 | P3 | Waiting | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | Unassigned |
 | P4 | Waiting | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Unassigned |
@@ -196,6 +197,13 @@ beside today's readers. A future folder move changes the locator and keeps the I
 ```toml
 schema = "itl-plugins/v1"
 
+[interfaces."loop-review/v1"]
+contract = "loops/loop-review.toml"
+
+[interfaces."review-types/v1"]
+contract = "loops/review-types.toml"
+host = true
+
 [providers."java.run-review"]
 manifest = "loops/java-formal-verification/runs/component.toml"
 
@@ -215,6 +223,8 @@ bindings = { "loop-review/v1" = "pelican.run-review" }
 page_size = 8
 ```
 
+The `interfaces` table names the contract that defines each interface's operations and settings. P1 added it, so that
+the resolver holds no list of interfaces and a third party can declare its own. `host = true` marks what the application supplies.
 The `providers` table is the complete exposure list. A project binding chooses one listed provider for an interface.
 A host can also request a listed provider by exact ID for a named client. Listing a plugin grants no authority to execute it. Discovery reads data only, follows
 no symlinks, scans no arbitrary folders and runs no project code. A repository without a catalog retains
@@ -242,7 +252,7 @@ Resolve ordinary settings in this order, later values winning per field.
 | 1. Shipped interface defaults | The review interface shows 12 entries. |
 | 2. Repository defaults | `.itl/plugins.toml` sets the checkout's standard page size. |
 | 3. Project defaults | Pelican opts into eight entries in the example above. |
-| 4. Named workflow, kind or question | An explicitly configured review workflow requests six. |
+| 4. Named workflow, kind or question | `[workflows.NAME.defaults]` in the catalog. An explicitly configured review workflow requests six. |
 | 5. Explicit invocation or reviewed brief | An interactive preview requests four. A durable brief freezes approved settings at admission. |
 
 Omitted fields inherit. Lists and structured values replace as a whole unless the contract defines another

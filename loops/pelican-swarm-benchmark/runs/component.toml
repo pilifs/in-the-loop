@@ -1,0 +1,15 @@
+schema = "itl-component/v1"
+id = "pelican.run-review"
+version = "1.0.0"
+owner = "pelican"
+provides = ["loop-review/v1"]
+requires = ["review-types/v1"]
+public = ["pelican_runs.catalog", "pelican_runs.compare"]
+effects = ["read-project-evidence"]
+
+[[external]]
+name = "python"
+version = ">=3.11"
+for = ["catalog", "compare"]
+optional = false
+on_missing = "unavailable"

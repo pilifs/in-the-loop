@@ -2828,6 +2828,93 @@ to inspect the two originals. A successful calculation leaves the meaning
 of IDs and the suitability of the alternative rule for a reviewer to assess.
 [Use the same operation in Python](../python/inference.md#try-two-rules-on-two-histories).
 
+## See which plugins a repository exposes
+
+A repository lists its plugins in `.itl/plugins.toml` at the Git root. These commands read that list from
+any subdirectory. They import, start and download nothing. In this checkout try
+
+```sh
+itl plugins list
+itl plugins check
+itl plugins explain harness.pi
+itl plugins explain --interface loop-review/v1 --project java --set page_size=4
+```
+
+Name a provider by its exact ID, or leave the ID out to use what the project or the repository bound to an
+interface. A project's own binding is never passed over for the repository's, even if it is wrong.
+`explain` shows the settings with the level each came from, what the provider requires and four separate answers.
+
+| Answer | What `yes` means |
+|---|---|
+| `registered` | The catalog lists this provider. |
+| `capable` | Its manifest provides the interface you asked about. |
+| `available` | Always `unknown` here. Whoever runs the provider checks its external requirements. |
+| `authorized` | Always `unknown` here. Listing a plugin grants no permission. The host decides. |
+
+All three commands accept `--json` and exit 1 if there is a problem. A broken manifest stops only the providers
+that depend on it. A malformed catalog exposes nothing.
+
+### Declare one
+
+The catalog names each interface's contract and each provider's manifest, all as files of the repository.
+
+```toml
+schema = "itl-plugins/v1"
+
+[interfaces."word-review/v1"]
+contract = "tools/word-review.toml"
+
+[providers."docs.words"]
+manifest = "tools/component.toml"
+
+[projects.docs]
+bindings = { "word-review/v1" = "docs.words" }
+```
+
+A project must be in `.itl/project.toml`. The contract gives the operations and every setting that may be
+changed, and the manifest describes one provider.
+
+```toml
+schema = "itl-interface/v1"
+id = "word-review/v1"
+summary = "Count the words of a draft."
+operations = ["count"]
+
+[settings.limit]
+type = "integer"
+summary = "How many entries to show."
+default = 12
+minimum = 1
+```
+
+```toml
+schema = "itl-component/v1"
+id = "docs.words"
+version = "0.1.0"
+owner = "docs"
+provides = ["word-review/v1"]
+public = ["words.count"]
+effects = ["read-drafts"]
+
+[[external]]
+name = "python"
+version = ">=3.11"
+for = ["count"]
+optional = false
+on_missing = "unavailable"
+```
+
+- **Settings** go in `[defaults."word-review/v1"]`, `[projects.docs.defaults."word-review/v1"]` or
+  `[workflows.NAME.defaults."word-review/v1"]`. Later levels win, and `--set` wins over all of them for one request.
+  `levels` in a contract limits who may change a setting. A refused value is reported and never used.
+- **`requires`** lists the interfaces a provider needs. Bind a provider to each, or set `host = true` on an
+  interface that the application supplies itself. An `[[optional]]` table with `interface` and `for` may stay unbound.
+- **`public`** names the entry points for a reader. The application keeps its own map from ID to implementation.
+  Keep secrets out of settings, because the answers print them.
+
+For the same answers in Python run `itl python --plugins DIR`, then
+`load(root).resolve("docs.words")`. It raises `PluginError` where `explain` lists a problem.
+
 ## Why did today's run differ?
 
 Try this without a project or model. The demo writes a new private folder.

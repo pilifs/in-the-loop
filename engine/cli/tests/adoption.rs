@@ -4094,6 +4094,81 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
 }
 
 #[test]
+fn plugins_are_explained_from_the_root_without_loading_a_provider() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let nested = repo.join("services/deep");
+    fs::create_dir_all(&nested).unwrap();
+    assert!(read(&nested, &["plugins", "list"]).contains("No plugins are exposed here"));
+    for (path, text) in [
+        (".itl/project.toml", "schema = \"itl-project/v1\"\n[projects.docs]\n"),
+        (".itl/plugins.toml", r#"schema = "itl-plugins/v1"
+[interfaces."word-review/v1"]
+contract = "tools/word-review.toml"
+[providers."docs.words"]
+manifest = "tools/component.toml"
+[projects.docs]
+bindings = { "word-review/v1" = "docs.words" }
+[projects.docs.defaults."word-review/v1"]
+limit = 8
+"#),
+        ("tools/word-review.toml", r#"schema = "itl-interface/v1"
+id = "word-review/v1"
+summary = "Count words."
+operations = ["count"]
+[settings.limit]
+type = "integer"
+summary = "Entries."
+default = 12
+"#),
+        ("tools/component.toml", r#"schema = "itl-component/v1"
+id = "docs.words"
+version = "0.1.0"
+owner = "docs"
+provides = ["word-review/v1"]
+public = ["words.count"]
+[[external]]
+name = "absent-tool"
+for = ["count"]
+optional = false
+on_missing = "unavailable"
+"#),
+        // Importing the provider or a module beside it would leave this file behind.
+        ("tools/words.py", "open('unexpected', 'w')"),
+        ("sitecustomize.py", "open('unexpected', 'w')"),
+        ("tomllib.py", "open('unexpected', 'w')"),
+    ] {
+        fs::create_dir_all(repo.join(path).parent().unwrap()).unwrap();
+        fs::write(repo.join(path), text).unwrap();
+    }
+    let before = snapshot(&repo);
+    let explain = ["plugins", "explain", "--interface", "word-review/v1", "--project", "docs", "--json"];
+    let answer = read(&repo, &explain);
+    assert_eq!(read(&nested, &explain), answer);
+    let answer: serde_json::Value = serde_json::from_str(&answer).unwrap();
+    assert_eq!((&answer["id"], &answer["version"]), (&"docs.words".into(), &"0.1.0".into()));
+    assert_eq!(answer["settings"]["limit"]["value"], 8);
+    assert_eq!(answer["settings"]["limit"]["source"], "project");
+    assert_eq!(answer["external"][0]["found"], "unknown");
+    assert_eq!(answer["answers"]["available"], "unknown");
+    assert!(read(&nested, &["plugins", "check"]).contains("problems 0"));
+    let unlisted = itl(&nested, &["plugins", "explain", "docs.other", "--json"]).output().unwrap();
+    assert_eq!(unlisted.status.code(), Some(1), "{unlisted:?}");
+    assert_eq!(serde_json::from_slice::<serde_json::Value>(&unlisted.stdout).unwrap()["answers"]["registered"], "no");
+    assert_eq!(snapshot(&repo), before);
+    assert!(!tmp.path().join("state").exists());
+
+    // The exported client gives the same answer without the binary.
+    let client = tmp.path().join("client");
+    fs::create_dir(&client).unwrap();
+    read(&repo, &["python", "--plugins", client.to_str().unwrap()]);
+    let script = "import json, sys; sys.path.insert(0, sys.argv[1]); from itl_plugins import load
+print(json.dumps(load('.').resolve(interface='word-review/v1', project='docs')))";
+    let library = good(command(&repo, "/usr/bin/python3").args(["-I", "-B", "-c", script]).arg(&client).output().unwrap());
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&library).unwrap(), answer);
+}
+
+#[test]
 fn offline_opencode_and_pi_streams_match_after_restart_and_reject_substitutions() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();

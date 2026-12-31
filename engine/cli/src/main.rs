@@ -57,6 +57,8 @@ const HELP: &str = "itl  ·  local agent history
   itl questions impact NAME        Test one further loss at a time on a saved support view
   itl questions recovery NAME      Find the fewest withheld records needed per conclusion
   itl questions --help             Copy, compare and verify private questions
+  itl plugins list                 Show the plugins this repository exposes, without loading any
+  itl plugins --help               Check them, or explain a selection and its settings
   itl events [--json] [--from ID | --session NUMBER_OR_ID | --commit REV]
                                    Follow application inputs and results
       [--source NAME] [--source-prefix TEXT] [--kind NAME]  Show matching steps along the trace
@@ -150,6 +152,7 @@ const HELP: &str = "itl  ·  local agent history
   itl python --inference DIRECTORY  Add itl_inference.py for offline investigations
   itl python --support DIRECTORY   Add itl_support.py for use with itl_inference.py
   itl python --questions DIRECTORY Add itl_questions.py for use with itl_inference.py
+  itl python --plugins DIRECTORY   Add itl_plugins.py to resolve this repository's plugins
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
   itl inference --source ID         Which later attempts list this input directly?
@@ -290,7 +293,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         ["help"] => help(&[]),
         [] if asked || args.is_empty() => help(&[]),
         // These have a help text of their own.
-        ["init" | "ask" | "questions" | "work" | "agents", ..] => String::new(),
+        ["init" | "ask" | "questions" | "plugins" | "work" | "agents", ..] => String::new(),
         command if asked => (1..=command.len()).rev().map(|n| help(&command[..n]))
             .find(|text| !text.is_empty()).unwrap_or_default(),
         _ => String::new(),
@@ -308,7 +311,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     }
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
     if args.first().is_some_and(|a| a == "init") { return init::run(args); }
-    if args.first().is_some_and(|a| a == "questions" || a == "ask") {
+    if args.first().is_some_and(|a| a == "questions" || a == "ask" || a == "plugins") {
         return catalog::run(args);
     }
     if args.first().is_some_and(|a| a == "python") {
@@ -320,8 +323,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
             [_, flag, dir] if flag == "--support" => (dir, "itl_support.py", include_bytes!("../../python/itl_support.py")),
             [_, flag, dir] if flag == "--questions" => (dir, "itl_questions.py", include_bytes!("../../python/itl_questions.py")),
+            [_, flag, dir] if flag == "--plugins" => (dir, "itl_plugins.py", include_bytes!("../../python/itl_plugins.py")),
             [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
-            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support] DIRECTORY".into()),
+            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support | --plugins] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {
@@ -334,6 +338,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         let hint = match name {
             "itl_events.py" => "from itl_events import Events, event",
             "itl_work.py" => "from itl_work import Work, claim, settle",
+            "itl_plugins.py" => "from itl_plugins import load",
             "itl.py" => "from itl import History",
             "itl_inference.py" => "from itl_inference import Ledger",
             "itl_support.py" => "from itl_support import Projection, Study · also export --inference",

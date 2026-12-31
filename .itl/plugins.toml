@@ -1,0 +1,32 @@
+# Every plugin this repository exposes. Read it with itl plugins list, check and explain.
+# Listing a provider grants no permission to run it. See restructure.md#plugin-contracts.
+schema = "itl-plugins/v1"
+
+[interfaces."harness-plan/v1"]
+contract = "factory/clients/harness-plan.toml"
+
+[providers."harness.codex"]
+manifest = "factory/clients/codex/component.toml"
+
+[providers."harness.pi"]
+manifest = "factory/clients/pi/component.toml"
+
+[interfaces."loop-review/v1"]
+contract = "loops/loop-review.toml"
+
+# Types that the host hands to a review adapter. No provider can be bound to a host interface.
+[interfaces."review-types/v1"]
+contract = "loops/review-types.toml"
+host = true
+
+[providers."java.run-review"]
+manifest = "loops/java-formal-verification/runs/component.toml"
+
+[providers."pelican.run-review"]
+manifest = "loops/pelican-swarm-benchmark/runs/component.toml"
+
+[projects.java]
+bindings = { "loop-review/v1" = "java.run-review" }
+
+[projects.pelican]
+bindings = { "loop-review/v1" = "pelican.run-review" }

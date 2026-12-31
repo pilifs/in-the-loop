@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "923dbb83-c782-4206-8156-79cf939b3d23",
+  "status": "open",
+  "title": "Plugin architecture implementation plan",
+  "first_prompt": "<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-31T20:54:08.442Z",
+  "ended": "2026-12-31T21:04:19.253Z",
+  "duration_seconds": 611,
+  "stats": {
+    "turns": 6,
+    "api_calls": 23,
+    "tool_calls": 42,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 245483,
+    "usage": {
+      "input_tokens": 48,
+      "output_tokens": 59845,
+      "cache_read_input_tokens": 3765421,
+      "cache_creation_input_tokens": 226063
+    }
+  },
+  "tools": {
+    "Bash": 41,
+    "Write": 1
+  },
+  "files_touched": [
+    "engine/python/itl_plugins.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-31T20:54:08.442Z",
+      "ended": "2026-12-31T21:04:19.253Z",
+      "turns": 6,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 59845,
+        "cache_read_input_tokens": 3765421,
+        "cache_creation_input_tokens": 226063
+      },
+      "peak_context_tokens": 245483
+    }
+  ],
+  "log": {
+    "sha256": "d12b9c841522834428b5451d92f85162710f702e2fc739306d554db92cbe18e7",
+    "bytes": 564089,
+    "lines": 318,
+    "gzip_bytes": null,
+    "cutId": "ee8fe6aea25cbe2aa0efc04087a2948a375f844141777d33a263d8535b4735c6",
+    "generation": 1,
+    "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qmoykwxutumwpznkxkvvlstsvtwpsynm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the plugin catalog with itl plugins list, check and explain",
+      "body": "A repository now lists the plugins it exposes in .itl/plugins.toml. Each provider describes itself in a component.toml and each interface has a contract with its operations and settings. The resolver in engine/python/itl_plugins.py reads these files as data. It imports, starts and downloads nothing. It ships inside the itl binary and can be exported with itl python --plugins.\n\nThe first providers are Codex and Pi, chosen by exact ID, and the Java and Pelican run reviews, bound to their projects. A wrong project binding is reported and never replaced by the repository's. Settings keep the level each value came from. Whether a provider is installed or authorized stays unknown, because the host decides that. This is step P1 of restructure.md. No launcher reads the catalog yet, so clients and review commands behave as before.\n\nThe plan had no place for contracts and workflow defaults, so the catalog gained the tables interfaces and workflows.\n\nVerified with 18 resolver tests, 19 rules broken one at a time and each noticed by a test, a clean consumer repository through the built binary, the changed-test run db90b3ac685a4f7393def115194e89c0 (14 of 14 targets) and 250 agreeing replays. No replay was added, since the resolver has no recorded decisions to replay. Its unit tests cover the rules. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d12b9c841522834428b5451d92f85162710f702e2fc739306d554db92cbe18e7"
+    }
+  ],
+  "logs": {
+    "d12b9c841522834428b5451d92f85162710f702e2fc739306d554db92cbe18e7": {
+      "url": null,
+      "bytes": 564089,
+      "lines": 318,
+      "gzip_bytes": null,
+      "cutId": "ee8fe6aea25cbe2aa0efc04087a2948a375f844141777d33a263d8535b4735c6",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-plugin-catalog"
+}

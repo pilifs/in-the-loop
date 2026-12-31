@@ -6,6 +6,12 @@ billing profiles and cannot replace a missing client in an existing binding.
 The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
 describes a separate decision. No terminal recorder is installed by these workers.
 
+## See what a client declares
+
+`itl plugins explain harness.codex` and `itl plugins explain harness.pi` read the [catalog](../../.itl/plugins.toml).
+Both declare only [planning](harness-plan.toml). The other three clients are not listed yet. This answers what is declared.
+`agent_client.py` still decides every turn, and [`harness_plugins.py`](harness_plugins.py) maps a queue's client name to its ID.
+
 ## Check the instruction sources
 
 From the assigned checkout, run `python3 llm-dlc/tools/agent_client.py instructions --client CLIENT`.
