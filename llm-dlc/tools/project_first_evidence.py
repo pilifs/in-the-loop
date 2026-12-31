@@ -8,6 +8,7 @@ import shlex
 import subprocess
 
 from assessment_evidence import original_bytes, primary_outcome
+import checker_source
 from project_consumer import require, SIDES
 from project_evidence import JobOutput, digest, load, within
 from project_pr import Problem, folder
@@ -19,7 +20,7 @@ VERSION = "first-attempt-evidence/v1"
 TOOLS = Path(__file__).resolve().parent
 IMPLEMENTATION = digest(json.dumps([(name,digest((TOOLS/name).read_bytes())) for name in (
     "project_first_evidence.py","receipt_observers.py","project_call_path.py","project_review.py","review_preparation.py",
-    "assessment_evidence.py","project_evidence.py","project_selector_domain.py")]).encode())
+    "assessment_evidence.py","project_evidence.py","project_selector_domain.py","checker_source.py")]).encode())
 DISPATCH_FIX = "20db45cd35517bfd9c10ee5ec95b46ba1101e490"
 INITIALIZER_FIX = "45faa5d32e1a687712a4b96010fe7d63030fc813"
 
@@ -89,13 +90,15 @@ def census(keys, rows):
 
 
 def checker_origin(root, source, receipt, native):
-    """A later source revision counts only when the binary and its lib tree are attested by the runner."""
+    """A later source revision counts only when the binary and the tree of its source are attested by the runner."""
     repo = git_root(root)
     produced = receipt.get("jvmcontract") or {}
-    tree = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", source + ":lib"],
-                          capture_output=True, text=True)
+    try:
+        found = checker_source.find(lambda *args: subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True), source)
+    except checker_source.Unclear as e:
+        return "withheld", str(e)
     roles = [native.get(k, {}) for k in ("property", "falseControl")]
-    if (tree.returncode or produced.get("libTree") != tree.stdout.strip()
+    if (not found or produced.get("libTree") != found[1]
             or not all(r.get("libTree") == produced["libTree"] and r.get("argv", [None])[0] == produced.get("path")
                        and re.fullmatch("[0-9a-f]{64}", r.get("binarySha256", "")) for r in roles)
             or roles[0]["binarySha256"] != roles[1]["binarySha256"]):

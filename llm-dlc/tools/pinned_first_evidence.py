@@ -14,6 +14,7 @@ from assessment_evidence import original_bytes
 from project_pr import Problem
 RELEASES = {"ab9ed11bfe7c2d67de6f34a49d151c1862493ed3843ca3accc8bf3f1e29dc8e8":
             "93e4c740768c5879fa9cc39fe753a4a4b22552ea"}
+# What the releases above consist of. A later one also has checker_source.py, so it needs its own list here.
 COMPONENTS = ("project_first_evidence.py","receipt_observers.py","project_call_path.py","project_review.py",
               "review_preparation.py","assessment_evidence.py","project_evidence.py","project_selector_domain.py")
 

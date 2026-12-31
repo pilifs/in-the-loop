@@ -248,7 +248,7 @@ def main(argv=None):
     parser.add_argument("example")
     parser.add_argument("task")
     args = parser.parse_args(argv)
-    import build
+    import example_build as build
     from targets import sidecar
     folders = sorted(build.EXAMPLES.glob(f"{args.example}-*"))
     if len(folders) != 1:

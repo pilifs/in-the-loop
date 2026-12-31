@@ -31,6 +31,7 @@ def digest(path):
 # (jvmcontract_io.py, jvm_array_induction.py), which the tools under examples/ import and a fingerprint of
 # examples/ alone would miss. It also adds verification/layout.py, which examples/tools/accept.py loads at import
 # since results may be kept by day: an export without it does not start.
+# Inventory 3 follows the code of examples/tools/build.py into example_build.py. The command kept its old path.
 INVENTORIES = {
     1: {"trees": ("lib/src", "lib/models", "examples/tools/targets"),
         "files": ("lib/Cargo.lock", "lib/Cargo.toml", "examples/tools/build.py", "examples/tools/checker_output.py"),
@@ -42,7 +43,8 @@ INVENTORIES = {
         "export": ("examples/tools", "examples/schema", "examples/tags.json", "lib/src", "lib/models", "lib/python",
                    "lib/Cargo.toml", "lib/Cargo.lock", "lib/tools", "verification/layout.py")},
 }
-CURRENT_INVENTORY = 2  # what a new baseline is pinned with
+INVENTORIES[3] = {**INVENTORIES[2], "files": (*INVENTORIES[2]["files"], "examples/tools/example_build.py")}
+CURRENT_INVENTORY = 3  # what a new baseline is pinned with
 
 
 def inventory_of(pin):

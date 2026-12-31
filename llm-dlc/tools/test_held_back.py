@@ -1175,7 +1175,7 @@ class WhatTheHookWrites(unittest.TestCase):
     def test_every_file_of_the_real_examples_hook_belongs_to_a_collection(self):
         with (mock.patch.object(sys, "path", [str(Path(pipeline.__file__).parents[1] / "examples/tools"), *sys.path]),
               tempfile.TemporaryDirectory() as folder):
-            import build
+            import example_build as build
             examples = Path(folder)
             (examples / "tags.json").write_bytes((build.EXAMPLES / "tags.json").read_bytes())
             (examples / "README.md").write_text("".join(f"<!-- {name}:{end} -->\n" for name in ("examples", "tags") for end in ("begin", "end")))

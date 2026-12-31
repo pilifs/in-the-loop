@@ -63,7 +63,7 @@ class GapInventoryTest(unittest.TestCase):
 
     def test_index_only_and_render_only_rewrite_the_page_with_the_router(self):
         """Exercise both writers in a disposable tree. Mocking write_text missed binary writes to the live guide."""
-        import build
+        import example_build as build
         rows = [r for r in self.rows if r[1]["id"] == "286"]
         [(folder, example, _)] = rows
         wanted = workflow_handoff.inventory_markdown(workflow_handoff.inventory(rows), {example["id"]: folder.name})

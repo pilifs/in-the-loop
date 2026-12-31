@@ -398,7 +398,7 @@ def stamp_format(job, keep=True, operations=None):
 
 
 # The export reader also requalifies private model selections before exposing them to a job.
-RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py")
+RUNNER_TOOLS = ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py", "checker_source.py")
 
 
 CODE_PARTS = (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"), ("verification", "layout.py"),

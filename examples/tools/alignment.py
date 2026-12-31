@@ -181,7 +181,7 @@ def versions(example):
     """Compiles an example's two versions as build.py does: the module unpatched, and patched. Returns (before, after)
     class directories."""
     sys.path.insert(0, str(HERE))
-    import build
+    import example_build as build
     app = build.app_of(example)
     root = build.scratch() / f"alignment-{example['id']}"
     part = build.TOOL_APPS[app]["root"]
@@ -226,7 +226,7 @@ def align(before, after, prove=None):
     """`jvmcontract align` on two class directories; with `prove`, an example, also `--prove` for its subject, under
     the scope and the proof options build.py gives the example's own proof."""
     sys.path.insert(0, str(HERE))
-    import build
+    import example_build as build
     extra = []
     if prove is not None:
         extra = ["--prove", "--subject", prove["subject"]["symbol"]] + build.proof_options(prove)
@@ -412,7 +412,7 @@ def tally(rows):
 
 def record(step, rows, flags=None):
     sys.path.insert(0, str(HERE))
-    import build
+    import example_build as build
     tool = hashlib.sha256(Path(build.jvmcontract()).read_bytes()).hexdigest()
     SCORES.mkdir(exist_ok=True)
     out = {"step": step, "date": datetime.date.today().isoformat(), "tool": f"sha256:{tool}",  # noqa: DTZ011  The machine's day.

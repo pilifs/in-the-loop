@@ -906,7 +906,7 @@ examples/
   apps/mica/               Mica, with its TLA+ model in spec/
   apps/shop/               Shop: a pricing kernel behind one Spring route, for whole-build comparisons
   apps/deliveries/         Deliveries: a Spring route in front of a Crosscut kernel, for checks at an entry point
-  tools/build.py           the generator: runs the constructed examples, writes their pages and the router
+  tools/build.py           the generator: runs the constructed examples, writes their pages and the router (code in example_build.py)
   tools/find.py            the search over index.json
   tools/alignment.py       the ground truth alignment inference is scored against (alignment/), checked against the examples
   tools/contracts/         the Java verifier for B8, B9 and B10, used by Box Office
@@ -932,7 +932,7 @@ python3 examples/tools/build.py --index-only        # refresh the tables, JSON i
 
 These commands write files without proving anything. Omitting the ID from `--render-only` selects all
 renderable pages. A [stale result](#is-the-result-current) stays stale. Edit `example.json` or
-[the renderer](tools/build.py) to change a generated row.
+[the renderer](tools/example_build.py) to change a generated row.
 
 ### Run by hand and scan gaps
 
@@ -1103,7 +1103,7 @@ checked against the schema, and the bundle against that directory, before anythi
 `jsonschema` module is an error: a result that can't be checked is not published. Only then are the files moved into
 the example's folder. Evidence files from an earlier run that the bundle doesn't list are removed, and `result.json`
 goes last. A file that no longer matches its bundle entry, or one the bundle doesn't list, is not this run's evidence.
-`bundle_problems()` in `build.py` says which. Results recorded before 2026-11-05 have none of these four blocks.
+`bundle_problems()` in `example_build.py` says which. Results recorded before 2026-11-05 have none of these four blocks.
 
 ### Result formats
 
@@ -1129,7 +1129,7 @@ once the pipeline has run every example again.
 
 ### Logs and interrupted stages
 
-Every command a run makes is a named **stage** (`stage()` in `build.py`). Its stdout and stderr stream into the attempt's
+Every command a run makes is a named **stage** (`stage()` in `example_build.py`). Its stdout and stderr stream into the attempt's
 `logs/NN-name.stdout` and `logs/NN-name.stderr` as it runs, and `logs/stages.jsonl` gets a line as each stage starts and
 another as it ends. A short progress line is printed for each (`  · jvmcontract equivalence: exited 1, 3.2 s`), so the
 pipeline's log shows which stage was running when a job stopped. The attempt records its `stages`: name, how each ended
@@ -1143,7 +1143,7 @@ published. The unpatched baseline a regression proof compares with is compiled w
 ### Is the result current?
 
 A page renders the result as it was recorded, and says whether it is still the result of the current files
-(`snapshot()` in `build.py`). Its claim is fingerprinted again from what the current files give: the plan's statement
+(`snapshot()` in `example_build.py`). Its claim is fingerprinted again from what the current files give: the plan's statement
 and scope, the patch, and the sources the patch applies to. Nothing is copied or patched for that, because the patched
 sources, models among them, are those sources with that patch applied. The bundle is checked against the files beside
 `result.json` too.
@@ -1231,13 +1231,13 @@ kept for the examples a user added in a released copy of the repository on their
 
 1. Start from clean subject files. Make the proposed change and inspect `jj diff --git -- PATH ...`
    for just those files. Save that diff to a new `examples/NNN-short-name/change.patch`. Check it for
-   unrelated edits and undo only your subject changes. The runner [applies the patch](tools/build.py)
+   unrelated edits and undo only your subject changes. The runner [applies the patch](tools/example_build.py)
    to a separate copy. A Box Office D1 example changes the Java and the matching action of
    [`BoxOffice.tla`](apps/boxoffice/spec/BoxOffice.tla) in one patch; a Quorum, Crosscut or Mica D1 example changes a
    kernel a model is generated from, and the model picks the change up through the contract derived from the patched
    classes, whether or not the change is meant to alter it. `build.py`
    picks the model by `subject.symbol` and runs it under every configuration the model lists; how a model's
-   configurations and trace writers are declared is in `build.py`'s model tables and the model's README.
+   configurations and trace writers are declared is in `example_build.py`'s model tables and the model's README.
 2. Write `examples/NNN-short-name/example.json` following [`schema/example.schema.json`](schema/example.schema.json),
    with `origin: constructed`. `approach.id` picks the verifier and `subject.file` the subject system. For B9,
    `change.intendedInputs` declares the inputs the change is meant to affect, and when the method's signature

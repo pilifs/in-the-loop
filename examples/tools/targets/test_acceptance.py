@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE.parent.parent
 ROOT = EXAMPLES.parent
 sys.path.insert(0, str(HERE.parent))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 import result_format  # noqa: E402
 from targets import claim_history, interfaces, sidecar, workflow, workflow_discovery, workflow_ingest, workflow_refusal  # noqa: E402
 from targets.interfaces import Unsupported  # noqa: E402

@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(FIXTURES))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 import build_fixtures  # noqa: E402
 import result_format  # noqa: E402
 from targets import interfaces, sidecar  # noqa: E402

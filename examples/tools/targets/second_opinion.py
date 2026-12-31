@@ -214,7 +214,7 @@ def check_bound(folder, target, spec, work, selection, supplied_kernel, supplied
 
 
 def main(argv):
-    import build
+    import example_build as build
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("example")

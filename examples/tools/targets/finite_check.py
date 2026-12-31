@@ -615,7 +615,7 @@ def main(argv):
     parser.add_argument("--retry-of")
     parser.add_argument("--stop-after", type=int)
     args = parser.parse_args(argv)
-    import build
+    import example_build as build
     from targets import sidecar
     folders = list(build.EXAMPLES.glob(args.number + "-*")) if re.fullmatch(r"[0-9]{3}", args.number) else []
     if len(folders) != 1:

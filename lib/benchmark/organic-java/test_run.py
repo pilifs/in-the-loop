@@ -34,7 +34,7 @@ def tree(root):
     """A small tree with a file of each kind the inventories name."""
     files = {"lib/src/lib.rs": "pub mod a;\n", "lib/models/M.java": "class M {}\n", "lib/python/jvm_array_induction.py": "RULE = 1\n",
              "lib/python/jvmcontract_io.py": "SUPPORTED = (0, 1)\n", "lib/python/test_jvmcontract_io.py": "# a test: never an input\n",
-             "examples/tools/targets/array_induction.py": "import jvm_array_induction\n", "examples/tools/build.py": "\n",
+             "examples/tools/targets/array_induction.py": "import jvm_array_induction\n", "examples/tools/build.py": "\n", "examples/tools/example_build.py": "\n",
              "examples/tools/checker_output.py": "\n", "lib/Cargo.lock": "\n", "lib/Cargo.toml": "\n", "verification/layout.py": "\n"}
     for name, text in files.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -74,9 +74,9 @@ class Inventories(unittest.TestCase):
         self.assertIs(self.run.inventory_of(pin), self.run.INVENTORIES[1])
         self.assertNotIn("lib/python", self.run.INVENTORIES[1]["trees"] + self.run.INVENTORIES[1]["export"])
         self.assertIs(self.run.inventory_of({"inputs": 2}), self.run.INVENTORIES[2])
-        self.assertEqual(self.run.CURRENT_INVENTORY, 2)
+        self.assertEqual(self.run.CURRENT_INVENTORY, 3)
         with self.assertRaises(ValueError):
-            self.run.inventory_of({"inputs": 3})
+            self.run.inventory_of({"inputs": 4})
 
     def test_the_new_inventory_covers_the_extracted_modules_and_changes_when_only_one_of_them_does(self):
         with tempfile.TemporaryDirectory() as scratch:
@@ -91,6 +91,10 @@ class Inventories(unittest.TestCase):
             self.assertNotEqual(changed[1], new[1], "a changed proof rule is a changed baseline")
             (root / "lib/python/test_jvmcontract_io.py").write_text("# edited\n")
             self.assertEqual(self.run.baseline_inputs(2, root), changed)
+            both = self.run.baseline_inputs(3, root)
+            (root / "examples/tools/example_build.py").write_text("RULE = 3\n")
+            self.assertEqual(self.run.baseline_inputs(2, root), changed, "a pin of the second inventory is untouched")
+            self.assertNotEqual(self.run.baseline_inputs(3, root), both, "the code of the build command is an input")
 
     @cost("tool")
     def test_the_pinned_revision_exported_as_its_inventory_says_has_the_pins_fingerprint(self):

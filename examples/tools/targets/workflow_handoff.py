@@ -758,7 +758,7 @@ def main(argv=None):
     i = sub.add_parser("inventory", help="the gap inventory of every example with a target sidecar")
     i.add_argument("--markdown", action="store_true", help="as examples/gap-inventory.md, the page")
     args = parser.parse_args(argv)
-    import build
+    import example_build as build
     from targets import sidecar
 
     def load(folder):

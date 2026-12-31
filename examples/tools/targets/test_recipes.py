@@ -358,7 +358,7 @@ class RecipesTest(unittest.TestCase):
             ids = [first.state["id"], retry.state["id"]]
             self.assertEqual(route.batch_tasks(["198", "--tasks", "a,b", "--retry-of", ",".join(ids)]), list(zip(["a", "b"], ids)))
             from unittest.mock import patch
-            import build
+            import example_build as build
             with patch.object(build, "run_task", side_effect=[0, 1]) as run:
                 self.assertEqual(build.main(["198", "--tasks", "return-only,full-state", "--checker-seconds", "120",
                                              "--retry-of", ",".join(ids)]), 1)

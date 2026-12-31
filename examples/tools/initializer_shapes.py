@@ -32,7 +32,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 
 # The apps' main sources javac compiles here, by name.
 APP_SOURCES = {

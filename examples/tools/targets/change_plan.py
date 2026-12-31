@@ -494,7 +494,7 @@ def compare(args, *, original_binary=True, archive_index=None):
 
 
 def example_plan(number):
-    import build
+    import example_build as build
     from targets import claim_history, sidecar, workflow
     folder, = build.EXAMPLES.glob(f"{number:03d}-*")
     example = build.load_example(folder)

@@ -124,7 +124,7 @@ def main(argv):
     parser.add_argument("--checker-seconds",type=int,default=60)
     parser.add_argument("--compare",action="store_true")
     args = parser.parse_args(argv)
-    import build
+    import example_build as build
     folder, = build.EXAMPLES.glob(args.example + "-*")
     target = sidecar.load(folder,build.load_example(folder))
     contracts = [spec for spec in target.get("arrayContracts",[]) if spec["id"]==args.contract]

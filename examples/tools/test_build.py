@@ -23,7 +23,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -3347,6 +3347,75 @@ class RenderIndexOrderTest(unittest.TestCase):
             self.assertLess(tag_block.index("[002](002-second/README.md)"), tag_block.index("[001](001-first/README.md)"))
             index = json.loads((root / "index.json").read_text())["examples"]
             self.assertEqual([e["id"] for e in index], ["001", "002"])
+
+
+
+class CommandNameTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.tools = self.root / "examples/tools"
+        self.write("build/libs/refs.py", "PLACE = 'below the root'\n")
+        self.write("examples/tools/example_build.py", "import json\nEXAMPLES = 'real'\ndef main(argv): return print(EXAMPLES, json.dumps(argv))\n")
+        shutil.copy(Path(build.__file__).with_name("build.py"), self.tools)
+
+    def write(self, name, text):
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_text(text)
+
+    def python(self, *path, code):
+        ran = subprocess.run([sys.executable, "-I", "-c", f"import sys\nsys.path[:0] = {[str(p) for p in path]!r}\n" + code], cwd=self.root,
+                             capture_output=True, text=True)
+        self.assertEqual(ran.stderr, "")
+        return ran.stdout
+
+    # What saved experiments and pinned reviews do: read, patch and call the examples' code under its old name.
+    OLDER = ("from unittest import mock\nimport build, example_build\nfrom build import EXAMPLES\n"
+             "with mock.patch.object(build, 'EXAMPLES', 'patched'), mock.patch.multiple(build, json=mock.Mock(dumps=str)):\n    build.main([1])\n"
+             "build.main([2])\nassert not hasattr(build, 'unknown') and example_build.EXAMPLES == EXAMPLES == 'real'\n")
+    SAID = "patched [1]\nreal [2]\n"
+
+    @cost("tool")
+    def test_older_code_and_the_planned_folder_share_the_name(self):
+        new = "import build.libs.refs\nassert build.libs.refs.PLACE == 'below the root'\n"
+        for path in ((self.tools, self.root), (self.root, self.tools)):
+            with self.subTest(path=path):
+                self.assertEqual(self.python(*path, code=new + self.OLDER), self.SAID)
+
+    @cost("tool")
+    def test_a_script_beside_the_command_gets_the_real_package(self):
+        """Python puts the folder of a script first. As factory/__init__.py does today, build/__init__.py will prepare the path."""
+        self.write("build/__init__.py", "import sys\nfrom .libs import refs\nROOT = __file__\nEXAMPLES = 'its own'\nsys.path.append('prepared')\n")
+        code = ("from build import ROOT, refs\nimport build, build.libs.refs\n"
+                "assert refs is build.libs.refs and 'prepared' in sys.path and build.__spec__.name == build.__package__ == 'build'\n"
+                f"assert ROOT == {str(self.root / 'build/__init__.py')!r} and build.EXAMPLES == 'its own'\n")
+        for path in ((self.tools, self.root), (self.root, self.tools)):
+            with self.subTest(path=path):
+                self.assertEqual(self.python(*path, code=code), "")
+        self.write("examples/tools/script.py", code.replace("from build", "import sys\nfrom build", 1))
+        ran = subprocess.run([sys.executable, str(self.tools / "script.py")], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((ran.returncode, ran.stderr), (0, ""))
+        self.write("build/__init__.py", "ROOT = 1\n")
+        self.assertEqual(self.python(self.tools, code=self.OLDER), self.SAID)
+        self.write("build/__init__.py", "raise RuntimeError('broken')\n")
+        self.assertEqual(self.python(self.tools, code="for _ in range(2):\n    try: import build\n    except RuntimeError: print('raised', 'build' in sys.modules)\n"),
+                         "raised False\n" * 2)
+
+    @cost("tool")
+    def test_the_command_and_a_program_that_loads_it_by_its_path(self):
+        ran = subprocess.run([sys.executable, str(self.tools / "build.py"), "--plan", "7"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((ran.stdout, ran.stderr), ('real ["--plan", "7"]\n', ""))
+        self.assertEqual(self.python(code="import importlib.util\nspec = importlib.util.spec_from_file_location('examples_build', 'examples/tools/build.py')\n"
+                                          "module = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(module)\nprint(module.EXAMPLES)\n"), "real\n")
+
+    def test_no_name_of_the_module_hides_a_planned_folder(self):
+        root = str(Path(__file__).resolve().parents[2])
+        with mock.patch.object(sys, "path", [*sys.path, root]):
+            from factory.base import layout
+        planned = {place.split("/")[1] for places in (layout.PLANNED.values(), *layout.SPLIT.values()) for place in places if place.startswith("build/")}
+        self.assertGreater(len(planned), 5)
+        self.assertEqual({name for name in planned if hasattr(build, name)}, set())
 
 
 if __name__ == "__main__":
