@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-26T23:57:16Z",
-  "ended": "2026-12-27T23:39:46Z",
-  "duration_seconds": 85350,
+  "ended": "2026-12-31T20:45:43Z",
+  "duration_seconds": 420507,
   "stats": {
-    "turns": 2,
-    "api_calls": 629,
-    "tool_calls": 929,
-    "tool_errors": 27,
+    "turns": 3,
+    "api_calls": 695,
+    "tool_calls": 988,
+    "tool_errors": 31,
     "compactions": 4,
     "peak_context_tokens": 512087,
     "usage": {
-      "input_tokens": 4489984,
-      "output_tokens": 634672,
-      "cache_read_input_tokens": 174149627,
+      "input_tokens": 8092912,
+      "output_tokens": 675979,
+      "cache_read_input_tokens": 187268255,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 502,
-    "Read": 295,
-    "Write": 55,
+    "Bash": 545,
+    "Read": 307,
+    "Write": 56,
     "update_steps": 38,
-    "manage_task": 31,
-    "Edit": 6,
+    "manage_task": 33,
+    "Edit": 7,
     "schedule": 2
   },
   "files_touched": [
@@ -54,6 +54,7 @@
     "~/.cache/in-the-loop/ev-r-q240-approved.md",
     "~/.cache/in-the-loop/ev-r-q240-blind-answers.md",
     "~/.cache/in-the-loop/ev-r-q240-ready.md",
+    "~/.cache/in-the-loop/ev-r-q259-approved.md",
     "~/.cache/in-the-loop/ev-r-q259-expectations.md",
     "~/.cache/in-the-loop/ev-r-q78/verify_browser.py",
     "~/.cache/in-the-loop/ev-r-q95/verify_q95.py",
@@ -146,24 +147,24 @@
     {
       "index": 4,
       "started": "2026-12-27T22:34:12Z",
-      "ended": "2026-12-27T23:39:46Z",
-      "turns": 0,
-      "api_calls": 42,
+      "ended": "2026-12-31T20:45:43Z",
+      "turns": 1,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 219524,
-        "output_tokens": 44944,
-        "cache_read_input_tokens": 4488243,
+        "input_tokens": 3822452,
+        "output_tokens": 86251,
+        "cache_read_input_tokens": 17606871,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190746
+      "peak_context_tokens": 294055
     }
   ],
   "log": {
-    "sha256": "ba039b18c839435997c18cff5ca5cdc6311d9548eb9d765f512eed388c294c79",
-    "bytes": 5935055,
-    "lines": 1770,
+    "sha256": "8db103ec58555189ca41fbedfed2ae2d4829808b10f07f88f7e1f0f39f1938d7",
+    "bytes": 6238711,
+    "lines": 1920,
     "gzip_bytes": null,
-    "cutId": "e062b3995f500680dc38048c6d22abfb6008259c7982f99fae7f3c14ee1354b1",
+    "cutId": "8c42f650f3429fe9fd9bed8e345bdb4b6ab4186d8a7a40f8c305f663866458f2",
     "generation": 1,
     "stream": "e6c06adf-80a7-4ece-a4b0-39cfa84d877f"
   },
@@ -312,6 +313,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "ba039b18c839435997c18cff5ca5cdc6311d9548eb9d765f512eed388c294c79"
+    },
+    {
+      "change_id": "wonxzpspxuwksxtqwysykmsmpkuqzvvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate pinned Ruff and Nextest installations by checkout requirements",
+      "body": "Read both archive pins from toolchains.toml. Preview and install local inputs through Factory, check digest and version before atomic publication, and keep prior versions available to other workspaces. Lint and measurement prefer the selected copy. Preserve the legacy Ruff path and Cargo fallback.\n\nRun 4f15dd23aa0144b6923270d5e634c385 passed 321 targets with 13 skips and 250 agreeing replays. Checked 30 tools, installed the real Ruff wheel, and tested two synthetic Nextest releases, tampering and failed publication. The slower suite remains outstanding.\n\n- Escapes esc-1985af9b18b14b2395d8fcd2f5eeabd2 and esc-467860701f054355a096b8432e744fa8. Changed selection matched. Quick guard files passed in 8b79b0fad0564e69a9d444271fbd16e1 with the slow rehearsal guard filtered.",
+      "log_sha256": "8db103ec58555189ca41fbedfed2ae2d4829808b10f07f88f7e1f0f39f1938d7"
     }
   ],
   "logs": {
@@ -456,6 +465,15 @@
       "lines": 1770,
       "gzip_bytes": null,
       "cutId": "e062b3995f500680dc38048c6d22abfb6008259c7982f99fae7f3c14ee1354b1",
+      "stream": "e6c06adf-80a7-4ece-a4b0-39cfa84d877f",
+      "generation": 1
+    },
+    "8db103ec58555189ca41fbedfed2ae2d4829808b10f07f88f7e1f0f39f1938d7": {
+      "url": null,
+      "bytes": 6238711,
+      "lines": 1920,
+      "gzip_bytes": null,
+      "cutId": "8c42f650f3429fe9fd9bed8e345bdb4b6ab4186d8a7a40f8c305f663866458f2",
       "stream": "e6c06adf-80a7-4ece-a4b0-39cfa84d877f",
       "generation": 1
     }

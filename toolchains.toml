@@ -27,7 +27,6 @@ bash = { exact = "5.3.9", installer = "system" }
 cargo = { exact = "1.99.1", minimum = "1.89", installer = "rustup", package = "cargo" }
 rustc = { exact = "1.99.1", minimum = "1.89", installer = "rustup", package = "rustc" }
 clippy = { exact = "0.1.99", installer = "rustup", package = "clippy", cargo = "clippy" }
-nextest = { exact = "0.9.151", installer = "archive", package = "nextest-rs/nextest", cargo = "nextest" }
 cc = { exact = "15.2.0", installer = "system", package = "gcc" }
 cxx = { exact = "15.2.0", installer = "system", package = "g++" }
 java = { exact = "25.0.5", major = 25, installer = "sdkman", package = "java@25.0.5.0+8-tem" }
@@ -49,6 +48,15 @@ claude = { exact = "2.1.358", installer = "external", package = "Claude Code" }
 codex = { exact = "0.180.0", installer = "npm", package = "@openai/codex" }
 # No passive version metadata on this installation. Pin the binary itself.
 agy = { installer = "external", package = "Antigravity CLI", sha256 = "043f28fec0cb2dcf11e48e3789bef1c3588ed820a852bb0f02ddcd666132c9b9" }
+
+[tools.nextest]
+exact = "0.9.151"
+installer = "archive"
+package = "nextest-rs/nextest"
+cargo = "nextest"
+[tools.nextest.linux-x86_64]
+url = "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.151/cargo-nextest-0.9.151-x86_64-unknown-linux-gnu.tar.gz"
+sha256 = "1d4ce302b820c41f4b89c5fb9bce45f0f0c94882c1cf08fc360caf08be6e7df4"
 
 # Published wheel metadata from https://pypi.org/pypi/ruff/0.14.10/json.
 [tools.ruff]

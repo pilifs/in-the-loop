@@ -13,6 +13,8 @@ import shlex
 import shutil
 import subprocess
 import sys
+import stat
+import tarfile
 import tempfile
 import tomllib
 import zipfile
@@ -32,6 +34,27 @@ OFFLINE = {"CARGO_NET_OFFLINE": "true", "RUSTUP_AUTO_INSTALL": "0"}
 def require(condition, message):
     if not condition:
         raise ValueError(f"{MANIFEST}: {message}")
+
+
+# Only these tools have reviewed executable names and archive layouts.
+MANAGED = {"ruff": ("python-wheel", "ruff"), "nextest": ("archive", "cargo-nextest")}
+
+
+def validate_pin(name, spec):
+    installer, _ = MANAGED[name]
+    pin = spec.get(PLATFORM)
+    keys = {"url", "sha256", "readiness"} if installer == "python-wheel" else {"url", "sha256"}
+    require(spec["installer"] == installer and isinstance(pin, dict) and set(pin) == keys
+            and isinstance(pin["url"], str)
+            and all(isinstance(pin[k], str) and re.fullmatch("[0-9a-f]{64}", pin[k]) for k in keys - {"url"}),
+            f"invalid {name} artifact or installer")
+    if name == "ruff":
+        require(pin["url"].startswith("https://files.pythonhosted.org/") and pin["url"].endswith(".whl"),
+                "invalid Ruff artifact")
+    else:
+        release = "cargo-nextest-" + spec["exact"]
+        require(pin["url"] == f"https://github.com/nextest-rs/nextest/releases/download/{release}/{release}-x86_64-unknown-linux-gnu.tar.gz",
+                "invalid nextest release URL")
 
 
 def read(root):
@@ -74,14 +97,10 @@ def read(root):
             require(compatible(spec, spec["exact"]), f"pin outside compatibility range for {name}")
         if name in ("lean", "lake"):
             require(re.fullmatch(r"leanprover/lean4:v[0-9.]+", package), f"invalid elan package for {name}")
-        if name == "ruff":
-            require(spec["installer"] == "python-wheel", "Ruff requires the python-wheel installer")
-        if PLATFORM in spec:
-            pin = spec[PLATFORM]
-            require(name == "ruff" and isinstance(pin, dict) and set(pin) == {"url", "sha256", "readiness"}
-                    and all(isinstance(v, str) for v in pin.values())
-                    and pin["url"].startswith("https://files.pythonhosted.org/") and pin["url"].endswith(".whl")
-                    and all(re.fullmatch("[0-9a-f]{64}", pin[k]) for k in ("sha256", "readiness")), "invalid Ruff artifact")
+        if name in MANAGED:
+            validate_pin(name, spec)
+        else:
+            require(PLATFORM not in spec, f"no managed installation for {name}")
     require("ruff" in tools and "exact" in tools["ruff"] and PLATFORM in tools["ruff"], "missing pinned Ruff")
     if "lean" in tools and "lake" in tools:
         require(tools["lean"]["package"] == tools["lake"]["package"] == "leanprover/lean4:v" + tools["lean"]["exact"],
@@ -98,9 +117,43 @@ def read(root):
     return doc
 
 
-def location(spec):
+def store():
     base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-    return base / "in-the-loop" / "toolchains" / spec[PLATFORM]["sha256"] / "ruff"
+    if not base.is_absolute():
+        raise ValueError("XDG_DATA_HOME must be absolute")
+    return base / "in-the-loop" / "toolchains"
+
+
+def relative_path(name, spec):
+    return Path(name) / spec["exact"] / PLATFORM / spec[PLATFORM]["sha256"] / MANAGED[name][1]
+
+
+def supported():
+    return sys.platform == "linux" and platform.machine() == "x86_64"
+
+
+def verify(path):
+    receipt = path.parent / "executable.sha256"
+    if (path.parent.is_symlink() or path.is_symlink() or receipt.is_symlink()
+            or not path.is_file() or not os.access(path, os.X_OK) or not receipt.is_file()):
+        raise ValueError(f"incomplete managed installation at {path}")
+    with path.open("rb") as binary:
+        if hashlib.file_digest(binary, "sha256").hexdigest() != receipt.read_text().strip():
+            raise ValueError(f"managed executable digest mismatch at {path}")
+
+
+def managed(name, spec):
+    if name not in MANAGED or not supported():
+        return None
+    path = store() / relative_path(name, spec)
+    if path.parent.exists() or path.parent.is_symlink():
+        verify(path)
+        return path
+    if name == "ruff":
+        legacy = store() / spec[PLATFORM]["sha256"] / "ruff"
+        if legacy.is_file():
+            return legacy
+    return None
 
 
 def compatible(spec, found):
@@ -175,6 +228,11 @@ def observed(name, path):
     run = subprocess.run([str(path), *args.get(name, ["--version"])], capture_output=True, stdin=subprocess.DEVNULL,
                          text=True, errors="replace", timeout=10, env={**os.environ, **OFFLINE})
     first = (run.stdout or run.stderr).splitlines()
+    if name in MANAGED and first:
+        fields = first[0].split()
+        if len(fields) < 2 or fields[0] != MANAGED[name][1]:
+            return None
+        return fields[1] if run.returncode == 0 else None
     match = VERSION.search(first[0]) if first else None
     return match[0] if run.returncode == 0 and match else None
 
@@ -188,8 +246,8 @@ def probe(name, spec):
         else:
             command = {"cxx": "c++", "maven": "mvn", "clippy": "cargo", "nextest": "cargo"}.get(name, name)
             exe = sys.executable if name == "python" else shutil.which(command)
-            if name == "ruff" and location(spec).is_file():
-                exe = str(location(spec))
+            if selected := managed(name, spec):
+                exe = str(selected)
             path = artifact(name, spec, exe)
             if not path or not path.is_file() or (name in ("lean", "lake") and not os.access(path, os.X_OK)):
                 return row
@@ -240,33 +298,95 @@ def ruff(root):
     return row["executable"]
 
 
-def install(root, wheel=None):
-    """Publish just the verified executable under a digest-specific user path."""
-    spec = read(root)["tools"]["ruff"]
-    pin, destination = spec[PLATFORM], location(spec)
-    if sys.platform != "linux" or platform.machine() != "x86_64":
-        raise ValueError("the pinned Ruff wheel requires Linux x86-64")
-    source = Path(wheel) if wheel else wheel_path(pin)
-    if not source.is_file():
-        raise OSError(f"Ruff wheel unavailable. Waiting for readiness {pin['readiness']} or pass --wheel FILE")
-    data = source.read_bytes()
-    if hashlib.sha256(data).hexdigest() != pin["sha256"]:
-        raise ValueError("Ruff wheel does not match the SHA-256 in toolchains.toml")
+def plan(root, name):
+    spec = read(root)["tools"].get(name)
+    if spec is None:
+        raise ValueError("unknown tool " + name)
+    if name not in MANAGED:
+        raise ValueError(f"{name} uses {spec['installer']} outside Factory. See tools show {name}")
+    if not supported():
+        raise OSError(f"the pinned {name} artifact requires Linux x86-64")
+    pin = spec[PLATFORM]
+    return dict(tool=name, version=spec["exact"], installer=spec["installer"], platform=PLATFORM,
+                path=str(store() / relative_path(name, spec)), **pin)
+
+
+def wheel_binary(data, version):
+    member = f"ruff-{version}.data/scripts/ruff"
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        files = [f for f in archive.infolist() if f.filename == member]
+        if len(files) != 1 or stat.S_IFMT(files[0].external_attr >> 16) not in (0, stat.S_IFREG):
+            raise ValueError("expected one regular Ruff executable")
+        return archive.read(files[0])
+
+
+def nextest_binary(data, version):
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        files = [f for f in archive if f.name in ("cargo-nextest", "./cargo-nextest")]
+        if len(files) != 1 or not files[0].isfile():
+            raise ValueError("expected one regular cargo-nextest executable")
+        return archive.extractfile(files[0]).read()
+
+
+EXTRACT = {"python-wheel": wheel_binary, "archive": nextest_binary}
+
+
+def check_version(name, path, version):
     try:
-        with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            binary = archive.read(f"ruff-{spec['exact']}.data/scripts/ruff")
-    except (KeyError, zipfile.BadZipFile) as exc:
-        raise ValueError("pinned wheel lacks the expected Ruff binary") from exc
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
-        staged = Path(folder) / "ruff"
+        if observed(name, path) != version:
+            raise ValueError(f"{name} executable failed its version check for {version}")
+    except subprocess.TimeoutExpired as exc:
+        raise OSError(f"{name} version check timed out") from exc
+
+
+def install(root, wheel=None, *, name="ruff", archive=None, dry_run=False):
+    """Publish an immutable directory, including its integrity check, in one rename."""
+    info = plan(root, name)
+    if (wheel and name != "ruff") or (archive and name != "nextest"):
+        raise ValueError("use --wheel for Ruff or --archive for Nextest")
+    destination = Path(info["path"])
+    source = wheel or archive
+    if dry_run:
+        return dict(info, state="preview", source=str(source) if source else None)
+    exists = destination.parent.exists() or destination.parent.is_symlink()
+    if exists:
+        verify(destination)
+        check_version(name, destination, info["version"])
+        if not source:
+            return dict(info, state="verified")
+    if not source:
+        if "readiness" not in info:
+            raise OSError(f"pass --archive FILE for {name}")
+        source = wheel_path(info)
+        if not source.is_file():
+            raise OSError(f"Waiting for readiness {info['readiness']} or pass --wheel FILE")
+    data = Path(source).read_bytes()
+    if hashlib.sha256(data).hexdigest() != info["sha256"]:
+        raise ValueError(f"{name} archive does not match the SHA-256 in toolchains.toml")
+    try:
+        binary = EXTRACT[info["installer"]](data, info["version"])
+    except (tarfile.TarError, zipfile.BadZipFile, EOFError) as exc:
+        raise ValueError(f"invalid {name} archive") from exc
+    digest = hashlib.sha256(binary).hexdigest()
+    parent = destination.parent.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=parent) as folder:
+        stage = Path(folder) / "install"
+        stage.mkdir()
+        staged = stage / destination.name
         staged.write_bytes(binary)
         staged.chmod(0o755)
+        (stage / "executable.sha256").write_text(digest + "\n")
+        check_version(name, staged, info["version"])
+        verify(staged)
         try:
-            checked = subprocess.run([str(staged), "--version"], capture_output=True, text=True, timeout=10)
-        except subprocess.TimeoutExpired as exc:
-            raise ValueError("Ruff version check timed out") from exc
-        if checked.returncode or checked.stdout.strip() != "ruff " + spec["exact"]:
-            raise ValueError("wheel executable failed its version check")
-        os.replace(staged, destination)
-    return dict(path=str(destination), version=spec["exact"], sha256=pin["sha256"])
+            stage.rename(destination.parent)
+        except OSError:
+            # Another workspace may have published this exact pin first.
+            if not destination.is_file():
+                raise
+            verify(destination)
+            if hashlib.sha256(destination.read_bytes()).hexdigest() != digest:
+                raise ValueError(f"conflicting installation at {destination}") from None
+            return dict(info, state="verified")
+    return dict(info, state="installed")

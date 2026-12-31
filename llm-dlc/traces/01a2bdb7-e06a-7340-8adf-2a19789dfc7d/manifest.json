@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T20:22:47.415Z",
-  "duration_seconds": 269244,
+  "ended": "2026-12-31T20:53:18.969Z",
+  "duration_seconds": 271075,
   "stats": {
-    "turns": 11,
-    "api_calls": 309,
-    "tool_calls": 499,
-    "tool_errors": 8,
-    "compactions": 0,
-    "peak_context_tokens": 544313,
+    "turns": 12,
+    "api_calls": 338,
+    "tool_calls": 551,
+    "tool_errors": 11,
+    "compactions": 1,
+    "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 758372,
-      "output_tokens": 136750,
-      "cache_read_input_tokens": 92899231,
+      "input_tokens": 813147,
+      "output_tokens": 149120,
+      "cache_read_input_tokens": 95593997,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 265,
-    "Bash": 216,
+    "exec": 292,
+    "Bash": 241,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -41,24 +41,38 @@
     {
       "index": 0,
       "started": "2026-12-28T17:35:23.671Z",
-      "ended": "2026-12-31T20:22:47.415Z",
-      "turns": 11,
-      "api_calls": 309,
+      "ended": "2026-12-31T20:48:54.795Z",
+      "turns": 12,
+      "api_calls": 312,
       "usage": {
-        "input_tokens": 758372,
-        "output_tokens": 136750,
-        "cache_read_input_tokens": 92899231,
+        "input_tokens": 759136,
+        "output_tokens": 140352,
+        "cache_read_input_tokens": 94533016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 544313
+      "peak_context_tokens": 545068
+    },
+    {
+      "index": 1,
+      "started": "2026-12-31T20:48:54.801Z",
+      "ended": "2026-12-31T20:53:18.969Z",
+      "turns": 0,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 54011,
+        "output_tokens": 8768,
+        "cache_read_input_tokens": 1060981,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 59867
     }
   ],
   "log": {
-    "sha256": "4ab40f6cc0898a7ac21beae2d7133fe41fb76095661c9f599d56e04353f3e6e9",
-    "bytes": 4516174,
-    "lines": 2420,
+    "sha256": "3d66d6e94b2258a1ba4921d817ee1c2593badb0f4f5f8e6991c395b9e054e94c",
+    "bytes": 4937414,
+    "lines": 2644,
     "gzip_bytes": null,
-    "cutId": "32de8aed3fc86152b342430d0dd466385256f04a7a5d09a6b8df394d77eddbdc",
+    "cutId": "59b3e90d3e88b552a3007b52b1b3db34c38353f474748ecf1ad2245ac682e70e",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -119,6 +133,14 @@
       "summary": "Record T1 admission and open the installer milestone",
       "body": "The writer accepted 471cab4ac02c with zero integrity errors. All 30 local tools matched. Guide links and the four selected targets passed in 421e9b9be9fd4fd2a7c3183b789d187c, with 249 matching replays.\n\n- Escapes none",
       "log_sha256": "4ab40f6cc0898a7ac21beae2d7133fe41fb76095661c9f599d56e04353f3e6e9"
+    },
+    {
+      "change_id": "wonxzpspxuwksxtqwysykmsmpkuqzvvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate pinned Ruff and Nextest installations by checkout requirements",
+      "body": "Read both archive pins from toolchains.toml. Preview and install local inputs through Factory, check digest and version before atomic publication, and keep prior versions available to other workspaces. Lint and measurement prefer the selected copy. Preserve the legacy Ruff path and Cargo fallback.\n\nRun 4f15dd23aa0144b6923270d5e634c385 passed 321 targets with 13 skips and 250 agreeing replays. Checked 30 tools, installed the real Ruff wheel, and tested two synthetic Nextest releases, tampering and failed publication. The slower suite remains outstanding.\n\n- Escapes esc-1985af9b18b14b2395d8fcd2f5eeabd2 and esc-467860701f054355a096b8432e744fa8. Changed selection matched. Quick guard files passed in 8b79b0fad0564e69a9d444271fbd16e1 with the slow rehearsal guard filtered.",
+      "log_sha256": "3d66d6e94b2258a1ba4921d817ee1c2593badb0f4f5f8e6991c395b9e054e94c"
     }
   ],
   "logs": {
@@ -182,6 +204,15 @@
       "lines": 2420,
       "gzip_bytes": null,
       "cutId": "32de8aed3fc86152b342430d0dd466385256f04a7a5d09a6b8df394d77eddbdc",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "3d66d6e94b2258a1ba4921d817ee1c2593badb0f4f5f8e6991c395b9e054e94c": {
+      "url": null,
+      "bytes": 4937414,
+      "lines": 2644,
+      "gzip_bytes": null,
+      "cutId": "59b3e90d3e88b552a3007b52b1b3db34c38353f474748ecf1ad2245ac682e70e",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

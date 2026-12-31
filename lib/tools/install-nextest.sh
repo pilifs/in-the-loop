@@ -4,11 +4,23 @@
 #
 # To move to a newer release, take the new version's x86_64-unknown-linux-gnu tarball hash from the release's
 # .sha256 asset, check it against GitHub's own asset digest
-# (https://api.github.com/repos/nextest-rs/nextest/releases), and change both lines below.
+# (https://api.github.com/repos/nextest-rs/nextest/releases), and update toolchains.toml.
 set -euo pipefail
 
-VERSION=0.9.151
-SHA256=1d4ce302b820c41f4b89c5fb9bce45f0f0c94882c1cf08fc360caf08be6e7df4
+root=$(cd "$(dirname "$0")/../.." && pwd)
+read -r VERSION SHA256 url < <(python3 - "$root" <<'PYTHON'
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / "lib/tools"))
+import toolchains
+
+spec = toolchains.read(root)["tools"]["nextest"]
+pin = spec[toolchains.PLATFORM]
+print(spec["exact"], pin["sha256"], pin["url"])
+PYTHON
+)
 TARGET=x86_64-unknown-linux-gnu
 BIN_DIR="${CARGO_HOME:-$HOME/.cargo}/bin"
 
@@ -23,7 +35,6 @@ fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-url="https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-$VERSION/cargo-nextest-$VERSION-$TARGET.tar.gz"
 curl -sSfL --proto '=https' -o "$work/nextest.tar.gz" "$url"
 echo "$SHA256  $work/nextest.tar.gz" | sha256sum --check --quiet
 tar -xzf "$work/nextest.tar.gz" -C "$work" cargo-nextest

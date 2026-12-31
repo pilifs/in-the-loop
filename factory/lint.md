@@ -45,12 +45,12 @@ Keep the minimum supported version of a standalone product in its own manifest, 
 [verifier's Cargo file](../lib/Cargo.toml).
 
 Every tool declares an `installer` and can name a different `package`. These name the intended
-provisioning route. They do not attest who installed the current copy. Only Ruff has an automatic
-Factory installer today. The [Ubuntu setup guide](../examples/setup/README.md) covers the wider
+provisioning route. They do not attest who installed the current copy. Factory installs Ruff and Nextest
+from prepared local archives on Linux x86-64. Other routes remain externally managed. The [Ubuntu setup guide](../examples/setup/README.md) covers the wider
 environment. Some older installers follow moving releases. Check their results against the pins.
 
 - Python is the running interpreter. Installed distributions use local package metadata. Rustup
-  components use the active Rust toolchain. Nextest uses its [pinned release](../lib/tools/install-nextest.sh).
+  components use the active Rust toolchain. Nextest uses the release in the [root manifest](../toolchains.toml).
 - Maven and Gradle use the installation's versioned JAR names. Factory checks the TLC JAR named
   by the wrapper and the Bitwuzla shared library selected by `JVMCONTRACT_BITWUZLA` or the default
   installation. Lean and Lake are checked in the named [proof toolchain](../lib/lean/toolchain.json)
@@ -65,10 +65,39 @@ environment. Some older installers follow moving releases. Check their results a
   Keep executable commands out of the manifest. Use `python3 factory lint toolchains.toml` to validate it
   without running the tools.
 
+## Install a pinned tool
+
+```sh
+python3 factory tools install nextest --dry-run
+python3 factory tools install nextest --archive FILE
+python3 factory tools show nextest
+python3 factory tools testing
+```
+
+Use a prepared Linux x86-64 release tarball. Preview shows the expected URL, digest and destination
+without fetching, reading the archive or starting the tool. Missing inputs follow the
+[readiness procedure](../jobs/README.md#setup-a-running-case-asks-for). The older
+[Cargo-wide installer](../lib/tools/install-nextest.sh) reads the same pin but downloads and replaces
+the binary in Cargo's bin directory. Factory never calls it.
+
+The [installer](../lib/tools/toolchains.py) checks the archive SHA-256, reads only the expected
+executable, verifies its identity and exact version, then publishes a directory in one rename.
+Under `$XDG_DATA_HOME` (default `~/.local/share`) the path is
+`in-the-loop/toolchains/<tool>/<version>/<platform>/<archive-sha256>/`. Each checkout selects
+its own pin. Changing branches can select an earlier installation without moving files.
+Repeating the command verifies the existing installation even without the original archive.
+The local executable checksum detects damage. A broken managed copy stops selection.
+Keep the data directory and checkout trusted.
+
+Factory lint and [test measurements](../lib/tools/test_costs.py) prefer the managed executables.
+Without one, Ruff still checks its original digest directory before PATH and Nextest uses
+`cargo nextest`. Installation leaves PATH, shell profiles, Python environments and other pins alone.
+For a new installer, add the reviewed executable and artifact validation, a reader for its format,
+a version probe, consumer selection and isolation tests. The manifest cannot supply a command.
+
 ## Install Ruff
 
-Factory uses the pinned version on PATH or its own copy in the user's data directory, preferring the
-latter. The Linux x86-64 wheel URL and SHA-256 come from [PyPI release metadata](https://pypi.org/pypi/ruff/0.14.10/json).
+The Linux x86-64 wheel URL and SHA-256 come from [PyPI release metadata](https://pypi.org/pypi/ruff/0.14.10/json).
 The [readiness operation](../verification/readiness/87847acf9b7015acfa2e7db6d90fb1a8453b2e0e3fda5dd8cf3b615fe5eef56d.json)
 asks the queue to prepare those bytes. After the bundle is available, run
 
@@ -77,10 +106,7 @@ python3 factory tools install ruff
 python3 factory tools lint
 ```
 
-A prepared wheel elsewhere works with `python3 factory tools install ruff --wheel FILE`. The installer
-checks the archive digest, extracts only the Ruff executable, checks its reported version and atomically
-installs it under `$XDG_DATA_HOME/in-the-loop/toolchains/<digest>/` (default `~/.local/share`).
-It leaves PATH, Python packages and system tools unchanged. Installation and lint never fetch a wheel.
+A prepared wheel elsewhere works with `python3 factory tools install ruff --wheel FILE`.
 For an update, use a new pin and [readiness request](../jobs/README.md#setup-a-running-case-asks-for).
 Keep old operations unchanged. For Clippy the active Rust installation must supply `cargo clippy`.
 TOML validation uses Python 3.11 or later with `tomllib`.

@@ -706,9 +706,9 @@ def _group_config(path, binaries):
     Path(path).write_text("\n".join(lines) + "\n")
 
 
-def _binaries(env, flags, ignored):
+def _binaries(env, flags, ignored, nextest):
     """The test binaries a nextest run with these flags would run, from `cargo nextest list`."""
-    out = subprocess.run(["cargo", "nextest", "list", *flags, "--message-format", "json", "--run-ignored", ignored],
+    out = subprocess.run([*nextest, "list", *flags, "--message-format", "json", "--run-ignored", ignored],
                          cwd=LIB, env=env, capture_output=True, text=True, check=True).stdout
     return sorted(json.loads(out)["rust-suites"])
 
@@ -717,10 +717,14 @@ def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     env = _measured_env()
+    import toolchains
+    spec = toolchains.read(ROOT)["tools"]["nextest"]
+    selected = toolchains.managed("nextest", spec)
+    nextest = [str(selected or "cargo"), "nextest"]
     env["TEST_COSTS_DIR"] = str(out / "watch")
     env.pop("JVMCONTRACT_SKIP_MISSING_TOOLS", None)
     meta = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cpus": os.cpu_count(), "test_threads": threads,
-            "nextest": subprocess.run(["cargo", "nextest", "--version"], cwd=LIB, capture_output=True,
+            "nextest": subprocess.run([*nextest, "--version"], cwd=LIB, capture_output=True,
                                       text=True).stdout.split("\n")[0], "steps": {}}
 
     code, t = _run(["cargo", "test", "--no-run"], out / "cargo-test-build.log", env)
@@ -730,10 +734,10 @@ def measure(out, threads, source):
 
     for profile, flags, ignored in (("debug", [], "default"), ("release", ["--release"], "only")):
         env["TEST_COSTS_BUILD_PROFILE"] = profile
-        _run(["cargo", "nextest", "run", *flags, "--no-run"], out / f"nextest-{profile}-build.log", env)
+        _run([*nextest, "run", *flags, "--no-run"], out / f"nextest-{profile}-build.log", env)
         groups = out / f"groups-{profile}.toml"
-        _group_config(groups, _binaries(env, flags, ignored))
-        code, t = _run(["cargo", "nextest", "run", *flags, "--profile", "measure", "--run-ignored", ignored,
+        _group_config(groups, _binaries(env, flags, ignored, nextest))
+        code, t = _run([*nextest, "run", *flags, "--profile", "measure", "--run-ignored", ignored,
                         "--no-fail-fast", "--test-threads", str(threads), "--tool-config-file",
                         f"test-costs:{groups}"], out / f"nextest-{profile}.log", env)
         meta["steps"][f"nextest-{profile}"] = {"exit": code, "wall_s": t}
@@ -1107,8 +1111,10 @@ def _imported(text, loaders):
     except (SyntaxError, ValueError):
         return [], []
     names, loads, assigned = set(), set(), {}
-    scripts = lambda node: {n.value for n in ast.walk(node)
-                            if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.endswith(".py")}
+
+    def scripts(node):
+        return {n.value for n in ast.walk(node)
+                if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.endswith(".py")}
     nodes = list(ast.walk(tree))
     for node in nodes:
         if isinstance(node, ast.Import):
@@ -1199,7 +1205,10 @@ def _direct(path, modules, cache, root=None):
     path = Path(path)
     if path not in cache:
         own, found = case_of(path, root) if root is not None else None, {}
-        shared = lambda m: root is None or case_of(m, root) in (None, own)
+
+        def shared(m):
+            return root is None or case_of(m, root) in (None, own)
+
         names, loads = _imports(path, _loaders(modules, cache), cache)
         for name, of, within in sorted(names, key=lambda row: (row[0], row[1] or "", row[2])):
             files = [m for m in map(Path.resolve, modules.get(name, [])) if shared(m)]
@@ -1246,7 +1255,10 @@ def _scripts(path, modules, cache, root=None):
     path = Path(path)
     if ("scripts", path) not in cache:
         own, found = case_of(path, root) if root is not None else None, {}
-        shared = lambda m: root is None or case_of(m, root) in (None, own)
+
+        def shared(m):
+            return root is None or case_of(m, root) in (None, own)
+
         for named in sorted({s.strip() for s in _strings(path, cache).split("\n")}):
             if SCRIPT_NAMED.fullmatch(named):
                 found.update(dict.fromkeys(_by_path(path, named, modules, shared, cache)))

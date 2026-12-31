@@ -1,10 +1,12 @@
 """Checks for source lint selection, process boundaries and the development manifest."""
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -136,7 +138,8 @@ readiness = "{'1'*64}"
         manifest = self.root / "toolchains.toml"
         original = manifest.read_text()
         manifest.write_text(original.replace('exact = "1.2.3"', 'exact = "1.2.4"'))
-        drift = self.cli("tools", "show", "ruff", code=3)["tools"][0]
+        with patch.dict(os.environ, PATH=str(Path(installed["path"]).parent) + os.pathsep + os.environ["PATH"]):
+            drift = self.cli("tools", "show", "ruff", code=3)["tools"][0]
         self.assertEqual((drift["version"], drift["state"], drift["requirement"]["exact"]), ("1.2.3", "drift", "1.2.4"))
         manifest.write_text(original)
         result = self.cli("lint", "file.py", code=1)
@@ -145,6 +148,57 @@ readiness = "{'1'*64}"
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             toolchains.install(self.root, wheel)
         self.assertEqual(self.cli("tools", "lint")["tools"][0]["state"], "ok")
+
+    @cost("tool")
+    def test_isolated_nextest_installations(self):
+        data = self.root / "state"
+        self.enterContext(patch.dict(os.environ, XDG_DATA_HOME=str(data)))
+        self.enterContext(patch.object(toolchains, "supported", return_value=True))
+        doc = toolchains.read(ROOT)
+        template = (ROOT / "toolchains.toml").read_text().split("[dependencies]")[0] + "[dependencies]\ntesting = []\n"
+        spec = doc["tools"]["nextest"]
+
+        def workspace(label, version, reported):
+            root = self.root / label
+            root.mkdir()
+            archive = root / "input.tar.gz"
+            script = f'#!/bin/sh\n[ "$*" = "nextest --version" ] || exit 1\necho "cargo-nextest {reported} (fixture)"\n'.encode()
+            with tarfile.open(archive, "w:gz") as tar:
+                member = tarfile.TarInfo("cargo-nextest")
+                member.size = len(script)
+                tar.addfile(member, io.BytesIO(script))
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            (root / "toolchains.toml").write_text(template.replace(spec["exact"], version)
+                                                   .replace(spec[toolchains.PLATFORM]["sha256"], digest))
+            return root, archive
+
+        first, one = workspace("one", "1.0.0", "1.0.0")
+        second, two = workspace("two", "2.0.0", "2.0.0")
+        wrong, bad = workspace("bad", "2.0.0", "2.0.0-rc1")
+        with patch.object(tools, "ROOT", first):
+            preview = self.cli("tools", "install", "nextest", "--dry-run")
+            self.assertFalse(data.exists())
+            installed = self.cli("tools", "install", "nextest", "--archive", str(one))
+        old = Path(installed["path"])
+        self.assertEqual(preview["path"], str(old))
+        self.assertIn("cargo-nextest 1.0.0", subprocess.check_output([old, "nextest", "--version"], text=True))
+        inode = old.stat().st_ino
+        new = toolchains.install(second, name="nextest", archive=two)
+        self.assertNotEqual(new["path"], str(old))
+        self.assertEqual(toolchains.check(first, tool="nextest")["tools"][0]["version"], "1.0.0")
+        self.assertEqual(toolchains.check(second, tool="nextest")["tools"][0]["version"], "2.0.0")
+        self.assertEqual(toolchains.install(first, name="nextest", archive=one)["state"], "verified")
+        self.assertEqual(old.stat().st_ino, inode)
+        with self.assertRaisesRegex(ValueError, "version check"):
+            toolchains.install(wrong, name="nextest", archive=bad)
+        self.assertFalse(Path(toolchains.plan(wrong, "nextest")["path"]).parent.exists())
+        old.write_text("damaged")
+        with patch.object(toolchains.subprocess, "run", side_effect=AssertionError):
+            self.assertEqual(toolchains.check(first, tool="nextest")["tools"][0]["state"], "unavailable")
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                toolchains.install(first, name="nextest")
+        with self.assertRaisesRegex(ValueError, "outside Factory"):
+            toolchains.install(first, name="python")
 
     def test_manifest_rejects_bad_fields_and_matches_readiness(self):
         doc = toolchains.read(ROOT)

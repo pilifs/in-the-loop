@@ -1,0 +1,50 @@
+{
+ "id": "made-up/install",
+ "why": "Workspaces with different versions or rebuilt artifacts must never share a mutable executable.",
+ "input": {
+  "install": [
+   {
+    "name": "ruff",
+    "spec": {
+     "exact": "1.0",
+     "linux-x86_64": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   },
+   {
+    "name": "ruff",
+    "spec": {
+     "exact": "1.1",
+     "linux-x86_64": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   },
+   {
+    "name": "ruff",
+    "spec": {
+     "exact": "1.1",
+     "linux-x86_64": {
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    }
+   },
+   {
+    "name": "nextest",
+    "spec": {
+     "exact": "1.1",
+     "linux-x86_64": {
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     }
+    }
+   }
+  ]
+ },
+ "answer": [
+  "ruff/1.0/linux-x86_64/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ruff",
+  "ruff/1.1/linux-x86_64/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ruff",
+  "ruff/1.1/linux-x86_64/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/ruff",
+  "nextest/1.1/linux-x86_64/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/cargo-nextest"
+ ]
+}

@@ -53,16 +53,20 @@ def show(tool):
 
 
 @command("tools install", CHANGE)
-def install(tool, *, wheel: "FILE" = None):
-    """Install the pinned Ruff binary for Factory from a prepared local wheel.
+def install(tool, *, wheel: "FILE" = None, archive: "FILE" = None, dry_run=False):
+    """Install a pinned tool for this checkout from local bytes.
 
-    Use tools install ruff after readiness, or pass --wheel FILE. Checks the archive digest.
+    Use ruff after readiness or with --wheel FILE, or nextest with --archive FILE.
+    --dry-run shows the destination without reading the archive or running a tool.
     No downloads, system installation or shell changes.
     """
-    if tool != "ruff":
-        raise Refused("only ruff has an installer", WRONG)
     try:
-        data = load("toolchains").install(ROOT, wheel)
-    except (OSError, ValueError) as error:
+        data = load("toolchains").install(ROOT, wheel, name=tool, archive=archive, dry_run=dry_run)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    except OSError as error:
         raise Refused(str(error), LATER) from None
-    return Answer([f"Installed Ruff {data['version']} at {data['path']}"], data, next="tools lint")
+    lines = [f"{data['state'].title()} {tool} {data['version']} at {data['path']}"]
+    if dry_run:
+        lines.extend([data["url"], "SHA-256  " + data["sha256"]])
+    return Answer(lines, data, next=f"tools show {tool}")

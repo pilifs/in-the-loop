@@ -13,6 +13,8 @@ def history():
 
 
 def answer(given):
+    if isinstance(given, dict) and "install" in given:
+        return [str(toolchains.relative_path(**item)) for item in given["install"]]
     if isinstance(given, dict) and "pins" in given:
         return [toolchains.verdict(**case) for case in given["pins"]]
     if isinstance(given, dict):

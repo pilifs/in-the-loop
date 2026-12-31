@@ -12,24 +12,24 @@
     "claude-sonnet-5-6"
   ],
   "started": "2026-12-25T17:34:30.072Z",
-  "ended": "2026-12-31T20:20:59.865Z",
-  "duration_seconds": 528390,
+  "ended": "2026-12-31T20:51:07.517Z",
+  "duration_seconds": 530197,
   "stats": {
     "turns": 6,
-    "api_calls": 966,
-    "tool_calls": 710,
+    "api_calls": 968,
+    "tool_calls": 711,
     "tool_errors": 2,
     "compactions": 3,
     "peak_context_tokens": 367008,
     "usage": {
-      "input_tokens": 2584,
-      "output_tokens": 427210,
-      "cache_read_input_tokens": 232632769,
-      "cache_creation_input_tokens": 1199135
+      "input_tokens": 2590,
+      "output_tokens": 427654,
+      "cache_read_input_tokens": 232983933,
+      "cache_creation_input_tokens": 1200243
     }
   },
   "tools": {
-    "Bash": 622,
+    "Bash": 623,
     "ToolSearch": 38,
     "CronList": 31,
     "Read": 13,
@@ -90,24 +90,24 @@
     {
       "index": 3,
       "started": "2026-12-30T15:21:00.466Z",
-      "ended": "2026-12-31T20:20:59.865Z",
+      "ended": "2026-12-31T20:51:07.517Z",
       "turns": 0,
-      "api_calls": 126,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 374,
-        "output_tokens": 31519,
-        "cache_read_input_tokens": 17675602,
-        "cache_creation_input_tokens": 153390
+        "input_tokens": 380,
+        "output_tokens": 31963,
+        "cache_read_input_tokens": 18026766,
+        "cache_creation_input_tokens": 154498
       },
-      "peak_context_tokens": 175400
+      "peak_context_tokens": 176508
     }
   ],
   "log": {
-    "sha256": "3e9c108059842b0e2631dcfa11fc4800f71911b3f270a2d6a32d4a44735e8403",
-    "bytes": 3648847,
-    "lines": 6836,
+    "sha256": "bbad735e29f412a79dee24bf7ff9c35194a16ba93215b1409feae375f02b8c96",
+    "bytes": 3653776,
+    "lines": 6848,
     "gzip_bytes": null,
-    "cutId": "639bb196ff3fb00ac8f147cc7f7151e3d49d0addbbbdd792bda810be8a030c42",
+    "cutId": "e41dbabb7888149265b07b6c5aa5a43f0d5042529f2950796d80252e79f66221",
     "generation": 1,
     "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426"
   },
@@ -536,6 +536,14 @@
       "summary": "Record T1 admission and open the installer milestone",
       "body": "The writer accepted 471cab4ac02c with zero integrity errors. All 30 local tools matched. Guide links and the four selected targets passed in 421e9b9be9fd4fd2a7c3183b789d187c, with 249 matching replays.\n\n- Escapes none",
       "log_sha256": "3e9c108059842b0e2631dcfa11fc4800f71911b3f270a2d6a32d4a44735e8403"
+    },
+    {
+      "change_id": "wonxzpspxuwksxtqwysykmsmpkuqzvvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate pinned Ruff and Nextest installations by checkout requirements",
+      "body": "Read both archive pins from toolchains.toml. Preview and install local inputs through Factory, check digest and version before atomic publication, and keep prior versions available to other workspaces. Lint and measurement prefer the selected copy. Preserve the legacy Ruff path and Cargo fallback.\n\nRun 4f15dd23aa0144b6923270d5e634c385 passed 321 targets with 13 skips and 250 agreeing replays. Checked 30 tools, installed the real Ruff wheel, and tested two synthetic Nextest releases, tampering and failed publication. The slower suite remains outstanding.\n\n- Escapes esc-1985af9b18b14b2395d8fcd2f5eeabd2 and esc-467860701f054355a096b8432e744fa8. Changed selection matched. Quick guard files passed in 8b79b0fad0564e69a9d444271fbd16e1 with the slow rehearsal guard filtered.",
+      "log_sha256": "bbad735e29f412a79dee24bf7ff9c35194a16ba93215b1409feae375f02b8c96"
     }
   ],
   "logs": {
@@ -752,6 +760,15 @@
       "lines": 6836,
       "gzip_bytes": null,
       "cutId": "639bb196ff3fb00ac8f147cc7f7151e3d49d0addbbbdd792bda810be8a030c42",
+      "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426",
+      "generation": 1
+    },
+    "bbad735e29f412a79dee24bf7ff9c35194a16ba93215b1409feae375f02b8c96": {
+      "url": null,
+      "bytes": 3653776,
+      "lines": 6848,
+      "gzip_bytes": null,
+      "cutId": "e41dbabb7888149265b07b6c5aa5a43f0d5042529f2950796d80252e79f66221",
       "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426",
       "generation": 1
     }

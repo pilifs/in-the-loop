@@ -10,6 +10,14 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "Resolve an installation by tool, exact version, platform and archive digest.",
+      "tests": ["replay:source-lint:made-up/install"],
+      "rule": "lib/tools/toolchains.py::relative_path",
+      "origin": "synthetic",
+      "expected": "Changing the digest at the same version or changing the tool or version selects a separate executable."
+    },
+    {
+      "strategy": "replay",
       "claim": "Compare the exact development pin independently of compatibility bounds.",
       "tests": ["replay:source-lint:made-up/pins"],
       "rule": "lib/tools/toolchains.py::verdict",
@@ -48,12 +56,13 @@
       "strategy": "real boundary",
       "claim": "The command uses the verified executable and selects tracked paths accurately.",
       "tests": [
+        "lib/tools/test_source_lint.py::Lint.test_isolated_nextest_installations",
         "lib/tools/test_source_lint.py::Lint.test_install_is_pinned_and_scoped_then_the_real_cli_reads_a_standin",
         "lib/tools/test_source_lint.py::Lint.test_git_checkout_and_nul_delimited_paths"
       ],
       "reason": "A replay cannot establish executable permissions, atomic placement or actual Git path separation.",
       "alternative": "replay:source-lint:made-up/verdicts",
-      "shrink": "Use a single fake wheel, a mismatched archive, one tracked path and a sibling left untracked."
+      "shrink": "Use a single fake wheel, two tiny Nextest releases, a mismatched archive, one tracked path and a sibling left untracked."
     }
   ]
 }
