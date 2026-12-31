@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T21:23:29.520Z",
-  "duration_seconds": 766,
+  "ended": "2026-12-31T21:46:38.697Z",
+  "duration_seconds": 2155,
   "stats": {
-    "turns": 7,
-    "api_calls": 16,
-    "tool_calls": 41,
+    "turns": 13,
+    "api_calls": 51,
+    "tool_calls": 83,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 163913,
+    "peak_context_tokens": 314303,
     "usage": {
-      "input_tokens": 36,
-      "output_tokens": 29062,
-      "cache_read_input_tokens": 1696011,
-      "cache_creation_input_tokens": 144776
+      "input_tokens": 118,
+      "output_tokens": 72310,
+      "cache_read_input_tokens": 10734580,
+      "cache_creation_input_tokens": 295164
     }
   },
   "tools": {
-    "Bash": 38,
+    "Bash": 80,
     "Agent": 1,
     "ToolSearch": 1,
     "WebSearch": 1
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:10:43.743Z",
-      "ended": "2026-12-31T21:23:29.520Z",
-      "turns": 7,
-      "api_calls": 16,
+      "ended": "2026-12-31T21:46:38.697Z",
+      "turns": 13,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 29062,
-        "cache_read_input_tokens": 1696011,
-        "cache_creation_input_tokens": 144776
+        "input_tokens": 118,
+        "output_tokens": 72310,
+        "cache_read_input_tokens": 10734580,
+        "cache_creation_input_tokens": 295164
       },
-      "peak_context_tokens": 163913
+      "peak_context_tokens": 314303
     }
   ],
   "log": {
-    "sha256": "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc",
-    "bytes": 354188,
-    "lines": 317,
+    "sha256": "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449",
+    "bytes": 785251,
+    "lines": 681,
     "gzip_bytes": null,
-    "cutId": "bfea687cfbf09f56b70b6f2636075728b69a9ed917ed6d9ff26d98affe275d9c",
+    "cutId": "c53c29792d6c980770b167232af945c62218068477d941b114744c810f77284d",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -107,6 +107,30 @@
       "summary": "Record accepted tool release previews and their offline checks",
       "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
       "log_sha256": "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc"
+    },
+    {
+      "change_id": "xvnyvuuvvsoknxmwxpskwvokkzunoult",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check plugin tool requirements against pins and local evidence",
+      "body": "Use the catalog resolver for an exact provider or project binding. Compare operation-specific bounds with the manifest and local observations independently. Record source digests, report optional unpinned requirements, and keep the engine passive. The new pins-only mode skips all machine probes.\n\nRun 326822115d6e41e6b72e8114b60b3c5f on e732bd96eb2e passed 323 targets with 13 skips and 255 matching replays. Both new tests passed on the first attempt. Lint, links and inventory passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. The command inventory guard matched. Focused run 6664a932237a426f8193d006553db777 also passed.",
+      "log_sha256": "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1"
+    },
+    {
+      "change_id": "utpwkzvyxzypnxmrppkyosvuqmwrqvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted plugin tool checks and their evidence",
+      "body": "All T5 files in 83dcd524c8d6 match the tested workspace. The seven registered providers use one pinned interpreter. The optional Java queue reader has no toolchain pin. Tracker run 8a4ea23cd949409080bcb970e2ddcfd9 passed four targets and 255 replays.\n\n- Escapes none",
+      "log_sha256": "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1"
+    },
+    {
+      "change_id": "kvrplossxpmqqnyptvulosxmnztvnops",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Declare individual and parallel checkpoint scripts in toolchains.toml",
+      "body": "Expose the five develop checks, a parallel preflight and an explicit checkpoint through Factory. Pin the range and tested tree, keep review data private and refuse incomplete evidence, changed selections or a watcher stop. Use the existing recorded checkpoint path and verify develop afterward.\n\nThe real quick target passed in run 66d4cec9a43b4828a05df67a3eafcc40. Final changed run 366b638310214186a03a58305c764fdc passed 326 targets with 13 skips and 256 agreeing replays. All five new tests passed on the first attempt. Publication used stand-ins only. No push or slower suite ran.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Command inventory and action parity guards both matched.",
+      "log_sha256": "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449"
     }
   ],
   "logs": {
@@ -134,6 +158,24 @@
       "lines": 317,
       "gzip_bytes": null,
       "cutId": "bfea687cfbf09f56b70b6f2636075728b69a9ed917ed6d9ff26d98affe275d9c",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1": {
+      "url": null,
+      "bytes": 614169,
+      "lines": 495,
+      "gzip_bytes": null,
+      "cutId": "62a7631a03ce6e1af2e5c696214c05b2f25abb3e0747b0e4f2795a9513315a69",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449": {
+      "url": null,
+      "bytes": 785251,
+      "lines": 681,
+      "gzip_bytes": null,
+      "cutId": "c53c29792d6c980770b167232af945c62218068477d941b114744c810f77284d",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }

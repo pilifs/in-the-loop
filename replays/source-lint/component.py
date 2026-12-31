@@ -1,11 +1,12 @@
 """The same tool status and diagnostic stream should give the same lint verdict."""
 from pathlib import Path
 
+import plugin_tools
 import source_lint
 import toolchains
 import tool_updates
 
-WATCH = [source_lint, toolchains, tool_updates]
+WATCH = [plugin_tools, source_lint, toolchains, tool_updates]
 
 
 def history():
@@ -14,6 +15,8 @@ def history():
 
 
 def answer(given):
+    if isinstance(given, dict) and "plugin_tools" in given:
+        return [plugin_tools.assess(**item) for item in given["plugin_tools"]]
     if isinstance(given, dict) and "releases" in given:
         return [tool_updates.direction(*pair) for pair in given["releases"]]
     if isinstance(given, dict) and "sync" in given:

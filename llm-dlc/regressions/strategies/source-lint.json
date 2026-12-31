@@ -6,9 +6,28 @@
     "factory/commands/tools.py",
     "lib/tools/source_lint.py",
     "lib/tools/toolchains.py",
-    "lib/tools/tool_updates.py"
+    "lib/tools/tool_updates.py",
+    "lib/tools/plugin_tools.py"
   ],
   "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Compare plugin bounds with the declared pin and the observed version independently.",
+      "tests": ["replay:source-lint:made-up/plugin-tools"],
+      "rule": "lib/tools/plugin_tools.py::assess",
+      "origin": "synthetic",
+      "expected": "Compatible drift remains visible. A conflicting pin cannot be rescued by a local version. Missing probes and suffix ordering stay unknown."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use only the selected interface and operation declarations, with local evidence from reviewed probes.",
+      "tests": [
+        "lib/tools/test_source_lint.py::Lint.test_plugin_tools_bind_declarations_without_attaching_providers",
+        "lib/tools/test_source_lint.py::Lint.test_plugin_tools_reject_unmapped_and_conflicting_requirements_before_dispatch"
+      ],
+      "reason": "Version comparisons cannot establish selection provenance, declaration digests, probe scope or the absence of provider dispatch.",
+      "alternative": "replay:source-lint:made-up/plugin-tools"
+    },
     {
       "strategy": "replay",
       "claim": "Distinguish upgrades, unchanged pins and rollbacks for stable releases.",

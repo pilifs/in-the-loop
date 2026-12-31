@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T21:23:32.019Z",
-  "duration_seconds": 1764,
+  "ended": "2026-12-31T21:46:31.482Z",
+  "duration_seconds": 3143,
   "stats": {
     "turns": 8,
-    "api_calls": 53,
-    "tool_calls": 84,
+    "api_calls": 82,
+    "tool_calls": 112,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 421212,
+    "compactions": 1,
+    "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 112,
-      "output_tokens": 131439,
-      "cache_read_input_tokens": 13393666,
-      "cache_creation_input_tokens": 401792
+      "input_tokens": 170,
+      "output_tokens": 165454,
+      "cache_read_input_tokens": 22396168,
+      "cache_creation_input_tokens": 569552
     }
   },
   "tools": {
-    "Bash": 83,
+    "Bash": 111,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,38 @@
     {
       "index": 0,
       "started": "2026-12-31T20:54:08.442Z",
-      "ended": "2026-12-31T21:23:32.019Z",
+      "ended": "2026-12-31T21:37:24.326Z",
       "turns": 8,
-      "api_calls": 53,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 131439,
-        "cache_read_input_tokens": 13393666,
-        "cache_creation_input_tokens": 401792
+        "input_tokens": 146,
+        "output_tokens": 153142,
+        "cache_read_input_tokens": 20920610,
+        "cache_creation_input_tokens": 446482
       },
-      "peak_context_tokens": 421212
+      "peak_context_tokens": 465902
+    },
+    {
+      "index": 1,
+      "started": "2026-12-31T21:37:25.599Z",
+      "ended": "2026-12-31T21:46:31.482Z",
+      "turns": 0,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 12312,
+        "cache_read_input_tokens": 1475558,
+        "cache_creation_input_tokens": 123070
+      },
+      "peak_context_tokens": 144621
     }
   ],
   "log": {
-    "sha256": "f95c69ca0911776a5fb08a08b9c376f75a2abce6a9c353b364ba8396ae16544a",
-    "bytes": 1104982,
-    "lines": 640,
+    "sha256": "e03ceaedf91d501925498014c750b692add3478ed6d6132ab3062d9cd0e6d2b0",
+    "bytes": 1362421,
+    "lines": 906,
     "gzip_bytes": null,
-    "cutId": "2e9756c030ecee5f24043b616fb653abfddc18756d2a5f55e11d498a346c74e4",
+    "cutId": "fe0f5eaa3c4b39a86ad14dacd7100f0451fddff6f3a6046512359e1a5ab54f48",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -101,6 +115,14 @@
       "summary": "Record accepted tool release previews and their offline checks",
       "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
       "log_sha256": "f95c69ca0911776a5fb08a08b9c376f75a2abce6a9c353b364ba8396ae16544a"
+    },
+    {
+      "change_id": "kvrplossxpmqqnyptvulosxmnztvnops",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Declare individual and parallel checkpoint scripts in toolchains.toml",
+      "body": "Expose the five develop checks, a parallel preflight and an explicit checkpoint through Factory. Pin the range and tested tree, keep review data private and refuse incomplete evidence, changed selections or a watcher stop. Use the existing recorded checkpoint path and verify develop afterward.\n\nThe real quick target passed in run 66d4cec9a43b4828a05df67a3eafcc40. Final changed run 366b638310214186a03a58305c764fdc passed 326 targets with 13 skips and 256 agreeing replays. All five new tests passed on the first attempt. Publication used stand-ins only. No push or slower suite ran.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Command inventory and action parity guards both matched.",
+      "log_sha256": "e03ceaedf91d501925498014c750b692add3478ed6d6132ab3062d9cd0e6d2b0"
     }
   ],
   "logs": {
@@ -146,6 +168,15 @@
       "lines": 640,
       "gzip_bytes": null,
       "cutId": "2e9756c030ecee5f24043b616fb653abfddc18756d2a5f55e11d498a346c74e4",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "e03ceaedf91d501925498014c750b692add3478ed6d6132ab3062d9cd0e6d2b0": {
+      "url": null,
+      "bytes": 1362421,
+      "lines": 906,
+      "gzip_bytes": null,
+      "cutId": "fe0f5eaa3c4b39a86ad14dacd7100f0451fddff6f3a6046512359e1a5ab54f48",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

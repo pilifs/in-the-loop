@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-31T21:23:24.422Z",
-  "duration_seconds": 3988558,
+  "ended": "2026-12-31T21:25:02.017Z",
+  "duration_seconds": 3988655,
   "stats": {
-    "turns": 5567,
-    "api_calls": 26778,
-    "tool_calls": 26173,
+    "turns": 5568,
+    "api_calls": 26782,
+    "tool_calls": 26175,
     "tool_errors": 267,
     "compactions": 107,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 65474,
-      "output_tokens": 13517490,
-      "cache_read_input_tokens": 8318430956,
-      "cache_creation_input_tokens": 59446922
+      "input_tokens": 65484,
+      "output_tokens": 13519167,
+      "cache_read_input_tokens": 8319556185,
+      "cache_creation_input_tokens": 59458888
     }
   },
   "tools": {
-    "Bash": 25156,
+    "Bash": 25158,
     "SendMessage": 436,
     "Edit": 120,
     "ToolSearch": 107,
@@ -1642,24 +1642,24 @@
     {
       "index": 107,
       "started": "2026-12-31T20:06:29.962Z",
-      "ended": "2026-12-31T21:23:24.422Z",
-      "turns": 10,
-      "api_calls": 35,
+      "ended": "2026-12-31T21:25:02.017Z",
+      "turns": 11,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 22395,
-        "cache_read_input_tokens": 6965710,
-        "cache_creation_input_tokens": 262120
+        "input_tokens": 96,
+        "output_tokens": 24072,
+        "cache_read_input_tokens": 8090939,
+        "cache_creation_input_tokens": 274086
       },
-      "peak_context_tokens": 273799
+      "peak_context_tokens": 285765
     }
   ],
   "log": {
-    "sha256": "39c8cffa2fe9e8d11a8566a8cdcf22c862b84130d80e16f4250f3c182a0617f4",
-    "bytes": 134917372,
-    "lines": 166207,
+    "sha256": "3931334f8f9b93139d2d9c7850107b31dcab6c1cddb77ee00c876565f0cc6068",
+    "bytes": 134930574,
+    "lines": 166231,
     "gzip_bytes": null,
-    "cutId": "a2a51e67114c56346ff65afa0cdb1a50bc28cc6d5c63ed3fcb4c4f4aab1ce6f6",
+    "cutId": "210724016c12652c2a3f6a3d720de1749843fab794fe9424a45626859466c72e",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -61491,6 +61491,22 @@
       "summary": "Record accepted tool release previews and their offline checks",
       "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
       "log_sha256": "39c8cffa2fe9e8d11a8566a8cdcf22c862b84130d80e16f4250f3c182a0617f4"
+    },
+    {
+      "change_id": "xvnyvuuvvsoknxmwxpskwvokkzunoult",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check plugin tool requirements against pins and local evidence",
+      "body": "Use the catalog resolver for an exact provider or project binding. Compare operation-specific bounds with the manifest and local observations independently. Record source digests, report optional unpinned requirements, and keep the engine passive. The new pins-only mode skips all machine probes.\n\nRun 326822115d6e41e6b72e8114b60b3c5f on e732bd96eb2e passed 323 targets with 13 skips and 255 matching replays. Both new tests passed on the first attempt. Lint, links and inventory passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. The command inventory guard matched. Focused run 6664a932237a426f8193d006553db777 also passed.",
+      "log_sha256": "3931334f8f9b93139d2d9c7850107b31dcab6c1cddb77ee00c876565f0cc6068"
+    },
+    {
+      "change_id": "utpwkzvyxzypnxmrppkyosvuqmwrqvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted plugin tool checks and their evidence",
+      "body": "All T5 files in 83dcd524c8d6 match the tested workspace. The seven registered providers use one pinned interpreter. The optional Java queue reader has no toolchain pin. Tracker run 8a4ea23cd949409080bcb970e2ddcfd9 passed four targets and 255 replays.\n\n- Escapes none",
+      "log_sha256": "3931334f8f9b93139d2d9c7850107b31dcab6c1cddb77ee00c876565f0cc6068"
     }
   ],
   "logs": {
@@ -87693,6 +87709,15 @@
       "lines": 166207,
       "gzip_bytes": null,
       "cutId": "a2a51e67114c56346ff65afa0cdb1a50bc28cc6d5c63ed3fcb4c4f4aab1ce6f6",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "3931334f8f9b93139d2d9c7850107b31dcab6c1cddb77ee00c876565f0cc6068": {
+      "url": null,
+      "bytes": 134930574,
+      "lines": 166231,
+      "gzip_bytes": null,
+      "cutId": "210724016c12652c2a3f6a3d720de1749843fab794fe9424a45626859466c72e",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

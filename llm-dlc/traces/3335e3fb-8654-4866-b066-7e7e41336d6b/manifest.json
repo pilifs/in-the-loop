@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:22:42.739Z",
-  "ended": "2026-12-31T21:49:20.302Z",
-  "duration_seconds": 1598,
+  "ended": "2026-12-31T21:51:05.640Z",
+  "duration_seconds": 1703,
   "stats": {
     "turns": 6,
-    "api_calls": 45,
-    "tool_calls": 77,
+    "api_calls": 48,
+    "tool_calls": 80,
     "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 314473,
+    "peak_context_tokens": 321134,
     "usage": {
-      "input_tokens": 94,
-      "output_tokens": 84227,
-      "cache_read_input_tokens": 9290478,
-      "cache_creation_input_tokens": 292922
+      "input_tokens": 100,
+      "output_tokens": 86784,
+      "cache_read_input_tokens": 10240230,
+      "cache_creation_input_tokens": 299583
     }
   },
   "tools": {
-    "Bash": 76,
+    "Bash": 79,
     "ToolSearch": 1
   },
   "files_touched": [],
@@ -37,29 +37,45 @@
     {
       "index": 0,
       "started": "2026-12-31T21:22:42.739Z",
-      "ended": "2026-12-31T21:49:20.302Z",
+      "ended": "2026-12-31T21:51:05.640Z",
       "turns": 6,
-      "api_calls": 45,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 84227,
-        "cache_read_input_tokens": 9290478,
-        "cache_creation_input_tokens": 292922
+        "input_tokens": 100,
+        "output_tokens": 86784,
+        "cache_read_input_tokens": 10240230,
+        "cache_creation_input_tokens": 299583
       },
-      "peak_context_tokens": 314473
+      "peak_context_tokens": 321134
     }
   ],
   "log": {
-    "sha256": "928e989ed1fa3817de786497509e951339c5e9706b6c922533fd50aec66bffb5",
-    "bytes": 798082,
-    "lines": 596,
+    "sha256": "8da403032f08ae78c0801cd6ca6da905346d7c8a40a279a05b26b1f65f3198ce",
+    "bytes": 820940,
+    "lines": 622,
     "gzip_bytes": null,
-    "cutId": "ce745c114672aad847cbbaec151ec0ade3006556eb2a016b732366e23d81eebe",
+    "cutId": "6b7ee30be5ef7b58800b1580d9ca12f83e64db841fab32f2f1dec85a695e038f",
     "generation": 1,
     "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b"
   },
   "subagents": [],
   "commits": [
+    {
+      "change_id": "xvnyvuuvvsoknxmwxpskwvokkzunoult",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check plugin tool requirements against pins and local evidence",
+      "body": "Use the catalog resolver for an exact provider or project binding. Compare operation-specific bounds with the manifest and local observations independently. Record source digests, report optional unpinned requirements, and keep the engine passive. The new pins-only mode skips all machine probes.\n\nRun 326822115d6e41e6b72e8114b60b3c5f on e732bd96eb2e passed 323 targets with 13 skips and 255 matching replays. Both new tests passed on the first attempt. Lint, links and inventory passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. The command inventory guard matched. Focused run 6664a932237a426f8193d006553db777 also passed.",
+      "log_sha256": "fe04d9d6086600adc3bc636f47a146a5ff2cfa682bbfd239fd88c58642348a5e"
+    },
+    {
+      "change_id": "utpwkzvyxzypnxmrppkyosvuqmwrqvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted plugin tool checks and their evidence",
+      "body": "All T5 files in 83dcd524c8d6 match the tested workspace. The seven registered providers use one pinned interpreter. The optional Java queue reader has no toolchain pin. Tracker run 8a4ea23cd949409080bcb970e2ddcfd9 passed four targets and 255 replays.\n\n- Escapes none",
+      "log_sha256": "1835bc2f96b2864f4e515b6ed5d2e9ac5f42c2f5738c94300c2b6df14849a313"
+    },
     {
       "change_id": "urkrlrtuyzxnyktkxouswlwqzwuwzzkr",
       "commit_id": null,
@@ -91,42 +107,77 @@
       "summary": "Rehearse the move of a whole folder in a disposable copy",
       "body": "python3 factory/services/rehearse_move.py FOLDER copies the tools of a commit, moves one folder to its planned place and asks the code before and after the move: whether every file is tracked, the old names load the same modules, areas and borders hold, both sides list the same files for a handover, admission accepts the move and the next admission still refuses a closed module. It ends with what the moving commit has to edit by hand.\n\nfactory/base, factory/landing, factory/clients and factory/operational pass. factory/commands doesn't: its modules take ROOT from the package above, which H1 has to settle first. The plan says so, and that factory/clients goes one level deeper than its modules count.\n\nThe tools from before this work fail the same rehearsal. It also shows more than the previous commit said: where the rules had moved together with their checker, the next admission would have found no rules and compared nothing, without a word.\n\nThe rehearsal found one mistake in the previous commit. Borders took the old package for a used module once its files were forwards. That is fixed, with a test.\n\nVerified: 27 quick-test targets passed and 255 replays agreed (run 92c6d4c322fb4b34b644c47c88f7e883). The slower suite hasn't run. The rehearsal says nothing about shell scripts, services outside the checkout, Rust, Java or pinned jobs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "928e989ed1fa3817de786497509e951339c5e9706b6c922533fd50aec66bffb5"
+    },
+    {
+      "change_id": "xxplywzpoqltyokzotuslrwtutllkzsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the plugin tool checks and checkpoint scripts into both layouts",
+      "body": "Brings the preparation of both layouts (M1) onto the line at aa08fbd57519. One conflict needed judgment: the row of T5 and the rows of M1 stand next to each other in restructure.md. T5 is kept as done from the line, and M1 with its four parts from this work, now all prepared. The trace manifest was regenerated by the resolver.\n\nVerified on the merged tree: 371 quick-test targets passed and 257 replays agreed (run 0f59ff31303a4480ba6ce0fa3628e22c). The rehearsed moves of factory/base and factory/landing pass. The slower suite hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8da403032f08ae78c0801cd6ca6da905346d7c8a40a279a05b26b1f65f3198ce"
     }
   ],
   "logs": {
-    "708a58a94314904c29beaeb3ccde7e4db1fdda2a2f31b4a197b139c166b1a23a": {
+    "1835bc2f96b2864f4e515b6ed5d2e9ac5f42c2f5738c94300c2b6df14849a313": {
+      "bytes": 410374,
+      "lines": 282,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "054d891317008781477cb8d32624ab87161303d33f3e2716e6f6640e728c221b",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "530590df6ca8e2094e8b9b495cd2006e5d830c8825801c75709dd8dc440c3469": {
+      "bytes": 712249,
+      "lines": 521,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dea0d430e4c5584ab0450231261024384edf39d8043fb95d5d96b533df6c1888",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "708a58a94314904c29beaeb3ccde7e4db1fdda2a2f31b4a197b139c166b1a23a": {
       "bytes": 513710,
       "lines": 353,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "196f4fabbc4852219ab14ddfa362ef3679da0c8bfd5e0d4b96cabd18adafe5b3",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     },
     "8e7c18e084b6c084c99fddb1f75243926adea7587fbef1f2232e58cc2cb6ce99": {
-      "url": null,
       "bytes": 609855,
       "lines": 443,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "5713abb218a38ea44e6488b2fbe49510c2714bf1e9826afd1b8c5c9ee6bf8a7f",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     },
-    "530590df6ca8e2094e8b9b495cd2006e5d830c8825801c75709dd8dc440c3469": {
-      "url": null,
-      "bytes": 712249,
-      "lines": 521,
-      "gzip_bytes": null,
-      "cutId": "dea0d430e4c5584ab0450231261024384edf39d8043fb95d5d96b533df6c1888",
-      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
-      "generation": 1
-    },
     "928e989ed1fa3817de786497509e951339c5e9706b6c922533fd50aec66bffb5": {
-      "url": null,
       "bytes": 798082,
       "lines": 596,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ce745c114672aad847cbbaec151ec0ade3006556eb2a016b732366e23d81eebe",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "fe04d9d6086600adc3bc636f47a146a5ff2cfa682bbfd239fd88c58642348a5e": {
+      "bytes": 365173,
+      "lines": 254,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bcdb2badefc410d156bbab2ce2f43d9bab52bf2f3c19806940d8c5d90403ad78",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "8da403032f08ae78c0801cd6ca6da905346d7c8a40a279a05b26b1f65f3198ce": {
+      "url": null,
+      "bytes": 820940,
+      "lines": 622,
+      "gzip_bytes": null,
+      "cutId": "6b7ee30be5ef7b58800b1580d9ca12f83e64db841fab32f2f1dec85a695e038f",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     }

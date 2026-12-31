@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T21:23:27.317Z",
-  "duration_seconds": 272884,
+  "ended": "2026-12-31T21:47:07.630Z",
+  "duration_seconds": 274304,
   "stats": {
-    "turns": 14,
-    "api_calls": 420,
-    "tool_calls": 700,
-    "tool_errors": 12,
+    "turns": 16,
+    "api_calls": 512,
+    "tool_calls": 865,
+    "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 888606,
-      "output_tokens": 171351,
-      "cache_read_input_tokens": 103839586,
+      "input_tokens": 1016871,
+      "output_tokens": 207083,
+      "cache_read_input_tokens": 121955561,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 372,
-    "Bash": 310,
+    "exec": 462,
+    "Bash": 385,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T21:23:27.317Z",
-      "turns": 2,
-      "api_calls": 108,
+      "ended": "2026-12-31T21:47:07.630Z",
+      "turns": 4,
+      "api_calls": 200,
       "usage": {
-        "input_tokens": 129470,
-        "output_tokens": 30999,
-        "cache_read_input_tokens": 9306570,
+        "input_tokens": 257735,
+        "output_tokens": 66731,
+        "cache_read_input_tokens": 27422545,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 134492
+      "peak_context_tokens": 262044
     }
   ],
   "log": {
-    "sha256": "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57",
-    "bytes": 5650576,
-    "lines": 3281,
+    "sha256": "20bd7b8015723ebbe5222c47a337ab8303a056454817f00e146197349ba41e3b",
+    "bytes": 6808784,
+    "lines": 3976,
     "gzip_bytes": null,
-    "cutId": "6c85685b1bdf2269cddc27723505f4e1c37d156f4da9e4c3a94dd32e0aca4db8",
+    "cutId": "8a66f7b6fce0ad8641c670cdb0797bee837abd36710f6e4d58f5675d0ac835ad",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -173,6 +173,30 @@
       "summary": "Record accepted tool release previews and their offline checks",
       "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
       "log_sha256": "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57"
+    },
+    {
+      "change_id": "xvnyvuuvvsoknxmwxpskwvokkzunoult",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check plugin tool requirements against pins and local evidence",
+      "body": "Use the catalog resolver for an exact provider or project binding. Compare operation-specific bounds with the manifest and local observations independently. Record source digests, report optional unpinned requirements, and keep the engine passive. The new pins-only mode skips all machine probes.\n\nRun 326822115d6e41e6b72e8114b60b3c5f on e732bd96eb2e passed 323 targets with 13 skips and 255 matching replays. Both new tests passed on the first attempt. Lint, links and inventory passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. The command inventory guard matched. Focused run 6664a932237a426f8193d006553db777 also passed.",
+      "log_sha256": "328407cb6943c1732ea9a358b9eb9fb64b95aa9320bce0199eae4591270efd16"
+    },
+    {
+      "change_id": "utpwkzvyxzypnxmrppkyosvuqmwrqvsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted plugin tool checks and their evidence",
+      "body": "All T5 files in 83dcd524c8d6 match the tested workspace. The seven registered providers use one pinned interpreter. The optional Java queue reader has no toolchain pin. Tracker run 8a4ea23cd949409080bcb970e2ddcfd9 passed four targets and 255 replays.\n\n- Escapes none",
+      "log_sha256": "91e3ecf87da82c8a4d82ebf6d43a2dca2604f270d05f5ba1ec2d9b2e93e5495f"
+    },
+    {
+      "change_id": "kvrplossxpmqqnyptvulosxmnztvnops",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Declare individual and parallel checkpoint scripts in toolchains.toml",
+      "body": "Expose the five develop checks, a parallel preflight and an explicit checkpoint through Factory. Pin the range and tested tree, keep review data private and refuse incomplete evidence, changed selections or a watcher stop. Use the existing recorded checkpoint path and verify develop afterward.\n\nThe real quick target passed in run 66d4cec9a43b4828a05df67a3eafcc40. Final changed run 366b638310214186a03a58305c764fdc passed 326 targets with 13 skips and 256 agreeing replays. All five new tests passed on the first attempt. Publication used stand-ins only. No push or slower suite ran.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Command inventory and action parity guards both matched.",
+      "log_sha256": "20bd7b8015723ebbe5222c47a337ab8303a056454817f00e146197349ba41e3b"
     }
   ],
   "logs": {
@@ -281,6 +305,33 @@
       "lines": 3281,
       "gzip_bytes": null,
       "cutId": "6c85685b1bdf2269cddc27723505f4e1c37d156f4da9e4c3a94dd32e0aca4db8",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "328407cb6943c1732ea9a358b9eb9fb64b95aa9320bce0199eae4591270efd16": {
+      "url": null,
+      "bytes": 6041106,
+      "lines": 3559,
+      "gzip_bytes": null,
+      "cutId": "ef38932edef4e9ec0bb78bb4c5ddc45d18c8434ca585355fb07a1c2cd2f65605",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "91e3ecf87da82c8a4d82ebf6d43a2dca2604f270d05f5ba1ec2d9b2e93e5495f": {
+      "url": null,
+      "bytes": 6067670,
+      "lines": 3599,
+      "gzip_bytes": null,
+      "cutId": "a1d0d347dd60e89bd9240b91fc4bd1363f351fcf5058b076042e16c33de0e471",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "20bd7b8015723ebbe5222c47a337ab8303a056454817f00e146197349ba41e3b": {
+      "url": null,
+      "bytes": 6808784,
+      "lines": 3976,
+      "gzip_bytes": null,
+      "cutId": "8a66f7b6fce0ad8641c670cdb0797bee837abd36710f6e4d58f5675d0ac835ad",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

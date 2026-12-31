@@ -1,0 +1,112 @@
+{
+ "id": "made-up/plugin-tools",
+ "why": "A component bound, a development pin and a machine observation can disagree independently.",
+ "input": {
+  "plugin_tools": [
+   {
+    "bound": ">=3.9,<4",
+    "pin": {
+     "exact": "3.11.1"
+    },
+    "observation": {
+     "version": "3.10.2",
+     "state": "drift"
+    }
+   },
+   {
+    "bound": "==3.11",
+    "pin": {
+     "exact": "3.11.0"
+    },
+    "observation": {
+     "version": "3.11.0",
+     "state": "ok"
+    }
+   },
+   {
+    "bound": ">3.11,<=3.12",
+    "pin": {
+     "exact": "3.12"
+    },
+    "observation": {
+     "version": "3.11",
+     "state": "drift"
+    }
+   },
+   {
+    "bound": "<3.11",
+    "pin": {
+     "exact": "3.11"
+    },
+    "observation": {
+     "version": "3.10",
+     "state": "drift"
+    }
+   },
+   {
+    "bound": ">=1.2",
+    "pin": {
+     "exact": "1.2rc1"
+    },
+    "observation": {
+     "version": "1.2rc1",
+     "state": "ok"
+    }
+   },
+   {
+    "bound": ">=3.10",
+    "pin": {
+     "exact": "3.11"
+    },
+    "observation": {
+     "version": null,
+     "state": "missing"
+    }
+   },
+   {
+    "bound": ">=3.10",
+    "pin": {
+     "exact": "3.11"
+    },
+    "observation": null
+   }
+  ]
+ },
+ "answer": [
+  {
+   "state": "drift",
+   "pinMatches": true,
+   "localMatches": true
+  },
+  {
+   "state": "ok",
+   "pinMatches": true,
+   "localMatches": true
+  },
+  {
+   "state": "incompatible",
+   "pinMatches": true,
+   "localMatches": false
+  },
+  {
+   "state": "pin-conflict",
+   "pinMatches": false,
+   "localMatches": true
+  },
+  {
+   "state": "unknown-pin-version",
+   "pinMatches": null,
+   "localMatches": null
+  },
+  {
+   "state": "missing",
+   "pinMatches": true,
+   "localMatches": null
+  },
+  {
+   "state": "pin-only",
+   "pinMatches": true,
+   "localMatches": null
+  }
+ ]
+}

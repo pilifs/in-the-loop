@@ -1,0 +1,33 @@
+{
+  "id": "checkpoint-scripts",
+  "behavior": "Can this invocation request a checkpoint of the tested writer revision?",
+  "paths": [
+    "factory/commands/scripts.py",
+    "factory/services/checkpoint_scripts.py",
+    "factory/services/claim_review.py",
+    "lib/tools/script_targets.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Require exactly one pass for each of the five independent actions.",
+      "tests": ["replay:checkpoint-scripts:made-up/gates"],
+      "rule": "lib/tools/script_targets.py::passed",
+      "origin": "synthetic",
+      "expected": "Only the complete set succeeds. An empty, incomplete, duplicated or failing set cannot clear a checkpoint."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Pin the range, keep commands closed, wait for all checks and verify the remote after a recorded request.",
+      "tests": [
+        "factory/test_scripts.py::Scripts.test_manifest_and_cli_refuse_bypasses",
+        "factory/test_scripts.py::Scripts.test_parallel_checks_publish_only_the_tested_revision",
+        "factory/test_scripts.py::Scripts.test_failed_checks_movement_and_stop_file_prevent_publication",
+        "factory/test_scripts.py::Scripts.test_receipts_require_clean_first_pass_and_same_range",
+        "factory/test_scripts.py::Scripts.test_claim_inventory_and_line_review_fail_closed"
+      ],
+      "reason": "The replay starts after the observations. A barrier and stand-in commands check sequence, immutable selection, refusals, evidence and exact arguments without contacting a remote or reading private reviews.",
+      "alternative": "replay:checkpoint-scripts:made-up/gates"
+    }
+  ]
+}

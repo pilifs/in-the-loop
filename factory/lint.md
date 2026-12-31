@@ -65,6 +65,46 @@ environment. Some older installers follow moving releases. Check their results a
   Keep executable commands out of the manifest. Use `python3 factory lint toolchains.toml` to validate it
   without running the tools.
 
+## Check a plugin's tools
+
+```sh
+python3 factory tools plugin
+python3 factory tools plugin harness.codex --operation plan --pins-only
+python3 factory tools plugin --interface loop-review/v1 --project java --operation catalog --json
+```
+
+Factory checks the direct `[[external]]` declarations of providers in the
+[repository catalog](../.itl/plugins.toml). Each `name` refers to the same tool ID in
+[toolchains.toml](../toolchains.toml). Use the ID even when the installer's package has a different name.
+Keep compatibility bounds and the operations that need the dependency in the component manifest.
+Keep exact pins in the root manifest. A name without a pin stays `unpinned` and never becomes a command.
+
+Omit the ID for a catalog inventory, or use a provider ID or project binding as in
+[`itl plugins explain`](../engine/cli/README.md#see-which-plugins-a-repository-exposes).
+An operation filter checks only requirements that apply to that operation. For example, the
+[Java review adapter](../loops/java-formal-verification/runs/component.toml) uses Python for both
+operations. Its optional Factory queue reader applies only to `catalog`. It has no external tool pin.
+Factory leaves its presence unknown and reports the declared reduction if absent.
+
+The [Factory check](../lib/tools/plugin_tools.py) uses the catalog resolver without loading providers.
+By default it runs the same local checks as `tools show` once per distinct tool. Use `--pins-only`
+to avoid local probes. Neither mode installs tools, runs a provider, or determines permission to run it.
+The engine's catalog answers about availability and authorization stay unchanged.
+
+The `factory-plugin-tools/v1` JSON includes the catalog, component, interface and toolchain file
+digests, the selection method, applicable operations, and one pin and observation per tool.
+`pinMatches` and `localMatches` compare the declared bound independently. A null means the
+comparison is unknown. All comma-separated comparisons must hold. Numeric parts compare with
+trailing zeros ignored. A version suffix has no defined ordering against numeric bounds.
+
+- `ok` requires both the component bound and the local development pin to match. `pin-only`
+  checks the declared pin alone. A compatible local upgrade still reports `drift`.
+- `pin-conflict` means the pin violates the bound. `incompatible` means a local version does.
+  The tool observation retains the original result even if the pin also conflicts.
+- Exit 3 flags unresolved checks with `on_missing = "unavailable"`. An optional dependency with
+  `on_missing = "reduced"` remains visible without failing the check. Missing evidence alone
+  cannot establish whether a provider would work.
+
 ## Preview an upgrade or rollback
 
 For Ruff or Nextest, start with a reviewed stable release in `X.Y.Z` form and its published

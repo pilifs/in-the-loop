@@ -303,6 +303,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Send a guarded output | `llm-dlc/tools/publication_guard/__init__.py` `egress` | the guard's rehearsal | missing |
 | Accept a new public boundary | `llm-dlc/tools/publication_guard/gates.py` `acknowledge` | the guard's rehearsal | missing |
 | Install the guard | `llm-dlc/tools/publication_guard/__init__.py` `rehearsal` | the guard's rehearsal | missing |
+| Run the manifest checks and request the tested checkpoint | `factory/services/checkpoint_scripts.py` `publish` | watcher recording and checkpoint receipt | in part |
 | Request a checkpoint | `factory/landing/writer_publication.py` `request_checkpoint` | ledger | copied |
 | Push `develop` | `llm-dlc/tools/checkpoint.py` `_checkpoint` | checkpoint receipt | copied |
 | Accept that a later push covered a request | `factory/landing/writer_publication.py` `checkpoint_effect` | ledger | in part |
