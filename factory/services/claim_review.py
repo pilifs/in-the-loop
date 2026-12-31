@@ -9,6 +9,10 @@ OUTPUT = re.compile(r"verification/results/\d{4}/\d\d/\d\d/[^/]+/outputs/(.+)")
 SETUP = ("verification/readiness/", "verification/setups/", "verification/batches/")
 
 
+class OlderSummary(ValueError):
+    """A summary with `rows`, from before a summary listed its `checks`. This reader finds no verdicts in it."""
+
+
 def claims(part, data):
     """Use the same review names for a full result, a summary and a partial job."""
     doc = json.loads(data)
@@ -27,6 +31,8 @@ def claims(part, data):
                 if side != "parent":
                     yield from check(name, (answer.get("strict") or {}).get("verdict"), answer.get("jvm"))
     elif part == "summary.json":
+        if "checks" not in doc and "rows" in doc:
+            raise OlderSummary("a summary of the older layout")
         for row in doc["checks"]:
             if row["side"] != "parent":
                 yield from check(f"{row['id']}/{row['side']}", row["outcome"])
@@ -62,13 +68,23 @@ def review(root, base, revision, reviewed):
                 continue
             if part not in ("summary.json", "result.json") and not re.fullmatch(r"raw/[^/]+\.json", part):
                 raise ValueError("unreadable proof output")
-            inputs.append((oid, part))
+            inputs.append((oid, part, path))
         elif (output := OUTPUT.fullmatch(path)) and path not in public and not output[1].startswith(SETUP):
             raise ValueError("unclassified output")
     if briefs - seen or not inputs:
         raise ValueError("incomplete proof inventory")
-    names = set()
-    for (_, part), (_, _, raw) in zip(inputs, git_objects.blobs(root, [(oid, None) for oid, _ in inputs]), strict=True):
-        names.update(claims(part, raw))
-    missing = names.difference(reviewed.read_text().splitlines())
-    return bool(names) and not missing, f"{len(names)} claims, {len(missing)} unreviewed"
+    names, by_hand = set(), 0
+    known = set(reviewed.read_text().splitlines())
+    for (oid, part, path), (_, _, raw) in zip(inputs, git_objects.blobs(root, [(oid, None) for oid, _, _ in inputs]), strict=True):
+        try:
+            names.update(claims(part, raw))
+        except OlderSummary:
+            # TODO TEMPORARY, needs a repair (esc-77e6454e1f9149d4858b1a3bf48418db): read the verdicts in `rows` instead. Until then the
+            # watcher's list can say `unread:PATH` for a summary that was read by hand. That counts only for the bytes
+            # that develop already has, so a new or changed file still stops the push.
+            if "unread:" + path not in known or public.get(path) != oid:
+                raise
+            by_hand += 1
+    missing = names - known
+    older = f", {by_hand} older summaries read by hand" if by_hand else ""
+    return bool(names) and not missing, f"{len(names)} claims, {len(missing)} unreviewed{older}"

@@ -155,6 +155,26 @@ class Scripts(unittest.TestCase):
                 self.assertTrue(log.is_file())
                 self.assertEqual(os.environ.get("TMPDIR"), supplied)
 
+    # guards: esc-77e6454e1f9149d4858b1a3bf48418db
+    def test_an_older_summary_passes_only_if_it_was_read_by_hand_and_is_already_public(self):
+        path = "verification/experiments/proof-01-fixture/runs/a/b/"
+        rows = {path + "summary.json": TIP, path + "raw/other-current.json": BASE}
+        verdict, reviewed = '{"verdict":"violation"}', self.root / "reviewed"
+
+        def review(listed, public, summary='{"rows": []}'):
+            reviewed.write_text("other/current\n" + listed)
+            with patch.object(claim_review, "tree", side_effect=[rows, public]), \
+                 patch.object(claim_review.git_objects, "blobs", return_value=[(TIP, None, summary), (BASE, None, verdict)]):
+                return claim_review.review(self.root, BASE, TIP, reviewed)
+
+        listed = f"unread:{path}summary.json\n"
+        self.assertEqual(review(listed, rows), (True, "1 claims, 0 unreviewed, 1 older summaries read by hand"))
+        for case in (("", rows), (listed, {}), (listed, {path + "summary.json": BASE}), (path + "summary.json\n", rows)):
+            with self.subTest(case=case), self.assertRaises(claim_review.OlderSummary):
+                review(*case)
+        with self.assertRaises(KeyError):    # an unknown layout is never taken for the older one
+            review(listed, rows, '{"other": []}')
+
     def test_claim_inventory_and_line_review_fail_closed(self):
         path = "verification/experiments/proof-01-fixture/runs/a/b/"
         rows = {path + "result.json": TIP, path + "raw/other-current.json": BASE}
