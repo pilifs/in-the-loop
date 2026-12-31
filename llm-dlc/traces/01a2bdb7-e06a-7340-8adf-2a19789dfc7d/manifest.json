@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T23:14:26.320Z",
-  "duration_seconds": 279543,
+  "ended": "2026-12-31T23:15:19.681Z",
+  "duration_seconds": 279596,
   "stats": {
     "turns": 23,
-    "api_calls": 732,
-    "tool_calls": 1276,
+    "api_calls": 736,
+    "tool_calls": 1284,
     "tool_errors": 17,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 1297737,
-      "output_tokens": 288569,
-      "cache_read_input_tokens": 210024973,
+      "input_tokens": 1300347,
+      "output_tokens": 289345,
+      "cache_read_input_tokens": 212190688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 674,
-    "Bash": 583,
+    "exec": 678,
+    "Bash": 587,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T23:14:26.320Z",
+      "ended": "2026-12-31T23:15:19.681Z",
       "turns": 11,
-      "api_calls": 420,
+      "api_calls": 424,
       "usage": {
-        "input_tokens": 538601,
-        "output_tokens": 148217,
-        "cache_read_input_tokens": 115491957,
+        "input_tokens": 541211,
+        "output_tokens": 148993,
+        "cache_read_input_tokens": 117657672,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 540576
+      "peak_context_tokens": 543161
     }
   ],
   "log": {
-    "sha256": "bc7681dc231668a933a7955560d24124ed01fe52eb69f1abff0c211c5366c905",
-    "bytes": 9329257,
-    "lines": 5724,
+    "sha256": "3b99efa060eeec07b3b61bf59c45b6cde8bf7463b3e061a37a642cbb6afa60ed",
+    "bytes": 9357831,
+    "lines": 5750,
     "gzip_bytes": null,
-    "cutId": "a158e739903ecabd10a1df935dc74377c43c226c514767c5801dfc93d8e89bc8",
+    "cutId": "4e25cddfca2393f3bed57fec3a77caa60dc7930b15b730f33676e9430380383f",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -262,6 +262,14 @@
       "summary": "Keep Rust boundary checks independent and recognize checker shims",
       "body": "Give offline Cargo metadata 30 seconds and report failed, missing or malformed responses per workspace. Distinguish the old checker link and A3 forwarding workspace from two real candidates. Mark the original M1.5 work done and track pending follow-ups separately.\n\nThe new controls failed on e9aa5b65 in 33c8f2fda8864934b1f96e043e021cf7. Run c6907ad6be3443759d7592800c20f2c3 passed 590 tests and 264 replays. Seven layout cases agreed with the checker reader at 4c627249e2 using a stand-in Git reader. No slower suite ran.\n\n- Escapes esc-3c2579c4651f487ba1d3c613820b9cb2, esc-ec2f77db92fb48b7afd10b205180f7e2 and esc-3f1b6e35c37047e28860bed4013871c2. All three guard links matched.",
       "log_sha256": "bc7681dc231668a933a7955560d24124ed01fe52eb69f1abff0c211c5366c905"
+    },
+    {
+      "change_id": "wqlonosvyxsnmtwzolzlwmntzswxlwym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both Rust boundary regressions to the verified fix",
+      "body": "Run 59764113dd9e407ea27c0d2680c6a529 checked the change since e9aa5b65a11e. Both new controls passed on attempt one. All 593 tests and 264 replays passed.\n\n- Escapes esc-3c2579c4651f487ba1d3c613820b9cb2, esc-ec2f77db92fb48b7afd10b205180f7e2 and esc-3f1b6e35c37047e28860bed4013871c2. All three guard links matched.",
+      "log_sha256": "3b99efa060eeec07b3b61bf59c45b6cde8bf7463b3e061a37a642cbb6afa60ed"
     }
   ],
   "logs": {
@@ -469,6 +477,15 @@
       "lines": 5724,
       "gzip_bytes": null,
       "cutId": "a158e739903ecabd10a1df935dc74377c43c226c514767c5801dfc93d8e89bc8",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "3b99efa060eeec07b3b61bf59c45b6cde8bf7463b3e061a37a642cbb6afa60ed": {
+      "url": null,
+      "bytes": 9357831,
+      "lines": 5750,
+      "gzip_bytes": null,
+      "cutId": "4e25cddfca2393f3bed57fec3a77caa60dc7930b15b730f33676e9430380383f",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }
