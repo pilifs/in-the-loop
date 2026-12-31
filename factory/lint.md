@@ -1,7 +1,7 @@
 # Development tools and source lint
 
-From the repository root, start with the tools for your task. Lint is an explicit development check.
-Existing commit, test and admission checks continue independently.
+From the repository root, start with the tools for your task. `python3 factory change check` runs Ruff on the changed Python files. A finding stops it, and so does a missing Ruff.
+Other lint is an explicit development check. Commit and admission checks continue independently.
 
 ```sh
 python3 factory tools lint

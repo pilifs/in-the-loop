@@ -24,7 +24,8 @@ python3 factory job show --help    # one command explained
 ```
 
 Type it from the top of a checkout. Every workspace runs its own version. The CLI uses the standard library.
-See [development tools and source lint](lint.md) for the optional linters and the root
+`change check` includes Ruff for changed Python files.
+See [development tools and source lint](lint.md) for the other linters and the root
 [toolchain manifest](../toolchains.toml).
 
 `python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, results held for a person,

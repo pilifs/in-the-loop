@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T21:38:54.689Z",
-  "duration_seconds": 1691,
+  "ended": "2026-12-31T21:47:20.146Z",
+  "duration_seconds": 2196,
   "stats": {
-    "turns": 11,
-    "api_calls": 40,
-    "tool_calls": 68,
+    "turns": 13,
+    "api_calls": 52,
+    "tool_calls": 84,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 273720,
+    "peak_context_tokens": 315964,
     "usage": {
-      "input_tokens": 92,
-      "output_tokens": 60167,
-      "cache_read_input_tokens": 7506508,
-      "cache_creation_input_tokens": 254583
+      "input_tokens": 120,
+      "output_tokens": 72954,
+      "cache_read_input_tokens": 11048879,
+      "cache_creation_input_tokens": 296827
     }
   },
   "tools": {
-    "Bash": 65,
+    "Bash": 81,
     "Agent": 1,
     "ToolSearch": 1,
     "WebSearch": 1
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:10:43.743Z",
-      "ended": "2026-12-31T21:38:54.689Z",
-      "turns": 11,
-      "api_calls": 40,
+      "ended": "2026-12-31T21:47:20.146Z",
+      "turns": 13,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 60167,
-        "cache_read_input_tokens": 7506508,
-        "cache_creation_input_tokens": 254583
+        "input_tokens": 120,
+        "output_tokens": 72954,
+        "cache_read_input_tokens": 11048879,
+        "cache_creation_input_tokens": 296827
       },
-      "peak_context_tokens": 273720
+      "peak_context_tokens": 315964
     }
   ],
   "log": {
-    "sha256": "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da",
-    "bytes": 654902,
-    "lines": 557,
+    "sha256": "09a80dc2800d3134a926dfca497eaf6a422803d07594e09e731023cf0b600bc9",
+    "bytes": 791397,
+    "lines": 690,
     "gzip_bytes": null,
-    "cutId": "7f9c7429ba852b1a98f88462d54e615096d8494522b9447788e57c5f63fb1710",
+    "cutId": "8beed9720573a455fd275e675bf7523f7574f490aae010fb14615b58e442f814",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -131,6 +131,14 @@
       "summary": "Bring Python lint to zero findings and exclude saved evidence",
       "body": "Ruff reported 4,653 findings, mostly conventions of this repository or files kept as evidence. ruff.toml now selects rules that catch bugs and leftovers. It drops late imports, named lambdas, naming rules and loop closures (B023), whose 465 findings in maintained code were only sampled. Folders of saved evidence are excluded. Factory reads the same list, so a broad scope never counts a file that Ruff did not read. A file named on the command line is still checked.\n\nThe remaining findings are fixed or carry a reason on their line. Imports that other modules read through a module stay. Files whose SHA-256 a record names, and redactor.py, whose bytes are part of the key of cached scans, are unchanged and have exceptions in ruff.toml.\n\nOne finding was a real defect. The archive's custody report read UTC seal times as local time, so the age of what still waits was wrong on a machine outside UTC. A new test fails on the old line in one such zone and passes in three zones now.\n\nVerified with factory lint (2,112 Python files, 0 findings) and the changed-test run 82bf7512d7a94de08f3b2fd08717a5e2, 406 of 406 targets, with 255 agreeing replays. The slower suite has not run. Lint is not part of change check yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da"
+    },
+    {
+      "change_id": "pqnmqswwklmtpslpqtkvunuvktsnnymr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Ruff on changed Python files in change check",
+      "body": "Python lint is at zero findings, and nothing kept it there. factory change check now runs factory lint for Python whenever a Python file or ruff.toml changed, with the same --from scope as the other checks. A finding stops the check. So does a missing Ruff, because an unread file is not a clean one. Clippy builds both workspaces and stays a command of its own.\n\nA test required that no tool but the test runner receives --only. Lint has its own --only for its language, so the test now expects the exact lint command and keeps the rule for every other tool.\n\nVerified with a planted unused import, which stopped the check, and with change check itself, run 51ec5209e9384ab9a1dde768bd35d803, 324 of 324 targets and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "09a80dc2800d3134a926dfca497eaf6a422803d07594e09e731023cf0b600bc9"
     }
   ],
   "logs": {
@@ -176,6 +184,15 @@
       "lines": 557,
       "gzip_bytes": null,
       "cutId": "7f9c7429ba852b1a98f88462d54e615096d8494522b9447788e57c5f63fb1710",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "09a80dc2800d3134a926dfca497eaf6a422803d07594e09e731023cf0b600bc9": {
+      "url": null,
+      "bytes": 791397,
+      "lines": 690,
+      "gzip_bytes": null,
+      "cutId": "8beed9720573a455fd275e675bf7523f7574f490aae010fb14615b58e442f814",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }
