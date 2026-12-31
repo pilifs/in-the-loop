@@ -23,6 +23,7 @@ from unittest import mock
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+from factory.base import processes  # noqa: E402
 from factory.clients import agent_client  # noqa: E402
 from factory.clients import agy_client  # noqa: E402
 from factory.clients import codex_standin  # noqa: E402
@@ -1048,6 +1049,125 @@ print(json.dumps(dict(added=[])))
         self.assertEqual(code, 2)
         self.assertIn("no Codex model stands for claude-sonnet-5-6", err)
         self.assertEqual(self.calls(), [])
+
+
+class TheBinding(unittest.TestCase):
+    """What a session may be used for when its binding is damaged or its last turn has no recorded end. In process, and
+    nothing here may start a client."""
+
+    def setUp(self):
+        self.cwd = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.cwd / "state")}))
+        os.environ.pop("FEATURE_LOOP_REQUIRE_RESUME", None)
+        self.popen = self.enterContext(mock.patch.object(agent_client.subprocess, "Popen", side_effect=AssertionError("a client was started")))
+        self.session = str(uuid.uuid4())
+        self.path = self.cwd / "state" / f"{self.session}.json"
+        self.path.parent.mkdir()
+        self.me = processes.identity()
+        self.ended = {**self.me, "started": self.me["started"] - 1}  # its number was given out again
+
+    def ask(self, command, client="codex", *more):
+        out, err = io.StringIO(), io.StringIO()
+        named = [] if command in ("binding", "thread") else ["--client", client]
+        turn = ["--model", "claude-opus-5-6", "--effort", "high", "Go on."] if command == "run" else []
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = agent_client.main([command, *named, "--session", self.session, "--cwd", str(self.cwd), *more, *turn])
+        return code, out.getvalue(), err.getvalue()
+
+    def bound(self, client="codex", **fields):
+        self.path.write_text(json.dumps({"client": client, "thread": "t", "attempts": 2, "attempt": "kept/002.jsonl",
+                                         "last": {"ended": "earlier", "exit": 0, "result": True}, **fields}))
+        return self.path.read_bytes()
+
+    # guards: esc-950f3a695cb74196a88dea4d1cf83875
+    def test_a_damaged_binding_is_an_error_everywhere_and_never_a_new_conversation(self):
+        whole = self.bound()
+        for name, data in (("cut off", whole[:20]), ("empty", b""), ("no object", b"[]"), ("no thread", b'{"client": "codex"}'),
+                           ("no text", b"\xff\xfe"), ("a folder", None), ("a dead link", "link")):
+            self.path.unlink()
+            if data is None:
+                self.path.mkdir()
+            elif data == "link":
+                self.path.symlink_to("nowhere")
+            else:
+                self.path.write_bytes(data)
+            with self.subTest(name), self.assertRaisesRegex(agent_client.Problem, "is damaged"):
+                agent_client.binding(self.session, self.cwd)
+            if isinstance(data, bytes):
+                self.assertEqual(self.path.read_bytes(), data, "it is left as evidence")
+            if data is None:
+                self.path.rmdir()
+                self.path.touch()
+        self.path.unlink()
+        self.path.write_text("{cut")
+        for client in ("codex", "agy"):
+            for command in ("run", "exists", "thread", "binding", "reconcile", *(["compact"] if client == "codex" else [])):
+                with self.subTest(client=client, command=command):
+                    code, out, err = self.ask(command, client)
+                    self.assertEqual((code, out, self.path.read_text()), (2, "", "{cut"))
+                    self.assertIn("is damaged", err)
+        self.assertFalse((self.cwd / "state/attempts").exists())
+        self.path.unlink()  # never bound: only this is no session
+        self.assertEqual([self.ask(command)[0] for command in ("exists", "thread")], [1, 1])
+
+    def test_a_binding_damaged_during_a_turn_stays_unusable_after_it(self):
+        self.path.write_text("{cut")
+        agent_client.bind(self.session, self.cwd, attempts=3, last={"ended": "now"})
+        with self.assertRaisesRegex(agent_client.Problem, "is damaged"):
+            agent_client.binding(self.session, self.cwd)
+
+    # guards: esc-8fb31e026f804e918f05b18816822b1a
+    def test_while_a_process_of_an_open_turn_may_run_nothing_else_uses_the_conversation(self):
+        elsewhere = {**self.ended, "host": "another"}
+        for name, pending in (("host", dict(host=self.me, client=self.ended)), ("client", dict(host=self.ended, client=self.me)),
+                              ("client", dict(host=self.ended, client=elsewhere)), ("host", dict(host={"pid": 1}, client=None))):
+            for client in ("codex", "agy"):
+                before = self.bound(client, pending=pending)
+                for command in ("run", "reconcile", *(["compact"] if client == "codex" else [])):
+                    with self.subTest(name, client=client, command=command):
+                        code, out, err = self.ask(command, client)
+                        self.assertEqual((code, out), (2, ""))
+                        self.assertIn(f"turn 2 of session {self.session} may still be running: its {name}", err)
+                        self.assertEqual(self.path.read_bytes(), before)
+
+    # guards: esc-8fb31e026f804e918f05b18816822b1a
+    def test_a_missed_end_is_recorded_once_and_without_a_launch(self):
+        for client in ("codex", "agy"):
+            for theirs in (self.ended, {**self.me, "boot": "earlier"}, None):  # None: killed just before the launch
+                with self.subTest(client, theirs=theirs):
+                    self.bound(client, pending=dict(host=self.ended, client=theirs))
+                    code, out, err = self.ask("reconcile", client)
+                    self.assertEqual((code, json.loads(out)), (0, dict(client=client, session=self.session, thread="t", status="ready", recovered=True)))
+                    self.assertIn("the end of turn 2", err)
+                    now = json.loads(self.path.read_text())
+                    self.assertNotIn("pending", now)
+                    self.assertEqual((now["thread"], now["last"]), ("t", dict(ended=None, exit=None, result=None, missed="kept/002.jsonl")))
+                    kept = self.path.read_bytes()
+                    code, out, err = self.ask("reconcile", client)
+                    self.assertEqual((code, json.loads(out)["recovered"], err, self.path.read_bytes()), (0, False, "", kept))
+        self.assertEqual(self.ask("reconcile", "codex")[0], 2, "another client's session")
+
+    def test_a_turn_is_marked_before_its_client_starts_and_not_after_that_failed(self):
+        def start(*_, **__):  # the mark is there before any client is, or a host killed right now would leave none
+            self.marks.append(json.loads(self.path.read_text()))
+            raise FileNotFoundError(2, "No such file")
+        self.marks, self.popen.side_effect = [], start
+        for client in ("codex", "agy"):
+            with self.subTest(client):
+                self.bound(client)
+                code, _, err = self.ask("run", client)
+                self.assertEqual(code, 2)
+                self.assertIn("could not start", err)
+                self.assertEqual((self.marks[-1]["pending"], self.marks[-1]["attempts"]), (dict(host=self.me, client=None), 3))
+                self.assertEqual(self.ask("exists", client)[0], 0)
+                self.assertNotIn("pending", json.loads(self.path.read_text()))
+
+    def test_only_an_ended_process_is_gone(self):
+        for who, gone in ((self.me, False), (self.ended, True), ({**self.me, "boot": "earlier"}, True),
+                          ({**self.ended, "host": "another", "boot": "earlier"}, False), ({**self.ended, "space": 1}, False),
+                          ({**self.me, "pid": 2**22 + 1}, True), ({}, False), ({**self.me, "pid": "?"}, False)):
+            with self.subTest(who):
+                self.assertIs(processes.gone(who), gone)
 
 
 class AfterATurn(Fixture):

@@ -10,9 +10,8 @@ What a client can do differs, so each ability is an interface of its own that it
     harness-execution/v1     start resume cancel  a new conversation, the next turn of exactly the bound one, a stop
     harness-session/v1       inspect              absent, ready, unsettled or damaged, and the bound conversation
     harness-compaction/v1    compact              not agy, which compacts by itself and has no command for it
-    harness-recovery/v1      recover              only the offline workers: settle a finished turn and start nothing.
-                                                  Codex and agy keep no record that an end was missed. After an
-                                                  `incomplete` turn their session looks ready, and the host has to decide.
+    harness-recovery/v1      recover              settle a turn whose end was missed and start nothing. The offline
+                                                  workers know how it ended. Codex and agy only record the miss
     harness-events/v1        summarize            one closing result, the tools and the usage of a turn's stream
 
 A caller that asks for an ability the client lacks is refused by the catalog, before any code of the client is loaded.
@@ -21,6 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -47,6 +47,15 @@ class HarnessError(RuntimeError):
     """The operation was refused here, and no client was started for it."""
 
 
+def _event(line: str) -> dict | None:
+    """The event on a line of a stream, or None for anything else, such as a line that was cut off."""
+    try:
+        event = json.loads(line)
+    except ValueError:
+        return None
+    return event if isinstance(event, dict) else None
+
+
 def summarize(lines: Iterable[str]) -> dict:
     """How a turn ended, from its stream alone. Only one closing result at the very end settles it.
 
@@ -54,11 +63,7 @@ def summarize(lines: Iterable[str]) -> dict:
     was cut off and `ambiguous` one that goes on after its result: neither says whether the work was done."""
     events, broken = [], 0
     for line in lines:
-        try:
-            event = json.loads(line)
-        except ValueError:
-            event = None
-        if isinstance(event, dict):
+        if (event := _event(line)) is not None:
             events.append(event)
         elif line.strip():
             broken += 1
@@ -93,27 +98,30 @@ class Attempt:
 
     def __init__(self, argv: list[str], cwd: Path, env: dict):
         self.lines: list[str] = []
-        self._more = threading.Condition()
+        self._more, self._ended = threading.Condition(), False
         self._errors = tempfile.TemporaryFile("w+")
         self.process = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                        stderr=self._errors, text=True, start_new_session=True)
+                                        stderr=self._errors, text=True, errors="replace", start_new_session=True)
         self._reader = threading.Thread(target=self._read, daemon=True)
         self._reader.start()
 
     def _read(self):
-        for line in self.process.stdout:
-            with self._more:
-                self.lines.append(line)
+        try:
+            for line in self.process.stdout:
+                with self._more:
+                    self.lines.append(line)
+                    self._more.notify_all()
+        finally:
+            with self._more:  # said here, because this thread is still alive when a waiter wakes up
+                self._ended = True
                 self._more.notify_all()
-        with self._more:
-            self._more.notify_all()
 
     def saw(self, wanted: Callable[[dict], bool], timeout: float = GRACE) -> bool:
         """Wait until the stream has an event that WANTED accepts. False if it ended or the time ran out first."""
         def there():
-            return any(wanted(json.loads(line)) for line in self.lines if line.startswith("{"))
+            return any(wanted(event) for event in map(_event, self.lines) if event is not None)
         with self._more:
-            self._more.wait_for(lambda: there() or not self._reader.is_alive(), timeout)
+            self._more.wait_for(lambda: there() or self._ended, timeout)
             return there()
 
     def finish(self, timeout: float = 120) -> dict:
@@ -206,8 +214,8 @@ class Rehearsal:
     # harness-session/v1
 
     def inspect(self, session: str) -> dict:
-        """What the session is bound to. A file that is there and cannot be used is `damaged`, never `absent`:
-        for Codex and agy the command itself reads such a file as no session at all, and its next turn would start one."""
+        """What the session is bound to. A file that is there and cannot be used is `damaged`, never `absent`. A turn
+        without a recorded end makes it `unsettled`."""
         path, store = self.state / f"{session}.json", self.state / "offline" / session
         try:
             bound = json.loads(path.read_text())
@@ -216,15 +224,16 @@ class Rehearsal:
         if not isinstance(bound, dict) or not bound.get("thread"):
             status = "damaged" if os.path.lexists(path) or os.path.lexists(store) else "absent"
             return dict(status=status, client=None, thread=None, attempts=None)
-        usable = bound.get("client") == self.client and (
+        mine = bound.get("client") == self.client
+        usable = mine and not bound.get("pending") and (
             self.client in STANDINS or managed_worker.ready(bound, self.state, self.work, session))
-        status = "ready" if usable else "unsettled" if bound.get("status") == "pending" else "damaged"
+        status = "ready" if usable else "unsettled" if mine and (bound.get("pending") or bound.get("status") == "pending") else "damaged"
         return dict(status=status, client=bound.get("client"), thread=bound["thread"], attempts=bound.get("attempts"))
 
     # harness-execution/v1
 
-    def _turn(self, session, prompt, model, effort, thread=None) -> Attempt:
-        plan = harness_plan.propose(self.client, model, effort)
+    def _turn(self, session, prompt, model, effort, thread=None, catalog=None) -> Attempt:
+        plan = harness_plan.propose(self.client, model, effort, catalog=catalog)
         if plan["outcome"] != "proposed":
             raise HarnessError("; ".join(plan["reasons"]))
         args = ["run", "--client", self.client, "--session", session, "--model", model, "--effort", effort, "--cwd", str(self.work)]
@@ -236,20 +245,20 @@ class Rehearsal:
             env |= {"FEATURE_LOOP_REQUIRE_RESUME": thread}  # the command checks it again when it reads the binding
         return Attempt([sys.executable, str(COMMAND), *args, "--", prompt], self.work, env)
 
-    def start(self, session: str, prompt: str, model: str, effort: str) -> Attempt:
+    def start(self, session: str, prompt: str, model: str, effort: str, *, catalog=None) -> Attempt:
         """The first turn of a new conversation. A session that has or had one is refused."""
         found = self.inspect(session)
         if found["status"] != "absent":
             raise HarnessError(f"session {session} is {found['status']}: a new conversation would know nothing of the one it had")
-        return self._turn(session, prompt, model, effort)
+        return self._turn(session, prompt, model, effort, catalog=catalog)
 
-    def resume(self, session: str, thread: str, prompt: str, model: str, effort: str) -> Attempt:
+    def resume(self, session: str, thread: str, prompt: str, model: str, effort: str, *, catalog=None) -> Attempt:
         """The next turn of exactly THREAD, the conversation that the host recorded. Anything else is refused."""
         found = self.inspect(session)
         if not thread or found["status"] != "ready" or found["thread"] != thread or found["client"] != self.client:
             raise HarnessError(f"session {session} is {found['status']} with {found['client']} {found['thread']}, "
                                f"and not ready with {self.client} {thread}")
-        return self._turn(session, prompt, model, effort, thread)
+        return self._turn(session, prompt, model, effort, thread, catalog)
 
     def cancel(self, attempt: Attempt) -> dict:
         return attempt.cancel()
@@ -264,7 +273,8 @@ class Rehearsal:
         return dict(summarize(ran.stdout.splitlines()), exit=ran.returncode, said=ran.stderr.strip())
 
     def recover(self, session: str) -> dict:
-        """Settle a turn whose end the host did not see, from the worker's own records. Starts no client."""
+        """Settle a turn whose end the host did not see. Starts no client. An offline worker's own records say how it
+        ended. For Codex and agy the end is recorded as missed, once the turn's processes have ended."""
         ran = self._ask("reconcile", "--client", self.client, "--session", session)
         if ran.returncode:
             raise HarnessError(ran.stderr.strip())
@@ -272,17 +282,16 @@ class Rehearsal:
         return dict(status=found["status"], recovered=found["recovered"], thread=found.get("thread"))
 
 
-def implementations(rehearsal: Rehearsal) -> dict:
-    """The code behind each listed harness, bound to REHEARSAL. Loading it starts nothing."""
+def implementations(rehearsal: Rehearsal, catalog: itl_plugins.Catalog | None = None) -> dict:
+    """The code behind each listed harness, bound to REHEARSAL and to the CATALOG it was chosen from, so that a turn is
+    planned with the same entries. Loading it starts nothing."""
     def load():
-        found = dict(plan=lambda *request: harness_plan.propose(rehearsal.client, *request), verify=rehearsal.verify)
+        found = dict(plan=partial(harness_plan.propose, rehearsal.client, catalog=catalog), verify=rehearsal.verify)
         if rehearsal.client in SCRIPTED:
-            found |= dict(start=rehearsal.start, resume=rehearsal.resume, cancel=rehearsal.cancel, inspect=rehearsal.inspect,
-                          summarize=summarize)
+            found |= dict(start=partial(rehearsal.start, catalog=catalog), resume=partial(rehearsal.resume, catalog=catalog), cancel=rehearsal.cancel, inspect=rehearsal.inspect,
+                          summarize=summarize, recover=rehearsal.recover)
         if rehearsal.client in SCRIPTED and rehearsal.client != "agy":
             found["compact"] = rehearsal.compact
-        if rehearsal.client in agent_client.OFFLINE_CLIENTS:
-            found["recover"] = rehearsal.recover
         return found
     files = tuple(f"factory/clients/{name}.py" for name in ("harness_execution", "harness_plan", "agent_client"))
     return {harness_plugins.provider(rehearsal.client): itl_plugins.Implementation(load, files)}
@@ -290,5 +299,6 @@ def implementations(rehearsal: Rehearsal) -> dict:
 
 def attach(rehearsal: Rehearsal, interface: str, catalog: itl_plugins.Catalog | None = None) -> itl_plugins.Selection:
     """The operations of INTERFACE for the rehearsed client, or PluginError if its manifest does not list them."""
-    return (catalog or itl_plugins.load(ROOT)).attach(implementations(rehearsal), harness_plugins.provider(rehearsal.client),
+    catalog = catalog or itl_plugins.load(ROOT)
+    return catalog.attach(implementations(rehearsal, catalog), harness_plugins.provider(rehearsal.client),
                                                       interface=interface)

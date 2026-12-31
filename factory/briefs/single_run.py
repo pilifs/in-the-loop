@@ -796,7 +796,7 @@ def session_context(folder: Path, client: str, session: str) -> dict:
                 size = sum(n for n in map(usage.get, keys) if isinstance(n, int) and not isinstance(n, bool))
             if size:  # the client's own note, with every count at zero, says nothing of the context
                 return {"contextTokens": size, "basis": "the usage of its last model call"}
-    except (OSError, ValueError, TypeError, AttributeError) as e:
+    except (OSError, ValueError, TypeError, AttributeError, agent_client.Problem) as e:
         return {**unknown, "basis": f"the session's log could not be read ({type(e).__name__})"}
     return {**unknown, "basis": "its log holds no model call's usage"}
 

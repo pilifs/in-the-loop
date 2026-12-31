@@ -1,0 +1,63 @@
+{
+  "id": "esc-950f3a695cb74196a88dea4d1cf83875",
+  "date": "2026-12-31",
+  "head": "88ea9c1645d1674e4f7808f74babd17a52611b6b",
+  "firstFailure": "88ea9c1645d1674e4f7808f74babd17a52611b6b",
+  "stage": "automated checks",
+  "classification": "escape",
+  "component": "Session bindings of agent clients",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "llm-dlc/tools/feature-loop.sh"
+  ],
+  "symptom": "After the binding file of a Codex or Antigravity session was cut off, the next turn answered in a new conversation.",
+  "next": "Let a running loop meet a damaged binding and check that its watcher is told.",
+  "expected": "A binding file that is there and cannot be used stops the turn.",
+  "invariant": "A session that had a conversation never silently gets another one.",
+  "cause": "The reader answered None for a damaged file as it does for a session that never had one, and the loop took every failure for a fresh session.",
+  "miss": "missing scenario",
+  "whyMissed": "Tests changed or removed a binding. None left one that could not be read.",
+  "lesson": "Tell what is absent from what cannot be read before starting anything that depends on it.",
+  "strategy": "turn-binding",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+    "failure": "Both clients answered with another thread and a second launch.",
+    "fixed": "Every command exits 2, starts no client and leaves the file."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_damaged_binding_is_an_error_everywhere_and_never_a_new_conversation",
+      "strategy": "unit",
+      "claim": "Seven kinds of damage are told from an absent file, and every command of both clients refuses one.",
+      "control": "A session without a file is still reported as unbound.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_feature_loop.py::TheLoop.test_a_damaged_binding_stops_the_loop_before_a_turn",
+      "strategy": "tool",
+      "claim": "The loop starts no turn on a damaged binding.",
+      "control": "The refusal names the binding, and no attempt is written.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "factory/test_harness_execution.py::Turns.test_a_lost_changed_or_damaged_binding_never_becomes_a_new_conversation",
+      "strategy": "tool",
+      "claim": "The command refuses with a client at hand that would answer.",
+      "control": "After the file is restored the same thread goes on.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    }
+  ]
+}

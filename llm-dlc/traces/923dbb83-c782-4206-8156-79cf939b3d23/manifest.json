@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T21:46:15.051Z",
-  "duration_seconds": 3127,
+  "ended": "2026-12-31T22:00:42.455Z",
+  "duration_seconds": 3994,
   "stats": {
-    "turns": 8,
-    "api_calls": 81,
-    "tool_calls": 112,
+    "turns": 9,
+    "api_calls": 103,
+    "tool_calls": 145,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 168,
-      "output_tokens": 164566,
-      "cache_read_input_tokens": 22253070,
-      "cache_creation_input_tokens": 568031
+      "input_tokens": 216,
+      "output_tokens": 221526,
+      "cache_read_input_tokens": 27629108,
+      "cache_creation_input_tokens": 734419
     }
   },
   "tools": {
-    "Bash": 111,
+    "Bash": 144,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-31T21:37:25.599Z",
-      "ended": "2026-12-31T21:46:15.051Z",
-      "turns": 0,
-      "api_calls": 11,
+      "ended": "2026-12-31T22:00:42.455Z",
+      "turns": 1,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 11424,
-        "cache_read_input_tokens": 1332460,
-        "cache_creation_input_tokens": 121549
+        "input_tokens": 70,
+        "output_tokens": 68384,
+        "cache_read_input_tokens": 6708498,
+        "cache_creation_input_tokens": 287937
       },
-      "peak_context_tokens": 143100
+      "peak_context_tokens": 309488
     }
   ],
   "log": {
-    "sha256": "8897695a7859aad03283fcaf5add0d9158b899ecec3ab897721d1175ed930eba",
-    "bytes": 1356639,
-    "lines": 896,
+    "sha256": "616f81a5500010497a4f7d69803589d1637bc4f0db08518e3484c6f0463dadb4",
+    "bytes": 1832753,
+    "lines": 1145,
     "gzip_bytes": null,
-    "cutId": "4bdcbdbd55a234df301830ffacaed369c445d600fbdfe952fb3a598b5bea1d29",
+    "cutId": "85f126a910c6d8da2c0c66c6f048d750216ddf9afb2108c196190d1ffdcfc889",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -123,6 +123,14 @@
       "summary": "Rehearse agent turns through the plugin catalog with stand-ins",
       "body": "The catalog now says which client can start, resume, stop, compact or recover a turn, each as an interface of its own. factory/clients/harness_execution.py carries these out through agent_client.py, as the loops do, but only with the stand-ins of this checkout. Its environment is built from nothing and no setting leads to a live client. This is step P4 of restructure.md. The loops start live turns as before.\n\nA session that is missing, damaged or bound to another conversation is refused and never becomes a new one. A turn counts as settled only by one result at the end of its stream. The offline workers can settle a turn that ended without its host, and one that was cut off stays blocked and is not sent again.\n\nTwo gaps in today's command have to be closed before a live client goes this way. After a damaged binding file, a Codex or Antigravity turn without --require-thread starts another conversation. And after a killed host, their session looks ready although the end of the turn was missed. Both are described in factory/clients/README.md and left as they are here.\n\nAgent clients with several interfaces have to be asked for one of them. The test of the plugin tool checks and four commands in the guides named only the provider, so they now name harness-plan/v1.\n\nThis replaces fd86cb9f3896 and the merge d03ba11b7013 before it. They share two common ancestors with the line, which the writer refuses in a merge. This commit builds on the lint clean-up 592f439c028b, which has to land first.\n\nVerified with 16 tests over the four clients that have a stand-in. Ten rules of the adapter broken one at a time were each noticed by a test. The changed-test run ec882c911b924949b7e5cb3961656661 covers this commit and the lint clean-up together. It passed 408 of 408 targets and 256 replays agree. The slower suite has not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8897695a7859aad03283fcaf5add0d9158b899ecec3ab897721d1175ed930eba"
+    },
+    {
+      "change_id": "yknwzrpqwonrzxkqulpuollwnlrywuku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop turns on a damaged binding and after a killed host",
+      "body": "Two faults in agent_client.py could make a Codex or Antigravity session lose its conversation or share it. A damaged binding file was read as no session, so the next turn started a new conversation. And after the host of a turn was killed the session looked ready, so a second client could work in the conversation while the first still ran. Both happened with the stand-ins before the fix.\n\nA binding file that is there and cannot be used is now an error for every command, and the feature loop stops before its first turn. Each turn is marked in the binding before its client starts, with both processes that carry it. If the mark is left over, nothing else uses the conversation while either process may still run. After that the next turn records the end as missed and goes on by itself, so a loop can be restarted after a kill as before. The new reconcile for Codex and Antigravity does the same without a turn.\n\nAlso from a review of the turn rehearsal: another client's open turn counts as damaged and not as unsettled, a line that was cut off no longer breaks the wait for an event, and a turn is planned with the catalog it was chosen from. A race that could make that wait last its full 30 seconds is gone. P1 to P3 are on the line and marked as done in restructure.md with their commits and runs. Their writer receipts still say pending.\n\nVerified by the changed-test run 341aecee15c4409d86f51a86fb17f9e1 with 327 of 327 targets and 256 agreeing replays. 23 rules broken one at a time in throwaway copies were each noticed. The new unit tests take under 0.1 s each. The slower suite has not run. It holds 79 existing tests over 0.2 s in five files that use this command.\n\n- Escapes esc-950f3a695cb74196a88dea4d1cf83875 esc-8fb31e026f804e918f05b18816822b1a. Their guards ran in the same run. Open: a natural restart after a kill.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "616f81a5500010497a4f7d69803589d1637bc4f0db08518e3484c6f0463dadb4"
     }
   ],
   "logs": {
@@ -177,6 +185,15 @@
       "lines": 896,
       "gzip_bytes": null,
       "cutId": "4bdcbdbd55a234df301830ffacaed369c445d600fbdfe952fb3a598b5bea1d29",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "616f81a5500010497a4f7d69803589d1637bc4f0db08518e3484c6f0463dadb4": {
+      "url": null,
+      "bytes": 1832753,
+      "lines": 1145,
+      "gzip_bytes": null,
+      "cutId": "85f126a910c6d8da2c0c66c6f048d750216ddf9afb2108c196190d1ffdcfc889",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

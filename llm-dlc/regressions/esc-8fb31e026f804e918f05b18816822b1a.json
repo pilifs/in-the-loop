@@ -1,0 +1,64 @@
+{
+  "id": "esc-8fb31e026f804e918f05b18816822b1a",
+  "date": "2026-12-31",
+  "head": "88ea9c1645d1674e4f7808f74babd17a52611b6b",
+  "firstFailure": "88ea9c1645d1674e4f7808f74babd17a52611b6b",
+  "stage": "automated checks",
+  "classification": "escape",
+  "component": "Session bindings of agent clients",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "factory/clients/agy_client.py",
+    "factory/base/processes.py"
+  ],
+  "symptom": "After the host of a turn was killed the session looked ready, and a second client answered in the conversation while the first still ran.",
+  "next": "Read after_missed_end in the first loop that is restarted after a kill.",
+  "expected": "The missed end is recorded, and nothing else uses the conversation before the first client has ended.",
+  "invariant": "At most one client works in a conversation, and an end that nobody saw is never taken for one that was seen.",
+  "cause": "The binding was written when a turn began and again when it ended, without a mark in between.",
+  "miss": "missing scenario",
+  "whyMissed": "Tests stopped a turn through its host, which waits for the client. None killed the host alone.",
+  "lesson": "Kill the process that keeps the record and check what the next caller sees.",
+  "strategy": "turn-binding",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+    "failure": "With the first client alive the next turn answered in the same thread.",
+    "fixed": "It is refused until the client has ended and then names the missed attempt."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_while_a_process_of_an_open_turn_may_run_nothing_else_uses_the_conversation",
+      "strategy": "unit",
+      "claim": "A live or unknowable host or client blocks run, compact and reconcile.",
+      "control": "With both processes gone the next test settles the same record.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_missed_end_is_recorded_once_and_without_a_launch",
+      "strategy": "unit",
+      "claim": "The miss is recorded once, for both clients and also when the kill came before the launch.",
+      "control": "A second reconcile changes nothing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "factory/test_harness_execution.py::Turns.test_after_a_killed_host_the_conversation_waits_for_its_client_and_then_goes_on",
+      "strategy": "tool",
+      "claim": "With a real killed host the client is seen alive, then gone, and the thread goes on with the miss named once.",
+      "control": "The turn after it names no miss.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    }
+  ]
+}

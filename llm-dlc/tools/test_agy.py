@@ -547,8 +547,8 @@ print(json.dumps(dict(added=[])))
                       mock.patch("sys.stderr", new=io.StringIO()) as err):
                     observe = agent_client.event_observer(env, turn, 1, given, ["agy", "-p", "test"])
                     observe("supplied")
-                    agy_client._read_agy_stream(mock.Mock(), agy_client.kept_events(child, attempt), attempt, self.session, self.dir,
-                                                "local", "high", 1, None, None, turn, observe)
+                    agy_client._read_agy_stream(mock.Mock(after_missed=agent_client.after_missed), agy_client.kept_events(child, attempt),
+                                                attempt, self.session, self.dir, "local", "high", 1, None, None, turn, observe)
                     self.assertTrue(turn.ended)
                     observe("finished", 0, "success")
                 recorded = [dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows]

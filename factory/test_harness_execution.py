@@ -6,16 +6,19 @@ import signal
 import sys
 import subprocess
 import tempfile
+import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT / "lib/tools"))
+from child_processes import until  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 from engine.python import itl_plugins  # noqa: E402
 from factory.areas import load  # noqa: E402
+from factory.base import processes  # noqa: E402
 from factory.clients import agent_client, harness_execution as execution, harness_plan  # noqa: E402
 
 session_costs = load("factory.briefs.session_costs")
@@ -36,8 +39,8 @@ class Declared(unittest.TestCase):
         self.catalog = itl_plugins.load(ROOT)
 
     def test_a_missing_ability_is_refused_and_nothing_stands_in_for_it(self):
-        lacking = dict(claude=("execution", "session", "events", "compaction", "recovery"), codex=("recovery",),
-                       agy=("compaction", "recovery"), opencode=(), pi=())
+        lacking = dict(claude=("execution", "session", "events", "compaction", "recovery"), codex=(),
+                       agy=("compaction",), opencode=(), pi=())
         for client, missing in lacking.items():
             rehearsal = execution.Rehearsal(client, self.base / client)
             for name in ("plan", "instructions", "execution", "session", "events", "compaction", "recovery"):
@@ -51,6 +54,28 @@ class Declared(unittest.TestCase):
                         self.assertEqual(list(chosen.operations), list(chosen.report["operations"]))
                         self.assertEqual(chosen.report["answers"]["authorized"], "unknown")
             self.assertEqual(rehearsal.launches(), 0)
+
+    def test_a_turn_is_planned_with_the_catalog_it_was_chosen_from(self):
+        chosen = Mock(wraps=self.catalog)
+        rehearsal = execution.Rehearsal("codex", self.base / "one")
+        with (patch.object(itl_plugins, "load", side_effect=AssertionError("another catalog was read")),
+              patch.object(execution, "Attempt") as attempt):
+            turn = execution.attach(rehearsal, TURN, self.catalog).operations
+            turn["start"](str(uuid.uuid4()), "Do it.", *REQUEST["codex"])
+            attempt.assert_called_once()
+            code = execution.implementations(rehearsal, chosen)["harness.codex"].load()
+            code["plan"](*REQUEST["codex"])
+        chosen.explain.assert_called_once()
+
+    def test_waiting_for_an_event_passes_over_a_line_that_was_cut_off(self):
+        said = 'print("{cut")\nprint("[1]")\nprint(\'{"type": "result"}\')'
+        turn = execution.Attempt([sys.executable, "-c", said], self.base, {})
+        self.assertTrue(turn.saw(lambda event: event["type"] == "result"))
+        began = time.monotonic()
+        with patch.object(turn._reader, "is_alive", return_value=True):  # as it still is when it says that the stream ended
+            self.assertFalse(turn.saw(lambda event: event["type"] == "other"))
+        self.assertLess(time.monotonic() - began, 10)
+        self.assertEqual(turn.finish()["unreadable"], 2)
 
     def test_no_setting_of_the_caller_or_the_machine_leads_to_a_live_client(self):
         live = dict(AGENT_CLIENT_CODEX="/live/codex", AGENT_CLIENT_AGY="/live/agy", PATH="/live", CODEX_HOME="/live/home",
@@ -182,6 +207,7 @@ class Turns(unittest.TestCase):
         self.assertEqual((done["outcome"], done["compactions"], done["results"]), ("answered", 1, 1), done["said"])
         self.assertEqual((self.resume(thread).finish()["thread"], self.inspect(self.session)["status"]), (thread, "ready"))
 
+    # guards: esc-950f3a695cb74196a88dea4d1cf83875
     @cost("tool")
     def test_a_lost_changed_or_damaged_binding_never_becomes_a_new_conversation(self):
         for client in ("codex", "agy", "pi"):
@@ -192,11 +218,16 @@ class Turns(unittest.TestCase):
                 kept = path.read_text()
                 path.write_text("{cut")
                 self.assertEqual(self.inspect(self.session)["status"], "damaged")
+                if client != "pi":  # the command that the loops use refuses it as well
+                    self.assertEqual(self.command("run", "--client", client, "--session", self.session, "--model", self.request[0],
+                                                  "--effort", self.request[1], "Go on."), "")
                 self.refused(self.resume, thread, reason="is damaged")
                 self.refused(self.start, reason="is damaged")
                 path.write_text(json.dumps(dict(json.loads(kept), thread="another")))
                 self.refused(self.resume, thread, reason="and not ready with")
-                path.write_text(json.dumps(dict(json.loads(kept), client="claude")))
+                for open_turn in ({}, dict(status="pending"), dict(pending=dict(host=None))):  # no turn of this client to settle
+                    path.write_text(json.dumps(dict(json.loads(kept), client="claude", **open_turn)))
+                    self.assertEqual(self.inspect(self.session)["status"], "damaged")
                 self.refused(self.resume, thread, reason="and not ready with")
                 path.unlink()
                 self.refused(self.resume, thread, reason="is absent|is damaged")
@@ -231,6 +262,7 @@ class Turns(unittest.TestCase):
                     self.assertEqual((ended["outcome"], ended["results"]), (outcome, 1), ended)
                     self.assertNotEqual(ended["exit"], 0)
                     self.assertEqual((self.inspect(self.session)["thread"], self.rehearsal.launches()), (thread, 2))
+                    self.assertEqual(self.inspect(self.session)["status"], "ready")  # an end that was seen, good or bad
 
     @cost("tool")
     def test_a_finished_turn_that_the_host_missed_is_settled_without_another_launch(self):
@@ -270,19 +302,44 @@ class Turns(unittest.TestCase):
                 self.refused(self.resume, thread, reason="is unsettled")
                 self.refused(self.start, reason="is unsettled")
 
+    # guards: esc-8fb31e026f804e918f05b18816822b1a
     @cost("tool")
-    def test_a_killed_codex_host_leaves_an_open_end_that_only_the_host_can_see(self):
-        self.rehearse("codex")
-        thread = self.start().finish()["thread"]
-        self.rehearsal.script = "hang"
-        lost = self.resume(thread, "Wait.")
-        self.assertTrue(lost.saw(lambda event: event.get("subtype") == "init"))
-        os.killpg(lost.process.pid, signal.SIGKILL)
-        self.assertEqual(lost.finish()["outcome"], "incomplete")
-        # A gap to close before a live switch: the session looks ready, and nothing can settle the lost turn.
-        self.assertEqual(self.inspect(self.session)["status"], "ready")
-        with self.assertRaises(itl_plugins.PluginError):
-            execution.attach(self.rehearsal, "harness-recovery/v1")
+    def test_after_a_killed_host_the_conversation_waits_for_its_client_and_then_goes_on(self):
+        for client in ("codex", "agy"):
+            with self.subTest(client):
+                self.rehearse(client)
+                thread = self.start().finish()["thread"]
+                ask = ("run", "--client", client, "--session", self.session, "--model", self.request[0], "--effort", self.request[1], "Go on.")
+                recover = execution.attach(self.rehearsal, "harness-recovery/v1").operations["recover"]
+                self.rehearsal.script = "hang"
+                lost = self.resume(thread, "Wait.")
+                self.addCleanup(self.end, lost)
+                self.assertTrue(lost.saw(lambda event: event.get("subtype") == "init"))
+                lost.process.kill()  # the host alone. Its client works on
+                self.assertEqual(lost.finish()["outcome"], "incomplete")
+                self.rehearsal.script = "ok"
+                self.assertEqual(self.inspect(self.session)["status"], "unsettled")
+                self.refused(self.resume, thread, reason="is unsettled")
+                self.refused(recover, self.session, reason="its client, process [0-9]+, has not ended")
+                self.assertEqual((self.command(*ask), self.rehearsal.launches()), ("", 2))  # what the loops run refuses too
+                self.end(lost)
+                if client == "codex":
+                    self.assertEqual(recover(self.session), dict(status="ready", recovered=True, thread=thread))
+                    self.assertEqual(self.rehearsal.launches(), 2)
+                first, *_, last = map(json.loads, self.command(*ask).splitlines())  # a loop that starts again goes on by itself
+                self.assertEqual((first["thread_id"], last["subtype"], self.rehearsal.launches()), (thread, "success", 3))
+                self.assertIn(self.session, first["after_missed_end"])
+                self.assertNotIn("after_missed_end", json.loads(self.command(*ask).splitlines()[0]))
+                self.assertEqual(self.inspect(self.session)["status"], "ready")
+
+    def end(self, attempt):
+        """End what is left of a turn's processes, and wait until the system says so."""
+        try:
+            os.killpg(attempt.process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            return
+        client = json.loads((self.rehearsal.state / f"{self.session}.json").read_text()).get("pending", {}).get("client")
+        until(lambda: not client or processes.gone(client))
 
     @cost("tool")
     def test_the_stream_is_the_one_the_loops_read(self):

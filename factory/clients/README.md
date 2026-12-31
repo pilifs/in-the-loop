@@ -37,7 +37,7 @@ for a live client. No loop uses it.
 | `harness-session/v1` | `inspect` | no | yes | yes | yes |
 | `harness-events/v1` | `summarize` | no | yes | yes | yes |
 | `harness-compaction/v1` | `compact` | no | yes | no | yes |
-| `harness-recovery/v1` | `recover` | no | no | no | yes |
+| `harness-recovery/v1` | `recover` | no | records the miss | records the miss | yes |
 
 ```python
 from factory.clients.harness_execution import Rehearsal, attach
@@ -51,13 +51,28 @@ second = turn["resume"](session, first["thread"], "Go on.", "claude-opus-5-6", "
 - **An ability that is not listed is refused** before any code of the client is loaded. Nothing stands in for it.
 - **`resume` needs the thread that the host recorded.** With a missing, damaged or other binding it starts nothing.
 - **A turn is settled by one result at the end of its stream.** A cut stream is `incomplete`, a second result `ambiguous`.
-- **`recover` starts no client.** It settles a turn that ended without its host. One that was cut off stays blocked.
+- **`recover` starts no client.** An offline worker's records say how a turn ended without its host, and one that was cut
+  off stays blocked. For Codex and Antigravity it [records the miss](#after-a-killed-host-or-a-damaged-binding).
 
-Two gaps have to be closed before a live client goes this way. Both are in today's command.
+## After a killed host or a damaged binding
 
-1. If the binding file of a Codex or Antigravity session is damaged, `agent_client.py run` without `--require-thread`
-   reads it as no session and starts another conversation. `inspect` calls it `damaged` and refuses.
-2. If the host of a Codex or Antigravity turn is killed, its session looks ready, and no record says that the end was missed.
+`agent_client.py` keeps what a session is bound to in `agent-sessions/SESSION.json`. These rules hold for the turns of the
+loops as well as for the rehearsal.
+
+- **A damaged file is an error.** `run`, `compact`, `exists`, `thread`, `binding` and `reconcile` exit 2 and leave the file as
+  it is. The feature loop stops before its first turn. Until 2026-12-31 the next turn started a new conversation.
+- **A turn is marked as open before its client starts.** The mark names both processes by number, start time and boot.
+  It goes when the end is recorded, whether the turn answered, failed or was stopped.
+- **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it
+  beside the first. A process on another host counts as running, since nobody can see from here that it has ended.
+- **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and
+  its `.given.json` name the attempt in `after_missed_end`.
+
+To settle a turn without starting another one, use `reconcile`. It says that the end was missed, never what the turn did.
+
+```sh
+python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session"
+```
 
 ## Check the instruction sources
 

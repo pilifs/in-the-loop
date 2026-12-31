@@ -1,6 +1,6 @@
 schema = "itl-component/v1"
 id = "harness.agy"
-version = "1.1.0"
+version = "1.2.0"
 owner = "factory-clients"
 provides = [
   "harness-plan/v1",
@@ -8,6 +8,7 @@ provides = [
   "harness-execution/v1",
   "harness-session/v1",
   "harness-events/v1",
+  "harness-recovery/v1",
 ]
 public = ["factory.clients.harness_plan.propose", "factory.clients.harness_execution.attach"]
 effects = ["run-stand-in", "write-session-state"]
@@ -21,6 +22,6 @@ limits = [
 [[external]]
 name = "python"
 version = ">=3.11"
-for = ["plan", "verify", "start", "resume", "cancel", "inspect", "summarize"]
+for = ["plan", "verify", "start", "resume", "cancel", "inspect", "summarize", "recover"]
 optional = false
 on_missing = "unavailable"

@@ -39,7 +39,10 @@ def _session_binding_info(home: Path, folder: Path | None, client: str | None, s
         if not base or not base.is_dir():
             continue
         if client in ("codex", "agy"):
-            bound = agent_client.binding(session_id, base)
+            try:
+                bound = agent_client.binding(session_id, base)
+            except agent_client.Problem:  # damaged: not available, and no reason to lose the record
+                continue
             if bound:
                 info["bindingFile"] = f"llm-dlc/loop-summaries/agent-sessions/{session_id}.json"
                 if bound.get("thread"):
