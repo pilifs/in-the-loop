@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T22:10:07.753Z",
-  "duration_seconds": 275684,
+  "ended": "2026-12-31T22:10:53.238Z",
+  "duration_seconds": 275730,
   "stats": {
     "turns": 18,
-    "api_calls": 586,
-    "tool_calls": 1000,
+    "api_calls": 589,
+    "tool_calls": 1007,
     "tool_errors": 15,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 1089667,
-      "output_tokens": 231289,
-      "cache_read_input_tokens": 144157500,
+      "input_tokens": 1091236,
+      "output_tokens": 231906,
+      "cache_read_input_tokens": 145160689,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 533,
-    "Bash": 448,
+    "exec": 536,
+    "Bash": 452,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T22:10:07.753Z",
+      "ended": "2026-12-31T22:10:53.238Z",
       "turns": 6,
-      "api_calls": 274,
+      "api_calls": 277,
       "usage": {
-        "input_tokens": 330531,
-        "output_tokens": 90937,
-        "cache_read_input_tokens": 49624484,
+        "input_tokens": 332100,
+        "output_tokens": 91554,
+        "cache_read_input_tokens": 50627673,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 334001
+      "peak_context_tokens": 335532
     }
   ],
   "log": {
-    "sha256": "83f7d26835fa31b50959e52d93216f0381b7e53eecdad08666e51ea39192c9ce",
-    "bytes": 7475181,
-    "lines": 4579,
+    "sha256": "cd15a23ee8b176ab2ab2dcdaf5629ffbd49353e0049c28ed343b09e8cac862cc",
+    "bytes": 7496254,
+    "lines": 4601,
     "gzip_bytes": null,
-    "cutId": "08ad8b779ee4c8d1971d455980ccaf5308aea9eabfee6d4e0465a87d01b19f11",
+    "cutId": "635500d0fade753685c20d0bb195cbe58fe00c56bce00cf98be1567a168fc53e",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -222,6 +222,14 @@
       "summary": "Trace external Clippy spans to repository macro invocations",
       "body": "When the primary is outside the Cargo workspace, walk the expansion chain and keep the outermost repository call site. Normalize the file and both coordinates before deduplication. Preserve local primaries and diagnostics without a local caller.\n\nReproduced both core macro warnings with isolated assertions from the inventory revision. They now point to engine/cli/tests/agents.rs:801:13 and lib/src/jvm_witness.rs:1553:17. Run 28638ba206b145efa7913fce7f509ee4 passed 83 tests and 258 replays with no skips. The slower suite and full Cargo builds were not run.\n\n- Escapes esc-ed9df57d0d5d4211b68f0a4eaa974766. The macro replay differed on the original parser and matched with the fix.",
       "log_sha256": "83f7d26835fa31b50959e52d93216f0381b7e53eecdad08666e51ea39192c9ce"
+    },
+    {
+      "change_id": "kukoxqtzulzklxroztzlmplxltnqlqts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the macro location regression to its verified fix",
+      "body": "Run ea7f3c018c6c434d9a3f393d84c5b807 covered the parser change and record from 0f73ef0f9e81 with 83 tests and 258 matching replay cases.\n\n- Escapes esc-ed9df57d0d5d4211b68f0a4eaa974766. The mixed macro replay matched.",
+      "log_sha256": "cd15a23ee8b176ab2ab2dcdaf5629ffbd49353e0049c28ed343b09e8cac862cc"
     }
   ],
   "logs": {
@@ -384,6 +392,15 @@
       "lines": 4579,
       "gzip_bytes": null,
       "cutId": "08ad8b779ee4c8d1971d455980ccaf5308aea9eabfee6d4e0465a87d01b19f11",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "cd15a23ee8b176ab2ab2dcdaf5629ffbd49353e0049c28ed343b09e8cac862cc": {
+      "url": null,
+      "bytes": 7496254,
+      "lines": 4601,
+      "gzip_bytes": null,
+      "cutId": "635500d0fade753685c20d0bb195cbe58fe00c56bce00cf98be1567a168fc53e",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

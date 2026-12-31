@@ -13,7 +13,7 @@
   "symptom": "Two cloned_ref_to_slice_refs findings in separate workspaces were attributed to the same Rust core macro at line 45, column 24.",
   "expected": "Keep workspace primaries, otherwise report the outermost repository invocation with its own coordinates when available.",
   "evidence": "factory/lint.md#rust-macro-locations",
-  "next": "Check expansion chains before deduplicating across Cargo targets.",
+  "next": "Keep the expansion-chain control with Cargo output normalization.",
   "strategy": "source-lint",
   "invariant": "Distinct repository calls to one macro must remain distinct diagnostics.",
   "cause": "The normalizer read the primary span without inspecting its expansion chain.",
@@ -40,5 +40,6 @@
     "evidence": "factory/lint.md#rust-macro-locations",
     "failure": "Both invocations of the same macro in the engine stream collapsed to Rust core.",
     "fixed": "The repeated first call collapses and the nested invocation has its own repository location."
-  }
+  },
+  "fix": "4bbecbf8d905194eb40eda008041c45f356b6063"
 }
