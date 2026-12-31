@@ -15,13 +15,16 @@ python3 factory guide restructure.md#plugin-contracts
 
 ## Migration status
 
-**Next proposed step is P1.** Describe two existing readers in place. Show what each offers and needs
-without importing it. Preserve their commands and compare against their current answers before switching a caller.
+**Next proposed step is [P1a](#p1-one-catalog-with-two-kinds-of-consumer).** Describe Codex and Pi without launching either.
+Use Java and Pelican to check that the same resolver handles project-selected providers.
+The existing clients and review commands remain authoritative during the pilots.
 
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
 | --- | --- | --- | --- | --- |
-| P1 | Ready | — | Validate a data-only catalog and two local contracts. Exercise conflicts and unavailable dependencies. List and explain both readers offline. | Unassigned |
-| P2 | Waiting | P1 | Resolve the [two review adapters](#first-adoption) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Unassigned |
+| P1 | Ready | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | Unassigned |
+| P2 | Waiting | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Unassigned |
+| P3 | Waiting | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | Unassigned |
+| P4 | Waiting | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Unassigned |
 | M1 | Ready | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. | Unassigned |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
@@ -30,7 +33,7 @@ without importing it. Preserve their commands and compare against their current 
 | A2 | Waiting | A1 | Separate the generic runner and Java workload. Verify a job without a JDK, both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2 | Move the checker, examples and active Java workflow in separate slices. Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | H1 | Waiting | M1 | Relocate checks, libraries and command adapters by capability. Verify both entry paths and test selection before switching defaults. | Unassigned |
-| H2 | Waiting | H1, B1, C2, A2 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
+| H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
 | R1 | Waiting | A3, H2 | Account for remaining callers, record permanent compatibility routes and retire obsolete paths individually. | Unassigned |
 
 ### Leave a usable handoff
@@ -176,7 +179,7 @@ optional = false
 on_missing = "unavailable"
 ```
 
-In P1, `review-types/v1` names the host-supplied types in [run_review.py](loops/run_review.py).
+In P1b, `review-types/v1` names the host-supplied types in [run_review.py](loops/run_review.py).
 A JDK is unnecessary for this reader. Declare it on operations that actually run Java. Keep the host contract
 small enough that another provider can implement it without importing this repository's build tools.
 
@@ -209,8 +212,8 @@ bindings = { "loop-review/v1" = "pelican.run-review" }
 page_size = 8
 ```
 
-The `providers` table is the complete exposure list. A binding chooses one listed provider for a project
-and interface. Listing a plugin grants no authority to execute it. Discovery reads data only, follows
+The `providers` table is the complete exposure list. A project binding chooses one listed provider for an interface.
+A host can also request a listed provider by exact ID for a named client. Listing a plugin grants no authority to execute it. Discovery reads data only, follows
 no symlinks, scans no arbitrary folders and runs no project code. A repository without a catalog retains
 its existing commands and exposes no additional plugins. A broken declaration must give a diagnostic
 without falling back to an unlisted provider.
@@ -224,8 +227,8 @@ registered adapters. Never install or fetch code during discovery.
 ### Override levels
 
 Keep **exposure**, **selection**, **settings** and **permission** separate. Define legal settings, types,
-bounds and overridable levels in each interface contract. Use the first applicable provider binding from
-the project or repository default. An explicitly invalid selection fails. Only the root catalog may choose the allowed providers.
+bounds and overridable levels in each interface contract. For project selection, check the project binding first.
+An explicitly invalid selection fails. Only the root catalog may choose the allowed providers.
 The project binding wins over a repository-wide `[bindings]` entry. If neither exists, leave the interface
 unbound. For the pilot, an invocation can change settings but cannot switch providers.
 
@@ -262,12 +265,54 @@ dependency cannot be recovered, report the gap. Replay never dispatches work.
 
 ## First adoption
 
-**P1 starts with the shared [run review interface](loops/README.md#add-a-review-adapter).**
+**Start with agent CLI planning. Use run review for the first call through the registry.**
+These exercise two different selection rules. A brief already names a client. A review asks for the
+reader bound to one project. Both need the same contract validation, dependency diagnostics and explanation.
+Keep the current paths until the interfaces work and the [move checks](#before-a-move) pass.
+
+### P1 One catalog with two kinds of consumer
+
+1. **P1a · Codex and Pi.** Add `.itl/plugins.toml`, two component manifests and a data-only resolver.
+   Start with a queue-supported client and a fixture-only client. Use the existing
+   [Python client](engine/python/README.md) and its CLI export. Provide planned read-only
+   `itl plugins list`, `itl plugins check` and `itl plugins explain ID` with JSON answers from the
+   same library. Do not change how any command launches a worker.
+2. **P1b · Java and Pelican.** Add the [project bindings above](#at-the-repository-root). The same
+   resolver should work unchanged with a new contract definition and two more manifests. Verify one
+   interface with two project defaults, plus a repo without either project. A review-only consumer
+   needs no installed agent CLI.
+3. **Exit check.** From a nested directory in a clean consumer, identify the selected ID, version,
+   interface, source of settings, required operations and missing inputs. Compare with the root answer.
+   Check an empty catalog, conflicting bindings, invalid overrides, an unlisted provider, a dependency cycle
+   and a fixture that would fail if imported. Discovery must do zero imports of provider code, launches,
+   account probes, downloads, hook installations or queue writes. Report unchecked availability as unknown.
+
+For named providers use the exact ID selected by the host. Map the existing `client=codex` to
+`harness.codex` and `client=pi` to `harness.pi` in a compatibility adapter. Require catalog membership
+and the requested contract. All five clients keep their existing execution paths.
+A missing named binding never falls through to a project default. The existing host chooses the role
+and client before resolution. Keep this convention local to the build so the resolver has no list of client names.
+
+The following proposed entries extend the [root example](#at-the-repository-root). Keep the first
+descriptors beside the existing clients. Declare only `harness-plan/v1` initially. This requires no implementation move.
+
+```toml
+[providers."harness.codex"]
+manifest = "factory/clients/codex/component.toml"
+
+[providers."harness.pi"]
+manifest = "factory/clients/pi/component.toml"
+```
+
+### P2 Call the two review adapters
+
 The [Java](loops/java-formal-verification/runs/review.py) and
 [Pelican](loops/pelican-swarm-benchmark/runs/review.py) launchers already supply `catalog(root)`
-and `compare(root, left, right)`. Keep the existing `loop-review/v1` response, loop IDs, source digests
-and partial-coverage reporting. The host owns argument parsing and rendering. Use these existing commands
-to capture the controls.
+and `compare(root, left, right)` to the [shared reader](loops/README.md#add-a-review-adapter).
+Bind those functions in the trusted application using a small map from provider ID to implementation.
+Keep the host responsible for parsing arguments, selecting the input root, rendering and writing any output.
+A third-party application supplies its own map through the public API. No import string from a checkout
+selects executable code. The first operations return data only. Leave `browse` and file writes with the host.
 
 ```sh
 python3 loops/java-formal-verification/runs/review.py list --all --json
@@ -277,23 +322,69 @@ python3 loops/pelican-swarm-benchmark/runs/review.py compare cover-only cover-an
 ```
 
 At the baseline the lists returned 891 Java cards and three Pelican cards. Both comparisons reported
-complete coverage. Re-capture at the same pinned revision on both sides of the migration. Compare the
-individual IDs, phases, sources, digests, coverage flags and outcomes, since totals alone can agree by accident.
+complete coverage. Use identical pinned inputs through both routes. Compare `loop-review/v1` IDs,
+phases, sources, digests, partial coverage, outcomes, text limits, invalid IDs and exit codes.
+Change a default and prove that a pinned replay stays unchanged. Preserve both launchers and compare
+a third provider in a clean consumer before relying on the new route.
 
-1. Add the two manifests and the root catalog together with a validator. Provide read-only `itl plugins list`,
-   `itl plugins explain` and `itl plugins check` over the same library resolver. These commands are planned.
-   Start in the existing [Python client](engine/python/README.md) and its CLI export so the first version
-   works before the workspace move. Keep one resolver for both the library and CLI.
-   Verify nested-directory lookup, an empty catalog, two competing bindings, missing tools, invalid settings,
-   an unlisted provider and a fixture that would fail if imported during discovery.
-2. For P2, explicitly invoke each trusted reader through its binding. Compare the JSON controls, unfiltered
-   text limits, missing evidence, invalid IDs and exit codes. Change a default and prove that a pinned replay
-   stays unchanged. Keep existing launchers until callers have migrated.
-3. After that pilot, use [workload adapters](jobs/README.md#what-the-pipeline-owns-and-what-a-workload-owns)
-   as the first execution boundary. Replace the pipeline module passed as `core` with a narrow host interface.
-   Preserve legacy job routing, the generic default, resolution permissions and the operator's release rehearsal.
-   Then consider provider clients and cycle policies. Keep writer admission, redaction and publication authority
-   outside overrideable plugin selection.
+### P3 Plan a turn without starting it
+
+The proposed `harness-plan/v1` contract takes the selected client, requested model and effort,
+explicit capability requirements and the applicable model mappings. It returns a proposed plan or
+a reason for refusal. Include requested and effective values, provider identity, required tools and
+the reason for every adjustment. Keep model equivalences, role selection and reviewer independence
+in host policy. The same model reached through two different CLIs still belongs to one family. Changing the CLI alone cannot establish a different model family.
+
+Expose all five clients for this comparison. Check the proposed answers against
+[agent_client.plan](factory/clients/agent_client.py) and [managed_worker.plan](factory/clients/managed_worker.py)
+before substituting a caller. Preserve the existing command's JSON shape and exit behavior. Use the
+new explanation for extra metadata. Here are controls observed at `3dcfb27ded90`.
+
+| Client and request | Expected result |
+| --- | --- |
+| Claude Code, `claude-opus-5-6`, high | Preserve the requested model and effort. |
+| Codex, `claude-opus-5-6`, high | Map to `gpt-6.2-sol` and retain the original name. |
+| Antigravity (`agy`), `claude-fable-5-2`, max | Map to `gemini-4-carbon` and cap effort at high. |
+| Codex, `gpt-6.3-astra`, ultra | Accept. Check the Codex-only effort restriction separately on other clients. |
+| OpenCode and Pi, `fixture/local`, low | Accept offline only. Reject queued roles and live models. |
+
+Keep four facts distinct in the answer. A provider can be listed, support a request, have the required
+tools installed and be authorized for that particular role. Only the host can establish the last fact.
+Check [durable brief validation](factory/briefs/durable_brief.py), [queue settings](factory/briefs/queue_settings.py),
+[review selection](factory/briefs/run_record.py) and [run startup](factory/briefs/single_run.py) against
+the same requests. Include unknown clients, unmapped models, conflicting settings and stored bindings.
+Save representative inputs and expected decisions as replays. Resolve each difference before switching callers. No live calls are needed.
+
+### P4 Rehearse execution separately
+
+Split the stateful operations from planning. Exercise instruction verification, fresh launch, resume,
+compaction, cancellation and recovery through explicit capabilities using [stand-ins](factory/clients/README.md#exercise-the-four-queue-roles-offline).
+Preserve the difference between source checks and rendered instructions. Start with the existing
+[role fixtures](factory/harness_roles.py), [continuity tests](llm-dlc/tools/test_client_continuity.py)
+and [turn tests](llm-dlc/tools/test_agent_client.py). Verify missing and changed bindings, partial streams,
+one closing result, usage attribution, interrupted completion and recovery without a duplicate launch.
+A missing resume capability must never start a new conversation.
+
+The [shell loop](llm-dlc/tools/feature-loop.sh) launches Claude directly and uses the Python adapter
+for Codex and Antigravity. Preserve those paths while comparing plans and event streams. The host owns
+session bindings, permissions, sandboxing, budgets and dispatch. Keep OpenCode and Pi fixture-only.
+The Rust [foreground harness](engine/adapters/src/harness.rs) runs processes and the
+[hook clients](engine/cli/src/events/hooks.rs) describe recording. Neither determines queue eligibility.
+Live cutover requires a separate decision and evidence for the selected client and role.
+
+### Other extension points
+
+| Priority | Opportunity | Smallest useful contract and control |
+| --- | --- | --- |
+| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](jobs/workloads/generic.py) and [verification](jobs/workloads/verification.py). Replace access to the entire pipeline module with explicit host services. Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
+| Next reusable library rule | [Cycle decisions](factory/briefs/cycle_decision.py) | Return a disposition and its basis from supplied facts. Exercise [saved cycles](replays/cycles/) under two policies. Keep clocks, thresholds and dispatch in the host. |
+| When adding a test format | [Evidence readers](jobs/evidence.py) | Parse a supplied report or summary into counts and named outcomes. Keep the promise and pass decision with the runner. Check malformed reports, double counts and successful steps with zero tests. |
+| When adding an independent replay suite | [Replay components](replays/README.md) | Describe the existing `answer` function and its input schema separately from history access. Keep case IDs and reviewed digests stable. Preserve automatic coverage of repository tests. |
+| When adding a recording client | [Agent hooks](engine/cli/src/agents.rs) | Describe supported events and versions separately from turn execution. Exercise synthetic input and preserve explicit user activation. |
+
+Use ordinary configuration for [build profiles](jobs/profiles/README.md), prompts, model aliases and
+per-project settings. Add a plugin when a second implementation changes behavior behind a common contract.
+Keep writer admission, redaction, disclosure, approval and publication decisions outside plugin selection.
 
 ### Distribution check
 
