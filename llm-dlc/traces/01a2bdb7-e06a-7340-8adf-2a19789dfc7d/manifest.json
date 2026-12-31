@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T21:20:48.281Z",
-  "duration_seconds": 272725,
+  "ended": "2026-12-31T21:23:27.317Z",
+  "duration_seconds": 272884,
   "stats": {
     "turns": 14,
-    "api_calls": 402,
-    "tool_calls": 665,
-    "tool_errors": 11,
+    "api_calls": 420,
+    "tool_calls": 700,
+    "tool_errors": 12,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 878441,
-      "output_tokens": 168784,
-      "cache_read_input_tokens": 101518767,
+      "input_tokens": 888606,
+      "output_tokens": 171351,
+      "cache_read_input_tokens": 103839586,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 354,
-    "Bash": 293,
+    "exec": 372,
+    "Bash": 310,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T21:20:48.281Z",
+      "ended": "2026-12-31T21:23:27.317Z",
       "turns": 2,
-      "api_calls": 90,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 119305,
-        "output_tokens": 28432,
-        "cache_read_input_tokens": 6985751,
+        "input_tokens": 129470,
+        "output_tokens": 30999,
+        "cache_read_input_tokens": 9306570,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 124502
+      "peak_context_tokens": 134492
     }
   ],
   "log": {
-    "sha256": "54cd347a9a1540d4cb99fc0fe35aecb847aa51e99eafc6858b4afa758c82c2f2",
-    "bytes": 5542670,
-    "lines": 3152,
+    "sha256": "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57",
+    "bytes": 5650576,
+    "lines": 3281,
     "gzip_bytes": null,
-    "cutId": "b6474bd4683654e8e1804b614fc65ab6dbff6d6ef4ec5cd692414208ff61d1cd",
+    "cutId": "6c85685b1bdf2269cddc27723505f4e1c37d156f4da9e4c3a94dd32e0aca4db8",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -165,6 +165,14 @@
       "summary": "Preview managed tool upgrades and rollback with readiness keys",
       "body": "Derive Ruff and Nextest release proposals from the existing checked request. Use reviewed stable versions and archive digests, retain source restrictions and reject mismatched rollback inputs. Report both pins and immutable installation paths without touching the queue, files or installations.\n\nRun fd15685535284ad3ab6e2687caff60ab passed 322 targets with 13 skips. All 252 replays agreed. Round trips restored the original pins for both tools. Lint and guide checks passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. Command inventory guard matched in the changed run and focused run e214e8d46c15408a955c126a8606e46b.",
       "log_sha256": "54cd347a9a1540d4cb99fc0fe35aecb847aa51e99eafc6858b4afa758c82c2f2"
+    },
+    {
+      "change_id": "klwzmvrruwppuzpszsmxmuzotwtrnwnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted tool release previews and their offline checks",
+      "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
+      "log_sha256": "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57"
     }
   ],
   "logs": {
@@ -264,6 +272,15 @@
       "lines": 3152,
       "gzip_bytes": null,
       "cutId": "b6474bd4683654e8e1804b614fc65ab6dbff6d6ef4ec5cd692414208ff61d1cd",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57": {
+      "url": null,
+      "bytes": 5650576,
+      "lines": 3281,
+      "gzip_bytes": null,
+      "cutId": "6c85685b1bdf2269cddc27723505f4e1c37d156f4da9e4c3a94dd32e0aca4db8",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T21:20:54.611Z",
-  "duration_seconds": 1606,
+  "ended": "2026-12-31T21:23:32.019Z",
+  "duration_seconds": 1764,
   "stats": {
     "turns": 8,
-    "api_calls": 47,
-    "tool_calls": 78,
+    "api_calls": 53,
+    "tool_calls": 84,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 386273,
+    "peak_context_tokens": 421212,
     "usage": {
-      "input_tokens": 100,
-      "output_tokens": 118977,
-      "cache_read_input_tokens": 10941773,
-      "cache_creation_input_tokens": 366853
+      "input_tokens": 112,
+      "output_tokens": 131439,
+      "cache_read_input_tokens": 13393666,
+      "cache_creation_input_tokens": 401792
     }
   },
   "tools": {
-    "Bash": 77,
+    "Bash": 83,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-31T20:54:08.442Z",
-      "ended": "2026-12-31T21:20:54.611Z",
+      "ended": "2026-12-31T21:23:32.019Z",
       "turns": 8,
-      "api_calls": 47,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 118977,
-        "cache_read_input_tokens": 10941773,
-        "cache_creation_input_tokens": 366853
+        "input_tokens": 112,
+        "output_tokens": 131439,
+        "cache_read_input_tokens": 13393666,
+        "cache_creation_input_tokens": 401792
       },
-      "peak_context_tokens": 386273
+      "peak_context_tokens": 421212
     }
   ],
   "log": {
-    "sha256": "65419c504335739ff34e896984c78e7d5ab3048b479f9c46a5e8663320493bc8",
-    "bytes": 1034655,
-    "lines": 591,
+    "sha256": "f95c69ca0911776a5fb08a08b9c376f75a2abce6a9c353b364ba8396ae16544a",
+    "bytes": 1104982,
+    "lines": 640,
     "gzip_bytes": null,
-    "cutId": "b75b6c437b08128a699239e5a9f63e38701d286f96f947992fcd4ba2cd3d462d",
+    "cutId": "2e9756c030ecee5f24043b616fb653abfddc18756d2a5f55e11d498a346c74e4",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -93,6 +93,14 @@
       "summary": "Preview managed tool upgrades and rollback with readiness keys",
       "body": "Derive Ruff and Nextest release proposals from the existing checked request. Use reviewed stable versions and archive digests, retain source restrictions and reject mismatched rollback inputs. Report both pins and immutable installation paths without touching the queue, files or installations.\n\nRun fd15685535284ad3ab6e2687caff60ab passed 322 targets with 13 skips. All 252 replays agreed. Round trips restored the original pins for both tools. Lint and guide checks passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. Command inventory guard matched in the changed run and focused run e214e8d46c15408a955c126a8606e46b.",
       "log_sha256": "65419c504335739ff34e896984c78e7d5ab3048b479f9c46a5e8663320493bc8"
+    },
+    {
+      "change_id": "klwzmvrruwppuzpszsmxmuzotwtrnwnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted tool release previews and their offline checks",
+      "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
+      "log_sha256": "f95c69ca0911776a5fb08a08b9c376f75a2abce6a9c353b364ba8396ae16544a"
     }
   ],
   "logs": {
@@ -129,6 +137,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ee8fe6aea25cbe2aa0efc04087a2948a375f844141777d33a263d8535b4735c6",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "f95c69ca0911776a5fb08a08b9c376f75a2abce6a9c353b364ba8396ae16544a": {
+      "url": null,
+      "bytes": 1104982,
+      "lines": 640,
+      "gzip_bytes": null,
+      "cutId": "2e9756c030ecee5f24043b616fb653abfddc18756d2a5f55e11d498a346c74e4",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

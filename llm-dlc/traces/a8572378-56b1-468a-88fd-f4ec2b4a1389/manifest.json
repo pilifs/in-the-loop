@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T21:17:09.331Z",
-  "duration_seconds": 386,
+  "ended": "2026-12-31T21:23:29.520Z",
+  "duration_seconds": 766,
   "stats": {
-    "turns": 6,
-    "api_calls": 10,
-    "tool_calls": 30,
+    "turns": 7,
+    "api_calls": 16,
+    "tool_calls": 41,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 135295,
+    "peak_context_tokens": 163913,
     "usage": {
-      "input_tokens": 22,
-      "output_tokens": 20071,
-      "cache_read_input_tokens": 821577,
-      "cache_creation_input_tokens": 116158
+      "input_tokens": 36,
+      "output_tokens": 29062,
+      "cache_read_input_tokens": 1696011,
+      "cache_creation_input_tokens": 144776
     }
   },
   "tools": {
-    "Bash": 27,
+    "Bash": 38,
     "Agent": 1,
     "ToolSearch": 1,
     "WebSearch": 1
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:10:43.743Z",
-      "ended": "2026-12-31T21:17:09.331Z",
-      "turns": 6,
-      "api_calls": 10,
+      "ended": "2026-12-31T21:23:29.520Z",
+      "turns": 7,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 20071,
-        "cache_read_input_tokens": 821577,
-        "cache_creation_input_tokens": 116158
+        "input_tokens": 36,
+        "output_tokens": 29062,
+        "cache_read_input_tokens": 1696011,
+        "cache_creation_input_tokens": 144776
       },
-      "peak_context_tokens": 135295
+      "peak_context_tokens": 163913
     }
   ],
   "log": {
-    "sha256": "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4",
-    "bytes": 248797,
-    "lines": 231,
+    "sha256": "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc",
+    "bytes": 354188,
+    "lines": 317,
     "gzip_bytes": null,
-    "cutId": "fdac50462622b9d6094024df0a2a082cdeee622942ab307cedc5ca25f36e6933",
+    "cutId": "bfea687cfbf09f56b70b6f2636075728b69a9ed917ed6d9ff26d98affe275d9c",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -99,6 +99,14 @@
       "summary": "Preview managed tool upgrades and rollback with readiness keys",
       "body": "Derive Ruff and Nextest release proposals from the existing checked request. Use reviewed stable versions and archive digests, retain source restrictions and reject mismatched rollback inputs. Report both pins and immutable installation paths without touching the queue, files or installations.\n\nRun fd15685535284ad3ab6e2687caff60ab passed 322 targets with 13 skips. All 252 replays agreed. Round trips restored the original pins for both tools. Lint and guide checks passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. Command inventory guard matched in the changed run and focused run e214e8d46c15408a955c126a8606e46b.",
       "log_sha256": "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4"
+    },
+    {
+      "change_id": "klwzmvrruwppuzpszsmxmuzotwtrnwnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record accepted tool release previews and their offline checks",
+      "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
+      "log_sha256": "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc"
     }
   ],
   "logs": {
@@ -118,6 +126,15 @@
       "gzip_bytes": null,
       "cutId": "da7e1f99a4af7096cd6e5bd7a474ea86d6b0ef5510ad92eed11bcfd904912127",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389/agent-a4e4e4c05ce12d39e",
+      "generation": 1
+    },
+    "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc": {
+      "url": null,
+      "bytes": 354188,
+      "lines": 317,
+      "gzip_bytes": null,
+      "cutId": "bfea687cfbf09f56b70b6f2636075728b69a9ed917ed6d9ff26d98affe275d9c",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }
   },
