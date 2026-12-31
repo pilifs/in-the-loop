@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T23:12:39.244Z",
-  "duration_seconds": 7316,
+  "ended": "2026-12-31T23:13:35.857Z",
+  "duration_seconds": 7372,
   "stats": {
     "turns": 21,
-    "api_calls": 134,
-    "tool_calls": 184,
+    "api_calls": 135,
+    "tool_calls": 185,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 458716,
     "usage": {
-      "input_tokens": 314,
-      "output_tokens": 177549,
-      "cache_read_input_tokens": 35379104,
-      "cache_creation_input_tokens": 698531
+      "input_tokens": 316,
+      "output_tokens": 179779,
+      "cache_read_input_tokens": 35660364,
+      "cache_creation_input_tokens": 700183
     }
   },
   "tools": {
-    "Bash": 175,
+    "Bash": 176,
     "SendMessage": 3,
     "ToolSearch": 3,
     "Agent": 1,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-31T22:25:28.062Z",
-      "ended": "2026-12-31T23:12:39.244Z",
+      "ended": "2026-12-31T23:13:35.857Z",
       "turns": 3,
-      "api_calls": 43,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 52733,
-        "cache_read_input_tokens": 9009816,
-        "cache_creation_input_tokens": 259595
+        "input_tokens": 106,
+        "output_tokens": 54963,
+        "cache_read_input_tokens": 9291076,
+        "cache_creation_input_tokens": 261247
       },
-      "peak_context_tokens": 281262
+      "peak_context_tokens": 282914
     }
   ],
   "log": {
-    "sha256": "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd",
-    "bytes": 1724759,
-    "lines": 1566,
+    "sha256": "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942",
+    "bytes": 1732089,
+    "lines": 1575,
     "gzip_bytes": null,
-    "cutId": "13dd73889f3ac5428eaf14bb60932337d5cab9faf36ccf3bf706d2891b242c2d",
+    "cutId": "a76666d0057214cfcd38d9257984de0596f1a7450aeb6a6898d2fa3132d65e5c",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -211,6 +211,14 @@
       "summary": "Run Clippy on changed Rust workspaces in change check",
       "body": "Both workspaces are at zero findings, and change check now keeps them there. It leaves Clippy out with --only python, like the Rust tests. A planted finding stopped it after 5 seconds, build included.\n\nWhich files count is the linter's own rule, so the check starts exactly where Clippy has something to read. A first version had a list of its own. It started for the benchmark's Rust files, which Clippy leaves out, and missed clippy.toml in a workspace. A reviewer found that.\n\nThe tests of the commands, the linter and the quick selection pass, 80 in all.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd"
+    },
+    {
+      "change_id": "kktxyyunowsloopnuulsvtprxzxkrlov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "End a step check at the first condition that has no row",
+      "body": "A debug build compares each arithmetic step with Java's arithmetic at listed inputs. A path condition that depends on anything else leaves nothing to compare, but the check still read every other condition each time. Since proof-03 merged with proof-01, one test in lib/tests/loops.rs took 115 seconds this way, and every Rust check waited for it. It now takes 13, against 11.5 without step checks.\n\nThe answers are the same: one such condition already gave none. A stored row is also read without allocating. Release builds make these comparisons only where JVMCONTRACT_CHECK_STEPS is 1. The new test fails without the early exit. The record is esc-b8c23b919410495f9d13821d0869c99c. Filip approved this checker change by an Opus session.\n\nChange check run 10939c569deb4cf1b9ac68f6145d928b passed with all Rust tests of lib and 257 agreeing replays. Proof test box_office_examples_compare_as_their_boundary_diffs_say, which job 20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e could not start for lack of Gradle, passed on this tree in run bae26f7efbc340f484d1bb9217773f06. The slower suite has not run.\n\nThis is the change of 7cdc80e3a57c, put on the present line. The runs above tested it there.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942"
     }
   ],
   "logs": {
@@ -301,6 +309,15 @@
       "lines": 1566,
       "gzip_bytes": null,
       "cutId": "13dd73889f3ac5428eaf14bb60932337d5cab9faf36ccf3bf706d2891b242c2d",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942": {
+      "url": null,
+      "bytes": 1732089,
+      "lines": 1575,
+      "gzip_bytes": null,
+      "cutId": "a76666d0057214cfcd38d9257984de0596f1a7450aeb6a6898d2fa3132d65e5c",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }
