@@ -1,6 +1,6 @@
 """Load a copy of the writer's ledger into an ITL journal and compare the two.
 
-    python3 engine/work/ledger_load.py engine/target/release/itl .git/itl-writer-v1/events.sqlite
+    python3 core/engine/work/ledger_load.py core/engine/target/release/itl .git/itl-writer-v1/events.sqlite
 
 Reads the ledger once, to copy it, and the landing records that it names in Git. Everything else happens in a
 throwaway folder. Prints counts and differences, never the content of an event.

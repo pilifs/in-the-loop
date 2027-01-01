@@ -13,32 +13,38 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T18:14:26Z",
-  "duration_seconds": 468234,
+  "ended": "2027-01-01T18:51:43Z",
+  "duration_seconds": 470471,
   "stats": {
     "turns": 5,
-    "api_calls": 1172,
-    "tool_calls": 1681,
-    "tool_errors": 151,
+    "api_calls": 1223,
+    "tool_calls": 1795,
+    "tool_errors": 168,
     "compactions": 10,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 10892538,
-      "output_tokens": 1930190,
-      "cache_read_input_tokens": 295727450,
+      "input_tokens": 11124553,
+      "output_tokens": 1978078,
+      "cache_read_input_tokens": 312750147,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 712,
-    "Read": 589,
-    "Edit": 170,
+    "Bash": 747,
+    "Read": 651,
+    "Edit": 177,
     "Write": 84,
-    "update_steps": 75,
-    "manage_task": 50,
+    "update_steps": 82,
+    "manage_task": 53,
     "schedule": 1
   },
   "files_touched": [
+    "core/engine/examples/timeout.rs",
+    "core/engine/tools/crowd.py",
+    "core/engine/tools/power_cut.py",
+    "core/engine/tools/recorder_probe.py",
+    "core/engine/tools/work_probe.py",
+    "core/engine/work/ledger_load.py",
     "factory/briefs/queue_keeping.py",
     "factory/briefs/upcoming_work.py",
     "factory/commands/open_jobs.py",
@@ -254,24 +260,24 @@
     {
       "index": 10,
       "started": "2027-01-01T17:31:39Z",
-      "ended": "2027-01-01T18:14:26Z",
+      "ended": "2027-01-01T18:51:43Z",
       "turns": 0,
-      "api_calls": 81,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 340351,
-        "output_tokens": 74973,
-        "cache_read_input_tokens": 11970088,
+        "input_tokens": 572366,
+        "output_tokens": 122861,
+        "cache_read_input_tokens": 28992785,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 263212
+      "peak_context_tokens": 447381
     }
   ],
   "log": {
-    "sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf",
-    "bytes": 13415244,
-    "lines": 3097,
+    "sha256": "575e4584ba8ccadbba7eca2369e1ecef406ee8dbf3f08c6d59b49536b63f57a9",
+    "bytes": 13997586,
+    "lines": 3268,
     "gzip_bytes": null,
-    "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
+    "cutId": "51a80d4849d5fc38baa832916fd60b1eb4177b81af461ab3a02ad8f17198b5ba",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -460,6 +466,14 @@
       "summary": "Merge develop ed1053510548 into Q261 candidate and reconcile restructure.md",
       "body": "Merge develop ed1053510548f1bedf80b38feab896fd1c985263 (including ink-q322 and lab-q277) into reviewed Q261 candidate 928ce14b5b54de4496340ee3c04539060299fa19. Keep Q261 rows alongside P3.2, P4.4, P4.5, and A1.3-A1.5 from the line, fix P4.2 commit prefix typo to 98c1147d093e, and resolve generated trace records with merge_resolution.py. Only restructure.md and trace records changed; no new test series run per delivery 5cb78c1507d7.",
       "log_sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf"
+    },
+    {
+      "change_id": "osqzwppmxvzvlwywyloytlouuqotpouu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update core/engine usage paths in engine tools and timeout example",
+      "body": "Correct the old engine/Cargo.toml, engine/target, and engine/ script usage lines in crowd.py, power_cut.py, recorder_probe.py, work_probe.py, ledger_load.py, and examples/timeout.rs after the C1.5 move to core/engine/.",
+      "log_sha256": "575e4584ba8ccadbba7eca2369e1ecef406ee8dbf3f08c6d59b49536b63f57a9"
     }
   ],
   "logs": {
@@ -658,6 +672,15 @@
       "lines": 3097,
       "gzip_bytes": null,
       "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "575e4584ba8ccadbba7eca2369e1ecef406ee8dbf3f08c6d59b49536b63f57a9": {
+      "url": null,
+      "bytes": 13997586,
+      "lines": 3268,
+      "gzip_bytes": null,
+      "cutId": "51a80d4849d5fc38baa832916fd60b1eb4177b81af461ab3a02ad8f17198b5ba",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
