@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T20:10:04.961Z",
-  "duration_seconds": 948622,
+  "ended": "2027-01-01T20:11:27.291Z",
+  "duration_seconds": 948704,
   "stats": {
     "turns": 163,
-    "api_calls": 4853,
-    "tool_calls": 7257,
+    "api_calls": 4854,
+    "tool_calls": 7258,
     "tool_errors": 86,
     "compactions": 62,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10126,
-      "output_tokens": 10285326,
-      "cache_read_input_tokens": 1648001621,
-      "cache_creation_input_tokens": 32526486
+      "input_tokens": 10128,
+      "output_tokens": 10286299,
+      "cache_read_input_tokens": 1648548803,
+      "cache_creation_input_tokens": 32528433
     }
   },
   "tools": {
-    "Bash": 7051,
+    "Bash": 7052,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 33,
@@ -964,24 +964,24 @@
     {
       "index": 62,
       "started": "2027-01-01T19:10:13.798Z",
-      "ended": "2027-01-01T20:10:04.961Z",
+      "ended": "2027-01-01T20:11:27.291Z",
       "turns": 2,
-      "api_calls": 106,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 236,
-        "output_tokens": 108884,
-        "cache_read_input_tokens": 36089200,
-        "cache_creation_input_tokens": 525022
+        "input_tokens": 238,
+        "output_tokens": 109857,
+        "cache_read_input_tokens": 36636382,
+        "cache_creation_input_tokens": 526969
       },
-      "peak_context_tokens": 547184
+      "peak_context_tokens": 549131
     }
   ],
   "log": {
-    "sha256": "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a",
-    "bytes": 67935371,
-    "lines": 56379,
+    "sha256": "7f0d65e96aeed6cf1f7e781196e02f21d6a3b4e0a4ab5f1089430315426d24d9",
+    "bytes": 67942553,
+    "lines": 56388,
     "gzip_bytes": null,
-    "cutId": "eaa5f9deeef929024a0e64205f0c6caa0b60e7a23630481f6e1e679918cd01b5",
+    "cutId": "36ad6e840aa488a795345215bd3aa54ecf83ed99fcd17492b14425b06da4094b",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3884,6 +3884,14 @@
       "summary": "Move the brief intake code to planning/intake",
       "body": "Three files move from factory/briefs to planning/intake: brief_inbox, brief_intake and intake_delivery. They watch the inbox, preview a draft and admit it. Each old name leads to the same module, so imports, commands and saved paths keep working. Nothing in the code changes, and the watched inbox stays at briefs/inbox.\n\nWith the files go their known links in factory/borders.py and the paths in the list of actions.\n\nChecked: the rehearsal passes on the parent, 14 of 14. The workflow replay matches its baseline. Guide links, lint and the test register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a"
+    },
+    {
+      "change_id": "zvmvpolutktxlnqktsqromkvlxrkmwzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the restructure plan up to date",
+      "body": "The plan now says what is true on the line at 6c6fa14a3a66 together with this series: the engine, the shared helpers, the checks, the planning code, and the Pelican and discovery folders have moved. Finished rows are shorter and name the round, the revision and one link. The opening says what runs, what comes next, what is on hold and what waits for a decision.\n\nThe handoff rule changes: a pair writes its row as it will be true on the line, and the plan is compared with the line at least once a day while work is running.\n\nThe checker, the examples and the Java workflow (A3) are on hold and get a plan of their own, java-proof-restructure.md. Nothing of them moves. R1 no longer waits for A3.\n\nChecked: every revision the new text names is on the line, the rows of other pairs are unchanged, and all guide links resolve.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7f0d65e96aeed6cf1f7e781196e02f21d6a3b4e0a4ab5f1089430315426d24d9"
     }
   ],
   "logs": {
@@ -6224,6 +6232,15 @@
       "lines": 56379,
       "gzip_bytes": null,
       "cutId": "eaa5f9deeef929024a0e64205f0c6caa0b60e7a23630481f6e1e679918cd01b5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7f0d65e96aeed6cf1f7e781196e02f21d6a3b4e0a4ab5f1089430315426d24d9": {
+      "url": null,
+      "bytes": 67942553,
+      "lines": 56388,
+      "gzip_bytes": null,
+      "cutId": "36ad6e840aa488a795345215bd3aa54ecf83ed99fcd17492b14425b06da4094b",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
