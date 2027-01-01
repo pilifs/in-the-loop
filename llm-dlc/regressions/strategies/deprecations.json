@@ -17,6 +17,37 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "A command and its loader may move independently without losing the short-name restriction.",
+      "tests": ["replay:deprecations:made-up/build-loaders"],
+      "rule": "factory/base/deprecation.py::compare",
+      "origin": "synthetic",
+      "expected": "Both cross-layout calls to the short name stop. The public name and a neighboring folder pass."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recognize both helper packages through direct, aliased and relative imports. Preserve operation ownership, uncertainty and the scope and severity of each existing command decision.",
+      "tests": [
+        "factory/test_references.py::References.test_either_loader_is_visible_through_aliases_and_relative_imports",
+        "factory/test_references.py::References.test_the_new_loader_does_not_confirm_dynamic_or_shadowed_calls",
+        "factory/test_references.py::References.test_operation_ownership_sees_loaded_calls_in_both_layouts",
+        "factory/test_build_admission.py::Routes.test_the_two_real_decisions_keep_their_force_across_the_move"
+      ],
+      "reason": "The compact replay omits shadowing, dynamic operations and the checked-in rules. Compare each helper spelling against both registered command trees and an unrelated sibling.",
+      "alternative": "replay:deprecations:made-up/build-loaders"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the admitted checker evaluates selected files and a stale merge, including after separate moves of code and rules.",
+      "tests": [
+        "factory/test_build_admission.py::Isolated.test_selected_files_use_the_admitted_checker_before_and_after_each_move",
+        "factory/test_build_admission.py::Isolated.test_a_stale_adapter_faces_the_current_rule_in_each_layout"
+      ],
+      "reason": "A replay supplies trees directly. Only isolated loading from pinned objects can catch imports of a parent initializer, candidate code or working files.",
+      "alternative": "replay:deprecations:made-up/build-loaders",
+      "shrink": "Use disposable jj histories with the checker and inert targets. Call the writer comparison directly. No live service, submission or ledger is needed."
+    },
+    {
+      "strategy": "replay",
       "claim": "Only an increase in a particular caller and route is new. Keep admitted restrictions during policy changes.",
       "tests": [
         "replay:deprecations:made-up/ratchet",

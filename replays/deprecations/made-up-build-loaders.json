@@ -1,0 +1,82 @@
+{
+ "id": "made-up/build-loaders",
+ "why": "A helper import and the calling command can migrate independently. Keep the same decision through either route without claiming the neighboring folder.",
+ "input": {
+  "before": {
+   "llm-dlc/tools/old.py": "",
+   "factory/older/current.py": "",
+   "factory/deprecations/old.json": "{\"schema\":\"factory-deprecation/v1\",\"id\":\"old\",\"mode\":\"no-new-uses\",\"owner\":\"commands\",\"targets\":{\"files\":[\"llm-dlc/tools/old.py\"]},\"callers\":{\"trees\":[\"factory/commands/\",\"build/commands/\"]},\"reason\":\"Use the package.\",\"replacement\":{\"pythonModule\":\"factory.older.current\"}}"
+  },
+  "edits": [
+   {
+    "build/commands/ask.py": "from factory.areas import load\nload('old')\n"
+   },
+   {
+    "factory/commands/ask.py": "from build.commands import areas\nareas.load(name='old')\n"
+   },
+   {
+    "build/commands/ask.py": "from .areas import load as read\nread('factory.older.current')\n",
+    "build/commands_other/ask.py": "from build.commands.areas import load\nload('old')\n"
+   }
+  ]
+ },
+ "answer": [
+  [
+   false,
+   [
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "commands",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.older.current"
+     },
+     "path": "build/commands/ask.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "load",
+     "spelling": "old",
+     "operation": "",
+     "count": 1,
+     "line": 2,
+     "alias": "llm-dlc/tools/old.py",
+     "target": "llm-dlc/tools/old.py"
+    }
+   ],
+   []
+  ],
+  [
+   false,
+   [
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "commands",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.older.current"
+     },
+     "path": "factory/commands/ask.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "load",
+     "spelling": "old",
+     "operation": "",
+     "count": 1,
+     "line": 2,
+     "alias": "llm-dlc/tools/old.py",
+     "target": "llm-dlc/tools/old.py"
+    }
+   ],
+   []
+  ],
+  [
+   true,
+   [],
+   []
+  ]
+ ]
+}

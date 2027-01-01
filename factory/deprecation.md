@@ -20,6 +20,12 @@ The [queue launcher](deprecations/queue-operations.json) is under observation. I
 For the checker itself, import `factory.base.deprecation` and use `explain`, `callers`, `local` or `check`.
 The [implementation modules](deprecations/deprecation-internals.json) are private.
 
+The [short-name rule](deprecations/doc-links-short-name.json) and the queue warning cover both
+`factory/commands/` and `build/commands/`, including nested adapters. The loader can move independently
+of its callers. A command in either folder may use either helper package during the migration.
+Changing the helper import alone leaves the count unchanged for the same call in the same definition.
+Moving a call to a new file still creates a new use.
+
 ## Record one decision
 
 Add one JSON file in [deprecations](deprecations/) through normal review. Start with `warn`, inspect actual
@@ -107,7 +113,8 @@ rule digests, findings and coverage gaps. Run `python3 lib/tools/replay.py run d
 ## Coverage and removal
 
 The [detector](base/references.py) counts Python imports and literal calls through known bindings of
-`factory.areas.load` and `factory.areas.tool`, including imported aliases and simple string constants.
+`load` and `tool` from `factory.areas` or `build.commands.areas`, including relative imports,
+imported aliases and simple string constants.
 The first literal verb distinguishes operations. Longer verbs must be declared. Flags and their values
 do not add operations. Dynamic arguments, competing module names and uncertain bindings are advisory.
 An unreadable required input or a parse failure in a strict caller stops the comparison.

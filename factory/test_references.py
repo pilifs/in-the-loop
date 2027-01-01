@@ -12,6 +12,42 @@ def helpers(source):
 
 
 class References(unittest.TestCase):
+    def test_either_loader_is_visible_through_aliases_and_relative_imports(self):
+        forms = (
+            ("factory.commands", "from ..areas import load as get", "get"),
+            ("build.commands", "from .areas import load as get", "get"),
+            ("build.commands.detail", "from .. import areas as a", "a.load"),
+            ("factory.commands", "import build.commands.areas", "build.commands.areas.load"),
+            ("factory.commands", "import build.commands as cmd", "cmd.areas.load"),
+            ("build.commands", "from factory import areas", "areas.load"),
+            ("build.commands", "from build import commands", "commands.areas.load"),
+        )
+        for package, statement, name in forms:
+            with self.subTest(statement=statement):
+                code = f"{statement}\ndef read():\n    {name}(name='doc_links')"
+                row, = [ref for ref in scan(code.encode(), package) if ref.kind == "load"]
+                self.assertEqual((row.spelling, row.definition, row.uncertain), ("doc_links", "read", ""))
+
+    def test_the_new_loader_does_not_confirm_dynamic_or_shadowed_calls(self):
+        for code in ("from build.commands.areas import *\nload('doc_links')",
+                     "from build.commands.areas import load\nload(name)",
+                     "from build.commands import areas\nareas.load = other\nareas.load('doc_links')",
+                     "import build.commands.areas\nbuild.commands = other\nbuild.commands.areas.tool('file')"):
+            row, = helpers(code.encode())
+            self.assertTrue(row.uncertain)
+        self.assertFalse(helpers(b"from other.commands.areas import load\nload('doc_links')"))
+
+    def test_operation_ownership_sees_loaded_calls_in_both_layouts(self):
+        operation = "factory.landing.writer_commit.commit"
+        for module in ("factory.areas", "build.commands.areas"):
+            code = (f"from {module} import load as get\n"
+                    "get('factory.landing.writer_commit').commit()\n"
+                    "get(name).commit()\n"
+                    "x = get('factory.landing.writer_commit')\n")
+            calls = [r for r in scan(code.encode(), "build.commands", operations={operation}) if r.kind == "call"]
+            self.assertEqual([(r.spelling, r.uncertain) for r in calls], [
+                (operation, ""), ("commit", "dynamic module"), ("factory.landing.writer_commit", "indirect module load")])
+
     def test_imports_keep_spelling_and_both_interpretations_of_from(self):
         rows = scan(b"""import doc_links as old, factory.older.doc_links
 class C:

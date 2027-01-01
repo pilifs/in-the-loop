@@ -6,7 +6,11 @@ from collections import defaultdict
 from dataclasses import dataclass
 from importlib.util import resolve_name
 
-HELPERS = {"factory.areas.load", "factory.areas.tool"}
+AREAS = ("factory.areas", "build.commands.areas")
+HELPERS = {f"{module}.{op}" for module in AREAS for op in ("load", "tool")}
+LOADERS = {f"{module}.load" for module in AREAS} | {"importlib.import_module"}
+# An unaliased dotted import binds its root. An alias can bind any intermediate package.
+PREFIXES = {"factory", "build", "build.commands", *AREAS}
 
 
 @dataclass(frozen=True)
@@ -113,11 +117,11 @@ def scan(source: bytes, package: str, *, operations=(), home="") -> tuple[Refere
                     target = alias.name if alias.asname else name
                     found.append(Reference("import", alias.name, definition, alias.lineno))
                 scope.bind(name, target)
-                check_helpers |= target in HELPERS or target in ("factory", "factory.areas")
-                if target == "factory.areas.*":
+                check_helpers |= target in HELPERS or target in PREFIXES
+                if alias.name == "*" and base in AREAS:
                     check_helpers = True
-                    for helper in HELPERS:
-                        scope.bind(helper.split(".")[-1], helper)
+                    for helper in ("load", "tool"):
+                        scope.bind(helper, f"{base}.{helper}")
                 if operations and alias.name == "*":
                     # A star may bring in the module or one of its members.
                     # The wildcard binding keeps both possibilities uncertain.
@@ -179,11 +183,11 @@ def scan(source: bytes, package: str, *, operations=(), home="") -> tuple[Refere
             return
         if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
             scope.bind(node.id)
-        elif isinstance(node, ast.Attribute) and not isinstance(node.ctx, ast.Load) and node.attr in ("areas", "load", "tool"):
+        elif isinstance(node, ast.Attribute) and not isinstance(node.ctx, ast.Load) and node.attr in ("commands", "areas", "load", "tool"):
             root = node.value
             while isinstance(root, ast.Attribute):
                 root = root.value
-            if isinstance(root, ast.Name):
+            if isinstance(root, ast.Name) and (node.attr != "commands" or any(name == "build" for name, _ in scope.names(root))):
                 scope.bind(root.id)
         elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
             scope.bind(node.name)
@@ -226,7 +230,7 @@ def _operation_uses(uses, roles, operations):
         indirect = "" if role == "invoked" else "indirect use"
         if isinstance(node, ast.Call):
             if role != "receiver" and any(
-                    name in ("factory.areas.load", "importlib.import_module") for name, _ in scope.names(node.func)):
+                    name in LOADERS for name, _ in scope.names(node.func)):
                 if (base := scope.argument(node, "name")) in modules:
                     yield Reference("call", base, definition, node.lineno, uncertain="indirect module load")
             if isinstance(node.func, ast.Name) and node.func.id == "getattr" and len(node.args) >= 2:
@@ -251,7 +255,7 @@ def _operation_uses(uses, roles, operations):
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Call):
             loader = node.value
             for source, why in scope.names(loader.func):
-                if source not in ("factory.areas.load", "importlib.import_module"):
+                if source not in LOADERS:
                     continue
                 base = scope.argument(loader, "name")
                 if base is None and any(op.endswith("." + node.attr) for op in operations):

@@ -3,7 +3,7 @@
   "id": "queue-operations",
   "owner": "commands",
   "targets": {"files": ["llm-dlc/tools/brief_queue.py"]},
-  "callers": {"trees": ["factory/commands/"]},
+  "callers": {"trees": ["factory/commands/", "build/commands/"]},
   "interfaces": {"tool": true},
   "replacement": {"procedure": "Use factory.briefs.brief_queue for queries. Review any new command with the queue owner."},
   "reason": "The launcher supports next, hold and resume. Argument changes keep the same operation.",

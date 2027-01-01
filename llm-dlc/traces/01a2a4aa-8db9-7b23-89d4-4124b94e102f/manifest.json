@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T14:12:13.958Z",
-  "duration_seconds": 753677,
+  "ended": "2027-01-01T14:31:52.947Z",
+  "duration_seconds": 754856,
   "stats": {
-    "turns": 83,
-    "api_calls": 6510,
-    "tool_calls": 12161,
+    "turns": 85,
+    "api_calls": 6567,
+    "tool_calls": 12283,
     "tool_errors": 166,
     "compactions": 15,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10295096,
-      "output_tokens": 2000369,
-      "cache_read_input_tokens": 1826790892,
+      "input_tokens": 10363062,
+      "output_tokens": 2016599,
+      "cache_read_input_tokens": 1846886830,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5834,
-    "Bash": 5591,
-    "apply_patch": 424,
+    "exec": 5888,
+    "Bash": 5652,
+    "apply_patch": 430,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
     "list_agents": 11,
-    "send_message_to_user_async": 8,
+    "send_message_to_user_async": 9,
     "request_user_input_async": 5,
     "interrupt_agent": 4,
     "wait": 4,
@@ -93,6 +93,9 @@
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/check.py",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_briefing_v1/vectors.json",
     "~/code/in-the-loop-factory-views/factory/copies.py",
+    "~/code/in-the-loop-factory-views/factory/deprecation.md",
+    "~/code/in-the-loop-factory-views/factory/deprecations/doc-links-short-name.json",
+    "~/code/in-the-loop-factory-views/factory/deprecations/queue-operations.json",
     "~/code/in-the-loop-factory-views/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-factory-views/factory/older/doc_links.py",
     "~/code/in-the-loop-factory-views/factory/older/sync.py",
@@ -209,6 +212,7 @@
     "~/code/in-the-loop-factory-views/factory/services/writer_service.py",
     "~/code/in-the-loop-factory-views/factory/test_borders.py",
     "~/code/in-the-loop-factory-views/factory/test_brief_paths.py",
+    "~/code/in-the-loop-factory-views/factory/test_build_admission.py",
     "~/code/in-the-loop-factory-views/factory/test_build_bootstrap.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_admission.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_dispatch.py",
@@ -233,6 +237,7 @@
     "~/code/in-the-loop-factory-views/factory/test_queue_assignment.py",
     "~/code/in-the-loop-factory-views/factory/test_queue_scope.py",
     "~/code/in-the-loop-factory-views/factory/test_queue_window.py",
+    "~/code/in-the-loop-factory-views/factory/test_references.py",
     "~/code/in-the-loop-factory-views/factory/test_rehearse_engine.py",
     "~/code/in-the-loop-factory-views/factory/test_reviewer_fallback.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
@@ -272,6 +277,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/build-boundaries.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-dispatch.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-queue.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/deprecations.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/dispatch-blanket.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/interfaces.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pair-briefing-requests.json",
@@ -562,24 +568,24 @@
     {
       "index": 15,
       "started": "2027-01-01T01:11:26.375Z",
-      "ended": "2027-01-01T14:12:13.958Z",
-      "turns": 4,
-      "api_calls": 260,
+      "ended": "2027-01-01T14:31:52.947Z",
+      "turns": 6,
+      "api_calls": 317,
       "usage": {
-        "input_tokens": 545195,
-        "output_tokens": 65382,
-        "cache_read_input_tokens": 47760877,
+        "input_tokens": 613161,
+        "output_tokens": 81612,
+        "cache_read_input_tokens": 67856815,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 321711
+      "peak_context_tokens": 389329
     }
   ],
   "log": {
-    "sha256": "4a67fcaf22d0308889588c9c12b0a7334d828577b564b8febf098cbffa392e88",
-    "bytes": 64217972,
-    "lines": 51723,
+    "sha256": "229762351819bbf56006056dae065a0a70c5384c68c1e19bac17c7b08d3d27e5",
+    "bytes": 64868047,
+    "lines": 52161,
     "gzip_bytes": null,
-    "cutId": "78e64b124adc96670fcac386504286d6b3459506829f3261d32a3fb18f5ec87c",
+    "cutId": "7802d6744ffbced5b9ad6d61680dd9dc883391cc1d408b10ebbb7786985fa4ed",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1960,6 +1966,14 @@
       "summary": "Prepare checkout imports and rehearse the first build package",
       "body": "Let job and tool shims locate sibling packages in their checkout. Keep small copies self-contained and include both build entry points in service lists. Rehearse the base package under both names and against a competing package, retargeting the rules in place in scratch. No source folder moves in this change.\n\nThe original shims lost all five isolated starts. The candidate passed the move rehearsal and quick run 199af1e146c64c76b976608101c1a98a passed 392 targets and matched 277 saved cases after shortening the scratch directory for local sockets. No slow suite ran.",
       "log_sha256": "4a67fcaf22d0308889588c9c12b0a7334d828577b564b8febf098cbffa392e88"
+    },
+    {
+      "change_id": "oknukzkmyqkssntnuvtrxzxzqutuskto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check calls through both Factory and build command loaders",
+      "body": "Recognize literal load and tool calls through either package, including aliases and relative imports. Apply the existing short-name restriction and queue warning to both command trees, preserving their targets and severity. Exercise the isolated writer comparison on partial selections and stale merges before and after independent checker and rules moves in scratch.\n\nQuick series b6180e63619842c49e3dbc849959fe09 passed 336 targets and matched 278 saved cases. No slow suite or live service ran. No repository folder moved.",
+      "log_sha256": "229762351819bbf56006056dae065a0a70c5384c68c1e19bac17c7b08d3d27e5"
     }
   ],
   "logs": {
@@ -3382,6 +3396,15 @@
       "lines": 51723,
       "gzip_bytes": null,
       "cutId": "78e64b124adc96670fcac386504286d6b3459506829f3261d32a3fb18f5ec87c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "229762351819bbf56006056dae065a0a70c5384c68c1e19bac17c7b08d3d27e5": {
+      "url": null,
+      "bytes": 64868047,
+      "lines": 52161,
+      "gzip_bytes": null,
+      "cutId": "7802d6744ffbced5b9ad6d61680dd9dc883391cc1d408b10ebbb7786985fa4ed",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

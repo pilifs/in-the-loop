@@ -80,7 +80,7 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | H1.3 | Active | H1.2 | [Prepare readers](#readers-before-the-first-build-move) for both layouts. Rehearse the actual forwards, isolated copies, service handover and admission. Move nothing. | MAT and ma-r · Q299 · close after H1.3.1 to H1.3.4 · keep startup independent of the new paths until H1.4 |
 | H1.3.1 | Prepared | H1.2 | Prepare checkout imports, small test copies, root ownership and writer, queue and runner lists. [Rehearse the base move](factory/README.md#rehearse-the-base-move) with rules in place, a permitted import and a forbidden one. | MAT and ma-r · Q299 · [startup checks](factory/test_build_bootstrap.py) · [entry points](replays/build-boundaries/made-up-bootstrap.json) · verify admission |
 | H1.3.2 | Waiting | H1.3.1 | Teach the [Pairs source reader](factory/services/pairs_unit.py) and [restart checks](factory/operational/revision.py) both layouts. Exercise the dispatcher and offline copies on stand-ins with only their existing approved sources. Check incomplete packages, restart and rollback. | Unassigned · no installation or wider source approval · coordinate engine paths with C1.3 |
-| H1.3.3 | Waiting | H1.3.1 | Teach reference detection both loader names and both adapter trees. Exercise selective and stale admission, the later rules move and a public repair and forbidden caller with each isolated checker. Keep unknown subtrees unowned. | Unassigned · retain the original rule decisions |
+| H1.3.3 | Prepared | H1.3.1 | Teach reference detection both loader names and both adapter trees. Exercise selective and stale admission, the later rules move and a public repair and forbidden caller with each isolated checker. Keep unknown subtrees unowned. | MAT and ma-r · Q307 · H1.3.1 on the line at `16adf3b73d09` · [both routes](factory/deprecation.md) · [isolated checks](factory/test_build_admission.py) · [replay](replays/deprecations/made-up-build-loaders.json) · verify admission |
 | H1.3.4 | Waiting | H1.3.2, H1.3.3 | Prepare the [tool readers](#readers-before-the-first-build-move) and repeat the [import trials](#one-name-for-each-build-module) with real launchers in scratch. Verify checkpoint and job recognition, lint, guides, retirements, test guards, historical selectors and replays. | Unassigned · check single attribution in a child and compare the five preflight actions before releasing H1.4 |
 | H1.4 | Blocked | H1.3 | Confirm installed readers can start from either layout. Exercise the same source selection on stand-ins and retain a way back. | Filip · replace the Pairs loader after H1.3 or verify an already compatible installation · coordinate with C1.4 |
 | H1.5 | Waiting | H1.4 | Move only [factory/base](factory/base/) to `build/libs/`. Add the path initializer. Preserve public aliases, restrict internal imports and keep rules at their current paths. Verify isolated admission of this move and the next change. | Unassigned · test an allowed repair and a forbidden import with both checkers |
@@ -278,9 +278,11 @@ The four command support files now have individual [destinations](factory/base/l
 - **Admission.** Classify the new root files without giving unknown subfolders a default owner.
   Teach the [reference reader](factory/base/references.py) both loader spellings and cover both
   adapter trees in the caller rules. Check the [writer's isolated copy](factory/landing/writer_checks.py)
-  with only the selected checker folder, independent of parent initializers. The current base rehearsal moves the rules folder too.
-  Instead retarget rules in place at H1.5 and leave no forwards for `dependencies`,
-  `deprecation_rules` or `references`. Verify the same refusal after the rules move at H1.9.
+  with only the selected checker folder, independent of parent initializers. The base rehearsal
+  retargets rules in place for H1.5 and leaves no forwards for `dependencies`, `deprecation_rules`
+  or `references`. The [admission checks](factory/test_build_admission.py) repeat the same refusals
+  with the original layout, the checker alone moved and the rules moved later at H1.9.
+  Both adapter folders keep the short-name restriction and queue warning. Only the caller paths change.
 - **Tools.** Include earlier destinations in later rehearsals. Cover the real runner, script
   launchers, test guards, module imports in both orders and packages whose destination already
   exists. Check the [checkpoint invocation](factory/services/checkpoint_scripts.py), the job
