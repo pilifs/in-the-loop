@@ -90,7 +90,7 @@ class Refresh:
             self.buffer = os.fdopen(os.memfd_create("pairs-board"), "w+b")
             fd = self.buffer.fileno()
             self.child = subprocess.Popen(
-                [sys.executable, "-B", "-m", "factory.operational.pairs_capture", str(self.root),
+                [sys.executable, "-B", "-m", f"{__package__}.pairs_capture", str(self.root),
                  self.access.stamp, self.epoch, str(self.checkpoint.fd), str(fd)],
                 cwd=ROOT, pass_fds=(self.checkpoint.fd, fd), start_new_session=True,
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, stderr=subprocess.DEVNULL)

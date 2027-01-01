@@ -5,15 +5,17 @@ from dataclasses import dataclass
 import gzip
 import json
 from io import BytesIO
-from pathlib import Path
 import re
 import shutil
 import subprocess
 
+from factory import ROOT
+from factory.base import layout
 from factory.landing.session_stores import check_store
 from factory.services.session_history import digest, encode
 
-WORKER = Path(__file__).resolve().parents[1] / "session_release_worker.mjs"
+# A small copy of this checkout may lack it. Only a call needs it.
+WORKER = next((path for place in layout.places("factory/session_release_worker.mjs") if (path := ROOT / place).is_file()), ROOT / "factory/session_release_worker.mjs")
 ORIGINS = ("legacy", "replacement")
 KEY = re.compile(r"raw-traces/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/[0-9a-f]{64}\.jsonl\.gz")
 

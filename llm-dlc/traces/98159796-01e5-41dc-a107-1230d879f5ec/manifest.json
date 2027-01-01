@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T22:06:14.498Z",
-  "duration_seconds": 955591,
+  "ended": "2027-01-01T22:26:17.180Z",
+  "duration_seconds": 956794,
   "stats": {
     "turns": 172,
-    "api_calls": 5060,
-    "tool_calls": 7507,
-    "tool_errors": 86,
+    "api_calls": 5071,
+    "tool_calls": 7519,
+    "tool_errors": 88,
     "compactions": 64,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10604,
-      "output_tokens": 10567230,
-      "cache_read_input_tokens": 1716944808,
-      "cache_creation_input_tokens": 33521860
+      "input_tokens": 10634,
+      "output_tokens": 10584583,
+      "cache_read_input_tokens": 1722164857,
+      "cache_creation_input_tokens": 33566603
     }
   },
   "tools": {
-    "Bash": 7283,
+    "Bash": 7295,
     "Write": 53,
     "ToolSearch": 36,
     "Read": 35,
@@ -992,24 +992,24 @@
     {
       "index": 64,
       "started": "2027-01-01T21:17:25.027Z",
-      "ended": "2027-01-01T22:06:14.498Z",
+      "ended": "2027-01-01T22:26:17.180Z",
       "turns": 2,
-      "api_calls": 96,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 220,
-        "output_tokens": 119417,
-        "cache_read_input_tokens": 27641913,
-        "cache_creation_input_tokens": 434002
+        "input_tokens": 250,
+        "output_tokens": 136770,
+        "cache_read_input_tokens": 32861962,
+        "cache_creation_input_tokens": 478745
       },
-      "peak_context_tokens": 455553
+      "peak_context_tokens": 500296
     }
   ],
   "log": {
-    "sha256": "df6cd905fdf305868a2c74eaeedf198ceee52b325271ef42202f7c11715e3762",
-    "bytes": 70285523,
-    "lines": 58490,
+    "sha256": "6808c5bf49b4fcd5805a4957a50595969bc6b4bb86f70d33b21306341e5f214b",
+    "bytes": 70413994,
+    "lines": 58612,
     "gzip_bytes": null,
-    "cutId": "0f8c925810b4e54c83dbc753f9347fa21b1e480b71b74aea45cf2b426c36a3b0",
+    "cutId": "53eed76db1d7505a57eba6f7daf07c0da9583f00c188631e6d9c88502aeb52be",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3976,6 +3976,14 @@
       "summary": "Name the full package in the imports of landing and observations",
       "body": "69 imports in the files of landing, the session files, the watcher's services and the observations named their neighbors relative to their own folder. Their folders are split when they move, so the neighbor can lie elsewhere. They now name the full package by its old name. Behavior is unchanged.\n\nChecked with lint and with the quick tests that use these modules. Tried with six moves in a disposable clone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "df6cd905fdf305868a2c74eaeedf198ceee52b325271ef42202f7c11715e3762"
+    },
+    {
+      "change_id": "pwpmspwqqukvmxqxrtptumnnksuwyzpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare landing and observations for their move",
+      "body": "Programs that start a neighbor now name the module by the place it was loaded from, so the Pairs view, the dark run and the script comparison work before and after their move. The script comparison and the session release find their files at both places.\n\nA new test runs the command line of the backup unit and the dark run unit in a made-up checkout, before and after a move. It looks at what was written and reads it back, because both programs end with zero even when they did nothing or stopped.\n\nThe rehearsal of a move now rewrites the tests that load helpers from a moved test file, names them and loads them. Three tests of the Pairs board would no longer have started after the move of factory/operational, and the rehearsal said ok.\n\nSix moves in a row pass in a disposable clone, and 177 quick test files have the same outcome before and after. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6808c5bf49b4fcd5805a4957a50595969bc6b4bb86f70d33b21306341e5f214b"
     }
   ],
   "logs": {
@@ -6388,6 +6396,15 @@
       "lines": 58490,
       "gzip_bytes": null,
       "cutId": "0f8c925810b4e54c83dbc753f9347fa21b1e480b71b74aea45cf2b426c36a3b0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "6808c5bf49b4fcd5805a4957a50595969bc6b4bb86f70d33b21306341e5f214b": {
+      "url": null,
+      "bytes": 70413994,
+      "lines": 58612,
+      "gzip_bytes": null,
+      "cutId": "53eed76db1d7505a57eba6f7daf07c0da9583f00c188631e6d9c88502aeb52be",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

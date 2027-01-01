@@ -10,6 +10,7 @@ import re
 from types import CodeType
 
 from factory import ROOT
+from factory.base import layout
 from factory.base.refs import encoded, full_sha, key
 from factory.landing.writer_ledger import fact_document
 from factory.services import dark_box
@@ -61,7 +62,8 @@ def edition():
     from factory.landing import writer_outputs
 
     def functions(module, path):
-        require(Path(module.__file__).resolve() == ROOT/path, "unexpected-code-source")
+        file = Path(module.__file__).resolve()
+        require(file in (ROOT/place for place in layout.places(path)), "unexpected-code-source")    # before its move or after it
         codes = {}
         for name, value in vars(module).items():
             if getattr(value, "__module__", None) != module.__name__:
@@ -71,7 +73,7 @@ def edition():
                 fn = getattr(fn,"__func__",fn)
                 if hasattr(fn,"__code__"):
                     codes[name+"."+member] = _runtime(fn.__code__)
-        return key([digest((ROOT/path).read_bytes()), codes])
+        return key([digest(file.read_bytes()), codes])
 
     constants = [getattr(script_inventory,n) for n in ("SCHEMA","SHARED","ENTRY","RECORDS","CLASSES","RUN_RECORDS")]
     # The compiled selector can change in memory independently of the file on disk.
