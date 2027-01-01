@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T15:37:40.643Z",
-  "duration_seconds": 758804,
+  "ended": "2027-01-01T16:17:28.379Z",
+  "duration_seconds": 761192,
   "stats": {
-    "turns": 90,
-    "api_calls": 6806,
-    "tool_calls": 12775,
-    "tool_errors": 177,
+    "turns": 92,
+    "api_calls": 6881,
+    "tool_calls": 12936,
+    "tool_errors": 178,
     "compactions": 16,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10641856,
-      "output_tokens": 2076423,
-      "cache_read_input_tokens": 1927598507,
+      "input_tokens": 10727554,
+      "output_tokens": 2097981,
+      "cache_read_input_tokens": 1939973694,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 6120,
-    "Bash": 5895,
-    "apply_patch": 446,
+    "exec": 6193,
+    "Bash": 5980,
+    "apply_patch": 449,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -607,24 +607,24 @@
     {
       "index": 16,
       "started": "2027-01-01T15:23:07.311Z",
-      "ended": "2027-01-01T15:37:40.643Z",
-      "turns": 2,
-      "api_calls": 84,
+      "ended": "2027-01-01T16:17:28.379Z",
+      "turns": 4,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 116770,
-        "output_tokens": 15373,
-        "cache_read_input_tokens": 6165090,
+        "input_tokens": 202468,
+        "output_tokens": 36931,
+        "cache_read_input_tokens": 18540277,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 121441
+      "peak_context_tokens": 206613
     }
   ],
   "log": {
-    "sha256": "2a026e2894e1a0817949091c2d24ba3d861abae1f4f3f7661d8cc6475ffd18a9",
-    "bytes": 67295402,
-    "lines": 53883,
+    "sha256": "a13965ad12eb1414311d5542dcb909bc4bec41a4d78ae3843c914c386f75dcf4",
+    "bytes": 68063557,
+    "lines": 54465,
     "gzip_bytes": null,
-    "cutId": "adb4e96d1d610cebb78403401fa02d0666f7db6e5d018d48468f33a496d44c28",
+    "cutId": "1e4cdfb443bee2801d3d2a4b0f53a7f9a783e0d05c26479aa0db95a129a90c90",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2053,6 +2053,14 @@
       "summary": "Follow the engine workspace in lint, toolchains and guide checks",
       "body": "Select the same current Cargo workspace for both sides of a rename, reject two manifests and keep the lock with the manifest. Preserve the catalog import exception in both locations, report stale Clippy pins by exact path and check both sets of live guides and commands.\n\nQ309 prepares C1.2.2 without moving the engine. Quick run 475dc2c4893a4cddb7ede751f07d6dfa passed all 337 selected Python targets with 282 matching replays. Compared pinned Ruff diagnostics on both layouts and checked simulated Cargo findings. No slow suite, Clippy build or release test.",
       "log_sha256": "2a026e2894e1a0817949091c2d24ba3d861abae1f4f3f7661d8cc6475ffd18a9"
+    },
+    {
+      "change_id": "utwpupxvxtwykynuvytryxzopxvyxtpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the shared run review modules and contracts to projects",
+      "body": "Keep flat imports and both host commands working with one set of review types. The catalog now reads all three review contracts in projects. Exact replay resolves old code and contract pins at their current locations while recorded inputs stay put. Java still supplies its optional queue reader.\n\nQ303 rehearsed both review moves with 31 checks. The independent consumer and both project readers passed. Quick run c227d0db980448928ca2997390ec9c24 passed all 345 selected Python targets, three guards and 284 saved cases. The slow suite and the full application build were left out.",
+      "log_sha256": "a13965ad12eb1414311d5542dcb909bc4bec41a4d78ae3843c914c386f75dcf4"
     }
   ],
   "logs": {
@@ -3529,6 +3537,15 @@
       "lines": 53883,
       "gzip_bytes": null,
       "cutId": "adb4e96d1d610cebb78403401fa02d0666f7db6e5d018d48468f33a496d44c28",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "a13965ad12eb1414311d5542dcb909bc4bec41a4d78ae3843c914c386f75dcf4": {
+      "url": null,
+      "bytes": 68063557,
+      "lines": 54465,
+      "gzip_bytes": null,
+      "cutId": "1e4cdfb443bee2801d3d2a4b0f53a7f9a783e0d05c26479aa0db95a129a90c90",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

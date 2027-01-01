@@ -63,7 +63,7 @@ class PluginReview(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         path = Path(folder.name, "saved.json")
-        files = ["loops/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"]
+        files = ["projects/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"]
         with patch.object(host.itl_plugins, "loaded", return_value=files):
             text, _, code = self.through("--project", "pelican", "--set", "page_size=2", "--record", "list")
         self.assertEqual(code, 0)
@@ -78,7 +78,7 @@ class PluginReview(unittest.TestCase):
         self.assertEqual(report["settings"]["page_size"]["source"], "invocation")
         self.assertEqual(report["manifest"]["path"], "projects/pelican-swarm-benchmark/runs/component.toml")
         self.assertEqual([row["path"] for row in report["code"]],
-                         ["loops/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"])
+                         ["projects/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"])
         java = json.loads(self.through("--project", "java", "--selection")[0])
         self.assertEqual([Path(row["path"]).name for row in java["code"]], ["run_review.py", "java_runs.py", "sweeps.py", "queue_reader.py"])
 
@@ -86,9 +86,12 @@ class PluginReview(unittest.TestCase):
     def test_old_and_current_pins_use_the_saved_settings(self):
         path, call = self.saved_list()
         report = call["selection"]
-        for folder in ("projects", "loops"):
+        for folder, shared in (("projects", "projects"), ("projects", "loops"), ("loops", "loops")):
             report["manifest"]["path"] = f"{folder}/pelican-swarm-benchmark/runs/component.toml"
             report["code"][1]["path"] = f"{folder}/pelican-swarm-benchmark/runs/pelican_runs.py"
+            report["code"][0]["path"] = f"{shared}/run_review.py"
+            report["contract"]["path"] = f"{shared}/loop-review.toml"
+            report["dependencies"][0]["contract"]["path"] = f"{shared}/review-types.toml"
             path.write_text(json.dumps(call))
             found, _, code = self.through("--inspect", str(path))
             self.assertEqual((code, json.loads(found)["gaps"]), (0, []))
@@ -112,7 +115,7 @@ class PluginReview(unittest.TestCase):
     def test_mapping_an_old_location_never_waives_its_digest(self):
         path, call = self.saved_list()
         report = call["selection"]
-        for pin in (report["manifest"], report["code"][1]):
+        for pin in (report["manifest"], *report["code"], report["contract"], report["dependencies"][0]["contract"]):
             original = pin.copy()
             pin.update(path=pin["path"].replace("projects/", "loops/"), sha256="0" * 64)
             path.write_text(json.dumps(call))

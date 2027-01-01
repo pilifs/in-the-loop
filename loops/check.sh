@@ -56,7 +56,7 @@ grep -q 'test result: ok. 1 passed' "$scratch/solver.log"
 itl python "$scratch"
 cp "$pelican/studio.py" "$scratch"
 mkdir -p "$scratch/$pelican/runs"
-cp loops/run_review.py "$scratch/loops/"
+cp projects/run_review.py "$scratch/loops/"
 cp projects/pelican-swarm-benchmark/runs/pelican_runs.py "$scratch/$pelican/runs/"
 cp -R "$pelican/runs/cover-only" "$pelican/runs/cover-and-title" "$scratch/$pelican/runs/"
 (cd "$scratch" && python3 - <<'PY'
