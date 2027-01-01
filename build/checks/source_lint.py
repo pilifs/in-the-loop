@@ -243,7 +243,7 @@ def without_labels(rows, read):
     spans = {}
     for row in rows:
         path = row["path"]
-        if row["rule"] in ("F821", "F722") and (path.startswith("factory/commands/") or path == "factory/test_run.py"):
+        if row["rule"] in ("F821", "F722") and (path.startswith(("factory/commands/", "build/commands/")) or path == "factory/test_run.py"):
             if path not in spans:
                 try:
                     spans[path] = command_labels(read(path))

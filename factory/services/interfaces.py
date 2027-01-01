@@ -4,7 +4,7 @@ from pathlib import Path
 import shlex
 
 from .. import run
-from ..base import area_map
+from ..base import area_map, layout
 
 
 def declarations(source):
@@ -87,7 +87,7 @@ def describe(root, subject, scripts):
     """Read the same registered command, script plan or local source a caller would use."""
     import script_targets
 
-    words = subject.removeprefix("python3 factory ").split()
+    words = subject.removeprefix("python3 factory ").removeprefix("python3 build ").split()
     name = " ".join(words)
     data = dict(subject=subject)
     targets = []
@@ -114,14 +114,24 @@ def describe(root, subject, scripts):
                     **documentation(root, [root / "factory/scripts.md"]))
     folder = file if file.is_dir() else file.parent
     pages = [parent / "README.md" for parent in (folder, *folder.parents) if root in parent.parents]
+    if relative.parts[:2] == ("build", "commands"):
+        pages.append(root / "factory/README.md")
     data.update(path=path, owner=area_map.owner(folder.relative_to(root).as_posix(), area_map.FOLDERS),
                 **documentation(root, pages))
     if file.is_file() and (file.name == "component.toml" or file.suffix == ".py" and (folder / "component.toml").is_file()):
         choices = list(selections(root, relative))
         if choices:
             return dict(data, kind="adapter", owner=choices[0]["owner"], selections=choices)
+    paths = {path}
+    if relative.parent == Path("factory/commands") and file.suffix == ".py" and file.is_file():
+        with file.open(encoding="utf-8") as stream:
+            header = stream.readline(4096)
+        moved = area_map.MOVED.match(header)
+        if moved and moved[1] + ".py" == layout.planned(path):
+            paths.add(moved[1] + ".py")
+            data.update(declarations(header))
     commands = [run.TABLE[name]] if name in run.TABLE else [
-        entry for entry in run.TABLE.values() if source(root, entry) == path]
+        entry for entry in run.TABLE.values() if source(root, entry) in paths]
     if commands:
         return dict(data, kind="command", commands=[
             dict(name=e.name, usage=f"{run.CALL} {e.use}", effect=e.kind, help=e.text) for e in commands])

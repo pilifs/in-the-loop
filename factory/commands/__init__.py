@@ -1,2 +1,5 @@
-"""The commands, in the order in which `factory` lists them."""
-from . import now, queue, runs, jobs, tests, sessions, lint, tools, scripts, changes, results, upstream, parity, dark, store, pairs, collector, memory_limit, findings, guides, redaction, persons  # noqa: F401
+"""Register the ordinary commands and retain the old adapter attributes."""
+from build.commands.catalog import ADAPTERS
+
+for _adapter in ADAPTERS:
+    globals()[_adapter.__name__.rsplit(".", 1)[-1]] = _adapter
