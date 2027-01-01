@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T17:34:04.450Z",
-  "duration_seconds": 812238,
+  "ended": "2027-01-01T17:49:29.838Z",
+  "duration_seconds": 813164,
   "stats": {
-    "turns": 159,
-    "api_calls": 2980,
-    "tool_calls": 3829,
+    "turns": 163,
+    "api_calls": 3009,
+    "tool_calls": 3868,
     "tool_errors": 53,
     "compactions": 32,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6344,
-      "output_tokens": 4912281,
-      "cache_read_input_tokens": 964133256,
-      "cache_creation_input_tokens": 17015596
+      "input_tokens": 6414,
+      "output_tokens": 4952147,
+      "cache_read_input_tokens": 974481954,
+      "cache_creation_input_tokens": 17148261
     }
   },
   "tools": {
-    "Bash": 3763,
-    "TaskStop": 25,
-    "ToolSearch": 19,
+    "Bash": 3799,
+    "TaskStop": 26,
+    "ToolSearch": 20,
     "Write": 7,
     "Read": 4,
+    "SendMessage": 4,
     "Skill": 4,
     "ListAgents": 3,
-    "SendMessage": 3,
     "AskUserQuestion": 1
   },
   "files_touched": [
@@ -500,24 +500,24 @@
     {
       "index": 32,
       "started": "2027-01-01T17:12:20.310Z",
-      "ended": "2027-01-01T17:34:04.450Z",
-      "turns": 2,
-      "api_calls": 42,
+      "ended": "2027-01-01T17:49:29.838Z",
+      "turns": 6,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 54705,
-        "cache_read_input_tokens": 10643836,
-        "cache_creation_input_tokens": 286817
+        "input_tokens": 170,
+        "output_tokens": 94571,
+        "cache_read_input_tokens": 20992534,
+        "cache_creation_input_tokens": 419482
       },
-      "peak_context_tokens": 308368
+      "peak_context_tokens": 441033
     }
   ],
   "log": {
-    "sha256": "41d2de943ef5b1efe8d89ed0e54d06f3559fdd6ca8c7ae9c9374e1ec54aba8e9",
-    "bytes": 36673628,
-    "lines": 30658,
+    "sha256": "1ff9aa17e076759cc7eb17d750d99b1c651f0e6d0ffe4a1e0fc0594331775048",
+    "bytes": 37059700,
+    "lines": 30962,
     "gzip_bytes": null,
-    "cutId": "84813af0de1f9581ca6f8257765fd88197e5691aac9669a79b66a4ef903b1a86",
+    "cutId": "71d51682ae86db33dbb5544f288fb15bf978b981f85c516069e8c53e75e76a1c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2594,6 +2594,14 @@
       "summary": "Merge the line with the engine move into the reader of earlier runs",
       "body": "The engine move and the recording of agent turns landed first. Only restructure.md conflicted. It keeps the line's new states of C1 and H1.4, and this round's rows H1.3.4 to H1.3.6.\n\nThe code of the reader is the reviewed one. The engine move is the first real move, so it was tried on saved runs from before it: two of them, read from the merged checkout, give 132 and 35 engine tests as first passes. Tests that the move edited stay refused. The plan and the reason in the test strategy say so.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "41d2de943ef5b1efe8d89ed0e54d06f3559fdd6ca8c7ae9c9374e1ec54aba8e9"
+    },
+    {
+      "change_id": "olqyvvuslmpqkknlzptpvsozmpovzrnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the Pelican and discovery callers for both layouts",
+      "body": "Row A1.3 of restructure.md. Nothing moves yet. The plan now lists which Pelican files are the active workflow, which are studies and retained evidence, and who keeps the old route.\n\nThree readers knew only one place. The page reader in replay.py serves the studies' pages from its own folder, the Pool trial loads the provider by its file, and the discovery reader looks for its packets and neighbours beside itself. They accept both layouts now.\n\nrehearse_move.py tries either move in a copy: unchanged bytes, one module per file in both import orders, the same source in every receipt, the help and plan of each command, the scripted decisions, and a saved report read by the other layout. On the base before this commit both trials stop at those readers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ff9aa17e076759cc7eb17d750d99b1c651f0e6d0ffe4a1e0fc0594331775048"
     }
   ],
   "logs": {
@@ -4583,6 +4591,15 @@
       "lines": 30658,
       "gzip_bytes": null,
       "cutId": "84813af0de1f9581ca6f8257765fd88197e5691aac9669a79b66a4ef903b1a86",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1ff9aa17e076759cc7eb17d750d99b1c651f0e6d0ffe4a1e0fc0594331775048": {
+      "url": null,
+      "bytes": 37059700,
+      "lines": 30962,
+      "gzip_bytes": null,
+      "cutId": "71d51682ae86db33dbb5544f288fb15bf978b981f85c516069e8c53e75e76a1c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

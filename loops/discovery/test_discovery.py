@@ -5,7 +5,7 @@ import unittest
 
 import review
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "java-formal-verification"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "loops/java-formal-verification"))
 from pool_discovery import extract
 
 

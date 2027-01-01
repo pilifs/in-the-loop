@@ -32,7 +32,7 @@ class Places(unittest.TestCase):
         for old, new in run_evidence.MOVES:
             self.assertEqual(layout.planned(old[:-1]), new[:-1])
         covered = {old[:-1] for old, _ in run_evidence.MOVES}
-        self.assertEqual(covered, {path for path in layout.PLANNED if path.startswith(("engine", "factory/", "lib/tools"))})
+        self.assertEqual(covered, {path for path in layout.PLANNED if path.startswith(("engine", "factory/", "lib/tools", "loops/discovery", "loops/pelican"))})
 
     def test_the_content_is_read_where_it_lies(self):
         with tempfile.TemporaryDirectory() as tmp:

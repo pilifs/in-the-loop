@@ -24,25 +24,29 @@ PINS = {
 }
 
 
+# A portable copy has the packets beside this file. In a checkout they stay in loops/discovery.
+PACKETS = HERE if (HERE / "pool.jsonl").is_file() else ROOT / "loops/discovery"
+
+
 def checked():
     for label, filename, receipts in [
         ("Commons Pool #452", "pool.jsonl", ["proposal.json", "pool-return.json"]),
         ("Pelican · simulation", "sample.jsonl", ["sample-return.json"]),
         ("Pelican · 2,048,000 turns", "season.jsonl", ["season-review.json"]),
     ]:
-        with (HERE / filename).open("rb") as stream:
+        with (PACKETS / filename).open("rb") as stream:
             ledger = Ledger.read(stream, expected=PINS[filename])
         reviews = []
         for file in receipts:
-            data = ledger.verify((HERE / file).read_bytes(), expected=PINS[file])
+            data = ledger.verify((PACKETS / file).read_bytes(), expected=PINS[file])
             reviews.append({k:v for k,v in data.items() if k != "paths"})
         yield dict(label=label, revision=ledger.revision, rows=list(ledger.rows()), reviews=reviews)
 
 
 def rebuild():
     """Go beyond packet verification and check against the adjacent sources."""
-    sys.path.insert(0, str(HERE.parent / "java-formal-verification"))
-    sys.path.insert(0, str(HERE.parent / "pelican-swarm-benchmark"))
+    sys.path.insert(0, str(ROOT / "loops/java-formal-verification"))
+    sys.path.insert(0, str(ROOT / "loops/pelican-swarm-benchmark"))
     from pool_discovery import extract, proposal
     from dialogue import production, season
     from ballots import project, assess

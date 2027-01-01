@@ -62,7 +62,9 @@ def viewer(data, *, template="viewer.html", marker="__DATA__"):
 
 
 def _template(template):
-    page = Path(__file__).with_name(template).read_text(encoding="utf-8")
+    # A study keeps its page in the folder that this reader leaves (restructure.md#projects).
+    places = (Path(__file__).resolve().parent, Path(__file__).resolve().parents[2] / "loops/pelican-swarm-benchmark")
+    page = next((p for p in places if (p / template).is_file()), places[0]).joinpath(template).read_text(encoding="utf-8")
     for tag in ("style", "script"):
         block = page.split(f"<{tag}>", 1)[1].split(f"</{tag}>", 1)[0]
         pin = b64encode(sha256(block.encode()).digest()).decode()
