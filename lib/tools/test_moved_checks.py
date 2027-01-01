@@ -130,8 +130,15 @@ class Started(unittest.TestCase):
         left = {name for name in ("replay.py", "test_costs.py", "test_a.py", "install-nextest.sh", "solver_time.c", "test_uses/sitecustomize.py")
                 if rehearse_checks.left("lib/tools/" + name)}
         self.assertEqual(left, {"replay.py", "test_costs.py"})
+        self.assertEqual(rehearse_checks.left("lib/tools/replay.py", "#!/usr/bin/env python3\ncode\n").splitlines()[:2],
+                         ["#!/usr/bin/env python3", rehearse_checks.left("lib/tools/replay.py").splitlines()[0]])
         for place in ("lib/tools", "build/checks"):    # the runner is no test, wherever it lies
             self.assertFalse(test_costs.unregistered_suite(test_costs.ROOT, place + "/test_costs.py"))
+
+    def test_rust_reads_the_two_tools_at_either_place(self):
+        for path, read in (("lib/tools/test_costs.py", True), ("build/checks/cost_tier.py", True), ("build/checks/replay.py", False),
+                           ("lib/tools/replay.py", False), ("other/build/checks/cost_tier.py", False)):
+            self.assertEqual((bool(test_costs.RUST_INPUTS.search(path)), bool(test_costs.TIERS_READS.fullmatch(path))), (read, read), path)
 
     @cost("tool")
     def test_an_old_name_is_a_script_and_a_module(self):

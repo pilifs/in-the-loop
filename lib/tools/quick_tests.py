@@ -627,7 +627,7 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
             for cls, node, name, method, methods in cost_inventory.python_cases(mod, root):
                 tag = cost_inventory.cost_tag(method)
                 source = methods[name][0] if tag else mod
-                imported = source.imports.get("cost") in (("cost_tier", "cost"), ("lib.tools.cost_tier", "cost"))
+                imported = source.imports.get("cost") in [(module, "cost") for module in ("cost_tier", "lib.tools.cost_tier", "build.checks.cost_tier")]
                 current[f"{cls}.{name}"] = (tag or cost_inventory.cost_tag(node)) if imported else None
             dynamic = "load_tests" in mod.funcs
         except (OSError, SyntaxError, ValueError, RuntimeError):

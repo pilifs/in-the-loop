@@ -78,7 +78,7 @@ class Tree:
             self.folders, self.listed = tables(maps[at])
         self.flat = {name: area for area, names in self.listed.items() for name in names.split()}
         wrappers = self.contents([p for p in self.python if p.startswith(area_map.FORWARDS)
-                                  and not p.split("/")[-1].startswith("test_") and paths[p]])
+                                  and (not (file := p.split("/")[-1]).startswith("test_") or file == "test_costs.py") and paths[p]])
         direct = {path: target for path, data in wrappers.items() if (target := moved(data))}
         for path in direct:
             seen, target = {path}, direct[path]

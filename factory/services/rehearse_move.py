@@ -189,8 +189,9 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
         (root / path).rename(new)
         inside = Path(path).relative_to(folder)
         if folder == rehearse_checks.OLD:
-            if text := rehearse_checks.left(path):
+            if text := rehearse_checks.left(path, new.read_text() if path.endswith(".py") else ""):
                 (root / path).write_text(text)
+                (root / path).chmod(new.stat().st_mode)    # an old command line can start the file itself
                 names[path] = layout.planned(path)
         elif path.endswith(".py") and not inside.name.startswith("test_") and path not in inner:
             package = ".".join([dotted[1], *inside.parent.parts])

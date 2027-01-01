@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T16:35:46.841Z",
-  "duration_seconds": 808741,
+  "ended": "2027-01-01T16:40:21.706Z",
+  "duration_seconds": 809015,
   "stats": {
-    "turns": 153,
-    "api_calls": 2911,
-    "tool_calls": 3759,
+    "turns": 154,
+    "api_calls": 2919,
+    "tool_calls": 3767,
     "tool_errors": 53,
     "compactions": 31,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6178,
-      "output_tokens": 4831432,
-      "cache_read_input_tokens": 938910970,
-      "cache_creation_input_tokens": 16672168
+      "input_tokens": 6196,
+      "output_tokens": 4843429,
+      "cache_read_input_tokens": 943047415,
+      "cache_creation_input_tokens": 16698482
     }
   },
   "tools": {
-    "Bash": 3695,
+    "Bash": 3703,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -486,24 +486,24 @@
     {
       "index": 31,
       "started": "2027-01-01T15:40:44.433Z",
-      "ended": "2027-01-01T16:35:46.841Z",
-      "turns": 5,
-      "api_calls": 79,
+      "ended": "2027-01-01T16:40:21.706Z",
+      "turns": 6,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 172,
-        "output_tokens": 117740,
-        "cache_read_input_tokens": 24727518,
-        "cache_creation_input_tokens": 485483
+        "input_tokens": 190,
+        "output_tokens": 129737,
+        "cache_read_input_tokens": 28863963,
+        "cache_creation_input_tokens": 511797
       },
-      "peak_context_tokens": 507034
+      "peak_context_tokens": 533348
     }
   ],
   "log": {
-    "sha256": "bfdb545f7971748cd486b263ef49bde791a997dd2e7955e54e6eef11e677b9b0",
-    "bytes": 35980178,
-    "lines": 30044,
+    "sha256": "d36b25be9c9d9e902de2043f7af026f90102e36741f58544d8dcaa9a681e01d3",
+    "bytes": 36059502,
+    "lines": 30108,
     "gzip_bytes": null,
-    "cutId": "c8107639323094b93f0a73bab6468077f53acc6eed9668e14a3a6f697e205f5a",
+    "cutId": "0c538afc8c19a1044c6830ca3d77764bdd31725c9bc6d632f1a8d96b15f86531",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2556,6 +2556,14 @@
       "summary": "Name the repair of the false stop in its record",
       "body": "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bfdb545f7971748cd486b263ef49bde791a997dd2e7955e54e6eef11e677b9b0"
+    },
+    {
+      "change_id": "zkxxkmtpuzvwxwuvxpuyxmpvwutsovmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the runner's old name in admission, Rust selection and the shell",
+      "body": "Found by la-r in the first candidate. A change of the two tools that the Rust lint reads selected no Rust test at their new place. Two of the checks can be started by themselves, and the trial launchers had lost that. The trial of the recorder would have passed without any recording.\n\nThe admission checker skipped every old name that starts with test_, and so the launcher of test_costs.py. A rule about the moved runner would have missed callers of its bare name. It counts that one file now, as it already does elsewhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d36b25be9c9d9e902de2043f7af026f90102e36741f58544d8dcaa9a681e01d3"
     }
   ],
   "logs": {
@@ -4518,6 +4526,15 @@
       "lines": 30044,
       "gzip_bytes": null,
       "cutId": "c8107639323094b93f0a73bab6468077f53acc6eed9668e14a3a6f697e205f5a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d36b25be9c9d9e902de2043f7af026f90102e36741f58544d8dcaa9a681e01d3": {
+      "url": null,
+      "bytes": 36059502,
+      "lines": 30108,
+      "gzip_bytes": null,
+      "cutId": "0c538afc8c19a1044c6830ca3d77764bdd31725c9bc6d632f1a8d96b15f86531",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

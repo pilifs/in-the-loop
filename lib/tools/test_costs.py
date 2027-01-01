@@ -909,7 +909,7 @@ def _shown(argv, env):
 
 # What makes `cargo test` worth running: lib/ but its Python tools and pages, and the two Python files tests/tiers.rs
 # reads for its lint.
-RUST_INPUTS = re.compile(r"^lib/(?!tools/|README\.md$|.*\.md$)|^lib/tools/(test_costs|cost_tier)\.py$")
+RUST_INPUTS = re.compile(r"^lib/(?!tools/|README\.md$|.*\.md$)|^(lib/tools|build/checks)/(test_costs|cost_tier)\.py$")
 SKIP_DIRS = {".git", ".jj", "target", "node_modules", "__pycache__", ".state"}
 # Files a test is not taken to read by naming them: records and generated files that every few modules name (the
 # trace index, the decision records, job results, the findings), and the test inventory, which every test file names
@@ -918,7 +918,7 @@ NOT_BY_NAME = re.compile(r"^(llm-dlc/traces/|llm-dlc/index\.json$|llm-dlc/README
                          r"verification/jobs/|verification/findings\.md$|lib/tests/costs\.json$|examples/index\.json$|"
                          r"examples/README\.md$)")
 INVENTORY_PATH = "lib/tests/costs.json"
-TIERS_READS = re.compile(r"lib/tools/(test_costs|cost_tier)\.py")
+TIERS_READS = re.compile(r"(?:lib/tools|build/checks)/(test_costs|cost_tier)\.py")
 # A case's own folder (the Proof Workflow's cases, one a pull request): its path, and its repository. What is in it
 # is the case's alone, whatever its name: the shared tools find it by its path.
 CASE_LOCAL = re.compile(r"^(verification/projects/([^/]+/[^/]+)/[^/]+)/")

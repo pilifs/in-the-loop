@@ -9,7 +9,8 @@
     "jobs/pipeline.py",
     "factory/services/rehearse_checks.py",
     "factory/services/rehearse_move.py",
-    "lib/tools/replay.py"
+    "lib/tools/replay.py",
+    "factory/base/dependencies.py"
   ],
   "claims": [
     {
@@ -45,7 +46,9 @@
         "lib/tools/test_moved_checks.py::Recorded.test_the_commit_that_moves_a_test_does_not_edit_it",
         "lib/tools/test_moved_checks.py::Recorded.test_measurements_and_exceptions_stay_with_the_moved_test",
         "lib/tools/test_moved_checks.py::Started.test_a_moved_test_starts_by_its_full_name_and_without_its_own_folder",
-        "lib/tools/test_moved_checks.py::Started.test_only_a_module_or_launcher_leaves_an_old_name"
+        "lib/tools/test_moved_checks.py::Started.test_only_a_module_or_launcher_leaves_an_old_name",
+        "lib/tools/test_moved_checks.py::Started.test_rust_reads_the_two_tools_at_either_place",
+        "factory/test_deprecation.py::Decisions.test_the_test_runner_keeps_an_old_name_although_it_is_called_like_a_test"
       ],
       "reason": "These readers look at files of a checkout and a cache. The replay gives them no files.",
       "alternative": "replay:engine-tests:made-up/checks"

@@ -266,7 +266,9 @@ edges by their historical short identifiers. Those identifiers do not select run
 Keep stored test and job names intact and resolve them at the requested revision.
 
 Since H1.3.4 no check adds its own folder to the search path. They name `lib/tools` from the root, at either place.
-An old file launcher runs the script at its new place as a script, so arguments, usage and exit code stay. A moved test starts
+An old file launcher runs the script at its new place as a script, so arguments, usage and exit code stay. It also keeps its first line and
+its permission to be started by itself. Start the checks by these old names. Python puts the folder of a script it starts on the search path,
+so a start at `build/checks/` would break the rule. A moved test starts
 from the root as `build.checks.NAME`, with `lib/tools` on the search path for its neighbours. The [recorder](lib/tools/test_uses/sitecustomize.py)
 keeps no old name, because the runner finds it beside itself.
 
