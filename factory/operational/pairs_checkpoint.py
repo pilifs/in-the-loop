@@ -42,7 +42,7 @@ def implementation():
     from . import revision
 
     files = {}
-    for item in revision.present(ROOT, revision.both(revision.FILES + revision.PAIR_FILES)):
+    for item in revision.checkpoint(ROOT):
         if item.suffix == ".py" and not item.name.startswith("test_"):
             files[str(item.relative_to(ROOT))] = hashlib.sha256(item.read_bytes()).hexdigest()
     return key(files)

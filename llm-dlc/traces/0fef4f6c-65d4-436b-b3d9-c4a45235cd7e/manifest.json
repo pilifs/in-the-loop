@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T16:14:50.955Z",
-  "duration_seconds": 807485,
+  "ended": "2027-01-01T16:35:46.841Z",
+  "duration_seconds": 808741,
   "stats": {
     "turns": 153,
-    "api_calls": 2877,
-    "tool_calls": 3725,
+    "api_calls": 2911,
+    "tool_calls": 3759,
     "tool_errors": 53,
     "compactions": 31,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6110,
-      "output_tokens": 4765475,
-      "cache_read_input_tokens": 923710780,
-      "cache_creation_input_tokens": 16539448
+      "input_tokens": 6178,
+      "output_tokens": 4831432,
+      "cache_read_input_tokens": 938910970,
+      "cache_creation_input_tokens": 16672168
     }
   },
   "tools": {
-    "Bash": 3661,
+    "Bash": 3695,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -486,24 +486,24 @@
     {
       "index": 31,
       "started": "2027-01-01T15:40:44.433Z",
-      "ended": "2027-01-01T16:14:50.955Z",
+      "ended": "2027-01-01T16:35:46.841Z",
       "turns": 5,
-      "api_calls": 45,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 51783,
-        "cache_read_input_tokens": 9527328,
-        "cache_creation_input_tokens": 352763
+        "input_tokens": 172,
+        "output_tokens": 117740,
+        "cache_read_input_tokens": 24727518,
+        "cache_creation_input_tokens": 485483
       },
-      "peak_context_tokens": 374314
+      "peak_context_tokens": 507034
     }
   ],
   "log": {
-    "sha256": "a4280a0be476c6ab998a2ddf2bccd03ad592a31838ac668c807ca8c4e4beb364",
-    "bytes": 35598921,
-    "lines": 29773,
+    "sha256": "bfdb545f7971748cd486b263ef49bde791a997dd2e7955e54e6eef11e677b9b0",
+    "bytes": 35980178,
+    "lines": 30044,
     "gzip_bytes": null,
-    "cutId": "5c12f0f308ecb0051c0c22d3e59c86caa04625bb4d00b09d685f2ffd939d3b3e",
+    "cutId": "c8107639323094b93f0a73bab6468077f53acc6eed9668e14a3a6f697e205f5a",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2540,6 +2540,14 @@
       "summary": "Record a false stop in the rehearsal of the base move",
       "body": "Found by la-r on 12c2ea26a87c after lab-q306 landed. Two changes that met on the line make the rehearsal of factory/base refuse a move that is fine. Recorded before the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a4280a0be476c6ab998a2ddf2bccd03ad592a31838ac668c807ca8c4e4beb364"
+    },
+    {
+      "change_id": "lzlzxnopokysvypkkvokkvvtzyrkuxqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the checks and their records follow a move to build/checks",
+      "body": "Row H1.3.4 of restructure.md. Nothing moves yet. A trial move of lib/tools showed what would break. Quick-only refused to start because the recorded times stayed under the old path, guards counted as broken, a commit that only moves tests counted as an edit of them, and the replay of an older revision left out build/.\n\nOne list now says at which places a recorded path can be, and the readers of times, measurements, exceptions, guards, claims and lessons ask it. Where two checkouts recorded times under both names, three samples of the present place decide, and a slow earlier history stays slow until then. Damage in either record stays visible. No check adds its own folder to the search path any more, so a module can't load under two names after the move. Job recognition, lint, guides and retirements know both places.\n\nThe rehearsal of lib/tools leaves real launchers, imports every spelling of every module first in an interpreter of its own, and compares the help of each launcher. It asks for one recorder in each process and one question to itl. It starts no test.\n\nIt also takes the files of an unfinished Pairs reading from the restart list. Before, the rehearsal of factory/base stopped for no reason.\n\nReading a run from before the move of its test gets its own row, H1.3.5. Until then such a run is refused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bfdb545f7971748cd486b263ef49bde791a997dd2e7955e54e6eef11e677b9b0"
     }
   ],
   "logs": {
@@ -4493,6 +4501,15 @@
       "lines": 29773,
       "gzip_bytes": null,
       "cutId": "5c12f0f308ecb0051c0c22d3e59c86caa04625bb4d00b09d685f2ffd939d3b3e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "bfdb545f7971748cd486b263ef49bde791a997dd2e7955e54e6eef11e677b9b0": {
+      "url": null,
+      "bytes": 35980178,
+      "lines": 30044,
+      "gzip_bytes": null,
+      "cutId": "c8107639323094b93f0a73bab6468077f53acc6eed9668e14a3a6f697e205f5a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

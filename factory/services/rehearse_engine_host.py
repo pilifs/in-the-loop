@@ -71,13 +71,14 @@ factory.ROOT = there
 tip = revision._git(there, "rev-parse", "HEAD").strip()
 sources = ("local", "briefing", "pairs")
 ready = lambda: revision.readiness(there, tip, sources=sources)
+kept = {path.relative_to(there).as_posix() for path in revision.checkpoint(there)}
 say, code = [] if ready() == "ready" else ["not ready as committed"], pairs_checkpoint.implementation()
 for name in asked:
     path = there / name
     before = path.read_bytes()
     path.write_bytes(before + b"# edited")
     if ready() != "restart-required": say.append("no restart after an edit of " + name)
-    if not name.endswith(("itl_events.py", "own_code.py", "brief_record.py")) and pairs_checkpoint.implementation() == code:
+    if name in kept and pairs_checkpoint.implementation() == code:
         say.append("an unfinished reading survives an edit of " + name)
     path.write_bytes(before)
     if name.startswith("factory/operational/"): continue    # listed as a folder, so a module can leave it

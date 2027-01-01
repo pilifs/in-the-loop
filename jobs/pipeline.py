@@ -319,7 +319,8 @@ def repository_test_summary(step):
     if not argv or step.get("cwd", ".") != ".":
         return False
     script = argv[0].removeprefix("./")
-    return script == "lib/tools/tests_leave_nothing.py" or (script == "lib/tools/test_costs.py" and argv[1:2] == ["run"])
+    folder, _, name = script.rpartition("/")
+    return folder in ("lib/tools", "build/checks") and (name == "tests_leave_nothing.py" or name == "test_costs.py" and argv[1:2] == ["run"])
 
 
 def format_needed(job, table=None):

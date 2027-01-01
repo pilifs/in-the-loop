@@ -9,7 +9,7 @@ from itertools import chain
 from pathlib import Path
 from urllib.parse import unquote
 
-from factory.base import brief_paths
+from factory.base import brief_paths, layout
 from factory.base.headings import slug
 from factory.older import retired
 import session_table
@@ -139,9 +139,9 @@ def guides(root):
     pages -= {root / "llm-dlc/summary-template.md", root / "llm-dlc/traces-readme-template.md"}
     # Only direct operational guides. A linked file or folder must not bring
     # a frozen contract or a delivery record into the guide scan.
-    operational = root / "factory/operational"
-    if not operational.parent.is_symlink() and not operational.is_symlink():
-        pages.update(p for p in operational.glob("*.md") if not p.is_symlink())
+    for operational in map(root.joinpath, layout.places("factory/operational")):
+        if not operational.parent.is_symlink() and not operational.is_symlink():
+            pages.update(p for p in operational.glob("*.md") if not p.is_symlink())
     for glob in ("docs/*.md", "briefs/*.md", "planning/*.md", ".agents/agents/*.md", ".itl/README.md",
                  ".itl/examples/*/*.md", ".itl/projects/*/*.md",
                  "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md", "planning/templates/*.md",

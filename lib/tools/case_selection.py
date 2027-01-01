@@ -33,7 +33,7 @@ import time
 import traceback
 import zlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import code_units
 import quick_tests
 import run_evidence
@@ -43,7 +43,7 @@ from unittest_evidence import name as case_name
 STORE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop/test-uses"
 KEPT = 3  # passes kept of each case: several lines of work use one record
 DAYS = 30  # what nobody wrote for so long goes. A case without a record runs, and units are read from Git again
-RUNNER = {"lib/tools/unittest_evidence.py", "lib/tools/test_uses/sitecustomize.py"}  # in every test process
+RUNNER = {f"{folder}/{name}" for folder in ("lib/tools", "build/checks") for name in ("unittest_evidence.py", "test_uses/sitecustomize.py")}  # in every test process
 OURS = re.compile(r"[\w./+-]+\.(?:py|sh)\b")
 MAY_RUN_PYTHON = re.compile(r"python|^(?:ba|da)?sh$|^(?:env|timeout|nice|xargs|bwrap|systemd-run|choom)$|\.(?:py|sh)$")
 ABOUT_FILES = {"ls-files", "grep", "status", "diff", "diff-files", "diff-index", "add", "write-tree",  # questions to git and

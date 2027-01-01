@@ -13,6 +13,7 @@ including a Pelican call from before the adapter move. No live queue is needed.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling. Then ask the host's
 Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
+For lib/tools, leave a launcher at each old name. Start a made-up test, its child and the help of every launcher.
 For factory/base, leave the rules at their old location and retarget them in the copy.
 Check startup from the tool folders, a small test copy, and both import orders.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
@@ -39,6 +40,7 @@ from factory import dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
+from factory.services import rehearse_checks
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
@@ -186,7 +188,11 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
         new.parent.mkdir(parents=True, exist_ok=True)
         (root / path).rename(new)
         inside = Path(path).relative_to(folder)
-        if path.endswith(".py") and not inside.name.startswith("test_") and path not in inner:
+        if folder == rehearse_checks.OLD:
+            if text := rehearse_checks.left(path):
+                (root / path).write_text(text)
+                names[path] = layout.planned(path)
+        elif path.endswith(".py") and not inside.name.startswith("test_") and path not in inner:
             package = ".".join([dotted[1], *inside.parent.parts])
             if inside.name == "__init__.py":    # the package stays a package, or its modules would load twice
                 (root / path).write_text(f'"""The old names of {place}."""\n')
@@ -298,6 +304,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             "admission accepts the move": check(first, lambda said: not said["ok"] and said["why"]),
             "the next admission still refuses a closed module": check(second, lambda said: (said["ok"] or "dependencies" not in said["why"]) and said),
         }
+        if folder == rehearse_checks.OLD:
+            checks.update(rehearse_checks.checks(ask, before, after, [Path(path).stem for path in names]))
+            todo = [*rehearse_checks.by_hand(ROOT, rev, held, names), "lib/tests/costs.json (the tests' new places, by estimate)"]
         if folder.startswith("factory/"):
             from factory.operational import revision
             from factory.services import rehearse_engine_host as host

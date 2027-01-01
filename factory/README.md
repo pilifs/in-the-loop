@@ -554,6 +554,17 @@ with the moved code. The loader has to copy the package whole, an edit or a miss
 bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
 cover the same readers on small trees.
 
+#### Rehearse the checks move
+
+Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the
+[rules for the move](../restructure.md#one-name-for-each-build-module) ask, and starts real interpreters in the copies. Each old and new
+spelling of a module is imported first once, beside another package called `build`. The help of every launcher must stay the same.
+A program and its child each get one [recorder](../lib/tools/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
+The [questions](services/rehearse_checks.py) start no test. So run one test through its preview after the real move.
+
+The last line names the files that the moving commit edits: those that name a test, a script or a data file, which leave no old
+name. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
+
 #### Rehearse the engine move
 
 Run `python3 factory/services/rehearse_move.py engine --rev REV --json` from the

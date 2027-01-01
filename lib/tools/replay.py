@@ -874,9 +874,9 @@ def code_of(revision):
     """The tools as they were at REVISION, in a folder of their own."""
     with tempfile.TemporaryDirectory() as folder:
         # Some adapters also load helpers, the result schema or the viewer's policy by checkout-relative path. Older revisions can predate them.
-        # Once the engine has moved, its old names lead to the new place, and both come along. Import no helper for that:
+        # Once the engine or a tool has moved, its old names lead to the new place, and both come along. Import no helper for that:
         # the adapters would then find today's module in place of the requested one.
-        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "engine/python", "core/engine/python", "lib/python",
+        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "build", "engine/python", "core/engine/python", "lib/python",
                                 "examples/schema/result.schema.json", "llm-dlc/site/policy.json"],
                                capture_output=True, check=True, text=True)
         packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],
@@ -938,7 +938,7 @@ def main(argv=None):
     if a.command == "break" or a.command == "save" and not a.id:
         import experiment
         if argv is None and not experiment.bounded():
-            experiment.launch([sys.executable, "-B", str(Path(__file__).resolve()), *sys.argv[1:]])
+            experiment.launch([sys.executable, "-B", str(ROOT / "lib/tools/replay.py"), *sys.argv[1:]])
         experiment.require()
     if a.command == "run":
         with code_of(a.code) if a.code else contextlib.nullcontext(ROOT) as code:

@@ -21,7 +21,7 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / "lib/tools"))
 import tests_leave_nothing as tln  # noqa: E402
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

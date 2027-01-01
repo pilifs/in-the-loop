@@ -51,7 +51,7 @@ def start_runner(test, job, tiny):
                              cwd=tiny, capture_output=True, text=True, timeout=10)
     test.assertEqual(preview.returncode, 0, preview.stderr)
     test.assertIn("test_slice", preview.stdout)
-    guards = "lib/tools/test_guards"  # a guard that can't be started would let a test through to a live client
+    guards = next(path for path in ("build/checks/test_guards", "lib/tools/test_guards") if (job.ROOT / path).is_dir())  # a guard that can't be started would let a test through to a live client
     test.assertEqual({guard.name for guard in (job.ROOT / guards).iterdir() if not shutil.which(guard.name, path=str(tiny / guards))}, set())
 
 

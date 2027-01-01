@@ -14,8 +14,8 @@ from factory import ROOT, dispatch_bundle  # noqa: E402
 from factory.base import layout  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from factory.clients import managed_worker, offline_policy  # noqa: E402
-from factory.operational import revision  # noqa: E402
-from factory.services import pairs_unit, rehearse_move  # noqa: E402
+from factory.operational import pairs_checkpoint, revision  # noqa: E402
+from factory.services import pairs_unit, rehearse_engine_host, rehearse_move  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 INIT = "from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n"
@@ -127,6 +127,31 @@ class Follower(Tree):
         for name, good in (("libs/refs", True), ("elsewhere/refs", False), ("libs/decided", False)):    # no list, or another file's place
             self.put("factory/base/refs.py", f'"""Moved to build/{name}.py. This file keeps the old name working."""\n')
             self.assertEqual(ready(self.land(name)), good)
+
+
+class Rehearsed(Tree):
+    # guards: esc-b0e6e02c0d714858858da7974e48366f
+    @cost("tool")
+    def test_an_edit_is_asked_about_as_the_restart_list_says(self):
+        """Only some of the follower's files belong to an unfinished reading. The question takes them from the list."""
+        listed = revision.FILES + revision.LOCAL_FILES + revision.BRIEFING_FILES + revision.PAIR_FILES
+        for name in listed:
+            if name not in revision.FOLDERS:
+                self.put(name, name)
+        self.put("factory/operational/observe.py", "one")
+        self.land()
+        asked = ["factory/base/brief_paths.py", "factory/base/refs.py"]    # of the follower alone, and of both
+        kept = {path.relative_to(self.root).as_posix() for path in revision.checkpoint(self.root)}
+        self.assertEqual([name in kept for name in asked], [False, True])
+        with patch("factory.ROOT", self.root), patch.object(revision, "_itl", return_value="made up"):
+            for unnoticed, wrong in (((), []), (asked[1:], ["an unfinished reading survives an edit of factory/base/refs.py"])):
+                real = pairs_checkpoint.implementation
+                before = real()
+                answer = (lambda: before) if unnoticed else real
+                with patch.object(pairs_checkpoint, "implementation", answer):
+                    said = {"there": self.root, "asked": asked}
+                    exec(rehearse_engine_host.RESTART, said)
+                self.assertEqual(said["say"], wrong)
 
 
 class Loader(Tree):

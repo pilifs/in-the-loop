@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 from uuid import uuid4
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "lib/tools"), str(Path(__file__).resolve().parents[2])]
 import escapes
 import replay
 from factory.commands import changes, tests

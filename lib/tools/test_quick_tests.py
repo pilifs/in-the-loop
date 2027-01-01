@@ -11,7 +11,7 @@ import textwrap
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import default_run
 import quick_tests
 import run_evidence

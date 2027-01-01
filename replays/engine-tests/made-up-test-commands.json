@@ -1,0 +1,22 @@
+{
+ "id": "made-up/test-commands",
+ "why": "A job that promises tests is read by the repository's own log format at either place. Another command or folder is not.",
+ "input": {
+  "commands": [
+   "python3 lib/tools/test_costs.py run",
+   "python3 -B build/checks/test_costs.py run a.py",
+   "./build/checks/tests_leave_nothing.py",
+   "python3 build/checks/test_costs.py estimate",
+   "python3 build/checks/replay.py run",
+   "python3 other/build/checks/test_costs.py run"
+  ]
+ },
+ "answer": {
+  "python3 lib/tools/test_costs.py run": true,
+  "python3 -B build/checks/test_costs.py run a.py": true,
+  "./build/checks/tests_leave_nothing.py": true,
+  "python3 build/checks/test_costs.py estimate": false,
+  "python3 build/checks/replay.py run": false,
+  "python3 other/build/checks/test_costs.py run": false
+ }
+}

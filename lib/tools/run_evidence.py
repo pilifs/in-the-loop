@@ -22,6 +22,10 @@ TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHO
 # Evidence keeps the spelling at the tested revision. The standalone test runner also
 # reads these records in sparse copies without Factory's layout table.
 ENGINE_PREFIXES = ("engine/", "core/engine/")
+# Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
+MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
+         ("factory/commands/", "build/commands/"), ("factory/deprecations/", "build/checks/deprecations/"), ("factory/landing/", "build/landing/"),
+         ("factory/operational/", "build/observability/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")))
 
 
 def engine_prefix(path):
@@ -29,17 +33,21 @@ def engine_prefix(path):
     return next((prefix for prefix in ENGINE_PREFIXES if path.startswith(prefix)), "")
 
 
-def engine_places(path):
-    """An engine path or selector at each place it can have, as it is spelled first. Any other path alone.
+def recorded_places(path):
+    """A path or selector at each place it can have, as it is spelled first. One that doesn't move stays alone.
     A record keeps the spelling of its time, so a reader that looks for a path asks for all of them."""
-    prefix = engine_prefix(path + "/")
-    return (path, *(other + path[len(prefix):] if path.startswith(prefix) else other[:-1]
-                    for other in ENGINE_PREFIXES if prefix and other != prefix))
+    file, separator, name = path.partition("::")
+    at = file + "/"
+    # The longest place decides. build/checks/deprecations/ lies in the folder that lib/tools/ gets.
+    _, prefix, pair = max(((len(p), p, pair) for pair in MOVES for p in pair if at.startswith(p)), default=(0, "", ()))
+    return (path, *((other + at[len(prefix):])[:-1] + separator + name for other in pair if other != prefix))
 
 
-def engine_path(root, path):
-    """Where the content of an engine path lies in ROOT. Once the new place has the file, the old one is a forward."""
-    places = sorted(engine_places(path), key=lambda place: place.startswith(ENGINE_PREFIXES[0]))
+def recorded_path(root, path):
+    """Where the content of a recorded path lies in ROOT. Once the new place has the file, the old one is a forward."""
+    places = recorded_places(path)
+    new = [pair[1][:-1] for pair in MOVES]
+    places = sorted(places, key=lambda place: not any(place == to or place.startswith(to + "/") for to in new))
     return next((place for place in places if (Path(root) / place).is_file()), path)
 
 
@@ -70,7 +78,7 @@ def learn_later(folder, environ=os.environ):
     """Take in what a finished run noted, on its own, so that nobody waits for it."""
     try:
         with (folder / "learn.log").open("wb") as log:
-            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.with_name("case_selection.py")), "learn"],
+            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.parents[2] / "lib/tools/case_selection.py"), "learn"],
                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                              env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
     except OSError as exc:

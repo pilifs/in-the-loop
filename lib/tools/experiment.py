@@ -73,7 +73,7 @@ def launch(command):
     args = ["systemd-run", "--user", "--scope", "--slice-inherit", "--quiet", "--collect", "--expand-environment=no", f"--unit={name}",
             "--description=Short experiment", "-p", f"MemoryMax={MEMORY}", "-p", "MemorySwapMax=0", "-p", "OOMPolicy=kill",
             "-p", "RuntimeMaxSec=60s", "-p", "TimeoutStopSec=2s", "--",
-            "choom", "-n", str(score), "--", sys.executable, "-B", str(Path(__file__).resolve()), "--check", *command]
+            "choom", "-n", str(score), "--", sys.executable, "-B", str(Path(__file__).resolve().parents[2] / "lib/tools/experiment.py"), "--check", *command]
     try:
         os.execvp(args[0], args)
     except OSError as error:

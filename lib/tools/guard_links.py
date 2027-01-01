@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parents[2]
 sys.path.extend([str(HERE), str(HERE / "llm-dlc/tools")])
 import cost_inventory
 import escapes
-from run_evidence import engine_places
+from run_evidence import recorded_places
 
 MARK = re.compile(r"^\s*(?:#|//) guards:\s*(.*?)\s*$")
 
@@ -98,9 +98,9 @@ def _registered(root, selector, inventory, sources):
     import test_costs
     target, _, name = selector.partition("::")
     lang = "python" if target.endswith(".py") else "rust"
-    # A record keeps the path that an engine test had. The answer names the place where the test is now.
+    # A record keeps the path that a test had. The answer names the place where the test is now.
     matches = [(r, at) for r in inventory[lang] if r["name"] == name and
-               (at := r["file"] if lang == "python" else test_costs._rust_target(r["file"], root)) in engine_places(target)]
+               (at := r["file"] if lang == "python" else test_costs._rust_target(r["file"], root)) in recorded_places(target)]
     if len(matches) != 1:
         raise ValueError("missing or ambiguous inventory test")
     (row, target), = matches

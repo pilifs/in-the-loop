@@ -8,7 +8,7 @@ import subprocess
 
 from factory.briefs import regression_record
 from factory.briefs.regression_record import FOLDER, GROUPS, ID, valid
-from run_evidence import engine_path, engine_places
+from run_evidence import recorded_path, recorded_places
 
 PIN = "esc-9248288247824aef8feceefd20471776"
 
@@ -62,14 +62,14 @@ def case_ids(record):
 
 def paths(record):
     """Guard changes deserve the lesson too, including a change to a test's file or replay adapter.
-    An engine file counts at both of its places."""
+    A file that moves counts at both of its places."""
     result = {*record["paths"], f"{FOLDER}/{record['id']}.json"}
     for ref in selectors(record) + record.get("symbols", []):
         file = ref.partition("::")[0]
         result.add(file)
         if file.startswith("replays/") and file.endswith(".json"):
             result.add(str(Path(file).with_name("component.py")))
-    return {place for path in result for place in engine_places(path)}
+    return {place for path in result for place in recorded_places(path)}
 
 
 def lookup(root, query=None, *, files=None, search=None, register=None):
@@ -88,7 +88,7 @@ def lookup(root, query=None, *, files=None, search=None, register=None):
         if query.startswith("VF-"):
             from factory.landing import finding_numbers
             numbers = finding_numbers.read_map(root)
-        asked = set(engine_places(query))
+        asked = set(recorded_places(query))
         rows = [r for r in rows if not asked.isdisjoint((r["id"], *selectors(r), *case_ids(r), *r.get("symbols", [])))
                 or ("::" not in query and any(p == query or p.startswith(query + "/") or query.startswith(p + "/")
                                               for p in paths(r)))
@@ -161,7 +161,7 @@ def _evidence(root, rows, anchors):
             name, sep, anchor = ref.partition("#")
             if (sep and not anchor) or not name.endswith(".md") or not regression_record._path(name):
                 continue
-            path = root / engine_path(root, name)
+            path = root / recorded_path(root, name)
             if path not in pages:
                 pages[path] = set()
                 try:
@@ -323,8 +323,8 @@ def strategy(root, query=None):
     if not rows and groups:
         rows = [r for r in all_rows if r.get("strategy") in {g["id"] for g in groups}]
     data = health(root, rows)
-    reviewed = {place for g in catalog.values() for c in g["claims"] for place in engine_places(c["selector"])}
-    scopes = engine_places(scope) if scope else ()
+    reviewed = {place for g in catalog.values() for c in g["claims"] for place in recorded_places(c["selector"])}
+    scopes = recorded_places(scope) if scope else ()
     legacy = []
     for lang in ("python", "rust"):
         for test in inventory[lang]:

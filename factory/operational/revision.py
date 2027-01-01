@@ -71,6 +71,11 @@ def present(root, files):
     return sorted(read | {root / file for file in behind(forwards, packages)})
 
 
+def checkpoint(root):
+    """The code that an unfinished reading of the Pairs history depends on. The follower's other inputs don't touch it."""
+    return present(root, both(FILES + PAIR_FILES))
+
+
 def behind(forwards, packages):
     """The files that have to be there because old names lead to them. PACKAGES are the old names that lie in a Python package, as
     the code then does too. Refuse any place but the file's own: nobody would notice an edit of the code there."""

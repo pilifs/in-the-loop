@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"), str(Path(__file__).resolve().parents[2])]
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "lib/tools"), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"), str(Path(__file__).resolve().parents[2])]
 import experiment
 import replay
 import run_evidence
@@ -563,6 +563,29 @@ class HistoricalCode(unittest.TestCase):
             import sys
             from pathlib import Path
             sys.path.insert(0, sys.argv[1])
+            import replay
+            replay.ROOT = Path(sys.argv[2])
+            replay.REPLAYS = replay.ROOT / "replays"
+            with replay.code_of(sys.argv[3]) as code:
+                component, = replay.components(code=code)
+                print(component.broken or component.run_evidence.answer)"""
+        said = subprocess.check_output([sys.executable, "-I", "-c", child, str(Path(replay.__file__).parent), str(root), revision], text=True)
+        self.assertEqual(said, "the requested one\n")
+
+    @cost("tool")
+    def test_a_moved_tool_comes_from_the_requested_revision_too(self):
+        """The old name of the requested revision leads to that revision's build/, also where today's has the same names."""
+        from factory.services import rehearse_checks
+
+        root, tree = self.repository()
+        name = "lib/tools/run_evidence.py"
+        revision = tree({name: rehearse_checks.left(name), "build/__init__.py": "", "build/checks/run_evidence.py": "answer = 'the requested one'\n",
+                         "replays/probe/component.py": "import run_evidence\nWATCH = [run_evidence]\n"})
+        (root / "build/checks/run_evidence.py").write_text("answer = 'today'\n")
+        child = """if True:
+            import sys
+            from pathlib import Path
+            sys.path[:0] = sys.argv[1:3]
             import replay
             replay.ROOT = Path(sys.argv[2])
             replay.REPLAYS = replay.ROOT / "replays"
