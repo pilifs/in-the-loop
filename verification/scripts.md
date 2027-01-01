@@ -10,14 +10,14 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_service_places.py`, `test_runner_alone.py`, `test_vm_inventory.py` | `build/libs/layout.py`; `factory/briefs/brief_queue.py`; `factory/services/pairs_unit.py`; 7 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `layout.py` | the pipeline | none | `test_replay.py`, `test_base.py`, `test_layout.py` | `build/checks/cost_inventory.py`; `build/checks/run_evidence.py`; `build/libs/area_map.py`; 10 page(s), such as `factory/operational/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_moved_checks.py`, `test_service_places.py`, `test_runner_alone.py` | `build/jobs/job_copies_until_itl.py`; `build/jobs/pipeline.py`; `build/jobs/script_inventory.py`; 7 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `layout.py` | the pipeline | none | `test_moved_checks.py`, `test_replay.py`, `test_base.py` | `build/checks/cost_inventory.py`; `build/checks/run_evidence.py`; `build/jobs/pipeline.py`; 11 page(s), such as `factory/operational/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `pipeline.py` | the pipeline | none | `test_changed_selection.py`, `test_costs.py`, `test_replay.py` | `build/checks/toolchains.py`; `build/commands/results.py`; `build/libs/dependencies.py`; 62 page(s), such as `CLAUDE.md`; 54 run record(s), such as `llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md` |
+| `pipeline.py` | the pipeline | none | `test_changed_selection.py`, `test_costs.py`, `test_moved_checks.py` | `build/checks/toolchains.py`; `build/commands/results.py`; `build/jobs/attempts.py`; 62 page(s), such as `CLAUDE.md`; 54 run record(s), such as `llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md` |
 
 ## Test (26)
 
@@ -45,9 +45,9 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `storage/test_export_trial.py` | storage | none | none | 2 page(s), such as `itl/changes/2026/12/proof-export-timing-3e202ce3ef8e4157.md` |
 | `storage/test_shared_export_trial.py` | storage | none | none | 3 page(s), such as `itl/changes/2026/12/shared-export-trial-af95a0d4ccbe9d62.md` |
 | `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 5 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_layout.py` | the pipeline | none | none | 4 page(s), such as `lib/tests/costs.json` |
-| `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_test_costs.py`, `test_dark_jobs.py`, `test_layout.py` | `core/engine/timeout_oracle.py`; `factory/services/rehearse_workloads.py`; `jobs/pipeline.py`; 23 page(s), such as `factory/README.md`; 12 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
+| `test_layout.py` | the pipeline | none | `test_moved_checks.py` | 4 page(s), such as `lib/tests/costs.json` |
+| `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `build/jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_test_costs.py`, `test_dark_jobs.py`, `test_layout.py` | `build/jobs/pipeline.py`; `core/engine/timeout_oracle.py`; `factory/services/rehearse_workloads.py`; 23 page(s), such as `factory/README.md`; 12 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
 | `test_workflow_replay.py` | the pipeline | none | `test_quick_history.py`, `test_quick_only.py` | `build/checks/quick_tests.py`; `factory/rules/pair_dispatch.py`; 8 page(s), such as `briefs/accepted/boot-u16-u20-logging.md`; 1 run record(s), such as `llm-dlc/loops/16-durable-brief-records-results.md` |
 
 ## Supported campaign replay (358)
@@ -106,7 +106,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `experiments/event-driven-commits-hardening/inputs.py` | experiments | none | none | 5 page(s), such as `llm-dlc/project-proof.md`; 1 run record(s), such as `llm-dlc/loops/pr-junit-framework-6261-d9063c1f71f6-brief.md` |
 | `experiments/event-driven-commits-hardening/settlement.py` | experiments | none | none | 2 page(s), such as `verification/experiments/continuous-merged-pr-verification/preflight.json`; 1 run record(s), such as `llm-dlc/loops/script-workflow-results.md` |
 | `experiments/event-driven-commits-hardening/staging.py` | experiments | none | none | `verification/experiments/event-driven-commits-hardening/settlement.py`; 6 page(s), such as `verification/experiments/event-driven-commits-hardening/case-receipts.json`; 1 run record(s), such as `llm-dlc/loops/pr-junit-framework-6261-8f9a7828dab2-brief.md` |
-| `experiments/event-driven-commits/rehearse.py` | experiments | 11, the last `20261219-165631-rehearse-the-pinned-december-19-release` (passed) | `test_release_rehearsal.py`, `test_rehearsal.py` | `factory/services/rehearse_checks.py`; `jobs/workloads/release_rehearsal.py`; 6 page(s), such as `itl/changes/2026/12/promotion-trace-custody-12739ff9d88ce93e.md`; 3 run record(s), such as `llm-dlc/loops/02-event-driven-commits-results.md` |
+| `experiments/event-driven-commits/rehearse.py` | experiments | 11, the last `20261219-165631-rehearse-the-pinned-december-19-release` (passed) | `test_release_rehearsal.py`, `test_rehearsal.py` | `build/jobs/workloads/release_rehearsal.py`; `factory/services/rehearse_checks.py`; 6 page(s), such as `itl/changes/2026/12/promotion-trace-custody-12739ff9d88ce93e.md`; 3 run record(s), such as `llm-dlc/loops/02-event-driven-commits-results.md` |
 | `experiments/evidence-recheck/check_recheck.py` | experiments | none | none | 1 page(s), such as `verification/experiments/evidence-recheck/README.md` |
 | `experiments/evidence-recheck/recheck_evidence.py` | experiments | none | none | `verification/experiments/evidence-recheck/check_recheck.py`; 1 page(s), such as `verification/experiments/evidence-recheck/README.md` |
 | `experiments/example-inventory/compare_catalog.py` | experiments | none | none | `verification/experiments/example-inventory/compare_search.py`; 1 page(s), such as `examples/tools/catalog.md` |
