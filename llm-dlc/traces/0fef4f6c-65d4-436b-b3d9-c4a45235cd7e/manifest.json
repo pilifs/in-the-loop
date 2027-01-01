@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T15:42:23.168Z",
-  "duration_seconds": 805537,
+  "ended": "2027-01-01T15:42:49.652Z",
+  "duration_seconds": 805563,
   "stats": {
     "turns": 148,
-    "api_calls": 2837,
-    "tool_calls": 3675,
+    "api_calls": 2838,
+    "tool_calls": 3676,
     "tool_errors": 52,
     "compactions": 31,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6016,
-      "output_tokens": 4719889,
-      "cache_read_input_tokens": 914815240,
-      "cache_creation_input_tokens": 16329695
+      "input_tokens": 6018,
+      "output_tokens": 4720730,
+      "cache_read_input_tokens": 914979799,
+      "cache_creation_input_tokens": 16331715
     }
   },
   "tools": {
-    "Bash": 3611,
+    "Bash": 3612,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -486,24 +486,24 @@
     {
       "index": 31,
       "started": "2027-01-01T15:40:44.433Z",
-      "ended": "2027-01-01T15:42:23.168Z",
+      "ended": "2027-01-01T15:42:49.652Z",
       "turns": 0,
-      "api_calls": 5,
+      "api_calls": 6,
       "usage": {
-        "input_tokens": 10,
-        "output_tokens": 6197,
-        "cache_read_input_tokens": 631788,
-        "cache_creation_input_tokens": 143010
+        "input_tokens": 12,
+        "output_tokens": 7038,
+        "cache_read_input_tokens": 796347,
+        "cache_creation_input_tokens": 145030
       },
-      "peak_context_tokens": 164561
+      "peak_context_tokens": 166581
     }
   ],
   "log": {
-    "sha256": "5830c9700920bc68394e110718588670c3aa4a6ae460b620a65e40d9836f473e",
-    "bytes": 34979791,
-    "lines": 29381,
+    "sha256": "6a5961e035636457f8f62f2c9990bd9f71f9b77adc60ef1e876cf68825c8e8c5",
+    "bytes": 34984688,
+    "lines": 29388,
     "gzip_bytes": null,
-    "cutId": "2157fb1975320ef3f3b7f1e043536260b2eb8d39924ce2dc5808e19e68e0fdcc",
+    "cutId": "e5aa92adb08aaad28b849e85cf511f7283af10c996f18653c0bba8a490f84e08",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2524,6 +2524,14 @@
       "summary": "Register two tests that start Git as tool tests",
       "body": "The test file now starts Git itself once, so the estimate of the tiers sees the process and a run of the unit tier alone leaves both tests out. No production code changes. Recorded as esc-28b79e63c7234543a775d22cad9ee664.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5830c9700920bc68394e110718588670c3aa4a6ae460b620a65e40d9836f473e"
+    },
+    {
+      "change_id": "nqonwpsmvplxyzmkolvrrumtpzzskuyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the record of the hidden Git calls",
+      "body": "Adds the repair, its cause and the open rest. Two landed tests in factory/test_engine_host.py have the same fault. They stay open, because one of them is over the limit of this quick-only round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6a5961e035636457f8f62f2c9990bd9f71f9b77adc60ef1e876cf68825c8e8c5"
     }
   ],
   "logs": {
@@ -4459,6 +4467,15 @@
       "lines": 29381,
       "gzip_bytes": null,
       "cutId": "2157fb1975320ef3f3b7f1e043536260b2eb8d39924ce2dc5808e19e68e0fdcc",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6a5961e035636457f8f62f2c9990bd9f71f9b77adc60ef1e876cf68825c8e8c5": {
+      "url": null,
+      "bytes": 34984688,
+      "lines": 29388,
+      "gzip_bytes": null,
+      "cutId": "e5aa92adb08aaad28b849e85cf511f7283af10c996f18653c0bba8a490f84e08",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
