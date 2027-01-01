@@ -166,6 +166,15 @@ the same name.
 
 [`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
 
+## Compare session tools offline
+
+Use [Core's Claude and Codex readers](../../core/engine/python/sessions.md) on supplied root records.
+[`session_tools`](session_tools.py) keeps both import names and reads Factory's normalized Codex cuts.
+Pass the snapshot and a saved ITL tool report to [`compare`](../../core/engine/python/itl_sessions.py).
+The [worked example](../../session-restructure.md#try-the-first-comparison) shows a failed command
+whose hook saw only that it ended. [Scope and gaps](../../session-restructure.md#what-the-comparison-proves)
+explain when the readers withhold results. No launcher or live capture uses this comparison.
+
 ## After a killed host or a damaged binding
 
 `agent_client.py` keeps what a session is bound to in `agent-sessions/SESSION.json`. These rules hold for the turns of the
