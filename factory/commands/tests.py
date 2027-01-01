@@ -734,6 +734,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     flags = quick_flags(quick_only, no_slow_exceptions, python_jobs, only)
     done = tool(RUNNER, "run", *which, *flags, *(["--dry-run"] if dry_run else []), slow=not dry_run)
     report = account(done.text)
+    details = keep_refusal(done, report)
     if dry_run or focused:
         lines = []
         for row in done.text.splitlines():
@@ -743,12 +744,13 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
                 lines.append(row)
         status = report.get("outcome") or ("Refused" if done.code else "Preview")
         if done.code and "run" not in report and lines:
-            status += " · " + lines.pop()
+            reason = report.get("quickStop", [lines[-1]])[0]
+            status += " · " + reason
+            lines = [line for line in lines if line != reason and line not in details]
         lines.insert(0, f"{status} · {done.log}")
     else:
         lines = said(done, time.monotonic() - began, failures_first=True)
     requested_limits(lines, report, python_jobs, only)
-    details = keep_refusal(done, report)
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
     return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)

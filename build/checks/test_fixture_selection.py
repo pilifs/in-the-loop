@@ -120,10 +120,20 @@ class Fixtures(unittest.TestCase):
 
     def test_quick_only_checks_exact_members_and_conflicting_scopes_never_start(self):
         with (patch.object(run_evidence, "Run", side_effect=AssertionError("started")),
-              redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO())):
+              redirect_stdout(io.StringIO()) as preview, redirect_stderr(io.StringIO()) as stop):
             for mode, expected in (("fixture", 0), ("real", 1), ("both", 1)):
                 self.assertEqual(test_costs.run_tier("default", self.path, self.root, focus=(CASE, None, mode),
                                                      dry_run=True, quick_only=True, no_slow_exceptions=True), expected)
+            self.assertIn("focused selection", stop.getvalue())
+            self.assertNotIn("edited", stop.getvalue())
+            self.assertNotIn("its own draw", stop.getvalue())
+            said = tests.Said(1, preview.getvalue() + stop.getvalue(), self.root / "preview.log")
+            with patch.object(tests, "tool", return_value=said):
+                answer = tests.run_tests(case=CASE, mode="both", quick_only=True, dry_run=True)
+            self.assertIn(REAL, answer.lines[0])
+            self.assertNotIn("selectedForRemeasurement", answer.data)
+            self.assertEqual([m["status"] for m in answer.data["fixtureSelection"]["cases"][0]["members"]],
+                             ["deferred", "filtered"])
             for args in (["--case", CASE], ["--mode", "real"], ["--strategy", "read", "--mode", "both", "--whole"],
                          ["--case", CASE, "--mode", "real", "--changed"], ["--case", CASE, "--mode", "both", FILE]):
                 with self.subTest(args=args), self.assertRaises(SystemExit):

@@ -611,11 +611,13 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
     """Check the final worker exclusions, before splitting files. Do not change the plan or consult another draw."""
     import cost_inventory
 
-    candidates = {}
+    candidates, focused = {}, set()
     for file, _, env, _ in runs:
         if file.endswith(".py") and file not in whole:
             left = set(env.get("ITL_TESTS_LEFT_OUT", "").split("\n"))
             only = set(env.get("ITL_TESTS_ONLY", "").splitlines())
+            if only:
+                focused.add(file)
             high = {name: min(times) for name, times in known.get(file, {}).items()
                     if name not in left and (not only or name in only) and len(times) == TRIES and min(times) > LIMIT}
             if high:
@@ -660,7 +662,8 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
                     continue  # A draw can still be skipped by the worker's cost decorator.
                 reason = "uncertain tier · source and registration disagree"
             else:
-                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if named and file in _WHOLE_GROUP
+                why = ("focused selection" if file in focused else "drawn" if f"{file}::{name}" in again
+                       else "named whole suite" if named and file in _WHOLE_GROUP
                        else "automatic suite under --no-slow-exceptions" if file in _WHOLE_GROUP
                        else "other whole suite" if file in EVERYWHERE else "edited")
                 reason = "slow Python method · " + why
@@ -669,6 +672,7 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
             problems.append(f"{reason} {identity} · minimum {least} s in {TRIES}")
     if problems:
         return "\n".join([f"Quick tests stopped before launch · --quick-only · {problems[0]}",
+                          "Choose an eligible member. A focused check has no draw." if focused else
                           "Check the selection and timing evidence. A preview has its own draw.",
                           *(f"  Quick-only detail · {p}" for p in problems[1:])])
     return None
