@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T15:41:32.063Z",
-  "duration_seconds": 805486,
+  "ended": "2027-01-01T15:42:23.168Z",
+  "duration_seconds": 805537,
   "stats": {
     "turns": 148,
-    "api_calls": 2836,
-    "tool_calls": 3674,
+    "api_calls": 2837,
+    "tool_calls": 3675,
     "tool_errors": 52,
     "compactions": 31,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6014,
-      "output_tokens": 4718450,
-      "cache_read_input_tokens": 914653699,
-      "cache_creation_input_tokens": 16326677
+      "input_tokens": 6016,
+      "output_tokens": 4719889,
+      "cache_read_input_tokens": 914815240,
+      "cache_creation_input_tokens": 16329695
     }
   },
   "tools": {
-    "Bash": 3610,
+    "Bash": 3611,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -486,24 +486,24 @@
     {
       "index": 31,
       "started": "2027-01-01T15:40:44.433Z",
-      "ended": "2027-01-01T15:41:32.063Z",
+      "ended": "2027-01-01T15:42:23.168Z",
       "turns": 0,
-      "api_calls": 4,
+      "api_calls": 5,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 4758,
-        "cache_read_input_tokens": 470247,
-        "cache_creation_input_tokens": 139992
+        "input_tokens": 10,
+        "output_tokens": 6197,
+        "cache_read_input_tokens": 631788,
+        "cache_creation_input_tokens": 143010
       },
-      "peak_context_tokens": 161543
+      "peak_context_tokens": 164561
     }
   ],
   "log": {
-    "sha256": "695c988c69ef991831abac614a60a7f3d19b33a3b6c444a4b8d205e60ee816a9",
-    "bytes": 34969547,
-    "lines": 29374,
+    "sha256": "5830c9700920bc68394e110718588670c3aa4a6ae460b620a65e40d9836f473e",
+    "bytes": 34979791,
+    "lines": 29381,
     "gzip_bytes": null,
-    "cutId": "054903b00b2608c6cb3e6471214fe329ffa0be310a68f722fed51005d1dfc362",
+    "cutId": "2157fb1975320ef3f3b7f1e043536260b2eb8d39924ce2dc5808e19e68e0fdcc",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2516,6 +2516,14 @@
       "summary": "Record two tests whose tier hides that they start Git",
       "body": "Found by la-r after the handoff of 05a8e908b0ee. Two tests of the Pairs service places are registered as in-process unit tests but start Git through an imported helper, which the estimate does not follow. Recorded before the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "695c988c69ef991831abac614a60a7f3d19b33a3b6c444a4b8d205e60ee816a9"
+    },
+    {
+      "change_id": "rkrvxotwrzxnnukyvksstzrtqzomqonl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register two tests that start Git as tool tests",
+      "body": "The test file now starts Git itself once, so the estimate of the tiers sees the process and a run of the unit tier alone leaves both tests out. No production code changes. Recorded as esc-28b79e63c7234543a775d22cad9ee664.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5830c9700920bc68394e110718588670c3aa4a6ae460b620a65e40d9836f473e"
     }
   ],
   "logs": {
@@ -4442,6 +4450,15 @@
       "lines": 29374,
       "gzip_bytes": null,
       "cutId": "054903b00b2608c6cb3e6471214fe329ffa0be310a68f722fed51005d1dfc362",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5830c9700920bc68394e110718588670c3aa4a6ae460b620a65e40d9836f473e": {
+      "url": null,
+      "bytes": 34979791,
+      "lines": 29381,
+      "gzip_bytes": null,
+      "cutId": "2157fb1975320ef3f3b7f1e043536260b2eb8d39924ce2dc5808e19e68e0fdcc",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

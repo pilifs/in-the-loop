@@ -47,7 +47,8 @@ class Tree(unittest.TestCase):
 
     def land(self, message="one"):
         if not (self.root / ".git").exists():
-            rehearse_move.git(self.root, "init", "-q")
+            # Called here and not through the helper, so that the estimate of the test tiers sees a process.
+            subprocess.run(["git", "init", "-q", "--template=", self.root], check=True, capture_output=True)
         tip = rehearse_move.commit(self.root, message)
         rehearse_move.git(self.root, "update-ref", pairs_unit.LINE, tip)
         return tip
@@ -83,6 +84,7 @@ class Lists(unittest.TestCase):
 
 
 class Follower(Tree):
+    @cost("tool")
     def test_a_move_an_edit_a_missing_part_and_a_move_back(self):
         files = ("factory/__init__.py", "factory/base/refs.py", "factory/operational")
         self.put("factory/__init__.py", INIT)
@@ -133,6 +135,7 @@ class Loader(Tree):
             pairs_unit.landed(self.root, Path(tmp))
             return {path.relative_to(tmp).as_posix() for path in Path(tmp).rglob("*.py")}
 
+    @cost("tool")
     def test_it_takes_a_moved_package_whole_or_not_at_all(self):
         self.put("factory/base/refs.py", "LINE = 1\n")
         self.put("factory/base/__init__.py")
