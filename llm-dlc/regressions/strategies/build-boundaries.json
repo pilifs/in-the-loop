@@ -13,11 +13,20 @@
       "expected": "The writer owner uses its old name. A peer cannot also commit. The demo and a computed delivery cannot replace the missing intake call."
     },
     {
+      "strategy": "replay",
+      "claim": "Only the plain commit hook and the five production submitters count for their operations.",
+      "rule": "factory/base/operation_callers.py::check",
+      "origin": "synthetic",
+      "tests": ["replay:build-boundaries:made-up/submission"],
+      "expected": "A hook that only passes the operation on leaves it without a caller. A peer in the same package and a missing landing path are errors. The workshop replaces neither, and a declared old name is silent."
+    },
+    {
       "strategy": "deterministic test",
       "claim": "Discover the actual production callers and keep checking them through moves, forwarding and indirect use.",
       "tests": [
         "factory/test_borders.py::Borders.test_consequential_operations_have_their_designated_callers",
         "factory/test_borders.py::Borders.test_callers_survive_moves_without_granting_the_rest_of_the_area_access",
+        "factory/test_borders.py::Borders.test_the_plain_hook_and_submission_keep_their_callers_across_a_move",
         "factory/test_borders.py::Borders.test_dynamic_uses_do_not_supply_a_missing_direct_call"
       ],
       "reason": "The replay supplies a fixed set of sources and aliases. Only a checkout walk sees a new peer, a deleted owner or a missing forwarder. Neither proves runtime dispatch.",

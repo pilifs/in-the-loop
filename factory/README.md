@@ -464,15 +464,21 @@ the same command without `--dry-run`.
   tests other than the test runner and archived verification data.
 - The [direct caller check](base/operation_callers.py) looks inside those modules. Only
   `sync_commands.commit.run` calls `writer_commit.commit` in production. Both branches belong to
-  that one caller. Only `brief_intake._cli` calls `intake_delivery.apply` and `finish`. Their
-  private steps also have named callers. The disposable session exercises and event demo are
-  listed by definition and operation. They cannot stand in for a missing production caller.
+  that one caller. Only `hook_commit.run` calls `after_plain_commit`. `sync_commands.writer.submit`
+  has five callers, which are both of those writer operations, `writer_workspace.land` and
+  `land_candidate`, and the command's own `run`. Only `brief_intake._cli` calls
+  `intake_delivery.apply` and `finish`. Their private steps also have named callers. Disposable
+  exercises are listed by definition and operation, campaign admission among them while it runs only in
+  its workshop. They cannot stand in for a missing production caller. A listed exercise whose file no longer
+  makes the call is an error.
   A permitted import gives no other function permission to call an operation.
 
   Run `python3 -c 'from factory import borders; print(borders.callers())'` for the two lists.
   Errors include missing owners and unexpected direct calls through imports, aliases and old
   module names. Gaps include shadowed bindings, computed attributes on a known module and
-  operations passed as values. The border test asks for review of either list. A module
+  operations passed as values. The border test asks for review of either list. An old name that only
+  hands out the real module through `sys.modules` is neither. Resuming an attempt and generated
+  outputs reach `Authority.admit` without `submit`, and no check of names can see a method's callers. A module
   assigned directly is visible, but one passed through an argument, return value, default
   or container can escape detection. Re-exports, computed imports and runtime dispatch can
   also hide calls. The walk excludes `loops/`, `examples/tools/`, `engine/python/`,
