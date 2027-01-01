@@ -90,6 +90,12 @@ def debate(c,p,i,j):
                 supervisor=ruling,ruling=p.posts[ruling].code)
 
 
+def check_spread_size(plain, with_card, report):
+    """The added comparison occupies one compact UTF-8 line including the newline."""
+    require(with_card == plain + len(production.compact(report).encode()) + 1,
+            "unexpected spread check size")
+
+
 def assess(h,c,events,p,i,source,table,labels):
     t = c["pact"]
     identical = pairs.identities(h,c,events,source,table,books(p,i),"pact","inquest")
@@ -114,8 +120,7 @@ def assess(h,c,events,p,i,source,table,labels):
         require(same["initial"],"different repeated requests")
         if arm=="card":
             plain = events[t["audits"]["plain"][peer][0]]
-            delta = len(production.compact(p.answers[pact.card(i)].value).encode())+1
-            require(events[pair[0]]["bytes"]==plain["bytes"]+delta,"unexpected spread check size")
+            check_spread_size(plain["bytes"], events[pair[0]]["bytes"], p.answers[pact.card(i)].value)
         for copy,k in zip(FACTORS["copy"],pair,strict=True):
             facts = dict(**common,display=arm,peer=peer,copy=copy,slot="/".join((arm,peer,copy)),
                          input=same["input"],handed=k in t["opening"][:2])

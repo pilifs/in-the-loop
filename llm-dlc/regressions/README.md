@@ -128,6 +128,19 @@ needs a `reason` and a distinct `alternative` selector.
 | live proof | `bounds`, registered default proxy as the alternative and what remains `unverified` |
 | measurement | `workload`, `method` and why counting operations cannot answer the question |
 
+To make a deterministic check and its real counterpart selectable together, add
+`"fixture": {"id": "submission-dates", "boundary": "job submission and collection"}`
+to the claim as in [the pilot](strategies/slow-test-restructure.json). Give one Python
+unit or tool test in `tests` and a different one in `alternative`. The ID is unique within
+the strategy. A selector may have one role in one pair. Other alternatives and names
+beginning with `test_mock_` have no special meaning. State the common observable result
+in `claim` and the remaining real effect in `reason`.
+
+Import test helpers normally and include otherwise invisible fixture data files in
+`paths`. Changes to the declaration or a listed input reach both test files through
+normal quick selection. [Focused checks](../../lib/README.md#run-a-fixture-or-its-real-check)
+show the two outcomes separately. Keep other guards of the same defect independent.
+
 Check `python3 factory test escapes --patterns` for two independent defects with the same
 invariant and missed scenario or check. Ask which shared rule could remove the cause. Record
 the proposal, a counterexample and the remaining risk. A second sighting only adds evidence.
