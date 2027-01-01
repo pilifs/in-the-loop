@@ -27,10 +27,14 @@ class Connection:
         sock.sendall(b"GET / HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                      b"Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: " + nonce + b"\r\n\r\n")
         self.response = http.client.HTTPResponse(sock)
-        self.response.begin()
-        accept = hashlib.sha1(nonce + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest()
-        require(self.response.status == 101 and self.response.getheader("Sec-WebSocket-Accept") == base64.b64encode(accept).decode(),
-                "Codex control connection refused.")
+        try:
+            self.response.begin()
+            accept = hashlib.sha1(nonce + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest()
+            require(self.response.status == 101 and self.response.getheader("Sec-WebSocket-Accept") == base64.b64encode(accept).decode(),
+                    "Codex control connection refused.")
+        except BaseException:
+            self.response.close()
+            raise
 
     def send(self, data, opcode=1):
         require(len(data) < 65536)
@@ -79,7 +83,11 @@ def submit(thread, check, dry_run, change):
         name, value = change
         params = settings("codex", {name: value})
         method, action = "thread/settings/update", "effort " + params["effort"]
-    require(str(uuid.UUID(thread)) == thread, "Expected a registered Codex thread.")
+    try:
+        valid = isinstance(thread, str) and str(uuid.UUID(thread)) == thread
+    except ValueError:
+        valid = False
+    require(valid, "Expected a registered Codex thread.")
     path = home() / ".codex/app-server-control/app-server-control.sock"
     with socket.socket(socket.AF_UNIX) as sock:
         sock.settimeout(5)
@@ -88,7 +96,10 @@ def submit(thread, check, dry_run, change):
             _, uid, _ = struct.unpack("3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
             require(uid == os.getuid(), "Unexpected Codex server owner.")
             client = Connection(sock)
-            with client.response:
+        except (OSError, http.client.HTTPException, LookupError, ValueError):
+            raise Problem("Cannot reach the running Codex daemon.") from None
+        with client.response:
+            try:
                 options = dict(clientInfo=dict(name="itl_pairs", title="Pairs", version="1"))
                 if change is not None:
                     options["capabilities"] = {"experimentalApi": True}
@@ -96,15 +107,15 @@ def submit(thread, check, dry_run, change):
                 client.send(canonical(dict(method="initialized")))
                 check()
                 info = client.request(2, "thread/read", threadId=thread, includeTurns=False)["thread"]
-                require(isinstance(info, dict) and info.get("id") == thread and info.get("status") == {"type": "idle"},
-                        "Expected the exact idle thread on the running Codex daemon.")
-                if dry_run:
-                    return f"idle on Codex daemon · no {action} sent"
-                check()
-                try:
-                    require(client.request(3, method, threadId=thread, **params) == {}, "Unexpected Codex reply.")
-                except Problem:
-                    raise Problem("Request unconfirmed. Inspect the Codex thread before any further request.") from None
-        except (OSError, http.client.HTTPException, LookupError, ValueError):
-            raise Problem("Codex request unconfirmed. Check the running client before continuing.") from None
+            except (OSError, http.client.HTTPException, LookupError, ValueError):
+                raise Problem("Cannot check the running Codex daemon.") from None
+            require(isinstance(info, dict) and info.get("id") == thread and info.get("status") == {"type": "idle"},
+                    "Expected the exact idle thread on the running Codex daemon.")
+            if dry_run:
+                return f"idle on Codex daemon · no {action} sent"
+            check()
+            try:
+                require(client.request(3, method, threadId=thread, **params) == {}, "Unexpected Codex reply.")
+            except (Problem, OSError, http.client.HTTPException, LookupError, ValueError):
+                raise Problem("Request unconfirmed. Inspect the Codex thread before any further request.") from None
     return f"Codex daemon accepted {action} · check the result in the client"

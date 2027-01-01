@@ -105,6 +105,15 @@ class Control(DispatchFixture, unittest.TestCase):
             self.request()
         self.locate.assert_not_called()
 
+    def test_dry_run_error_never_reports_unconfirmed(self):
+        err = io.StringIO()
+        with patch.object(control, "connect", return_value=self.d), \
+                patch.object(control, "compact", side_effect=OSError("boom")), \
+                patch.object(sys, "stderr", err):
+            self.assertEqual(control.main(["Birch-W", "--dry-run"]), 1)
+        self.assertIn("Nothing was sent", err.getvalue())
+        self.assertNotIn("unconfirmed", err.getvalue().lower())
+
 
 class Daemon(unittest.TestCase):
     def test_local_websocket_reads_only_the_matching_answer(self):
@@ -159,6 +168,30 @@ class Daemon(unittest.TestCase):
                 if not dry:
                     self.assertEqual(ask.call_args.kwargs, dict(threadId=thread))
 
+    def test_presend_errors_and_invalid_thread_are_not_unconfirmed(self):
+        with self.assertRaisesRegex(Problem, "registered Codex thread"):
+            codex.compact("not-a-uuid", Mock(), True)
+        thread = "11111111-1111-4111-8111-111111111111"
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        with patch.object(codex, "home", return_value=root):
+            for dry in (True, False):
+                with self.assertRaisesRegex(Problem, "Cannot reach") as caught:
+                    codex.compact(thread, Mock(), dry)
+                self.assertNotIn("unconfirmed", str(caught.exception).lower())
+        left, right = socket.socketpair()
+        with left, right:
+            right.settimeout(1)
+            right.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+            real_close = codex.http.client.HTTPResponse.close
+            closed = []
+            def track_close(response):
+                closed.append(response)
+                return real_close(response)
+            with patch.object(codex.http.client.HTTPResponse, "close", track_close):
+                with self.assertRaisesRegex(Problem, "refused"):
+                    codex.Connection(left)
+                self.assertEqual(len(closed), 1)
+
 
 CLIENT = r"""
 import os, sys, json, tty
@@ -189,9 +222,20 @@ with (root / (client + ".input")).open("wb", buffering=0) as out:
 class Terminal(unittest.TestCase):
     def test_drafts_are_never_hints(self):
         for client, prefix in pane.PROMPT.items():
-            self.assertTrue(pane.prompt(prefix + " \033[2mTry this\033[0m", client))
-            for draft in ("x", "  saved", "\033[38;5;2mtext", "\033[2mhint\033[0mtext"):
-                self.assertFalse(pane.prompt(prefix + " " + draft, client))
+            for hint in ("\033[2mTry this\033[0m", "\033[2;3mTry this\033[0m", "\033[2;38;5;244mTry this\033[0m",
+                         "\033[2;38:2::100:100:100mTry this\033[0m"):
+                self.assertTrue(pane.prompt(prefix + " " + hint, client), hint)
+            for draft in ("x", "  saved", "\033[38;5;2mtext", "\033[38;2;2;2;2mtext", "\033[38:5:2mtext",
+                          "\033[2mhint\033[0mtext", "\033[2mhint\033[0;1mdraft\033[0m", "\033[2mhint\033[22;31mdraft\033[0m"):
+                self.assertFalse(pane.prompt(prefix + " " + draft, client), draft)
+
+    def test_exited_client_and_malformed_pane_fail_cleanly(self):
+        gone = pane.Pane("10", "%3", "23", "/dev/pts/1", "claude", 2**30, "67")
+        with self.assertRaisesRegex(Problem, "Foreground client"):
+            pane.verify(gone, dict(client="claude", id="reader"))
+        with patch.object(pane, "tmux", return_value="10 %3 23 /dev/pts/1\n"):
+            with self.assertRaisesRegex(Problem, "Unexpected tmux address"):
+                pane.locate(dict(client="claude", id="reader"))
 
     @cost("tool")
     def test_three_dedicated_clients_only_receive_the_native_command(self):
@@ -217,3 +261,64 @@ class Terminal(unittest.TestCase):
             self.assertIn("submitted", pane.compact(target, actor, Mock(), False))
             until(lambda: received.read_bytes().endswith(b"\r"), seconds=1)
             self.assertEqual(received.read_bytes(), b"/compact\r")
+
+    @cost("tool")
+    def test_synchronized_narrow_and_scrollback_panes(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.object(pane, "TMUX", ("/usr/bin/tmux", "-S", "server", "-f", "/dev/null")))
+        self.enterContext(chdir(root))
+        self.enterContext(patch.object(pane, "home", return_value=root))
+        self.addCleanup(pane.tmux, "kill-server")
+        exe = root / "claude"
+        exe.symlink_to(sys.executable)
+        scrollback = CLIENT.replace(r'os.write(1, ("\r\n" + prompt).encode())',
+                                    r'os.write(1, (prompt + "/compact\r\nCompacted.\r\n" + prompt).encode())')
+        subprocess.run([*pane.TMUX, "new-session", "-d", "-x", "80", "-y", "24", str(exe), "-c", scrollback, str(root)],
+                       check=True, capture_output=True, timeout=2)
+        until((root / "claude.ready").exists, seconds=1)
+        actor = dict(client="claude", id="reader")
+        target = pane.locate(actor)
+        self.assertIsNotNone(target)
+        received = root / "claude.input"
+        sibling = root / "sibling.input"
+        # Synchronized panes must never broadcast keystrokes to a sibling pane.
+        subprocess.run([*pane.TMUX, "split-window", "-d", "-t", target.target,
+                        sys.executable, "-c",
+                        "import os, sys, tty; tty.setraw(0); out=open(sys.argv[1],'wb',buffering=0)\n"
+                        "while True: out.write(os.read(0, 64))", str(sibling)],
+                       check=True, capture_output=True, timeout=2)
+        until(sibling.exists, seconds=1)
+        pane.tmux("set-window-option", "-t", target.target, "synchronize-panes", "on")
+        with self.assertRaises(Problem):
+            pane.compact(target, actor, Mock(), False)
+        self.assertEqual(received.read_bytes(), b"")
+        self.assertEqual(sibling.read_bytes(), b"")
+        pane.tmux("set-window-option", "-t", target.target, "synchronize-panes", "off")
+        other_pane = [p for p in pane.tmux("list-panes", "-F", "#{pane_id}").splitlines() if p != target.target][0]
+        pane.tmux("kill-pane", "-t", other_pane)
+        # A pane too narrow for the command must refuse before typing anything.
+        pane.tmux("resize-window", "-t", target.target, "-x", "10", "-y", "24")
+        with self.assertRaises(Problem):
+            pane.compact(target, actor, Mock(), False)
+        self.assertEqual(received.read_bytes(), b"")
+        pane.tmux("resize-window", "-t", target.target, "-x", "80", "-y", "24")
+        # An earlier /compact in scrollback must not block Enter on the current prompt.
+        self.assertIn("submitted", pane.compact(target, actor, Mock(), False))
+        until(lambda: received.read_bytes().endswith(b"\r"), seconds=1)
+        self.assertEqual(received.read_bytes(), b"/compact\r")
+        # Even with an earlier /compact in scrollback, a same-length draft on the cursor row must refuse Enter.
+        draft_root = root / "draft"
+        draft_root.mkdir()
+        draft_exe = draft_root / "claude"
+        draft_exe.symlink_to(sys.executable)
+        draft_client = CLIENT.replace(r'os.write(1, ("\r\n" + prompt).encode())',
+                                      r'os.write(1, (prompt + "/compact\r\nCompacted.\r\n" + prompt + "my draft").encode())')
+        subprocess.run([*pane.TMUX, "new-window", "-d", str(draft_exe), "-c", draft_client, str(draft_root)],
+                       check=True, capture_output=True, timeout=2)
+        until((draft_root / "claude.ready").exists, seconds=1)
+        with patch.object(pane, "home", return_value=draft_root):
+            draft_target = pane.locate(actor)
+            self.assertIsNotNone(draft_target)
+            with self.assertRaises(Problem):
+                pane.send(draft_target, "2", submit=True)
+        self.assertEqual((draft_root / "claude.input").read_bytes(), b"")

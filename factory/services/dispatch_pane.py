@@ -18,7 +18,8 @@ TMUX = ("/usr/bin/tmux",)
 PROMPT = {"claude": "❯", "codex": "›", "agy": ">"}
 BUSY = "#{C/ri:esc to (interrupt|cancel|stop)}"
 IDENTITY = "#{pid} #{pane_id} #{pane_pid} #{pane_tty} #{pane_current_command}"
-FIELDS = (IDENTITY + " #{pane_dead} #{pane_in_mode} #{pane_input_off} #{cursor_flag} #{cursor_x} #{cursor_y} " + BUSY)
+FIELDS = (IDENTITY + " #{pane_dead} #{pane_in_mode} #{pane_input_off} #{pane_synchronized}"
+          " #{cursor_flag} #{cursor_x} #{cursor_y} " + BUSY)
 
 
 def tmux(*words, optional=False):
@@ -50,7 +51,9 @@ def locate(actor):
         return None
     terminals = {}
     for line in rows.splitlines():
-        server, target, leader, tty, command, *_ = line.split()
+        parts = line.split()
+        require(len(parts) == 5, "Unexpected tmux address.")
+        server, target, leader, tty, command = parts
         require(command == client and re.fullmatch(r"%[0-9]+", target) and re.fullmatch(r"/dev/pts/[0-9]+", tty)
                 and server.isdecimal() and leader.isdecimal(), "Unexpected tmux address.")
         terminals[tty] = server, target, leader, tty, command
@@ -76,33 +79,55 @@ def locate(actor):
 
 
 def verify(pane, actor):
-    fields = Path(f"/proc/{pane.pid}/stat").read_text().rpartition(")")[2].split()
-    require(fields[19] == pane.started and fields[2] == fields[5] and fields[5] != "-1"
-            and int(fields[4]) == os.stat(pane.tty).st_rdev
-            and os.readlink(f"/proc/{pane.pid}/fd/0") == pane.tty
-            and processes.name_of(pane.pid) == pane.client
-            and processes.conversations(pane.client, pane.pid, home()) == {actor["id"]},
-            "Foreground client or conversation changed.")
+    try:
+        fields = Path(f"/proc/{pane.pid}/stat").read_text().rpartition(")")[2].split()
+        ok = (fields[19] == pane.started and fields[2] == fields[5] and fields[5] != "-1"
+              and int(fields[4]) == os.stat(pane.tty).st_rdev
+              and os.readlink(f"/proc/{pane.pid}/fd/0") == pane.tty
+              and processes.name_of(pane.pid) == pane.client
+              and processes.conversations(pane.client, pane.pid, home()) == {actor["id"]})
+    except (OSError, ValueError, KeyError, IndexError):
+        ok = False
+    require(ok, "Foreground client or conversation changed.")
 
 
-def address(pane, column):
-    expected = [pane.server, pane.target, pane.leader, pane.tty, pane.client, "0", "0", "0", "1", str(column)]
-    fields = tmux("display-message", "-p", "-t", pane.target, FIELDS).split()
-    require(len(fields) == 12 and fields[:10] == expected and fields[10].isdecimal() and fields[11] == "0",
+def address(pane, column, *, min_width=0):
+    expected = [pane.server, pane.target, pane.leader, pane.tty, pane.client, "0", "0", "0", "0", "1", str(column)]
+    fields = tmux("display-message", "-p", "-t", pane.target, FIELDS + " #{pane_width}").split()
+    require(len(fields) == 14 and fields[:11] == expected and fields[11].isdecimal() and fields[12] == "0"
+            and fields[13].isdecimal() and int(fields[13]) > min_width,
             "Client busy, prompt unavailable or tmux target changed.")
-    return fields[10]
+    return fields[11]
+
+
+def _sgr_dim(params, dim):
+    if not params:
+        return False
+    tokens = params.split(";")
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        head = token.split(":", 1)[0]
+        code = int(head) if head else 0
+        if code in (38, 48, 58) and ":" not in token:
+            kind = tokens[i + 1] if i + 1 < len(tokens) else ""
+            i += 3 if kind == "5" else 5 if kind == "2" else 1
+            continue
+        if code in (0, 22):
+            dim = False
+        elif code == 2:
+            dim = True
+        i += 1
+    return dim
 
 
 def prompt(line, client):
     """Compare only the cursor row. Ignore dim completion hints, never ordinary draft text."""
     visible = []
     dim = False
-    for part in re.split(r"(\x1b\[[0-9;]*m)", line):
+    for part in re.split(r"(\x1b\[[0-9;:]*m)", line):
         if part.startswith("\x1b["):
-            if part in ("\x1b[0m", "\x1b[m", "\x1b[22m"):
-                dim = False
-            elif part == "\x1b[2m":
-                dim = True
+            dim = _sgr_dim(part[2:-1], dim)
         elif not dim:
             visible.append(part)
     return "".join(visible).replace("\xa0", " ").rstrip() == PROMPT[client]
@@ -112,13 +137,21 @@ def send(pane, row, *, submit, change=None):
     literal = command(pane.client, change)
     column, keys = (2 + len(literal), "Enter") if submit else (2, f"-l '{literal}'")
     # Repeat the tmux checks inside the same server command that sends the keys.
-    expected = f"{pane.server} {pane.target} {pane.leader} {pane.tty} {pane.client} 0 0 0 1 {column} {row} 0"
+    expected = f"{pane.server} {pane.target} {pane.leader} {pane.tty} {pane.client} 0 0 0 0 1 {column} {row} 0"
     condition = "#{==:" + FIELDS + "," + expected + "}"
     if submit:
-        # Require the complete literal on the cursor row, including after a redraw.
+        # Check the exact cursor row. C/r returns the first match in the pane, so an
+        # earlier identical command in scrollback would otherwise block Enter after typing.
         space = "[ \xa0]"
         pattern = "^" + PROMPT[pane.client] + space + literal.replace(" ", space) + space + "*$"
-        condition = "#{&&:" + condition + ",#{==:#{C/r:" + pattern + "}," + str(int(row) + 1) + "}}"
+        line = tmux("capture-pane", "-p", "-t", pane.target, "-S", row, "-E", row).removesuffix("\n")
+        require(re.fullmatch(pattern, line), "Client changed. Inspect the prompt before continuing.")
+        first = tmux("display-message", "-p", "-t", pane.target, "#{C/r:" + pattern + "}").strip()
+        target_row = int(row) + 1
+        require(first.isdecimal() and 1 <= int(first) <= target_row,
+                "Client changed. Inspect the prompt before continuing.")
+        if int(first) == target_row:
+            condition = "#{&&:" + condition + ",#{==:#{C/r:" + pattern + "}," + str(target_row) + "}}"
     result = tmux("if-shell", "-F", "-t", pane.target, condition,
                   f"send-keys -t {pane.target} {keys}", "display-message -p refused")
     require(not result, "Client changed. Inspect the prompt before continuing.")
@@ -133,7 +166,7 @@ def submit(pane, actor, check, dry_run, change):
     column = 2 + len(literal)
     check()
     verify(pane, actor)
-    row = address(pane, 2)
+    row = address(pane, 2, min_width=column)
     # Never retain, report or include the prompt in an exception.
     line = tmux("capture-pane", "-p", "-e", "-t", pane.target, "-S", row, "-E", row)
     require(prompt(line, pane.client), "No empty prompt. Check the client.")

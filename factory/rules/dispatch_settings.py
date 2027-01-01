@@ -19,7 +19,8 @@ def settings(client, values):
             size = int(match[1]) * {"": 1, "k": 1000, "m": 1000000}[match[2].lower()]
             if not match[2] and 100 <= size <= 1000:
                 size *= 1000
-            require(100000 <= size <= 999999999, "Use an autocompact window of at least 100k tokens.")
+            require(size >= 100000, "Use an autocompact window of at least 100k tokens.")
+            require(size <= 999999999, "Use an autocompact window under 1B tokens.")
             window = str(size)
         result["autocompact"] = window
     if "effort" in values:

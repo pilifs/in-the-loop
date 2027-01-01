@@ -30,7 +30,7 @@ def exclusive(d, owner):
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise Problem("Another compact request is in progress.") from None
+            raise Problem("Another compact or settings request is in progress.") from None
         yield
     finally:
         os.close(fd)
@@ -75,5 +75,7 @@ def main(words):
     except Problem as exc:
         print(str(exc), file=sys.stderr)
     except (itl.WorkError, OSError, ValueError, LookupError, TypeError, subprocess.SubprocessError, KeyboardInterrupt):
-        print("Compact unconfirmed. Check the client before any further request.", file=sys.stderr)
+        note = ("Compact check incomplete. Nothing was sent." if args.dry_run
+                else "Compact unconfirmed. Check the client before any further request.")
+        print(note, file=sys.stderr)
     return 1

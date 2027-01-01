@@ -72,8 +72,8 @@ def read(d, ref):
     require(record["data"] == dict(document=ref, scope=d.scope, author=key(author)),
             "Expected a settings message from this activation.")
     message = decode(d.vault.read(ref))
-    require(message["format"] == FORMAT and message["scope"] == d.scope and message["author"] == key(author)
-            and key(message) == ref, "Wrong settings message.")
+    require(isinstance(message, dict) and message.get("format") == FORMAT and message.get("scope") == d.scope
+            and message.get("author") == key(author) and key(message) == ref, "Wrong settings message.")
     seat = message["seats"][0]
     require(settings(seat["client"], message["changes"]) == message["changes"], "Invalid settings.")
     return message, author
@@ -135,15 +135,20 @@ def review(d, ref, *, dry_run):
             return
         terminal.display("The key password approves these settings now. Ctrl-C cancels.")
         payload = canonical(message)
-        signature = terminal.sign(d, payload)
+        try:
+            signature = terminal.sign(d, payload)
+        except (EOFError, KeyboardInterrupt):
+            raise Problem("Cancelled. Nothing was sent.") from None
         require(d.verifier.verify(payload, signature) == message, "Wrong settings approval.")
         proof = d.vault.save(signature)
         terminal.foreground()
         actor, fresh = current(d, message, author)
-        facts = dict(draft=ref, manifest=ref, proof=proof, channel="terminal")
+        approver = itl.service("dispatch-rehearsal") if d.verifier.rehearsal else itl.PERSON
+        channel = "rehearsal" if d.verifier.rehearsal else "terminal"
+        facts = dict(draft=ref, manifest=ref, proof=proof, channel=channel)
         # The occurrence is spent before any input. Even a lost answer cannot replay it.
         result = d.work.apply(*message["checks"], fresh, itl.put(slot(ref), "attempting", 1),
-                              event(itl.PERSON, "DispatchApproval", key([FORMAT, ref]), facts, ref))
+                              event(approver, "DispatchApproval", key([FORMAT, ref]), facts, ref))
         require(not result["repeated"], "Already attempted. Check the client.")
         for index, change in enumerate(changes):
             print(route(d, actor, check, change, False))
@@ -203,5 +208,7 @@ def main(words):
     except Problem as exc:
         print(str(exc), file=sys.stderr)
     except (itl.WorkError, OSError, ValueError, LookupError, TypeError, subprocess.SubprocessError, KeyboardInterrupt):
-        print("Settings unconfirmed. Check settings status and the client.", file=sys.stderr)
+        note = ("Settings unconfirmed. Check settings status and the client." if args.action == "approve"
+                else "Settings request incomplete. Nothing was sent to the client.")
+        print(note, file=sys.stderr)
     return 1

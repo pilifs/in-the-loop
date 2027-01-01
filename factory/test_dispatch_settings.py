@@ -34,6 +34,8 @@ class Settings(unittest.TestCase):
                        ("effort", None), ("model", "medium")]:
             with self.subTest(change=change), self.assertRaises(Problem):
                 command("claude", change)
+        with self.assertRaisesRegex(Problem, "under 1B"):
+            command("claude", ("autocompact", "1000M"))
         for client in ("codex", "agy"):
             with self.assertRaises(Problem):
                 command(client, ("autocompact", "100k"))
@@ -179,3 +181,31 @@ class Messages(unittest.TestCase):
             self.d.clock = lambda: 500
             with self.assertRaisesRegex(Problem, "expired"):
                 messages.review(self.d, ref, dry_run=False)
+
+    @cost("tool")
+    def test_operator_draft_cancel_before_signing_and_readonly_errors(self):
+        lab = self.lab()
+        ref = messages.draft(self.d, itl.PERSON, "Birch-R", dict(effort="high"), 500)
+        self.assertEqual(messages.status(self.d, ref, itl.PERSON), "Pending personal approval.")
+        denied = self.cli("status", ref)
+        self.assertNotEqual(denied.returncode, 0)
+        self.assertIn("Only the author or operator", denied.stderr)
+        with patch.object(messages, "route", return_value="preview") as route:
+            self.sign.side_effect = KeyboardInterrupt()
+            with self.assertRaisesRegex(Problem, "Cancelled"):
+                messages.review(self.d, ref, dry_run=False)
+            self.assertEqual(messages.status(self.d, ref, itl.PERSON), "Pending personal approval.")
+            self.sign.side_effect = lambda _, raw: lab.sign(raw)
+            messages.review(self.d, ref, dry_run=False)
+            self.assertEqual([c.args[3] for c in route.call_args_list if not c.args[4]], [("effort", "high")])
+        self.assertIn("Submitted", messages.status(self.d, ref, itl.PERSON))
+        approvals = list(self.d.work.events(kind="DispatchApproval"))
+        self.assertEqual(len(approvals), 1)
+        self.assertEqual(approvals[0]["event"]["data"]["channel"], "rehearsal")
+        err = io.StringIO()
+        with patch.object(messages, "connect", return_value=self.d), \
+                patch.object(messages, "review", side_effect=OSError("boom")), \
+                patch.object(sys, "stderr", err):
+            self.assertEqual(messages.main(["review", ref]), 1)
+        self.assertIn("Nothing was sent", err.getvalue())
+        self.assertNotIn("unconfirmed", err.getvalue().lower())
