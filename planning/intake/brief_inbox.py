@@ -9,11 +9,12 @@ from pathlib import Path
 import stat
 import time
 
+from factory.base import brief_paths
 from factory.briefs import durable_brief
 from factory.briefs import queue_state
 from factory.briefs.queue_settings import Problem, name_for
 
-INBOX = Path("briefs/inbox")
+INBOX = Path("planning/inbox")
 QUIET_SECONDS = 5
 REMIND_SECONDS = 900
 # What drafts can share that lets only one of them in, the strictest first, and what the person can do.
@@ -82,7 +83,7 @@ def locate(root, target):
     options = [(mode, p) for mode, p in paths(root)
                if target in (str(p), str(p.relative_to(root)), p.name, p.stem, f"{mode}/{p.name}")]
     if len(options) != 1:
-        raise Problem(f"need one submission matching {target!r} in briefs/inbox/manual or auto (found {len(options)})")
+        raise Problem(f"need one submission matching {target!r} in {INBOX}/manual or auto (found {len(options)})")
     mode, path = options[0]
     regular(path)
     return mode, path
@@ -151,6 +152,28 @@ def submissions(root, data, only=None):
         yield row, sha
 
 
+def left_behind(root):
+    """The inbox that nobody watches, if files still lie in it. It says how many and opens none. Their names are private."""
+    for folder in brief_paths.INBOXES:
+        at, count = root / folder, 0
+        if Path(folder) == INBOX or not at.is_dir():
+            continue
+
+        def fail(exc):
+            raise exc
+
+        try:
+            for where, folders, files in os.walk(at, onerror=fail):
+                here = Path(where)
+                kept = here.parent == at and here.name in ("manual", "auto") and ".gitkeep" in files    # Git's own two
+                count += len(files) - kept + sum((here / name).is_symlink() for name in folders)
+        except OSError as exc:
+            return {"folder": folder, "problem": f"can't be read: {exc.strerror}"}
+        if count:
+            return {"folder": folder, "files": count, "next": f"Nobody watches this folder. Compare it with {INBOX} and carry the files over"}
+    return None
+
+
 def conflicts(found):
     """The drafts among FOUND (submissions) that can't all be admitted as they are, in groups, the strictest first.
     A draft that belongs to a queue entry already is left out: its row says so."""
@@ -193,7 +216,8 @@ def earlier_notices(path):
 def notice(root, data=None):
     """Wake an existing watcher on a new or changed submission, including an idle queue."""
     try:
-        if not (root / INBOX).is_dir():
+        left = left_behind(root)
+        if not left and not (root / INBOX).is_dir():
             return None
         rows = [r for r in inventory(root, data if data is not None else queue_state.read(root))
                 if r["status"] != "settling"]
@@ -201,6 +225,8 @@ def notice(root, data=None):
         return {"kind": "intake", "problem": str(exc)}
     seen, now, failed = private(root) / "seen.json", time.time(), None
     current = {r["file"]: queue_state.digest(r) for r in rows}
+    if left:
+        current[left["folder"]] = queue_state.digest(left)
     try:
         saved, previous = earlier_notices(seen)
     except OSError as exc:
@@ -209,17 +235,19 @@ def notice(root, data=None):
     # A time far ahead, from a clock that was wrong, must not silence the retry.
     changed = [r for r in rows if previous.get(r["file"], {}).get("key") != current[r["file"]]
                or (r["status"] == "needs watcher assessment" and abs(now - previous[r["file"]]["at"]) >= REMIND_SECONDS)]
-    named = {r["file"] for r in changed}
+    if left and previous.get(left["folder"], {}).get("key") == current[left["folder"]]:
+        left = None    # said before, and as many files as then
+    named = {r["file"] for r in changed} | ({left["folder"]} if left else set())
     new = {file: {"key": key, "at": now} if file in named else previous[file] for file, key in current.items()}
     if not failed and new != saved:
         try:
             durable_brief.write_atomic(seen, json.dumps(new))
         except OSError as exc:
             failed = exc
-    said = {"kind": "intake", **({"problem": str(failed)} if failed else {})}
+    said = {"kind": "intake", **({"problem": str(failed)} if failed else {}), **({"leftBehind": left} if left else {})}
     if changed:
         said.update(submissions=changed, note="Review auto submissions with /intake-brief. Manual drafts await the user."
                     + (" The list of earlier notices can't be read or saved, so these repeat until that is fixed." if failed else
                        " The list of earlier notices was damaged and is rebuilt, so some of these can be repeats." if saved != previous
                        else ""))
-    return said if changed or failed else None
+    return said if changed or left or failed else None

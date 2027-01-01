@@ -19,8 +19,8 @@ from factory.briefs import queue_settings as settings
 from factory.briefs.queue_settings import Problem
 
 
-# The only destination for new definitions until cutover. There is no second inbox.
-ACCEPTED = brief_paths.ACCEPTED[0]
+# Where new definitions go. Earlier ones stay where they were approved.
+ACCEPTED = brief_paths.ACCEPTED[1]
 
 
 def parser(sub):
@@ -75,8 +75,9 @@ def listing(root, data, all_entries):
                     "pendingAdmission": bool(e.get("intake", {}).get("pending")),
                     "earlySetup": plan["earlySetup"], "preparation": early_setup.status(e)})
     found = list(inbox.submissions(root, data))
-    conflicts = inbox.conflicts(found)
-    return {"inbox": [row for row, _ in found], **({"conflicts": conflicts} if conflicts else {}), "queue": out,
+    conflicts, left = inbox.conflicts(found), inbox.left_behind(root)
+    return {"inbox": [row for row, _ in found], **({"conflicts": conflicts} if conflicts else {}),
+            **({"leftBehind": left} if left else {}), "queue": out,
             "preparationQueue": early_setup.summary(data), **queue_order.named(data), "hold": data.get("hold")}
 
 

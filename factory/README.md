@@ -615,10 +615,10 @@ The first two move the files of `factory/briefs` that the [table](base/layout.py
 `factory/`. They end with what the moved code still uses of the queue and the clients. Give the moving commit itself to compare it with
 its first parent.
 
-The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Two copies of the code differ
-in two lines, the watched inbox and the folder of new definitions. They take turns as they would at the cutover and on the way back. It checks the
+The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Give it the commit that
+changes the watched inbox and the folder of new definitions. That commit and its first parent take turns as they would at the cutover and on the way back. It checks the
 private drafts in Git, manual and automatic drafts, stale previews, one decision for each approved revision, and whether maintenance and the queue
-restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. Give it a revision from before the cutover. The
+restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. The
 [tests](test_rehearse_planning.py) run the same steps in one process.
 
 #### Rehearse the engine move

@@ -1,6 +1,6 @@
 # Commission work in the factory
 
-Write a Markdown brief. Drop it in `briefs/inbox/manual/` in the **default watcher checkout** and ask for `/intake-brief NAME`. A [starter](templates/brief.md) and an [optional private note](templates/intake.md) are available. A ready document can go in unchanged.
+Write a Markdown brief. Drop it in `planning/inbox/manual/` in the **default watcher checkout** and ask for `/intake-brief NAME`. A [starter](templates/brief.md) and an [optional private note](templates/intake.md) are available. A ready document can go in unchanged.
 
 | Ask | What you get |
 | --- | --- |
@@ -45,10 +45,11 @@ briefs/
 
 The inbox is ignored locally. Keep your original. Supply a companion note as `NAME.intake.md` when there is context about commissioning the work. The note itself stays out of the durable brief, journal and viewer. Session conversations are published under the usual trace policy. Leave sensitive information out of instructions and notes.
 
-Only `briefs/inbox/` is watched. Keep using it for both modes. New admissions still write
-`briefs/accepted/` and `briefs/artifacts/`. During the [planning migration](../restructure.md#planning),
-resume a pending decision by queue name. The queue keeps its original copy, staged bytes and
-attachment paths. Moving an attachment changes a reviewed part of the brief.
+Only `planning/inbox/` is watched. New admissions write `planning/accepted/` and `planning/artifacts/`.
+Briefs from before the [move](../restructure.md#planning) stay in `briefs/accepted/` and `briefs/artifacts/`, also when
+they are amended. Moving an attachment changes a reviewed part of the brief. Resume a pending decision by queue name.
+It ends where it was approved. A file in the old `briefs/inbox/` is never read. `intake list` and the watcher's notice say
+under `leftBehind` how many lie there.
 
 A bounded brief states what someone can check under `## Stopping point`. An example in a code block doesn't count. An open-ended brief declares `queue.ending: open` and describes its direction below. Intake presents the objective, the stopping point or **Ending: open (runs until held)**, and a table of proposed phases, models, efforts, sessions, ownership, prompts, limits and queue placement. It flags deviations from [intake preferences](preferences.md) or the [queue defaults](../llm-dlc/loops/brief-kinds.json). Ask to expand any section or try a different setting. Inspecting a plan starts nothing. Only confirmation admits the final plan. A changed source, note, enabled file, effective setting or affected position requires another preview.
 
@@ -154,7 +155,7 @@ For an ordinary product brief, open the report from the repository root.
 Use the accepted file or the exact [retained input](../llm-dlc/durable-briefs.md#legacy-compatibility-and-canonical-writer-custody) supplied for your task.
 
 ```sh
-python3 llm-dlc/tools/doc_links.py --result briefs/accepted/NAME.md
+python3 llm-dlc/tools/doc_links.py --result planning/accepted/NAME.md
 python3 llm-dlc/tools/doc_links.py --result "$BRIEF"
 ```
 
@@ -168,7 +169,7 @@ its digest filename. The [writer](../llm-dlc/tools/writer_runs.py) omits changin
 from the retained bytes. Leave them untouched. If the brief or report changed,
 [recover the earlier edition](#recover-an-earlier-edition).
 
-The reader also accepts `planning/accepted/NAME.md` in a checkout or a selected commit.
+Use `briefs/accepted/NAME.md` for a brief from before the move, in a checkout or a selected commit.
 An explicit path must exist there. With a retained input or a change note that names just
 the brief, the reader requires a single accepted copy across both folders. If both exist,
 check the original handoff revision before reconciling them. A file at the other path
@@ -188,7 +189,7 @@ Use the viewer's `/briefs`, `/briefs/NAME` and `/throughput` pages or `intake sh
 
 With a [change note that cites the report](../llm-dlc/history.md#recover-the-cited-report),
 use `--result "$NOTE"` directly. For a handoff, set `COMMIT` to its full Git commit ID
-and `BRIEF` to the retained input or `briefs/accepted/NAME.md`.
+and `BRIEF` to the retained input or the accepted copy, `planning/accepted/NAME.md` or `briefs/accepted/NAME.md`.
 
 ```sh
 python3 llm-dlc/tools/doc_links.py --read "$BRIEF" --at "$COMMIT"

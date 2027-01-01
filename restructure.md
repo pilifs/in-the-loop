@@ -20,7 +20,7 @@ python3 factory guide restructure.md#plugin-contracts
 run review in `projects/`. A tool that lists its files or folders can still miss a new place, so check those with every move.
 
 **Running:** the command adapters (H1.7 to H1.9), the runner without Java (A2), one reusable cycle decision (C2).
-**Next:** the move of the planning inbox (B1.3.4), which Filip agreed to on 1 January 2027, and then the rest of agent execution (H2).
+**Next:** the real drafts of the planning inbox, which the watcher carries over (B1.3.4), and then the rest of agent execution (H2).
 **On hold:** the checker, the examples and the Java workflow (A3). They have a [plan of their own](java-proof-restructure.md).
 **Waiting for Filip:** any switch of a live client, including the recording of agent turns (P4.2).
 **After this campaign:** [session history](session-restructure.md), which has a plan and a work log of its own.
@@ -69,14 +69,14 @@ or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-r
 | C1.4 | Done | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip, 1 January 2027 · the installed launcher equals `f463d5244ce9`, and the old copy is kept · [how to replace it](factory/operational/pairs.md#replace-the-installed-launcher) |
 | C1.5 | Done | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Leave the [tried forward](factory/services/rehearse_engine_host.py) at each old Python name, keep the other old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | MAT and ma-r · Q300 · `c2bb08d70954` · [what was checked](#engine-move-checks) · 473 Rust tests passed at the new place before the landing, by the watcher's report. Not run: the slower suite, Clippy and the release test |
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
-| B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | B1.1 to B1.3.3 are on the line, and B1.3.4 is left |
+| B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | All parts are on the line. The real drafts of B1.3.4 are left |
 | B1.1 | Done | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · Q269 · `a5eaebdd766c` · [replay](replays/brief-paths/made-up-move.json) |
 | B1.2 | Done | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | SPY and sp-r · Q305 · `e03b710a78c6` · [what each reader does](#planning) |
-| B1.3 | Active | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | SPY and sp-r · the code has moved with B1.3.2 and B1.3.3, the data waits for B1.3.4 |
+| B1.3 | Active | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | SPY and sp-r · code and data have switched. The watcher carries the real drafts over (B1.3.4) |
 | B1.3.1 | Done | B1.2 | [Rehearse the three moves](factory/README.md#rehearse-the-planning-moves), each by itself: the code of `planning/briefs/`, the code of `planning/intake/`, and the data with the way back. Move nothing. | SPY and sp-r · Q311 · `c82adc6e308e` · [what it found](#planning) |
 | B1.3.2 | Done | B1.3.1, H1.4 | Move only the definition code to `planning/briefs/`, four files of the [table](factory/base/layout.py). Leave the old names. Repeat its rehearsal on the line first. | SPY and sp-r · `spy-q313` · [the four files](planning/briefs/), and the old names still lead there · [rehearsal](factory/README.md#rehearse-the-planning-moves) |
 | B1.3.3 | Done | B1.3.2 | Move only the intake code to `planning/intake/`, three files of the table. Leave the old names. | SPY and sp-r · `spy-q313` · [the three files](planning/intake/), and the old names still lead there · [rehearsal](factory/README.md#rehearse-the-planning-moves) |
-| B1.3.4 | Ready | B1.3.1 | Cut over the data: one commit for the watched inbox and the folder of new definitions, the drafts carried over in the same stop. Existing definitions and attachments stay. | SPY and sp-r · `spy-q313`, a delivery by itself · Filip agreed on 1 January 2027 · [steps and limits](#planning) · done when a made-up draft was previewed from the new inbox, the old one is empty and the way back was rehearsed on that line |
+| B1.3.4 | Active | B1.3.1 | Cut over the data: one commit for the watched inbox and the folder of new definitions, the drafts carried over in the same stop. Existing definitions and attachments stay. | SPY and sp-r · `spy-q313` · the switch is on the line, agreed by Filip on 1 January 2027 · [what it changed](#planning) · done when the watcher has carried the real drafts over and the old inbox is empty |
 | A1 | Done | M1, P2.1, P2.2 | Move Pelican and shared review support [one folder at a time](#projects). Keep project IDs and reproduce a saved comparison at each step. | LAB and la-r, MAT and ma-r · A1.1 to A1.5 are on the line · records stay in place |
 | A1.1 | Done | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r · Q270 · `7fd9e59f154d` and `24297ef8d1e8` · [offline case](replays/pelican-review/) |
 | A1.2 | Done | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | MAT and ma-r · Q303 · `bc3383121a79` · [rehearsal](#projects) · Java still owns its launcher and queue input |
@@ -437,7 +437,7 @@ the same brief across roots. Refuse a missing pinned file even if a namesake exi
 directives and builds a durable definition from the supplied settings, placement and artifact
 inventory. Intake still owns reading attachments, previewing the queue and requesting confirmation.
 The [host](factory/briefs/intake_delivery.py) retains the locks, staging, commit, verification and
-receipt. New definitions still use `briefs/accepted`. No second inbox, switch or live data move.
+receipt. That round switched nothing.
 
 The recovery test interrupts after reservation and before installing attachments. It removes the
 draft, changes the destination for future definitions and resumes from staging. The old definition
@@ -463,7 +463,7 @@ and the [guide scan](factory/older/doc_links.py) know both places too. The [even
 the one watched inbox and compares the admission with its receipt. Historical jobs and saved checks keep the paths and revisions
 they name. [Isolated copies](factory/copies.py) take code and no briefs.
 
-**B1.3 · Three separate moves.** The code has moved, in two steps. The data hasn't. The [rehearsal](factory/README.md#rehearse-the-planning-moves) tries each move in disposable copies.
+**B1.3 · Three separate moves.** The code moved in two steps, and then the data. The [rehearsal](factory/README.md#rehearse-the-planning-moves) tries each move in disposable copies.
 
 | Move | What belongs to it | What it still uses |
 | --- | --- | --- |
@@ -475,25 +475,22 @@ Both code moves kept the area of each module, so they came before the code is fr
 parsing from the client launch and the queue remains a task of its own. The [record reader](build/libs/brief_record.py) lies in `build/libs/` with
 the other shared helpers, because the runner reads it too.
 
-**The cutover of the data.** These steps come from the rehearsal. They are for the operator, and nobody has taken them on the real inbox.
+**The cutover of the data.** One commit changed `INBOX` and `ACCEPTED`. With only the inbox changed, a draft that is carried over
+would have kept its old preview. [`add`](factory/briefs/brief_queue.py) refuses a file from either inbox.
 
-1. Change `INBOX` and `ACCEPTED` in one commit. With only the inbox changed, a draft that was carried over keeps its old preview.
-   In the same commit let [`add`](factory/briefs/brief_queue.py) refuse a file from either inbox. Today it knows only the watched one.
-2. Once the new code is there, carry every draft over in the same stop, with its note and its attachments. Look for a name that is in
-   both inboxes first, and compare the two before anything moves. A draft left behind or dropped there later is watched by nobody,
-   and no message says so. Git ignores both inboxes.
-3. Preview each draft again. Earlier previews are stale. A manual draft is named once more.
-4. Let a wait that was already running end. It still looks at the old, empty inbox. It can't admit anything from there.
-5. Resume an admission that was cut off by its queue name. It ends at the place that was approved, under either version of the code.
+1. A program can't carry the drafts over, because Git ignores both inboxes. The watcher does it around the landing, and compares every file.
+2. A file that stays in `briefs/inbox/` or is dropped there later is read by nobody. `intake list` and the watcher's notice say how many lie there, without names.
+3. Each draft needs a new preview. Earlier ones are stale. A manual draft is named once more.
+4. A wait that was running already still looks at the old inbox until it ends. It can't admit anything from there.
+5. An admission that was cut off is resumed by its queue name. It ends at the place that was approved, under either version of the code.
 
 The way back is the same with the folders exchanged. What was admitted in between stays under `planning/` and can still be amended.
 [Maintenance](factory/services/writer_service.py) takes over each version of the code once. If nothing else has landed since, the way back is a version that it
 has had already. It then pauses and reports `restart-limit` until the operator starts it afresh.
 Accepted definitions and attachments never move.
 
-Three things change with the data. Lint refuses a setting for a folder that doesn't exist, so [ruff.toml](ruff.toml) gets the new folders then.
-The skills describe where drafts go. The [intake guide](briefs/README.md) has to keep its path and its headings, or leave a short page
-with them, because `CLAUDE.md` links to two of them and its edit stays with Filip. The rehearsal prints the other files that name the old places.
+The [intake guide](briefs/README.md) keeps its path and its headings, because `CLAUDE.md` links to two of them and its edit stays with Filip.
+The rehearsal prints the files that still name the old places.
 
 ### Paths with continuing obligations
 

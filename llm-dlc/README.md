@@ -408,8 +408,8 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   [Early setup](early-setup.md) allows an explicitly selected future brief to prepare privately.
   The watcher accepts the handoff by name and the queue lands it when the brief is due. The queue is data: `llm-dlc/loop-summaries/queue.json`,
   with changes logged in `loops/queue-journal/` after the frozen `loops/queue.jsonl`.
-  [Brief intake](../briefs/README.md) accepts a file in `briefs/inbox/manual/` for interactive review.
-  Only an explicit `briefs/inbox/auto/` submission delegates that decision to the watcher.
+  [Brief intake](../briefs/README.md) accepts a file in `planning/inbox/manual/` for interactive review.
+  Only an explicit `planning/inbox/auto/` submission delegates that decision to the watcher.
   The [accepted definition](durable-briefs.md) pins the plan, messages and any attached files.
   For a specific run, compare it with the actual launch record. For future work inspect
   `python3 llm-dlc/tools/brief_queue.py defaults` without assignments. An entry’s own choices

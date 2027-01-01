@@ -458,6 +458,41 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(q.Problem, "invalid existing queue"):
             q.watch_look(self.root)
 
+    def test_files_in_the_old_inbox_are_counted_once_and_never_named(self):
+        self.enterContext(patch.object(inbox, "QUIET_SECONDS", 0))
+        look = lambda: (inbox.notice(self.root) or {}).get("leftBehind")
+        listed = lambda: intake.listing(self.root, q.read(self.root), False).get("leftBehind")
+        old = self.root / "briefs/inbox/manual"
+        self.assertEqual((look(), listed()), (None, None))
+        (old / "secret.artifacts").mkdir(parents=True)
+        for folder in (old, old.parent / "auto"):
+            folder.mkdir(exist_ok=True)
+            (folder / ".gitkeep").touch()
+        self.assertEqual((look(), listed()), (None, None))
+        for path in ("secret.md", "secret.artifacts/plan.txt", "secret.artifacts/.gitkeep"):
+            (old / path).write_text("private words")
+        (old.parent / "secret-link").symlink_to(old, target_is_directory=True)
+        said = look()
+        self.assertEqual((said["folder"], said["files"]), ("briefs/inbox", 4))
+        self.assertNotRegex(json.dumps(said), "secret|private|txt")
+        self.assertEqual((look(), listed()), (None, said))    # a notice comes once, the list says it every time
+        (old / "secret.md").unlink()
+        self.file.unlink()
+        self.file.parent.rmdir()
+        self.file.parent.parent.rmdir()
+        self.assertEqual(look()["files"], 3)    # also without the new inbox
+        with patch.object(inbox.os, "walk", side_effect=lambda at, onerror: onerror(PermissionError(13, "Permission denied", "secret"))):
+            self.assertEqual((look()["problem"], "secret" in json.dumps(listed())), ("can't be read: Permission denied", False))
+
+    def test_add_refuses_a_draft_of_either_inbox(self):
+        for folder in intake.brief_paths.INBOXES:
+            draft = self.root / folder / "manual/other.md"
+            draft.parent.mkdir(parents=True, exist_ok=True)
+            draft.write_text("# Other\n")
+            with self.assertRaisesRegex(q.Problem, "review submissions"):
+                q.add(self.root, draft)
+        self.assertFalse((self.root / q.QUEUE).exists())
+
     def drafts(self, **files):
         """Put drafts into the inbox: manual_alpha="text" for manual/alpha.md. Two underscores stand for a dash."""
         for name, text in files.items():
@@ -468,7 +503,7 @@ class Intake(unittest.TestCase):
 
     def collisions(self):
         found = intake.listing(self.root, q.read(self.root), False).get("conflicts", [])
-        return [(c["shared"], [f.removeprefix("briefs/inbox/") for f in c["files"]]) for c in found]
+        return [(c["shared"], [f.removeprefix("planning/inbox/") for f in c["files"]]) for c in found]
 
     def test_a_listing_names_each_group_of_colliding_drafts_once(self):
         self.drafts(**{f"auto_step{n}": f"# Step {n}\n" for n in range(9)})
@@ -571,6 +606,7 @@ class Intake(unittest.TestCase):
 
     @cost("tool")
     def test_resume_after_cutover_delivers_staged_bytes_once(self):
+        self.enterContext(patch.object(intake, "ACCEPTED", "briefs/accepted"))    # approved before the switch
         self.publish_to_git()
         folder = self.file.with_suffix(".artifacts")
         folder.mkdir()
@@ -608,6 +644,7 @@ class Intake(unittest.TestCase):
 
     @cost("tool")
     def test_amend_after_cutover_keeps_both_approval_revisions(self):
+        self.enterContext(patch.object(intake, "ACCEPTED", "briefs/accepted"))    # approved before the switch
         self.publish_to_git()
         folder = self.file.with_suffix(".artifacts")
         folder.mkdir()
@@ -649,7 +686,8 @@ class Intake(unittest.TestCase):
             intake_events.observe(intake_events.Group(None), tree, "later", receipt=other_copy)
 
     def test_only_one_inbox_and_a_changed_destination_needs_a_new_preview(self):
-        other = self.root / "planning/inbox/auto/ghost.md"
+        self.enterContext(patch.object(intake, "ACCEPTED", "briefs/accepted"))    # approved before the switch
+        other = self.root / "briefs/inbox/auto/ghost.md"
         other.parent.mkdir(parents=True)
         other.write_text("not watched")
         self.assertEqual(list(inbox.paths(self.root)), [("manual", self.file)])
@@ -1080,7 +1118,7 @@ class Intake(unittest.TestCase):
         self.approve(self.args("--artifacts", "no", "--reason", "disable again", operation="update"))
         import shutil
         shutil.rmtree(folder)
-        accepted = self.root / "briefs/artifacts/sample/inputs.txt"
+        accepted = self.root / "planning/artifacts/sample/inputs.txt"
         accepted.write_text("edited")
         with self.assertRaisesRegex(q.Problem, "successor submission"):
             self.preview(self.args("--artifacts", "yes", "--reason", "reuse", operation="update"))
@@ -1109,7 +1147,7 @@ class Intake(unittest.TestCase):
         stage = inbox.private(self.root) / req
         extra = stage / "other.txt"
         extra.write_text("Keep this file")
-        self.assertTrue((stage / "briefs/artifacts/sample/guide.txt").is_file())
+        self.assertTrue((stage / "planning/artifacts/sample/guide.txt").is_file())
         # Inventory keeps admission pending visible even inside the settling window.
         rows = inbox.inventory(self.root, data)
         self.assertEqual(rows[0]["status"], "admission pending")
@@ -1121,7 +1159,7 @@ class Intake(unittest.TestCase):
         self.commit.side_effect = None
         delivery.finish(q, self.root, "sample")
         self.assertFalse(delivery.stored(self.root, req).exists())
-        self.assertFalse((stage / "briefs").exists())
+        self.assertFalse((stage / "planning").exists())
         self.assertEqual(extra.read_text(), "Keep this file")
 
     def test_a_wrong_comparison_index_is_refused_with_the_brief_or_its_new_text(self):
