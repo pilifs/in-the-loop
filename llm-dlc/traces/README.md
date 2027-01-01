@@ -20,7 +20,7 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 | Tokens written | 247,201,315 |
 | Tokens read | 86,572,797,172 (98.7% from cache) |
 | Commits with a trace | 11,944 |
-| Log snapshots | 16,350 (154161.2 MB gzipped, 10,401 uploaded) |
+| Log snapshots | 16,350 (154189.1 MB gzipped, 10,401 uploaded) |
 | Rendered when `main` was | `c35673ddba71`, promotion `20261219T214416Z-c35673ddba71` |
 
 ## Sessions
@@ -14345,7 +14345,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`072a3fa1`](072a3fa1-b50f-4713-86a6-b05790d77262/summary.md) | 2 | 0 | 0.4 MB | `e79467d2afec`, not uploaded |
 | [`6de7dab2`](6de7dab2-3120-4bf9-beba-84f6bf716f36/summary.md) | 12 | 0 | 12.8 MB | `d6917eb9a6e3`, not uploaded |
 | [`01a2b648`](01a2b648-3e00-7190-a80a-1df636354288/summary.md) | 1 | 0 | 0.6 MB | `bc3d3c570b03`, not uploaded |
-| [`7acb300d`](7acb300d-7eaf-467c-9ef5-2f1122cd9ca8/summary.md) | 31 | 0 | 40.6 MB | `8925e6b874c6`, not uploaded |
+| [`7acb300d`](7acb300d-7eaf-467c-9ef5-2f1122cd9ca8/summary.md) | 31 | 0 | 68.6 MB | `8925e6b874c6`, not uploaded |
 | [`1e7ed1bb`](1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5/summary.md) | 21 | 0 | 16.4 MB | `8876b0cbdff8`, not uploaded |
 | [`01a2b648`](01a2b648-4afa-74e2-a301-f3c1604a97cc/summary.md) | 1 | 0 | 0.5 MB | `cc09634262e7`, not uploaded |
 | [`a9943f92`](a9943f92-c9a1-4a11-aedd-017da8652b82/summary.md) | 15 | 0 | 11.0 MB | `d011b8efd690`, not uploaded |
