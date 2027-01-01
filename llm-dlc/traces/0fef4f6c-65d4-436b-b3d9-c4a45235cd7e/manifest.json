@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:02:39.897Z",
-  "duration_seconds": 821154,
+  "ended": "2027-01-01T20:05:57.501Z",
+  "duration_seconds": 821351,
   "stats": {
     "turns": 166,
-    "api_calls": 3104,
-    "tool_calls": 3990,
+    "api_calls": 3107,
+    "tool_calls": 3994,
     "tool_errors": 53,
     "compactions": 34,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6624,
-      "output_tokens": 5070784,
-      "cache_read_input_tokens": 1002379297,
-      "cache_creation_input_tokens": 17805818
+      "input_tokens": 6630,
+      "output_tokens": 5074229,
+      "cache_read_input_tokens": 1003092492,
+      "cache_creation_input_tokens": 17812765
     }
   },
   "tools": {
-    "Bash": 3915,
+    "Bash": 3919,
     "TaskStop": 27,
     "ToolSearch": 22,
     "SendMessage": 7,
@@ -528,24 +528,24 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:02:39.897Z",
+      "ended": "2027-01-01T20:05:57.501Z",
       "turns": 0,
-      "api_calls": 22,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 22955,
-        "cache_read_input_tokens": 3025140,
-        "cache_creation_input_tokens": 214045
+        "input_tokens": 52,
+        "output_tokens": 26400,
+        "cache_read_input_tokens": 3738335,
+        "cache_creation_input_tokens": 220992
       },
-      "peak_context_tokens": 235596
+      "peak_context_tokens": 242543
     }
   ],
   "log": {
-    "sha256": "0b6c883e9a4b5c9a856810031e911d2903d540a5aa16f7f74250d0b2d4c4e05d",
-    "bytes": 38436147,
-    "lines": 31979,
+    "sha256": "8a04f1fc98dcd59e93cdd8f6e46217ee573d1e49b748374be525fd69b14e672d",
+    "bytes": 38463472,
+    "lines": 32008,
     "gzip_bytes": null,
-    "cutId": "04a83261160396683177b58eaba8d9feef3a692d82d01bd447230096c05c630f",
+    "cutId": "4bed76603f7fe0905296f1b03e386f070e8e07968ea6bf0f076b844c3727e65c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2710,6 +2710,14 @@
       "summary": "Merge the moves of the base helpers and checks into the runner split",
       "body": "The line now holds factory/base in build/libs and lib/tools in build/checks, the session readers and the Pairs dispatcher commands. My changes to the folder table, the replay copy and its test go to the new places, and the old names stay as the line has them.\n\nThe test inventory keeps the rows of both sides. The plan keeps the line's rows except A2.2, A2.3 and the new A2.4. The stand-in checkout of the pipeline tests gets both the project's folder and the moved helpers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0b6c883e9a4b5c9a856810031e911d2903d540a5aa16f7f74250d0b2d4c4e05d"
+    },
+    {
+      "change_id": "zlltkpxvttnlqmztvkmwxmrzzyrpxwls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the moved Java tools along in two partial copies",
+      "body": "Two programs copy jobs/ without the folder that eight of its modules moved to: the writer's copy for the metrics pages and the sandbox of the workflow replay. In such a copy 22 programs no longer loaded, among them the reader of proof evidence. Both copies now take projects/java-proof-workflow/workloads along.\n\nChecked by making each copy before and after the move and loading every program in it: nothing fails that loaded before. The 24 cases of the workflow replay match.\n\nThe rehearsal now counts a module once when a forward gives it two names. It still reports a file that loads twice.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8a04f1fc98dcd59e93cdd8f6e46217ee573d1e49b748374be525fd69b14e672d"
     }
   ],
   "logs": {
@@ -4798,6 +4806,15 @@
       "lines": 31979,
       "gzip_bytes": null,
       "cutId": "04a83261160396683177b58eaba8d9feef3a692d82d01bd447230096c05c630f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8a04f1fc98dcd59e93cdd8f6e46217ee573d1e49b748374be525fd69b14e672d": {
+      "url": null,
+      "bytes": 38463472,
+      "lines": 32008,
+      "gzip_bytes": null,
+      "cutId": "4bed76603f7fe0905296f1b03e386f070e8e07968ea6bf0f076b844c3727e65c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

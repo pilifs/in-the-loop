@@ -364,8 +364,8 @@ def render(services, authority, event, acts=lambda: True):
                 error = WriterError("waiting for private-transfer for " + cut)
                 error.upstream_event = upstream
                 raise error
-            # The command imports the base helpers through the old names. Keep their implementations in this copy too.
-            sparse = ("llm-dlc", "jobs", "factory", "build", "lib/tools", "verification/layout.py")
+            # The command imports moved modules through the old names. Keep their implementations in this copy too.
+            sparse = ("llm-dlc", "jobs", "factory", "build", "lib/tools", "projects/java-proof-workflow/workloads", "verification/layout.py")
         if name == "finding-numbers":
             with scratch("writer-findings-") as tmp:
                 files = finding_outputs(authority, before, Path(tmp))

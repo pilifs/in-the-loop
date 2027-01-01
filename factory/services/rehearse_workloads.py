@@ -32,7 +32,8 @@ for name in names:
     importlib.import_module(name)
 import pipeline
 pipeline.load_workloads()
-files = [str(getattr(m, "__file__", None)) for m in list(sys.modules.values())]
+loaded = {id(m): m for m in list(sys.modules.values())}.values()    # a forward gives one module two names
+files = [str(getattr(m, "__file__", None)) for m in loaded]
 print(json.dumps([sorted({f for f in files if f.startswith(here) and files.count(f) > 1}),
                   {name: adapter is not None for name, adapter in sorted(pipeline._WORKLOADS.items())}]))
 """
