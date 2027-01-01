@@ -15,6 +15,15 @@ OLD, NEW = "factory/services/tool.py", "build/orchestration/pairs/tool.py"
 CODE = 'import sys\n\nVALUE = []\n\nif __name__ == "__main__":\n    print("started", sys.argv[1:])\n    sys.exit(3)\n'
 
 
+class Counts(unittest.TestCase):
+    # guards: esc-e64566692447405f969d5f478b7bc894
+    def test_only_a_count_from_the_file_itself_changes(self):
+        own = ["ROOT = Path(__file__).resolve().parents[{}]", "ROOT = Path(__file__).absolute().parents[{}]", "sys.path.append(str(Path(__file__).parents[{}]))"]
+        data = ["run = directory.parents[2]", "folder = path.resolve().parents[2]", "first = parents[2]", "near = Path(__file__).parents[1]"]
+        before = "\n".join([*(line.format(2) for line in own), *data])
+        self.assertEqual(readers.recounted(before, 2, 1), "\n".join([*(line.format(3) for line in own), *data]))
+
+
 class Forward(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()

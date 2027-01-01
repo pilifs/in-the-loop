@@ -604,6 +604,10 @@ An old name that forwards helps an import only. So for every folder under `facto
 
 It doesn't read shell scripts, guides that copy a file by its old path, or programs installed outside the checkout.
 
+It doesn't run the programs that use the moved files either. So run the quick tests of every tool in two disposable clones, one before
+and one after the trial move, and compare them file by file. A test that reads a moved file as text by its old name can still pass,
+because it finds the forward. Look for those separately.
+
 #### Rehearse the moves to projects
 
 Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --rev REV`, or the same with `loops/discovery`. The

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
@@ -33,6 +34,12 @@ def forward(old: str, new: str, code: str) -> str:
     package, _, name = new.removesuffix(".py").replace("/", ".").rpartition(".")
     text = (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
     return code.partition("\n")[0] + "\n" + text if code.startswith("#!") else text
+
+
+def recounted(text: str, folders: int, deeper: int) -> str:
+    """The text of a module that lies DEEPER folders further down. Where it counts from its own file to the root, it counts that many more.
+    A count that starts from data, such as the folder of a run, stays."""
+    return re.sub(rf"(\bPath\(__file__\)(?:\.\w+\(\))*\.parents\[){folders}\]", rf"\g<1>{folders + deeper}]", text)
 
 
 def leave(root: Path, old: str, new: str) -> None:

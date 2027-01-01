@@ -1,0 +1,43 @@
+{
+  "id": "esc-e64566692447405f969d5f478b7bc894",
+  "date": "2027-01-01",
+  "head": "9cdd77f2d5d38785f5052dfd8fff8b4843cf0c8e",
+  "firstFailure": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "factory/services/rehearse_move.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "In the trial move of factory/briefs the conductor looked for the decisions of a run one folder too high and saved none, and the copy of a run's scratch was not started. The rehearsal said ok.",
+  "expected": "A trial move changes the count of folders only where a file counts from its own place.",
+  "invariant": "A move changes no path that comes from data.",
+  "cause": "The trial move replaces every parents[2] in a moved file, also in directory.parents[2], where directory is the folder of a run.",
+  "miss": "test left out",
+  "whyMissed": "The rehearsal loads the moved modules and asks the services about them. It does not run what uses them, and its test had only a count from the file itself.",
+  "lesson": "After a trial move, run the quick tests of everything that uses the files and compare them with the same run before the move.",
+  "next": "Nothing is left to observe. The comparison of the consumers' tests is repeated before each real move.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+    "failure": "The test showed three data paths with a raised number. After the trial moves test_conductor and test_scratch_copy failed.",
+    "fixed": "The test passes. After repeating the seven trial moves both files pass and no data path has changed."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_readers.py::Counts.test_only_a_count_from_the_file_itself_changes",
+      "strategy": "deterministic test",
+      "claim": "A count that starts from data keeps its number when a module moves one folder down.",
+      "control": "Three ways to count from the file itself each get one more.",
+      "reason": "It changes made-up lines and needs no move.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

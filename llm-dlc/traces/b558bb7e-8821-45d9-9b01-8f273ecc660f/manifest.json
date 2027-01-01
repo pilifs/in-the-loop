@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T21:50:54.160Z",
-  "duration_seconds": 20195,
+  "ended": "2027-01-01T22:07:30.737Z",
+  "duration_seconds": 21192,
   "stats": {
-    "turns": 24,
-    "api_calls": 359,
-    "tool_calls": 439,
-    "tool_errors": 4,
-    "compactions": 2,
+    "turns": 25,
+    "api_calls": 392,
+    "tool_calls": 484,
+    "tool_errors": 6,
+    "compactions": 3,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 806,
-      "output_tokens": 497625,
-      "cache_read_input_tokens": 124907851,
-      "cache_creation_input_tokens": 1612628
+      "input_tokens": 886,
+      "output_tokens": 537087,
+      "cache_read_input_tokens": 133446488,
+      "cache_creation_input_tokens": 1837002
     }
   },
   "tools": {
-    "Bash": 418,
-    "SendMessage": 9,
+    "Bash": 459,
+    "SendMessage": 12,
     "TaskStop": 5,
-    "ToolSearch": 3,
+    "ToolSearch": 4,
     "Write": 2,
     "ListAgents": 1,
     "Read": 1
@@ -73,24 +73,38 @@
     {
       "index": 2,
       "started": "2027-01-01T20:41:41.499Z",
-      "ended": "2027-01-01T21:50:54.160Z",
+      "ended": "2027-01-01T21:55:18.794Z",
       "turns": 3,
-      "api_calls": 124,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 272,
-        "output_tokens": 180243,
-        "cache_read_input_tokens": 45044866,
-        "cache_creation_input_tokens": 526936
+        "input_tokens": 290,
+        "output_tokens": 189872,
+        "cache_read_input_tokens": 49496442,
+        "cache_creation_input_tokens": 543240
       },
-      "peak_context_tokens": 549179
+      "peak_context_tokens": 565483
+    },
+    {
+      "index": 3,
+      "started": "2027-01-01T21:55:20.174Z",
+      "ended": "2027-01-01T22:07:30.737Z",
+      "turns": 1,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 29833,
+        "cache_read_input_tokens": 4087061,
+        "cache_creation_input_tokens": 208070
+      },
+      "peak_context_tokens": 229623
     }
   ],
   "log": {
-    "sha256": "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06",
-    "bytes": 4266848,
-    "lines": 3598,
+    "sha256": "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88",
+    "bytes": 4640772,
+    "lines": 4018,
     "gzip_bytes": null,
-    "cutId": "a3827385b40e0755aa296b4f9b340824c93056810a9a3544c71879cf6556b9c5",
+    "cutId": "bd9588fa2d2259ea6c6ff8569b8bb554be899000a6959616d61ab582b3a1c698",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -279,6 +293,14 @@
       "summary": "Report new folders below the planned ones again",
       "body": "The preparation for the moves of H2 gave build/orchestration and ten more folders an area, so that the moved files keep theirs. A declared folder passes its area on to everything below it. So a new folder that nobody had planned, such as build/orchestration/unknown, silently belonged to an area, where the border check used to report it. The watcher found this in the integration (esc-624f258cef7f4aff80564f911fc2495d). It fails since a35a897ca7b0.\n\nA planned folder now gives its area only to the files directly in it. Below it a new folder needs an entry of its own. That is stricter than before for six of the eleven, where an area further up used to apply. The expectation of the existing test is unchanged, and a new test asks about all eleven folders.\n\nThe record was written before the repair. Both tests failed on the unrepaired code. After the repair a probe that asks the same questions gives the expected answers. The test run itself is still open here: the preview of the quick series refused over a drawn slow test of another file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06"
+    },
+    {
+      "change_id": "lzyorqlpvvlryznwlpsoqtlpsuxmnqpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Raise only a file's own count in a trial move",
+      "body": "A trial move raised every parents[2] in a moved file, also where the count starts from data, such as the folder of a run. In the trial move of factory/briefs the conductor then saved no decisions, and the copy of a run's scratch was not started. The rehearsal had said ok (esc-e64566692447405f969d5f478b7bc894).\n\nOnly a count that starts from the file itself changes now. The record was written before the repair, and the new test failed on the old behavior with the three data paths.\n\nFound by running the quick tests of 401 files in two disposable clones, before and after the seven moves H2.3 to H2.9. The guide names this comparison as a step. After the repair the two affected test files pass on the moved tree.\n\nVerified with the quick series of this change: 15 of 15 targets pass and all saved cases agree (run a63d19cc337a44a493606d6d7e74036e). The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88"
     }
   ],
   "logs": {
@@ -477,6 +499,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88": {
+      "url": null,
+      "bytes": 4640772,
+      "lines": 4018,
+      "gzip_bytes": null,
+      "cutId": "bd9588fa2d2259ea6c6ff8569b8bb554be899000a6959616d61ab582b3a1c698",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

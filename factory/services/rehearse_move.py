@@ -237,7 +237,7 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
         new.parent.mkdir(parents=True, exist_ok=True)
         (root / path).rename(new)
         if path.endswith(".py") and (deeper := layout.planned(path).count("/") - path.count("/")):    # it finds the checkout by counting folders
-            new.write_text(new.read_text().replace(f"parents[{path.count('/')}]", f"parents[{path.count('/') + deeper}]"))
+            new.write_text(rehearse_readers.recounted(new.read_text(), path.count("/"), deeper))
         inside = Path(path).relative_to(folder)
         if folder == rehearse_checks.OLD:
             if text := rehearse_checks.left(path, new.read_text() if path.endswith(".py") else ""):
