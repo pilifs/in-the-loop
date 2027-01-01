@@ -3,8 +3,27 @@
   "behavior": "Which engine workspace supplies tests and which saved target did a run actually exercise?",
   "paths": ["lib/tools/rust_test_run.py", "lib/tools/cost_inventory.py", "lib/tools/test_costs.py",
             "lib/tools/cost_observations.py", "lib/tools/cost_view.py", "lib/tools/run_evidence.py",
-            "lib/tools/guard_evidence.py", "factory/rules/landings.py"],
+            "lib/tools/guard_evidence.py", "factory/rules/landings.py", "factory/commands/tests.py", "lib/tests/tiers.rs"],
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Factory accepts moved Rust test files, historical sparse inputs retain their names and moved failures still need investigation.",
+      "tests": [
+        "lib/tools/test_engine_paths.py::EnginePaths.test_the_register_command_takes_rust_tests_at_both_places",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_sparse_projection_keeps_the_recorded_moved_row",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_a_moved_engine_failure_still_needs_investigation"
+      ],
+      "reason": "The replay does not run the command adapter, project a sparse estimate or finish a run. Intercept the estimator and use only made-up files and attempts.",
+      "alternative": "replay:engine-tests:made-up/targets"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The independent Rust inventory sees the same source paths as Python in both layouts and rejects two manifests.",
+      "tests": ["lib/tools/test_engine_paths.py::EnginePaths.test_native_inventory_sees_the_same_sources_in_both_layouts"],
+      "reason": "The source walker is compiled Rust and makes its own filesystem decisions. Python discovery alone cannot test it.",
+      "alternative": "lib/tools/test_engine_paths.py::EnginePaths.test_the_selected_manifest_follows_the_tree_and_not_the_changed_spelling",
+      "shrink": "Compile only the standard-library walker from tiers.rs and supply a temporary two-crate workspace. The whole integration binary remains separate."
+    },
     {
       "strategy": "replay",
       "claim": "Keep the recorded engine prefix while selecting the exact source inputs for landing and historical inventory.",

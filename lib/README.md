@@ -2439,6 +2439,8 @@ An edit under either engine path selects the current workspace for changed tests
 The workspace label stays `cargo test (engine)`. Binary names and guard selectors keep their exact
 repository paths. A receipt from before the move is evidence for its own tree and target only.
 The [layout checks](tools/test_engine_paths.py) use disposable manifests, a saved attempt and pinned Git inputs.
+They compare the [native tier check](tests/tiers.rs) with Python discovery on both sides of the move.
+`python3 factory test add FILE` accepts Rust source and test files under either engine root.
 
 **The lint.** `python3 lib/tools/test_costs.py lint` checks the tags against the sources and `tests/costs.json`, and is part of the default run twice: [`tests/tiers.rs`](tests/tiers.rs) in `cargo test`, which checks what can be read without following a test into its helpers, and [`tools/test_tier_lint.py`](tools/test_tier_lint.py) in the Python run, which checks all of it, for both languages. Both are unit tier. What each problem asks for:
 - *not in the inventory*, *no such test*, or *the inventory is out of date*: run `estimate` again.

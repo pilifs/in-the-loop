@@ -69,6 +69,39 @@ class EnginePaths(unittest.TestCase):
         self.assertEqual(runner.missing_targets(self.root, [("core/engine/src/lib.rs",)], set(), engine=True),
                          {"core/engine/member/tests/read.rs"})
 
+    # guards: esc-d10e7a8398374dc0b37dfe9723674a6e
+    def test_the_register_command_takes_rust_tests_at_both_places(self):
+        from factory.commands import tests
+        for name, held in (("engine/work/src/lib.rs", True), ("core/engine/cli/tests/cli.rs", True), ("lib/tests/a.rs", True),
+                           ("core/engine-old/src/lib.rs", False), ("other/engine/src/lib.rs", False), ("core/engine/readme.md", False)):
+            self.assertIs(tests.can_hold_tests(name), held, name)
+        file = "core/engine/member/tests/read.rs"
+        with patch.object(tests, "tool", return_value=Mock(code=0, text="")) as tool:
+            self.assertEqual(tests.add(file).data["files"], (file,))
+            tool.assert_called_with(tests.RUNNER, "tag", file)
+
+    # guards: esc-462a1f6ddf9243d5bd85b129f1beabe2
+    @cost("tool")
+    def test_native_inventory_sees_the_same_sources_in_both_layouts(self):
+        # Only compile the independent standard-library source walker. The full tiers
+        # integration target also depends on the JVM checker and the real inventory.
+        source = (Path(__file__).resolve().parents[1] / "tests/tiers.rs").read_text()
+        start = source.index("fn sources()")
+        walker = source[start:source.index("\n}", start) + 2]
+        code = ('use std::path::{Path, PathBuf};\nfn lib() -> PathBuf { PathBuf::from("lib") }\n' + walker +
+                '\nfn main() { for path in sources() { println!("{}", path.display()); } }')
+        exe = self.root / "walk"
+        subprocess.run(["rustc", "--edition=2021", "-o", exe, "-"], input=code, cwd=self.root, text=True, check=True, timeout=5)
+        for moved in (False, True):
+            if moved:
+                self.move()
+            paths = subprocess.check_output([exe], cwd=self.root, text=True, timeout=2).splitlines()
+            self.assertEqual(paths, sorted(str(p.relative_to(self.root)) for _, p, _ in ci.rust_files(self.root)))
+        self.write("engine/Cargo.toml", "")
+        stopped = subprocess.run([exe], cwd=self.root, text=True, capture_output=True, timeout=2)
+        self.assertNotEqual(stopped.returncode, 0)
+        self.assertIn("two engine workspaces", stopped.stderr)
+
     def test_two_manifests_or_a_link_stop_before_any_cargo_call(self):
         self.move()
         old = self.write("engine/Cargo.toml", "")
@@ -80,6 +113,22 @@ class EnginePaths(unittest.TestCase):
         old.symlink_to(self.root / "core/engine/Cargo.toml")
         with self.assertRaisesRegex(ValueError, "regular engine manifest"):
             self.commands()
+        old.unlink()
+        (self.root / "core/engine/link").symlink_to("member")
+        with self.assertRaisesRegex(ValueError, "indirect engine package"):
+            self.commands()
+
+    def test_sparse_projection_keeps_the_recorded_moved_row(self):
+        self.move()
+        (self.root / "core/engine/Cargo.toml").unlink()
+        (self.root / "lib/Cargo.toml").unlink()
+        self.write(observations.BASELINE, "").write_bytes(gzip.compress(json.dumps(dict(
+            read={}, evidence=dict(rust={}, python={}), exceptions=dict(rust=[], python=[]))).encode()))
+        file = "core/engine/member/tests/read.rs"
+        prior = {"rust": [dict(file=file, name="reads", calls=[])]}
+        kept, = costs.estimate(self.root, previous=prior)["rust"]
+        self.assertEqual((kept["file"], kept["name"]), (file, "reads"))
+        self.assertTrue(costs.PAIRS_INPUT.fullmatch("core/engine/python/itl_work.py"))
 
     def test_cached_inputs_and_raw_costs_stay_with_the_actual_package(self):
         self.assertEqual([r["name"] for r in ci.rust_tests(self.root)], ["first", "reads"])
@@ -194,3 +243,21 @@ class EnginePaths(unittest.TestCase):
         unit = target.call_args.args[0]
         self.assertEqual(unit[1][1:], ["--exact", "reads"])
         self.assertEqual(unit[2], self.root / "core/engine/member")
+        # An exact tier list for the whole workspace cannot lose an executable.
+        journal.folder = self.root
+        journal.attempt.return_value = (dict(exit=0, executed=0, failed=0, errors=0, skipped=0, log="unused"), output)
+        with patch.object(runner, "missing_targets", return_value=set()), contextlib.redirect_stdout(io.StringIO()):
+            ok, _, records = runner.run(["cargo", "test", "--manifest-path", *argv[:3]], {}, self.root, 1, {}, self.root,
+                                        journal, False, "test.json", only_cases={"core/engine/src/lib.rs": ["first"]})
+        self.assertFalse(ok)
+        self.assertEqual(records[0]["unexecutedTargets"], ["core/engine/src/lib.rs"])
+
+    def test_a_moved_engine_failure_still_needs_investigation(self):
+        with patch.object(run_evidence, "home", return_value=self.root), contextlib.redirect_stdout(io.StringIO()):
+            run = run_evidence.Run(self.root, "sample", [], None, 1, workload="stand-in")
+            run.rows = [dict(target=prefix + "member/tests/read.rs", number=1, start=0, seconds=1, exit=1,
+                             build=False, log="unused", cases=[dict(name="reads", status="failed")])
+                        for prefix in ("engine/", "core/engine/", "other/engine/")]
+            run.finish([], True, [])
+        self.assertEqual([r["target"] for r in run.doc["investigate"]],
+                         ["engine/member/tests/read.rs", "core/engine/member/tests/read.rs"])

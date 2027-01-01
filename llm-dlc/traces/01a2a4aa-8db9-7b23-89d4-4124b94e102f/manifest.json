@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T14:51:06.417Z",
-  "duration_seconds": 756010,
+  "ended": "2027-01-01T15:06:24.407Z",
+  "duration_seconds": 756928,
   "stats": {
     "turns": 87,
-    "api_calls": 6644,
-    "tool_calls": 12443,
-    "tool_errors": 169,
+    "api_calls": 6676,
+    "tool_calls": 12518,
+    "tool_errors": 171,
     "compactions": 15,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10466671,
-      "output_tokens": 2040725,
-      "cache_read_input_tokens": 1880813363,
+      "input_tokens": 10491352,
+      "output_tokens": 2049257,
+      "cache_read_input_tokens": 1896948545,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5963,
-    "Bash": 5731,
-    "apply_patch": 436,
+    "exec": 5995,
+    "Bash": 5771,
+    "apply_patch": 439,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -85,6 +85,7 @@
     "~/code/in-the-loop-factory-views/factory/commands/pairs.py",
     "~/code/in-the-loop-factory-views/factory/commands/scripts.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
+    "~/code/in-the-loop-factory-views/factory/commands/tests.py",
     "~/code/in-the-loop-factory-views/factory/contracts/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/check.py",
@@ -248,6 +249,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/lib/README.md",
+    "~/code/in-the-loop-factory-views/lib/tests/tiers.rs",
     "~/code/in-the-loop-factory-views/lib/tools/cost_inventory.py",
     "~/code/in-the-loop-factory-views/lib/tools/cost_observations.py",
     "~/code/in-the-loop-factory-views/lib/tools/cost_view.py",
@@ -581,24 +583,24 @@
     {
       "index": 15,
       "started": "2027-01-01T01:11:26.375Z",
-      "ended": "2027-01-01T14:51:06.417Z",
+      "ended": "2027-01-01T15:06:24.407Z",
       "turns": 8,
-      "api_calls": 394,
+      "api_calls": 426,
       "usage": {
-        "input_tokens": 716770,
-        "output_tokens": 105738,
-        "cache_read_input_tokens": 101783348,
+        "input_tokens": 741451,
+        "output_tokens": 114270,
+        "cache_read_input_tokens": 117918530,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 492483
+      "peak_context_tokens": 516894
     }
   ],
   "log": {
-    "sha256": "25832164e91213bc078c504b482bd92aad2e9b048184ee2eefae0ddb04d85f9c",
-    "bytes": 65827809,
-    "lines": 52736,
+    "sha256": "5879aee5e0d1ebf0c92253eafed23db48a36347ff409bbdc83953084ca3e2d2d",
+    "bytes": 66086571,
+    "lines": 52987,
     "gzip_bytes": null,
-    "cutId": "95526e234b9b2b196b8f15aef8fe840cc88ababea337ed3f00528b7e3908dca4",
+    "cutId": "31600b62ed8095996b9660b3b307514abe8384cc5396df573291f4907dcbe33f",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1995,6 +1997,14 @@
       "summary": "Find Rust test targets in either engine workspace layout",
       "body": "Use the single local manifest for discovery and tier commands. Keep recorded target names tied to the tested tree and use the selected package and workspace manifests in the inventory cache. Check the same input paths for cost projections and reject conflicting manifests.\n\nAll nine crates, 23 targets and 473 test selectors agreed across a disposable move after removing the workspace prefix for comparison. Python quick run c6f1c9fde1a4409585c3371650533dfd passed 337 targets and reproduced 279 saved cases. No Cargo tests, slow suite or release test ran. Remaining lint, guide and Python readers have separate rows.",
       "log_sha256": "25832164e91213bc078c504b482bd92aad2e9b048184ee2eefae0ddb04d85f9c"
+    },
+    {
+      "change_id": "nwroslkuzvxzoxspupyykzpulvprvmox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Factory registration and native tier discovery on the same tree",
+      "body": "Review found that the registration command rejected relocated Rust tests and that the independent Rust source reader saw an empty workspace there. Use both paths, keep exact evidence checks and cover missing executables, the sparse projection and first failures.\n\nThe new checks failed on the first handoff and passed on the repair. The standalone Rust walker and Python agreed on 230 engine files before and after a disposable move. Python quick run 59178581a97844779485a4ecfdeb1e59 passed 337 targets and matched 279 saved cases. The full Cargo target, release test and slow suite did not run.",
+      "log_sha256": "5879aee5e0d1ebf0c92253eafed23db48a36347ff409bbdc83953084ca3e2d2d"
     }
   ],
   "logs": {
@@ -3435,6 +3445,15 @@
       "lines": 52736,
       "gzip_bytes": null,
       "cutId": "95526e234b9b2b196b8f15aef8fe840cc88ababea337ed3f00528b7e3908dca4",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "5879aee5e0d1ebf0c92253eafed23db48a36347ff409bbdc83953084ca3e2d2d": {
+      "url": null,
+      "bytes": 66086571,
+      "lines": 52987,
+      "gzip_bytes": null,
+      "cutId": "31600b62ed8095996b9660b3b307514abe8384cc5396df573291f4907dcbe33f",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
