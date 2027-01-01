@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2027-01-01T16:00:34.505Z",
-  "duration_seconds": 339911,
+  "ended": "2027-01-01T16:22:33.185Z",
+  "duration_seconds": 341230,
   "stats": {
-    "turns": 27,
-    "api_calls": 948,
-    "tool_calls": 1679,
-    "tool_errors": 21,
+    "turns": 28,
+    "api_calls": 1030,
+    "tool_calls": 1841,
+    "tool_errors": 23,
     "compactions": 2,
     "peak_context_tokens": 549515,
     "usage": {
-      "input_tokens": 1666038,
-      "output_tokens": 365152,
-      "cache_read_input_tokens": 250017552,
+      "input_tokens": 1768395,
+      "output_tokens": 402092,
+      "cache_read_input_tokens": 279234146,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 885,
-    "Bash": 763,
-    "apply_patch": 12,
+    "exec": 966,
+    "Bash": 838,
+    "apply_patch": 18,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -41,12 +41,17 @@
   "files_touched": [
     "~/code/in-the-loop-session-foundation/engine/python/itl_sessions.py",
     "~/code/in-the-loop-session-foundation/engine/python/turns.md",
+    "~/code/in-the-loop-session-foundation/factory/README.md",
     "~/code/in-the-loop-session-foundation/factory/clients/README.md",
     "~/code/in-the-loop-session-foundation/factory/clients/session_tools.py",
+    "~/code/in-the-loop-session-foundation/factory/commands/sessions.py",
     "~/code/in-the-loop-session-foundation/factory/older/retired.py",
+    "~/code/in-the-loop-session-foundation/factory/services/session_comparison.py",
+    "~/code/in-the-loop-session-foundation/factory/test_session_comparison.py",
     "~/code/in-the-loop-session-foundation/factory/test_session_tools.py",
     "~/code/in-the-loop-session-foundation/llm-dlc/regressions/strategies/session-tools.json",
     "~/code/in-the-loop-session-foundation/llm-dlc/tools/test_retired.py",
+    "~/code/in-the-loop-session-foundation/replays/session-tools/component.py",
     "~/code/in-the-loop-session-foundation/restructure.md",
     "~/code/in-the-loop-session-foundation/session-restructure.md"
   ],
@@ -82,24 +87,24 @@
     {
       "index": 2,
       "started": "2026-12-31T23:25:09.300Z",
-      "ended": "2027-01-01T16:00:34.505Z",
-      "turns": 3,
-      "api_calls": 204,
+      "ended": "2027-01-01T16:22:33.185Z",
+      "turns": 4,
+      "api_calls": 286,
       "usage": {
-        "input_tokens": 359297,
-        "output_tokens": 69975,
-        "cache_read_input_tokens": 33460003,
+        "input_tokens": 461654,
+        "output_tokens": 106915,
+        "cache_read_input_tokens": 62676597,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 297443
+      "peak_context_tokens": 399522
     }
   ],
   "log": {
-    "sha256": "5aca15c79e86ab2774dc5d287ca5d9311bbeadecd11ab633550abb495b863e5d",
-    "bytes": 11901372,
-    "lines": 7427,
+    "sha256": "ad23ef501eda1802a70473592cf5c8108bcbf2732176a485abe46c354a0e4db2",
+    "bytes": 12888941,
+    "lines": 8109,
     "gzip_bytes": null,
-    "cutId": "13c70268e671815c8d262b657176672e9bc2ff0d897d665b8661f5cc80dc18b8",
+    "cutId": "30631eb2f280e6922f5cd8a8dd44ce17fe34ff78065de84bf3df6196e4536973",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -328,6 +333,14 @@
       "summary": "Link the session review guards to their verified fixes",
       "body": "Point the two follow-up records at 0da64f40d1fe and record the combined S1 run in the work log. No regression record from the review has an outstanding fix or guard. Admission remains pending.\n\nMetadata run fa8b80cb2b9d46f5af60403ea67bbfdd passed 51 tests and 285 replays. Its selection omitted the unchanged session test file. Focused run 7d274ddf17cc470c99f88cf180c8aa19 passed all 16 tests there. The note chain and guide links validate.\n\n- Escapes esc-ca9c94bd30e04c33a15cc1eec7f240e0 and esc-b4f27d3ba0b6408b975de1352457b224 passed in the combined and focused runs. Live observations and the slower suite remain untested.",
       "log_sha256": "5aca15c79e86ab2774dc5d287ca5d9311bbeadecd11ab633550abb495b863e5d"
+    },
+    {
+      "change_id": "vwtsxpllrxstwqzkyuunlpytoqmksrtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck session readers against fixed live capture evidence",
+      "body": "Add factory test sessions and test pin-session. Resolve an exact local redacted primary cut and a pinned ITL hook report. Store create-only private references with input identities, aggregate counts and comparison digests. Equal totals cannot mask a changed operation. Unavailable or held evidence stops the check.\n\nTwo named references repeated unchanged across journal growth. A fresh preview at each stored head gave identical results. The sealed Codex representation preserves only part of the tool outcome, so native decoding and fork behavior still need the synthetic cases. No capture, publication or hook settings changed.\n\nRun a24aa1d30d8949e8b13f6927e50e9a0b against c967be264876 passed all 341 groups, 3630 tests executed and 13 skipped. All 24 session tests passed on the first attempt. The 286 saved cases agreed. The command inventory, Ruff, guides, retirement, cost inventory and note history passed. The slower suite did not run.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b esc-10bc117819a44175a327a9cf00cf00ab esc-741f5d8f99ce4fa1b67ae76cbb53ca25 esc-b4f27d3ba0b6408b975de1352457b224 all four guards matched. This checks repeatability on selected evidence, not complete historical coverage.",
+      "log_sha256": "ad23ef501eda1802a70473592cf5c8108bcbf2732176a485abe46c354a0e4db2"
     }
   ],
   "logs": {
@@ -580,6 +593,15 @@
       "lines": 7427,
       "gzip_bytes": null,
       "cutId": "13c70268e671815c8d262b657176672e9bc2ff0d897d665b8661f5cc80dc18b8",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "ad23ef501eda1802a70473592cf5c8108bcbf2732176a485abe46c354a0e4db2": {
+      "url": null,
+      "bytes": 12888941,
+      "lines": 8109,
+      "gzip_bytes": null,
+      "cutId": "30631eb2f280e6922f5cd8a8dd44ce17fe34ff78065de84bf3df6196e4536973",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

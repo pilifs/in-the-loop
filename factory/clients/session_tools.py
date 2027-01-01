@@ -246,3 +246,55 @@ def codex(session_id: str, rows: Iterable[dict]) -> Snapshot:
     if any(why in ("different-session", "uncertain-history") for _, why in gaps):
         seen.clear()
     return Snapshot("codex", session, number, tuple(seen), tuple(gaps))
+
+
+def codex_cut(session_id: str, rows: Iterable[dict]) -> Snapshot:
+    """Read only named effects preserved by codex_rollout.claude_view in a sealed redacted cut.
+
+    This format has already lost fork markers, the numeric exit and the original command status.
+    A false is_error alone cannot distinguish success from a missing exit.
+    """
+    session = _session("codex", session_id)
+    seen, gaps = [], []
+    number = 0
+    for number, row in enumerate(rows, 1):
+        if not isinstance(row, dict):
+            gaps.append((number, "invalid-record"))
+            continue
+        if row.get("type") in ("codex", "system", "user"):
+            continue
+        if row.get("type") != "assistant":
+            gaps.append((number, "unknown-record"))
+            continue
+        message = row.get("message")
+        if not isinstance(message, dict) or not isinstance(message.get("content"), list):
+            gaps.append((number, "invalid-record"))
+            continue
+        for index, block in enumerate(message["content"], 1):
+            if not isinstance(block, dict):
+                gaps.append((number, "invalid-record"))
+                continue
+            if block.get("type") == "text":
+                continue
+            if block.get("type") != "tool_use":
+                gaps.append((number, "unknown-record"))
+                continue
+            if "codexResult" not in block:
+                if block.get("name") != "exec":
+                    gaps.append((number, "unmodeled-call"))
+                continue
+            ident = block.get("id")
+            call = _handle("call", session, ident)
+            if not call or ident.startswith("codex-item-"):  # generated fallback has no hook identity
+                gaps.append((number, "missing-id"))
+                continue
+            result, name = block["codexResult"], block.get("name")
+            if name not in ("Bash", "apply_patch") or not isinstance(result, dict):
+                gaps.append((number, "invalid-record"))
+                continue
+            error = result.get("is_error")
+            if type(error) is not bool:
+                gaps.append((number, "invalid-result"))
+            seen.append(Observation(number, call, "effect", "command_execution" if name == "Bash" else "file_change",
+                                    status="failed" if error is True else None, block=index))
+    return Snapshot("codex", session, number, tuple(seen), tuple(gaps))

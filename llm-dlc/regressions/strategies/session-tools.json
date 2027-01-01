@@ -1,8 +1,50 @@
 {
   "id": "session-tools",
   "behavior": "Which native tool operations can we identify in ITL's hook report, and what did each source observe?",
-  "paths": ["engine/python/itl_sessions.py", "factory/clients/session_tools.py"],
+  "paths": ["engine/python/itl_sessions.py", "factory/clients/session_tools.py",
+            "factory/services/session_comparison.py", "factory/commands/sessions.py"],
   "claims": [
+    {
+      "strategy": "replay",
+      "claim": "The aggregate preserves the failure and commits to the complete comparison behind the counters.",
+      "rule": "factory/services/session_comparison.py::summarize",
+      "origin": "synthetic",
+      "tests": ["replay:session-tools:made-up/capture"],
+      "expected": "One Codex effect matches the independent hook IDs. Only the cut records a failure. No exit code can be recovered from that flag."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use the actual redacted representation, preserve call identity and leave unavailable facts unknown.",
+      "tests": [
+        "factory/test_session_comparison.py::ProjectedEffects.test_the_actual_capture_normalizer_preserves_the_expected_identity",
+        "factory/test_session_comparison.py::ProjectedEffects.test_a_sealed_codex_effect_cannot_supply_a_missing_exit_or_invent_an_id"
+      ],
+      "reason": "Check both normalizers on invented provider rows and reject generated IDs. The saved example starts after normalization.",
+      "alternative": "replay:session-tools:made-up/capture"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Create a private reference once and detect changed results even at identical counts.",
+      "tests": [
+        "factory/test_session_comparison.py::LiveInputs.test_recheck_pins_both_inputs_and_keeps_no_content",
+        "factory/test_session_comparison.py::LiveInputs.test_a_changed_decision_cannot_pass_even_with_equal_totals",
+        "factory/test_session_comparison.py::LiveInputs.test_no_empty_success_or_overwriting_references"
+      ],
+      "reason": "Reference creation, reopening, permissions, immutable names and CLI exit codes require an actual file.",
+      "shrink": "Use a temporary directory, one small operation and stand-ins for Git, the sealed cut and ITL. No private captures in tests.",
+      "alternative": "replay:session-tools:made-up/capture"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed selection, missing evidence or new restriction cannot pass as unchanged.",
+      "tests": [
+        "factory/test_session_comparison.py::LiveInputs.test_wrong_cut_or_session_is_unavailable_without_echoing_private_errors",
+        "factory/test_session_comparison.py::LiveInputs.test_withdrawn_and_superseded_evidence_is_rechecked_before_and_after_use",
+        "factory/test_session_comparison.py::LiveInputs.test_ambiguous_traces_and_damaged_manifests_stop_before_restore"
+      ],
+      "reason": "Change a single input at a time including after the read. A recording alone cannot test the current custody decision.",
+      "alternative": "factory/test_session_comparison.py::LiveInputs.test_recheck_pins_both_inputs_and_keeps_no_content"
+    },
     {
       "strategy": "replay",
       "claim": "Compare the two projections by event ID, preserving a command failure even when the hook gives no result.",

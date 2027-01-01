@@ -6,14 +6,78 @@ A reviewer should be able to open a commit, find the exact sessions and helpers 
 see which actions finished and tell where evidence is missing. A later resume, correction or
 withdrawal must leave the history explainable without giving anyone new access.
 
-**Start here.** The first comparison works on invented records. [Try it](#try-the-first-comparison),
-then pick a [ready slice](#work-log). Live capture, commit attribution, storage, hooks and release
-still use their current paths. This plan authorizes no switch or access to private material.
+**Start here.** Check the [two fixed comparisons](#check-live-capture-evidence) before and after a
+reader change. The [invented examples](#try-the-first-comparison) work on any checkout. Pick a
+[ready slice](#work-log). Live capture, commit attribution, storage, hooks and release retain
+their current owners. This plan grants no access to restricted material.
 
 ```sh
+python3 factory test sessions s1-claude s1-codex
+python3 lib/tools/replay.py run session-tools
 python3 factory guide session-restructure.md#work-log --full
 python3 factory guide session-restructure.md#production-decisions --full
 ```
+
+## Check live capture evidence
+
+Run the named check from any workspace of this repository on the capture host. Naming both
+references detects a missing case. Without names, `python3 factory test sessions` checks every
+local reference. The ordinary test runner uses invented examples only.
+
+| Local reference | Redacted rows | Paired | Agree | Partial | Only in cut | Only in hooks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `s1-claude` | 29,388 | 3,085 | 3,027 | 58 | 591 | 52 |
+| `s1-codex` | 7,427 | 775 | 0 | 775 | 0 | 78 |
+
+These observations from 1 January establish a reference for changes. The commit and journal can
+end at different times. Hooks can record later work, miss calls or cover helpers that the root
+reader excludes. The Codex example excludes 163 marked helper tools. The Claude example has a
+capture gap. Its 3,149 unmodeled records include start hints whose IDs the capture filter omits.
+Do not interpret them as 3,149 missing operations.
+
+| Result | Action |
+| --- | --- |
+| `unchanged` · 0 | The same inputs gave the same detailed comparison. Existing gaps remain open. |
+| `changed` · 1 | Inspect counter differences and run the synthetic cases. A change to one matched ID, position or outcome can trip the digest with equal counts. Record why the result changed. |
+| `unavailable` · 3 | Check local custody, holds, workspace, ITL binary and journal history. A changed tool report at a pinned head is an input change. Keep the original reference. Missing evidence cannot pass. |
+
+### Add a reference
+
+Choose a Git commit ID with a sealed primary trace and the jj workspace that recorded the hooks.
+The default is the integration workspace. Add `--trace NUMBER` to both commands when there are
+several trailers, counting from one. A trailer identifies activity around the commit. Only the
+writer can establish who made it.
+
+```sh
+python3 factory test sessions --rev REV --workspace NAME --json
+python3 factory test pin-session CASE REV --workspace NAME --at HEAD
+python3 factory test sessions CASE
+```
+
+Use the preview's full `head` for HEAD. Omitting `--at` takes a new journal pin before reading tools.
+A pin requires at least one agreement or partial match. Choose a fresh lowercase CASE. For an
+intentional reader change, keep the old result for review and create a new name explicitly.
+Store only aggregate conclusions in the work log.
+
+The [commands](factory/commands/sessions.py) call the [comparison service](factory/services/session_comparison.py).
+It uses local Git objects, jj for workspace selection, the installed ITL CLI and the host's
+[verified redacted cuts](llm-dlc/tools/capture_store.py). It verifies the committed manifest,
+cut identity, stream, generation, digest and size. It checks local closures, withdrawals,
+reseals and holds on each read. It uses `itl impact --head` followed by a pinned
+[`show --tools`](engine/cli/README.md#read-recorded-tools-in-a-program) without flushing the hook queue.
+No provider starts, no remote download runs and no raw transcript is opened.
+
+References are private, create-only files under `$XDG_STATE_HOME/in-the-loop/session-checks/`
+(normally `~/.local/state/in-the-loop/session-checks/`), grouped by the shared Git directory.
+They contain the revision, trailer number, workspace, journal head, counters and digests.
+The integrity check detects damage. It supplies no independent authorization. The underlying
+cut and journal must remain available. Cuts above 64 MiB or 100,000 rows are outside this check.
+
+**Coverage limit.** [Capture normalization](llm-dlc/tools/trace_cut.py) happens before the cut
+is sealed. The [Codex cut reader](factory/clients/session_tools.py) uses surviving command and
+patch IDs. A failure flag survives, but exit codes, original fork markers and some calls do not.
+A false error flag alone cannot prove success. Compare native decoding with the synthetic cases
+too. These checks do not replace S7's independent inventory at a common cutoff.
 
 ## Work log
 
@@ -26,6 +90,7 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 | ID | State and owner | Depends on | Exit check |
 | --- | --- | --- | --- |
 | S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](factory/clients/session_tools.py), [common comparison](engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up](#rechecking-the-first-comparison) `0da64f40d1fe`. Verify admission next. |
+| S1.1 · Repeat a live comparison | Prepared · `session-foundation` on `c967be264876` | S1 | [Two references](#check-live-capture-evidence) repeated unchanged. [Tests](factory/test_session_comparison.py) include equal-count drift and unavailable evidence. Verify admission next. |
 | S2 · Thread lineage | Ready · open | S1 interface | Reconcile one parent, a helper and a fork with copied calls. Keep the original positions. Attribute each new action once, including after resume. Refuse an uncertain boundary. |
 | S3 · Antigravity | Ready · open | S1 interface | Read an invented, consistent database snapshot with stable tool IDs. Omit a middle step from its JSONL companion and reverse two results. Report the gap without pairing by order. |
 | S4 · Responses and usage | Waiting · open | S2, S3 | Count each Claude message once across blocks. Keep Codex running totals separate from per-response usage. Show a missing count, a real zero, an interrupted response and two effects of one call. Compare with [turn accounting](engine/python/turns.md). |
