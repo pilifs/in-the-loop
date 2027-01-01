@@ -1,0 +1,26 @@
+{
+  "id": "made-up/exports",
+  "why": "Only one static declaration gives a list. A computed list, a mutation or a public-looking name alone cannot establish an interface.",
+  "input": {
+    "plain": "__all__ = ['read']\nraise AssertionError('imported')",
+    "annotated": "__all__: tuple = ('read', 'show')",
+    "empty": "__all__ = []",
+    "implicit": "def helper(): pass",
+    "computed": "__all__ = discover()",
+    "mutated": "__all__ = ['read']\n__all__.append('more')",
+    "nested": "class Example:\n    __all__ = ['hidden']",
+    "invalid": "__all__ = ['read', 5]",
+    "unfinished": "def "
+  },
+  "answer": {
+    "plain": ["read"],
+    "annotated": ["read", "show"],
+    "empty": [],
+    "implicit": null,
+    "computed": null,
+    "mutated": null,
+    "nested": null,
+    "invalid": null,
+    "unfinished": null
+  }
+}

@@ -16,6 +16,13 @@ and private log path. Logs use `TMPDIR` when set and `~/.cache/in-the-loop/` oth
 [quick selection](../lib/README.md#how-changed-tests-are-selected), including its normal
 remeasurement draw. The slower suite and the promotion run remain separate.
 
+## Interface and dependencies
+
+Factory owns [the targets](../toolchains.toml). `python3 factory scripts run guides --dry-run` shows the plan.
+Use the [script tests](test_scripts.py) to check the runner. Reading a plan starts nothing.
+Running a check produces a verdict, an exit code and a log. See the exact inputs and effects below.
+File checks read this checkout. Committed checks can contact origin. Only the explicit publication step can push.
+
 ## Two checks of the files here
 
 `guides` and `retired` ask exactly what `python3 factory change check` asks about the links and the retired names,

@@ -1,0 +1,38 @@
+{
+  "id": "interfaces",
+  "behavior": "What supported call can an agent find from a path or command without running it?",
+  "paths": ["factory/services/interfaces.py", "factory/commands/guides.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Read literal Python exports without evaluating module code.",
+      "rule": "factory/services/interfaces.py::exports",
+      "origin": "synthetic",
+      "tests": ["replay:interfaces:made-up/exports"],
+      "expected": "Expose a single literal declaration including an empty list. Leave implicit, computed, mutated and malformed lists unknown."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A normal feature needs only its module and guide. A command keeps its registered signature and declared effect.",
+      "tests": [
+        "factory/test_interfaces.py::Interfaces.test_plain_exports_reach_their_example_and_test",
+        "factory/test_interfaces.py::Interfaces.test_a_new_export_needs_no_catalog_or_import",
+        "factory/test_interfaces.py::Interfaces.test_a_command_uses_its_real_signature_and_effect"
+      ],
+      "reason": "The export replay cannot show how the area's guide is found or what the actual command table exposes. Add an export in a temporary checkout with no catalog.",
+      "alternative": "replay:interfaces:made-up/exports"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Script paths reuse the named plan. Only a registered reader or its declaration shows provider selection. Discovery refuses linked sources.",
+      "tests": [
+        "factory/test_interfaces.py::Interfaces.test_a_named_check_and_its_script_lead_to_the_same_plan",
+        "factory/test_interfaces.py::Interfaces.test_a_reader_names_its_project_binding_without_loading_it",
+        "factory/test_interfaces.py::Interfaces.test_a_sibling_does_not_inherit_provider_selection",
+        "factory/test_interfaces.py::Interfaces.test_unknown_commands_and_linked_sources_are_refused"
+      ],
+      "reason": "The export fixture has neither a tool manifest nor a catalog. Compare to the checkout's own declarations, refuse probes and process starts, and supply an unrelated sibling and a linked folder.",
+      "alternative": "replay:interfaces:made-up/exports"
+    }
+  ]
+}

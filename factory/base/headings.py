@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from typing import Iterator, NamedTuple
 
+__all__ = ["Heading", "headings", "prose", "section", "slug"]
+
 FENCE = re.compile(r"\s*(?:(`{3,})[^`]*|(~{3,}).*)")  # ```x``` is a word in a line of text
 HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+(.*))?")
 

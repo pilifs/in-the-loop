@@ -49,8 +49,12 @@ def scripts(target=None):
     """List script targets or show a target's checks and tool dependencies.
 
     This only reads toolchains.toml. Try scripts preflight or scripts run quick.
+    For the interface, example and tests use guide 'scripts guides' --interface.
     """
-    return shown(target)
+    answer = shown(target)
+    if target:
+        answer.next = f"guide 'scripts {target}' --interface"
+    return answer
 
 
 @command("scripts run", START)

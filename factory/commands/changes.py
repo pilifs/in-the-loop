@@ -1,5 +1,6 @@
 """Commits, and what became of them."""
 import json
+import shlex
 import subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -90,11 +91,15 @@ def show(revision="HEAD"):
 def explain(path):
     """Show the rules and replacements for a current or proposed repository path.
 
-    Includes inherited directory and area rules. Use change callers PATH to plan a migration."""
+    Includes inherited directory and area rules. Use change callers PATH to plan a migration.
+    Use guide PATH --interface for supported calls, declarations and examples."""
     from ..base import deprecation
 
     report = deprecation.explain(ROOT, path)
-    return Answer(deprecation.lines(report), report, code=0 if report["ok"] else NO)
+    lines = deprecation.lines(report)
+    if report["ok"] and report.get("tracked"):
+        lines.append(f"python3 factory guide {shlex.quote(path)} --interface")
+    return Answer(lines, report, code=0 if report["ok"] else NO)
 
 
 @command("change callers")

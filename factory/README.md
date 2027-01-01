@@ -10,6 +10,7 @@ python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change explain PATH  # where new work belongs
 python3 factory change callers PATH  # who still uses an entry point
+python3 factory guide PATH --interface  # supported calls and their owning guide
 python3 factory scripts              # named checks and parallel groups
 python3 factory scripts run quick    # tests and replays since local origin/develop
 python3 factory tools lint           # check lint tools for drift
@@ -395,6 +396,38 @@ What a job's output replaced is in the job's own result, under `collected.before
 - **Every runner test decides its passes again** from the rows (`Repo.close` in `verification/test_pipeline.py`): once with the runner's
   rules, and once as itl does it, which finds the queue itself (`factory/services/dark_jobs.py`). It fails when the runner looks at something
   new that the row lacks.
+
+## Interface and dependencies
+
+Factory owns [the command table](run.py). Give a command name and the inputs in its help.
+Use `python3 factory change explain factory/base/headings.py` for the area's rules, or see [the command tests](test_run.py).
+Python's standard library reads the declarations. Answers are text or `--json` with an exit code.
+Check the command's kind and help before acting. Factory keeps [a record of the call](calls.py).
+
+### Find a supported call
+
+Use a checkout path or quote the command name. Start with any command's `--help`, `change explain PATH`
+or `scripts TARGET`. Each points to the same lookup. These examples only read declarations.
+
+```sh
+python3 factory guide 'change explain' --interface
+python3 factory guide factory/base/headings.py --interface
+python3 factory guide llm-dlc/tools/doc_links.py --interface
+python3 factory guide 'scripts guides' --interface
+python3 factory guide projects/pelican-swarm-benchmark/runs/pelican_runs.py --interface --json
+```
+
+The [lookup](services/interfaces.py) uses command help, [script plans](scripts.md), the nearest maintained
+README with an **Interface and dependencies** section, and literal Python `__all__` declarations in mapped
+areas. It reads Python files up to 1 MB. A computed export list stays unknown. It never imports the subject.
+Use the command name without arguments. For a named check use `scripts NAME` or `scripts run NAME`.
+Direct file checks can also be found through the path in their [action](../lib/tools/script_targets.py).
+
+Only a [registered](../.itl/plugins.toml) component manifest or a Python module beside it named in its
+public calls gets provider details. Project bindings come from the catalog. Availability and permission stay
+unknown. No provider loads and no tool is probed. Use `--full` for longer answers and `--json` for declarations.
+This describes the working files. Keep using `change explain PATH` for restrictions and
+`change callers PATH` for observed uses and gaps. A name or an example in a guide grants no access.
 
 ## Add a command
 
