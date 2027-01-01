@@ -22,6 +22,7 @@ STEPS = ("case_task", "jdk", "rebuild")
 KEYED = ("jobs/lean.py", "jobs/project_inputs.py")
 COPIED = ("jobs", "projects", "factory", "build", "core/engine/python", "engine/python", "llm-dlc/tools", "lib/tools", "lib/python", "verification/layout.py",
           "verification/capture.py", "verification/pipeline.toml", "verification/schema", "verification/setups", "verification/readiness", ".itl")
+CASES = (":(glob)verification/projects/**/*.json", ":(glob)llm-dlc/loops/*.routing.json")    # the comparisons, plans and routes that the setups name
 
 LOADED = """
 import importlib, json, pathlib, sys
@@ -51,7 +52,7 @@ print(json.dumps([keys, {mode: template.behavior_digest(mode) for mode in ("mave
 def _tree(pin, root):
     root.mkdir()
     there = [path for path in COPIED if pin.list_paths(path)]
-    packed = subprocess.run(["git", "-C", str(pin.repo_root), "archive", pin.sha, *there], check=True, capture_output=True).stdout
+    packed = subprocess.run(["git", "-C", str(pin.repo_root), "archive", pin.sha, *there, *CASES], check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(packed)) as tar:
         tar.extractall(root, filter="data")
 

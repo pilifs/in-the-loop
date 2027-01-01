@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T18:08:34.210Z",
-  "duration_seconds": 814308,
+  "ended": "2027-01-01T18:10:24.641Z",
+  "duration_seconds": 814418,
   "stats": {
     "turns": 164,
-    "api_calls": 3054,
-    "tool_calls": 3925,
+    "api_calls": 3057,
+    "tool_calls": 3930,
     "tool_errors": 53,
     "compactions": 33,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6510,
-      "output_tokens": 5023299,
-      "cache_read_input_tokens": 990819796,
-      "cache_creation_input_tokens": 17506940
+      "input_tokens": 6518,
+      "output_tokens": 5026811,
+      "cache_read_input_tokens": 991595777,
+      "cache_creation_input_tokens": 17515458
     }
   },
   "tools": {
-    "Bash": 3855,
+    "Bash": 3860,
     "TaskStop": 26,
     "ToolSearch": 21,
     "Write": 7,
@@ -514,24 +514,24 @@
     {
       "index": 33,
       "started": "2027-01-01T18:00:46.953Z",
-      "ended": "2027-01-01T18:08:34.210Z",
+      "ended": "2027-01-01T18:10:24.641Z",
       "turns": 0,
-      "api_calls": 20,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 33751,
-        "cache_read_input_tokens": 3917665,
-        "cache_creation_input_tokens": 234692
+        "input_tokens": 48,
+        "output_tokens": 37263,
+        "cache_read_input_tokens": 4693646,
+        "cache_creation_input_tokens": 243210
       },
-      "peak_context_tokens": 256243
+      "peak_context_tokens": 264763
     }
   ],
   "log": {
-    "sha256": "cff702a1554cecac94ee7ae876e306ee7027959f1ee0ca3f275f821fca94152c",
-    "bytes": 37739687,
-    "lines": 31435,
+    "sha256": "6b8af62ad1c16f8b192c695e60408cb71715776a862254eecae5ae5b0d47f593",
+    "bytes": 37770782,
+    "lines": 31469,
     "gzip_bytes": null,
-    "cutId": "5f1b8444af5982f6a71080b5b064e0e0697ea3790fb49456f0e3fdd2fb892475",
+    "cutId": "4777178498362e848702e72c7f0ca20c92ef9cd8641c865024967671e39d6ac2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2648,6 +2648,14 @@
       "summary": "Move the Java side of the job tools to its project",
       "body": "Row A2.3. Eight modules of jobs/ and the verification adapter go to projects/java-proof-workflow/workloads. Each module leaves its old name, and the old commands stay the public ones, because the key of a prepared task covers them and the code behind them. The code of the steps moves with unchanged bytes. lean and project_inputs stay, as their bytes are in the work keys of registered proofs, and so do the profiles.\n\nThe rehearsal compares this commit with its parent: the keys of every task of the committed setups, one module for each file, the adapters and the commands. The quick tests of the setup tools, the adapters, the runner and the project tools pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cff702a1554cecac94ee7ae876e306ee7027959f1ee0ca3f275f821fca94152c"
+    },
+    {
+      "change_id": "ymunrptowloquzstswxxwqlxpzsylwlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the rehearsal of the Java move the files that setups name",
+      "body": "The copies lacked the comparisons, plans and routes that committed setups refer to, so the keys could not be computed. With them the move of 951e578abadc agrees with its parent on 465 tasks of 80 setups, and every other check passes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b8af62ad1c16f8b192c695e60408cb71715776a862254eecae5ae5b0d47f593"
     }
   ],
   "logs": {
@@ -4682,6 +4690,15 @@
       "lines": 31435,
       "gzip_bytes": null,
       "cutId": "5f1b8444af5982f6a71080b5b064e0e0697ea3790fb49456f0e3fdd2fb892475",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6b8af62ad1c16f8b192c695e60408cb71715776a862254eecae5ae5b0d47f593": {
+      "url": null,
+      "bytes": 37770782,
+      "lines": 31469,
+      "gzip_bytes": null,
+      "cutId": "4777178498362e848702e72c7f0ca20c92ef9cd8641c865024967671e39d6ac2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
