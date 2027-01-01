@@ -2,6 +2,7 @@
   "id": "cycle-stop",
   "behavior": "When should silence stop a cycle?",
   "paths": [
+    "core/orchestration/cycle_decision.py",
     "factory/briefs/cycle_decision.py"
   ],
   "claims": [
@@ -12,7 +13,7 @@
         "replay:cycles:made-up/idle",
         "replay:cycles:made-up/unavailable"
       ],
-      "rule": "factory/briefs/cycle_decision.py::decide",
+      "rule": "core/orchestration/cycle_decision.py::decide",
       "origin": "synthetic",
       "expected": "An unavailable watcher never authorizes compaction. Preserve the difference between failure and timeout."
     },
@@ -25,7 +26,7 @@
         "replay:cycles:made-up/count",
         "replay:cycles:made-up/command"
       ],
-      "rule": "factory/briefs/cycle_decision.py::decide",
+      "rule": "core/orchestration/cycle_decision.py::decide",
       "origin": "synthetic",
       "expected": "A watcher reply resets the streak. A stop command, exhausted count or watcher stop ends it."
     },
@@ -44,6 +45,33 @@
           "alternative": "replay:cycles:made-up/count"
         }
       }
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Host compatibility decide() preserves legacy nonpositive integer limits while public policy() stays strict.",
+      "tests": [
+        "core/orchestration/test_cycle_decision.py::CycleDecisionRule.test_legacy_host_decide_accepts_nonpositive_limit_while_policy_stays_strict"
+      ],
+      "reason": "Saved cycle replays only exercise positive limits >= 1 and do not cover strict policy rejection.",
+      "alternative": "replay:cycles:made-up/count"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Minimal checkouts built by factory/copies.py::bring include core/orchestration/cycle_decision.py without test helpers so feature-loop.sh and the host wrapper load cleanly.",
+      "tests": [
+        "core/orchestration/test_cycle_decision.py::StandaloneAndDistribution.test_minimal_copy_includes_runtime_cycle_rule_for_feature_loop"
+      ],
+      "reason": "Pure rule replays do not exercise filesystem copy layout or shell rule loading.",
+      "alternative": "replay:cycles:made-up/idle"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "core/orchestration/bundle.py exports the C2 contract, manifest, provider, and separate cases, and external replay pins and loads the exact provider file.",
+      "tests": [
+        "core/orchestration/test_cycle_decision.py::StandaloneAndDistribution.test_standalone_cli_and_external_distribution_without_checkout"
+      ],
+      "reason": "Replays run in-repo and cannot verify external bundle export, import isolation, or provider tamper detection.",
+      "alternative": "replay:cycles:made-up/unavailable"
     },
     {
       "strategy": "real boundary",

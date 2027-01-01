@@ -2,7 +2,10 @@
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+folder = Path(__file__).resolve().parents[1]
+if folder.parts[-3:] == ("build", "publication", "viewer"):
+    folder = folder.parents[2] / "llm-dlc/tools"
+sys.path.insert(0, str(folder))
 
 from viewer_snapshot.snapshot_command import main
 

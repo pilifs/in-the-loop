@@ -13,27 +13,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2027-01-01T20:34:46.495Z",
-  "duration_seconds": 4072040,
+  "ended": "2027-01-01T22:18:01.496Z",
+  "duration_seconds": 4078235,
   "stats": {
-    "turns": 5688,
-    "api_calls": 27487,
-    "tool_calls": 27083,
-    "tool_errors": 276,
-    "compactions": 114,
+    "turns": 5701,
+    "api_calls": 27638,
+    "tool_calls": 27313,
+    "tool_errors": 280,
+    "compactions": 116,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 67266,
-      "output_tokens": 14046259,
-      "cache_read_input_tokens": 8537626998,
-      "cache_creation_input_tokens": 62522718
+      "input_tokens": 67634,
+      "output_tokens": 14176302,
+      "cache_read_input_tokens": 8582668908,
+      "cache_creation_input_tokens": 63297889
     }
   },
   "tools": {
-    "Bash": 25981,
-    "SendMessage": 511,
+    "Bash": 26192,
+    "SendMessage": 528,
     "Edit": 120,
-    "ToolSearch": 113,
+    "ToolSearch": 115,
     "TaskStop": 104,
     "Read": 74,
     "AskUserQuestion": 61,
@@ -1740,24 +1740,52 @@
     {
       "index": 114,
       "started": "2027-01-01T19:33:50.870Z",
-      "ended": "2027-01-01T20:34:46.495Z",
-      "turns": 15,
-      "api_calls": 122,
+      "ended": "2027-01-01T20:37:58.578Z",
+      "turns": 17,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 314,
-        "output_tokens": 90440,
-        "cache_read_input_tokens": 38294755,
-        "cache_creation_input_tokens": 439213
+        "input_tokens": 334,
+        "output_tokens": 94815,
+        "cache_read_input_tokens": 41991942,
+        "cache_creation_input_tokens": 448570
       },
-      "peak_context_tokens": 457269
+      "peak_context_tokens": 467139
+    },
+    {
+      "index": 115,
+      "started": "2027-01-01T20:37:59.997Z",
+      "ended": "2027-01-01T21:40:31.773Z",
+      "turns": 5,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 78397,
+        "cache_read_input_tokens": 26892224,
+        "cache_creation_input_tokens": 448664
+      },
+      "peak_context_tokens": 465722
+    },
+    {
+      "index": 116,
+      "started": "2027-01-01T21:40:33.428Z",
+      "ended": "2027-01-01T22:18:01.496Z",
+      "turns": 6,
+      "api_calls": 59,
+      "usage": {
+        "input_tokens": 148,
+        "output_tokens": 47271,
+        "cache_read_input_tokens": 14452499,
+        "cache_creation_input_tokens": 317150
+      },
+      "peak_context_tokens": 333457
     }
   ],
   "log": {
-    "sha256": "1d3e42ffda63f5392fe9d9db001053df993bb329f2b1b4c9cfd282973fa49c5b",
-    "bytes": 141848564,
-    "lines": 174118,
+    "sha256": "7607b84b6cd86516d3d3a61185770d1d2a7a30665a4f4f88f11c8b28f4b5cd95",
+    "bytes": 143396037,
+    "lines": 176080,
     "gzip_bytes": null,
-    "cutId": "5560834153cdbe7518dbe58b2a4ace632c227e9fc6ae91c2b81abeac0c8ac935",
+    "cutId": "2efe0467fe3d8b50f0c7110a7ad69bb4000566ffbc9d2a1a5da71becd2f2422f",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -61645,6 +61673,14 @@
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): citations of ids numbered before were brought up to their numbers. The ids were rewritten in 4 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "1d3e42ffda63f5392fe9d9db001053df993bb329f2b1b4c9cfd282973fa49c5b"
+    },
+    {
+      "change_id": "nrnrtvuwzomrtmzmuxvxkzwkkxyuwtwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge unattended Pairs windows with the line",
+      "body": "Filip ordered the landing of e753f0a3e7f8. Four dispatcher files conflicted with the written-out imports of H2.2. Both sides stay: the new behaviour, and the full package in every import of the changed files. The syntax trees of these files are the same with the package written out.\n\ndispatch_unattended.py is new, so it gets its row in the table of planned places, to build/orchestration/pairs like the other dispatcher files, and in the matching rows of run_evidence.py. The dispatcher is not installed by this landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7607b84b6cd86516d3d3a61185770d1d2a7a30665a4f4f88f11c8b28f4b5cd95"
     }
   ],
   "logs": {
@@ -87901,6 +87937,15 @@
       "lines": 174118,
       "gzip_bytes": null,
       "cutId": "5560834153cdbe7518dbe58b2a4ace632c227e9fc6ae91c2b81abeac0c8ac935",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "7607b84b6cd86516d3d3a61185770d1d2a7a30665a4f4f88f11c8b28f4b5cd95": {
+      "url": null,
+      "bytes": 143396037,
+      "lines": 176080,
+      "gzip_bytes": null,
+      "cutId": "2efe0467fe3d8b50f0c7110a7ad69bb4000566ffbc9d2a1a5da71becd2f2422f",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

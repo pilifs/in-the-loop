@@ -201,6 +201,9 @@ def unsigned(d, doc, view):
         return "expired unsigned"
     try:
         parts = window.check_sections(d, doc, g, ref)
+        if policy.unattended(g):
+            from factory.services.dispatch_unattended import available
+            available(d, g, ref, doc, parts)
         policy.budget(g["limits"], view.earlier, parts)
         for seat in doc["recipients"]:
             window.binding(g, seat)
@@ -245,11 +248,11 @@ def deliveries(desk, view):
         for row in rows:
             name, status, condition = row["name"], row["state"], row["availability"]
             if name not in view.seats or status in ("acknowledged", "withdrawn") or condition in (
-                    "cancelled", "expired", "already closed", "close replaced"):
+                    "cancelled", "expired", "already closed", "close replaced", "superseded"):
+                continue
+            if condition == "permission closed" and status in ("waiting", "accepted", "offered"):
                 continue
             if status == "waiting":
-                if condition == "permission closed":
-                    continue
                 detail = name if condition == "open" else f"{name} ({condition})"
                 observed["Not offered yet"].append(detail)
             elif status == "unknown":
@@ -300,7 +303,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     lines = [title, *decisions.mode(d, grant, ref, view.active, seen=recorded)]
     if view.active:
         lines.append(f"Messages remaining {view.remaining}/{cap['messages']} · "
-                     f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source")
+                     f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {policy.source_summary(grant)}")
         lines.append(brief("Rounds by team", (f"{name} {n}" for name, n in sorted(left.items())), 6))
         lines.extend(pending)
         try:
@@ -336,7 +339,8 @@ def summary(desk, actor, number="", *, group=0, returning=False):
         lines.append(brief("Unsigned items for review", waiting, 2))
     if decisions.collecting(d, grant, ref, view.active):
         pending_ids.update(n for n, why in items if why != "candidate" and
-                           not why.startswith("waiting for the landing") and not why.endswith(closing.COMPLETE))
+                           not why.startswith(("waiting for the landing", "pair still active"))
+                           and not why.endswith(closing.COMPLETE))
         pending_ids.difference_update(recorded)
         if pending_ids:
             lines.append(f"{len(pending_ids)} not recorded yet · check decisions · dispatch park {grant['number']} FILE")

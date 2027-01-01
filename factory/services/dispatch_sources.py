@@ -50,15 +50,19 @@ def assignment(d, team, number):
     return members
 
 
-def latest(d, member):
+def latest(d, member, *, allow_initial=False):
     assignment = member["event"]
+    seen = False
     for row in d.work.events(kind="PairHandoff", member=assignment["id"], newest=True):
+        seen = True
         event = row["event"]
         require(event["actor"] == assignment["actor"] and row["seq"] > member["seq"]
                 and event["inputs"] == [assignment["id"]] and event["data"]["member"] == assignment["id"],
                 "a different session reported on the assignment")
         if event["data"]["state"] != "closed":
             return row
+    if allow_initial and not seen:
+        return None
     raise Problem("no report for that round")
 
 
@@ -92,6 +96,22 @@ def reviewed(d, ref):
     return members, reviewer
 
 
+def verify_reads(d, by_name, m, team, earliest):
+    """Each member must have read its signed start before joining."""
+    selected = {s["name"]: s for s in m["recipients"]}
+    for name, member in by_name.items():
+        seat = selected[name]
+        actor = member["event"]["actor"]
+        delivery = seat["delivery"]
+        read = d.work.show(key(["receipt", delivery, "read"]))
+        require(seat["team"] == team and seat["role"] == member["event"]["data"]["role"]
+                and pairing.session(actor) == "pairs/session/" + seat["owner"]
+                and read and earliest < read["seq"] < member["seq"]
+                and read["event"]["kind"] == "DispatchReceipt" and read["event"]["actor"] == actor
+                and read["event"]["inputs"] == [delivery]
+                and read["event"]["data"] == dict(delivery=delivery, result="read"))
+
+
 def started(d, members, grant):
     """A structured, signed start must precede both joins. Prose cannot prove a round."""
     from factory.services.dispatch_delivery import Deliveries
@@ -114,23 +134,12 @@ def started(d, members, grant):
                 if "blanket" in m and m["blanket"]["grant"] != grant:
                     continue
                 claims = m.get("group", {}).get("requests", [])
-                if not any(c.get("round") == number and c.get("category") in policy.WORK
+                if not any(c.get("round") == number and c.get("category") in policy.ORDINARY_WORK
                            and set(s["members"]) == set(by_name)
                            for c, s in zip(claims, m["sections"])):
                     continue
             structured = True
-            selected = {s["name"]: s for s in m["recipients"]}
-            for name, member in by_name.items():
-                seat = selected[name]
-                actor = member["event"]["actor"]
-                delivery = seat["delivery"]
-                read = d.work.show(key(["receipt", delivery, "read"]))
-                require(seat["team"] == team and seat["role"] == member["event"]["data"]["role"]
-                        and pairing.session(actor) == "pairs/session/" + seat["owner"]
-                        and read and row["seq"] < read["seq"] < member["seq"]
-                        and read["event"]["kind"] == "DispatchReceipt" and read["event"]["actor"] == actor
-                        and read["event"]["inputs"] == [delivery]
-                        and read["event"]["data"] == dict(delivery=delivery, result="read"))
+            verify_reads(d, by_name, m, team, row["seq"])
             return batch
         except (Problem, KeyError):
             continue
@@ -193,34 +202,46 @@ def wording(text, where="the message text", *, source=False):
         raise Problem(f"{exc} in {where}{location}") from None
 
 
-def evidence(d, req, info, seats, grant, ref, save):
+def queue_pages(d, grant, number, queue, info, seats):
+    book = lists.frozen(d, number)
+    if grant:
+        require(grant["list"] == number and grant["book"] == key(book), "not the signed queue")
+        require(queue not in grant["excluded"], "held queue item")
+    item = book["entries"].get(queue)
+    require(item and info["team"] in item["pairs"], "entry or pair outside the queue shown at opening")
+    if policy.unattended(grant):
+        pair = book["teams"][info["team"]]
+        for seat in seats:
+            require(all(seat[k] == v for k, v in pair[seat["role"]].items()), "different commissioned pair")
+        info["queue"] = queue
+    lists.intact(d, item)
+    wording(item["title"], "the queue title", source=True)
+    info.update(list=number, title=item["title"])
+    return [(page["path"], d.vault.read(page["digest"])) for page in item["pages"]]
+
+
+def evidence(d, req, info, seats, grant, ref, save, *, recipient=None):
     cat, value = req["category"], req["reference"]
     pages = []
+    delegated = policy.unattended(grant)
+    if delegated and cat != "queue":
+        from factory.services.dispatch_unattended import scope
+        pages = scope(d, grant, ref, req, info, seats, recipient=recipient)
     if cat == "queue":
         number = req.get("list") or (grant or {}).get("list")
         require(number, "no queue list named at opening")
-        if number.startswith("A"):
+        if number.startswith("A") and not delegated:
             from factory.services.queue_authority import addition
             info["selection"] = number[1:]
             pages.append(addition(d, grant, ref, info))
-            info["title"] = "Selected ordinary work " + value
+            info.update(list=number, title="Selected ordinary work " + value)
         else:
-            book = lists.frozen(d, number)
-            if grant:
-                require(grant["list"] == number and grant["book"] == key(book), "not the signed queue")
-                require(value not in grant["excluded"], "held queue item")
-            item = book["entries"].get(value)
-            require(item and info["team"] in item["pairs"], "entry or pair outside the queue shown at opening")
-            lists.intact(d, item)
-            wording(item["title"], "the queue title", source=True)
-            pages.extend((page["path"], d.vault.read(page["digest"])) for page in item["pages"])
-            info["title"] = item["title"]
+            pages = queue_pages(d, grant, number, value, info, seats)
         if info.get("issued"):
             require(d.work.value(history.taken(value))[0] == info["issued"], "queue entry was reassigned")
         else:
             from factory.services.dispatch_standing import reservation
             reservation(d, d.work.value(lists.GRANT)[0], history.taken(value), None)
-        info["list"] = number
     elif cat in ("defect", "finding"):
         head = tip(d)
         raw = record(d, cat, value, head)
@@ -251,20 +272,25 @@ def evidence(d, req, info, seats, grant, ref, save):
                 and d.work.value(pairing.active(member["event"]["data"]["seat"]))[0] == member["event"]["id"],
                 "the member is no longer waiting")
         text = report(d, question)
-        path = value["page"]
-        require(re.fullmatch(r"[\w./-]{1,500}\.(?:md|txt)", path) and not path.startswith("/")
-                and all(p not in (".", "..", "") for p in path.split("/")), "name a text page on the line")
-        policy.check_text(path)
-        supporting = blob(d, tip(d), path)
-        require(not grant or blob(d, grant["line"], path) == supporting, "answer page changed since opening")
-        pages.extend([("Question", text), (path, supporting)])
+        pages.append(("Question", text))
+        if not delegated:
+            pages.append(answer_page(d, grant, value["page"]))
     for name, raw in pages:
         require(0 < len(raw) <= PACKET, "source exceeds the page limit")
-        if cat == "queue" or cat == "answer" and name != "Question":
+        if (delegated or cat in ("queue", "answer")) and name != "Question":
             continue  # Exact bytes approved at opening or read from the writer line.
         wording(name, "the source name", source=True)
         wording(raw.decode(), "the source " + name, source=True)
     return [dict(name=name, digest=d.vault.save(raw) if save else digest(raw)) for name, raw in pages]
+
+
+def answer_page(d, grant, path):
+    require(re.fullmatch(r"[\w./-]{1,500}\.(?:md|txt)", path) and not path.startswith("/")
+            and all(p not in (".", "..", "") for p in path.split("/")), "name a text page on the line")
+    policy.check_text(path)
+    supporting = blob(d, tip(d), path)
+    require(not grant or blob(d, grant["line"], path) == supporting, "answer page changed since opening")
+    return path, supporting
 
 
 def tracked_page(d, page):
@@ -295,6 +321,8 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
     """Reconstruct every source. An ineligible section leaves the whole message for ordinary approval."""
     group = doc["group"]
     pkt = doc["packet"]
+    delegated = policy.unattended(grant)
+    require(group.get("unattended") == (ref if delegated else None), "different window for this group")
     wording(pkt["message"])
     wording(pkt["everybody"], "the common text")
     targets = []
@@ -303,6 +331,8 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
         if not page["digest"]:
             targets.append((tracked_page(d, page), page["members"]))
             continue
+        if delegated:
+            continue  # Compare with each affected section's own signed pages below.
         lists.intact(d, dict(pages=[page]))
         wording(d.vault.read(page["digest"]).decode(), "the attachment " + page["path"])
     details = []
@@ -310,7 +340,10 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
         if member and member not in section["members"]:
             continue
         wording(section["text"], "the section for " + ", ".join(section["members"]))
-        if req.get("category") in ("answer", "close"):
+        if delegated and req.get("category") in ("answer", "direction"):
+            for text in (pkt["message"], pkt["everybody"], section["text"]):
+                policy.same_round(text)
+        elif req.get("category") in ("answer", "close"):
             for text in (pkt["message"], pkt["everybody"], section["text"]):
                 policy.context(text)
                 if req["category"] == "answer":
@@ -319,7 +352,7 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
                 if page["digest"] and set(page["members"]).intersection(section["members"]):
                     policy.context(d.vault.read(page["digest"]).decode())
         seats = [s for s in doc["recipients"] if s["name"] in section["members"]]
-        info = policy.describe(req, seats)
+        info = policy.describe(req, seats, delegated=delegated)
         if info["category"] == "close":
             require(not any(set(p["members"]).intersection(section["members"]) for p in group["pages"]),
                     "a close carries no attachments")
@@ -332,7 +365,12 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
             for seat in seats:
                 require(not d.work.show(key(["assignment", seat["name"], info["team"], info["round"]])),
                         "target round already used")
-        info["pages"] = evidence(d, req, info, seats, grant, ref, save)
+        info["pages"] = evidence(d, req, info, seats, grant, ref, save, recipient=member)
+        if delegated:
+            signed = {(p["name"], p["digest"]) for p in info["pages"] if p["name"] != "Question"}
+            for page in group["pages"]:
+                if page["digest"] and set(page["members"]).intersection(section["members"]):
+                    require((page["path"], page["digest"]) in signed, "use only the signed work pages")
         info.pop("issued", None)
         details.append(info)
     return details

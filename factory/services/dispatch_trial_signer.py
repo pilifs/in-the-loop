@@ -24,8 +24,8 @@ def main():
             payload = raw.removesuffix(b"\n")
             doc = decode(payload)
             require(doc["format"] in (FORMAT, "pairs.dispatch.permission/1", "pairs.dispatch.standing/1",
-                                     "pairs.dispatch.blanket/1", "pairs.dispatch.blanket/2", "pairs.dispatch.lift/1",
-                                     "pairs.dispatch.campaign/1", "pairs.dispatch.settings/1")
+                                     "pairs.dispatch.blanket/1", "pairs.dispatch.blanket/2", "pairs.dispatch.blanket/3",
+                                     "pairs.dispatch.lift/1", "pairs.dispatch.campaign/1", "pairs.dispatch.settings/1")
                     and payload == canonical(doc), "expected a rehearsal message")
             result = subprocess.run([KEYGEN, "-Y", "sign", "-n", TRIAL, "-f", key], input=payload,
                                     capture_output=True, check=True, env={"LC_ALL": "C"})

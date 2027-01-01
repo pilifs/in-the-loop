@@ -11,8 +11,11 @@ from .files import VERSION, put
 
 def readers_digest():
     """Resume only with the same importer, current extractors and source rules."""
-    tools = Path(__file__).resolve().parent.parent
-    paths = [*tools.glob("viewer_snapshot/*.py"), *tools.glob("viewer_export/schemas/v2/*.json"),
+    tools = wire.TOOLS_DIR
+    # Keep logical input names independent of the checkout layout. In particular, enumerate
+    # the real snapshot package and schema directory, never a folder of compatibility stubs.
+    paths = [*(tools / p.relative_to(wire.VIEWER_HOME) for pattern in ("viewer_snapshot/*.py", "viewer_export/schemas/v2/*.json")
+               for p in wire.VIEWER_HOME.glob(pattern)),
              *(tools / name for name in (
                  "viewer_export/disclosure.py", "viewer_export/coverage_policy.py", "../site/policy.json", "../../factory/briefs/viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
@@ -22,7 +25,7 @@ def readers_digest():
                  "brief_lifecycle.py", "../../planning/briefs/brief_artifacts.py", *(f"../../factory/briefs/{name}.py" for name in ("queue_state", "queue_order", "queue_history")),
                  "review_candidates.py", "../../factory/landing/landing_timing.py",
                  "trace_publication.py", "promotion.py", "../../jobs/lifecycle.py", "../../verification/layout.py"))]
-    return wire.logical_hash({str(p.relative_to(tools)): wire.sha256_hex(p.read_bytes()) for path in paths for p in _places(tools, path)})
+    return wire.logical_hash({str(p.relative_to(tools)): wire.sha256_hex(_reader_bytes(tools, p)) for path in paths for p in _places(tools, path)})
 
 
 def _places(tools, path):
@@ -31,6 +34,19 @@ def _places(tools, path):
     if not name.startswith("../../"):
         return [path]
     return [p for place in layout.places(name.removeprefix("../../")) if (p := tools / "../.." / place).is_file()] or [path]
+
+
+def _reader_bytes(tools, path):
+    name = path.relative_to(tools)
+    if name.parts[0] in ("viewer_export", "viewer_snapshot", "brief_lifecycle.py", "viewer_invalidations.py"):
+        return (wire.VIEWER_HOME / name).read_bytes()
+    data = path.read_bytes()
+    if name == Path("trace_publication.py"):
+        target = "build/publication/archive/trace_publication.py"
+        header = data.partition(b"\n")[2] if data.startswith(b"#!") else data
+        if header.startswith(f'"""Moved to {target}.'.encode()):
+            return (tools.parents[1] / target).read_bytes()
+    return data
 
 
 class Audit:

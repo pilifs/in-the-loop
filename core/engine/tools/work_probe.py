@@ -1,10 +1,10 @@
 """Try `itl work` with many processes, sudden kills and a long history.
 
-    cargo build --release --manifest-path engine/Cargo.toml -p itl
-    cargo build --release --manifest-path engine/Cargo.toml -p itl-local --example work_load
-    python3 engine/tools/work_probe.py race engine/target/release/itl
-    python3 engine/tools/work_probe.py decide engine/target/release/itl
-    python3 engine/tools/work_probe.py time engine/target/release/itl engine/target/release/examples/work_load
+    cargo build --release --manifest-path core/engine/Cargo.toml -p itl
+    cargo build --release --manifest-path core/engine/Cargo.toml -p itl-local --example work_load
+    python3 core/engine/tools/work_probe.py race core/engine/target/release/itl
+    python3 core/engine/tools/work_probe.py decide core/engine/target/release/itl
+    python3 core/engine/tools/work_probe.py time core/engine/target/release/itl core/engine/target/release/examples/work_load
 
 `race` lets workers finish a list of work while their commands are killed at
 random moments. `decide` makes decisions while others write without a break,

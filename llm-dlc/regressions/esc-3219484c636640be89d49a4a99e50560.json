@@ -1,0 +1,46 @@
+{
+  "id": "esc-3219484c636640be89d49a4a99e50560",
+  "date": "2027-01-01",
+  "head": "848a71a3f0e6d777c867b051656e2bb94510e975",
+  "firstFailure": "03df0176f9a0c52d066bd9180e5c13d2c79cd6df",
+  "fix": "5c7956a2091b23266c4b0ad601ec64c1a1e8da1c",
+  "owner": "Core orchestration maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "strategy": "cycle-stop",
+  "originalRun": "7f6951dd2e364f50b9d261d534d6f19a",
+  "detectingRun": "lc-2-q272 independent review",
+  "paths": [
+    "factory/copies.py",
+    "llm-dlc/tools/feature-loop.sh",
+    "core/orchestration/cycle_decision.py"
+  ],
+  "component": "Minimal checkout copies for loop tools",
+  "evidence": "core/orchestration/README.md#distribution-and-compatibility",
+  "symptom": "factory/copies.py::bring copied factory/briefs/cycle_decision.py but omitted core/orchestration/cycle_decision.py, so the CYCLE_RULE load line of llm-dlc/tools/feature-loop.sh exited 1 with No such file or directory in a minimal test checkout.",
+  "expected": "A minimal checkout created by factory/copies.py::bring includes core/orchestration/cycle_decision.py without test files so both feature-loop.sh and the host wrapper load cleanly.",
+  "cause": "Moving the runtime cycle rule from factory/briefs/ to core/orchestration/ left factory/copies.py copying only factory/ and build/libs/.",
+  "invariant": "Every runtime file loaded by copied tools or shell scripts is included in factory/copies.py::bring.",
+  "miss": "test left out",
+  "whyMissed": "Loop tests that build minimal checkouts via factory/copies.py::bring were timing-filtered under --quick-only, and the new cycle decision tests only read the rule from the full checkout.",
+  "lesson": "When relocating a runtime module out of factory/, verify factory/copies.py::bring with a fast isolated load check.",
+  "next": "Include core/orchestration/cycle_decision.py in factory/copies.py::bring and guard the load in core/orchestration/test_cycle_decision.py.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/orchestration/README.md#distribution-and-compatibility",
+    "failure": "At 848a71a3f0e6d777c867b051656e2bb94510e975, copies.bring(dest) omitted core/orchestration/cycle_decision.py and the CYCLE_RULE load line from llm-dlc/tools/feature-loop.sh exited 1.",
+    "fixed": "With runtime_sources in factory/copies.py, copies.bring(dest) copies core/orchestration/cycle_decision.py without test files, and both CYCLE_RULE and the host wrapper load cleanly."
+  },
+  "guards": [
+    {
+      "selector": "core/orchestration/test_cycle_decision.py::StandaloneAndDistribution.test_minimal_copy_includes_runtime_cycle_rule_for_feature_loop",
+      "strategy": "deterministic test",
+      "claim": "factory/copies.py::bring copies core/orchestration/cycle_decision.py without test helpers so feature-loop.sh CYCLE_RULE and factory/briefs/cycle_decision.py load from the minimal copy alone.",
+      "control": "Removing core/orchestration/cycle_decision.py from the minimal copy causes the same CYCLE_RULE load line to exit 1.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/orchestration/README.md#distribution-and-compatibility"
+      }
+    }
+  ]
+}

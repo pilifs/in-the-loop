@@ -1,7 +1,7 @@
 """Let many programs add events to one checkout's history at the same time, and check every answer.
 
-    cargo build --release --manifest-path engine/Cargo.toml -p itl
-    python3 engine/tools/crowd.py engine/target/release/itl [WRITERS ...] [--seconds N] [--kill PERCENT] [--format 1|2|shared] [--pack] [--folder DIR]
+    cargo build --release --manifest-path core/engine/Cargo.toml -p itl
+    python3 core/engine/tools/crowd.py core/engine/target/release/itl [WRITERS ...] [--seconds N] [--kill PERCENT] [--format 1|2|shared] [--pack] [--folder DIR]
 
 Each writer starts one `itl events append` after the other without a pause, and every fourth one keeps a single
 `itl events append --stream` open. Most events are a writer's own, and some come from several writers. With `--kill`

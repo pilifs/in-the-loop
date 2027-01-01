@@ -1,0 +1,43 @@
+{
+  "id": "esc-ac5d42cfa23041b2946befb237b4adb9",
+  "date": "2027-01-01",
+  "head": "5d5ca2e2022032422f9297de36748cc8c99476d2",
+  "firstFailure": "5d5ca2e2022032422f9297de36748cc8c99476d2",
+  "submitted": "5d5ca2e2022032422f9297de36748cc8c99476d2",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Landing metrics maintainers",
+  "paths": [
+    "factory/rules/landings.py",
+    "llm-dlc/tools/writer_projections.py",
+    "llm-dlc/tools/test_capture_store.py"
+  ],
+  "component": "Shared inputs to session metrics",
+  "evidence": "restructure.md#moving-landing-publication-and-observations",
+  "symptom": "On the first reader handoff, a synthetic change to build/publication/archive/metrics.py selected no sessions and no metrics projection. The old name selected every session and requested metrics. The same held for the other four shared archive readers. No file had moved yet.",
+  "expected": "An edit to a shared metrics input at either location requests a full render.",
+  "invariant": "Changing the path of a metrics input preserves invalidation.",
+  "cause": "The list of shared inputs used only the original tool names.",
+  "miss": "missing scenario",
+  "whyMissed": "Restart lists and digests were checked, but a landing with only an implementation path was absent.",
+  "lesson": "Compare the work requested for each old and new input name as well as restarting or importing the consumer.",
+  "gap": "The synthetic comparison does not cover integration on a moved checkout.",
+  "next": "Check the selection on both sets of names at the archive move.",
+  "settledBy": "Each of the five implementation paths requests all metrics while an unrelated change requests none.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_capture_store.py::Cuts.test_metrics_read_only_the_affected_session_and_match_the_complete_input",
+      "strategy": "deterministic test",
+      "claim": "Each shared archive module requests a full render under either spelling.",
+      "control": "A single session stays selected alongside an unrelated archive path.",
+      "reason": "A synthetic path comparison isolates the request from the renderer and from any live session.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#moving-landing-publication-and-observations"
+      }
+    }
+  ],
+  "fix": "21853f09279086a050ade2065cd78630f9091625"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "dispatch-unattended",
+  "behavior": "What can main:18 decide and send after one signed opening?",
+  "paths": [
+    "factory/rules/blanket.py",
+    "factory/services/dispatch_unattended.py",
+    "factory/services/dispatch_sources.py",
+    "factory/services/dispatch_approval.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_decisions.py",
+    "build/commands/dispatch.py",
+    "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_pages.py",
+    "factory/services/dispatch_window.py",
+    "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_impact.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_close.py"
+  ],
+  "blocker": "The previous shift records approval channels and receipts. It lacks the proposed words, original eligibility checks and alternate answers needed to replay the same decisions. Exercise synthetic traffic of the observed size and verify signatures, reads, joins, parking and replacement in a disposable journal.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the explicit list mode allows routine choices. An additional round still consumes the per-pair budget.",
+      "tests": [
+        "factory/test_dispatch_unattended.py::Terms.test_delegation_needs_a_list_and_an_explicit_window",
+        "factory/test_dispatch_unattended.py::Terms.test_five_pair_shift_counts_further_rounds_and_routine_messages",
+        "factory/test_dispatch_unattended.py::Terms.test_the_direction_allowance_does_not_expand_other_limits",
+        "factory/test_dispatch_unattended.py::Terms.test_unattended_refusals_and_defer_errors_stay_bounded"
+      ],
+      "reason": "Try both answer formats against both modes. Count 13 starts, 11 routine directions and nine closes on five invented teams, then require refusal of a fourth round. This checks limits and source shapes, without inferring eligibility from prior chat receipts. Check the separately signed direction cap, unchanged follow-up limit and classification of temporary evidence failures.",
+      "alternative": "factory/test_dispatch_unattended.py::Shift.test_one_opening_covers_the_start_a_choice_and_followup_after_restart"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A scoped start, correction, answer and additional review use the original opening. Temporary waits and lasting exceptions have different outcomes.",
+      "tests": [
+        "factory/test_dispatch_unattended.py::Shift.test_one_opening_covers_the_start_a_choice_and_followup_after_restart",
+        "factory/test_dispatch_unattended.py::Shift.test_parked_exceptions_do_not_offer_approval_or_block_a_sibling",
+        "factory/test_dispatch_unattended.py::Shift.test_directions_and_answers_recheck_the_active_work_at_first_read",
+        "factory/test_dispatch_unattended.py::Shift.test_busy_pair_waits_and_sensitive_items_are_never_released",
+        "factory/test_dispatch_unattended.py::Shift.test_close_waits_for_the_landing_and_preserves_ordinary_review",
+        "factory/test_dispatch_unattended.py::Shift.test_superseded_answer_or_direction_does_not_block_the_seat_or_poison_its_mailbox",
+        "factory/test_dispatch_unattended.py::Shift.test_direction_tracks_each_recipient_from_join_through_first_read",
+        "factory/test_dispatch_unattended.py::Shift.test_answers_allow_routine_work_and_only_the_signed_page"
+      ],
+      "reason": "Use a real work journal, two synthetic actors and a disposable signature. Count approvals and notice attempts, move the question, inspect the decision history and change the observed landing. A static answer cannot exercise the transitions. Change one report before the partner reads, then vary the path of an otherwise identical page. The fixture reuses identical read responses between writes by its single writer.",
+      "alternative": "factory/test_dispatch_unattended.py::Terms.test_delegation_needs_a_list_and_an_explicit_window",
+      "shrink": "One pair, fictional pages, simulated notice clients and a controlled writer observation. No live model or landing is needed."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Earlier modes retain drafting. Replacing a window, changing a page or reaching the deadline ends unread authority.",
+      "tests": [
+        "factory/test_dispatch_unattended.py::Shift.test_ordinary_grants_keep_drafting_and_do_not_gain_routine_decisions",
+        "factory/test_dispatch_unattended.py::Shift.test_an_offered_start_needs_the_same_window_until_first_read",
+        "factory/test_dispatch_unattended.py::Shift.test_an_unknown_offer_keeps_the_hold_across_window_replacement",
+        "factory/test_dispatch_unattended.py::Shift.test_changed_page_and_deadline_stop_unread_work_without_personal_fallback",
+        "factory/test_dispatch_unattended.py::Shift.test_replacing_an_unattended_window_frees_unread_starts_closes_holds_and_window_view",
+        "factory/test_dispatch_unattended.py::Shift.test_partial_release_defer_failure_and_active_pair_window_prompt",
+        "factory/test_dispatch_unattended.py::Shift.test_a_window_ending_after_freeze_preserves_the_group_number"
+      ],
+      "reason": "Verify an independent bundled reader against the experimental journal. Compare the replacement preview with actual collection after the change. A simulated read would assume that both processes understand the signed format. Compare confirmed unread offers and unknown outcomes. End the window between saving a group and releasing it.",
+      "alternative": "factory/test_dispatch_unattended.py::Shift.test_directions_and_answers_recheck_the_active_work_at_first_read",
+      "shrink": "Limit the trial to one list and a single offered message with an injected clock."
+    }
+  ]
+}

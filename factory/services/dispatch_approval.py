@@ -129,6 +129,8 @@ def operator(args):
             modes.add_argument("--standing", metavar="LIST", help="sign a work list such as L1, separate from chat")
             modes.add_argument("--blanket", action="store_true", help="approve checked assignments for a fixed time")
             cli.add_argument("--list", metavar="L1", help="queue snapshot for --blanket")
+            cli.add_argument("--unattended", action="store_true",
+                             help="with --blanket --list L1, delegate routine choices and automatically release checked groups")
             cli.add_argument("--fixed", action="store_true",
                              help="freeze queue membership at opening, even in an enrolled addition-capable trial")
             cli.add_argument("--hold-queue", nargs="+", default=[], metavar="Q1", help="exclude listed entries from blanket release")
@@ -139,20 +141,23 @@ def operator(args):
                              help=f"blanket message cap 1–{policy.MAXIMUM['messages']} (default {policy.LIMITS['messages']})")
             cli.add_argument("--rounds", type=int, help="new rounds per pair, at most 3")
             cli.add_argument("--per-source", type=int, help="sections per source, at most 2")
+            cli.add_argument("--directions", type=int,
+                             help="unattended directions per round, default --per-source, up to the message cap")
             cli.add_argument("--seats", nargs="+")
             selected = cli.parse_args(words)
             overrides = {k: v for k, v in dict(messages=selected.messages, rounds=selected.rounds,
-                                               perSource=selected.per_source).items() if v is not None}
+                                               perSource=selected.per_source, directions=selected.directions).items() if v is not None}
             require(selected.blanket or not (selected.list is not None or selected.hold_landings
-                                             or selected.collect_decisions or selected.hold_queue or selected.fixed or overrides),
+                                             or selected.unattended or selected.collect_decisions or selected.hold_queue or selected.fixed or overrides),
                     "these options require --blanket")
             if selected.blanket:
                 from factory.services import dispatch_blanket as blanket
                 limits = dict(policy.LIMITS, **overrides)
-                policy.limits(limits)
+                policy.limits(limits, delegated=selected.unattended)
                 blanket.authorize(connect(), selected.hours if selected.hours is not None else 12, selected.seats,
                                   number=selected.list, hold=selected.hold_landings, limits=limits,
-                                  excluded=selected.hold_queue, collect=selected.collect_decisions, fixed=selected.fixed)
+                                  excluded=selected.hold_queue, collect=selected.collect_decisions, fixed=selected.fixed,
+                                  unattended=selected.unattended)
             elif selected.standing is not None:
                 from factory.services.dispatch_list import authorize
                 require(selected.seats is None, "standing seats come from the list")

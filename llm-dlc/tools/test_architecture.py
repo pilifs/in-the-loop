@@ -164,7 +164,16 @@ class Ownership(unittest.TestCase):
 
     def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
         self.assertEqual(self.bad_calls, [])
-        self.assertEqual(self.readers, {f"llm-dlc/tools/{name}.py" for name in ("trace_uploader", "trace_literals", "artifacts")})
+        # A forward may move the reader, never add a fourth one or change the redaction owner.
+        expected = {"llm-dlc/tools/trace_literals.py"}
+        for name in ("trace_uploader.py", "artifacts.py"):
+            old, new = "llm-dlc/tools/" + name, "build/publication/archive/" + name
+            with (ROOT / old).open() as source:
+                header = source.readline()
+                if header.startswith("#!"):
+                    header = source.readline()
+            expected.add(new if header.startswith(f'"""Moved to {new}.') else old)
+        self.assertEqual(self.readers, expected)
 
     def test_only_the_store_writes_the_queue_file_and_lifecycle_fields(self):
         cases = ["(root / QUEUE).write_bytes(b'x')", "p = root / 'queue.json'\np.open('w')",

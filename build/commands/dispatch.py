@@ -114,15 +114,32 @@ def send(desk, actor, file):
 
 @command("dispatch group", CHANGE)
 @participant
-def group(desk, actor, file, *, single=False):
+def group(desk, actor, file, *, single=False, window=""):
     """Freeze a refresh of messages and windows or add one separate --single message.
 
     Give each unrelated close its own numbered message. For a blanket
     close name both original seats. Only members still open receive it.
+    In an unattended window this immediately releases checked messages and
+    records exceptions. Use --window B1 to require that unattended window.
+    Check the original group before retrying.
     """
-    from factory.services.dispatch_groups import listing, submit
-    number = submit(desk.d, actor, file, single=single)
-    lines = listing(desk.d, number, drafting=True)
+    from engine.python import itl_work as itl
+    from factory.base.problem import Problem
+    from factory.services.dispatch_groups import frozen, listing, submit
+    from factory.services.dispatch_blanket import release
+    number = submit(desk.d, actor, file, single=single, expected_window=window)
+    try:
+        group, _ = frozen(desk.d, number)
+        if group.get("unattended"):
+            lines, batches = release(desk, actor, f"{number}-all")
+            lines.insert(0, f"Unattended group {number} · inspect with dispatch show {number}")
+            return Answer(lines, dict(group=number, lines=lines, batches=batches), whole=True)
+        lines = listing(desk.d, number, drafting=True)
+    except (Problem, itl.WorkError, OSError, ValueError, KeyError, TypeError) as exc:
+        reason = str(exc) if isinstance(exc, Problem) else "journal or evidence unavailable"
+        lines = [f"Group {number} saved · {reason}",
+                 f"Check dispatch show {number} and dispatch window for any releases. Do not resubmit the file."]
+        return Answer(lines, dict(group=number, lines=lines), code=LATER, whole=True)
     return Answer(lines, dict(group=number, lines=lines), whole=True)
 
 

@@ -1,7 +1,7 @@
 """Cut the power at every moment of some writes, and see whether `itl` still has all that it confirmed.
 
-    cargo build --release --manifest-path engine/Cargo.toml -p itl
-    python3 engine/tools/power_cut.py engine/target/release/itl [SCENARIO ...] [--tries N] [--folder DIR]
+    cargo build --release --manifest-path core/engine/Cargo.toml -p itl
+    python3 core/engine/tools/power_cut.py core/engine/target/release/itl [SCENARIO ...] [--tries N] [--folder DIR]
 
 Nothing is really switched off. A small library, power_cut.c, writes down each change that the program makes to files.
 After each of them this builds disks as a cut could leave them, with everything that was synced and any part of the

@@ -117,6 +117,20 @@ class Recording(unittest.TestCase):
                 moved.write_text(text)
                 self.assertEqual(m.capabilities(self.root), missing)
         client.write_text("observed_launch")
+        rel, marker = m.TOOLS["compactions"]
+        target = self.root / m.RECORDERS[rel]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (self.root / rel).write_text(f'"""Moved to {m.RECORDERS[rel]}. This file keeps the old name working."""\n')
+        self.assertEqual(m.capabilities(self.root), ["compactions"])
+        target.write_text(marker + ' "LoopTurnResult"')
+        (launcher.parent / "loop-common.sh").write_text("recording.result(")
+        self.assertEqual(m.capabilities(self.root), [])
+        self.assertTrue(m.worker_features(self.root)["loopResults"])
+        self.assertIn(m.RECORDERS[rel], m.WORKER_SOURCES)
+        (self.root / rel).write_text('"""Moved to unrelated.py."""\n')
+        self.assertEqual(m.capabilities(self.root), ["compactions"])
+        self.assertFalse(m.worker_features(self.root)["loopResults"])
+        (self.root / rel).write_text(marker)
         for name in ("jobs", "batch", "attempts", "events"):
             with self.subTest(name=name):
                 path = self.root / m.TOOLS[name][0]
@@ -205,6 +219,17 @@ class AgentsOwnTools(unittest.TestCase):
             self.assertEqual(joined(0, output=output), ({}, 1))
         for env in ({"ITL_HOOKS": "off"}, {"ITL_UNDER_TEST": "1"}):
             self.assertEqual(joined(0, **env), (env, 0))
+
+    def test_the_runner_is_read_behind_its_old_name_and_only_at_its_own_place(self):
+        sources = {rel: marker.encode() for rel, marker in m.TOOLS.values()}
+        sources["jobs/batch.py"] = b'#!/usr/bin/env python3\n"""Moved to build/jobs/batch.py. This file keeps the old name working."""\n'
+        asked = lambda: m.missing_tools(lambda rel: sources.get(rel, b""))
+        self.assertEqual(asked(), ["batch"])    # the old name leads to nothing
+        sources["build/jobs/batch.py"] = b"observe_batch"
+        self.assertEqual(asked(), [])
+        sources["jobs/batch.py"] = sources["jobs/batch.py"].replace(b"build/jobs/batch", b"build/jobs/other")
+        self.assertEqual(asked(), ["batch"])
+        self.assertLessEqual({"build/jobs/pipeline.py", "build/jobs/batch.py", "build/jobs/attempt_roster.py"}, set(m.WORKER_SOURCES))
 
     def test_every_tool_asks_before_it_starts_and_the_runner_belongs_to_nobody(self):
         class Asked(Exception):

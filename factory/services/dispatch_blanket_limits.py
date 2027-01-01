@@ -84,6 +84,10 @@ def inspect(d, g, ref, *, latch=False):
                 continue
             if state not in ("read", "completed", "unknown") and closing.retired(d.work, m, seat):
                 continue
+            if state in ("pending", "accepted", "offered") and m.get("group", {}).get("unattended"):
+                from factory.services import dispatch_unattended as unattended
+                if unattended.retired(d, m, seat):
+                    continue
             if state != "completed" and m["expires"] > now:
                 outstanding[seat["name"]] = batch
             if state in ("accepted", "read", "completed") and when is not None:
@@ -128,6 +132,9 @@ def earlier_offer(d, ref, seat):
             continue
         m = decode(d.vault.read(decision["data"]["manifest"]))
         if m["expires"] > d.clock() and m["scope"] == d.scope and d.work.value(slot(m["draft"])) == (batch, 2):
+            if m.get("group", {}).get("unattended") and row["command"]["state"] in ("accepted", "offered"):
+                # A replacement makes this first read impossible. Reads and uncertain sends still need reconciliation.
+                continue
             old = next((s for s in m["recipients"] if s["delivery"] == row["event"].get("id")), None)
             if (old and row["command"]["state"] in ("accepted", "offered", "attempting")
                     and closing.retired(d.work, m, old)):
