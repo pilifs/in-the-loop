@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-lost-stop-of-an-offline-worker: an offline OpenCode worker sometimes never notices that it was asked to stop
+### VF-219: an offline OpenCode worker sometimes never notices that it was asked to stop
 
 - **Importance**: 2
 - **Status**: open
