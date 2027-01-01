@@ -32,7 +32,7 @@ def run_steps(job, folder, play, **entry):
     (attempt / "logs").mkdir(parents=True)
     runner = pipeline.Runner.__new__(pipeline.Runner)
     runner.stopping, runner.isolation, runner.state, runner.wrapper = False, "none", folder / "state", folder / "wrapper"
-    runner.runner = dict(stall_window=5, max_timeout=30, job_oom_score_adj=None, data_root=str(folder / "volume"), storage_journal=str(folder / "journal"))
+    runner.runner = dict(build_memory=1, stall_window=5, max_timeout=30, job_oom_score_adj=None, data_root=str(folder / "volume"), storage_journal=str(folder / "journal"))
     result = dict(sourceCommit="a" * 40, startedAt="2026-12-26T00:00:00+00:00", steps=[], limits=dict(cpus=1, memoryLimitBytes=1 << 30, timeoutSeconds=30))
 
     def run(step, command, cwd, env, log, *_):

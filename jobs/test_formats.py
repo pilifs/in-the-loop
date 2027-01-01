@@ -18,8 +18,11 @@ import json
 import os
 import re
 import shutil
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -30,6 +33,8 @@ os.environ["VERIFY_MACHINE_CONFIG"] = ""        # this machine's runner settings
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 import pipeline  # noqa: E402
 import test_pipeline  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 sandbox = pipeline.sandbox
 DESCRIPTION = "A stub job of the second format, for testing the pipeline itself."
@@ -287,6 +292,106 @@ class AVerificationJobOfTheSecondFormat(SecondFormat):
         self.assertFalse((self.repo.dir / "verification/.state/results" / job_id).exists())
         status = self.repo.pipeline("status", "--rev", "HEAD").stdout
         self.assertIn("its workload 'no_such_adapter' has no adapter in this checkout", status)
+
+
+class WithoutTheVerificationAdapter(unittest.TestCase):
+    """restructure.md, A2.1: the runner serves a generic job although nothing here knows what a proof is. The commands are the real
+    ones on a small repository, called in this process, so the route stays quick."""
+
+    HOOK = "python3 examples/tools/build.py --index-only"
+    TABLE = {"examples/README.md", "examples/index.json", "examples/gap-inventory.md"}
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for number in (signal.SIGINT, signal.SIGTERM):      # a run in this process sets its own
+            self.addCleanup(signal.signal, number, signal.getsignal(number))
+        self.enterContext(patch.object(pipeline, "ROOT", self.root))
+        self.enterContext(patch.dict(os.environ, {"VERIFY_CONFIG": ""}))
+        wait = time.sleep       # the folder is thrown away, so nothing has to reach the disk, and a step that ended is seen at once
+        self.enterContext(patch.object(time, "sleep", lambda seconds: wait(min(seconds, 0.005))))
+        self.enterContext(patch.object(os, "fsync", lambda _: None))
+        self.enterContext(patch.object(pipeline, "first_line", lambda command: None))    # no tool is asked for its version
+        self.enterContext(patch.dict(pipeline._WORKLOADS, {"verification": None}))     # what a checkout without the file answers
+
+    def given(self, *hooks):
+        self.write("verification/pipeline.toml", '[runner]\nisolation = "none"\nlink = []\nhandover = "off"\nmemory_floor = "0"\ndisk_mode = "off"\n'
+                   f'readiness_dir = "{self.root}/verification/.state/readiness"\nafter_collect = {json.dumps(hooks)}\n[defaults]\nmemory = "64M"\n')
+        self.write(".gitignore", "verification/.state/\n")
+        self.write("examples/tools/build.py", "open('examples/README.md', 'w').write('a table')\n")
+        self.git("init", "-q")
+
+    def write(self, name, text):
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_text(text)
+
+    def git(self, *args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=self.root, check=True, capture_output=True)
+
+    def say(self, *args):
+        """What a command of the pipeline prints, on each stream, and how it ends."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = pipeline.main(list(args))
+            except SystemExit as stopped:
+                code = stopped.code
+        return out.getvalue(), err.getvalue(), code
+
+    def submit(self, title, *more):
+        out, err, code = self.say("submit", "--title", title, "--description", DESCRIPTION, "--capability", "packing", *more)
+        self.assertFalse(code, err)
+        self.git("add", "-A")
+        self.git("commit", "-qm", title)
+        return re.search(r"\d{8}-\d{6}-[a-z0-9-]+", out)[0]
+
+    @cost("tool")
+    def test_a_generic_job_goes_from_its_submission_to_commit_paths(self):
+        self.given()
+        ident = self.submit("Pack", "--purpose", "build", "--output", "out.txt", "--run", "echo made > out.txt")
+        self.assertIn(f"{ident}: passed", self.say("run", "--rev", "HEAD")[0])
+        self.assertIn(f"{ident}: passed: applied 1", self.say("collect")[0])
+        paths = self.say("commit-paths")[0].split()
+        self.assertIn("out.txt", paths)
+        self.assertFalse(self.TABLE & set(paths), "no hook of this checkout writes there")
+
+    @cost("tool")
+    def test_a_job_of_the_first_format_waits_and_no_example_can_be_submitted(self):
+        self.given()
+        proof = self.submit("A proof", "--run", "true")
+        self.assertIn(f"{proof}: unschedulable: its workload 'verification' has no adapter", self.say("run", "--rev", "HEAD")[0])
+        self.assertEqual(list((self.root / "verification/.state/results").iterdir()), [], "nothing of it ran")
+        _, _, why = self.say("submit", "--title", "An example", "--description", DESCRIPTION, "--capability", "B1", "--example", "001")
+        self.assertIn("lacks jobs/workloads/verification.py", why)
+
+    @cost("tool")
+    def test_an_old_receipt_of_the_verification_workload_can_be_read(self):
+        self.given()
+        with patch.dict(pipeline._WORKLOADS):
+            del pipeline._WORKLOADS["verification"]     # it was here when the job ran
+            old = self.submit("Proved before", "--run", "true")
+            self.say("run", "--rev", "HEAD")
+            self.say("collect")
+        self.assertIsNone(pipeline.workload("verification"))
+        report, = json.loads(self.say("report", "--format", "json", old)[0])["results"]
+        self.assertEqual((report["id"], report["status"]), (old, "passed"))
+        self.assertIn("0 file(s) with problems", self.say("validate")[0])
+
+    @cost("tool")
+    def test_what_a_hook_writes_is_named_only_for_results_at_hand_and_where_its_job_type_is_here(self):
+        self.given(self.HOOK)
+        with patch.dict(pipeline._WORKLOADS):
+            del pipeline._WORKLOADS["verification"]
+            self.submit("Pack", "--purpose", "build", "--output", "out.txt", "--run", "echo made > out.txt")
+            self.say("run", "--rev", "HEAD")
+            self.assertFalse(self.TABLE & set(self.say("commit-paths")[0].split()), "no result waits for its commit")
+            self.say("collect")
+            self.assertEqual((self.root / "examples/README.md").read_text(), "a table")
+            named, err, _ = self.say("commit-paths")
+            self.assertEqual((self.TABLE - set(named.split()), err), (set(), ""))
+        named, err, _ = self.say("commit-paths")
+        self.assertIn("out.txt", named.split())
+        self.assertFalse(self.TABLE & set(named.split()))
+        self.assertIn(self.HOOK, err, "whoever commits is told that the files of this hook aren't named")
 
 
 class Given(argparse.Namespace):

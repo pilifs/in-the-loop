@@ -54,7 +54,7 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | Unassigned |
 | A1 | Waiting | M1, P2.1, P2.2 | Move Pelican and shared review support first. Keep project IDs and reproduce a saved comparison across the move using the public reader contract. | Unassigned |
-| A2.1 | Ready | — | [Give job types a small set of runner functions](#a21-what-the-first-part-needs) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | Goes to a pair · nothing started · needs no move, so it doesn't wait for A1 |
+| A2.1 | Prepared | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | Pair LAB and la-r, `lab-q265` · [contracts](jobs/workload_services.py) · [adapters and runner](jobs/test_workloads.py) · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` · next verify admission, then close |
 | A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | A3.1 | Prepared | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | Workspace `build-name` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged · next verify admission, then close |
@@ -160,42 +160,37 @@ a required check or publish. Keep shell text out of declarations. Leave one-off 
 | `projects/pelican-swarm-benchmark/` | [Pelican](loops/pelican-swarm-benchmark/README.md), its reviews, scripted rehearsals and production workflow. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
 | `projects/` shared support | [Run review](loops/run_review.py), [HTML renderer](loops/run_html.py) and [discovery examples](loops/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
 
-**A2 · Exercise the entire job.** Replace the [pipeline module](jobs/pipeline.py) passed to workloads
-with narrow services for source reads, preparation and evidence. Keep resource limits, execution and
-output approval with the runner. Derive collection paths from the approved hooks in use. Extend the
-[generic job test](jobs/test_formats.py) through `commit-paths` without importing verification code.
-A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.
+**A2 · Exercise the entire job.** Workloads use [narrow services](jobs/workload_services.py) since A2.1.
+Keep resource limits, execution and output approval with the runner. A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.
 Restore it and check both formats. Preserve the host checks for [resolution](jobs/workloads/resolution.py)
 and [release rehearsal](jobs/workloads/release_rehearsal.py).
 
-#### A2.1: what the first part needs
+#### A2.1: what a job type gets from the runner
 
-Read from the code at `b399862724ca`. Nothing of it is built. [`workload()`](jobs/pipeline.py) loads an adapter and sets its
-`core` to the whole pipeline module. The adapters take this from it, besides the `runner` that some calls pass.
+Until A2.1 [`workload()`](jobs/pipeline.py) handed every adapter the whole pipeline module, and its calls handed over the whole runner.
+Now an adapter sees [two contracts](jobs/workload_services.py), and a test compares them with what the adapters use.
 
-| Adapter | Names it takes from `core` |
+| Contract | What it holds |
 | --- | --- |
-| `generic` | `sandbox`, `scan_log`, `signal_verdicts` |
-| `resolution` | `workload`, `storage`, `readiness`, `decision_folder`, `DEFAULTS` |
-| `verification` | `ROOT`, `git`, `Step`, `scope_id`, `sandbox`, `scan_log`, `first_line` |
-| `release_rehearsal` | `CODE`, `ROOT`, `git`, `run_quiet`, `resolve`, `default_rev`, `layout`, `show`, `validate`, `plan`, `workload`, `workload_name`, `person_at_terminal` |
+| `services`, set at loading | Eight readers: a log's lines, the count of signals, a tool's first line, a command on the runner's path, Git, the checkout, the generic adapter, a readiness receipt |
+| `host`, for one job | The state folder and the memory of a build. For a job that has started: run a command before the steps, let the steps read a path. For a resolution job: the permission to fetch |
 
-`runner` is the second wide door. `verification` uses its `state`, `runner` settings, `isolation`, `wrapper`, `step_record` and
-`jvmcontract_cached`. `resolution` uses `state` and the settings. `release_rehearsal` uses `config`, `isolation` and `release_job`.
+- **With the runner now:** the permission to fetch, the limits of a build before the steps, and every host check of a
+  [release rehearsal](jobs/workloads/release_rehearsal.py). That adapter only says which job is one and which command it becomes.
+- **Without the verification adapter** a generic job reaches `commit-paths`. A job of the first format and `submit --example` say what is
+  missing. Before, `collectors_own()` failed there for every job.
+- **Hooks.** An adapter states what its command of `after_collect` writes (`COLLECT_HOOKS`). `commit-paths` names the files of the hooks
+  that ran for the results at hand. `collect` and `commit-paths` report a command that no adapter knows.
+- **Loading.** A runner loads all adapters at its start. Before, it could meet a newer one after a landing.
 
-- **It fails today.** With the verification adapter absent, `collectors_own()` raises `AttributeError`, and `commit-paths` calls it
-  for every job. `hook_outputs()` does the same if the index hook is configured, and so does `submit --example`. Take these paths
-  from the hooks in use. `hook_outputs()` and `collect_hooks()` compare the text of the hook commands.
-- **It holds today.** A job whose adapter is absent isn't started, and `status` says why. A test covers this for an unknown
-  workload of the second format, and none for a job of the first format. The generic job test in `jobs/test_formats.py` goes
-  through collection, validation, reporting and resubmission, and stops before `commit-paths`.
-- **The runner names adapters itself** in `rehearsal_hold()`, `jvmcontract_cached()`, `collectors_own()`, `example_job_parts()` and
-  the admission of a release rehearsal. `jobs/step_tools.py` asks whether an adapter is called `verification`.
-- **Suggested order.** Write the failing generic test first. Then narrow `generic`, `resolution` and `verification`.
-  Leave `release_rehearsal` for last. It takes the most, and it holds host checks that must stay with the runner.
-- **Traps.** A running job runner restarts on a change to its files, so land this whole. The tests in `verification/test_pipeline.py`
-  copy only the job tools and `factory/base`. An adapter that needs another file when it loads breaks every submission there.
-  The quick run leaves most of these tests out for their time, so run them by name. In six parallel parts they take about half a minute.
+Left for A2:
+
+- `after_collect` in [pipeline.toml](verification/pipeline.toml) names the examples command. The hook goes to the project with its adapter.
+- The runner knows three adapters by name. `verification` is the one of the first job format and of `submit --example`. `resolution` and
+  `release_rehearsal` carry permissions, so their names stay in the runner's checks.
+- Adapters are found in one folder beside the runner. The project's adapter needs a second place that the runner is told of.
+- The tests in `verification/test_pipeline.py` copy only the job tools and `factory/base`. An adapter that needs another file when it loads
+  breaks every submission there.
 
 ### Planning
 
@@ -602,7 +597,7 @@ calls or an explicit argument.
 
 | Priority | Opportunity | Smallest useful contract and control |
 | --- | --- | --- |
-| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](jobs/workloads/generic.py) and [verification](jobs/workloads/verification.py). Replace access to the entire pipeline module with explicit host services. Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
+| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](jobs/workloads/generic.py) and [verification](jobs/workloads/verification.py), which use [explicit host services](jobs/workload_services.py). Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
 | Next reusable library rule | [Cycle decisions](factory/briefs/cycle_decision.py) | Return a disposition and its basis from supplied facts. Exercise [saved cycles](replays/cycles/) under two policies. Keep clocks, thresholds and dispatch in the host. |
 | When adding a test format | [Evidence readers](jobs/evidence.py) | Parse a supplied report or summary into counts and named outcomes. Keep the promise and pass decision with the runner. Check malformed reports, double counts and successful steps with zero tests. |
 | When adding an independent replay suite | [Replay components](replays/README.md) | Describe the existing `answer` function and its input schema separately from history access. Keep case IDs and reviewed digests stable. Preserve automatic coverage of repository tests. |

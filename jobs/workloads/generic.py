@@ -7,14 +7,13 @@ required tool on PATH and nowhere else, builds nothing, adds nothing to a step's
 out of a log, a line that says memory ran out. A job that names no workload gets it, and it is what makes the
 pipeline usable on a machine with no checker installed.
 
-Every other workload (`verification.py`, ...) defines the same names. `core` is the pipeline module, set when it
-loads the adapter.
+Every other workload (`verification.py`, ...) defines the same names. `services` and the `host` of a call are all that
+one gets from the pipeline (jobs/workload_services.py). The pipeline sets `services` when it loads the adapter.
 """
 import re
-import shutil
 
 NAME = "generic"
-core = None
+services = None
 
 # Lines worth lifting out of a log, so a reader need not open it: (tool, kind, pattern).
 SIGNALS = [(tool, kind, re.compile(p)) for tool, kind, p in [
@@ -22,8 +21,9 @@ SIGNALS = [(tool, kind, re.compile(p)) for tool, kind, p in [
 ]]
 # In a step that passed: a signal that makes the pass worth a look, with what to say of it.
 SUSPICIOUS = [("memory:out-of-memory", "the log mentions running out of memory")]
-# What a commit of collected results holds besides the results themselves and the outputs applied.
-COLLECTORS_OWN = ()
+# The commands of the runner's `after_collect` that this workload knows. For each, `writes` names the files that it makes again,
+# which a commit of collected results then holds too. It isn't needed after a collect that applied outputs under `notFor` alone.
+COLLECT_HOOKS = {}
 
 
 def tools() -> dict:
@@ -33,20 +33,20 @@ def tools() -> dict:
 
 def missing(requires) -> list:
     """Which of a job's requirements this machine lacks."""
-    return [r for r in requires if not shutil.which(r, path=core.sandbox.runner_path())]
+    return [r for r in requires if not services.find_command(r)]
 
 
-def reservation(runner, job, job_plan, source) -> int:
+def reservation(host, job, job_plan, source) -> int:
     """The memory the runner sets aside for the job while it runs."""
     return job_plan["memoryLimit"]
 
 
-def prepare(runner, job, source, work, result, entry) -> None:
+def prepare(host, job, source, work, result) -> None:
     """After the export, before the steps: whatever the job's requirements take to be there. A workload that
     cannot prepare sets the result's status to `error` and says why in its attention."""
 
 
-def step_env(runner, job, result, work, env) -> None:
+def step_env(host, job, result, work, env) -> None:
     """Adds to the environment every step of the job gets."""
 
 
@@ -59,12 +59,12 @@ def also_wrote(job, work) -> list:
 
 def scan(log_path):
     """(signals, counts, lines) of a step's log: the lines this workload knows how to read."""
-    return core.scan_log(log_path, SIGNALS)
+    return services.scan_log(log_path, SIGNALS)
 
 
 def verdicts(steps) -> list:
     """What the summary line says of the signals found."""
-    return core.signal_verdicts(steps)
+    return services.signal_verdicts(steps)
 
 
 def conclusion(job, result):

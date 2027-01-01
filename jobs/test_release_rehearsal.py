@@ -2,9 +2,11 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -42,10 +44,69 @@ class Operator(unittest.TestCase):
         with mock.patch.object(pipeline, "person_at_terminal", return_value=True):
             args = mock.Mock(ids=[], watch=False, rev=None, min_priority=None, state_dir=None)
             with self.assertRaisesRegex(SystemExit, "systemd"):
-                rehearsal.admit(args, "none")
+                pipeline.admit_rehearsal(args, "none")
             args.ids = ["another"]
             with self.assertRaisesRegex(SystemExit, "one job"):
-                rehearsal.admit(args, "systemd")
+                pipeline.admit_rehearsal(args, "systemd")
+
+    def test_the_runner_admits_one_committed_rehearsal_of_an_ordered_range_on_the_line(self):
+        base, head, tip, ident = "a" * 40, "b" * 40, "c" * 40, "20261231-000000-release"
+        job = {**job_for(base, head), "id": ident}
+        asked = lambda: SimpleNamespace(ids=[], watch=False, rev=None, min_priority=None, state_dir=None, release_rehearsal=ident)
+        done = lambda code, out="": SimpleNamespace(returncode=code, stdout=out)
+        at = {"flat": None, "shards": json.dumps(job).encode()}
+        good = {"person_at_terminal": lambda: True, "CODE": Path("/line"), "ROOT": Path("/line"), "default_rev": lambda: tip, "resolve": lambda ref: tip,
+                "run_quiet": lambda *a, **k: done(0, "/line\n"), "validate": lambda *a: [], "git": lambda *a, **k: done(0),
+                "show": lambda rev, path: at["shards" if "/2026/" in path else "flat"]}
+        with mock.patch("builtins.print"):
+            with mock.patch.multiple(pipeline, **good):
+                args = asked()
+                self.assertEqual(pipeline.admit_rehearsal(args, "systemd"), job)
+                self.assertEqual((args.rev, args.ids), (tip, [ident]))
+            for change, why in (({"person_at_terminal": lambda: False}, "operator's terminal"), ({"ROOT": Path("/elsewhere")}, "integration checkout"),
+                                ({"resolve": lambda ref: head}, "integration checkout"), ({"run_quiet": lambda *a, **k: done(1)}, "integration checkout"),
+                                ({"show": lambda *a: None}, "one committed specification"), ({"validate": lambda *a: ["wrong"]}, "invalid"),
+                                ({"show": lambda rev, path: json.dumps({**job, "outputs": []}).encode() if "/2026/" in path else None}, "fixed command"),
+                                ({"git": lambda *a, **k: done(1)}, "ordered range"), ({"_WORKLOADS": {"release_rehearsal": None}}, "release_rehearsal.py")):
+                with self.subTest(why), mock.patch.multiple(pipeline, **{**good, **change}), self.assertRaisesRegex(SystemExit, why):
+                    pipeline.admit_rehearsal(asked(), "systemd")
+
+    def test_the_command_is_the_installed_tool_on_the_two_commits_and_nothing_of_the_job_reaches_it(self):
+        base, head, source = "a" * 40, "b" * 40, "c" * 40
+        job = job_for(base, head)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        script = folder / "code" / rehearsal.SCRIPT
+        script.parent.mkdir(parents=True)
+        script.write_text("installed")
+        runner = pipeline.Runner.__new__(pipeline.Runner)
+        runner.release_job, runner.isolation, runner.config = job, "systemd", pipeline.load_config()
+        attempt = SimpleNamespace(record={"storage": {}}, bulk=folder / "bulk")
+        self.enterContext(mock.patch.multiple(pipeline, CODE=folder / "code", show=lambda rev, path: b"installed"))
+        with mock.patch.dict(os.environ, {"PYTHONPATH": "x", "VERIFY_REPO": "x", "BASH_ENV": "x", "KEPT": "yes"}):
+            command, env = runner.launch_rehearsal(job, source, folder / "work", attempt)
+        target = folder / "work" / rehearsal.OUTPUT
+        self.assertEqual(shlex.split(command), ["ionice", "-c", "2", "-n", "7", "nice", "-n", "10", sys.executable, "-I", "-B", str(script),
+                                                "--stock", base, head, "--initialized", "--output", str(target)])
+        self.assertEqual((env["KEPT"], env["VERIFY_SOURCE_COMMIT"], env["VERIFY_RUNNER_ROOT"], env["TMPDIR"]),
+                         ("yes", source, str(folder / "code"), str(folder / "bulk/tmp/rehearsal")))
+        self.assertEqual([name for name in ("PYTHONPATH", "VERIFY_REPO", "BASH_ENV") if name in env], [])
+        launch = lambda **new: runner.launch_rehearsal(new.get("job", job), new.get("source", source), folder / "work", attempt)
+        for new, why in (({"job": {**job, "title": "another"}}, "selection"), ({"source": "main"}, "exact source commit")):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why):
+                launch(**new)
+        target.write_text("already there")
+        with self.assertRaisesRegex(ValueError, "fresh output file"):
+            launch()
+        script.write_text("changed since")
+        with self.assertRaisesRegex(ValueError, "differs from the job source"):
+            launch()
+
+    def test_without_the_adapter_a_job_that_may_be_a_legacy_rehearsal_stays_held(self):
+        job = dict(job_for("a" * 40, "b" * 40), id="made-up", workload="generic")
+        with mock.patch.dict(pipeline._WORKLOADS, {"release_rehearsal": None}):
+            self.assertIn("legacy", pipeline.rehearsal_hold(job))
+            self.assertIn("operator selection", pipeline.rehearsal_hold({**job, "workload": rehearsal.NAME}))
+            self.assertIsNone(pipeline.rehearsal_hold({**job, "case": "another"}))
 
     @unittest.skipUnless(SYSTEMD, "requires user resource scopes")
     @cost("tool")
