@@ -189,7 +189,7 @@ KNOWN = {(user, name) for line in """
     factory.landing.writer_effects: finding_disclosure writer_projections writer_reviews
     factory.landing.writer_maintenance: factory.briefs.queue_keeping
     factory.landing.writer_shadow: factory.briefs.queue_state
-    factory.landing.writer_workspace: factory.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order
+    factory.landing.writer_workspace: planning.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order
     factory.landing.writer_workspace: factory.briefs.queue_state factory.briefs.run_record factory.older.sync
     factory.landing.writer_workspace: factory.older.sync_commands.writer
     finding_workflow: factory.older.sync
