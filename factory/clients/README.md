@@ -19,10 +19,10 @@ The JSON answer keeps the requested and the effective values, a reason for every
 which stays the same through another CLI. A refusal gives its reasons and exits 1. `registered`, `capable`, `available`
 and `authorized` are separate answers, and the last two stay `unknown`: no tool is looked for and no permission is given.
 
-`agent_client.py` still decides every turn. The [rule of the plan](harness_rule.py) says the same a second time, and
-[its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
-the reviewer and a run's start. If you change a rule in one, change the other. A new name for a model or another highest
-effort is no rule. Change only the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`, which both read.
+`agent_client.py` decides every turn and the offline workers theirs, both by [the same rule](harness_rule.py) and [the same
+tables](harness_policy.py) as the plan. Only the words of a refusal are their own. [Saved cases](../../replays/harness-plans/)
+keep what the launcher answered while it had a rule of its own. A new name for a model or another highest effort is no change
+of the rule. Edit the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`.
 
 ### Keep a plan
 

@@ -93,6 +93,7 @@ from pathlib import Path
 
 from factory.base import processes
 from factory.base.problem import Problem
+from factory.clients import harness_rule
 
 try:
     import agy_transcript
@@ -157,6 +158,12 @@ PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOIN
 PARENT_PREFIXES = ("ANTIGRAVITY_", "OPENCODE_", "PI_SESSION_")
 
 
+def ask(client: str, **request) -> dict | None:
+    """What CLIENT runs for a request by the one rule (harness_rule.decide), or None if it refuses. The words are ours."""
+    from factory.clients import harness_policy  # it reads the tables of this file
+    return harness_policy.ask(client, **request)["effective"]
+
+
 def resolve(client: str, model: str) -> str:
     """The model CLIENT runs for MODEL, a brief's name for a role's model."""
     if client in OFFLINE_CLIENTS:
@@ -164,21 +171,13 @@ def resolve(client: str, model: str) -> str:
         return managed_worker.resolve(client, model)
     if client not in CLIENTS:
         raise Problem(f"{client!r} is not a client this knows ({', '.join(CLIENTS)})")
+    if found := ask(client, model=model):
+        return found["model"]
     if client == "claude":
-        if not model.startswith("claude-"):
-            raise Problem(f"{model} is not a Claude model: a loop run by Claude Code names one (claude-...)")
-        return model
+        raise Problem(f"{model} is not a Claude model: a loop run by Claude Code names one (claude-...)")
     if client == "agy":
-        if model in AGY_MODELS:
-            return AGY_MODELS[model]
-        if model.startswith(("gemini-", "claude-")):
-            return model
         raise Problem(f"no agy model stands for {model}: the equivalences cover {', '.join(AGY_MODELS)}. Name an agy "
                       f"model outright (gemini-... or claude-...), or run the role with its own client")
-    if model in MODELS:
-        return MODELS[model]
-    if model.startswith("gpt-"):
-        return model
     raise Problem(f"no Codex model stands for {model}: the equivalences cover {', '.join(MODELS)}. Name a Codex model "
                   f"for this role outright (gpt-...), or run the role with Claude Code")
 
@@ -187,13 +186,12 @@ def plan(client: str, model: str, effort: str) -> dict:
     if client in OFFLINE_CLIENTS:
         from factory.clients import managed_worker
         return managed_worker.plan(client, model, effort)
-    if effort not in EFFORTS:
+    if not ask(client if client in CLIENTS else "claude", effort=effort):  # said before a word about an unknown client
+        if effort in CODEX_ONLY_EFFORTS:
+            raise Problem(f"{effort!r} is an effort of Codex's alone: {client} has {', '.join(e for e in EFFORTS if e not in CODEX_ONLY_EFFORTS)}")
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
-    if effort in CODEX_ONLY_EFFORTS and client != "codex":
-        raise Problem(f"{effort!r} is an effort of Codex's alone: {client} has {', '.join(e for e in EFFORTS if e not in CODEX_ONLY_EFFORTS)}")
     resolved = resolve(client, model)
-    eff = agy_effort(resolved, effort) if client == "agy" else effort
-    return {"client": client, "model": resolved, "effort": eff, **({"for": model} if resolved != model else {})}
+    return {"client": client, "model": resolved, "effort": ask(client, model=model, effort=effort)["effort"], **({"for": model} if resolved != model else {})}
 
 
 def root_of(cwd: Path) -> Path:
@@ -1081,7 +1079,7 @@ def after_turn(cwd: Path, thread: str, model: str, committed: list[str], log: Pa
 def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str, compact_at: int | None = None,
             *, no_subagents: bool = False, require_thread: bool = False) -> int:
     model = resolve("codex", model)
-    if effort not in EFFORTS:
+    if not ask("codex", effort=effort):
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
     if not prompt.strip():
         raise Problem("a turn needs a text")
@@ -1708,11 +1706,7 @@ def _need_agy_client():
 
 
 def agy_effort(model: str, effort: str) -> str:
-    if agy_client is not None:
-        return agy_client.agy_effort(model, effort)
-    order = ("low", "medium", "high", "xhigh", "max")
-    cap = AGY_MAX_EFFORT.get(model)
-    return cap if cap and effort in order and order.index(effort) > order.index(cap) else effort
+    return harness_rule.lowered(model, effort, AGY_MAX_EFFORT)
 
 
 def agy_turn_tokens(reported: dict, before: dict | None) -> tuple[dict, dict]:
