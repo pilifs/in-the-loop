@@ -163,6 +163,12 @@ def places(path: str) -> tuple[str, ...]:
     return (path, *(place + rest for place in ((PLANNED[folder],) if folder in PLANNED else SPLIT[folder])))
 
 
+def earlier(path: str) -> tuple[str, ...]:
+    """Every path that a file at PATH can have had before its move. Several old folders can lead to one place."""
+    rows = [*PLANNED.items(), *((old, place) for old, all_places in SPLIT.items() for place in all_places)]
+    return tuple(dict.fromkeys(old + path[len(place):] for old, place in rows if path == place or path.startswith(place + "/")))
+
+
 def planned(path: str) -> str | None:
     """The one path that a file of today's layout gets, or None where it stays or its folder is split."""
     found = places(path)

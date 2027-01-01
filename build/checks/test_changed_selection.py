@@ -228,6 +228,23 @@ class DirectNames(unittest.TestCase):
         (self.root / "tools/reading.py").write_text(old.replace("Moved to", "Uses"))    # an ordinary helper, whose imports' strings don't count
         self.assertEqual(self.chosen("data/made-up-schema.json"), set())
 
+    # guards: esc-a49cd93aa6bb4e5eab5ff4a1422fd895
+    def test_a_name_that_moved_twice_is_followed_to_the_real_module(self):
+        forward = '"""Moved to {path}.py. This file keeps the old name working."""\nfrom {package} import reading\n'
+        chain = {"tools/reading.py": forward.format(path="factory/made/reading", package="factory.made"), "factory/made/reading.py": forward.format(path="build/made/reading", package="build.made"),
+                 "build/made/reading.py": 'from build.made import further\nSCHEMA, PROGRAM = "data/made-up-schema.json", "tools/started.py"\n',
+                 "build/made/further.py": 'OTHER = "data/not-for-this-test.json"\n', "tools/started.py": "import worker_behind\n", "tools/worker_behind.py": "",
+                 **dict.fromkeys(("factory/__init__.py", "factory/made/__init__.py", "build/__init__.py", "build/made/__init__.py"), ""), "tools/test_reading.py": "import reading\n"}
+        for rel, text in chain.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text)
+        self.doc["python"].append({"file": "tools/test_reading.py", "name": "T.test", "tier": "unit"})
+        for changed in ("data/made-up-schema.json", "tools/worker_behind.py"):    # a file that the module names, and a module of a program that it names
+            self.assertEqual(self.chosen(changed), {"tools/test_reading.py"}, changed)
+        self.assertEqual(self.chosen("data/not-for-this-test.json"), set(), "what the real module imports is a step too far, as before the move")
+        (self.root / "build/made/reading.py").write_text(forward.format(path="tools/reading", package="tools"))
+        self.assertEqual(self.chosen("data/made-up-schema.json"), set(), "names that lead in a circle end the search")
+
     def test_the_power_cut_guard_is_chosen_for_its_simulator_with_an_empty_and_a_filled_cache(self):
         """Only a program in a string imports the simulator there, so the guard has to name the file."""
         guard = tc.run_evidence.recorded_path(tc.ROOT, "engine/tools/test_power_cut.py")

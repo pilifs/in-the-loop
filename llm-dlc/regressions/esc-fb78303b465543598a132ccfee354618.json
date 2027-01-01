@@ -1,0 +1,45 @@
+{
+  "id": "esc-fb78303b465543598a132ccfee354618",
+  "date": "2027-01-01",
+  "head": "06fa742389793eb01b409e5036881557ac4d7f42",
+  "firstFailure": "5844b52b2cbee90387cbe0883f7fb4279319af8a",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build checks",
+  "component": "Changed-test selection",
+  "paths": [
+    "build/checks/test_costs.py"
+  ],
+  "evidence": "factory/operational/pairs.md",
+  "symptom": "An edit of build/libs/pairing.py or build/commands/store.py did not count as an input of the closed Pairs contract. At their old places both did.",
+  "expected": "A file of the Pairs contract selects the reader, producer and transport checks wherever it lies.",
+  "invariant": "A move changes no reason to run a test.",
+  "cause": "A pattern of old paths names the inputs. Only the engine's file had its new path added.",
+  "miss": "missing check",
+  "whyMissed": "The tests of the move asked whether tests and imports are found, and not whether each pattern still matches the moved files.",
+  "lesson": "Compare the tests that an edit selects before and after a move, for each moved file.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line, and an edit of build/libs/pairing.py selects the contract's checks.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/operational/pairs.md",
+    "failure": "Eight of eighteen places of the nine inputs did not count, two of them real files of today.",
+    "fixed": "All places count, and exactly those two files count again in this checkout."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_engine_paths.py::EnginePaths.test_the_pairs_contract_has_the_same_inputs_at_every_place",
+      "strategy": "deterministic test",
+      "claim": "Nine inputs of the contract count at today's place and at the planned one.",
+      "control": "Three other files at new places do not count.",
+      "reason": "It asks the pattern and the table and needs no move.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/operational/pairs.md"
+      }
+    }
+  ]
+}

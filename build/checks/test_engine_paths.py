@@ -133,6 +133,16 @@ class EnginePaths(unittest.TestCase):
         self.assertEqual((kept["file"], kept["name"]), (file, "reads"))
         self.assertTrue(costs.PAIRS_INPUT.fullmatch("core/engine/python/itl_work.py"))
 
+    # guards: esc-fb78303b465543598a132ccfee354618
+    def test_the_pairs_contract_has_the_same_inputs_at_every_place(self):
+        inputs = ("factory/base/pairing.py", "factory/commands/store.py", "factory/rules/pairs.py", "factory/services/pairs.py", "factory/services/pair_evidence.py",
+                  "factory/services/pairs_provider.py", "factory/operational/pairs_read.py", "factory/operational/follow.py", "engine/python/itl_work.py")
+        places = {old: layout.places(old) for old in inputs}
+        self.assertEqual({old for old, at in places.items() if len(at) != 2}, set(), "each of them has one planned place")
+        self.assertEqual([path for at in places.values() for path in at if not costs.pairs_input(path)], [])
+        self.assertEqual([path for old in costs.PAIRS_TESTS for path in layout.places(old) if not costs.pairs_test(path)], [])
+        self.assertEqual([path for path in ("build/libs/refusal.py", "build/commands/tests.py", "build/orchestration/pairs/dispatch_wait.py") if costs.pairs_input(path)], [])
+
     def test_cached_inputs_and_raw_costs_stay_with_the_actual_package(self):
         self.assertEqual([r["name"] for r in ci.rust_tests(self.root)], ["first", "reads"])
         _, old, _ = cost_view.discover(self.root, {})

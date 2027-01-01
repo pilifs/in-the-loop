@@ -1,0 +1,45 @@
+{
+  "id": "esc-a49cd93aa6bb4e5eab5ff4a1422fd895",
+  "date": "2027-01-01",
+  "head": "97deb660fa95f795831da1757060b5b7961d7470",
+  "firstFailure": "195586f9129b70892c97a032568ed77d9cef6039",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build checks",
+  "component": "Changed-test selection",
+  "paths": [
+    "build/checks/test_costs.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "In a trial of the moves H2.3 to H2.9, an edit of a data file or of a program behind a moved module no longer chose every test that it chose before. 988 of 57,490 choices for 207 files were gone.",
+  "expected": "A file selects the same tests before and after its move.",
+  "invariant": "A move changes no reason to run a test.",
+  "cause": "The selection reads the names in a helper that a test imports. Behind an old name it goes one import further, and a name that moved twice leads to another old name there.",
+  "miss": "missing check",
+  "whyMissed": "Today no old name leads to a second one, so a single step finds everything.",
+  "lesson": "Follow a forward to its end. Compare the selection for each moved file before and after a trial move.",
+  "gap": "Not repaired yet.",
+  "next": "Follow every forward to the real module.",
+  "settledBy": "The comparison of the 207 files loses only what a renamed path in a test explains.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+    "failure": "Behind two old names neither a named file nor a module of a named program chose the test.",
+    "fixed": "Both do. What the real module imports still does not count."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_changed_selection.py::DirectNames.test_a_name_that_moved_twice_is_followed_to_the_real_module",
+      "strategy": "deterministic test",
+      "claim": "Through two forwards a file that the real module names and a module behind a program that it names choose the test.",
+      "control": "What the real module imports does not count, and names in a circle end the search.",
+      "reason": "It reads a made-up tree.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

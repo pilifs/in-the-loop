@@ -59,7 +59,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import cost_observations
-from factory.base import area_map, person
+from factory.base import area_map, layout, person
 import quick_tests
 import run_evidence
 import rust_test_run
@@ -1358,14 +1358,40 @@ def _old_name(source):
     return area_map.MOVED.search(source[:300]) is not None
 
 
+def _behind(files, modules, cache, root):
+    """What the old names among FILES lead to, through as many old names as there are. The real module ends the way: what it imports
+    itself stays a step too far, as it was before the move."""
+    found, todo = {}, list(files)
+    while todo:
+        if _facts(cache).of(old := todo.pop(), "old name", _old_name):
+            new = [m for m in _direct(old, modules, cache, root) if m not in found]
+            found.update(dict.fromkeys(new))
+            todo += new
+    return list(found)
+
+
 # The closed Pairs contract includes an inventory. Even a new file has to select
 # the reader, producer and transport checks, before any test knows its name.
 PAIRS_INPUT = re.compile(
     r"factory/(?:contracts/pairs_board_v2(?:/.*|[.]sha256)|operational/(?:pairs\w*|database|follow|revision|source)[.]py"
     r"|services/(?:pairs|pairs_provider|pair_evidence)[.]py|commands/store[.]py|rules/pairs[.]py|base/pairing[.]py)"
     r"|[.]itl/(?:events/pairs|operational-store)[.]toml|(?:core/)?engine/python/itl_work[.]py")
+
+
+def pairs_input(path):
+    """Whether this file belongs to the closed Pairs contract, here or at the place that it had before its move."""
+    return any(PAIRS_INPUT.fullmatch(at) for at in (path, *layout.earlier(path)))
+
+
 PAIRS_TESTS = {"factory/test_pairs_provider.py",
                *(f"factory/operational/test_pairs_{part}.py" for part in ("board", "wire", "read", "store"))}
+
+
+def pairs_test(path):
+    """Whether this is one of its checks, which move with their folder."""
+    return not PAIRS_TESTS.isdisjoint((path, *layout.earlier(path)))
+
+
 # The offline briefing has a separate inventory and no provider.
 PAIRS_BRIEFING_INPUT = re.compile(r"factory/contracts/pairs_briefing_v1(?:/.*|[.]sha256)")
 
@@ -1480,7 +1506,7 @@ def changed_selection(root, doc, changed):
         _facts(cache).load(keep)
     users = importers(python, tests.values(), direct_of) if python else {}
     scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
-    pairs_input = next((c for c in changed if c in PAIRS_TESTS or PAIRS_INPUT.fullmatch(c)), None)
+    contract = next((c for c in changed if pairs_test(c) or pairs_input(c)), None)
     briefing_input = next((c for c in changed if PAIRS_BRIEFING_INPUT.fullmatch(c)), None)
     for rel, test in tests.items():
         why = None
@@ -1488,8 +1514,8 @@ def changed_selection(root, doc, changed):
             why = "it changed"
         elif rel in quick_tests.EVERYWHERE:
             why = everywhere
-        elif pairs_input and rel in PAIRS_TESTS:
-            why = f"it checks Pairs compatibility for {pairs_input}"
+        elif contract and pairs_test(rel):
+            why = f"it checks Pairs compatibility for {contract}"
         elif briefing_input and rel == "factory/test_pairs_briefing.py":
             why = f"it checks the offline Pairs briefing for {briefing_input}"
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
@@ -1500,7 +1526,7 @@ def changed_selection(root, doc, changed):
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
             direct = [test] + [m for m in _direct(test, modules, cache, real) if m.name not in SHARED]
-            direct += [m for old in direct[1:] if _facts(cache).of(old, "old name", _old_name) for m in _direct(old, modules, cache, real)]
+            direct += _behind(direct[1:], modules, cache, real)
             own = _strings(test, cache)
             samples = (_facts(cache).of(test, "briefing examples", _briefing_examples)
                        if briefing_input and rel == "factory/test_pair_briefing_provider.py" else ())
