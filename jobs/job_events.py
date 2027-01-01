@@ -17,7 +17,9 @@ import uuid
 
 from batch_observation import Invocation, Observation
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'engine/python'))
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+sys.path.insert(0, str(CHECKOUT / 'engine/python'))
 from itl_events import OccurrenceConflict, event, identity
 from factory_launch import destination, observe
 import job_input_events
@@ -221,7 +223,7 @@ def collection_events(root, receipts):
             try:
                 # A runner-only installation may omit the project evidence
                 # reader. Load it from the tool checkout, never VERIFY_REPO.
-                tools = str(Path(__file__).resolve().parents[1] / "llm-dlc/tools")
+                tools = str(CHECKOUT / "llm-dlc/tools")
                 if tools not in sys.path:
                     sys.path.insert(0, tools)
                 from project_evidence import JobOutput

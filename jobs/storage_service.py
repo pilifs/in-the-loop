@@ -13,7 +13,8 @@ import time
 import storage
 import storage_drill
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
 
 
 def who():
@@ -93,7 +94,7 @@ def disposable(data_parent, journal_parent):
             " original(db)\n"
             "r.recover=interrupt; r.release(sys.argv[3],sys.argv[4],now=1000)\n")
         args = [sys.executable, "-c", script, str(r.root), str(r.control), alloc["id"], alloc["generation"]]
-        stopped = subprocess.run(args, cwd=Path(__file__).parent).returncode
+        stopped = subprocess.run(args, cwd=ROOT / "jobs").returncode
         assert stopped == 73
         fresh = storage.Router(r.root, r.control)
         with fresh.writer() as db:

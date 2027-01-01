@@ -101,7 +101,8 @@ from urllib.parse import quote, unquote, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+sys.path.insert(0, str(CHECKOUT / "jobs"))
 import archives  # noqa: E402
 import storage
 import assembly_capacity
@@ -535,7 +536,7 @@ def named_lists(receipt: dict) -> list[str]:
 def list_folders(store: "Store", root: Path | None = None) -> list[Path]:
     """Where a list a receipt names is looked for: beside the checkout's receipts (where a collect applies the lists
     a resolution job wrote out, and no commit takes them), then in the machine's store."""
-    return [Path(root or HERE.parent) / FOLDER / "entries", store.entries]
+    return [Path(root or CHECKOUT) / FOLDER / "entries", store.entries]
 
 
 def slim_bytes(raw: bytes, folder: Path | None) -> tuple[bytes | None, list[dict]]:
@@ -3642,14 +3643,14 @@ def main(argv=None) -> int:
                    help="a file that lists the archives (a receipt as it was written, a task's inventory): a list that is not on this "
                         "machine is taken from it, by its digest, and kept in the store")
     p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
-    p.add_argument("--root", default=str(HERE.parent), help="the checkout whose receipts and applied lists are meant (default: this one)")
+    p.add_argument("--root", default=str(CHECKOUT), help="the checkout whose receipts and applied lists are meant (default: this one)")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("slim", help="bring receipts that list every entry of a long archive to the form that names the list by its digest")
     p.add_argument("receipts", nargs="*", help="the files (default: this checkout's receipts over the size no commit should take)")
     p.add_argument("--apply", action="store_true", help="do it: keep the lists and the original in the store, then replace the file (default: say what would be done)")
     p.add_argument("--over", type=int, default=RECEIPT_MAX_BYTES, help=f"with no file named: the receipts over this many bytes (default {RECEIPT_MAX_BYTES:,})")
     p.add_argument("--store", default=os.environ.get("ITL_READINESS_STORE") or "~/.cache/in-the-loop/readiness")
-    p.add_argument("--root", default=str(HERE.parent), help="the checkout whose receipts are meant when no file is named (default: this one; "
+    p.add_argument("--root", default=str(CHECKOUT), help="the checkout whose receipts are meant when no file is named (default: this one; "
                                                             "another checkout's, when that one's code is of a line before this command)")
     p.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)

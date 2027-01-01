@@ -21,4 +21,5 @@ else:
         _module = importlib.util.module_from_spec(_spec)
         sys.modules["jobs_pipeline"] = _module
         _spec.loader.exec_module(_module)
+        _module = sys.modules["jobs_pipeline"]    # a name that only leads to the moved file puts that module here
     sys.modules[__name__] = _module

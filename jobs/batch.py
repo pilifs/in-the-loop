@@ -52,8 +52,10 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from batch_observation import Observation
 
-if str(Path(__file__).resolve().parent) not in sys.path:
-    sys.path.append(str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+if str(CHECKOUT / "jobs") not in sys.path:
+    sys.path.append(str(CHECKOUT / "jobs"))
 import assembly_records
 import immutable
 import setup_permits

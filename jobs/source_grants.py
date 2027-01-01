@@ -25,6 +25,9 @@ from factory.base.places import watcher_root
 from factory.base.problem import Problem
 from factory.base.refs import LINE
 
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+
 
 class _Tool:
     """A module of llm-dlc/tools, loaded when a person's decision first needs it: the runner also works in a checkout without them."""
@@ -33,7 +36,7 @@ class _Tool:
         self.name = name
 
     def __getattr__(self, attribute):
-        folder = str(Path(__file__).resolve().parents[1] / "llm-dlc/tools")
+        folder = str(CHECKOUT / "llm-dlc/tools")
         if folder not in sys.path:
             sys.path.append(folder)
         return getattr(importlib.import_module(self.name), attribute)

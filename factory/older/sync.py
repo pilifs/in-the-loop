@@ -1641,9 +1641,9 @@ def proposed_sources() -> list[dict]:
     import importlib.util
     try:
         spec = importlib.util.spec_from_file_location("jobs_pipeline_sources", Path(__file__).resolve().parents[2] / "jobs" / "pipeline.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module.proposed_sources()
+        sys.modules[spec.name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[spec.name])
+        return sys.modules.pop(spec.name).proposed_sources()    # an old name puts the module that it leads to here
     except Exception:  # noqa: BLE001  (a check that cannot read the pipeline still checks the rest)
         return []
 

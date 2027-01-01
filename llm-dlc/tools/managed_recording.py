@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import subprocess
 import sys
@@ -33,7 +34,9 @@ TOOLS = {
 }
 CLIENT_MODULE = "factory/clients/agent_client.py"
 EVENTS = TOOLS["events"][0]
-WORKER_SOURCES = [path for path, _ in TOOLS.values()] + [CLIENT_MODULE, "core/" + EVENTS]
+# The runner's own files keep their names in jobs/ when the code goes to build/jobs/ (factory/base/layout.py).
+RUNNER = tuple(path for path, _ in TOOLS.values() if path.startswith("jobs/"))
+WORKER_SOURCES = [path for path, _ in TOOLS.values()] + [CLIENT_MODULE, "core/" + EVENTS, *("build/" + path for path in RUNNER)]
 
 
 # Advisory source markers only. A worker may predate these additions while
@@ -93,6 +96,8 @@ def missing_tools(read_source):
         # After the engine's move the worker still imports the old name. It records only if that name leads to the code.
         if name == "events" and source.startswith(f'"""Moved to core/{EVENTS}.'.encode()):
             source = read_source("core/" + EVENTS)
+        if rel in RUNNER and re.match(rb'(?:#!.*\n)?"""Moved to ' + re.escape(f"build/{rel}.".encode()), source):
+            source = read_source("build/" + rel)
         if marker.encode() not in source:
             missing.append(name)
     return missing

@@ -61,5 +61,7 @@ def inventory(repo, cache, originals):
 
 
 if __name__ == "__main__":
-    print(json.dumps(inventory(Path(__file__).resolve().parents[1], Path.home() / ".cache/in-the-loop",
+    HERE = Path(__file__).resolve().parent
+    CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+    print(json.dumps(inventory(CHECKOUT, Path.home() / ".cache/in-the-loop",
                                Path.home() / ".local/share/in-the-loop/originals"), indent=2))

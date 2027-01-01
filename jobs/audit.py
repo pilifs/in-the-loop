@@ -33,7 +33,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+sys.path.insert(0, str(CHECKOUT / "jobs"))
 import records  # noqa: E402
 
 layout = records.layout
@@ -475,7 +476,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="audit.py", description=__doc__.split("\n\n")[0])
     parser.add_argument("command", nargs="?", choices=["report", "manifest", "verify"], default="report")
     parser.add_argument("file", nargs="?", help="verify: the manifest; manifest: where to write it (default: stdout, as JSON)")
-    parser.add_argument("--root", default=str(HERE.parent), help="the checkout (default: the one this file is in)")
+    parser.add_argument("--root", default=str(CHECKOUT), help="the checkout (default: the one this file is in)")
     parser.add_argument("--rev", help="a revision, read from git objects alone (default: the working copy)")
     parser.add_argument("--state-dir", help="the runner's state (default: verification/.state under the root)")
     parser.add_argument("--json", action="store_true")

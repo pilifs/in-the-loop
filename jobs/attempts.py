@@ -46,8 +46,10 @@ from pathlib import Path
 import traceback
 
 # The compatibility entry point loads this file directly, before jobs is on sys.path.
-if str(Path(__file__).resolve().parent) not in sys.path:
-    sys.path.append(str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+if str(CHECKOUT / "jobs") not in sys.path:
+    sys.path.append(str(CHECKOUT / "jobs"))
 import claim_owner
 
 SCHEMA = "itl-job-attempt/v1"
@@ -283,7 +285,7 @@ def diagnostic(error, stage, code_root):
         except ValueError:
             relative = None
         # Outside the runner, file names, function names and source lines can contain a consumer's data.
-        known = relative is not None and relative.parts[:1] in (("jobs",), ("verification",)) and path.suffix == ".py"
+        known = relative is not None and (relative.parts[:1] in (("jobs",), ("verification",)) or relative.parts[:2] == ("build", "jobs")) and path.suffix == ".py"
         frames.append({"file": relative.as_posix() if known else "<external frame>",
                        "function": frame.f_code.co_name if known else None, "line": line})
     return {"stage": stage, "exception": type(error).__name__ if type(error).__module__ == "builtins" else "Exception",

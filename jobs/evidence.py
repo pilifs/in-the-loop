@@ -31,7 +31,9 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+sys.path.insert(0, str(CHECKOUT / "jobs"))
 import network_tests  # noqa: E402
 
 # A step's log, when no report says more: (source, pattern); each match is one suite or one run.

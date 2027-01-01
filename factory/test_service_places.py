@@ -70,7 +70,7 @@ class Lists(unittest.TestCase):
         self.assertLessEqual({place for path in listed if (place := layout.planned(path))}, set(listed))
         self.assertLessEqual(set(layout.BUILD_ENTRIES), set(listed))
         # No edit elsewhere restarts it.
-        self.assertEqual({path for path in listed if path.startswith(("build/", "core/"))} - {layout.planned(path) for path in listed},
+        self.assertEqual({path for path in listed if path.startswith(("build/", "core/"))} - {place for path in listed for place in layout.places(path)[1:]},
                          {*layout.BUILD_ENTRIES, *(f"build/{name}/__init__.py" for name in ("commands", "jobs", "landing", "libs"))})
 
     @cost("tool")

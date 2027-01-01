@@ -38,7 +38,8 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
 PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/libs/"), ("factory/commands/", "build/commands/"),
           ("factory/landing/", "build/landing/"), ("factory/operational", "build/observability"), ("factory/run.py", "build/commands/run.py"),
           ("verification/layout.py", "build/jobs/layout.py"),
-          ("jobs/project_inputs.py", "projects/java-proof-workflow/workloads/project_inputs.py"))
+          ("jobs/project_inputs.py", "projects/java-proof-workflow/workloads/project_inputs.py"),
+          *((path, "build/" + path) for path in ("jobs/records.py", *LOCAL_FILES) if path.startswith("jobs/") and path != "jobs/project_inputs.py"))
 FOLDERS = ("factory/operational", "build/observability")
 BUILD = ("build/__init__.py", "build/__main__.py")
 MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')

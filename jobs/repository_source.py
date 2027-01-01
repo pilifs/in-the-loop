@@ -17,10 +17,13 @@ from factory.base.problem import Problem
 from factory.base.refs import LINE, PREFIX
 import storage
 
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+
 
 def require_clear(root):
     """Respect the daily backup's local-only boundary, including an inherited writer barrier."""
-    tools = str(Path(__file__).resolve().parents[1] / "llm-dlc/tools")
+    tools = str(CHECKOUT / "llm-dlc/tools")
     if tools not in sys.path:
         sys.path.append(tools)
     try:

@@ -51,7 +51,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
 SCHEMA = "itl-script-inventory/v1"
 SOURCE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 RECORDS = ("verification/jobs/", "verification/results/")

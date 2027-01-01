@@ -34,7 +34,9 @@ def load(name: str, path: Path):
     return module
 
 
-layout = load("verification_layout", Path(__file__).resolve().parents[1] / RECORDS / "layout.py")
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+layout = load("verification_layout", CHECKOUT / RECORDS / "layout.py")
 JOBS, RESULTS = layout.JOBS, layout.RESULTS
 BATCHES = "verification/batches"   # the map of each batch's rows to jobs (jobs/batch.py)
 

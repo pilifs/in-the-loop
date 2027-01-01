@@ -8,7 +8,10 @@ import sys
 import immutable
 import result_diff
 
-sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+
+sys.path.append(str(CHECKOUT / "llm-dlc/tools"))
 from factory.landing.commit_writer import Authority
 from factory.base.places import scratch
 from factory.base.refs import LINE, full_sha, path_scope

@@ -66,7 +66,8 @@ def scope_id(job_id):
     the other's as a leftover of its own name."""
     return f"{job_id[:30]}-{hashlib.sha256(job_id.encode()).hexdigest()[:8]}"
 
-CODE = Path(__file__).resolve().parents[1]    # the checkout this code is in
+MODULES = Path(__file__).resolve().parent    # jobs/, or the package build/jobs/
+CODE = MODULES.parents[(MODULES.parent / "__init__.py").is_file()]    # the checkout this code is in
 ROOT = Path(os.environ.get("VERIFY_REPO") or CODE)   # the repository it works for (a test's throwaway one, say)
 _CAPTURE = []
 
@@ -95,25 +96,25 @@ layout = importlib.util.module_from_spec(_layout)
 _layout.loader.exec_module(layout)
 # The shared record readers (jobs/records.py): the result indexes are computed there, for `collect` to write and
 # for the audit (jobs/audit.py) to compare the committed ones with.
-_records = importlib.util.spec_from_file_location("jobs_records", Path(__file__).resolve().parent / "records.py")
+_records = importlib.util.spec_from_file_location("jobs_records", MODULES / "records.py")
 records = importlib.util.module_from_spec(_records)
 _records.loader.exec_module(records)
 # Every execution of a job is an attempt with folders of its own (jobs/attempts.py): nothing is cleared for a rerun.
-attempts = records.load("jobs_attempts", Path(__file__).resolve().parent / "attempts.py")
+attempts = records.load("jobs_attempts", MODULES / "attempts.py")
 # What a step did besides exiting (which tests executed), and a command run where the network is shown to be off.
-evidence = records.load("jobs_evidence", Path(__file__).resolve().parent / "evidence.py")
-sandbox = records.load("jobs_sandbox", Path(__file__).resolve().parent / "sandbox.py")
+evidence = records.load("jobs_evidence", MODULES / "evidence.py")
+sandbox = records.load("jobs_sandbox", MODULES / "sandbox.py")
 # What became of a job, each question apart: what its processes did, what it delivered, what it cost.
-lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "lifecycle.py")
-job_attention = records.load("jobs_attention", Path(__file__).resolve().parent / "job_attention.py")
-runner_time = records.load("jobs_runner_time", Path(__file__).resolve().parent / "runner_time.py")
-timeout_policy = records.load("jobs_timeout_policy", Path(__file__).resolve().parent / "timeout_policy.py")
+lifecycle = records.load("jobs_lifecycle", MODULES / "lifecycle.py")
+job_attention = records.load("jobs_attention", MODULES / "job_attention.py")
+runner_time = records.load("jobs_runner_time", MODULES / "runner_time.py")
+timeout_policy = records.load("jobs_timeout_policy", MODULES / "timeout_policy.py")
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
-scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
-worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent / "worker_slots.py")
-runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
+scheduling = records.load("jobs_scheduling", MODULES / "scheduling.py")
+worker_slots = records.load("jobs_worker_slots", MODULES / "worker_slots.py")
+runner_capacity = records.load("jobs_runner_capacity", MODULES / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
-batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
+batch = records.load("jobs_batch", MODULES / "batch.py")
 from factory.base import decided, own_code
 from factory.base import layout as folders    # where each folder goes. `layout` here is where a job and its result are
 from factory.base.person import at_terminal as person_at_terminal
@@ -138,13 +139,13 @@ except ModuleNotFoundError as missing:    # a runner without that project goes o
         raise
     project_inputs = None
 
-assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
+assembly_capacity = records.load("assembly_capacity", MODULES / "assembly_capacity.py")
 # Which early setups the brief queue permits now: a job of any other one waits.
-setup_permits = records.load("jobs_setup_permits", Path(__file__).resolve().parent / "setup_permits.py")
+setup_permits = records.load("jobs_setup_permits", MODULES / "setup_permits.py")
 # What is free where the runner writes, and what a job's folders hold while it runs (the free-disk floor, VF-099).
-disk = records.load("jobs_disk", Path(__file__).resolve().parent / "disk.py")
+disk = records.load("jobs_disk", MODULES / "disk.py")
 # When a job was written, announced, first seen by a runner and admitted, each by the clock of the command that did it.
-job_times = records.load("jobs_job_times", Path(__file__).resolve().parent / "job_times.py")
+job_times = records.load("jobs_job_times", MODULES / "job_times.py")
 
 
 def job_spool(job):
@@ -153,7 +154,7 @@ def job_spool(job):
         raise ValueError("expected one spool allowance in MiB")
     return int(values[0]) * 2**20
 # What a task needs prepared before it can run offline: operations, bundles, receipts.
-readiness = records.load("jobs_readiness", Path(__file__).resolve().parent / "readiness.py")
+readiness = records.load("jobs_readiness", MODULES / "readiness.py")
 PRIORITIES = f"{HERE}/priorities.json"
 SCHEMAS = ROOT / HERE / "schema"
 JOB_SCHEMA = "verification-job/v1"
@@ -650,15 +651,16 @@ PROJECT_WORKLOADS = ("verification",)
 
 def workload_files():
     """The file of each job type by its name: the runner's own, and those of a project at the place that the table of folders gives them."""
-    files = {path.stem: path for path in (Path(__file__).resolve().parent / "workloads").glob("*.py") if re.fullmatch(r"[a-z][a-z0-9_]*", path.stem)}
+    files = {path.stem: path for path in (MODULES / "workloads").glob("*.py") if re.fullmatch(r"[a-z][a-z0-9_]*", path.stem)}
     there = {name: CODE / workload_place(name) for name in PROJECT_WORKLOADS}
     return files | {name: path for name, path in there.items() if path.is_file()}
 
 
 def workload_place(name):
     """Where the adapter of that name belongs, for the sentence that says it's missing."""
-    own = f"jobs/workloads/{name}.py"
-    return folders.planned(own) if name in PROJECT_WORKLOADS else own
+    if name in PROJECT_WORKLOADS:
+        return folders.planned(f"jobs/workloads/{name}.py")
+    return (MODULES / "workloads" / f"{name}.py").relative_to(CODE).as_posix()
 
 
 def workload_names():
@@ -4354,6 +4356,8 @@ def handed_over(runner, landed):
         if not committed:
             return "it is not the checkout's last commit (files of the pipeline are changed or new in the working copy)"
         entry = Path(sys.argv[0]).resolve()
+        if entry == Path(__file__).resolve():    # started through the public name, which stays and by which others know a runner
+            entry = CODE / "jobs/pipeline.py"
         starts = subprocess.run([sys.executable, str(entry), "format", "--json"], capture_output=True, text=True, timeout=120, cwd=ROOT)
         try:
             theirs = json.loads(starts.stdout) if starts.returncode == 0 else None
@@ -6157,7 +6161,7 @@ def recover_kept_outputs(state_dir: Path, dry_run: bool = False) -> list[dict]:
     capture = originals()
     if not capture or not capture.available(ROOT):
         return []
-    audit = records.load("jobs_audit", Path(__file__).resolve().parent / "audit.py")
+    audit = records.load("jobs_audit", MODULES / "audit.py")
     check = audit.Audit(ROOT, default_rev())
     check.read_specs()
     check.read_receipts()

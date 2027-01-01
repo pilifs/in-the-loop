@@ -23,8 +23,11 @@ import zlib
 from factory.base.problem import Problem
 import records
 
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+
 layout = records.layout
-TOOLS = Path(__file__).resolve().parents[1] / "llm-dlc/tools"
+TOOLS = CHECKOUT / "llm-dlc/tools"
 MARKS = (".collected", ".awaiting-admission")    # the pipeline's own, in a staged copy
 # In the state while results are on their way out of the checkout: `jobs`, what they had `applied`, and `back`: for each output to put
 # back the job, the commit that has the version before it, and which file it is (`_which`).
