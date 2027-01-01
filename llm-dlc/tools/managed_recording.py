@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 from factory.base.problem import Problem
 
 GRANT = "AGENT_CLIENT_ITL_JOURNAL_WRITE"
@@ -33,7 +33,21 @@ TOOLS = {
 }
 CLIENT_MODULE = "factory/clients/agent_client.py"
 EVENTS = TOOLS["events"][0]
+RECORDERS = {f"llm-dlc/tools/{name}.py": f"build/observability/recording/{name}.py"
+             for name in ("loop_events", "claude_events", "client_events", "observation_roster")}
 WORKER_SOURCES = [path for path, _ in TOOLS.values()] + [CLIENT_MODULE, "core/" + EVENTS]
+WORKER_SOURCES.extend(RECORDERS[TOOLS[name][0]] for name in ("compactions", "claude"))
+
+
+def recorder_source(read, rel):
+    """Only the declared forward can switch a source marker to its implementation."""
+    data = read(rel)
+    target = RECORDERS.get(rel)
+    if target:
+        header = data.partition(b"\n")[2] if data.startswith(b"#!") else data
+        if header.startswith(b'"""Moved to '):
+            return read(target) if header.startswith(f'"""Moved to {target}.'.encode()) else b""
+    return data
 
 
 # Advisory source markers only. A worker may predate these additions while
@@ -48,20 +62,24 @@ FEATURES = {
 
 
 def worker_features(folder):
-    tools = Path(folder).resolve() / "llm-dlc/tools"
+    root = Path(folder).resolve()
+
+    def read(rel):
+        path = root / rel
+        if path.resolve() == path and path.is_file():
+            with path.open("rb") as source:
+                return source.read(1 << 20)
+        return b""
+
     sources = {}
     for checks in FEATURES.values():
         for name, _ in checks:
             if name in sources:
                 continue
-            path = tools / name
-            sources[name] = b""
             try:
-                if path.resolve() == path and path.is_file():
-                    with path.open("rb") as source:
-                        sources[name] = source.read(1 << 20)
+                sources[name] = recorder_source(read, "llm-dlc/tools/" + name)
             except (OSError, RuntimeError):
-                pass
+                sources[name] = b""
     return {key: all(marker.encode() in sources[name] for name, marker in checks)
             for key, checks in FEATURES.items()}
 
@@ -86,7 +104,7 @@ def missing_tools(read_source):
     """Apply the same protocol check to the selected worker and a proposed upgrade."""
     missing = []
     for name, (rel, marker) in TOOLS.items():
-        source = read_source(rel)
+        source = recorder_source(read_source, rel)
         # The loop launches the same script in both layouts. Older workers implement it there.
         if name == "clients" and b"from factory.clients import agent_client" in source:
             source = read_source(CLIENT_MODULE) if b"agent_client.main(" in source else b""

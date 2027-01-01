@@ -37,6 +37,20 @@ class Snapshot(unittest.TestCase):
             with self.subTest(reader=name), patch.object(Path, "read_bytes", edited):
                 self.assertNotEqual(inventory.readers_digest(), original)
         self.assertEqual(inventory.readers_digest(), original)
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp)
+            tools = checkout / "llm-dlc/tools"
+            tools.mkdir(parents=True)
+            source = tools / "trace_publication.py"
+            source.write_bytes(b"version one")
+            self.assertEqual(inventory._reader_bytes(tools, source), b"version one")
+            moved = "build/publication/archive/trace_publication.py"
+            source.write_text(f'"""Moved to {moved}. This file keeps the old name working."""\n')
+            with self.assertRaises(FileNotFoundError):
+                inventory._reader_bytes(tools, source)
+            (checkout / moved).parent.mkdir(parents=True)
+            (checkout / moved).write_bytes(b"version two")
+            self.assertEqual(inventory._reader_bytes(tools, source), b"version two")
 
     def test_interrupted_stage_resume_and_captured_input_change(self):
         with tempfile.TemporaryDirectory() as td, files.private(Path(td) / "run") as root:

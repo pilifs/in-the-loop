@@ -1487,6 +1487,21 @@ class Harness(Case):
 
     def test_an_uploader_is_started_as_the_default_checkouts_code_under_the_hosts_environment(self):
         default = self.default_checkout(changed=True)
+        tools = default / "llm-dlc/tools"
+        moved = default / "build/publication/archive"
+        moved.mkdir(parents=True)
+        original = artifacts.code_digest(tools)
+        for name in artifacts.CODE_FILES:
+            (tools / name).rename(moved / name)
+            (tools / name).write_text(f'"""Moved to build/publication/archive/{name}. This file keeps the old name working."""\n')
+        self.assertEqual(artifacts.code_digest(tools), original)
+        helper = moved / "transfer_budget.py"
+        helper.write_text(helper.read_text() + "\n# changed\n")
+        self.assertNotEqual(artifacts.code_digest(tools), original)
+        self.assertEqual(artifacts.code_digest(tools), artifacts.code_digest(moved))
+        helper.unlink()
+        self.assertIsNone(artifacts.code_digest(tools))
+        helper.write_text("# restored\n")
         started = []
         popen = lambda argv, **how: started.append((argv, how["env"]))
         mine = {"CLAUDECODE": "1", "CODEX_THREAD_ID": "made-up", "ITL_TRANSFER_REQUESTS": "9", "MADE_UP_TOKEN": "made-up", "LC_ALL": "C.UTF-8"}
