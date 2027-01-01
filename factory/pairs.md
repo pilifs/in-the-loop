@@ -131,11 +131,14 @@ item in the same delivery. A separate plan row, commit or rehearsal is no reason
    overlaps, agrees on landing order with the watcher and arranges authorized closes.
    Schedule the next bundle as early as the permission allows. Use [landing conditions](#wait-for-a-landing-before-offering-a-notice)
    where applicable. Check the current owners, review, landing and availability before the next start.
+   Close both seats before either one gets the next start, and leave no note for a seat that is
+   about to stop. A late note or a partner who has moved on holds up the close.
 3. **Bundle before freezing.** For a [standing list](#sign-a-standing-work-list), give the
    bundle one queue number. Keep existing signed entries, sources and limits intact.
    For personal approval put one message per pair in [one numbered group](#approve-a-numbered-group)
    where possible. State the decisions plainly. Keep watcher requests and other direct
-   decisions under **Yours**. Group approval cannot settle those.
+   decisions under **Yours**. Group approval cannot settle those. A decision that is stated
+   in the message itself counts once the user approves that message personally.
 
 For example, a single assignment can cover two folder moves.
 

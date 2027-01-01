@@ -42,6 +42,12 @@ whole range. The reviewer reads the changes once, checks the worker's evidence a
 the riskiest points, usually two or three. Avoid repeating covered tests. Send work back for a concrete
 fault or a missing requirement. Leave preferences as nonblocking notes.
 
+If the preview of that final run is refused, don't repeat it. Hand over without the run and say so.
+The watcher's own quick run on the merged version covers it before the landing.
+
+When a delivery has several commits, the code and its tests load after each one. The reviewer records the
+tip and names the earlier commits that can land alone. Under "not run", name the slower test of what changed.
+
 ### Check the evidence
 
 Apply the [decision table](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) within the assignment. Preview the file, change or series you will actually run. Include `--quick-only` in both steps for quick-only work. Never run the file directly. A named check leaves the series and its replays due. Agree who checks that last series. Reuse valid receipts without repeating a check solely to reconstruct a report. Keep required independent and integrated checks.
