@@ -58,7 +58,7 @@ identifies the file by digest and makes no claim about its author.
 
 ```sh
 python3 "$study/review.py" --question "$study/question.json"
-python3 "$study/review.py" --question "$study/question.json" --binary engine/target/release/itl
+python3 "$study/review.py" --question "$study/question.json" --binary core/engine/target/release/itl
 python3 "$study/review.py" --drafts "$study/investigator.json" "$study/independent.json"
 ```
 
@@ -76,8 +76,8 @@ then use two such drafts with `--drafts`. In **Interpretations** try
 ```sh
 python3 "$study/review.py" --story 86 --keep both --rule either --cap 3
 python3 "$study/challenge.py"
-python3 "$study/check.py" --binary engine/target/release/itl
-python3 "$study/scale.py" --binary engine/target/release/itl
+python3 "$study/check.py" --binary core/engine/target/release/itl
+python3 "$study/scale.py" --binary core/engine/target/release/itl
 ```
 
 The [plan](charter-study/plan.md) fixes a common start after the

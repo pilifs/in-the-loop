@@ -219,7 +219,9 @@ class DirectNames(unittest.TestCase):
 
     def test_the_power_cut_guard_is_chosen_for_its_simulator_with_an_empty_and_a_filled_cache(self):
         """Only a program in a string imports the simulator there, so the guard has to name the file."""
-        guard, simulator, other = "engine/tools/test_power_cut.py", "engine/tools/power_cut.py", "engine/tools/unrelated.py"
+        guard = tc.run_evidence.recorded_path(tc.ROOT, "engine/tools/test_power_cut.py")
+        folder = Path(guard).parent
+        simulator, other = (folder / "power_cut.py").as_posix(), (folder / "unrelated.py").as_posix()
         for rel, text in {guard: (tc.ROOT / guard).read_text(), simulator: "x = 1\n", other: "x = 1\n"}.items():
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.root / rel).write_text(text)

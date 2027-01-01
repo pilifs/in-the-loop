@@ -18,7 +18,7 @@ python3 factory guide restructure.md#plugin-contracts
 **P1, P2 and P3 are done.** The numbered follow-ups below have their own acceptance checks. A first pass of P4 is on the
 line. Existing clients and review commands remain authoritative, and a live switch of any client is a decision of its own.
 [Inspect the catalog](.itl/plugins.toml) with `itl plugins list`, `check` and `explain`
-or see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes).
+or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-repository-exposes).
 
 **31 December · Direction.** Use `build/` for how this repository builds software. Make ordinary interfaces
 [easy to find](#finding-an-interface) without registration. Keep the two provider pilots focused on
@@ -26,15 +26,15 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
 | --- | --- | --- | --- | --- |
-| P1 | Done | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | `a390e9e85ae3` · run `db90b3ac685a4f7393def115194e89c0` · [resolver](engine/python/itl_plugins.py) and [its tests](engine/python/test_plugins.py) · [clean consumer](engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged |
-| P2 | Done | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | `63f873eccbaa` · run `1d2d1f538d3c4979b7161ba91b608a87` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](projects/plugin_review.py) and [comparison](loops/test_plugin_review.py) · custom `word-review/v1` in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept |
-| P2.1 | Prepared | P2 | Separate [inspection, exact replay and comparison](#replaying-a-selection). Change the implementation behind an unchanged ID. A mismatch must yield a gap before any provider loads. | Workspace `plugin-catalog` · [`inspect`, `replay` and `compare`](engine/python/itl_plugins.py) · [tests](engine/python/test_plugins.py) `SavedCalls` · [host](projects/plugin_review.py) and [its tests](loops/test_plugin_review.py) · [how to use it](engine/cli/README.md#repeat-a-call-later) |
+| P1 | Done | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | `a390e9e85ae3` · run `db90b3ac685a4f7393def115194e89c0` · [resolver](core/engine/python/itl_plugins.py) and [its tests](core/engine/python/test_plugins.py) · [clean consumer](core/engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged |
+| P2 | Done | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | `63f873eccbaa` · run `1d2d1f538d3c4979b7161ba91b608a87` · [`attach` and `replay`](core/engine/python/itl_plugins.py) · [host](projects/plugin_review.py) and [comparison](loops/test_plugin_review.py) · custom `word-review/v1` in the [clean consumer](core/engine/cli/tests/adoption.rs) · both launchers kept |
+| P2.1 | Prepared | P2 | Separate [inspection, exact replay and comparison](#replaying-a-selection). Change the implementation behind an unchanged ID. A mismatch must yield a gap before any provider loads. | Workspace `plugin-catalog` · [`inspect`, `replay` and `compare`](core/engine/python/itl_plugins.py) · [tests](core/engine/python/test_plugins.py) `SavedCalls` · [host](projects/plugin_review.py) and [its tests](loops/test_plugin_review.py) · [how to use it](core/engine/cli/README.md#repeat-a-call-later) |
 | P2.2 | Prepared | P2 | [Test the public contract](#distribution-check) with a third `loop-review/v1` reader outside the checkout. Run the same cases against all three readers. | Workspace `plugin-catalog` · [cases](projects/review_cases.py) and [three readers](loops/test_review_contract.py) · [queue input](projects/queue-history.toml) of the Java adapter · [how to add a reader](loops/README.md#add-a-review-adapter) |
 | P3 | Done | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | `733d0bda6d39` · run `889379454f514ad1aec01742111654e9` · [plan](factory/clients/harness_plan.py) · [comparison](factory/test_harness_plan.py) over every client, model and effort, no difference · [replays](replays/harness-plans/) · no caller switched |
 | P3.1 | Done | P3 | [Freeze the planning decision](#p3-plan-a-turn-without-starting-it). Change a model mapping and recover the original effective request and its basis. Identify the one rule to keep after parity. | `e57b9802752f` · run `7cbee80e241e4a2da27556b166c12afe` · LAB and la-r, `lab-q263` · [kept decision](factory/clients/harness_decision.py) and [its tests](factory/test_harness_decision.py) · [the rule to keep](factory/clients/harness_rule.py) `decide` · [replays](replays/harness-decisions/) · [how to use it](factory/clients/README.md#keep-a-plan) · no caller switched |
 | P3.2 | Ready | P3.1, P4 | Let [today's launcher](factory/clients/agent_client.py) and the [offline workers](factory/clients/managed_worker.py) ask [the one rule](factory/clients/harness_rule.py), and remove their own copy. Done when every request gives the same turn, refusal and exit as before, and the saved cases still agree without the second copy. | Unassigned · the switch for live clients is the user's decision |
 | P4.0 | Prepared | P3 | [Protect the first turn](#p4-rehearse-execution-separately) of a session in today's launcher. Kill the host before the client names its conversation. No second client may start, and an uncertain attempt is held until it is reconciled. | Workspace `plugin-catalog` · [every turn is protected](factory/clients/README.md#after-a-killed-host-or-a-damaged-binding) · [tests](llm-dlc/tools/test_agent_client.py) and [killed hosts](factory/test_harness_execution.py) · next verify admission |
-| P4.1 | Done | P3 | Define [agent turn events](#agent-turns-across-clients) for ITL consumers. Have one independent reader explain two clients' attempts, tool outcomes, usage and gaps from offline fixtures. | `ae840073685d` · run `572d43453fbc41e192db8ec69b07eb74` · LAB and la-r, `lab-q264` · [events and reader](engine/python/turns.md) · [clean consumer](engine/cli/tests/adoption.rs) `an_exported_reader_explains_the_turns_of_two_clients_and_a_cut_trace_without_a_project` · [decoder of two streams](factory/clients/turn_events.py) · [replays](replays/agent-turns/) · nothing live records them yet |
+| P4.1 | Done | P3 | Define [agent turn events](#agent-turns-across-clients) for ITL consumers. Have one independent reader explain two clients' attempts, tool outcomes, usage and gaps from offline fixtures. | `ae840073685d` · run `572d43453fbc41e192db8ec69b07eb74` · LAB and la-r, `lab-q264` · [events and reader](core/engine/python/turns.md) · [clean consumer](core/engine/cli/tests/adoption.rs) `an_exported_reader_explains_the_turns_of_two_clients_and_a_cut_trace_without_a_project` · [decoder of two streams](factory/clients/turn_events.py) · [replays](replays/agent-turns/) · nothing live records them yet |
 | P4.2 | Prepared | P4.1 | Record these events from today's launcher, [beside what it records now](llm-dlc/tools/client_events.py). Cover Claude and the offline workers, a compaction that Codex keeps in its own log, and a missed end. Printed output and recorded costs stay the same. | SPY and sp-r · Q304 · P4.1 landed as `ae840073685d` · [off, and how to turn it on](factory/clients/README.md#record-the-turns-of-a-launch) · [recorder](factory/clients/turn_recording.py) and [tests](factory/test_turn_recording.py) · [Claude's saved stream](replays/agent-turns/made-up-claude.json) · verify admission · switching it on for a live client is the user's decision |
 | P4 | Done | P4.0, P2.1, P3.1, P4.1 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Interrupt before send, after possible delivery and after settlement. Prove continuity, one result per settled attempt and no duplicate launch. Live dispatch stays unchanged. | `f844fc87ba4e` · run `c4bf8fe656be4ea0b7f63812d6d66d4d` · LAB and la-r, `lab-q271` · first pass `88ea9c1645d1` and `9421239b8f53` · [ledger and rules](factory/clients/turn_ledger.py) · [adapter](factory/clients/harness_execution.py) · [interruptions on four stand-ins](factory/clients/harness_rehearsal.py) · [tests](factory/test_turn_ledger.py) · [replays](replays/turn-recovery/) · [what a turn proves](factory/clients/README.md#what-an-interrupted-turn-proves) · live launchers untouched |
 | P4.3 | Ready | P4.0 | Close the last gap of [the mark of an open turn](factory/clients/README.md#after-a-killed-host-or-a-damaged-binding) in today's launcher. It starts the client and then notes its process. If it is killed between the two, the mark names no client, so the next turn or `reconcile` takes the client for ended and can start a second one. Done when a launcher that is killed there holds its session, for a first and a later turn, and the rehearsal covers it. | Unassigned · the rehearsal already refuses, `test_an_uncertain_turn_is_held_and_nothing_gives_up_on_a_client_that_may_run` in [the tests](factory/test_turn_ledger.py) · changes the launcher of live loops |
@@ -53,15 +53,15 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | M3 | Prepared | M1.6 | Extend [the caller check](factory/base/operation_callers.py) to the [plain commit hook](factory/older/sync_commands/hook_commit.py) and [writer submission](factory/older/sync_commands/writer.py). Require the hook caller of `after_plain_commit` and the existing production callers of `submit`. Reject an extra peer and a missing caller in both layouts. | SPY and sp-r, spy-q289 · M1.6 landed as `d71458cdc176` · [one hook caller and five submitters](factory/base/operation_callers.py) · [both layouts](factory/test_borders.py) · [replay](replays/build-boundaries/made-up-submission.json) · exercises listed apart, campaign admission among them until it goes live · [limits](factory/README.md#python-and-rust-boundaries) · hooks and admission unchanged · next verify admission |
 | N1 | Prepared | M1.4 | Free the import name `build` before the first move into `build/`. The [command](examples/tools/build.py) keeps its path, and its code is in [example_build.py](examples/tools/example_build.py). Imported as `build`, the command file becomes the package at the root and runs its `__init__.py`. Older code still reads and patches the names it knew. | Workspace `build-name` · [both uses of the name in one process](examples/tools/test_build.py) · [no live tool takes it](factory/test_layout.py) · next verify admission, then close |
 | M2 | Prepared | M1 | [Find an interface](#finding-an-interface) from a path or command. Demonstrate a plain Python feature, a script target and a selectable adapter. Only the adapter needs catalog exposure. | MAT and ma-r, mat-q266 · M1.6 landed as `d71458cdc176` · [guide lookup](factory/README.md#find-a-supported-call) `3f163147f63c` · [old paths](llm-dlc/regressions/esc-71b526edf4ac4bb182386f019492570b.json) `70aac797cdbe` · [checks](factory/test_interfaces.py) · [exports replay](replays/interfaces/) · verify admission |
-| C1 | Active | M1 | Move the [Rust workspace](#core) intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Q268 · M1.6 landed as `d71458cdc176` · [rehearsal findings](#engine-move-checks) require readers first · no folder moved yet |
-| C1.1 | Prepared | M1 | [Rehearse the move](factory/README.md#rehearse-the-engine-move) on a pinned tree and on a proposed moving commit. Show which readers would lose coverage. | MAT · Q268 · [controls](factory/test_rehearse_engine.py) and [replay](replays/build-boundaries/made-up-engine.json) · next verify admission |
-| C1.2 | Active | C1.1 | Teach test inventory, tier selection, replay, evidence, lint and guide readers both layouts. Keep the paths in earlier records. | MAT and ma-r · Q297 · C1.1 on the line at `f046d5a1f15d` and `a8788af60a2a` · close after C1.2.1 to C1.2.3 |
-| C1.2.1 | Prepared | C1.1 | Discover the Rust workspace in the selected tree. Compare the nine packages, inventory, tier selectors and recorded targets across a disposable move. Check a saved pre-move run and an edit only under the new root. Reject two manifests. | MAT and ma-r · Q297 · [discovery](lib/tools/rust_test_run.py) · [tests](lib/tools/test_engine_paths.py) · [replay](replays/engine-tests/) · verify admission |
-| C1.2.2 | Prepared | C1.2.1 | Prepare [source lint](lib/tools/source_lint.py), Ruff, toolchain dependencies, guide and retirement scans. Select one Rust workspace when either side of a rename changes. Compare pinned diagnostics, stale entries, broken links and the two-manifest refusal. | MAT and ma-r · Q309 · C1.2.1 on the line at `10b682f74888` · [lint controls](lib/tools/test_source_lint.py) and [guide checks](llm-dlc/tools/test_retired.py) · [path rules](factory/lint.md) · verify admission |
-| C1.2.3 | Prepared | C1.2.1 | Prepare [replay code selection](lib/tools/replay.py) from both revisions, the Python test recorder, [record lookup](llm-dlc/regressions/README.md) with its guards and strategies, and callers that count parents in the tests, inbox lab, ledger tools and timeout oracle. Verify old and new recorded inputs, Python selectors and one recording per call in scratch. | SPY and sp-r · Q310 · C1.2.1 on the line at `10b682f74888` · [results](#engine-move-checks) · [tests](lib/tools/test_engine_paths.py) and [replay](replays/engine-tests/made-up-places.json) · release fixture remains with C1.5 · verify admission |
+| C1 | Active | M1 | Move the [Rust workspace](#core) intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Q268 · M1.6 landed as `d71458cdc176` · [rehearsal findings](#engine-move-checks) require readers first · C1.5 verifies the moved workspace before closing C1 |
+| C1.1 | Done | M1 | [Rehearse the move](factory/README.md#rehearse-the-engine-move) on a pinned tree and on a proposed moving commit. Show which readers would lose coverage. | MAT · Q268 · [controls](factory/test_rehearse_engine.py) and [replay](replays/build-boundaries/made-up-engine.json) · on the line at `a8788af60a2a` |
+| C1.2 | Done | C1.1 | Teach test inventory, tier selection, replay, evidence, lint and guide readers both layouts. Keep the paths in earlier records. | MAT and ma-r · Q297 · C1.1 on the line at `f046d5a1f15d` and `a8788af60a2a` · all three reader changes admitted |
+| C1.2.1 | Done | C1.1 | Discover the Rust workspace in the selected tree. Compare the nine packages, inventory, tier selectors and recorded targets across a disposable move. Check a saved pre-move run and an edit only under the new root. Reject two manifests. | MAT and ma-r · Q297 · [discovery](lib/tools/rust_test_run.py) · [tests](lib/tools/test_engine_paths.py) · [replay](replays/engine-tests/) · on the line at `10b682f74888` |
+| C1.2.2 | Done | C1.2.1 | Prepare [source lint](lib/tools/source_lint.py), Ruff, toolchain dependencies, guide and retirement scans. Select one Rust workspace when either side of a rename changes. Compare pinned diagnostics, stale entries, broken links and the two-manifest refusal. | MAT and ma-r · Q309 · C1.2.1 on the line at `10b682f74888` · [lint controls](lib/tools/test_source_lint.py) and [guide checks](llm-dlc/tools/test_retired.py) · [path rules](factory/lint.md) · on the line at `d4b458056e19` |
+| C1.2.3 | Done | C1.2.1 | Prepare [replay code selection](lib/tools/replay.py) from both revisions, the Python test recorder, [record lookup](llm-dlc/regressions/README.md) with its guards and strategies, and callers that count parents in the tests, inbox lab, ledger tools and timeout oracle. Verify old and new recorded inputs, Python selectors and one recording per call in scratch. | SPY and sp-r · Q310 · C1.2.1 on the line at `10b682f74888` · [results](#engine-move-checks) · [tests](lib/tools/test_engine_paths.py) and [replay](replays/engine-tests/made-up-places.json) · release fixture remains with C1.5 · on the line at `b3e8448cbf21` |
 | C1.3 | Done | C1.1 | Teach host imports, bundle assembly and service source lists [both paths](#engine-move-checks). Verify restart decisions, old journal and revision reads, and the listener and follower on made-up inputs before and after the move. | Pair LAB and la-r, `lab-q298` · [rehearsal of the host](factory/services/rehearse_engine_host.py), part of `rehearse_move.py engine` · [tests](factory/test_engine_host.py) and [replay](replays/build-boundaries/made-up-engine-host.json) · today's bundle keeps its bytes, installed programs unchanged · landed as `be0a5a231bd8` in `e46153938433`, run `99e18626e5724b28933adf749c36b2a2` · `build/` paths are H1.3.2 |
-| C1.4 | Blocked | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip · [exact steps](factory/operational/pairs.md#replace-the-installed-launcher), tried on a stand-in home only · ready once H1.3.2 is on the line · the one replacement serves H1.4 too, because the new loader knows every planned place of its folders |
-| C1.5 | Waiting | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Leave the [tried forward](factory/services/rehearse_engine_host.py) at each old Python name, keep the other old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | Unassigned · keep the old route until all checks agree · verify the admitted copy before closing C1 |
+| C1.4 | Done | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip · [launcher handover](factory/operational/pairs.md#replace-the-installed-launcher) on 1 January at 16:12 UTC, checked by the watcher and main:18 · installed launcher matches the line at `f463d5244ce9` · old copy retained for rollback |
+| C1.5 | Prepared | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Leave the [tried forward](factory/services/rehearse_engine_host.py) at each old Python name, keep the other old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | MAT and ma-r · Q300 · [candidate checks](#engine-move-checks) and [sparse update](engine/install.md) · verify admission and integrated Rust checks before closing C1 |
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | MAT · Q269 · preparation only · keep the watched inbox and every approved record in place |
 | B1.1 | Prepared | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · [intake rehearsal](llm-dlc/tools/test_brief_intake.py), [Git checks](factory/test_brief_paths.py) and [replay](replays/brief-paths/made-up-move.json) · verify admission |
@@ -85,8 +85,8 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | H1.3.2 | Done | H1.3.1 | Teach the [Pairs source reader](factory/services/pairs_unit.py) and [restart checks](factory/operational/revision.py) both layouts. Exercise the dispatcher and offline copies on stand-ins with only their existing approved sources. Check incomplete packages, restart and rollback. | Pair LAB and la-r, `lab-q306` · H1.3.1 on the line at `16adf3b73d09`, C1.3 at `be0a5a231bd8` · [tests](factory/test_service_places.py) · [replay](replays/build-boundaries/made-up-service-places.json) · [folder rehearsals](factory/README.md#rehearse-the-base-move) ask the services, the bundle and the offline worker · landed as `12c2ea26a87c`, run `97019ac0ec734560b87ce5eb468131a4` · nothing installed |
 | H1.3.3 | Prepared | H1.3.1 | Teach reference detection both loader names and both adapter trees. Exercise selective and stale admission, the later rules move and a public repair and forbidden caller with each isolated checker. Keep unknown subtrees unowned. | MAT and ma-r · Q307 · H1.3.1 on the line at `16adf3b73d09` · [both routes](factory/deprecation.md) · [isolated checks](factory/test_build_admission.py) · [replay](replays/deprecations/made-up-build-loaders.json) · verify admission |
 | H1.3.4 | Prepared | H1.3.2, H1.3.3 | Prepare the [tool readers](#readers-before-the-first-build-move) and repeat the [import trials](#one-name-for-each-build-module) with real launchers in scratch. Verify checkpoint and job recognition, lint, guides, retirements, test guards, historical selectors and replays. | Pair LAB and la-r, `lab-q308` · [rehearsal](factory/README.md#rehearse-the-checks-move) with real launchers · [tests](lib/tools/test_moved_checks.py) · replays of [places](replays/engine-tests/made-up-checks.json) and [test commands](replays/engine-tests/made-up-test-commands.json) · one recorder in a test and in its child, the five preflight actions unchanged · commands stay with H1.7 · next verify admission |
-| H1.3.5 | Ready | H1.3.4 | Read a run from before a move of its test. From a checkout after the move the [guard check](lib/tools/guard_evidence.py) and the [named tests](lib/tools/named_tests.py) refuse it, because they compare the test file only at its new place. Accept the earlier place only with the same bytes, tier and packages, and keep every present refusal. | Unassigned · needed before H1.6, not before H1.4 or H1.5 · until then read such a run from a checkout of its own revision |
-| H1.4 | Blocked | H1.3 | Confirm installed readers can start from either layout. Exercise the same source selection on stand-ins and retain a way back. | Filip · [the one replacement](factory/operational/pairs.md#replace-the-installed-launcher) of C1.4 covers this too. Afterwards check that the installed copy equals the one on the line |
+| H1.3.5 | Ready | H1.3.4 | Read a run from before a move of its test. From a checkout after the move the [guard check](lib/tools/guard_evidence.py) and the [named tests](lib/tools/named_tests.py) refuse it, because they compare the test file only at its new place. Accept the earlier place only with the same bytes, tier and packages, and keep every present refusal. | Unassigned · needed before H1.6, not before H1.4 or H1.5 · also reproduced in C1.5 for the unchanged plugin test in run `5d9b0b92133f4f2eb9ff3ba906424d4b` · until then read such a run from a checkout of its own revision |
+| H1.4 | Waiting | H1.3 | Confirm installed readers can start from either layout. Exercise the same source selection on stand-ins and retain a way back. | Filip · C1.4 replacement complete, installed copy matches `f463d5244ce9` and reads both places · verify the remaining H1.3 readers before moving build code |
 | H1.5 | Waiting | H1.4 | Move only [factory/base](factory/base/) to `build/libs/`. Add the path initializer. Preserve public aliases, restrict internal imports and keep rules at their current paths. Verify isolated admission of this move and the next change. | Unassigned · test an allowed repair and a forbidden import with both checkers |
 | H1.6 | Waiting | H1.5, H1.1, H1.3.5 | Move only [lib/tools](lib/tools/) to `build/checks/`. Keep script entry points and [one module per check](#one-name-for-each-build-module). | Unassigned · the [rehearsal](factory/README.md#rehearse-the-checks-move) leaves the launchers and names the files to edit · the release's [list of judging tools](llm-dlc/tools/promotion.py) has to name both places, which Filip decides · compare the inventory, selection, attempts, guards and replays, including a historical run |
 | H1.7 | Waiting | H1.6 | Prepare command support in `build/commands/`. Give the [runner](factory/run.py), [loader](factory/areas.py), [words](factory/words.py) and [call recorder](factory/calls.py) one implementation each and retain their old imports. Keep the adapters in place. | Unassigned · verify one table, one call record and unchanged help through Factory |
@@ -137,16 +137,30 @@ A folder can be a private implementation of its parent. Only a replaceable provi
 
 | Destination | Current source and public interface | Dependencies and limits |
 | --- | --- | --- |
-| `core/engine/` | Move [the Cargo workspace](engine/Cargo.toml) together. Export the execution loop and typed rules, with optional journal, graph, series, analysis and delivery features. | Rust toolchain and declared crates. Keep the minimal feature set independent of the host, providers, planning and projects. |
-| `core/engine/{standard,work,local,adapters,bridge,cli,python,swarm,sha}/` | Preserve crate names, the [installed CLI](engine/cli/README.md), exported clients and optional bindings. Keep the relative workspace layout initially. | Distinguish build dependencies from runtime Git, jj, filesystem, Python and provider requirements. Declare each on the adapter that uses it. |
+| `core/engine/` | Move [the Cargo workspace](core/engine/Cargo.toml) together. Export the execution loop and typed rules, with optional journal, graph, series, analysis and delivery features. | Rust toolchain and declared crates. Keep the minimal feature set independent of the host, providers, planning and projects. |
+| `core/engine/{standard,work,local,adapters,bridge,cli,python,swarm,sha}/` | Preserve crate names, the [installed CLI](core/engine/cli/README.md), exported clients and optional bindings. Keep the relative workspace layout initially. | Distinguish build dependencies from runtime Git, jj, filesystem, Python and provider requirements. Declare each on the adapter that uses it. |
 | `core/orchestration/` | Version the policy inputs, decisions and effect requests. Try [cycle_decision.decide](factory/briefs/cycle_decision.py) first. Expose contract validation and selection as library calls. | Engine interfaces as needed. Supply clocks, settings and observations as data. No workspace, provider, queue or subprocess access while deciding. |
 
-Review [timeout](engine/src/timeout.rs) and [turns](engine/src/turns.rs) individually. They currently ship
-under the engine's `factory` feature. Keep the [Python timeout comparison](engine/timeout_oracle.py)
+Review [timeout](core/engine/src/timeout.rs) and [turns](core/engine/src/turns.rs) individually. They currently ship
+under the engine's `factory` feature. Keep the [Python timeout comparison](core/engine/timeout_oracle.py)
 with the host. Extract the reusable rule only after its inputs and behavior can be tested separately.
 The host continues to own thresholds, operator choices and actual dispatch.
 
 #### Engine move checks
+
+**C1.5.** The [rehearsal](factory/README.md#rehearse-the-engine-move) checks the moving commit against
+its first parent. The draft kept all 347 files, the workspace metadata, lock and client bytes. All 19 old
+Python names load the moved modules. Six also start programs. A scratch CLI exported nine clients matching
+the source. Installed `804ed2845e2e` exported seven matching its own source. It predates the plugins and
+turns exports and has older inference code. The minimal downstream crate compiled offline with only
+`itl-engine` and `itl-sha`. A sparse checkout selecting `engine` retains the [update commands](engine/install.md).
+Selecting `core/engine` brings in the new workspace and CLI. Existing ignored build outputs stay in place.
+
+The Java receipt inventory changes only the path and digest of [the reader](core/engine/python/review_order.py).
+The examples in `.itl` still name the paths in the revisions they measured. The earlier receipt lookup gap
+is tracked under H1.3.5. The release owner approved only the path adjustments and sparse update instructions.
+The release test was not run. Its README retains the old command spelling. The current script lives
+[here](core/engine/release-test/release_test.py). Revert the move as a unit to restore the previous routes.
 
 **C1.2.1.** On `b8e6cb1581eb` the new readers found nine packages, 23 expected Cargo targets and
 473 Rust tests in each disposable tree. Removing only the workspace prefix for comparison gave the
@@ -155,7 +169,7 @@ and [native discovery](llm-dlc/regressions/esc-462a1f6ddf9243d5bd85b129f1beabe2.
 the Rust walker and Python inventory agreed on all 230 engine source files in both trees.
 An edit to `core/engine/cli/src/main.rs`
 alone selected the relocated workspace. The [inventory reader](lib/README.md#check-the-inventory)
-keeps each path as recorded. The include and release checks below remain open.
+keeps each path as recorded. C1.5 repeats the include and release checks below.
 
 **C1.2.3.** On a disposable move of `e03b710a78c6` with the readers of this row, all 533 links of regression
 records to tests and all 167 strategies resolved in both trees, with the records unchanged. The earlier readers
@@ -166,17 +180,15 @@ move runs its tests again, and one from after it doesn't. The engine's Python te
 places. Two files stay with C1.5. `engine/release-test/test_release_test.py` belongs to the release fixture.
 `review_order.py` counts parents when started as a program, and the [receipt inventory](.itl/projects/java/python/project_receipts.py)
 holds its path and bytes. The move changes that inventory's digest in [`project.toml`](.itl/project.toml) and its
-fixture by itself, so C1.5 has to review the new inventory. `test_writer_receipts.py` notices the difference.
+fixture together. C1.5 checks the resulting inventory. `test_writer_receipts.py` notices the difference.
 
 On `d71458cdc176` the [unedited rehearsal](factory/README.md#rehearse-the-engine-move) keeps all 341 files
 visible, with identical Cargo metadata and feature edges. Three checks fail. Discovery goes from nine crates
-to none. [The collaboration fixture](engine/cli/tests/agents/collaboration.rs) still counts four parents
-to reach [the event declarations](.itl/events/pairs.toml), one short. The [release fixture](engine/release-test/release_test.py)
-names `engine/install.md` and the old sparse checkout at lines 27 and 240. Its
-[offline test](engine/release-test/test_release_test.py) counts parents at line 16.
-The [install page](engine/install.md) selects `engine` and installs from `engine/cli`. Keep a working route
-for existing links and sparse checkouts. Agree the path changes with Filip before changing the release fixture.
-The live release test remains a separate decision.
+to none. [The collaboration fixture](core/engine/cli/tests/agents/collaboration.rs) then counted four parents
+to reach [the event declarations](.itl/events/pairs.toml), one short. The [release fixture](core/engine/release-test/release_test.py)
+named `engine/install.md` and the old sparse checkout at lines 27 and 240. Its
+[offline test](core/engine/release-test/test_release_test.py) counted parents at line 16.
+The [install page](core/engine/install.md) selected `engine` and installed from `engine/cli`. The live release test remains a separate decision.
 
 - **Consumer check.** A scratch CLI built offline from the relocated files exported all eight Python clients
   byte for byte. Installed `804ed2845e2e` agreed on six. It lacked the plugins export and its inference
@@ -199,8 +211,7 @@ The live release test remains a separate decision.
   `factory` through the [shims](jobs/factory/__init__.py), and `project_plan.py` hasn't at that point. It takes the
   failed import for a checkout without a recorder and goes on unrecorded, without a word. `job_events` and
   `native_events` fail as the first import of a process. The [engine's forward](factory/services/rehearse_engine_host.py) finds the
-  checkout itself. It serves imports only. Started as a program it does nothing and reports success, so C1.5 has to
-  settle `itl_turns.py`, `itl_inference.py`, `review_order.py`, `word_count.py` and the two `check_` files.
+  checkout itself. The basic forward serves imports only. C1.5 also runs the moved script at the old commands for `itl_turns.py`, `itl_inference.py`, `review_order.py`, `word_count.py` and the two `check_` files.
 - **Ignored files.** Exercise both clean workspaces and ones with ignored `engine/target` and Python caches.
   Never discard those files to make a link fit.
 
@@ -214,7 +225,7 @@ The live release test remains a separate decision.
 | `build/jobs/` | Generic [pipeline](jobs/README.md), lifecycle, scheduling, records, sandbox, schemas, [layout](verification/layout.py) and [capture](verification/capture.py). Submit, inspect and collect by job ID. | Resource controls, storage, trusted execution and workload contracts. Keep Java interpretation behind the workload interface. |
 | `build/landing/` | [Commit writer](factory/landing/), admission checks and writer service. Preview, submit and read receipts. | Git, jj, scope, custody, disclosure and check APIs. One canonical line owns admission. |
 | `build/publication/` | Redaction, archive, transfer, release and viewer tools under [llm-dlc](llm-dlc/README.md). Expose independent review, custody and disclosure operations. | Private stores and authorized destinations. Preserve the [publication guard](llm-dlc/publication-guard.md) and existing approval paths. |
-| `build/observability/` | [Operational views](factory/operational/README.md), ITL observers and [launch attribution](engine/python/factory_launch.py). Expose projections and recorded evidence. | Read verified ledgers and receipts. Keep projected state separate from execution authority. |
+| `build/observability/` | [Operational views](factory/operational/README.md), ITL observers and [launch attribution](core/engine/python/factory_launch.py). Expose projections and recorded evidence. | Read verified ledgers and receipts. Keep projected state separate from execution authority. |
 | `build/checks/` | [Test selection](lib/tools/test_costs.py), inventory, guards and replay under `lib/tools/`, [borders](factory/borders.py), deprecation and retirement. Expose checks with scope, gaps and verdicts. | Git, jj, test runners and pinned policy. Move inventory generators, Rust tier lint, case selection and historical selector readers together. |
 | `build/commands/` | [Factory commands](factory/commands/), [CLI runner](factory/run.py) and maintained launchers from `factory/older/` and `llm-dlc/tools/`. Parse arguments, select providers and render results. | Public component APIs. Keep `python3 factory` as a thin compatibility route to `python3 build` during the transition. Route substantive logic to its owner. |
 
@@ -653,7 +664,7 @@ merge rule. Reject unknown or disallowed overrides, including conflicting values
 Pelican resolves to eight, the configured workflow to six and its explicit preview to four. A plain Java list
 stays at twelve. The eight-entry override is a test case only. Preserve today's twelve for both pilot readers.
 
-This builds on [question defaults](engine/cli/README.md#declare-a-question) and
+This builds on [question defaults](core/engine/cli/README.md#declare-a-question) and
 [queue settings with recorded origins](factory/briefs/queue_settings.py). Keep their current semantics through
 adapters, including kind selection, explicit-only fields and durable amendments. Machine limits, source
 permissions, disclosure, operator grants and required writer checks remain independent constraints.
@@ -680,7 +691,7 @@ Keep the current paths until the interfaces work and the [move checks](#before-a
 
 1. **P1a · Codex and Pi.** Add `.itl/plugins.toml`, two component manifests and a data-only resolver.
    Start with a queue-supported client and a fixture-only client. Use the existing
-   [Python client](engine/python/README.md) and its CLI export. Provide planned read-only
+   [Python client](core/engine/python/README.md) and its CLI export. Provide planned read-only
    `itl plugins list`, `itl plugins check` and `itl plugins explain ID` with JSON answers from the
    same library. Do not change how any command launches a worker.
 2. **P1b · Java and Pelican.** Add the [project bindings above](#at-the-repository-root). The same
@@ -735,7 +746,7 @@ a third provider in a clean consumer before relying on the new route.
 
 ### Replaying a selection
 
-**P2.1** builds on [the selection report](engine/python/itl_plugins.py) and the
+**P2.1** builds on [the selection report](core/engine/python/itl_plugins.py) and the
 [review host](projects/plugin_review.py). In P2 a gap could be printed while the current adapter still
 ran. Distinguish three requests in both the API and its output.
 
@@ -795,7 +806,7 @@ alone and imports nothing of this repository, so the launcher can ask it without
 
 **P4.1 · Product contract.** A reader using only ITL should be able to answer which attempt ran,
 which tools completed, what it cost and what remains unknown across different agent clients.
-Build on [existing events](engine/python/events.md) and [attempt attribution](llm-dlc/tools/client_events.py).
+Build on [existing events](core/engine/python/events.md) and [attempt attribution](llm-dlc/tools/client_events.py).
 Put the reusable event definitions and examples in core. Keep native decoding, launch and recovery
 in the host. Preserve [Claude-compatible output](factory/clients/agent_client.py) for existing callers.
 
@@ -808,7 +819,7 @@ Give a clean consumer equivalent offline traces from two clients and a truncated
 provider packages or catalog it must recover the same supported facts, identify the interrupted
 attempt and avoid double counting after resume. Keep the original client identity visible.
 
-P4.1 has the [definitions, the reader and traces of two clients](engine/python/turns.md) in core and the
+P4.1 has the [definitions, the reader and traces of two clients](core/engine/python/turns.md) in core and the
 [decoding](factory/clients/turn_events.py) in the host. It starts from kept streams.
 
 P4.2 [records them from a launch](factory/clients/README.md#record-the-turns-of-a-launch), for each client that the operator names,
@@ -837,8 +848,8 @@ a first turn nor a failed send.
 The [shell loop](llm-dlc/tools/feature-loop.sh) launches Claude directly and uses the Python adapter
 for Codex and Antigravity. Preserve those paths while comparing plans and event streams. The host owns
 session bindings, permissions, sandboxing, budgets and dispatch. Keep OpenCode and Pi fixture-only.
-The Rust [foreground harness](engine/adapters/src/harness.rs) runs processes and the
-[hook clients](engine/cli/src/events/hooks.rs) describe recording. Neither determines queue eligibility.
+The Rust [foreground harness](core/engine/adapters/src/harness.rs) runs processes and the
+[hook clients](core/engine/cli/src/events/hooks.rs) describe recording. Neither determines queue eligibility.
 Live cutover requires a separate decision and evidence for the selected client and role.
 
 **P4.0** comes first and waits for nothing else, because it is a fault of today's loops. A session gets its binding only
@@ -869,7 +880,7 @@ calls or an explicit argument.
 | Next reusable library rule | [Cycle decisions](factory/briefs/cycle_decision.py) | Return a disposition and its basis from supplied facts. Exercise [saved cycles](replays/cycles/) under two policies. Keep clocks, thresholds and dispatch in the host. |
 | When adding a test format | [Evidence readers](jobs/evidence.py) | Parse a supplied report or summary into counts and named outcomes. Keep the promise and pass decision with the runner. Check malformed reports, double counts and successful steps with zero tests. |
 | When adding an independent replay suite | [Replay components](replays/README.md) | Describe the existing `answer` function and its input schema separately from history access. Keep case IDs and reviewed digests stable. Preserve automatic coverage of repository tests. |
-| When adding a recording client | [Agent hooks](engine/cli/src/agents.rs) | Describe supported events and versions separately from turn execution. Exercise synthetic input and preserve explicit user activation. |
+| When adding a recording client | [Agent hooks](core/engine/cli/src/agents.rs) | Describe supported events and versions separately from turn execution. Exercise synthetic input and preserve explicit user activation. |
 
 Use ordinary configuration for [build profiles](jobs/profiles/README.md), prompts, model aliases and
 per-project settings. Keep a single implementation directly callable.
@@ -881,7 +892,7 @@ Ship the public definitions, validator, resolver and minimal example with ITL. G
 contract a reusable suite of required cases and cases for declared optional capabilities. Keep test
 helpers separate from runtime imports. This repository owns its own exposure list.
 
-**P2.2** keeps the [custom word counter](engine/cli/tests/adoption.rs) as a test of new interfaces.
+**P2.2** keeps the [custom word counter](core/engine/cli/tests/adoption.rs) as a test of new interfaces.
 Also implement a third `loop-review/v1` reader from the exported contract and [review types](projects/run_review.py)
 alone. Use the same fixtures for Java, Pelican and the external reader. Check serialized successes
 and errors, partial coverage, missing IDs, duplicate IDs and a malformed nested source digest.
@@ -894,7 +905,7 @@ advertised definitions and cases are present in the distribution. With a new roo
 list, explain, selection and exact replay. Remove the provider and check the diagnostic. Require
 no source checkout on the import path, Java tools, private stores or agent accounts.
 
-The [Rust workspace](engine/Cargo.toml) currently has nine packages marked `publish = false`.
+The [Rust workspace](core/engine/Cargo.toml) currently has nine packages marked `publish = false`.
 Before distribution, decide how dependency versions, packaged manifests, supported interface versions and
 upgrade compatibility are tested. Moving the workspace alone leaves those decisions open.
 

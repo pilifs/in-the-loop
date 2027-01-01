@@ -1,6 +1,6 @@
 # in-the-loop
 
-- [Install `itl` on Linux](engine/install.md) or [use the event engine](engine/guide.md).
+- [Install `itl` on Linux](core/engine/install.md) or [use the event engine](core/engine/guide.md).
 - [Check a reviewer’s answer offline](.itl/README.md#ask-a-question-about-this-checkout) with the pinned Commons Pool sample.
 - [Explore a loop](loops/README.md) or [review a past run](loops/README.md#review-a-run) without starting an agent.
 - [Review a Java pull request](llm-dlc/project-proof.md) from pinned revisions.
@@ -78,7 +78,7 @@ Of these, 12 read without resetting, 12 read once and reset without an explicit 
 | Where | What it is | Its layout |
 |---|---|---|
 | [`examples/`](examples/README.md) | The [catalog](examples/README.md#all-examples) covers constructed examples and changes to published projects. It includes bounded proofs, counterexamples and observations of registered calls on a JVM. An open result names a blocker. Entries marked **not run** have no verdict. | [Find an example](examples/README.md#find-an-example), [Layout](examples/README.md#layout) |
-| [`engine/`](engine/README.md) | Rust event engine for replaying and forking agent histories on one writer per partition | [Port a decision](engine/README.md#port-one-decision), [Measure replay](engine/README.md#measure-replay) |
+| [`core/engine/`](core/engine/README.md) | Rust event engine for replaying and forking agent histories on one writer per partition | [Port a decision](core/engine/README.md#port-one-decision), [Measure replay](core/engine/README.md#measure-replay) |
 | [`lib/`](lib/README.md) | `jvmcontract`, the verifier, in Rust: a class-file reader, a bytecode interpreter and its own bounded model checker, with JBMC as a second engine. It derives contracts without a JVM and proves without `javac` | [Layout](lib/README.md#layout) |
 | [`jobs/`](jobs/README.md) | The job pipeline: builds, tests, setup and proofs are queued as jobs, not run inside a session, and run under memory and CPU caps, each with a recorded result. `python3 jobs/pipeline.py view` gives every job one state and its reason, `view ID` one job's | [What it owns](jobs/README.md#what-the-pipeline-owns-and-what-a-workload-owns) |
 | [`replays/`](lib/README.md#replays) | What real runs of the tools recorded, in small cases that today's code must answer the same way at every commit | [Replays](lib/README.md#replays) |
@@ -144,7 +144,7 @@ it was made and the digest of each redacted log. [Disclosure rules](llm-dlc/publ
 
 ## Status
 
-The [ITL CLI](engine/cli/README.md#install-one-binary) installs from source on Linux.
+The [ITL CLI](core/engine/cli/README.md#install-one-binary) installs from source on Linux. [Earlier CLI links](engine/cli/README.md) still work.
 The separate Java plugin `/in-the-loop:prove-java-change` was [retired at 0.10.0](llm-dlc/retired.md#plugin-and-runtime-mode)
 on 2026-11-27.
 

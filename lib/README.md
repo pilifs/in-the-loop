@@ -1399,7 +1399,7 @@ For a strict property that reads the process time zone, `--observed-initializer 
 ## Library use
 
 This crate verifies JVM bytecode. For event histories and `Graph::frontiers`, see
-[the engine’s Rust example](../engine/README.md#check-the-graph-example).
+[the engine’s Rust example](../core/engine/README.md#check-the-graph-example).
 
 Run the [public Rust API example](tests/library_use.rs) from the repository root.
 It builds one class in a temporary directory without a JDK, compiler or solver process.
@@ -1989,7 +1989,7 @@ The runner starts every test off what is this machine's and not the tests' ([`to
 
 ### Run the test tools
 
-Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tests/costs.json) (see below): **unit** (in process, no subprocess, under 1 s), **tool** (spawns `javac`, `java`, the binary, a stand-in script or another process; under 10 s and 1 GB) and **proof** (JBMC, TLC, or over the tool tier's limits). [`tools/test_costs.py`](tools/test_costs.py) `run` is the one way to run each tier, from the repository root: `cargo test` in `lib/` and the [engine workspace](../engine/guide.md) separately, beside each Python test file the inventory lists (a new one once `estimate` has listed it), each in its own process (`python3 -m unittest MODULE`, one line each, and the output in full when it fails). The Python files run several at a time too (`--python-jobs N`, up to 14 by default and 2 in a job with a memory limit), the longest first by what their tests last took here. Cargo only builds the test binaries; they then run several at a time (`--rust-jobs N`, by default half the run's CPUs and at most 4), each as cargo would run it and the longest first by the inventory, since cargo itself runs one binary after another and a run otherwise waits for the sum of them. Each binary's `Running` line and result are printed as it ends, and its output in full if it failed. `--rust-jobs 1` is plain `cargo test` beside the Python files, and `--serial` runs it after them. The proof tier always runs one binary at a time. A named failure gets one verified retry unless the caller supplies `--no-retry`. The run reports `FLAKY` only for a recovery supported by both attempts. A missing target, an abnormal exit or a failed assertion absent from the retry keeps the run incomplete. `--only rust` or `--only python` keeps one language, and `--dry-run` prints the commands.
+Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tests/costs.json) (see below): **unit** (in process, no subprocess, under 1 s), **tool** (spawns `javac`, `java`, the binary, a stand-in script or another process; under 10 s and 1 GB) and **proof** (JBMC, TLC, or over the tool tier's limits). [`tools/test_costs.py`](tools/test_costs.py) `run` is the one way to run each tier, from the repository root: `cargo test` in `lib/` and the [engine workspace](../core/engine/guide.md) separately, beside each Python test file the inventory lists (a new one once `estimate` has listed it), each in its own process (`python3 -m unittest MODULE`, one line each, and the output in full when it fails). The Python files run several at a time too (`--python-jobs N`, up to 14 by default and 2 in a job with a memory limit), the longest first by what their tests last took here. Cargo only builds the test binaries; they then run several at a time (`--rust-jobs N`, by default half the run's CPUs and at most 4), each as cargo would run it and the longest first by the inventory, since cargo itself runs one binary after another and a run otherwise waits for the sum of them. Each binary's `Running` line and result are printed as it ends, and its output in full if it failed. `--rust-jobs 1` is plain `cargo test` beside the Python files, and `--serial` runs it after them. The proof tier always runs one binary at a time. A named failure gets one verified retry unless the caller supplies `--no-retry`. The run reports `FLAKY` only for a recovery supported by both attempts. A missing target, an abnormal exit or a failed assertion absent from the retry keeps the run incomplete. `--only rust` or `--only python` keeps one language, and `--dry-run` prints the commands.
 
 ```bash
 python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests. An agent's session has to add --whole
@@ -2001,6 +2001,11 @@ python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slo
 ```
 
 ### How changed tests are selected
+
+A test moved from `engine/` to `core/engine/` keeps its earlier Python timing history.
+The selector uses measurements at the new path when available and checks the previous
+location for methods without samples. When only the old path exists in a parent,
+it compares the method text there. Stored receipts keep the paths they recorded.
 
 Preview the actual selection with `python3 lib/tools/test_costs.py run --changed --dry-run`.
 Include `--quick-only` for a quick-only assignment, as in the example below.
@@ -2118,7 +2123,7 @@ includes an inherited method and an unregistered method that actually ran.
 The Rust tier lint also reads `test_costs.py` and `cost_tier.py`.
 A targeted integration test skips doctests. To check an API example, run the owning crate’s
 `cargo test --doc` and check its name in the output. A README fence alone is illustrative.
-See [the graph example](../engine/README.md#check-the-graph-example) for the feature and Rustdoc checks.
+See [the graph example](../core/engine/README.md#check-the-graph-example) for the feature and Rustdoc checks.
 
 A change reaches a Python test file in one of these ways:
 
@@ -2295,7 +2300,7 @@ The whole default run checks [deprecations and visibility](../factory/deprecatio
 before launching workers. A strict violation or incomplete check stops the run. The run record keeps the
 comparison. Changed runs use the separate comparison in `python3 factory change check`.
 
-- **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The two workspaces are built and tested beside each other, with four test binaries at a time between them. One comes after the other with `--serial`, `--rust-jobs 1` or a memory limit. The default run is much more expensive than the tests of one change, so it is not run for every commit:
+- **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path core/engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The two workspaces are built and tested beside each other, with four test binaries at a time between them. One comes after the other with `--serial`, `--rust-jobs 1` or a memory limit. The default run is much more expensive than the tests of one change, so it is not run for every commit:
   - **While iterating**, [preview the file](#how-changed-tests-are-selected), then use
     `python3 factory test run FILE --quick-only` under a quick-only assignment.
     Direct execution and whole-suite selection can include slower methods. File checks run no replays.

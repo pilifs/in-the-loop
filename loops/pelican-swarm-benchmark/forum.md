@@ -139,7 +139,7 @@ is self-declared. The [independent selection](forum-study/selection.md)
 also tests the idea in Commons Pool.
 
 ```sh
-python3 "$study/check.py" --binary engine/target/release/itl --scale
+python3 "$study/check.py" --binary core/engine/target/release/itl --scale
 ```
 
 Omit both options for a small check of late arrival and exact

@@ -31,7 +31,7 @@ impl<'a> Pair<'a> {
         let base = m.git(&repo, &["rev-parse", "HEAD"]).trim().to_owned();
         m.read(&repo, &["work", "init"]);
         fs::create_dir_all(repo.join(".itl/events")).unwrap();
-        fs::write(repo.join(".itl/events/pairs.toml"), include_str!("../../../../.itl/events/pairs.toml")).unwrap();
+        fs::write(repo.join(".itl/events/pairs.toml"), include_str!("../../../../../.itl/events/pairs.toml")).unwrap();
         m.read(&repo, &["work", "kinds", "update", "--by", "person"]);
         let mut pair = Self { m, repo, base, worker:String::new(), reviewer:String::new() };
         pair.worker = pair.join("Maker", "worker", WORKER, "day-1");

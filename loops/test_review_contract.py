@@ -131,7 +131,7 @@ class Contract(unittest.TestCase):
     def test_a_reader_outside_this_checkout_passes_and_its_call_can_be_repeated(self):
         exported, root = self.root / "exported", self.root / "project"
         exported.mkdir()
-        for name in ("projects/run_review.py", "projects/review_cases.py", "engine/python/itl_plugins.py"):
+        for name in ("projects/run_review.py", "projects/review_cases.py", "core/engine/python/itl_plugins.py"):
             shutil.copy(host.ROOT / name, exported)
         (root / "tools").mkdir(parents=True)
         for name in ("loop-review.toml", "review-types.toml"):

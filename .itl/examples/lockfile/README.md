@@ -56,11 +56,11 @@ target or features a particular build used.
 Try swapping the two saved names. Three packages leave the set. Both
 answers still replay. To investigate another package, copy the question
 privately and replace `stacker` under `roster` and `examples`, then update
-the title and expected version. A direct [Python comparison](../../../engine/python/inference.md#compare-a-case-across-inventories)
+the title and expected version. A direct [Python comparison](../../../core/engine/python/inference.md#compare-a-case-across-inventories)
 can also start at any package without changing a declaration.
 
 What if you start at each package's direct dependencies instead?
-The [Python example](../../../engine/python/inference.md#compare-a-case-across-inventories)
+The [Python example](../../../core/engine/python/inference.md#compare-a-case-across-inventories)
 uses that roster. For `jvmcontract` it finds one new dependency,
 `cadical`. It also finds the change to `cc` through `stacker`,
 one of seven dependencies still on the list.
