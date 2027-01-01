@@ -112,9 +112,9 @@ class Ledger:
             raise LedgerError(f"turn {held['turn']} of session {self.session} is not settled")
         rows = self.rows()
         states = {row["id"]: row["state"] for row in rows if row["row"] == "closed"}
-        if had := next((row["thread"] for row in rows if row["row"] == "closed" and row["thread"]), None):
-            if thread is None:  # its binding is gone, and nobody took the conversation back
-                raise LedgerError(f"session {self.session} had conversation {had}, and a new one would know nothing of it")
+        had = next((row["thread"] for row in reversed(rows) if row["row"] == "closed" and row["thread"]), thread)
+        if thread != had:  # its binding is gone, or names another one. Nobody gave the conversation up
+            raise LedgerError(f"session {self.session} had conversation {had}, and another one would know nothing of it")
         asked = dict(client=client, operation=operation, thread=thread, prompt=sha256(prompt))
         for row in rows:
             if turn and row["row"] == "intent" and row["turn"] == turn:
@@ -124,7 +124,7 @@ class Ledger:
                     raise LedgerError(f"turn {turn} was another request")
         bound = _json(state / f"{self.session}.json") or {}
         return self.add("intent", uuid.uuid4().hex, turn=turn or uuid.uuid4().hex, **asked, decision=decision,
-                        attempts=int(bound.get("attempts") or 0), known=[path.name for path in _files(state, self.session)])
+                        attempts=int(bound.get("attempts") or 0), last=bound.get("last"), known=[path.name for path in _files(state, self.session)])
 
 
 def _files(state: Path, session: str) -> list[Path]:
@@ -151,33 +151,48 @@ def evidence(state: Path, session: str, intent: dict, *, held: bool = False) -> 
     bound, first = _json(state / f"{session}.json"), _json(state / "attempts" / session / "first-turn.json")
     if bound is False or first is False or len(new) > 1:
         return dict(facts, damaged="two attempts since" if len(new) > 1 else "binding" if bound is False else "first turn")
+    store = intent["client"] not in DIRECT and not bound and os.path.lexists(state / "offline" / session)
     if not new:  # the launcher writes this file before anything else of a turn. So nothing else may be there either
-        traces = files or first or (bound or {}).get("pending") or (bound or {}).get("attempts", 0) > intent["attempts"]
+        traces = files or first or store or (bound or {}).get("pending") or (bound or {}).get("attempts", 0) > intent["attempts"]
         return dict(facts, damaged="the request record is gone") if traces else facts
     given, attempt = _json(new[0]), str(new[0]).removesuffix(".given.json") + ".jsonl"
-    if not given or (given.get("prompt") or {}).get("sha256") != intent["prompt"]:
+    plan = intent["decision"]["plan"]["effective"]
+    if not given or ((given.get("prompt") or {}).get("sha256"), given.get("model"), given.get("effort"), given.get("resumed")) != (
+            intent["prompt"], plan["model"], plan["effort"], intent["thread"]):
         return dict(facts, damaged="another request")
     facts["attempt"] = Path(attempt).name
     mine = next((row for row in (bound, first) if row and row.get("attempt") == attempt), None)
     if mine and (mine.get("client") != intent["client"] or intent["thread"] and mine.get("thread") != intent["thread"]):
         return dict(facts, damaged="the binding of another conversation")
+    if intent["thread"] and not bound:
+        return dict(facts, damaged="the binding is gone")
     if intent["client"] not in DIRECT:
+        sent = any(event.get("subtype") == "init" for event in _lines(state, session, facts["attempt"]))
+        if not mine and (sent or store):
+            return dict(facts, damaged="the binding is gone")  # the worker binds a turn before it keeps or sends anything
         return _worker(facts, bound, mine, intent)
     pending = mine and mine.get("pending")
     # The launcher opens the one file for its client's errors just before it starts the client, and the other for what the
     # client says just after. If the start fails it takes its mark back, and the second file is never there.
     facts["handed"] = Path(attempt).exists() or bool(pending) and Path(attempt).with_suffix(".stderr").exists()
+    # A start that failed leaves the last end as it was. A first turn is only bound by what its client streamed.
+    last = (mine or {}).get("last") or {}
+    if last.get("missed") == attempt and not pending:
+        return dict(facts, end="missed")
+    if mine and mine is bound and not pending and not facts["handed"] and (not intent["thread"] or last != (intent["last"] or {})):
+        return dict(facts, damaged="the kept stream is gone")
     if pending and not agent_client.marked(pending):
         return dict(facts, damaged="the mark of an open turn")
     if pending:
         who = [pending["host"], pending.get("client")]
         facts["mark"] = "alive" if not all(processes.gone(one) for one in who if one) else UNNAMED if not who[1] else "gone"
-    elif mine and (facts["handed"] or (mine.get("last") or {}).get("missed") == attempt):
-        last = mine.get("last") or {}
-        facts["end"] = "missed" if last.get("missed") == attempt else dict(exit=last.get("exit"), good=last.get("result") is True) if last.get("ended") else None
+    elif mine and facts["handed"]:
+        facts["end"] = dict(exit=last.get("exit"), good=last.get("result") is True) if last.get("ended") else None
     elif Path(attempt).with_name(f"{Path(attempt).stem}.missed.json").exists():
         facts["end"] = "missed"
     elif facts["handed"] and not bound:
+        if agent_client.named(attempt, intent["client"]):
+            return dict(facts, damaged="the binding is gone")
         facts["end"] = dict(exit=None, good=False)  # a first turn whose client named no conversation. Its mark goes with its end
     return facts
 

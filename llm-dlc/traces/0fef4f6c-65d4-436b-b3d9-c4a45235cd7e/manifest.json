@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T00:59:26.869Z",
-  "duration_seconds": 752561,
+  "ended": "2027-01-01T01:02:22.926Z",
+  "duration_seconds": 752737,
   "stats": {
     "turns": 132,
-    "api_calls": 2624,
-    "tool_calls": 3423,
+    "api_calls": 2629,
+    "tool_calls": 3428,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5550,
-      "output_tokens": 4422843,
-      "cache_read_input_tokens": 845740688,
-      "cache_creation_input_tokens": 15283717
+      "input_tokens": 5560,
+      "output_tokens": 4432932,
+      "cache_read_input_tokens": 848520949,
+      "cache_creation_input_tokens": 15296986
     }
   },
   "tools": {
-    "Bash": 3361,
+    "Bash": 3366,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,24 +444,24 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T00:59:26.869Z",
+      "ended": "2027-01-01T01:02:22.926Z",
       "turns": 4,
-      "api_calls": 96,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 218214,
-        "cache_read_input_tokens": 32341420,
-        "cache_creation_input_tokens": 528719
+        "input_tokens": 218,
+        "output_tokens": 228303,
+        "cache_read_input_tokens": 35121681,
+        "cache_creation_input_tokens": 541988
       },
-      "peak_context_tokens": 550270
+      "peak_context_tokens": 563539
     }
   ],
   "log": {
-    "sha256": "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be",
-    "bytes": 32632866,
-    "lines": 27326,
+    "sha256": "2de5bfc36a58b219236354abc5cb11e813047be4e5afe7bf1c086dcfd2a4cb13",
+    "bytes": 32677026,
+    "lines": 27366,
     "gzip_bytes": null,
-    "cutId": "6c2fedf670da4baa15870c17f25ea0ecef1bb7979e8f5db1c522ea272cb0d2a0",
+    "cutId": "8216984a1690e028660df3e27b92bb4cb4793bce7b9f40944a857ec7a9c95f11",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2386,6 +2386,14 @@
       "summary": "Prove what may follow an interrupted turn of a stand-in",
       "body": "A host that died left no word of what it had meant to send. The next one could only see what the launcher had recorded, so it could not tell a turn that was never sent from one that had arrived, and a finished turn's answer was lost with its host.\n\nIn the rehearsal every turn now goes into a ledger with its frozen plan before it is handed over, and its launcher inherits the session's lock. turn_ledger.judge reads from the launcher's files whether the turn was never sent, has ended, still runs or is uncertain, for Codex and Antigravity as well as for the offline workers. Only a proven unsent turn may be sent again, as the same request in the same place. A finished one keeps its answer, and an uncertain one holds the session. turn_events decodes the offline workers' stream too, so each token is counted once for all four.\n\npython3 -m factory.clients.harness_rehearsal interrupts the four stand-ins at each point with hosts that really die, and compares launches, endings, tokens and answers with what has to come out. The live launchers are unchanged. One gap of today's launcher is the new plan row P4.3.\n\nVerified with 34 quick tests, 51 rehearsed cases four times in a row, the border tests, all saved replays and 42 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be"
+    },
+    {
+      "change_id": "pplxulslqxryuqoqtzqvkwwpwuqptspx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a turn whose records are lost instead of calling it unsent",
+      "body": "The review removed one record after the other. A finished first turn without its stream, an offline worker without its binding and a worker's store without a request record all read as never sent, which would have allowed a second launch. A first turn that had lost its binding read as failed, and a session could go on in another conversation than its ledger names.\n\nEach of these now holds the session and names the missing record. The ledger keeps the last end from before a turn, so a start that failed is still told from a turn that ended. The launcher's request record has to match the whole request and not its text alone.\n\nVerified with 29 quick tests, both of la-r's scripts, 51 rehearsed cases twice, all saved replays and 51 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2de5bfc36a58b219236354abc5cb11e813047be4e5afe7bf1c086dcfd2a4cb13"
     }
   ],
   "logs": {
@@ -4213,6 +4221,15 @@
       "lines": 27326,
       "gzip_bytes": null,
       "cutId": "6c2fedf670da4baa15870c17f25ea0ecef1bb7979e8f5db1c522ea272cb0d2a0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2de5bfc36a58b219236354abc5cb11e813047be4e5afe7bf1c086dcfd2a4cb13": {
+      "url": null,
+      "bytes": 32677026,
+      "lines": 27366,
+      "gzip_bytes": null,
+      "cutId": "8216984a1690e028660df3e27b92bb4cb4793bce7b9f40944a857ec7a9c95f11",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

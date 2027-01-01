@@ -30,6 +30,7 @@ class Disposable(unittest.TestCase):
     def rehearse(self, client="codex"):
         made = execution.Rehearsal(client, self.base / client, catalog=self.catalog)
         self.state, self.request = made.state, harness_rehearsal.request(client)
+        self.plan = harness_decision.freeze(client, *self.request, catalog=self.catalog)["plan"]
         return made
 
     def intent(self, rehearsal, prompt="Do it.", thread=None, turn=None):
@@ -39,13 +40,17 @@ class Disposable(unittest.TestCase):
                 rehearsal.resume(self.session, thread, prompt, *self.request, turn=turn)
             else:
                 rehearsal.start(self.session, prompt, *self.request, turn=turn)
-        return rehearsal.ledger(self.session).open()
+        found = rehearsal.ledger(self.session).open()
+        self.plan = found["decision"]["plan"]
+        return found
 
     def given(self, prompt="Do it.", number=1, **more):
         folder = self.state / "attempts" / self.session
         folder.mkdir(parents=True, exist_ok=True)
         attempt = folder / f"{number:03d}-x.jsonl"
-        attempt.with_suffix(".given.json").write_text(json.dumps(dict(prompt=dict(sha256=turn_ledger.sha256(prompt)), **more)))
+        plan = self.plan["effective"]
+        given = dict(prompt=dict(sha256=turn_ledger.sha256(prompt)), model=plan["model"], effort=plan["effort"], resumed=None)
+        attempt.with_suffix(".given.json").write_text(json.dumps(given | more))
         return attempt
 
     def bind(self, **fields):
@@ -151,6 +156,8 @@ class TheProof(Disposable):
         kept = first.read_text()
         first.unlink()  # the launcher saw an end, and the client had named no conversation
         self.assertEqual(state(), "settled")
+        attempt.write_text(json.dumps(dict(type="thread.started", thread_id=THREAD)) + "\n")  # it had named one, which was bound
+        self.assertEqual(state(), "damaged")
         attempt.unlink()  # or it could not start the client at all
         self.assertEqual(state(), "unsent")
         attempt.touch()
@@ -162,7 +169,7 @@ class TheProof(Disposable):
         old = self.given("Before.")
         self.bind(attempt=str(old), last=dict(ended="t", exit=0, result=True))
         intent = self.intent(rehearsal, "Go on.", THREAD)
-        attempt = self.given("Go on.", 2)
+        attempt = self.given("Go on.", 2, resumed=THREAD)
         def found(**fields):
             self.bind(**dict(attempts=2) | fields)
             return judge(evidence(self.state, self.session, intent))[0]
@@ -171,6 +178,8 @@ class TheProof(Disposable):
             self.assertEqual(found(attempt=str(attempt), last=dict(ended="t", exit=0, result=True), **other), "damaged")
         before = dict(attempt=str(attempt), last=dict(ended="t", exit=0, result=True))  # a start that failed leaves the last end there
         self.assertEqual(found(**before), "unsent")
+        self.assertEqual(found(attempt=str(attempt), last=dict(ended="later", exit=0, result=True)), "damaged")  # it ended, and its stream is gone
+        self.assertEqual(found(attempt=str(attempt), last=dict(ended=None, missed=str(attempt))), "missed")
         attempt.touch()
         self.assertEqual(found(**before), "settled")
         self.assertEqual(found(attempt=str(attempt), last=dict(ended=None, missed=str(attempt))), "missed")
@@ -179,11 +188,20 @@ class TheProof(Disposable):
         self.assertEqual(found(attempt="003-x.jsonl", attempts=3, last=dict(ended="t", exit=0, result=True)), "uncertain")
         self.state.joinpath(f"{self.session}.json").write_text("{cut")
         self.assertEqual(judge(evidence(self.state, self.session, intent))[0], "damaged")
+        self.state.joinpath(f"{self.session}.json").unlink()
+        self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "the binding is gone"))
+
+    def test_a_first_turn_that_was_bound_had_a_stream(self):
+        intent = self.intent(self.rehearse())
+        for more in (dict(last=dict(ended="t", exit=0, result=True)), {}):
+            self.bind(attempt=str(self.given()), **more)
+            self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "the kept stream is gone"))
 
     def test_records_of_another_request_hold_the_session(self):
         intent = self.intent(self.rehearse())
-        attempt = self.given("Something else.")
-        self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "another request"))
+        for other in (dict(prompt="Something else."), dict(model="another"), dict(effort="low"), dict(resumed=THREAD)):
+            attempt = self.given(**other)
+            self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "another request"))
         self.given(number=2)
         self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "two attempts since"))
         attempt.with_suffix(".given.json").write_text("{cut")
@@ -206,8 +224,20 @@ class TheProof(Disposable):
 
     def test_an_offline_worker_takes_a_turn_back_only_with_proof(self):
         intent = self.intent(self.rehearse("pi"))
+        store = self.state / "offline" / self.session
+        store.mkdir(parents=True)
+        self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "the request record is gone"))
+        store.rmdir()
         attempt = str(self.given())
         self.assertEqual(judge(evidence(self.state, self.session, intent))[0], "unsent")  # bound before it may send
+        store.mkdir()
+        self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "the binding is gone"))
+        store.rmdir()
+        Path(attempt).write_text(json.dumps(dict(type="result", subtype="error_no_result")) + "\n")  # it was refused before it began
+        self.assertEqual(judge(evidence(self.state, self.session, intent))[0], "unsent")
+        Path(attempt).write_text(json.dumps(dict(type="system", subtype="init")) + "\n")  # the text had been sent
+        self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "the binding is gone"))
+        Path(attempt).unlink()
         for fields, state in ((dict(status="pending"), "uncertain"), (dict(status="ready"), "settled"), (dict(status="ready", phase="failed"), "settled"),
                               (dict(status="?"), "damaged"), (dict(status="ready", attempt="002-x.jsonl", attempts=2), "damaged")):
             with self.subTest(fields):
@@ -218,6 +248,7 @@ class TheProof(Disposable):
         self.assertEqual(turn_ledger._subtype(evidence(self.state, self.session, intent)["end"]), "error_cancelled")
 
     def test_the_launcher_writes_its_files_in_the_order_that_the_proof_rests_on(self):
+        self.rehearse()
         attempt = self.given()
         turn = agent_client.Turn(self.session, self.base, attempt)
         seen = []
@@ -287,6 +318,8 @@ class TheNextHost(Disposable):
         self.state.joinpath(f"{self.session}.json").unlink()  # a lost binding is no new session
         attempt.parent.joinpath("first-turn.json").unlink(missing_ok=True)
         self.refused(lambda: rehearsal.start(self.session, "Something else.", *self.request), f"had conversation {THREAD}")
+        self.bind(thread="another")
+        self.refused(lambda: rehearsal.resume(self.session, "another", "Something else.", *self.request), f"had conversation {THREAD}")
 
     def test_an_uncertain_turn_is_held_and_nothing_gives_up_on_a_client_that_may_run(self):
         rehearsal = self.rehearse()
