@@ -12,48 +12,51 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T16:30:03.762Z",
-  "duration_seconds": 945,
+  "ended": "2027-01-01T16:32:20.305Z",
+  "duration_seconds": 1082,
   "stats": {
-    "turns": 2,
-    "api_calls": 33,
-    "tool_calls": 58,
+    "turns": 3,
+    "api_calls": 44,
+    "tool_calls": 70,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 294624,
+    "peak_context_tokens": 319954,
     "usage": {
-      "input_tokens": 66,
-      "output_tokens": 59846,
-      "cache_read_input_tokens": 6188470,
-      "cache_creation_input_tokens": 273073
+      "input_tokens": 90,
+      "output_tokens": 70176,
+      "cache_read_input_tokens": 9530889,
+      "cache_creation_input_tokens": 298056
     }
   },
   "tools": {
-    "Bash": 58
+    "Bash": 69,
+    "Write": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-01T16:30:03.762Z",
-      "turns": 2,
-      "api_calls": 33,
+      "ended": "2027-01-01T16:32:20.305Z",
+      "turns": 3,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 59846,
-        "cache_read_input_tokens": 6188470,
-        "cache_creation_input_tokens": 273073
+        "input_tokens": 90,
+        "output_tokens": 70176,
+        "cache_read_input_tokens": 9530889,
+        "cache_creation_input_tokens": 298056
       },
-      "peak_context_tokens": 294624
+      "peak_context_tokens": 319954
     }
   ],
   "log": {
-    "sha256": "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351",
-    "bytes": 717330,
-    "lines": 412,
+    "sha256": "00bde23bbb53dadc0a365faab1f59c9b0bcae2baec1774e5caec2b2d19540d30",
+    "bytes": 806917,
+    "lines": 512,
     "gzip_bytes": null,
-    "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+    "cutId": "1a528ba5a06ab5ab995c6378f07f333912d317010db2b009f30a9714525757bc",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -66,6 +69,14 @@
       "summary": "Hold a session whose client was started and never noted",
       "body": "The launcher of Codex and Antigravity marks a turn as open, starts the client and then notes its process. If it was killed in between, the mark named no client. The next turn and reconcile took that client for ended, and with stand-ins a second one answered while the first still ran, on a first turn and on a later one.\n\nThe mark now says \"starting\" until the process is noted. Such a session is held for run, compact, exists and reconcile. Only a restart of the machine since then counts as evidence that no client is left. Otherwise a person looks and uses reconcile --no-client-runs, which is refused while the host, a noted client or a recognizable process of the attempt is there. An old mark without a client is treated the same way. A text that the system can't pass on, such as one with a null byte, now leaves no mark, like any other client that can't be started. An older checkout reads the new mark as damaged and holds the session too.\n\nThe rehearsal and the launcher ask one rule. The rehearsal kills the launcher at two points for both clients, and unit tests cover two more. Row P4.3 is prepared. P4.4 is new: a compaction leaves no mark at all.\n\nVerified with quick run b0bfe9d4bc194d4d9b23bb86d4f041b2 on the four test files and with all cases of python3 -m factory.clients.harness_rehearsal. The quick tests of the whole change follow on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351"
+    },
+    {
+      "change_id": "qnwzsllvvpvrzlppxnnkypsvmqwmlytr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the shared review move",
+      "body": "The line moved to bc3383121a79 after the change that holds a session with an unnoted client was committed. Nothing was resolved by hand. Both sides touch restructure.md and the test register, in different rows. The four changed test files pass here in quick run 5ddd58dbc6c64698b638ea6cbc83e2c1, and all rehearsal cases are right.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "00bde23bbb53dadc0a365faab1f59c9b0bcae2baec1774e5caec2b2d19540d30"
     }
   ],
   "logs": {
@@ -75,6 +86,15 @@
       "lines": 412,
       "gzip_bytes": null,
       "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "00bde23bbb53dadc0a365faab1f59c9b0bcae2baec1774e5caec2b2d19540d30": {
+      "url": null,
+      "bytes": 806917,
+      "lines": 512,
+      "gzip_bytes": null,
+      "cutId": "1a528ba5a06ab5ab995c6378f07f333912d317010db2b009f30a9714525757bc",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

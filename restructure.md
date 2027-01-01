@@ -27,9 +27,9 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
 | --- | --- | --- | --- | --- |
 | P1 | Done | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | `a390e9e85ae3` · run `db90b3ac685a4f7393def115194e89c0` · [resolver](engine/python/itl_plugins.py) and [its tests](engine/python/test_plugins.py) · [clean consumer](engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged |
-| P2 | Done | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | `63f873eccbaa` · run `1d2d1f538d3c4979b7161ba91b608a87` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](loops/plugin_review.py) and [comparison](loops/test_plugin_review.py) · custom `word-review/v1` in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept |
-| P2.1 | Prepared | P2 | Separate [inspection, exact replay and comparison](#replaying-a-selection). Change the implementation behind an unchanged ID. A mismatch must yield a gap before any provider loads. | Workspace `plugin-catalog` · [`inspect`, `replay` and `compare`](engine/python/itl_plugins.py) · [tests](engine/python/test_plugins.py) `SavedCalls` · [host](loops/plugin_review.py) and [its tests](loops/test_plugin_review.py) · [how to use it](engine/cli/README.md#repeat-a-call-later) |
-| P2.2 | Prepared | P2 | [Test the public contract](#distribution-check) with a third `loop-review/v1` reader outside the checkout. Run the same cases against all three readers. | Workspace `plugin-catalog` · [cases](loops/review_cases.py) and [three readers](loops/test_review_contract.py) · [queue input](loops/queue-history.toml) of the Java adapter · [how to add a reader](loops/README.md#add-a-review-adapter) |
+| P2 | Done | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | `63f873eccbaa` · run `1d2d1f538d3c4979b7161ba91b608a87` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](projects/plugin_review.py) and [comparison](loops/test_plugin_review.py) · custom `word-review/v1` in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept |
+| P2.1 | Prepared | P2 | Separate [inspection, exact replay and comparison](#replaying-a-selection). Change the implementation behind an unchanged ID. A mismatch must yield a gap before any provider loads. | Workspace `plugin-catalog` · [`inspect`, `replay` and `compare`](engine/python/itl_plugins.py) · [tests](engine/python/test_plugins.py) `SavedCalls` · [host](projects/plugin_review.py) and [its tests](loops/test_plugin_review.py) · [how to use it](engine/cli/README.md#repeat-a-call-later) |
+| P2.2 | Prepared | P2 | [Test the public contract](#distribution-check) with a third `loop-review/v1` reader outside the checkout. Run the same cases against all three readers. | Workspace `plugin-catalog` · [cases](projects/review_cases.py) and [three readers](loops/test_review_contract.py) · [queue input](projects/queue-history.toml) of the Java adapter · [how to add a reader](loops/README.md#add-a-review-adapter) |
 | P3 | Done | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | `733d0bda6d39` · run `889379454f514ad1aec01742111654e9` · [plan](factory/clients/harness_plan.py) · [comparison](factory/test_harness_plan.py) over every client, model and effort, no difference · [replays](replays/harness-plans/) · no caller switched |
 | P3.1 | Done | P3 | [Freeze the planning decision](#p3-plan-a-turn-without-starting-it). Change a model mapping and recover the original effective request and its basis. Identify the one rule to keep after parity. | `e57b9802752f` · run `7cbee80e241e4a2da27556b166c12afe` · LAB and la-r, `lab-q263` · [kept decision](factory/clients/harness_decision.py) and [its tests](factory/test_harness_decision.py) · [the rule to keep](factory/clients/harness_rule.py) `decide` · [replays](replays/harness-decisions/) · [how to use it](factory/clients/README.md#keep-a-plan) · no caller switched |
 | P3.2 | Ready | P3.1, P4 | Let [today's launcher](factory/clients/agent_client.py) and the [offline workers](factory/clients/managed_worker.py) ask [the one rule](factory/clients/harness_rule.py), and remove their own copy. Done when every request gives the same turn, refusal and exit as before, and the saved cases still agree without the second copy. | Unassigned · the switch for live clients is the user's decision |
@@ -69,8 +69,8 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | B1.2 | Prepared | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | SPY and sp-r, spy-q305 · B1.1 landed as `a5eaebdd766c` · [what each reader does](#planning) · [job source](jobs/brief_source.py), [watcher check](factory/services/watcher_gate_git.py), [viewer](llm-dlc/tools/viewer_export/readers.py) and [follower](factory/operational/local_inputs.py) · [replay](replays/brief-paths/made-up-readers.json) and [Git checks](factory/test_brief_paths.py) · old records, approval and publication rules unchanged · no switch · next verify admission |
 | B1.3 | Waiting | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | Unassigned · split by folder before moving · retain public entry points and every committed input at its recorded path · change `ruff.toml`, the intake guide and the skills with the data, see [what stays for the cutover](#planning) |
 | A1 | Active | M1, P2.1, P2.2 | Move Pelican and shared review support [one folder at a time](#projects). Keep project IDs and reproduce a saved comparison at each step. | MAT and ma-r, mat-q270 · close after A1.1 to A1.5. Records stay in place throughout. |
-| A1.1 | Prepared | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r, mat-q270 · `01460373fc94` and [comparison fix](llm-dlc/regressions/esc-5d6b0e548f094f768a0948c019df1dcd.json) `4aade267f3f8` · [rehearsal](factory/services/rehearse_review.py) 15 checks · [pin checks](loops/test_plugin_review.py) and [offline case](replays/pelican-review/) in `94779e34978f4dd0808acfd01124ad70` · verify admission |
-| A1.2 | Waiting | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | Unassigned · preserve the Java launcher and queue boundary |
+| A1.1 | Done | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r, mat-q270 · admitted as `7fd9e59f154d` and [comparison fix](llm-dlc/regressions/esc-5d6b0e548f094f768a0948c019df1dcd.json) `24297ef8d1e8` · [rehearsal](factory/services/rehearse_review.py) 15 checks · [pin checks](loops/test_plugin_review.py) and [offline case](replays/pelican-review/) in `94779e34978f4dd0808acfd01124ad70` · old launcher retained |
+| A1.2 | Prepared | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | MAT and ma-r, mat-q303 · [rehearsal](#projects), [three readers](loops/test_review_contract.py) and [saved pins](loops/test_plugin_review.py) · Java still owns its launcher and queue input · verify admission before A1.3 |
 | A1.3 | Waiting | A1.2 | Prepare Pelican callers for both layouts. Classify active source, study inputs and retained evidence. Check guide links, example and test discovery, lint, scripts and pinned jobs against an offline trial move. | Unassigned · publish a file list and record every caller that needs the old route |
 | A1.4 | Waiting | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | Unassigned · leave historical studies, job records and results in place |
 | A1.5 | Waiting | A1.4 | Rehearse and move [discovery](loops/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | Unassigned |
@@ -191,7 +191,7 @@ The live release test remains a separate decision.
 - **Service inputs.** [Pairs](factory/services/pairs_unit.py) copies regular blobs from the writer line, now
   from both places. So do the [restart comparisons](factory/operational/revision.py), the
   [saved reading](factory/operational/pairs_checkpoint.py) of a journal, the [bundle](factory/dispatch_bundle.py),
-  the [worker check](llm-dlc/tools/managed_recording.py), the [review host](loops/plugin_review.py) and its rehearsal.
+  the [worker check](llm-dlc/tools/managed_recording.py), the [review host](projects/plugin_review.py) and its rehearsal.
   Every import uses the old name, so these readers require it. If it forwards to missing code, the follower asks for
   a restart and the bundle is not made. Retiring the old names at R1 has to change the imports and this rule together.
 - **Old Python names.** Host imports stay as they are and go through a forward. The forward that other tool
@@ -340,16 +340,24 @@ The four command support files now have individual [destinations](factory/base/l
 | `projects/java-proof-workflow/workflow/` | [Java loop](loops/java-formal-verification/README.md), Java rules and the domain part of [project registration](factory/briefs/project_register.py). Expose review and registration over verified setup and run IDs. | Public clients, project evidence and job contracts. Keep queue ownership with the host. |
 | `projects/java-proof-workflow/workloads/` | [Verification adapter](jobs/workloads/verification.py), Java profiles, classpaths and case setup logic. Declare tool requirements, preparation and interpretation of step evidence. | Narrow runner API and task-specific JDK, build and checker tools. The runner controls limits, permissions and receipt collection. |
 | `projects/pelican-swarm-benchmark/` | [Pelican](loops/pelican-swarm-benchmark/README.md), its reviews, scripted rehearsals and production workflow. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
-| `projects/` shared support | [Run review](loops/run_review.py), [HTML renderer](loops/run_html.py) and [discovery examples](loops/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
+| `projects/` shared support | [Run review](projects/run_review.py), [HTML renderer](projects/run_html.py) and [discovery examples](loops/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
 
 **A1 · Preserve saved calls.** For a trusted moving commit `REV`, run
 `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV`.
 For a series add `--before BASE` with its unmoved base. The rehearsal records the scripted comparison
 at that base or the first parent, checks the new catalog, change diagnostics and both launchers,
 then changes the relocated source in scratch. Exact replay must refuse it before import.
-Use the unmoved parent as `REV` to simulate relocation with today's host before the move.
+Use the unmoved parent as `REV` to simulate relocation with the admitted A1.1 host.
 Keep input paths fixed. To undo A1.1, revert the source move, launchers and catalog together.
 Keep the reverse location map for saved calls made under `projects/` and repeat the comparison.
+
+For A1.2 run `python3 factory/services/rehearse_move.py loops --rev REV`. Only the four shared
+modules and three contracts move. Before the move this tries the proposed host on relocated copies.
+For the moving revision it checks both command paths and import orders too. Use `--before BASE`
+for a series. Compare a pre-A1.1 Pelican call and both pre-A1.2 calls in scratch. The Java example
+uses two made-up reports without a queue. Check the exported reader separately with the
+[independent consumer](loops/test_review_contract.py). To go back, restore the host, modules
+and catalog together and reverse the shared path map for calls saved after the move.
 
 **A2 · Exercise the entire job.** Workloads use [narrow services](jobs/workload_services.py) since A2.1.
 Keep resource limits, execution and output approval with the runner. A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.
@@ -559,7 +567,7 @@ optional = false
 on_missing = "unavailable"
 ```
 
-In P1b, `review-types/v1` names the host-supplied types in [run_review.py](loops/run_review.py).
+In P1b, `review-types/v1` names the host-supplied types in [run_review.py](projects/run_review.py).
 A JDK is unnecessary for this reader. Declare it on operations that actually run Java. Keep the host contract
 small enough that another provider can implement it without importing this repository's build tools.
 
@@ -574,10 +582,10 @@ beside today's readers. A future folder move changes the locator and keeps the I
 schema = "itl-plugins/v1"
 
 [interfaces."loop-review/v1"]
-contract = "loops/loop-review.toml"
+contract = "projects/loop-review.toml"
 
 [interfaces."review-types/v1"]
-contract = "loops/review-types.toml"
+contract = "projects/review-types.toml"
 host = true
 
 [providers."java.run-review"]
@@ -719,7 +727,7 @@ a third provider in a clean consumer before relying on the new route.
 ### Replaying a selection
 
 **P2.1** builds on [the selection report](engine/python/itl_plugins.py) and the
-[review host](loops/plugin_review.py). In P2 a gap could be printed while the current adapter still
+[review host](projects/plugin_review.py). In P2 a gap could be printed while the current adapter still
 ran. Distinguish three requests in both the API and its output.
 
 - **Inspect** the recorded choice and report gaps without loading code.
@@ -861,7 +869,7 @@ contract a reusable suite of required cases and cases for declared optional capa
 helpers separate from runtime imports. This repository owns its own exposure list.
 
 **P2.2** keeps the [custom word counter](engine/cli/tests/adoption.rs) as a test of new interfaces.
-Also implement a third `loop-review/v1` reader from the exported contract and [review types](loops/run_review.py)
+Also implement a third `loop-review/v1` reader from the exported contract and [review types](projects/run_review.py)
 alone. Use the same fixtures for Java, Pelican and the external reader. Check serialized successes
 and errors, partial coverage, missing IDs, duplicate IDs and a malformed nested source digest.
 Treat the optional [Java queue reader](loops/java-formal-verification/runs/component.toml) as a
