@@ -62,6 +62,15 @@ class Paths(unittest.TestCase):
         self.assertIn(revision, doc_links.read_result(self.root, path))
         with self.assertRaisesRegex(ValueError, "missing accepted"):
             doc_links.read_guide(self.root, old, at=revision)
+        # A note that cites the brief pins its bytes and one place.
+        for cited, refusal in (({new: b"other"}, "evidence digest"), ({new: b"", old: b""}, "competing accepted")):
+            note = change_log.describe("capability", "pinned", "Pin", "Experiment", {report: text, **cited}, brief="sample")
+            path, contents = change_log.render(note, "2027/01")
+            self.put(path, contents.decode())
+            self.save("-p", revision)
+            with self.subTest(refusal), self.assertRaisesRegex(ValueError, refusal):
+                doc_links.read_result(self.root, path)
+            (self.root / path).unlink()
         self.put(old, original["raw"])
         both = self.save("-p", revision)
         for at in (None, both):

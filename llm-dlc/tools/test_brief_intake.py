@@ -533,10 +533,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(first, state.journal_bytes(self.root))
         self.assertTrue(delivery.finish(q, self.root, "sample")["alreadyAdmitted"])
 
-    @cost("tool")
-    def test_pending_admission_keeps_its_paths_across_cutover_and_amendment(self):
-        import intake_events
-
+    def publish_to_git(self):
         def git(*words):
             return subprocess.check_output(["git", "-c", "user.name=Trial", "-c", "user.email=test@example.invalid",
                                             *words], cwd=self.root, stderr=subprocess.PIPE)
@@ -554,6 +551,27 @@ class Intake(unittest.TestCase):
                                  landed_bytes=lambda root, path, rev: git("show", f"{rev}:{path}"))
         self.commit.side_effect = publish
         self.verify.side_effect = lambda api, *args: self.verify_files(reader, *args)
+
+    def check_receipts(self, *receipts):
+        import intake_events
+
+        reviewed = [row["definitionSha256"] for row in state.journal_rows(self.root) if "definitionSha256" in row]
+        self.assertEqual(reviewed, [r["definitionSha256"] for r in receipts])
+        self.assertEqual(self.commit.call_count, len(receipts))
+        self.assertEqual(self.verify.call_count, len(receipts))
+        self.assertEqual(queue_history.replay(state.journal_rows(self.root), q.read(self.root))["differences"], [])
+        for receipt in receipts:
+            tree = intake_events.local_tree(self.root, receipt["commit"])
+            group = intake_events.Group(None)
+            intake_events.observe(group, tree, receipt["name"], receipt=receipt)
+            self.assertEqual([row["kind"] for row in group.rows], ["BriefDecisionRecorded", "BriefAdmitted"])
+            history = intake_events.Group(None)
+            intake_events.observe(history, tree, receipt["name"])
+            self.assertEqual(history.rows[-1]["data"]["copy"], receipt["copy"])
+
+    @cost("tool")
+    def test_resume_after_cutover_delivers_staged_bytes_once(self):
+        self.publish_to_git()
         folder = self.file.with_suffix(".artifacts")
         folder.mkdir()
         item = folder / "input.txt"
@@ -586,6 +604,17 @@ class Intake(unittest.TestCase):
             self.assertEqual(first["definitionSha256"], original["definitionSha256"])
             self.assertEqual((self.root / "briefs/artifacts/sample/input.txt").read_bytes(), b"reviewed")
             self.assertEqual(delivery.apply(q, self.root, args, intake.prepare)["revision"], first["commit"])
+        self.check_receipts(first)
+
+    @cost("tool")
+    def test_amend_after_cutover_keeps_both_approval_revisions(self):
+        self.publish_to_git()
+        folder = self.file.with_suffix(".artifacts")
+        folder.mkdir()
+        (folder / "input.txt").write_bytes(b"reviewed")
+        first = self.approve(self.args("--artifacts", "yes"))
+        original = q.read(self.root)["entries"][0]["durableBrief"]
+        with patch.object(intake, "ACCEPTED", "planning/accepted"):
             update = self.args("--artifact-note", "See input.", "--reason", "Explain", operation="update")
             second = self.approve(update)
             self.assertEqual(second["copy"], first["copy"])
@@ -594,30 +623,30 @@ class Intake(unittest.TestCase):
             entry, = q.read(self.root)["entries"]
             self.assertEqual(entry["durableBrief"]["revision"], 2)
             self.assertEqual(entry["durableBrief"]["artifacts"]["router"], original["artifacts"]["router"])
-            self.assertFalse(peer.exists())
+            self.assertFalse((self.root / "planning/accepted/sample.md").exists())
             self.assertFalse((self.root / "planning/artifacts/sample").exists())
+        self.check_receipts(first, second)
+
+    @cost("tool")
+    def test_new_destination_produces_one_pinned_history(self):
+        self.publish_to_git()
+        with patch.object(intake, "ACCEPTED", "planning/accepted"):
             other = self.file.with_name("later.md")
             other.write_text("# Another objective\n\n## Stopping point\nDone.\n")
             other.with_suffix(".artifacts").mkdir()
             (other.with_suffix(".artifacts") / "data").write_text("other")
             later = self.args("--artifacts", "yes", name="later")
-            third = self.approve(later)
-            self.assertEqual(third["copy"], "planning/accepted/later.md")
+            receipt = self.approve(later)
+            self.assertEqual(receipt["copy"], "planning/accepted/later.md")
             self.assertEqual((self.root / "planning/artifacts/later/data").read_text(), "other")
-            self.assertEqual(delivery.finish(q, self.root, "later")["revision"], third["commit"])
-            reviewed = [row["definitionSha256"] for row in state.journal_rows(self.root) if "definitionSha256" in row]
-            self.assertEqual(reviewed, [r["definitionSha256"] for r in (first, second, third)])
-            self.assertEqual(self.commit.call_count, 3)
-            self.assertEqual(self.verify.call_count, 3)
-            self.assertEqual(queue_history.replay(state.journal_rows(self.root), q.read(self.root))["differences"], [])
-            for receipt in (first, second, third):
-                tree = intake_events.local_tree(self.root, receipt["commit"])
-                group = intake_events.Group(None)
-                intake_events.observe(group, tree, receipt["name"], receipt=receipt)
-                self.assertEqual([row["kind"] for row in group.rows], ["BriefDecisionRecorded", "BriefAdmitted"])
-                history = intake_events.Group(None)
-                intake_events.observe(history, tree, receipt["name"])
-                self.assertEqual(history.rows[-1]["data"]["copy"], receipt["copy"])
+            self.assertEqual(delivery.finish(q, self.root, "later")["revision"], receipt["commit"])
+        self.check_receipts(receipt)
+        # The name alone cannot confirm a receipt with the wrong path.
+        import intake_events
+        tree = intake_events.local_tree(self.root, receipt["commit"])
+        other_copy = dict(receipt, copy="briefs/accepted/later.md")
+        with self.assertRaisesRegex(ValueError, "no accepted"):
+            intake_events.observe(intake_events.Group(None), tree, "later", receipt=other_copy)
 
     def test_only_one_inbox_and_a_changed_destination_needs_a_new_preview(self):
         other = self.root / "planning/inbox/auto/ghost.md"
@@ -625,6 +654,12 @@ class Intake(unittest.TestCase):
         other.write_text("not watched")
         self.assertEqual(list(inbox.paths(self.root)), [("manual", self.file)])
         args = self.args()
+        peer = self.root / "planning/accepted/sample.md"
+        peer.parent.mkdir(parents=True)
+        peer.write_text("a namesake")
+        with self.assertRaisesRegex(q.Problem, "already exists"):    # before anything is reserved
+            self.preview(args)
+        peer.unlink()
         args.confirm = self.preview(args)["preview"]
         with patch.object(intake, "ACCEPTED", "planning/accepted"):
             with self.assertRaisesRegex(q.Problem, "stale"):

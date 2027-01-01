@@ -338,17 +338,18 @@ inventory. Intake still owns reading attachments, previewing the queue and reque
 The [host](factory/briefs/intake_delivery.py) retains the locks, staging, commit, verification and
 receipt. New definitions still use `briefs/accepted`. No second inbox, switch or live data move.
 
-The disposable test interrupts after reservation and before installing attachments. It removes the
+The recovery test interrupts after reservation and before installing attachments. It removes the
 draft, changes the destination for future definitions and resumes from staging. The old definition
-and its artifact router keep their approved bytes. An amendment and a new submission produce
-three revisions in total. Retries leave exactly three queue decisions and confirmations.
-The test substitutes the publisher and verifies the bytes in temporary Git commits.
+and its artifact router keep their approved bytes. Separate cases amend an existing definition
+and admit a new one at the new location. Retries leave one queue decision and one confirmation
+per revision. The tests substitute the publisher and verify the bytes in temporary Git commits.
 The [path rules](factory/base/brief_paths.py) distinguish an exact pin from a name lookup.
 Two branches changing one name under different roots require reconciliation.
 
 Before cutover, check [jobs after a brief](jobs/brief_source.py), [local inventories](factory/operational/local_inputs.py),
 [viewer invalidation](llm-dlc/tools/viewer_invalidations.py), [viewer paths](llm-dlc/tools/viewer_export/readers.py)
-and [watcher checks](factory/services/watcher_gate_git.py). Include isolated copies, guide and skill
+and [watcher checks](factory/services/watcher_gate_git.py). Include the [linter's records](lib/tools/source_lint.py),
+the [event demo](factory/older/event_demo.py), isolated copies, guide and skill
 callers, and historical jobs. The [move rehearsal](factory/services/rehearse_move.py) currently handles
 whole Python tool folders and the Rust workspace. It cannot split `factory/briefs` or relocate
 the watched inbox. Keep authoring and intake separate from execution prompts, and keep the old
