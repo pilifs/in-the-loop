@@ -5,13 +5,14 @@ from pathlib import Path
 import signal
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import uuid
 
 from engine.python import itl_plugins
 from factory.base import processes
-from factory.clients import agent_client, harness_decision, harness_execution as execution, harness_rehearsal, turn_ledger
+from factory.clients import agent_client, harness_decision, harness_execution as execution, harness_rehearsal, offline_transcript, turn_ledger
 from factory.clients.turn_ledger import Ledger, LedgerError, evidence, judge
 
 THREAD = "11111111-2222-4333-8444-555555555555"
@@ -329,6 +330,40 @@ class TheNextHost(Disposable):
         self.bind(thread="another")
         self.refused(lambda: rehearsal.resume(self.session, "another", "Something else.", *self.request), f"had conversation {THREAD}")
 
+    # guards: esc-763b9ffacdee4b62a254295ef9d6bbb4
+    def test_an_answer_that_was_passed_on_in_part_is_completed_and_not_repeated(self):
+        """The launcher of an offline worker passes on the tool results, the words and the result in three writes."""
+        def row(kind, *blocks, **more):
+            return dict(type=kind, thread_id=THREAD, message=dict(content=list(blocks)), **more)
+        calls = [dict(type="tool_use", id=name, name="Bash") for name in "ab"]
+        ends = [dict(type="tool_result", tool_use_id=name, is_error=name == "b") for name in "ab"]
+        amounts = dict(tool_results=[dict(call=1, status="completed"), dict(call=2, status="failed")],
+                       usage=dict(input_tokens=5, cache_creation_input_tokens=2, cache_read_input_tokens=1, output_tokens=3))
+        whole = [dict(type="system", subtype="init", thread_id=THREAD), *(row("assistant", call) for call in calls), row("user", *ends),
+                 row("assistant", dict(type="text", text="Done.")), dict(type="result", subtype="success", thread_id=THREAD, result="Done.", **amounts)]
+        def recovered(kept, phase="settled", tail=""):
+            self.session = str(uuid.uuid4())
+            rehearsal = self.rehearse("pi")
+            self.intent(rehearsal)
+            attempt = self.given()
+            attempt.write_text("".join(json.dumps(event) + "\n" for event in kept) + tail)
+            self.bind(client="pi", attempt=str(attempt), attemptId="made-up", status="ready", phase=phase)
+            with (patch.object(offline_transcript, "verified", return_value=(None, None, dict(attempt="made-up"), lambda: None)),
+                  patch.object(offline_transcript, "replay", return_value=(None, SimpleNamespace(history=whole[:5]))),
+                  patch.object(offline_transcript, "result_fields", return_value=amounts)):
+                found = rehearsal.settle(self.session)["completion"]
+            seen, = rehearsal.history(self.session)["attempts"]
+            return found["outcome"], found["reply"], [tool["outcome"] for tool in found["tools"]], seen["messages"], found["used"]["tokens"]
+        want = recovered(whole)
+        self.assertEqual(want[:4], ("answered", "Done.", ["completed", "failed"], 1))
+        for cut in range(3, len(whole)):
+            for tail in ("", json.dumps(whole[cut])[:-9]):  # between two writes, and in the middle of one
+                with self.subTest(cut, tail=bool(tail)):
+                    self.assertEqual(recovered(whole[:cut], tail=tail), want)
+        # Of a turn that failed the launcher passes on the result alone. What its open tools did stays unknown.
+        bad = whole[-1] | dict(subtype="error_during_execution", is_error=True, result="made up")
+        self.assertEqual(recovered(whole[:3], "failed")[2:], recovered([*whole[:3], bad], "failed")[2:])
+
     def test_an_uncertain_turn_is_held_and_nothing_gives_up_on_a_client_that_may_run(self):
         rehearsal = self.rehearse()
         self.intent(rehearsal)
@@ -382,7 +417,7 @@ class TheCommand(unittest.TestCase):
         for bad, code in ((None, 0), ("fails", 1)):
             with patch.object(harness_rehearsal, "rehearse", side_effect=rehearse), patch("builtins.print"):
                 self.assertEqual(harness_rehearsal.main([]), code)
-        self.assertEqual(len(cases), 2 * (4 * 7 + 2 + 6 + 5 + 2))
+        self.assertEqual(len(cases), 2 * (4 * 7 + 3 * 2 + 6 + 5 + 2))
         with patch.object(harness_rehearsal, "_rehearse", side_effect=execution.HarnessError("made up")):
             self.assertFalse(harness_rehearsal.rehearse("codex", "before send")["good"])
 

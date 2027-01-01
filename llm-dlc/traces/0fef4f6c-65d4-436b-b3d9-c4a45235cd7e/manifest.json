@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T01:07:50.343Z",
-  "duration_seconds": 753064,
+  "ended": "2027-01-01T01:12:10.125Z",
+  "duration_seconds": 753324,
   "stats": {
     "turns": 132,
-    "api_calls": 2638,
-    "tool_calls": 3442,
+    "api_calls": 2649,
+    "tool_calls": 3456,
     "tool_errors": 49,
     "compactions": 29,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5578,
-      "output_tokens": 4447065,
-      "cache_read_input_tokens": 850267003,
-      "cache_creation_input_tokens": 15467871
+      "input_tokens": 5600,
+      "output_tokens": 4464311,
+      "cache_read_input_tokens": 852519755,
+      "cache_creation_input_tokens": 15506327
     }
   },
   "tools": {
-    "Bash": 3380,
+    "Bash": 3394,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -458,24 +458,24 @@
     {
       "index": 29,
       "started": "2027-01-01T01:04:09.699Z",
-      "ended": "2027-01-01T01:07:50.343Z",
+      "ended": "2027-01-01T01:12:10.125Z",
       "turns": 0,
-      "api_calls": 8,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 13340,
-        "cache_read_input_tokens": 1182517,
-        "cache_creation_input_tokens": 168258
+        "input_tokens": 38,
+        "output_tokens": 30586,
+        "cache_read_input_tokens": 3435269,
+        "cache_creation_input_tokens": 206714
       },
-      "peak_context_tokens": 189809
+      "peak_context_tokens": 228265
     }
   ],
   "log": {
-    "sha256": "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07",
-    "bytes": 32829105,
-    "lines": 27506,
+    "sha256": "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6",
+    "bytes": 32961893,
+    "lines": 27617,
     "gzip_bytes": null,
-    "cutId": "e9ead159155393a20bc71c2bf1fd625bfc3a253dca60454b33666acc8bcc0f9c",
+    "cutId": "e67de9b26159c6f93580a53c5064662c26109bc89531bbaca5b73881fe1add49",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2424,6 +2424,14 @@
       "summary": "Never take a missing file as proof that a turn was not sent",
       "body": "Two turns that end the same way in the same second leave the same record of an end. If the later one then lost its stream, it read as a start that had failed, and the turn could have been sent twice. la-r found this in the review.\n\nA file that is missing can always be a file that was lost. So once the launcher has marked a turn it is never called unsent, whatever else is there. A client that could not be started now holds its session as well. The ledger no longer keeps the last end from before a turn, because nothing rests on it any more.\n\nVerified with 29 quick tests, la-r's three scripts, 51 rehearsed cases, a compaction between two turns on three stand-ins, all saved replays and 52 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07"
+    },
+    {
+      "change_id": "rmyksnuupuuopkszqwsoznqmqpposokk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete a half passed-on answer instead of repeating it",
+      "body": "The launcher of an offline worker passes on the tool results, the closing words and the result in three writes. If it died between them, the recovery added all three again, so a tool call and a message were counted twice. la-r found this after the handoff. It is recorded as esc-763b9ffacdee4b62a254295ef9d6bbb4.\n\nThe recovery now adds only what the kept stream lacks. For a turn that failed it adds the result alone, as the launcher does. The rehearsal cuts after each of these writes and compares tools and messages too. The version before this one fails exactly the four new cases.\n\nThe earlier messages of this series speak of 51 rehearsed cases. That count was wrong: there were 43, and now there are 47.\n\nVerified with 30 quick tests, la-r's four scripts, all 47 rehearsed cases, all saved replays and 57 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6"
     }
   ],
   "logs": {
@@ -4278,6 +4286,15 @@
       "lines": 27506,
       "gzip_bytes": null,
       "cutId": "e9ead159155393a20bc71c2bf1fd625bfc3a253dca60454b33666acc8bcc0f9c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6": {
+      "url": null,
+      "bytes": 32961893,
+      "lines": 27617,
+      "gzip_bytes": null,
+      "cutId": "e67de9b26159c6f93580a53c5064662c26109bc89531bbaca5b73881fe1add49",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

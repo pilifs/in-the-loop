@@ -287,7 +287,10 @@ def close(ledger: Ledger, state: Path, intent: dict, facts: dict, how: str, *, c
 
 
 def _worker_end(client, state, session, cwd, subtype):
-    """What the launcher would have passed on at the end, from the worker's own verified record. Nothing if that one has a gap."""
+    """What the launcher had still to pass on at the end, from the worker's own verified record. Nothing if that one has a gap.
+
+    It writes the results of the tools, the closing words and the result one after the other, and for a turn that did not
+    succeed the result alone. So each of them may be there already."""
     from factory.clients import offline_transcript
     try:
         bound = json.loads((state / f"{session}.json").read_text())
@@ -299,16 +302,21 @@ def _worker_end(client, state, session, cwd, subtype):
         amounts = offline_transcript.result_fields(client, session, cwd, state, bound["attemptId"])
         said = [block["text"] for row in history if row.get("type") == "assistant" and isinstance(row["message"]["content"], list)
                 for block in row["message"]["content"] if block.get("type") == "text"]
-        calls = [block["id"] for event in _lines(state, session, Path(bound["attempt"]).name) if event.get("type") == "assistant"
-                 for block in event["message"]["content"] if block.get("type") == "tool_use"]
-    except (agent_client.Problem, OSError, ValueError, KeyError, TypeError, AttributeError):
+        kept = [(event["type"], block) for event in _lines(state, session, Path(bound["attempt"]).name) if event.get("type") in ("assistant", "user")
+                for block in event["message"]["content"]]
+        calls = [block["id"] for _, block in kept if block.get("type") == "tool_use"]
+        ends = [dict(type="tool_result", tool_use_id=calls[result.get("call", position) - 1], is_error=result["status"] != "completed")
+                for position, result in enumerate(amounts.get("tool_results", ()), 1)]
+    except (agent_client.Problem, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
         return []
     about, good = dict(client=client, thread_id=bound["thread"]), subtype == "success"
-    ends = [dict(type="tool_result", tool_use_id=call, is_error=result["status"] != "completed")
-            for call, result in zip(calls, amounts.get("tool_results", ()), strict=False)]
-    text = [dict(type="text", text=said[-1])] if good and said else []
-    return [dict(about, type="user", message=dict(content=ends)), dict(about, type="assistant", message=dict(content=text)),
-            dict(about, type="result", subtype=subtype, is_error=not good, result=said[-1] if text else None, **amounts)]
+    words = said[-1] if good and said else None
+    more = []
+    if good and not any(kind == "user" for kind, _ in kept):
+        more.append(dict(about, type="user", message=dict(content=ends)))
+    if words is not None and not any(block.get("type") == "text" for _, block in kept):
+        more.append(dict(about, type="assistant", message=dict(content=[dict(type="text", text=words)])))
+    return [*more, dict(about, type="result", subtype=subtype, is_error=not good, result=words, **amounts)]
 
 
 def _lines(state, session, name):

@@ -1,0 +1,43 @@
+{
+  "id": "esc-763b9ffacdee4b62a254295ef9d6bbb4",
+  "date": "2027-01-01",
+  "head": "6b860d15442a0912ac7faca52e01afdf256a8adf",
+  "firstFailure": "6b860d15442a0912ac7faca52e01afdf256a8adf",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "247214e068b04299823467a70fa79a8a",
+  "detectingRun": "unknown",
+  "paths": [
+    "factory/clients/turn_ledger.py",
+    "factory/clients/harness_rehearsal.py"
+  ],
+  "component": "Recovery of an interrupted turn",
+  "evidence": "factory/clients/README.md#what-an-interrupted-turn-proves",
+  "strategy": "turn-recovery",
+  "symptom": "An offline worker's answer that had been passed on in part was settled with its tool call, or its tool call and its message, counted twice.",
+  "next": "Compare tools and messages as well in the first recovery of a real worker.",
+  "expected": "The recovered answer has each tool call and each message once, wherever the launcher stopped.",
+  "invariant": "Recovery adds only what the kept stream lacks.",
+  "cause": "The launcher writes the tool results, the closing words and the result one after the other. The recovery looked only for the result and added all three.",
+  "miss": "missing scenario",
+  "whyMissed": "The rehearsal cut the stream only before the first of the three, and compared launches, endings, words and tokens but no tools or messages.",
+  "lesson": "Cut a sequence of writes after each of them, and compare everything that the recovery rebuilds.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "factory/clients/README.md#what-an-interrupted-turn-proves",
+    "failure": "Cut after the tool result it had two tools, and cut after the closing words two tools and two messages.",
+    "fixed": "One tool and one message at every cut."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_turn_ledger.py::TheNextHost.test_an_answer_that_was_passed_on_in_part_is_completed_and_not_repeated",
+      "strategy": "unit",
+      "claim": "Each cut between the worker's last writes gives the same answer, tools, messages and tokens.",
+      "control": "The whole stream gives that answer too, and a failed turn gets its result alone.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "factory/clients/README.md#what-an-interrupted-turn-proves"
+      }
+    }
+  ]
+}

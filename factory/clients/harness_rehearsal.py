@@ -33,7 +33,9 @@ CASES = {
     "the host alone dies": ("working", False),
     "settled, not acknowledged, first turn": ("settled", True), "settled, not acknowledged": ("settled", False),
     "settled, known to the worker alone": ("unreceipted", False),
+    "settled, cut off after its tool": ("tool-passed-on", False), "settled, cut off after its words": ("words-passed-on", False),
 }
+PASSED_ON = {"unreceipted": 0, "tool-passed-on": 1, "words-passed-on": 2}  # how many of the worker's last three rows were written
 # Turns that end badly while their host looks on: the stand-in's script, whether it is a first turn, and the outcome.
 ENDINGS = {
     "fails": ("fail", False, "failed"), "stream breaks off": ("truncated", False, "failed"),
@@ -42,7 +44,7 @@ ENDINGS = {
 }
 OFFLINE = agent_client.OFFLINE_CLIENTS
 # The other clients have no such script, or no worker that keeps a record of its own.
-ONLY = {"is not signed in": ("codex",), "settled, known to the worker alone": OFFLINE,
+ONLY = {"is not signed in": ("codex",), **dict.fromkeys(tuple(CASES)[-3:], OFFLINE),
         **{name: CLIENTS[:2] for name in ("fails", "stream breaks off", "another conversation", "is stopped before a name")}}
 # What one turn of a stand-in counts, and for how many turns each case has to come to. Codex counts by turns begun, so its
 # next count holds a lost turn as well. agy adds nothing for a turn that it didn't finish.
@@ -50,7 +52,7 @@ UNIT = {"codex": dict(input=400, cache_read=600, cache_write=0, output=40, reaso
         **dict.fromkeys(OFFLINE, dict(input=4003, cache_read=0, cache_write=0, output=203, reasoning=0))}
 TURNS = {"before send, first turn": (1, 1, 1), "before send": (2, 2, 2), "delivered, no conversation named": (1, 1, 0), "delivered": (3, 2, 1),
          "the host alone dies": (3, 2, 2), "settled, not acknowledged, first turn": (2, 2, 2), "settled, not acknowledged": (3, 3, 3),
-         "settled, known to the worker alone": (None, None, 3), "fails": (3, 2), "stream breaks off": (3, 2), "another conversation": (2, 2),
+         **dict.fromkeys(tuple(CASES)[-3:], (None, None, 3)), "fails": (3, 2), "stream breaks off": (3, 2), "another conversation": (2, 2),
          "is stopped": (3, 2, 2), "is stopped before a name": (1, 1), "is not signed in": (1,)}
 
 
@@ -86,17 +88,20 @@ def die(client, base, session, thread, script, point):
     if point == "unreceipted":
         reached(turn, lambda event: event.get("subtype") == "init")
         kept = binding.read_bytes()
-    if point in ("settled", "unreceipted"):
+    if point == "settled" or point in PASSED_ON:
         turn.process.wait()
         turn._reader.join()
     elif script == "silent":
         until(lambda: rehearsal.launches() > before)
     else:
         reached(turn, lambda event: event.get("type") == "assistant" if client in OFFLINE else event.get("subtype") == "init")
-    if kept:  # as if the launcher had gone just before it took the worker's receipt. It passes the answer on after that
-        attempt = Path(json.loads(kept)["attempt"])
+    # As if the launcher had gone just before it took the worker's receipt, or while it passed the answer on after that.
+    if point in PASSED_ON:
+        attempt = Path(json.loads(binding.read_text())["attempt"])
         rows = attempt.read_text().splitlines(keepends=True)
-        attempt.write_text("".join(rows[:next(i for i, row in enumerate(rows) if json.loads(row)["type"] == "user")]))
+        first = next(i for i, row in enumerate(rows) if json.loads(row)["type"] == "user")
+        attempt.write_text("".join(rows[:first + PASSED_ON[point]]))
+    if kept:
         binding.write_bytes(kept)
     if point == "delivered":
         end_all(rehearsal, session, launcher)
@@ -243,9 +248,11 @@ def _rehearse(client, name):
             ended = None if steps[-1] == "held" else again("Another made-up task.").finish()
         report = rehearsal.history(session)
         results = [a["outcome"] for a in report["attempts"]]
+        # Every answered turn did the same work, so its tools and messages are counted alike, also in a recovered one.
+        work = {json.dumps([a["messages"], [tool["outcome"] for tool in a["tools"]]]) for a in report["attempts"] if a["outcome"] == "answered"}
         row = dict(client=client, case=name, steps=steps, launched=launched, launches=rehearsal.launches(), turns=len({a["turn"] for a in report["attempts"]}),
                    outcomes=results, used=report["used"], tokens=report["used"]["tokens"], complete=report["used"]["complete"],
-                   endings=rehearsal.endings() - good, gaps=report["gaps"], blocked=blocked, once=once, exact=exact,
+                   endings=rehearsal.endings() - good, gaps=report["gaps"], blocked=blocked, once=once, exact=exact, alike=len(work) < 2,
                    ended=ended and ended["outcome"], same=ended is None or thread is None or ended["thread"] == thread, facts=facts)
         want = expected(client, name)
         return dict(row, want=want, good=row == {**row, **want})
@@ -257,11 +264,11 @@ def expected(client, name):
     point, first = CASES[name]
     offline, before = client in OFFLINE, 0 if first else 1
     good = ["answered"] * before
-    common = dict(blocked=True, once=True, exact=True, same=True, gaps=[], ended="answered", tokens=tokens(client, name), endings=1, complete=True)
+    common = dict(blocked=True, once=True, exact=True, alike=True, same=True, gaps=[], ended="answered", tokens=tokens(client, name), endings=1, complete=True)
     if point == "before-send":
         return dict(common, steps=["unsent", "sent again"], launched=before, launches=before + 1, turns=before + 1,
                     outcomes=[*good, "not-started", "answered"])
-    if point in ("settled", "unreceipted"):
+    if point == "settled" or point in PASSED_ON:
         return dict(common, endings=2 if point == "settled" else 1, steps=["settled"], launched=before + 1, launches=before + 2, turns=before + 2, outcomes=[*good, "answered", "answered"])
     if point == "working":
         # Only an offline worker gives a stopped turn a closing result. Pi has no count for it.
