@@ -2005,6 +2005,32 @@ python3 lib/tools/test_costs.py run FILE ...       # the quick tests of these Py
 python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history: only when the user says so
 ```
 
+### Run a fixture or its real check
+
+Use `python3 factory test strategy slow-test-restructure --full` to list declared pairs.
+A fixture substitutes the named dependency. For example, the small move uses a four-file
+checkout and still calls Git. The Pact real path generates fresh studies with its offline
+responder. Both modes use the test runner's isolated environment.
+
+```sh
+python3 lib/tools/test_costs.py run --case slow-test-restructure/submission-dates --mode both --dry-run
+python3 lib/tools/test_costs.py run --strategy slow-test-restructure --mode fixture --quick-only --dry-run
+```
+
+The same flags work with `python3 factory test run`. Choose either a case or a strategy,
+and a mode of `fixture`, `real` or `both`. Omit `--dry-run` to run within permission. Leave
+out files, other selection options and `--slow`. A quick-only request refuses the whole
+selection if a required member would exceed the quick limit. It has no automatic suites
+or random draw. Respect the [one named slower method rule](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+
+The worker checks exact names before class setup. Missing, duplicate and skipped members
+fail a focused run. In `run.json` and Factory's `--json` output, `fixtureSelection` gives
+the common claim, both identities, eligibility and outcomes per attempt. Each method has
+its own history. File seconds include startup and are shared across the file's methods.
+A focused run covers neither a changed series nor replays. Keep the independent real
+guards and require their exact evidence on the verified revision. To declare a pair,
+see [test strategies](../llm-dlc/regressions/README.md#choose-a-strategy).
+
 ### How changed tests are selected
 
 Only passing methods add timing samples. A failure or skip keeps the method's previous samples.

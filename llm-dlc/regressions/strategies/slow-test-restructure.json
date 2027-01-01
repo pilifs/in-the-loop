@@ -18,7 +18,11 @@
         "jobs/test_view.py::AJobsSubmissionTime.test_mock_submission_dates"
       ],
       "reason": "The same output assertions run on fixed job and receipt values. Real submission and collection establish whether the values reach each command.",
-      "alternative": "jobs/test_view.py::AJobsSubmissionTime.test_is_beside_its_id_in_the_view_the_status_and_the_report"
+      "alternative": "jobs/test_view.py::AJobsSubmissionTime.test_is_beside_its_id_in_the_view_the_status_and_the_report",
+      "fixture": {
+        "id": "submission-dates",
+        "boundary": "job submission and collection"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -27,7 +31,11 @@
         "jobs/test_view.py::EveryJobHasOneStateAndItsReason.test_mock_domain_landings"
       ],
       "reason": "An in-memory branch and merge distinguish presence from ancestry. The Git check also reads the jobs and the first-parent log.",
-      "alternative": "jobs/test_view.py::EveryJobHasOneStateAndItsReason.test_both_job_formats_wait_for_all_domain_landings_and_share_one_frozen_source"
+      "alternative": "jobs/test_view.py::EveryJobHasOneStateAndItsReason.test_both_job_formats_wait_for_all_domain_landings_and_share_one_frozen_source",
+      "fixture": {
+        "id": "domain-landings",
+        "boundary": "Git history and the frozen job source"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -36,7 +44,11 @@
         "llm-dlc/tools/test_writer_staging.py::PrivateResults.test_mock_collector_outputs"
       ],
       "reason": "Use controlled blobs and a real local diff. Reopening a canonical commit, the five-output conflict case and protecting the consumer require a real writer.",
-      "alternative": "llm-dlc/tools/test_writer_staging.py::PrivateResults.test_export_reopens_the_selected_receipt_without_overwriting_the_consumer"
+      "alternative": "llm-dlc/tools/test_writer_staging.py::PrivateResults.test_export_reopens_the_selected_receipt_without_overwriting_the_consumer",
+      "fixture": {
+        "id": "collector-outputs",
+        "boundary": "canonical writer receipts and output export"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -45,7 +57,11 @@
         "llm-dlc/tools/test_writer_staging.py::PrivateResults.test_mock_review_requires_the_exact_collector"
       ],
       "reason": "Count calls at the requalification boundary. Only the real writer checks producer ownership and model reuse.",
-      "alternative": "llm-dlc/tools/test_writer_staging.py::PrivateReviews.test_stage_reuse_and_publish_both_cases_from_their_collectors"
+      "alternative": "llm-dlc/tools/test_writer_staging.py::PrivateReviews.test_stage_reuse_and_publish_both_cases_from_their_collectors",
+      "fixture": {
+        "id": "review-identity",
+        "boundary": "writer requalification and model reuse"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -54,7 +70,11 @@
         "factory/test_layout.py::Rehearsal.test_mock_package_keeps_public_imports_and_refuses_a_collision"
       ],
       "reason": "A tiny tracked package exercises Git and Python imports. Only the whole checkout has all the service lists and consumers.",
-      "alternative": "factory/test_layout.py::Rehearsal.test_a_whole_folder_of_this_checkout_can_move"
+      "alternative": "factory/test_layout.py::Rehearsal.test_a_whole_folder_of_this_checkout_can_move",
+      "fixture": {
+        "id": "folder-move",
+        "boundary": "the full checkout and its import graph"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -63,7 +83,11 @@
         "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_pact_source_must_match_its_parent"
       ],
       "reason": "Only a matching parent may reach reconstruction. The full study opens the generated parent and checks its evidence links.",
-      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_authority_and_card"
+      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_authority_and_card",
+      "fixture": {
+        "id": "pact-source",
+        "boundary": "fresh offline Pact generation and its parent study"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -72,7 +96,11 @@
         "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_spread_size"
       ],
       "reason": "The input isolates the decision. The offline study also checks the schedule, earlier rounds and decoding of fresh output.",
-      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_reject_wrong_size_for_spread_check"
+      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_reject_wrong_size_for_spread_check",
+      "fixture": {
+        "id": "spread-size",
+        "boundary": "the generated Pact audit table"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -81,7 +109,11 @@
         "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_replay_stops_at_an_unseen_input"
       ],
       "reason": "The input isolates the decision. The offline study also checks the schedule, earlier rounds and decoding of fresh output.",
-      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_replay_and_reopen"
+      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_replay_and_reopen",
+      "fixture": {
+        "id": "pact-replay",
+        "boundary": "reopening an offline Pact study"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -90,7 +122,11 @@
         "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_unaligned_proposal_preserves_the_incumbent"
       ],
       "reason": "The input isolates the decision. The offline study also checks the schedule, earlier rounds and decoding of fresh output.",
-      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_veto_preserves_a_checked_incumbent_when_the_proposal_is_unaligned"
+      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_veto_preserves_a_checked_incumbent_when_the_proposal_is_unaligned",
+      "fixture": {
+        "id": "pact-veto",
+        "boundary": "proposal evidence from generated Pact rounds"
+      }
     },
     {
       "strategy": "deterministic test",
@@ -99,7 +135,11 @@
         "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_page_escapes_private_text"
       ],
       "reason": "The input isolates the decision. The offline study also checks the schedule, earlier rounds and decoding of fresh output.",
-      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_page_escapes_private_text"
+      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_page_escapes_private_text",
+      "fixture": {
+        "id": "pact-page",
+        "boundary": "compacted events from generated Pact rounds"
+      }
     }
   ]
 }

@@ -24,6 +24,7 @@ os.environ["VERIFY_MACHINE_CONFIG"] = ""
 os.environ.setdefault("ITL_ORIGINALS_OFF", "1")
 import test_formats  # noqa: E402
 from test_formats import DESCRIPTION, Repo  # noqa: E402
+from fixtures.submission_dates import SubmissionDates  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -343,7 +344,7 @@ class View(unittest.TestCase):
         return json.loads(proc.stdout), proc.returncode
 
 
-class AJobsSubmissionTime(View):
+class AJobsSubmissionTime(SubmissionDates, unittest.TestCase):
     """An id is stable, so the time it begins with is when its request was first written: when the job was submitted
     is said beside it (the pin job `20261201-170000-...` was submitted at 19:33Z on 2026-12-02)."""
 
@@ -361,48 +362,16 @@ class AJobsSubmissionTime(View):
                          {today: submitted, reused: "2031-12-02T19:33:10+00:00"})
 
     def test_mock_submission_dates(self):
-        from types import SimpleNamespace
         import pipeline
 
-        today, reused = "20311202-090000-first", "20311201-090000-second"
-        at = "2031-12-02T09:00:00+00:00"
-        jobs, receipts = [], []
-        for ident, title, when in ((today, "Submitted when its id says", at),
-                                   (reused, "Made again from an earlier request", "2031-12-02T19:33:10+00:00")):
-            spec = dict(title=title, submitted={"at": when})
-            jobs.append({**pipeline.submission_fields(ident, spec), **spec, "state": "queued"})
-            receipts.append(dict(id=ident, title=title, job={"spec": spec}, status="passed", summary="done",
-                                 steps=[], attention=[], outputs=[], operationalReasons=[], sourceCommit="a" * 40, finishedAt=when))
-        view = dict(jobs=jobs, snapshot={"revision": "a" * 40})
-        status = "\n".join(pipeline.legacy_rows(view)["pending"])
-
-        def render(fmt):
-            out = io.StringIO()
-            with mock.patch.object(pipeline, "load_results", return_value=receipts), contextlib.redirect_stdout(out):
-                self.assertEqual(pipeline.cmd_report(SimpleNamespace(format=fmt, ids=[])), 0)
-            return out.getvalue()
-
-        self.check_dates(today, reused, at, view, status, render("markdown"), json.loads(render("json")))
+        self.check_dates(*self.from_receipts())
+        today = "20311202-090000-first"
         self.assertEqual(pipeline.submitted_note(today, None), "")
         self.assertEqual(pipeline.submitted_note(today, {"at": "2031-12-01T23:30:00-03:00"}), "submitted 2031-12-02 02:30Z")
 
     @cost("tool")
     def test_is_beside_its_id_in_the_view_the_status_and_the_report(self):
-        repo = self.repo()
-        today = repo.submit2("Submitted when its id says", "build", "--run", "true")
-        reused = repo.submit2("Made again from an earlier request", "build", "--run", "true")
-        job = repo.job(reused)
-        job["submitted"]["at"] = "2031-12-02T19:33:10+00:00"
-        repo.job_path(reused).write_text(json.dumps(job, indent=2) + "\n")
-        revision = repo.commit("jobs")
-        # Compare against the submitted revision, even if collection changes the working files.
-        original = subprocess.check_output(["git", "show", f"{revision}:{repo.job_rel(today)}"], cwd=repo.dir)
-        view, _ = self.view(repo)
-        status = repo.pipeline("status", "--rev", "HEAD").stdout
-        repo.pipeline("run", "--rev", "HEAD")
-        repo.pipeline("collect")
-        self.check_dates(today, reused, json.loads(original)["submitted"]["at"], view, status,
-                         repo.pipeline("report").stdout, json.loads(repo.pipeline("report", "--format", "json").stdout))
+        self.check_dates(*self.from_jobs())
 
 
 class EveryJobHasOneStateAndItsReason(View):

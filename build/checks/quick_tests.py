@@ -588,7 +588,13 @@ def omissions(filtered, partition, guards, named):
 def expected(run, known):
     """What each test in a run of one file should take."""
     left = set(run[2].get("ITL_TESTS_LEFT_OUT", "").split("\n"))
-    return {test: min(took) for test, took in known.get(run[0], {}).items() if test not in left}
+    times = known.get(run[0], {})
+    if "--exact" in run[1]:
+        names = run[2]["ITL_TESTS_ONLY"].splitlines()
+        if not names or not all(names):
+            raise ValueError("empty focused selection")
+        return {test: min(times.get(test, [0])) for test in names}
+    return {test: min(took) for test, took in times.items() if test not in left}
 
 
 # The three suites specified for separate reporting. Adding a file to EVERYWHERE must not move it
@@ -609,8 +615,9 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
     for file, _, env, _ in runs:
         if file.endswith(".py") and file not in whole:
             left = set(env.get("ITL_TESTS_LEFT_OUT", "").split("\n"))
+            only = set(env.get("ITL_TESTS_ONLY", "").splitlines())
             high = {name: min(times) for name, times in known.get(file, {}).items()
-                    if name not in left and len(times) == TRIES and min(times) > LIMIT}
+                    if name not in left and (not only or name in only) and len(times) == TRIES and min(times) > LIMIT}
             if high:
                 candidates[file] = high
     if not candidates:
@@ -800,6 +807,11 @@ def parts(run, known, most):
             min(groups, key=lambda group: sum(group.values()))[piece] = pieces[piece]
         # Times can round to zero and leave groups empty. An empty ONLY would run the whole file.
         first, *others = (group for group in groups if group)
+        if others and "--exact" in run[1]:
+            # Keep class setup together, but expand only within the requested methods.
+            return [(sum(group.values()), {"ITL_TESTS_ONLY": "\n".join(
+                test for test in took if test in group or test.rpartition(".")[0] + ".*" in group)})
+                    for group in (first, *others)]
         if others:
             elsewhere = {test for group in others for test in group}
             left = {*env.get("ITL_TESTS_LEFT_OUT", "").split("\n"), *elsewhere} - {""}

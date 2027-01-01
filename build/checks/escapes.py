@@ -323,7 +323,13 @@ def strategy(root, query=None):
     if not rows and groups:
         rows = [r for r in all_rows if r.get("strategy") in {g["id"] for g in groups}]
     data = health(root, rows)
+    if any("unpairedGuards" in g for g in groups):
+        from build.checks import fixture_selection
+        import quick_tests
+        problems = quick_tests.TimingProblems()
+        fixture_selection.timings(groups, quick_tests.times(root=root, problems=problems), problems)
     reviewed = {place for g in catalog.values() for c in g["claims"] for place in recorded_places(c["selector"])}
+    reviewed.update(claim_strategy.fixture_index(catalog)[1])
     scopes = recorded_places(scope) if scope else ()
     legacy = []
     for lang in ("python", "rust"):

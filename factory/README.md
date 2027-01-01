@@ -199,6 +199,19 @@ Use the original log, `--full` or the `quickStop` lines in `--json` (`tests.quic
 Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
 with an already permitted timing file. If none is available, report the block and ask for direction.
 
+For a declared pair, use `python3 factory test strategy slow-test-restructure --full` to
+find the case ID and the dependency each fixture replaces. Preview from the repository root.
+
+```sh
+python3 factory test run --case slow-test-restructure/submission-dates --mode both --dry-run
+python3 factory test run --strategy slow-test-restructure --mode fixture --dry-run --full
+```
+
+Choose `fixture`, `real` or `both`. Omit `--dry-run` to execute within the assignment.
+A focused run starts only those methods. A missing or skipped member fails the request.
+See [focused checks](../lib/README.md#run-a-fixture-or-its-real-check) for coverage and
+the `fixtureSelection` field of `--json`. Keep the changed check and its replays.
+
 An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`
 revision named in the answer, then repeat the [same preview](../lib/README.md#how-changed-tests-are-selected).
 

@@ -700,8 +700,13 @@ def requested_limits(lines, data, python_jobs, only):
 
 @command("test run", START, replaces=["test_costs.py run --changed"])
 def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False, no_slow_exceptions=False,
-              python_jobs: "N" = None, only: "python" = None):
-    """The quick tests that a change reaches, or those of the test files you name.
+              python_jobs: "N" = None, only: "python" = None, case: "STRATEGY/ID" = None,
+              strategy: "ID" = None, mode: "MODE" = None, dry_run=False):
+    """Run quick tests for a change or files, or select a declared fixture pair.
+
+    Use --case STRATEGY/ID or --strategy ID with --mode fixture, real or both. Preview with --dry-run.
+    A focused run requires every selected method to execute. It covers no changed series or replays.
+    The same quick-only limits apply. Only one named slower test is allowed once when directly applicable.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
     longer and the whole recorded history. Only the user decides when those run. A named whole suite bypasses filtering.
@@ -720,9 +725,28 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
         raise Refused("name test files, or choose by the change with --from, --only python or --slow", WRONG)
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
-    done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions, python_jobs, only), slow=True)
-    lines = said(done, time.monotonic() - began, failures_first=True)
+    focused = any(v is not None for v in (case, strategy, mode))
+    if focused:
+        if (files or from_ is not None or slow or only is not None or bool(case) == bool(strategy)
+                or mode not in ("fixture", "real", "both")):
+            raise Refused("Use --case STRATEGY/ID or --strategy ID with --mode fixture, real or both on its own.", WRONG)
+        which = ("--case" if case else "--strategy", case or strategy, "--mode", mode)
+    flags = quick_flags(quick_only, no_slow_exceptions, python_jobs, only)
+    done = tool(RUNNER, "run", *which, *flags, *(["--dry-run"] if dry_run else []), slow=not dry_run)
     report = account(done.text)
+    if dry_run or focused:
+        lines = []
+        for row in done.text.splitlines():
+            if row.startswith("ITL fixture selection ") and "run" not in report:
+                report["fixtureSelection"] = json.loads(row.removeprefix("ITL fixture selection "))
+            elif not row.startswith(("ITL test evidence ", "ITL test run ", "ok   ")):
+                lines.append(row)
+        status = report.get("outcome") or ("Refused" if done.code else "Preview")
+        if done.code and "run" not in report and lines:
+            status += " · " + lines.pop()
+        lines.insert(0, f"{status} · {done.log}")
+    else:
+        lines = said(done, time.monotonic() - began, failures_first=True)
     requested_limits(lines, report, python_jobs, only)
     details = keep_refusal(done, report)
     if not done.code and (run := saved_run(done.text, report)):
