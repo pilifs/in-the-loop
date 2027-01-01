@@ -13,7 +13,7 @@
   "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
   "symptom": "Two couriers saw a pending command. The later reservation check reported an earlier attempt instead of observing the first courier taking the command. A retry passed.",
   "expected": "A concurrent claim ends the second offer without sending, even when the first transport times out.",
-  "evidence": "factory/services/dispatch_delivery.py",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#concurrent-work",
   "next": "A concurrent claim ends the second offer without sending, even when the first transport times out.",
   "strategy": "dispatch-collection",
   "miss": "test left out",
@@ -26,7 +26,7 @@
       "strategy": "tool",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/services/dispatch_delivery.py"
+        "evidence": "llm-dlc/loops/slow-audit-results.md#concurrent-work"
       }
     }
   ],

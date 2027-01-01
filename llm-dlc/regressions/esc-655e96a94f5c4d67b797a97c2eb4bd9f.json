@@ -13,7 +13,7 @@
   "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
   "symptom": "Reading an arithmetic random-method summary as per-claim results stopped the history scan with a missing answers key.",
   "expected": "Read the documented aggregate control result separately from per-claim answers. Reject unrecognized or inconclusive summaries.",
-  "evidence": "replays/experiments/component.py",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons",
   "next": "Read the documented aggregate control result separately from per-claim answers. Reject unrecognized or inconclusive summaries.",
   "guards": [
     {
@@ -23,7 +23,7 @@
       "strategy": "unit",
       "demonstration": {
         "kind": "historical",
-        "evidence": "replays/experiments/component.py"
+        "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons"
       }
     }
   ],
@@ -35,7 +35,7 @@
   "whyMissed": "Saved cases start after history has been read and cannot exercise the record reader.",
   "differential": {
     "kind": "historical",
-    "evidence": "replays/experiments/component.py",
+    "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons",
     "failure": "A random-method summary without a per-claim answers map raised KeyError.",
     "fixed": "The reader compared 970 records with only the five previously explained differences. Empty rows and unexpected disagreements stop the comparison."
   },

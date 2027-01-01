@@ -13,7 +13,7 @@
   "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
   "symptom": "One hundred recorded decisions differed in a workspace without the runner attempt files. The first nineteen compared in the main checkout agreed.",
   "expected": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
-  "evidence": "replays/starts/component.py",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons",
   "next": "Check starts against the primary attempts directory at the next authorized integrated history run.",
   "guards": [
     {
@@ -23,7 +23,7 @@
       "strategy": "unit",
       "demonstration": {
         "kind": "historical",
-        "evidence": "replays/starts/component.py"
+        "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons"
       }
     }
   ],
@@ -36,7 +36,7 @@
   "fix": "c1477388d5f9dd2e34384a643a528204974bd45e",
   "differential": {
     "kind": "historical",
-    "evidence": "replays/starts/component.py",
+    "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons",
     "failure": "The previous reader combined shared decisions with an absent private attempts directory, giving 100 differences.",
     "fixed": "The fixture requires the primary attempts directory. Separately, all 100 audited decisions matched the recorded ITL answers. A fresh end-to-end history probe timed out at 300 seconds."
   },

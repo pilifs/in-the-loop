@@ -13,7 +13,7 @@
   "detectingRun": "b170e2a70a2942909938f6f2fd12f2a7",
   "symptom": "The journal failure at binding returned a partial confirmed attempt on first execution and a complete attempt on retry.",
   "expected": "A test of missing journal writes reopens just the two attempts of the scenario under test.",
-  "evidence": "factory/test_turn_recording.py",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#concurrent-work",
   "next": "Isolate the attempts and session binding together.",
   "sightings": [
     {
@@ -31,7 +31,7 @@
       "strategy": "unit",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/test_turn_recording.py"
+        "evidence": "llm-dlc/loops/slow-audit-results.md#concurrent-work"
       }
     }
   ],
@@ -43,7 +43,7 @@
   "whyMissed": "When both second attempts got the same filename the older one was hidden by the new one.",
   "differential": {
     "kind": "historical",
-    "evidence": "factory/test_turn_recording.py",
+    "evidence": "llm-dlc/loops/slow-audit-results.md#concurrent-work",
     "failure": "Two first attempts passed only on retry. With another file numbered 002 at a different timestamp, the recovery check does not treat 001 as the latest.",
     "fixed": "In an isolated attempts directory, 001 is the latest before the new 002. All simulated failure points retain their original checks."
   }
