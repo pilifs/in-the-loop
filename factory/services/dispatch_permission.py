@@ -11,9 +11,9 @@ from factory.base import pairing
 from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, identity, require
-from .dispatch_files import read_file
-from .dispatch_signing import KEYGEN, Verifier
-from .pair_dispatch import CONTROL, guards, roster, still_current
+from factory.services.dispatch_files import read_file
+from factory.services.dispatch_signing import KEYGEN, Verifier
+from factory.services.pair_dispatch import CONTROL, guards, roster, still_current
 
 PERMISSION = "dispatch/permission"
 HOURS = 72
@@ -82,7 +82,7 @@ def signer(d, name, generation, prefix, verifier):
 
 
 def signed(d, grant):
-    from . import dispatch_approval as terminal
+    from factory.services import dispatch_approval as terminal
     raw = canonical(grant)
     signature = terminal.sign(d, raw)
     terminal.foreground()
@@ -91,7 +91,7 @@ def signed(d, grant):
 
 
 def open_channel(d, hours, requested):
-    from . import dispatch_approval as terminal
+    from factory.services import dispatch_approval as terminal
     terminal.foreground()
     require(d.programs is not None and type(hours) is int and 1 <= hours <= HOURS, "open for 1 to 72 hours")
     sender, who, snapshot = origin(d)
@@ -105,7 +105,7 @@ def open_channel(d, hours, requested):
                      origin=sender, seats=names, start=start, until=end, control=control,
                      generation=generation+1, public=public, signer=path.name)
         if previous:
-            from .dispatch_wait import pending_chat
+            from factory.services.dispatch_wait import pending_chat
             count = pending_chat(d, previous)
             if count:
                 terminal.display(f"Replacing this permission stops {count} pending chat deliveries "
@@ -135,20 +135,20 @@ def retire(d, ref, *, standing=False):
         import contextlib
         from factory.base.problem import Problem
         with contextlib.suppress(Problem, OSError, ValueError, KeyError):
-            from .dispatch_list import verify as read_standing
+            from factory.services.dispatch_list import verify as read_standing
             grant = read_standing(d, ref)[0] if standing else permission(d, ref)
             (d.vault.folder / rules.label(grant["signer"])).unlink(missing_ok=True)
 
 
 def close_channel(d):
-    from .dispatch_approval import foreground
+    from factory.services.dispatch_approval import foreground
     foreground()
     close_both(d)
 
 
 def close_both(d, checks=()):
-    from .dispatch_list import GRANT
-    from . import dispatch_blanket as blanket
+    from factory.services.dispatch_list import GRANT
+    from factory.services import dispatch_blanket as blanket
     chat, standing, window = pairing.values(d.work, PERMISSION, GRANT, blanket.GRANT)
     if chat["value"] or standing["value"] or window["value"]:
         d.work.apply(*checks, *(itl.put(row["name"], None, row["generation"]) for row in (chat, standing, window)))
@@ -193,7 +193,7 @@ def bind(raw, chat):
 
 
 def endorse(d, raw, session, request):
-    from .pair_dispatch import intake
+    from factory.services.pair_dispatch import intake
     if gate := intake(d):
         for message in decode(raw)["messages"]:
             doc = d.proposal(message["draft"])

@@ -1,4 +1,5 @@
 """For tests that build a small checkout from a few real tools: the code those tools import from here."""
+import os
 from pathlib import Path
 import shutil
 
@@ -6,6 +7,7 @@ from .base import area_map, layout
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANNING = ("planning/briefs", "planning/intake")    # code of factory/briefs that the old names there lead to
+PARTS = ("build/orchestration", "build/landing", "build/observability", "build/publication")    # with the schemas and event kinds beside the code
 RUNTIME_FILES = ("core/orchestration/cycle_decision.py",)
 
 
@@ -51,6 +53,14 @@ def package_sources(root, old, forwards):
     return sorted(sources)
 
 
+def place(source, target) -> None:
+    """Copy one file. One that is started by its path alone stays a program."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    if os.access(source, os.X_OK):
+        shutil.copymode(source, target)
+
+
 def bring(root) -> None:
     """Copy this package into ROOT, and what lets the older folders there import it."""
     support = [p for p in (ROOT / "factory").glob("*.py") if (layout.planned(f"factory/{p.name}") or "").startswith("build/commands/")]
@@ -68,11 +78,11 @@ def bring(root) -> None:
             raise ValueError(f"missing or indirect rule: {rule.relative_to(ROOT)}")
         sources.append(rule)
     sources.extend(p for place in PLANNING for p in (ROOT / place).glob("*.py") if not p.name.startswith("test_"))
+    sources.extend(p for part in PARTS for p in sorted((ROOT / part).rglob("*")) if p.suffix in (".py", ".json", ".toml") and not p.name.startswith("test_"))
     sources.extend(runtime_sources(ROOT))
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))
     for source in sources:
         target = Path(root) / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        place(source, target)

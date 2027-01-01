@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import re
 
-from .pair_dispatch import EARLIER_WORK, PROCEDURE, QUICK_WORK, label, landed, prose, require
+from factory.rules.pair_dispatch import EARLIER_WORK, PROCEDURE, QUICK_WORK, label, landed, prose, require
 
 LIMITS = dict(messages=40, hours=24, idle=1800, misses=3, outstanding=1, starts=1)
 NOTE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31} (?:works|is working) in the same file\.?")

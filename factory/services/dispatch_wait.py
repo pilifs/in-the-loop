@@ -8,12 +8,12 @@ from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import require
-from . import dispatch_line as line
-from .dispatch_approval import executable
-from .dispatch_delivery import Notice, STATES
-from .dispatch_routes import destination, offer
-from .dispatch_terminal import availability
-from .pair_dispatch import CONTROL, intake, roster
+from factory.services import dispatch_line as line
+from factory.services.dispatch_approval import executable
+from factory.services.dispatch_delivery import Notice, STATES
+from factory.services.dispatch_routes import destination, offer
+from factory.services.dispatch_terminal import availability
+from factory.services.pair_dispatch import CONTROL, intake, roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
           "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed",
@@ -36,7 +36,7 @@ def batches(work, *, pending=False, since=None):
 
 
 def pending_chat(d, ref):
-    from .dispatch_delivery import Deliveries
+    from factory.services.dispatch_delivery import Deliveries
     desk = Deliveries(d)
     count = 0
     for batch in batches(d.work, pending=True, since=d.clock() - 86400):
@@ -168,7 +168,7 @@ def stopped():
 
 def background(desk, actor, seconds):
     """The advisor lookup and lock acquisition can encounter the same outage as the wait."""
-    from .dispatch_recipient import waiting
+    from factory.services.dispatch_recipient import waiting
     try:
         if desk.work.value(CONTROL)[0]:
             return stopped()
@@ -197,8 +197,8 @@ def reachable(desk, actor, row):
 
 def undecided(d, origin):
     """Include this session's refresh and any more recent separate submissions."""
-    from .dispatch_groups import COUNTER, latest
-    from .pair_dispatch import slot
+    from factory.services.dispatch_groups import COUNTER, latest
+    from factory.services.pair_dispatch import slot
     if not d.work.value(COUNTER)[0]:
         return False
     refresh = d.work.value(latest(origin["name"]))[0] or 0
@@ -242,7 +242,7 @@ def drain(desk, actor, pending, *, submit=None, notifications=None):
             if d.proposal(doc["draft"])["origin"] != by:
                 continue
             if notifications is not None:
-                from .dispatch_close import stalled
+                from factory.services.dispatch_close import stalled
                 if change := stalled(d, doc, batch, rows):
                     note, checks = change
                     facts, advance = notifications
@@ -293,9 +293,9 @@ def wait(desk, actor, seconds, *, submit=None):
             if desk.work.value(CONTROL)[0]:
                 return stopped()
             pending = list(batches(desk.work, pending=True, since=desk.d.clock() - 2 * 86400))
-            from .dispatch_history import updates
-            from .dispatch_blanket_audit import updates as window_updates
-            from .dispatch_close import notices
+            from factory.services.dispatch_history import updates
+            from factory.services.dispatch_blanket_audit import updates as window_updates
+            from factory.services.dispatch_close import notices
             pairs = []
             facts, standing, advance = updates(desk.d, actor, pairs=pairs)
             window_facts, window_status, changes = window_updates(desk.d, actor, pairs=pairs)
@@ -315,8 +315,8 @@ def wait(desk, actor, seconds, *, submit=None):
                 more |= standing
                 previous, revisit = seen, monotonic() + 60
                 if lines or not more or monotonic() >= end:
-                    from .dispatch_blanket import LAST
-                    from .dispatch_window import brief, summary
+                    from factory.services.dispatch_blanket import LAST
+                    from factory.services.dispatch_window import brief, summary
                     try:
                         if desk.work.value(LAST)[0]:
                             if not lines:

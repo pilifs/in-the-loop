@@ -15,7 +15,7 @@ from factory.landing import landing
 from factory.landing.campaign_line import ref
 from factory.rules import campaign_branches as rules
 from factory.rules.campaigns import DISPATCHER, PROTECTIONS, event_id, owner, require
-from . import campaigns, pair_moves
+from factory.services import campaigns, pair_moves
 
 def git(root, *args):
     env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
@@ -233,7 +233,7 @@ class Branches:
                         and self._ref(campaign, "pins/" + branch["head"]) == branch["head"],
                         "pending private move needs current authority and the exact pin")
                 if self.work.value(campaigns.PREFIX + campaign + "/integration")[0]:
-                    from .campaign_integration import Integration
+                    from factory.services.campaign_integration import Integration
                     Integration(self.work, campaign)._pending(view, history[-1], before)
             require(view["snapshot"] == self.work.ask({"status": {}})["head"], "campaign changed during recovery")
             self._move(campaign, "head", branch["head"], now)
@@ -337,12 +337,12 @@ class Round(Private):
     def settle(self, identity):
         view, work, data = self.view, self.branches.work, self.data
         require(view["eligible"], "campaign work is inactive")
-        from .dispatch_campaign import execution, permission_slot
+        from factory.services.dispatch_campaign import execution, permission_slot
         grant_slot = permission_slot(self.campaign)
         generation = work.value(grant_slot)[1]
         execution(work, view)
         if repair := view.get("correction"):
-            from .campaign_queue import CampaignQueue
+            from factory.services.campaign_queue import CampaignQueue
             task = CampaignQueue(work).inspect(self.campaign)["tasks"][repair["task"]]
             require(repair["generation"] == view["generation"] and task["held"] and data["team"] == repair["team"]
                     and task["held"]["work"]["round"] == data["round"],

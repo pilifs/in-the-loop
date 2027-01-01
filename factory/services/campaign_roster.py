@@ -6,7 +6,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import campaign_roster as settlement, campaigns as rules
 from factory.rules.pair_dispatch import decode
-from .pair_dispatch import slot
+from factory.services.pair_dispatch import slot
 
 
 def rounds(work, **keys):

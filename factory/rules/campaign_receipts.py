@@ -1,6 +1,6 @@
 """Reduce confirmed CAM-02 histories into the transitions CAM-04 can observe."""
 from factory.base.refs import key
-from .campaigns import require
+from factory.rules.campaigns import require
 
 # The transport can lose a reply even though the recipient read the offer.
 NEXT = {

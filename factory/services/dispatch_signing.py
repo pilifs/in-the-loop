@@ -41,7 +41,7 @@ def check_agent(public):
 
 def rehearsal_public(key_file):
     """Read only the public companion of a test key selected by the operator."""
-    from .dispatch_files import read_file
+    from factory.services.dispatch_files import read_file
     terminal()
     require(Path(key_file).is_absolute(), "use the absolute name of a dedicated test key")
     parts = read_file(str(key_file) + ".pub", 2048).split()
@@ -90,7 +90,7 @@ class Verifier:
 
     def __post_init__(self):
         if self.rehearsal is not True:
-            from .dispatch_installation import public_pin
+            from factory.services.dispatch_installation import public_pin
             require(self.rehearsal is False and self.public == public_pin(), "operator key is not installed")
         require(isinstance(self.public, str) and re.fullmatch(
             r"(ssh-ed25519|sk-ssh-ed25519@openssh\.com) [A-Za-z0-9+/]{40,1024}={0,2}", self.public),

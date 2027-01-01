@@ -14,9 +14,9 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.campaign_rehearsal import objective
 from factory.rules.campaigns import DISPATCHER, owner, require
-from . import campaign_fixture as fixture, campaign_rehearsal_runs as runs
-from .campaign_rehearsal_lab import Camp, Record, files, place
-from .dispatch_campaign import permission_slot
+from factory.services import campaign_fixture as fixture, campaign_rehearsal_runs as runs
+from factory.services.campaign_rehearsal_lab import Camp, Record, files, place
+from factory.services.dispatch_campaign import permission_slot
 
 
 def refused(expected, call, *args, **kwargs):
@@ -94,7 +94,7 @@ facts = { scope = "digest", owner = "digest", request = "event" }
 
 def proposal(source):
     """A second repository and journal. No campaign participant or production command consumes these kinds."""
-    from . import campaign_return_example as model
+    from factory.services import campaign_return_example as model
     window = model.observation(source)
     lab = fixture.Journal()
     try:
@@ -168,7 +168,7 @@ def main():
     experiment.require()
     if not __debug__:
         raise SystemExit("Run the isolated exercise with assertions enabled")
-    from . import campaign_return_example as model
+    from factory.services import campaign_return_example as model
     source, revocation = observe()
     example = proposal(source)
     result = dict(format="q242-example/1", throughPause=source, revocationControl=revocation,

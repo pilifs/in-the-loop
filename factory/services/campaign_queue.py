@@ -5,7 +5,7 @@ from engine.python import itl_work as itl
 from factory.base.refs import key
 from factory.rules import campaign_queue as queue, campaigns as membership
 from factory.rules.campaigns import require
-from .campaigns import Campaigns, PREFIX
+from factory.services.campaigns import Campaigns, PREFIX
 
 QUEUE = "campaign-queue/v1/"
 KIND = "CampaignQueueEntry"
@@ -91,7 +91,7 @@ class CampaignQueue:
     def _read(self, campaign):
         view = self.desk.inspect(campaign)
         if self.work.value(PREFIX + campaign + "/integration")[0]:
-            from .campaign_workspaces import Branches
+            from factory.services.campaign_workspaces import Branches
             Branches(self.work).head(campaign)  # no dependency release before reconciliation
         item, cuts = QUEUE + campaign, _cuts(view)
         state, history, head, position = queue.empty(view), [], None, 0
@@ -141,7 +141,7 @@ class CampaignQueue:
         changes, name = [], QUEUE + campaign
         for i, (actor, action, reason, fields) in enumerate(entries):
             if action == "review":
-                from .campaign_receipts import connected
+                from factory.services.campaign_receipts import connected
                 if connected(self.work, campaign):
                     require(any(e.get("observed") and e.get("item") == fields["item"]
                                 and e.get("status") == "in-review" for e in history),
@@ -173,7 +173,7 @@ class CampaignQueue:
         cut = view["snapshot"]
         selected = queue.inspect(state, view)["summary"]["next"] if action == "assign" else None
         if action in ("delivery", "activity", "withdrawn", "assign", "finish", "reconcile"):
-            from .campaign_receipts import connected, require_closed, require_stopped
+            from factory.services.campaign_receipts import connected, require_closed, require_stopped
             if connected(self.work, campaign):
                 require(action in ("assign", "finish", "reconcile"), "use the recorded campaign receipts")
                 if action == "reconcile":
@@ -195,7 +195,7 @@ class CampaignQueue:
                     "journal changed during authorization")
         _, changes, linked = _apply(state, dict(view, position=len(view["history"])), actor, data)
         if action in ("assign", "finish"):
-            from .dispatch_campaign import execution
+            from factory.services.dispatch_campaign import execution
             assignment = (state["tasks"][selected], fields["phase"]) if action == "assign" else None
             execution(self.work, view, assignment=assignment)
         item = QUEUE + campaign

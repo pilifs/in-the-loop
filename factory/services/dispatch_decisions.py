@@ -10,11 +10,11 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import canonical, decode, prose, require
-from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
-from . import dispatch_groups as groups, dispatch_permission as permission, dispatch_window as view
-from .dispatch_files import read_file
-from .dispatch_terminal import quoted
-from .pair_dispatch import slot
+from factory.services import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
+from factory.services import dispatch_groups as groups, dispatch_permission as permission, dispatch_window as view
+from factory.services.dispatch_files import read_file
+from factory.services.dispatch_terminal import quoted
+from factory.services.pair_dispatch import slot
 
 TEXT = ("reason", "decision", "resume")
 REPORTS = {"working", "waiting", "testing", "blocked", "incomplete", "reviewed", "handoff", "closed"}
@@ -193,7 +193,7 @@ def followup(d, actor, grant, ref, note):
     require(earlier and (earlier["status"] == "direct channel only" or earlier["status"] in REPORTS),
             "name a recorded direct item or editor report")
     if earlier.get("followup") != note["followup"]:
-        from .pair_dispatch import guards
+        from factory.services.pair_dispatch import guards
         record = dict(earlier, followup=note["followup"], previous=tip, version=generation+1, at=int(d.clock()))
         d.work.apply(*guards(snapshot), itl.put(marker(ref), d.vault.save(canonical(record)), generation))
     return "Advisor follow-up recorded · no answer or permission issued"

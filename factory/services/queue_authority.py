@@ -8,10 +8,10 @@ from factory.rules import queue_scope
 from factory.rules.pair_dispatch import canonical, decode, identity
 from factory.rules.planning_dispatch import need
 from factory.rules.planning_selection import reference
-from . import dispatch_blanket as blanket
-from . import dispatch_blanket_limits as limits
-from . import dispatch_history as history, dispatch_permission as permission
-from .pair_dispatch import CONTROL, guards, intake, roster, still_current
+from factory.services import dispatch_blanket as blanket
+from factory.services import dispatch_blanket_limits as limits
+from factory.services import dispatch_history as history, dispatch_permission as permission
+from factory.services.pair_dispatch import CONTROL, guards, intake, roster, still_current
 
 PREFIX = "planning/queue/v1/"
 
@@ -163,7 +163,7 @@ def addition(d, grant, ref, info):
     need(grant and grant.get("additions") == gate.context and terms["route"] == "blanket"
          and terms["window"] == ref and q not in grant["excluded"], "outside the signed window")
     if grant["list"]:
-        from .dispatch_list import frozen
+        from factory.services.dispatch_list import frozen
         book = frozen(d, grant["list"])
         need(key(book) == grant["book"] and q not in book["entries"], "already in the opening list")
     rows = [r for r in state.results[receipt].values() if r["status"] == "accepted" and r["queues"] == [q]]

@@ -31,13 +31,13 @@ from factory.older.sync_commands import writer as asking
 from factory.rules import campaign_queue as queue
 from factory.rules.campaigns import DISPATCHER, owner
 from factory.rules.pair_dispatch import canonical, deadline, decode, landed
-from . import campaign_fixture as lab, dispatch_campaign_lab, dispatch_lab, pair_moves, pairs
-from .campaign_admission import Admission
-from .campaign_integration import WRITER
-from .dispatch_campaign import CampaignDispatch
-from .dispatch_delivery import Deliveries
-from .dispatch_files import Vault
-from .pair_dispatch import Dispatch
+from factory.services import campaign_fixture as lab, dispatch_campaign_lab, dispatch_lab, pair_moves, pairs
+from factory.services.campaign_admission import Admission
+from factory.services.campaign_integration import WRITER
+from factory.services.dispatch_campaign import CampaignDispatch
+from factory.services.dispatch_delivery import Deliveries
+from factory.services.dispatch_files import Vault
+from factory.services.pair_dispatch import Dispatch
 
 PHASE = "card"
 MANAGER = "manager"

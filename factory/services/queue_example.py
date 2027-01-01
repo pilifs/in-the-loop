@@ -14,11 +14,11 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy, pair_dispatch as packet, queue_scope
 from factory.rules.planning_selection import reference
-from . import dispatch_blanket as window, dispatch_blanket_limits as limits, dispatch_groups as groups
-from . import dispatch_permission, queue_authority, queue_trial
-from .dispatch_delivery import Deliveries
-from .pair_dispatch import event, roster, slot
-from .selection_ledger import utc
+from factory.services import dispatch_blanket as window, dispatch_blanket_limits as limits, dispatch_groups as groups
+from factory.services import dispatch_permission, queue_authority, queue_trial
+from factory.services.dispatch_delivery import Deliveries
+from factory.services.pair_dispatch import event, roster, slot
+from factory.services.selection_ledger import utc
 
 EARLY = {"dark", "workflow", "snapshot"}
 REFERENCES = {"dark", "snapshot", "result", "example"}
@@ -109,8 +109,8 @@ def _receipt(output):
 
 
 def _mail(trial, name):
-    from . import dispatch_recipient, pair_inbox
-    from .pairs import Pairs
+    from factory.services import dispatch_recipient, pair_inbox
+    from factory.services.pairs import Pairs
 
     room = Pairs(trial.top / "git", work=trial.d.work, actor=trial.actors[name])
 

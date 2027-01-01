@@ -1,0 +1,45 @@
+{
+  "id": "esc-3e9939fd65aa481696ba872d6da887a8",
+  "date": "2027-01-01",
+  "head": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "firstFailure": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Move rehearsals",
+  "component": "Move rehearsals",
+  "paths": [
+    "factory/services/rehearse_readers.py",
+    "factory/services/rehearse_move.py",
+    "factory/copies.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "After a trial move the two stand-ins agy_standin.py and codex_standin.py could not be started by their old path (errno 13). In a small test copy they could not be started at either place. The rehearsal reported both as good.",
+  "expected": "A file that is started by its path alone starts at its old and its new place, also in a small copy.",
+  "invariant": "A move and a copy keep the permission to execute and the first line that names the interpreter.",
+  "cause": "The forward was written as a new text file, without the first line and the mode of the program. The small copy copied only the bytes.",
+  "miss": "missing scenario",
+  "whyMissed": "I looked for the modules that are started with -m or through the interpreter, and my question read the text of the old name. Nothing started a file by its path alone.",
+  "lesson": "When a file leaves an old name or goes into a copy, compare the mode and the first line too, and start one such file by its path.",
+  "next": "Nothing is left to observe. The rehearsal of the clients' move asks for it again before the real move.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+    "failure": "The trial move of factory/clients left both stand-ins without the permission, and the reviewer's start of each ended with errno 13.",
+    "fixed": "The rehearsal passes. With either half of the repair taken out, it names exactly the two stand-ins."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_readers.py::Forward.test_a_file_that_is_started_by_its_path_alone_stays_one_at_both_names_and_in_a_small_copy",
+      "strategy": "deterministic test",
+      "claim": "A program is started by its path at both names, and a small copy keeps it one.",
+      "control": "A module that is no program stays without the permission at both names and in the copy.",
+      "reason": "The permission and the first line count only when the system starts the file.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

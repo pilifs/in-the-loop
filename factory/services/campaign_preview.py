@@ -8,9 +8,9 @@ from factory.base.refs import key
 from factory.rules import campaign_dispatch as rules, campaign_queue, campaigns
 from factory.rules.campaign_preview import DECIDE, NOW, UNKNOWN, WAIT, Report
 from factory.rules.pair_dispatch import canonical, identity, require
-from . import campaign_roster, dispatch_campaign as sender
-from .dispatch_permission import utc
-from .pair_dispatch import intake
+from factory.services import campaign_roster, dispatch_campaign as sender
+from factory.services.dispatch_permission import utc
+from factory.services.pair_dispatch import intake
 
 UNREADABLE = (itl.WorkError, OSError, AttributeError, LookupError, ValueError, TypeError, OverflowError)
 

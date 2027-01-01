@@ -10,11 +10,11 @@ from factory.base.problem import Problem
 from factory.rules import campaign_dispatch as rules
 from factory.rules.pair_dispatch import EARLIER_WORK, PROCEDURE, QUICK_WORK, canonical, decode, require
 from factory.rules.campaigns import DISPATCHER, owner
-from .dispatch_delivery import reconcile
-from .dispatch_campaign_evidence import Evidence
-from . import dispatch_permission as ordinary
-from .campaigns import Campaigns, decision_lock
-from .pair_dispatch import CONTROL, intake, still_current
+from factory.services.dispatch_delivery import reconcile
+from factory.services.dispatch_campaign_evidence import Evidence
+from factory.services import dispatch_permission as ordinary
+from factory.services.campaigns import Campaigns, decision_lock
+from factory.services.pair_dispatch import CONTROL, intake, still_current
 
 OPERATOR = itl.service("campaign-trial-operator")
 PREFIX = "campaign/dispatch/v1/"
@@ -210,12 +210,12 @@ class CampaignDispatch(Permissions):
 
     def __init__(self, dispatch):
         super().__init__(dispatch)
-        from .campaign_receipts import CampaignReceipts
+        from factory.services.campaign_receipts import CampaignReceipts
         self.receipts = CampaignReceipts(self)
         self.evidence = Evidence(dispatch)
 
     def _proof(self, campaign):
-        from .campaign_receipts import connected
+        from factory.services.campaign_receipts import connected
         return self.receipts if connected(self.work, campaign) else self.evidence
 
     def document(self, digest):
@@ -231,7 +231,7 @@ class CampaignDispatch(Permissions):
         ref, generation = self.work.value("campaign-queue/v1/" + campaign)
         if generation == 0 and ref is None:
             return None
-        from .campaign_queue import CampaignQueue
+        from factory.services.campaign_queue import CampaignQueue
         try:
             queue = CampaignQueue(self.work).inspect(campaign)
         except Problem as exc:
@@ -267,7 +267,7 @@ class CampaignDispatch(Permissions):
         if queue and kind in ("start", "follow-up"):
             team = work["team"]
             if proof is self.receipts:
-                from .campaign_receipts import require_closed
+                from factory.services.campaign_receipts import require_closed
                 require_closed(self.work, view, queue, team, work["task"])
                 if not self.work.value(PREFIX + "start/" + item)[0]:
                     require(queue["tasks"][work["task"]]["held"]["status"] == "assigned",

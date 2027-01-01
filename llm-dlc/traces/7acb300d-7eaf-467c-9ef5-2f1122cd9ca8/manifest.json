@@ -13,29 +13,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T21:58:43Z",
-  "duration_seconds": 481691,
+  "ended": "2027-01-01T22:17:39Z",
+  "duration_seconds": 482827,
   "stats": {
     "turns": 5,
-    "api_calls": 1565,
-    "tool_calls": 2300,
-    "tool_errors": 261,
+    "api_calls": 1626,
+    "tool_calls": 2406,
+    "tool_errors": 285,
     "compactions": 13,
     "peak_context_tokens": 512213,
     "usage": {
-      "input_tokens": 13146166,
-      "output_tokens": 2371234,
-      "cache_read_input_tokens": 406404379,
+      "input_tokens": 13357083,
+      "output_tokens": 2427915,
+      "cache_read_input_tokens": 425948318,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1003,
-    "Read": 825,
-    "Edit": 209,
-    "Write": 107,
-    "update_steps": 89,
-    "manage_task": 66,
+    "Bash": 1058,
+    "Read": 852,
+    "Edit": 212,
+    "Write": 109,
+    "update_steps": 94,
+    "manage_task": 80,
     "schedule": 1
   },
   "files_touched": [
@@ -135,6 +135,7 @@
     "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md",
     "~/.cache/in-the-loop/reports/lc-2-q272-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q272/merge-review-ack.txt",
     "~/.cache/in-the-loop/reports/lc-2-q272/r1-search-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q272/r1-search-note.txt"
   ],
@@ -324,24 +325,24 @@
     {
       "index": 13,
       "started": "2027-01-01T21:40:47Z",
-      "ended": "2027-01-01T21:58:43Z",
+      "ended": "2027-01-01T22:17:39Z",
       "turns": 0,
-      "api_calls": 56,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 296242,
-        "output_tokens": 31288,
-        "cache_read_input_tokens": 9627504,
+        "input_tokens": 507159,
+        "output_tokens": 87969,
+        "cache_read_input_tokens": 29171443,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 250461
+      "peak_context_tokens": 399238
     }
   ],
   "log": {
-    "sha256": "888543e777c5ec68998607e243bd10db878b319b2c39dafa0835e22d15108659",
-    "bytes": 17628812,
-    "lines": 4159,
+    "sha256": "8925e6b874c6dc82f56a94467bf3b7e8f059f10b1cc995cb6c2a6f6e4ddf6879",
+    "bytes": 18111468,
+    "lines": 4336,
     "gzip_bytes": null,
-    "cutId": "8b8bf1a3cc3c02e77cefd0c0f0c6075a54aa29dd258ba3922b1aab62e34f17a4",
+    "cutId": "9043debfaed2e16848034fe15de98c7ab2a9d10e09c8c2258859888acb13f1db",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -594,6 +595,14 @@
       "summary": "Merge writer line 678417d5 into C2 (cycle decision)",
       "body": "Merge refs/itl/writer/v1/line (678417d58e76, including MAT e1c12b8624cd folder moves, A2.3 and B1.3.4) into reviewed C2 tip be929cf59b8f. Preserved all line forwards at old paths (restored lib/tools/replay.py to the line stub) and placed C2 edits in the moved locations (build/checks/replay.py components/run dynamic ROOT default and core/orchestration export in code_of; core/orchestration/test_cycle_decision.py build/checks import; factory/copies.py keeping line PLANNING/commands/deprecations alongside C2 RUNTIME_FILES; core/engine/cli/tests/adoption.rs keeping both C2 minimal distribution and line session-export tests; lib/tests/costs.json refreshed by build/checks/test_costs.py estimate; restructure.md updating only Row C2 and the core/orchestration row). Verified with quick-only series ad23032a8a62474f958adcc40116a59f on tree 58d13c9161d8 (438/441 passed including core/engine adoption 63/63, lib/Cargo.toml 24 binaries, core/orchestration 6/6, 294/294 replays, guides/retired/lint/clippy/test-register/deprecations all clean; only 3 unrelated SQLite tests hit unsafe-path from world-writable q272-merge-tmp mode 0777, then passed on the same tree at mode 0700 in quick-only runs 3f20453b3bca, 6450c2e9e785, 8c3a5ca67033), plus itl-engine --no-default-features (1/1), replay.py run cycles across @, be929cf59b8f and 678417d58e76 (6/6 each), and live feature-loop.sh CYCLE_RULE evaluation.",
       "log_sha256": "888543e777c5ec68998607e243bd10db878b319b2c39dafa0835e22d15108659"
+    },
+    {
+      "change_id": "qwsvpoptkqlzsktmyqvrkuryxxqoklto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge writer line 4b85f21c into C2 (copies.py and restructure.md)",
+      "body": "Merge refs/itl/writer/v1/line (4b85f21c4f60) into 066a1170bb23 with exact conflict resolution per c2-second-merge.md and no other changes: in factory/copies.py kept both sides at both hunks (PARTS first, then RUNTIME_FILES and runtime_sources; in bring(), PARTS loop and runtime_sources(ROOT) call); in restructure.md kept row C2 from 066a1170bb23 and row B1 (Done) from 4b85f21c4f60; regenerated llm-dlc/README.md, llm-dlc/index.json and trace pages via merge_resolution.py resolve. Verified with quick-only file run e38174e4f4a74832a4ef0101bdb4ea52 (7/7 passed in 3s: core/orchestration/test_cycle_decision.py, factory/test_build_bootstrap.py, llm-dlc/tools/test_single_run.py, test_feature_loop.py, test_agy.py, test_sign_in.py, test_turn_split.py; 55 timing-filtered), replay.py run cycles (6/6), doc_links (273 guides, 0 errors), test_costs lint, factory lint (Ruff/TOML/Clippy clean), and factory.borders.",
+      "log_sha256": "8925e6b874c6dc82f56a94467bf3b7e8f059f10b1cc995cb6c2a6f6e4ddf6879"
     }
   ],
   "logs": {
@@ -864,6 +873,15 @@
       "lines": 4159,
       "gzip_bytes": null,
       "cutId": "8b8bf1a3cc3c02e77cefd0c0f0c6075a54aa29dd258ba3922b1aab62e34f17a4",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "8925e6b874c6dc82f56a94467bf3b7e8f059f10b1cc995cb6c2a6f6e4ddf6879": {
+      "url": null,
+      "bytes": 18111468,
+      "lines": 4336,
+      "gzip_bytes": null,
+      "cutId": "9043debfaed2e16848034fe15de98c7ab2a9d10e09c8c2258859888acb13f1db",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

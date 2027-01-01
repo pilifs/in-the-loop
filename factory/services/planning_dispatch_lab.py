@@ -9,13 +9,13 @@ from factory.base import pairing
 from factory.base.refs import LINE, key
 from factory.rules.pair_dispatch import canonical, digest
 from factory.rules.planning_selection import reference
-from . import campaign_fixture as campaigns, dispatch_approval, dispatch_blanket, dispatch_campaign_lab
-from . import dispatch_groups, dispatch_lab, dispatch_list, dispatch_permission, selection_fixture as selection
-from .dispatch_clients import Programs
-from .dispatch_delivery import Deliveries
-from .dispatch_files import Vault
-from .pair_dispatch import Dispatch
-from .planning_dispatch import Gate
+from factory.services import campaign_fixture as campaigns, dispatch_approval, dispatch_blanket, dispatch_campaign_lab
+from factory.services import dispatch_groups, dispatch_lab, dispatch_list, dispatch_permission, selection_fixture as selection
+from factory.services.dispatch_clients import Programs
+from factory.services.dispatch_delivery import Deliveries
+from factory.services.dispatch_files import Vault
+from factory.services.pair_dispatch import Dispatch
+from factory.services.planning_dispatch import Gate
 
 DEFECT = "esc-" + "a" * 32
 RECORDS = (

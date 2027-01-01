@@ -12,7 +12,7 @@ from itertools import groupby
 from factory.base.refs import full_sha, key
 from factory.base.pairing import word
 from factory.base.problem import Problem
-from . import pair_updates, pairs
+from factory.rules import pair_updates, pairs
 
 SCHEMA = "factory.watcher.collector/v1"
 POLICY = "watcher-collector/1"

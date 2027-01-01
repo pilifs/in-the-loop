@@ -9,7 +9,7 @@ from factory.base import pairing
 from factory.base.refs import full_sha, key
 from factory.rules.campaigns import require
 from factory.rules.campaign_integration import result
-from . import pair_moves
+from factory.services import pair_moves
 
 
 def git(work, place, *args, allow_conflict=False):

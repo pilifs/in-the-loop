@@ -12,10 +12,10 @@ import sys
 from engine.python import itl_work as itl
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import identity, label, require
-from . import dispatch_codex, dispatch_pane
-from .dispatch_approval import foreground
-from .dispatch_installation import connect
-from .pair_dispatch import guards, roster
+from factory.services import dispatch_codex, dispatch_pane
+from factory.services.dispatch_approval import foreground
+from factory.services.dispatch_installation import connect
+from factory.services.pair_dispatch import guards, roster
 
 
 @contextmanager

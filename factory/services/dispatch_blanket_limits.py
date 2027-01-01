@@ -6,9 +6,9 @@ from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import decode, require
 from factory.rules.standing import idle_seconds
-from . import dispatch_history as history
-from . import dispatch_close as closing
-from .pair_dispatch import slot
+from factory.services import dispatch_history as history
+from factory.services import dispatch_close as closing
+from factory.services.pair_dispatch import slot
 
 
 def lock(ref, item):
@@ -138,7 +138,7 @@ def earlier_offer(d, ref, seat):
 
 def unconfirmed(d, ref, batch, name):
     """Name a pending landing condition only when no member of the section has had an offer."""
-    from .dispatch_groups import label
+    from factory.services.dispatch_groups import label
     message = name + " has an unconfirmed message"
     for decision, m in approvals(d, ref):
         if decision != batch:
