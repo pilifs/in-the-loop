@@ -12,25 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T19:24:14.473Z",
-  "duration_seconds": 11396,
+  "ended": "2027-01-01T19:38:44.686Z",
+  "duration_seconds": 12266,
   "stats": {
     "turns": 17,
-    "api_calls": 175,
-    "tool_calls": 214,
+    "api_calls": 183,
+    "tool_calls": 223,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 565576,
     "usage": {
-      "input_tokens": 390,
-      "output_tokens": 241211,
-      "cache_read_input_tokens": 56005538,
-      "cache_creation_input_tokens": 809464
+      "input_tokens": 412,
+      "output_tokens": 248803,
+      "cache_read_input_tokens": 58385881,
+      "cache_creation_input_tokens": 832468
     }
   },
   "tools": {
-    "Bash": 212,
-    "Write": 2
+    "Bash": 218,
+    "Write": 2,
+    "SendMessage": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md",
@@ -54,24 +57,24 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T19:24:14.473Z",
+      "ended": "2027-01-01T19:38:44.686Z",
       "turns": 2,
-      "api_calls": 49,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 73290,
-        "cache_read_input_tokens": 10760541,
-        "cache_creation_input_tokens": 267146
+        "input_tokens": 130,
+        "output_tokens": 80882,
+        "cache_read_input_tokens": 13140884,
+        "cache_creation_input_tokens": 290150
       },
-      "peak_context_tokens": 289732
+      "peak_context_tokens": 313048
     }
   ],
   "log": {
-    "sha256": "c2446400a4737700248495fa0f91057bbd69be40315cb4ae5ecac124088bad9b",
-    "bytes": 2136024,
-    "lines": 1745,
+    "sha256": "856678d3e40e16747d0f41b110edd6f35bbf8b35c5f6615de1ce8c76a44058d6",
+    "bytes": 2205188,
+    "lines": 1822,
     "gzip_bytes": null,
-    "cutId": "8c324edd637f2edf095eb40e61a28b201dd0515fa79577b16e64e827c9996366",
+    "cutId": "bdfe66f961a4da0a454bf58623074be22a8b4462591c2c7a1d0365edd97f855f",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -188,6 +191,14 @@
       "summary": "Plan to keep the stop of an offline worker from being lost",
       "body": "in-r saw a stopped OpenCode turn that stayed uncertain. In about 1 of 100 stops with stand-ins the worker never notices that it was asked to stop. The request arrives as an exception, and Python drops it if it strikes while a closed connection is being cleared away. The worker is cut off after 10 seconds, and its session is held.\n\nThis is in the worker that live offline turns use, so it is a row of the plan and not repaired here. Nothing is started twice.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c2446400a4737700248495fa0f91057bbd69be40315cb4ae5ecac124088bad9b"
+    },
+    {
+      "change_id": "poptwuxsmwqwtomztztlrspsvxsyylok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the lost stop of a worker out of the plan",
+      "body": "It is a finding of its own now, VF-NEW-lost-stop-of-an-offline-worker, in a commit that can land without this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "856678d3e40e16747d0f41b110edd6f35bbf8b35c5f6615de1ce8c76a44058d6"
     }
   ],
   "logs": {
@@ -314,6 +325,15 @@
       "lines": 1745,
       "gzip_bytes": null,
       "cutId": "8c324edd637f2edf095eb40e61a28b201dd0515fa79577b16e64e827c9996366",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "856678d3e40e16747d0f41b110edd6f35bbf8b35c5f6615de1ce8c76a44058d6": {
+      "url": null,
+      "bytes": 2205188,
+      "lines": 1822,
+      "gzip_bytes": null,
+      "cutId": "bdfe66f961a4da0a454bf58623074be22a8b4462591c2c7a1d0365edd97f855f",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
