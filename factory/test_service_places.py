@@ -70,7 +70,7 @@ class Lists(unittest.TestCase):
         self.assertLessEqual(set(layout.BUILD_ENTRIES), set(listed))
         # No edit elsewhere restarts it.
         self.assertEqual({path for path in listed if path.startswith(("build/", "core/"))} - {layout.planned(path) for path in listed},
-                         set(layout.BUILD_ENTRIES))
+                         {*layout.BUILD_ENTRIES, *(f"build/{name}/__init__.py" for name in ("commands", "jobs", "landing", "libs"))})
 
     @cost("tool")
     def test_every_old_name_in_this_checkout_leads_to_code_that_its_reader_has(self):
@@ -86,6 +86,7 @@ class Follower(Tree):
     def test_a_move_an_edit_a_missing_part_and_a_move_back(self):
         files = ("factory/__init__.py", "factory/base/refs.py", "factory/operational")
         self.put("factory/__init__.py", INIT)
+        self.put("factory/base/__init__.py")
         self.put("factory/base/refs.py", "LINE = 1\n")
         self.put("factory/operational/pairs.py")
         self.put("build/__main__.py")    # new code can land before any old name leads there
@@ -103,7 +104,7 @@ class Follower(Tree):
         self.assertFalse(ready(first))    # not landed
         moved = self.land()
         self.assertTrue(ready(moved))
-        for name in ("build/__init__.py", "build/libs/refs.py", "factory/base/refs.py"):
+        for name in ("build/__init__.py", "build/libs/__init__.py", "build/libs/refs.py", "factory/base/refs.py"):
             with self.subTest(name):
                 path = self.root / name
                 text = path.read_text()
@@ -119,10 +120,11 @@ class Follower(Tree):
         self.assertTrue(ready(moved))
         rehearse_move.git(self.root, "checkout", "-q", first)
         self.assertTrue(ready(first))    # taken back, with the code that knows both places
-        self.put("factory/base/refs.py", '"""Moved to build/elsewhere/refs.py. This file keeps the old name working."""\n')
-        self.put("build/elsewhere/refs.py")
-        self.put("build/__init__.py", INIT)
-        self.assertFalse(ready(self.land("unlisted")))    # an edit there would restart nothing
+        for name in ("build/__init__.py", "build/libs/__init__.py", "build/libs/refs.py", "build/libs/decided.py", "build/elsewhere/refs.py"):
+            self.put(name)
+        for name, good in (("libs/refs", True), ("elsewhere/refs", False), ("libs/decided", False)):    # no list, or another file's place
+            self.put("factory/base/refs.py", f'"""Moved to build/{name}.py. This file keeps the old name working."""\n')
+            self.assertEqual(ready(self.land(name)), good)
 
 
 class Loader(Tree):
@@ -133,18 +135,21 @@ class Loader(Tree):
 
     def test_it_takes_a_moved_package_whole_or_not_at_all(self):
         self.put("factory/base/refs.py", "LINE = 1\n")
+        self.put("factory/base/__init__.py")
         self.land()
-        self.assertEqual(self.copied(), {"factory/base/refs.py"})
+        self.assertEqual(self.copied(), {"factory/base/refs.py", "factory/base/__init__.py"})
         self.move("refs")
         for name in ("build/reports/made.py", "build/libs/test_refs.py", f"{JAVA}/verification/proof.py"):
             self.put(name)
         self.put("factory/base/gone_elsewhere.py", '"""Moved to loops/tool.py. This file keeps the old name working."""\n')    # not its business
         self.land()
-        self.assertEqual(self.copied(), {"factory/base/refs.py", "factory/base/gone_elsewhere.py", "build/__init__.py",
+        self.assertEqual(self.copied(), {"factory/base/refs.py", "factory/base/__init__.py", "factory/base/gone_elsewhere.py", "build/__init__.py",
                                          "build/libs/__init__.py", "build/libs/refs.py"})
-        (self.root / "build/libs/refs.py").unlink()
-        self.land()
-        self.assertRaisesRegex(ValueError, "incomplete package", self.copied)
+        for name in ("build/__init__.py", "build/libs/__init__.py", "build/libs/refs.py"):
+            (self.root / name).unlink()
+            self.land()
+            self.assertRaisesRegex(ValueError, "incomplete package", self.copied)
+            self.put(name)
 
 
 class Copies(Tree):
@@ -163,6 +168,9 @@ class Copies(Tree):
             self.assertEqual((done.stdout, done.stderr), ("/build/libs/refs.py\n", ""))
             (self.root / "build/libs/refs.py").unlink()
             self.assertRaisesRegex(ValueError, "refs.py needs its code", dispatch_bundle.build, self.root / "other")
+            self.put("build/libs/person.py", "")    # the code of another module, which is no planned place of this one
+            self.put("factory/base/refs.py", '"""Moved to build/libs/person.py. This file keeps the old name working."""\n')
+            self.assertRaisesRegex(ValueError, "needs its code", dispatch_bundle.build, self.root / "other")
         self.assertNotIn(b"secret", made.read_bytes())
 
     def test_an_offline_worker_sees_one_more_file_for_an_approved_one_that_moved(self):
@@ -229,12 +237,38 @@ class Replacement(Tree):
         self.assertEqual(self.installed.read_text(), self.old)
         self.assertFalse((self.home / "asked").exists())
         said = self.type(self.compare, self.install, self.install, self.check)
-        self.assertEqual((said.returncode, said.stderr, said.stdout.count(f"ready at {self.tip}\n")), (0, "", 3))
+        self.assertEqual((said.returncode, said.stderr, said.stdout.count(f"ready at {self.tip}\n")), (0, "", 5))
+        self.assertEqual(said.stdout.count("restarted\n"), 2)
         self.assertEqual(self.installed.read_text(), (ROOT / "factory/services/pairs_unit.py").read_text())
         self.assertEqual(oct(self.installed.stat().st_mode & 0o777), "0o600")
         # A second installation by mistake has not replaced the copy to go back to.
         self.assertEqual(self.type(self.back, self.check).stdout.count("ready at"), 2)
         self.assertEqual(self.installed.read_text(), self.old)
+
+    @cost("tool")
+    def test_a_step_that_fails_leaves_a_whole_launcher_and_restarts_nothing(self):
+        before = self.installed.with_name("pairs_unit.py.before")
+        new = self.home / "code/in-the-loop/factory/services/pairs_unit.py"
+        for tool, block, kept in (("cp", self.install, None), ("install", self.install, self.old), ("cp", self.back, self.old)):
+            # It writes half of the file first, as a full disk would leave it.
+            broken = self.home / "bin" / tool
+            broken.write_text('#!/bin/sh\nfor to; do :; done\necho half > "$to"\nexit 1\n')
+            broken.chmod(0o700)
+            current = self.installed.read_text()
+            said = self.type(self.compare, block)
+            self.assertNotEqual(said.returncode, 0)
+            self.assertNotIn("restarted", said.stdout)
+            self.assertFalse((self.home / "asked").exists())
+            self.assertEqual(self.installed.read_text(), current)
+            self.assertEqual(before.read_text() if before.exists() else None, kept)
+            broken.unlink()
+            if tool == "install":    # now it works, and there is something to go back from
+                self.assertIn("restarted", self.type(self.compare, block).stdout)
+                (self.home / "asked").unlink()
+        self.assertEqual(self.installed.read_text(), new.read_text())
+        # In a new terminal the first step is missing. Nothing may happen then either.
+        self.assertNotIn("restarted", self.type(self.install).stdout)
+        self.assertFalse((self.home / "asked").exists())
 
     @cost("tool")
     def test_the_new_copy_starts_after_a_move_and_the_old_one_says_that_it_cannot(self):

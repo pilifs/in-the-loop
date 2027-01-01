@@ -304,8 +304,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 return {path.removesuffix(".py").replace("/", "."): names[path] for path in paths}
 
             checks.update(host.answers(after, host.services(
-                after, "after", loads=loaded_from(used), watched=[place for path in used for place in (path, names[path])][:12],
-                bundled=loaded_from(carried), problem=names.get("factory/base/problem.py", "factory/base/problem.py"))))
+                after, "after", loads=loaded_from(used), watched=["build/__init__.py", f"{place}/__init__.py", *[at for path in used for at in (path, names[path])][:12]],
+                bundled=loaded_from(carried),
+                problem=next(path for path in reversed(layout.places("factory/base/problem.py")) if (after / path).is_file()))))
         if folder == "factory/base":
             for side, answer in (("old", old), ("new", new)):
                 checks[f"the {side} service lists cover both build entry points"] = check(answer, lambda said: said["unwatched"])

@@ -57,7 +57,12 @@ def landed(root, directory):
         if (found, kind, len(content), blobs.read(1)) != (oid, b"blob", int(size), b"\n"):
             raise ValueError("incomplete source")
         if moved := MOVED.match(content):
-            targets.add(Path(os.fsdecode(moved[1])))
+            new = Path(os.fsdecode(moved[1]))
+            targets.add(new)
+            if new.parts[0] == "build":    # with the packages around it, which the import runs first
+                targets.add(Path("build/__init__.py"))
+                if path.with_name("__init__.py") in files:
+                    targets.add(new.with_name("__init__.py"))
         target = directory / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)

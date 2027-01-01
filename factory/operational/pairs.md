@@ -302,13 +302,18 @@ git --no-replace-objects show refs/itl/writer/v1/line:factory/services/itl-pairs
 RUNTIME_DIRECTORY="$NEW" python3 -IB "$NEW/pairs_unit.py" check
 ```
 
-**2. Keep the old copy, install and restart.** An older `pairs_unit.py.before` is never overwritten. Move it away first if it is not the
-copy you want to go back to. The board is unavailable for a few seconds.
+**2. Keep the old copy, install and restart.** Use the same terminal. It is one command, and each part runs only if the one before
+worked. It ends with `restarted`. Without that word a part failed and the message above says which. The launcher is whole all the
+same, and the services were not restarted, unless the restart itself failed. Then go back with step 4. An older
+`pairs_unit.py.before` is never overwritten. Move it away first if it is not the copy you want to go back to. The board is
+unavailable for a few seconds.
 
 ```sh
-[ -e ~/.local/lib/itl/pairs_unit.py.before ] || cp -p ~/.local/lib/itl/pairs_unit.py ~/.local/lib/itl/pairs_unit.py.before
-install -m 600 "$NEW/pairs_unit.py" ~/.local/lib/itl/pairs_unit.py.new && mv ~/.local/lib/itl/pairs_unit.py.new ~/.local/lib/itl/pairs_unit.py
-systemctl --user restart itl-pairs@follower.service itl-pairs@listener.service
+AT=~/.local/lib/itl/pairs_unit.py
+RUNTIME_DIRECTORY="$NEW" python3 -IB "$NEW/pairs_unit.py" check &&
+  { [ -e "$AT.before" ] || { cp -p "$AT" "$AT.part" && cmp "$AT" "$AT.part" && mv "$AT.part" "$AT.before"; }; } &&
+  install -m 600 "$NEW/pairs_unit.py" "$AT.new" && cmp "$NEW/pairs_unit.py" "$AT.new" && mv "$AT.new" "$AT" &&
+  systemctl --user restart itl-pairs@follower.service itl-pairs@listener.service && echo restarted
 ```
 
 **3. Check both services.** Both have to be `active` and `running`, and `NRestarts` must be the same both times. A service that can't
@@ -323,9 +328,10 @@ python3 factory store pairs
 ```
 
 **4. Go back** if a check fails, and repeat step 3. This works while the line still has the old folders. After a move the old copy
-can't start, so the moving commit has to be taken back on the line first.
+can't start, so the moving commit has to be taken back on the line first. This ends with `restarted` too.
 
 ```sh
-cp -p ~/.local/lib/itl/pairs_unit.py.before ~/.local/lib/itl/pairs_unit.py
-systemctl --user restart itl-pairs@follower.service itl-pairs@listener.service
+AT=~/.local/lib/itl/pairs_unit.py
+cp -p "$AT.before" "$AT.new" && cmp "$AT.before" "$AT.new" && mv "$AT.new" "$AT" &&
+  systemctl --user restart itl-pairs@follower.service itl-pairs@listener.service && echo restarted
 ```

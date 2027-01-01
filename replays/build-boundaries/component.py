@@ -28,7 +28,6 @@ def host(files):
 def service(files):
     """What the follower must read and what a bundle of the same modules takes along, for one made-up set of old names."""
     forwards = {path: target for path, target in files.items() if target}
-    listed = revision.both([path for path in files if not path.startswith(("build/", "core/"))])
     def read(path):
         return None if path not in files else f'"""Moved to {files[path]}."""'.encode() if files[path] else b""
     def said(ask):
@@ -36,7 +35,7 @@ def service(files):
             return sorted(ask())
         except (FileNotFoundError, ValueError) as exc:
             return f"refused: {exc}"
-    return {"needs": said(lambda: revision.behind(listed, forwards.values())),
+    return {"needs": said(lambda: revision.behind(forwards, packages=forwards)),
             "bundle": said(lambda: dispatch_bundle.members(read, [path.removesuffix(".py") for path in files if path.startswith("factory/")]))}
 
 

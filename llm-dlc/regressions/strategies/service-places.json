@@ -17,7 +17,7 @@
       "tests": [
         "replay:build-boundaries:made-up/service-places"
       ],
-      "expected": "An old name is enough only together with the file it names. The follower also needs the build package itself, because factory takes its root from there. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle takes the named file and nothing beside it, so the unlisted place does it no harm, but a missing file does."
+      "expected": "An old name is enough only together with the file at its own planned place. The follower also needs the packages around that file, because their initializers run first and factory takes its root from build. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle accepts any place that the table of moves gives the file, so that one does it no harm. Both refuse another module's place, and a bundle refuses a missing file and code at both places."
     },
     {
       "strategy": "replay",
@@ -27,7 +27,7 @@
       "tests": [
         "replay:build-boundaries:made-up/service-places"
       ],
-      "expected": "An old name is enough only together with the file it names. The follower also needs the build package itself, because factory takes its root from there. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle takes the named file and nothing beside it, so the unlisted place does it no harm, but a missing file does."
+      "expected": "An old name is enough only together with the file at its own planned place. The follower also needs the packages around that file, because their initializers run first and factory takes its root from build. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle accepts any place that the table of moves gives the file, so that one does it no harm. Both refuse another module's place, and a bundle refuses a missing file and code at both places."
     },
     {
       "strategy": "deterministic test",
@@ -55,9 +55,10 @@
     },
     {
       "strategy": "real boundary",
-      "claim": "The operator's commands in the guide compare, install, restart, check and go back.",
+      "claim": "The operator's commands in the guide compare, install, restart, check and go back, and stop at the first step that fails.",
       "tests": [
         "factory/test_service_places.py::Replacement.test_compare_install_check_and_go_back",
+        "factory/test_service_places.py::Replacement.test_a_step_that_fails_leaves_a_whole_launcher_and_restarts_nothing",
         "factory/test_service_places.py::Replacement.test_the_new_copy_starts_after_a_move_and_the_old_one_says_that_it_cannot"
       ],
       "reason": "The commands are text for a person. Only running that text shows that it works.",

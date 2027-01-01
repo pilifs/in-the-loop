@@ -2,9 +2,15 @@
 from pathlib import Path
 import json
 import re
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+
+from factory.base import layout
+
 MODULES = (
     "engine/python/itl_work", "factory/run", "factory/base/pairing", "factory/base/person",
     "factory/base/problem", "factory/base/refs", "factory/base/pair_replay", "factory/rules/pair_dispatch", "factory/rules/standing", "factory/commands/dispatch",
@@ -41,15 +47,20 @@ MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
 
 def members(read, modules=MODULES):
     """The modules to bundle, given a reader that answers None for a missing file. After a move an old name only forwards, so
-    the one file that it names has to come along or the program stops at an import. Nothing beside these files is added."""
+    the code at its planned place has to come along or the program stops at an import. Nothing beside these files is added.
+    Refuse another place, and code at both."""
     found = []
     for module in modules:
         code = read(module + ".py")
-        moved = MOVED.match(code or b"")
-        target = moved and moved[1].decode().removesuffix(".py")
-        if code is None or moved and read(target + ".py") is None or module.startswith("engine/") and not moved and read(f"core/{module}.py") is not None:
+        if moved := MOVED.match(code or b""):
+            target = moved[1].decode()
+            whole = target in layout.places(module + ".py")[1:] and read(target) is not None
+            found += [module, target.removesuffix(".py")]
+        else:
+            whole = code is not None and (not (planned := layout.planned(module + ".py")) or read(planned) is None)
+            found.append(module)
+        if not whole:
             raise ValueError(f"{module}.py needs its code there, or a forward to the code at its new place")
-        found += [module, target] if moved else [module]
     return tuple(found)
 
 

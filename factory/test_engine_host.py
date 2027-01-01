@@ -150,7 +150,7 @@ class Bundle(Tree):
 
         def members(**files):
             at = {WORK: files.get("old"), moved + ".py": files.get("new")}
-            return dispatch_bundle.members(lambda path: at[path] if path in at else b"")
+            return dispatch_bundle.members(lambda path: at[path] if path in at else b"" if path.startswith("factory/") else None)
 
         self.assertEqual(members(old=old), dispatch_bundle.MODULES)
         self.assertEqual(set(members(old=new, new=old)) - set(dispatch_bundle.MODULES), {moved})

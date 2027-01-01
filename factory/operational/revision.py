@@ -43,10 +43,20 @@ BUILD = ("build/__init__.py", "build/__main__.py")
 MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
 
 
+def places(file):
+    """A listed file today, and where its move puts it."""
+    return (file, *(new + file.removeprefix(old) for old, new in PLACES if file.startswith(old)))
+
+
 def both(files):
-    """Each file at its place before the move and after it. Readers on either side of a move then watch the same list."""
-    return tuple(dict.fromkeys((*(place for file in files for place in (file, *(new + file.removeprefix(old) for old, new in PLACES
-                                                                              if file.startswith(old)))), *BUILD)))
+    """Each file at its place before the move and after it, with the packages that the move makes. An import runs their initializers.
+    Readers on either side of a move then watch the same list."""
+    moved = [new for file in files for new in places(file)[1:] if new.startswith("build/") and new not in FOLDERS]
+    return tuple(dict.fromkeys((*(place for file in files for place in places(file)), *BUILD, *(_package(new) for new in moved))))
+
+
+def _package(file):
+    return file.rpartition("/")[0] + "/__init__.py"
 
 
 def present(root, files):
@@ -56,17 +66,21 @@ def present(root, files):
         return (root / file).glob("*.py") if file in FOLDERS else (root / file,)
 
     read = {path for file in files for path in found(file) if not file.startswith(("build/", "core/")) or os.path.lexists(path)}
-    return sorted(read | {root / file for file in behind(files, filter(None, map(forward, read)))})
+    forwards = {path.relative_to(root).as_posix(): target for path in read if (target := forward(path))}
+    packages = {file for file in forwards if (root / _package(file)).is_file()}
+    return sorted(read | {root / file for file in behind(forwards, packages)})
 
 
-def behind(files, targets):
-    """The files that have to be there because old names lead to TARGETS. Refuse one that FILES don't name: nobody would notice
-    an edit of the code there."""
-    needed = set(targets)
-    if any(target.startswith("build/") for target in needed):
-        needed.add(BUILD[0])
-    if unlisted := [file for file in sorted(needed) if file not in files and file.rpartition("/")[0] not in files]:
-        raise FileNotFoundError(f"moved to a place that no list names: {', '.join(unlisted)}")
+def behind(forwards, packages):
+    """The files that have to be there because old names lead to them. PACKAGES are the old names that lie in a Python package, as
+    the code then does too. Refuse any place but the file's own: nobody would notice an edit of the code there."""
+    needed = set()
+    for old, new in forwards.items():
+        if new not in places(old)[1:]:
+            raise FileNotFoundError(f"{old} moved to a place that no list names: {new}")
+        needed.add(new)
+        if new.startswith("build/"):
+            needed.update((BUILD[0], *([_package(new)] if old in packages else [])))
     return needed
 
 
