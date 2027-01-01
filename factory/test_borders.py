@@ -171,6 +171,7 @@ class Borders(unittest.TestCase):
         wrong, order = borders.wrong(), " < ".join(borders.AREAS)
         self.assertEqual(sorted(wrong - borders.KNOWN), [], f"an area uses one that comes after it. The order: {order}. Pass what you need in, or "
                          "move a small helper to factory/base")
+        self.assertEqual(borders.borrowed(), set(), "production code uses test support. Move what it needs out of the fixtures")
         self.assertEqual(sorted(borders.KNOWN - wrong), [], "these links are gone: take them out of KNOWN in factory/borders.py")
         # The viewer package and the CLI file have the same name. Check both.
         with tempfile.TemporaryDirectory() as tmp:

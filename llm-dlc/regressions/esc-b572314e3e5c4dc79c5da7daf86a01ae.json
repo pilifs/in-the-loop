@@ -1,0 +1,46 @@
+{
+  "id": "esc-b572314e3e5c4dc79c5da7daf86a01ae",
+  "date": "2027-01-01",
+  "head": "df3c1ec00cce6c500108eea5c77a392a6e9034fe",
+  "firstFailure": "df3c1ec00cce6c500108eea5c77a392a6e9034fe",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Area map",
+  "paths": [
+    "factory/borders.py",
+    "build/libs/area_map.py"
+  ],
+  "evidence": "factory/README.md#the-areas-behind-the-commands",
+  "symptom": "A made-up jobs/pipeline.py imported jobs/fixtures/live.py, and a module of build/landing imported one of build/checks/fixtures. The border check reported nothing.",
+  "expected": "Production code that uses a module of a test support folder is reported.",
+  "invariant": "A module outside the ownership rule can't be part of production.",
+  "cause": "The two test support folders are left out when the production modules are collected. A name that isn't collected is dropped from the links too.",
+  "miss": "missing check",
+  "whyMissed": "The test of the exception asked which files it leaves out, and not who may import them.",
+  "lesson": "When a rule gets an exception, also check that nothing under the rule can depend on what it leaves out.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard and the test of the real tree pass on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#the-areas-behind-the-commands",
+    "failure": "None of seven made-up production uses was reported.",
+    "fixed": "All seven are, and none of the six allowed cases. This checkout has no such use."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_layout.py::TestSupport.test_production_cannot_use_a_test_support_module",
+      "strategy": "deterministic test",
+      "claim": "Seven ways in which production code can use a test support module are reported.",
+      "control": "A test, a support module, a data file, a comment and another folder named fixtures are not reported.",
+      "reason": "It asks about made-up files. A test of the real tree asks about this checkout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#the-areas-behind-the-commands"
+      }
+    }
+  ]
+}

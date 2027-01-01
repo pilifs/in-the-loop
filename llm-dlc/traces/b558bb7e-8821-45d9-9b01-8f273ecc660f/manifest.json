@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T22:07:30.737Z",
-  "duration_seconds": 21192,
+  "ended": "2027-01-01T22:27:12.238Z",
+  "duration_seconds": 22374,
   "stats": {
     "turns": 25,
-    "api_calls": 392,
-    "tool_calls": 484,
+    "api_calls": 418,
+    "tool_calls": 513,
     "tool_errors": 6,
     "compactions": 3,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 886,
-      "output_tokens": 537087,
-      "cache_read_input_tokens": 133446488,
-      "cache_creation_input_tokens": 1837002
+      "input_tokens": 946,
+      "output_tokens": 569858,
+      "cache_read_input_tokens": 140543283,
+      "cache_creation_input_tokens": 1924716
     }
   },
   "tools": {
-    "Bash": 459,
-    "SendMessage": 12,
+    "Bash": 487,
+    "SendMessage": 13,
     "TaskStop": 5,
     "ToolSearch": 4,
     "Write": 2,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2027-01-01T21:55:20.174Z",
-      "ended": "2027-01-01T22:07:30.737Z",
+      "ended": "2027-01-01T22:27:12.238Z",
       "turns": 1,
-      "api_calls": 25,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 62,
-        "output_tokens": 29833,
-        "cache_read_input_tokens": 4087061,
-        "cache_creation_input_tokens": 208070
+        "input_tokens": 122,
+        "output_tokens": 62604,
+        "cache_read_input_tokens": 11183856,
+        "cache_creation_input_tokens": 295784
       },
-      "peak_context_tokens": 229623
+      "peak_context_tokens": 317335
     }
   ],
   "log": {
-    "sha256": "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88",
-    "bytes": 4640772,
-    "lines": 4018,
+    "sha256": "806f77e9386cc466c6be564c8d5353204d9abd228ceb2940aab448326e6ab71e",
+    "bytes": 4917083,
+    "lines": 4260,
     "gzip_bytes": null,
-    "cutId": "bd9588fa2d2259ea6c6ff8569b8bb554be899000a6959616d61ab582b3a1c698",
+    "cutId": "9b7291bb8f69d0d1ec5cb27090a201730e1ddd41e1c6a097f2bc9ef1e57717fc",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -301,6 +301,14 @@
       "summary": "Raise only a file's own count in a trial move",
       "body": "A trial move raised every parents[2] in a moved file, also where the count starts from data, such as the folder of a run. In the trial move of factory/briefs the conductor then saved no decisions, and the copy of a run's scratch was not started. The rehearsal had said ok (esc-e64566692447405f969d5f478b7bc894).\n\nOnly a count that starts from the file itself changes now. The record was written before the repair, and the new test failed on the old behavior with the three data paths.\n\nFound by running the quick tests of 401 files in two disposable clones, before and after the seven moves H2.3 to H2.9. The guide names this comparison as a step. After the repair the two affected test files pass on the moved tree.\n\nVerified with the quick series of this change: 15 of 15 targets pass and all saved cases agree (run a63d19cc337a44a493606d6d7e74036e). The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88"
+    },
+    {
+      "change_id": "numvxlvxzlypllytyrnkqnwlmnntvrwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report production code that uses test support",
+      "body": "The fixture selection takes jobs/fixtures and build/checks/fixtures out of the ownership rule. A module there has no area, so an import from production gave no link and nobody reported it. Production code could be placed there and used unnoticed.\n\nThe border check now reports every production file that imports a module of these two folders, or names one in a literal path or module name. Tests, data files and the support modules themselves are not affected. A path that is put together at run time stays unseen, and the guide says so.\n\nThe gap was found in review and recorded before the repair (esc-b572314e3e5c4dc79c5da7daf86a01ae). The new test failed for all seven made-up uses and passes now. This checkout has no such use. The quick series refused over a drawn slow test, and test_borders.py has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "806f77e9386cc466c6be564c8d5353204d9abd228ceb2940aab448326e6ab71e"
     }
   ],
   "logs": {
@@ -508,6 +516,15 @@
       "lines": 4018,
       "gzip_bytes": null,
       "cutId": "bd9588fa2d2259ea6c6ff8569b8bb554be899000a6959616d61ab582b3a1c698",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "806f77e9386cc466c6be564c8d5353204d9abd228ceb2940aab448326e6ab71e": {
+      "url": null,
+      "bytes": 4917083,
+      "lines": 4260,
+      "gzip_bytes": null,
+      "cutId": "9b7291bb8f69d0d1ec5cb27090a201730e1ddd41e1c6a097f2bc9ef1e57717fc",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

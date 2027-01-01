@@ -115,6 +115,7 @@ def _names(root: Path, sources, old):
 
 
 IMPORT = re.compile(r"^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)|import[ \t]+([^\n#;]+))", re.M)
+QUOTED = re.compile(r"""["']([\w./-]+)["']""")
 WORD = re.compile(r"([\w.]+)(?:[ \t]+as[ \t]+\w+)?")
 
 
@@ -134,6 +135,22 @@ def modules(root: Path = ROOT) -> dict[str, tuple[str | None, Path]]:
     """Each module with its area, or None for one that nobody has given one."""
     sources = list(_sources(root))
     return {name: (area, path) for name, area, path in _names(root, sources, _forwards(root, sources))}
+
+
+def borrowed(root: Path = ROOT) -> set[tuple[str, str]]:
+    """Production files that use a test support module, which has no area and so no links. A literal path or name counts too."""
+    support = {}
+    for folder in TEST_SUPPORT:
+        for path in (root / folder).rglob("*.py"):
+            file = path.relative_to(root).as_posix()
+            whole = file.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
+            support |= dict.fromkeys((file, whole, whole.removeprefix(folder.rpartition("/")[0].replace("/", ".") + ".")), file)
+    found = set()
+    for path in _sources(root) if support else ():
+        text, file = path.read_text(), path.relative_to(root).as_posix()
+        home = path.parent.relative_to(root).as_posix().replace("/", ".")
+        found |= {(file, support[name]) for name in used(text, home) | set(QUOTED.findall(text)) if name in support}
+    return found
 
 
 def _graph(root):

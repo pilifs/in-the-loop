@@ -254,5 +254,21 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(conflicts, [])
 
 
+
+class TestSupport(unittest.TestCase):
+    # guards: esc-b572314e3e5c4dc79c5da7daf86a01ae
+    def test_production_cannot_use_a_test_support_module(self):
+        uses = {"jobs/bare.py": "from fixtures import live", "jobs/inside.py": "def go():\n    from fixtures.deep.more import run", "jobs/whole.py": "import jobs.fixtures.live as x",
+                "build/landing/land.py": "from build.checks.fixtures import run", "build/checks/near.py": "from .fixtures.run import go",
+                "factory/started.py": 'PROGRAM = "jobs/fixtures/live.py"', "factory/named.py": "load('fixtures.live')"}
+        fine = {"jobs/test_view.py": "from fixtures import live", "jobs/fixtures/other.py": "from fixtures import live", "jobs/data.py": 'ROOT / "jobs/fixtures/batch.json"',
+                "factory/clients/own.py": "from .fixtures import live", "factory/clients/fixtures/live.py": "", "build/checks/words.py": "# fixtures.live is for tests"}
+        with tempfile.TemporaryDirectory() as tmp:
+            for path, text in {**uses, **fine, "jobs/fixtures/live.py": "", "jobs/fixtures/deep/more.py": "", "build/checks/fixtures/run.py": ""}.items():
+                (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / path).write_text(text + "\n")
+            self.assertEqual({user for user, _ in borders.borrowed(Path(tmp))}, set(uses))
+
+
 if __name__ == "__main__":
     unittest.main()

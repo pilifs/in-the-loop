@@ -490,6 +490,9 @@ Each area answers for one part of the work. **It may use the areas above it in t
 The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`,
 which wait for the moves of the split folders. There a new folder is reported until it has an entry of its own.
 
+`jobs/fixtures/` and `build/checks/fixtures/` hold test support and have no area. Production code may not use a module there.
+The [border check](borders.py) reports an import, a literal path and a literal module name. It can't see a path put together at run time.
+
 | Area | Answers for |
 |---|---|
 | base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
