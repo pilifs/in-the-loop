@@ -7,7 +7,7 @@ from graphlib import CycleError, TopologicalSorter
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import full_sha, key, path_scope
-from .campaigns import digest, require
+from factory.rules.campaigns import digest, require
 
 # Each operation is a closed set of facts. A reason is the digest of the decision
 # or source record, never a message body or an instruction to a participant.

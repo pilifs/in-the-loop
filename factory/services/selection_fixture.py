@@ -14,17 +14,17 @@ import uuid
 from engine.python import itl_work as itl
 from factory.base.refs import key
 from factory.rules.pair_dispatch import decode, digest, require
-from .dispatch_files import Vault
-from .dispatch_signing import KEYGEN, protected_sign
-from .planning_selection import Desk, Verifier
-from .selection_ledger import DeskPin, Ledger, OperatorPin, role
-from .selection_review import Operator
+from factory.services.dispatch_files import Vault
+from factory.services.dispatch_signing import KEYGEN, protected_sign
+from factory.services.planning_selection import Desk, Verifier
+from factory.services.selection_ledger import DeskPin, Ledger, OperatorPin, role
+from factory.services.selection_review import Operator
 
 
 def _signer(directory, actor, pin, *, attended=False):
     private = directory / actor
     if attended:
-        from .dispatch_approval import foreground
+        from factory.services.dispatch_approval import foreground
         foreground()
         print("Create a disposable rehearsal key with a fresh test passphrase.", flush=True)
     options = [] if attended else ["-N", ""]
@@ -98,7 +98,7 @@ class _Screen:
             view = decode(preview.encode())
             challenge = f"{view['action']} {view['count']} {view['digest']}"
             if attended:
-                from .dispatch_approval import foreground
+                from factory.services.dispatch_approval import foreground
                 import json
                 foreground()
                 print("Disposable rehearsal only. Inspect all selected pages and exclusions.")
@@ -129,7 +129,7 @@ ATLAS = key(["campaign/atlas", 1, digest(PARENT.encode()), "manager", key("trial
 class Trial:
     def __init__(self, top, respond, clock, originals, attended, commissions, *, joint=None):
         if joint is not None:
-            from .campaign_fixture import Journal as CampaignJournal
+            from factory.services.campaign_fixture import Journal as CampaignJournal
             require(type(joint) is CampaignJournal and joint.root.parent == top and not attended,
                     "joint rehearsal requires the disposable campaign journal")
         self.root = top / "planning"

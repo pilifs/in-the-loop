@@ -24,7 +24,7 @@ from factory.base.refs import WriterError
 from factory.landing.landing_record import ASKED, CHAIN, REFUSED, Record
 from factory.landing.writer_maintenance import exclusive, read, write
 from factory.rules import pair_updates, pairs, watcher_collector as rules
-from . import pair_evidence as evidence
+from factory.services import pair_evidence as evidence
 
 MODE, VIEW, COPY, ANSWERS = "mode.json", "view.json", "view-copy.json", "answers.json"
 SUBMISSION = "land-candidate/"

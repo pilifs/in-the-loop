@@ -8,13 +8,13 @@ from factory.base import pairing
 from factory.base.refs import key
 from factory.landing import prune_workspaces as prune
 from factory.rules.campaigns import require
-from . import campaign_workspaces, pair_moves
+from factory.services import campaign_workspaces, pair_moves
 
 
 @contextmanager
 def rehearsal(work):
     """Enroll once, before the fixture admits campaigns or offers cleanup. Losing the reader never opts out."""
-    from .campaign_fixture import Journal
+    from factory.services.campaign_fixture import Journal
     require(type(work) is Journal and work.real, "cleanup needs the disposable workspace fixture")
     if work.retention is None:
         work.retention = _Retention(work)

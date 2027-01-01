@@ -5,7 +5,7 @@ from factory.base.refs import encoded
 from factory.contracts.pairs_briefing_v1 import check as contract
 from factory.operational import database
 from factory.rules import pair_briefing as rules
-from . import pair_briefing_store as store
+from factory.services import pair_briefing_store as store
 
 INVALID = (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, RecursionError)
 

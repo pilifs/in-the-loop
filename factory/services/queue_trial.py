@@ -39,11 +39,11 @@ from factory.base import pairing
 from factory.base.refs import LINE, key
 from factory.rules.pair_dispatch import canonical, decode, require
 from factory.rules.planning_selection import reference
-from . import dispatch_approval, dispatch_lab, dispatch_list, queue_installation as queue
-from .dispatch_files import Vault
-from .dispatch_signing import KEYGEN, Verifier
-from .pair_dispatch import Dispatch, roster
-from .selection_fixture import Trial as Selection
+from factory.services import dispatch_approval, dispatch_lab, dispatch_list, queue_installation as queue
+from factory.services.dispatch_files import Vault
+from factory.services.dispatch_signing import KEYGEN, Verifier
+from factory.services.pair_dispatch import Dispatch, roster
+from factory.services.selection_fixture import Trial as Selection
 
 
 def _terminal(argv, cwd, env, phrase, timeout):

@@ -14,7 +14,7 @@ import uuid
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, decode, require
 from factory.rules.dispatch_settings import settings
-from .dispatch_installation import home
+from factory.services.dispatch_installation import home
 
 
 class Connection:

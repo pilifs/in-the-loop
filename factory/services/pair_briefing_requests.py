@@ -17,8 +17,8 @@ from factory.base.refs import key
 from factory.contracts.pairs_briefing_v1 import check as wire
 from factory.operational import database
 from factory.operational.pairs_policy import read as private_read, replace_file
-from .pair_briefing_auth import Gate, AuthError
-from .pair_briefing_source import binding, now_ms
+from factory.services.pair_briefing_auth import Gate, AuthError
+from factory.services.pair_briefing_source import binding, now_ms
 
 STATUS = {code: status for status, codes in wire.ERRORS.items() for code in codes}
 LIMIT = 8 << 20

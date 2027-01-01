@@ -1,7 +1,7 @@
 """The complete set of settings a Pairs message may ask an interactive client to change."""
 import re
 
-from .pair_dispatch import require
+from factory.rules.pair_dispatch import require
 
 
 def settings(client, values):

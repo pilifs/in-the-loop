@@ -9,9 +9,9 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import EARLIER_WORK, MAX_SEATS, PROCEDURE, QUICK_WORK, SCOPE, canonical, decode, identity, label, require
-from . import dispatch_list as lists, dispatch_permission as permission, dispatch_sources as sources
-from .pair_dispatch import CONTROL, guards, intake, roster, slot, still_current
-from .dispatch_permission import utc
+from factory.services import dispatch_list as lists, dispatch_permission as permission, dispatch_sources as sources
+from factory.services.pair_dispatch import CONTROL, guards, intake, roster, slot, still_current
+from factory.services.dispatch_permission import utc
 
 GRANT = "dispatch/blanket"
 COUNT = GRANT + "/windows"
@@ -95,7 +95,7 @@ def queued(d, grant=None, pin=None):
     """Read only after the desk has checked the operator or advisor."""
     if getattr(intake(d), "queue_enabled", False) is not True:
         return []
-    from .dispatch_queue import overview
+    from factory.services.dispatch_queue import overview
     try:
         return overview(d, grant, pin)
     except Problem as exc:
@@ -141,12 +141,12 @@ def opening(d, grant, book, waiting, previous=None, *, impact=None):
                       "Leave the affected work waiting. No implied answers. Resume interactive review at the end.",
                       "To restore it earlier use dispatch resume " + grant["number"]])
     if previous:
-        from . import dispatch_impact
-        from .dispatch_decisions import previous as questions
+        from factory.services import dispatch_impact
+        from factory.services.dispatch_decisions import previous as questions
         lines.extend(questions(d, grant["number"]))
         lines.extend((impact or dispatch_impact.inspect(d, previous)).lines(opening=True))
     if book:
-        from . import dispatch_ready as ready
+        from factory.services import dispatch_ready as ready
         choices, remaining = [], 0
         selected = {name: dict(seat, name=name, active=False) for name, seat in grant["seats"].items()}
         checks = ready.round_checks(d, book)
@@ -168,7 +168,7 @@ def opening(d, grant, book, waiting, previous=None, *, impact=None):
 
 
 def waiting_group(d, origin):
-    from . import dispatch_groups as groups
+    from factory.services import dispatch_groups as groups
     number, generation = d.work.value(groups.latest(origin["name"]))
     if number and not d.work.value(keep(number))[0]:
         if pairing.event(d.work, groups.group_id(number), "DispatchGroup")["data"]["scope"] != d.scope:
@@ -195,7 +195,7 @@ def targets(d, requested):
 
 
 def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False, fixed=False):
-    from . import dispatch_approval as terminal, dispatch_groups as groups, dispatch_impact
+    from factory.services import dispatch_approval as terminal, dispatch_groups as groups, dispatch_impact
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 24, "open a blanket window for 1 to 24 hours")
     limits = policy.LIMITS if limits is None else limits
@@ -378,8 +378,8 @@ def review_reason(d, doc):
 
 
 def release_one(d, actor, doc, g, ref):
-    from . import dispatch_blanket_limits as limits, dispatch_history as history
-    from .dispatch_standing import reservation
+    from factory.services import dispatch_blanket_limits as limits, dispatch_history as history
+    from factory.services.dispatch_standing import reservation
     from factory.rules.pair_dispatch import deadline, select
     who, checks = active(d, ref, g)
     require(actor == who, "only the authorized actions session can release")
@@ -431,10 +431,10 @@ def denied(draft):
 
 
 def release(desk, actor, selector):
-    from . import dispatch_groups as groups, dispatch_wait as wait
-    from .dispatch_delivery import reconcile
-    from .dispatch_routes import offer
-    from .dispatch_close import Finished, COMPLETE
+    from factory.services import dispatch_groups as groups, dispatch_wait as wait
+    from factory.services.dispatch_delivery import reconcile
+    from factory.services.dispatch_routes import offer
+    from factory.services.dispatch_close import Finished, COMPLETE
     d = desk.d
     g, ref = current(d)
     require(g, ENDED)
@@ -486,7 +486,7 @@ def release(desk, actor, selector):
         rows = desk.status(batch)
         watching |= wait.needs_watch(rows)
         if any(r["route"] == "relay" and r["state"] == "waiting" and r["availability"] == "open" for r in rows):
-            from .dispatch_approval import executable
+            from factory.services.dispatch_approval import executable
             lines.append(f"{executable(d)} relay {batch}")
     if watching:
         lines.append("Keep one background wait running · " + wait.watch_line(d))
@@ -496,7 +496,7 @@ def release(desk, actor, selector):
 
 def gate(d, m, batch, seat):
     """At the last gate re-read the source for this recipient, including after a delayed landing."""
-    from . import dispatch_blanket_limits as limits
+    from factory.services import dispatch_blanket_limits as limits
     ref = m["blanket"]["grant"]
     grant = verify(d, ref)
     _, checks = active(d, ref, grant)
@@ -508,7 +508,7 @@ def gate(d, m, batch, seat):
 
 
 def status(d, m, batch):
-    from . import dispatch_blanket_limits as limits
+    from factory.services import dispatch_blanket_limits as limits
     blocked = {}
     try:
         ref = m["blanket"]["grant"]
@@ -532,7 +532,7 @@ def status(d, m, batch):
 
 
 def reader(d, m, seat, confirmation, pages):
-    from .dispatch_terminal import quoted
+    from factory.services.dispatch_terminal import quoted
     from factory.rules.pair_dispatch import instructions
     index = next(i for i, s in enumerate(m["sections"]) if seat["name"] in s["members"])
     part = m["group"]["checked"]["sections"][index]

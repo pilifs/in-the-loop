@@ -6,8 +6,8 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import decode, require
-from . import dispatch_line as line, dispatch_list as lists
-from .pair_dispatch import guards, roster, slot, still_current
+from factory.services import dispatch_line as line, dispatch_list as lists
+from factory.services.pair_dispatch import guards, roster, slot, still_current
 
 OBSOLETE = "already closed"
 COMPLETE = "both seats already closed"
@@ -79,8 +79,8 @@ def reports(d, member, active, expected, before):
 
 
 def check_hold(d, team, number):
-    from . import dispatch_blanket_limits as limits, dispatch_blanket_audit as audit
-    from .dispatch_delivery import Deliveries
+    from factory.services import dispatch_blanket_limits as limits, dispatch_blanket_audit as audit
+    from factory.services.dispatch_delivery import Deliveries
     marker = limits.lock("round", [team, number])
     batch, generation = d.work.value(marker)
     if batch:
@@ -92,7 +92,7 @@ def check_hold(d, team, number):
 
 def inspect(d, seats, *, batch=None, revision=None, review=None, landed=True):
     """Pin both owners, assignments and last reports through the atomic issue or first receipt."""
-    from .dispatch_sources import assignment
+    from factory.services.dispatch_sources import assignment
     require(len(seats) == 2 and {s["role"] for s in seats} == set(pairing.EDITORS),
             "name both original seats for a close")
     team, number = seats[0]["team"], seats[0]["round"]
@@ -199,10 +199,10 @@ def reusable(d, state, prior, *, personal=False, standing=None):
     if "standing" in old:
         ended |= d.work.value(lists.GRANT)[0] != old["standing"]["grant"] or old["standing"]["until"] <= d.clock()
     if "blanket" in old:
-        from .dispatch_blanket import GRANT
+        from factory.services.dispatch_blanket import GRANT
         ended |= d.work.value(GRANT)[0] != old["blanket"]["grant"] or old["blanket"]["until"] <= d.clock()
     if "chat" in old:
-        from .dispatch_permission import PERMISSION
+        from factory.services.dispatch_permission import PERMISSION
         ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
     if not ended and any(status == "pending" for _, status in relevant):
         if not personal or "standing" not in old and "blanket" not in old:
@@ -320,7 +320,7 @@ def window_pairs(grant):
 
 def half_closed(d, pairs, *, delayed=False):
     """Read-only facts for the wait and both reports, including rounds begun before opening."""
-    from .dispatch_blanket_limits import snapshot
+    from factory.services.dispatch_blanket_limits import snapshot
     by_pair = {tuple((s["name"], s["owner"]) for s in (pair[k] for k in pairing.EDITORS)): pair
                for pair in pairs if set(pair) == set(pairing.EDITORS)}
     names = sorted({name for pair in by_pair for name, _ in pair})

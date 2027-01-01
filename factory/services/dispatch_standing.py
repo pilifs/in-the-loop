@@ -9,11 +9,11 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import pair_dispatch as rules, standing as policy
 from factory.rules.pair_dispatch import canonical, require
-from . import dispatch_history as history, dispatch_line as line, dispatch_list as lists
-from . import dispatch_permission as permission
-from . import dispatch_close as closing
-from .dispatch_files import read_file
-from .pair_dispatch import event, guards, intake, roster, slot
+from factory.services import dispatch_history as history, dispatch_line as line, dispatch_list as lists
+from factory.services import dispatch_permission as permission
+from factory.services import dispatch_close as closing
+from factory.services.dispatch_files import read_file
+from factory.services.pair_dispatch import event, guards, intake, roster, slot
 
 
 LAPSED = "This message has lapsed. The pair has other work. Nothing to do."
@@ -95,7 +95,7 @@ def reservation(d, ref, name, batch):
         retired = (expired or revoked or d.work.value(slot(m["draft"]))[0] != old
                    or all(s == "withdrawn" for s in states))
         if row["event"]["kind"] == blanket.APPROVAL:
-            from .dispatch_blanket import GRANT
+            from factory.services.dispatch_blanket import GRANT
             info = m["blanket"]
             ended = d.work.value(GRANT)[0] != info["grant"] or d.clock() >= info["until"]
             require(unoffered and (ended or retired), "blanket work already assigned")
@@ -279,7 +279,7 @@ def gate(d, m, batch, seat, state, *, collecting=False):
 
 
 def reader(d, m, seat, confirmation, pages):
-    from .dispatch_terminal import quoted
+    from factory.services.dispatch_terminal import quoted
     info = m["standing"]
     req = info["request"]
     grant, book = lists.verify(d, info["grant"])
@@ -336,7 +336,7 @@ def blocked(d, m, batch):
 
 def alternative(d, actor, request, reason):
     """One ordinary, separately approved suggestion. Never supersede the user's current group."""
-    from . import dispatch_groups as groups
+    from factory.services import dispatch_groups as groups
     require(not intake(d), "no automatic fallback in the intake rehearsal")
     require(isinstance(request, dict) and isinstance(request.get("team"), str),
             f"{reason} · use dispatch group for ordinary approval")
@@ -355,7 +355,7 @@ def alternative(d, actor, request, reason):
     entry = book["entries"].get(queue)
     pages = []
     if entry:
-        from .dispatch_pages import snapshot
+        from factory.services.dispatch_pages import snapshot
         folder = lists.directory(d)
         for page in entry["pages"]:
             path = page["path"]
@@ -394,7 +394,7 @@ def alternative(d, actor, request, reason):
 
 
 def send(desk, actor, path):
-    from . import dispatch_groups as groups, dispatch_wait as watch
+    from factory.services import dispatch_groups as groups, dispatch_wait as watch
     request = rules.decode(read_file(path))
     try:
         batch = schedule(desk.d, actor, request)

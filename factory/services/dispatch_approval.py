@@ -7,11 +7,11 @@ import sys
 
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, deadline, identity, mentions_direct_channel, require
-from . import dispatch_signing
-from .dispatch_installation import COMMAND, home
-from .dispatch_routes import offer
-from .dispatch_terminal import preview, progress
-from .pair_dispatch import slot
+from factory.services import dispatch_signing
+from factory.services.dispatch_installation import COMMAND, home
+from factory.services.dispatch_routes import offer
+from factory.services.dispatch_terminal import preview, progress
+from factory.services.pair_dispatch import slot
 
 
 def executable(service):
@@ -47,7 +47,7 @@ def display(text):
 def approve(desk, draft):
     foreground()
     if "-" in draft:
-        from .dispatch_groups import approve as approve_group
+        from factory.services.dispatch_groups import approve as approve_group
         return approve_group(desk, draft)
     d = desk.d
     ref = identity(draft)
@@ -87,7 +87,7 @@ def approve(desk, draft):
 
 
 def summary(service, batch, rows):
-    from .dispatch_delivery import Notice
+    from factory.services.dispatch_delivery import Notice
     lines = progress(rows)
     pending = [row for row in rows if row["availability"] == "open" and row["route"] != "relay"
                and not row.get("inboxWait") and not row.get("collecting")]
@@ -110,19 +110,19 @@ def remaining(desk, batch):
 
 def operator(args):
     from engine.python import itl_work as itl
-    from .dispatch_delivery import Deliveries
-    from .dispatch_installation import connect
+    from factory.services.dispatch_delivery import Deliveries
+    from factory.services.dispatch_installation import connect
     try:
         foreground()
         action, *words = args
         if action == "queue":
-            from .dispatch_queue import submit
+            from factory.services.dispatch_queue import submit
             display("\n".join(submit(words, connect)))
             return 0
         if action == "open":
             import argparse
             from factory.rules import blanket as policy
-            from .dispatch_permission import open_channel
+            from factory.services.dispatch_permission import open_channel
             cli = argparse.ArgumentParser(prog="dispatch open", allow_abbrev=False)
             cli.add_argument("--hours", type=int, help="blanket 1–24 (default 12), standing 1–72 (24), chat 1–72 (72)")
             modes = cli.add_mutually_exclusive_group()
@@ -147,21 +147,21 @@ def operator(args):
                                              or selected.collect_decisions or selected.hold_queue or selected.fixed or overrides),
                     "these options require --blanket")
             if selected.blanket:
-                from . import dispatch_blanket as blanket
+                from factory.services import dispatch_blanket as blanket
                 limits = dict(policy.LIMITS, **overrides)
                 policy.limits(limits)
                 blanket.authorize(connect(), selected.hours if selected.hours is not None else 12, selected.seats,
                                   number=selected.list, hold=selected.hold_landings, limits=limits,
                                   excluded=selected.hold_queue, collect=selected.collect_decisions, fixed=selected.fixed)
             elif selected.standing is not None:
-                from .dispatch_list import authorize
+                from factory.services.dispatch_list import authorize
                 require(selected.seats is None, "standing seats come from the list")
                 authorize(connect(), selected.standing, selected.hours if selected.hours is not None else 24)
             else:
                 open_channel(connect(), selected.hours if selected.hours is not None else 72, selected.seats)
             return 0
         if action == "lift":
-            from .dispatch_blanket_audit import lift
+            from factory.services.dispatch_blanket_audit import lift
             require(len(words) == 3, "use lift B1 TEAM ROUND in your own terminal")
             lift(Deliveries(connect()), *words)
             return 0
@@ -170,7 +170,7 @@ def operator(args):
         if action == "approve":
             approve(desk, words[0])
         elif action == "close":
-            from .dispatch_permission import close_channel
+            from factory.services.dispatch_permission import close_channel
             close_channel(desk.d)
             display("Chat, standing and blanket permissions closed.")
         elif action == "continue":
@@ -182,7 +182,7 @@ def operator(args):
             require(action in ("stop", "restart"))
             desk.stop(stopped=action == "stop")
             if action == "stop":
-                from .dispatch_permission import close_channel
+                from factory.services.dispatch_permission import close_channel
                 close_channel(desk.d)
             display("Dispatch stopped." if action == "stop" else "Dispatch restarted. Ask the actions advisor to restart the landing wait. No retry.")
         return 0

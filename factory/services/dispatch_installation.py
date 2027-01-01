@@ -13,8 +13,8 @@ from engine.python import itl_work as itl
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import decode, identity, require
-from .dispatch_clients import Programs
-from .dispatch_files import Vault, read_file
+from factory.services.dispatch_clients import Programs
+from factory.services.dispatch_files import Vault, read_file
 
 INSTALL = Path("/usr/local/lib/itl-pairs")
 COMMAND = INSTALL / "dispatch"
@@ -90,8 +90,8 @@ def journal_reply(result):
 
 
 def installed():
-    from .dispatch_signing import Verifier
-    from .pair_dispatch import Dispatch
+    from factory.services.dispatch_signing import Verifier
+    from factory.services.pair_dispatch import Dispatch
     verifier = Verifier(public_pin(), False)
     selected = scope(verifier.public)
     user = home()
@@ -115,8 +115,8 @@ def connect():
     """Only the fixed executable can use the shared journal. A trial has no live fallback."""
     if Path(__file__) == COMMAND / MODULE:
         return installed()
-    from .dispatch_lab import connect as rehearsal
-    from .queue_installation import ENROLLMENT, connect as queue_trial
+    from factory.services.dispatch_lab import connect as rehearsal
+    from factory.services.queue_installation import ENROLLMENT, connect as queue_trial
     service = rehearsal()
     archive = service.vault.folder.parent / "dispatch"
     if Path(__file__) == archive / MODULE:

@@ -6,8 +6,8 @@ import re
 
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import PACKET, digest, require
-from .dispatch_terminal import quoted
-from .dispatch_files import read_file
+from factory.services.dispatch_terminal import quoted
+from factory.services.dispatch_files import read_file
 
 PAGE = re.compile(r"(?<![\w:/])(?:~/|/|\./)?[\w.-]+(?:/[\w.-]+)*\.(?:md|txt)(?![\w/-])", re.I)
 
@@ -21,7 +21,7 @@ def locations(packet):
 
 def snapshot(d, spelling, folder, root, *, save=True):
     """A filename can be an output requested of the reader, not an input."""
-    from .pair_dispatch import intake
+    from factory.services.pair_dispatch import intake
     require(not intake(d), "use the committed execution copy")
     page = dict(path=spelling, digest=None, members=[])
     try:
@@ -48,8 +48,8 @@ def reference(page):
 
 
 def freeze_pages(d, packet, folder):
-    from .dispatch_installation import home
-    from .pair_dispatch import intake
+    from factory.services.dispatch_installation import home
+    from factory.services.pair_dispatch import intake
     require(not intake(d), "attachments cannot supply a scope")
     root = (d.vault.folder.parent if d.verifier.rehearsal else
             home() / ".cache/in-the-loop/reports").resolve()

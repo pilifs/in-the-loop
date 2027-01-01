@@ -14,7 +14,7 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import campaign_branches, campaigns as rules
-from . import campaign_workspaces, campaigns, pair_moves
+from factory.services import campaign_workspaces, campaigns, pair_moves
 
 TEAMS = ("Ash", "Birch", "Cedar", "Elm", "Fir", "Oak", "Pine", "Rose", "Willow", "Yew")
 
