@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T22:18:55.614Z",
-  "duration_seconds": 16637,
+  "ended": "2027-01-01T23:02:05.316Z",
+  "duration_seconds": 19227,
   "stats": {
-    "turns": 11,
-    "api_calls": 771,
-    "tool_calls": 1442,
-    "tool_errors": 17,
-    "compactions": 1,
-    "peak_context_tokens": 549722,
+    "turns": 12,
+    "api_calls": 817,
+    "tool_calls": 1520,
+    "tool_errors": 18,
+    "compactions": 2,
+    "peak_context_tokens": 549967,
     "usage": {
-      "input_tokens": 1059522,
-      "output_tokens": 268525,
-      "cache_read_input_tokens": 235206948,
+      "input_tokens": 1128818,
+      "output_tokens": 288306,
+      "cache_read_input_tokens": 257958873,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 762,
-    "Bash": 678,
+    "exec": 806,
+    "Bash": 712,
     "apply_patch": 2
   },
   "files_touched": [
@@ -57,24 +57,38 @@
     {
       "index": 1,
       "started": "2027-01-01T20:38:08.460Z",
-      "ended": "2027-01-01T22:18:55.614Z",
-      "turns": 4,
-      "api_calls": 416,
+      "ended": "2027-01-01T23:01:51.184Z",
+      "turns": 5,
+      "api_calls": 459,
       "usage": {
-        "input_tokens": 516797,
-        "output_tokens": 146098,
-        "cache_read_input_tokens": 121068102,
+        "input_tokens": 563558,
+        "output_tokens": 165559,
+        "cache_read_input_tokens": 143757689,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 503828
+      "peak_context_tokens": 549967
+    },
+    {
+      "index": 2,
+      "started": "2027-01-01T23:01:51.277Z",
+      "ended": "2027-01-01T23:02:05.316Z",
+      "turns": 0,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 22535,
+        "output_tokens": 320,
+        "cache_read_input_tokens": 62338,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 28851
     }
   ],
   "log": {
-    "sha256": "dbf9e8fc1465d2eebf4f394a6cfc9356794ce63a1460456b3ec1215422f22b10",
-    "bytes": 9990507,
-    "lines": 6212,
+    "sha256": "1d6f20674da574693d94d57e43b7083983f46c674a6b00192837d926ab1cceb9",
+    "bytes": 10413138,
+    "lines": 6607,
     "gzip_bytes": null,
-    "cutId": "a2c580418fa9a9ab00cff873fc6ba85697aa7ac1fd79f935c4aa3441a2ed9245",
+    "cutId": "03cb8cda8a18cbf6ce907c149ef6410ac8367bf7a48cdb8ba6bc33d0d38a4080",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -239,6 +253,14 @@
       "summary": "Merge the fixture review with the latest folder ownership rules",
       "body": "Keep the explicit exceptions for jobs/fixtures and build/checks/fixtures alongside the rule that unlisted folders under planned split destinations require their own owner. The combined quick run 7106d1e7ce6e4d7da42b78f3ead5f645 passed all 435 targets against both parents, including the Rust tiers and engine tests. All 295 saved replays and the remaining Factory checks passed.",
       "log_sha256": "dbf9e8fc1465d2eebf4f394a6cfc9356794ce63a1460456b3ec1215422f22b10"
+    },
+    {
+      "change_id": "svpukwmlqnyovvowoumymqyvmlxsmynz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit unmeasured real checks and isolate module setup timings",
+      "body": "Count real methods without confirmed quick timings toward the agent limit and reject them for agent quick-only requests. Keep module setup charges in focused receipts but exclude partial runs of modules with setUpModule from ordinary timing history.\n\nBoth regression guards failed before the fixes in c459a99c41ba4d309e682797a5375e8c and passed in 0c0c684e9978460592a39cae7b81be4a. All 348 selected targets passed and 295 replays matched.",
+      "log_sha256": "1d6f20674da574693d94d57e43b7083983f46c674a6b00192837d926ab1cceb9"
     }
   ],
   "logs": {
@@ -419,6 +441,15 @@
       "lines": 6212,
       "gzip_bytes": null,
       "cutId": "a2c580418fa9a9ab00cff873fc6ba85697aa7ac1fd79f935c4aa3441a2ed9245",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "1d6f20674da574693d94d57e43b7083983f46c674a6b00192837d926ab1cceb9": {
+      "url": null,
+      "bytes": 10413138,
+      "lines": 6607,
+      "gzip_bytes": null,
+      "cutId": "03cb8cda8a18cbf6ce907c149ef6410ac8367bf7a48cdb8ba6bc33d0d38a4080",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }

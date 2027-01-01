@@ -1,0 +1,46 @@
+{
+  "id": "esc-dccfc870aa644350aef26f5ccf1d3bf0",
+  "paths": [
+    "build/checks/fixture_selection.py"
+  ],
+  "stage": "review",
+  "symptom": "With only two recorded times per real method, an agent could start all ten real checks together and retry them. Quick-only selection also admitted an unproven real method.",
+  "evidence": "lib/README.md#run-a-fixture-or-its-real-check",
+  "next": "Count every real method without quick timing evidence toward the agent limit and refuse it in a quick-only request.",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "head": "ade7dc73db007051d81f35ea24776664d7796427",
+  "firstFailure": "ade7dc73db007051d81f35ea24776664d7796427",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "component": "fixture selection",
+  "strategy": "fixture-selection",
+  "symbols": [
+    "build/checks/fixture_selection.py::limits"
+  ],
+  "guards": [
+    {
+      "selector": "build/checks/test_fixture_selection.py::Fixtures.test_quick_only_checks_exact_members_and_conflicting_scopes_never_start",
+      "strategy": "unit",
+      "claim": "A real check without three usable samples counts toward the one-attempt agent limit and cannot run under quick-only.",
+      "control": "Three quick samples allow the real check. Unmeasured fixtures in a healthy file stay eligible.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/README.md#interface-and-dependencies"
+      }
+    }
+  ],
+  "expected": "Quick-only refuses the unproven real member and the ordinary agent run allows one attempt. Three quick samples restore eligibility.",
+  "cause": "The limit counted slow and unavailable timings but missed short and absent real-method histories.",
+  "miss": "missing scenario",
+  "whyMissed": "Only complete histories and a missing cache were tested.",
+  "lesson": "Vary the number of samples for the real member independently of the fixture.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "build/checks/test_fixture_selection.py::Fixtures.test_quick_only_checks_exact_members_and_conflicting_scopes_never_start",
+    "before": "97deb660fa95f795831da1757060b5b7961d7470",
+    "run": "c459a99c41ba4d309e682797a5375e8c",
+    "failure": "With zero, one or two samples the real member had retries and quick-only admitted it.",
+    "fixed": "Quick-only refuses the unproven real member and the ordinary agent run allows one attempt. Three quick samples restore eligibility."
+  }
+}
