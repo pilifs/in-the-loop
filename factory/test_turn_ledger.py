@@ -427,6 +427,18 @@ class TheNextHost(Disposable):
             self.refused(lambda: rehearsal.start(self.session, "Do it.", *self.request), "is in use")
 
 
+class TheMoment(Disposable):
+    # guards: esc-d9b0f9a1cfa84c6584523629b0011d3b
+    def test_a_host_dies_only_after_its_launcher_has_noted_the_client(self):
+        rehearsal, kept = SimpleNamespace(state=self.base), self.base / "attempts/s/first-turn.json"
+        kept.parent.mkdir(parents=True)
+        seen = [harness_rehearsal.noted(rehearsal, "s")]
+        for client in ("starting", processes.identity()):
+            kept.write_text(json.dumps(dict(pending=dict(host=ENDED, client=client))))
+            seen.append(harness_rehearsal.noted(rehearsal, "s"))
+        self.assertEqual(seen, [False, False, True])
+
+
 class TheCommand(unittest.TestCase):
     def test_it_exits_by_what_the_cases_did(self):
         cases = []

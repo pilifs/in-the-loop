@@ -1,0 +1,41 @@
+{
+  "id": "esc-d9b0f9a1cfa84c6584523629b0011d3b",
+  "date": "2027-01-01",
+  "head": "ea822aaae0ae76a2d283da0f00f845c0d1da9afd",
+  "firstFailure": "ea822aaae0ae76a2d283da0f00f845c0d1da9afd",
+  "paths": [
+    "factory/clients/harness_rehearsal.py"
+  ],
+  "stage": "integration",
+  "classification": "escape",
+  "component": "Rehearsal of interrupted turns",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#rehearse-a-turn",
+  "symptom": "On a very busy machine the rehearsed host of a turn without a named conversation waited until its time ran out.",
+  "next": "Nothing is left to observe. The guard covers the moment before the note.",
+  "expected": "The rehearsed host dies at the point that its case names.",
+  "invariant": "A case interrupts a turn where its name says, however slow the launcher is.",
+  "cause": "The client reports itself a moment before its launcher has noted its process. The host died in between and then waited for a process that the mark only calls starting.",
+  "miss": "missing scenario",
+  "whyMissed": "That moment is too short to be met on a quiet machine.",
+  "lesson": "Before a rehearsed failure, wait for the record that the case relies on, and not only for the client.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#rehearse-a-turn",
+    "failure": "2 of 36 tries were wrong at a load of about 80.",
+    "fixed": "0 of 36 were wrong at the same time on the same machine."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_turn_ledger.py::TheMoment.test_a_host_dies_only_after_its_launcher_has_noted_the_client",
+      "strategy": "unit",
+      "claim": "The rehearsal goes on only when the mark names a process.",
+      "control": "No record and a mark that says starting both count as not yet.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#rehearse-a-turn"
+      }
+    }
+  ]
+}

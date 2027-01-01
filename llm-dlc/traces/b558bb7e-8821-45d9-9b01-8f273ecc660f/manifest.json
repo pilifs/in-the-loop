@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T18:28:41.940Z",
-  "duration_seconds": 8063,
+  "ended": "2027-01-01T18:32:49.356Z",
+  "duration_seconds": 8311,
   "stats": {
     "turns": 16,
-    "api_calls": 160,
-    "tool_calls": 196,
+    "api_calls": 164,
+    "tool_calls": 201,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 565576,
     "usage": {
-      "input_tokens": 354,
-      "output_tokens": 222660,
-      "cache_read_input_tokens": 51993567,
-      "cache_creation_input_tokens": 771164
+      "input_tokens": 366,
+      "output_tokens": 228816,
+      "cache_read_input_tokens": 53010351,
+      "cache_creation_input_tokens": 781685
     }
   },
   "tools": {
-    "Bash": 194,
+    "Bash": 199,
     "Write": 2
   },
   "files_touched": [
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T18:28:41.940Z",
+      "ended": "2027-01-01T18:32:49.356Z",
       "turns": 1,
-      "api_calls": 34,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 54739,
-        "cache_read_input_tokens": 6748570,
-        "cache_creation_input_tokens": 228846
+        "input_tokens": 84,
+        "output_tokens": 60895,
+        "cache_read_input_tokens": 7765354,
+        "cache_creation_input_tokens": 239367
       },
-      "peak_context_tokens": 251051
+      "peak_context_tokens": 261572
     }
   ],
   "log": {
-    "sha256": "726492e335f97c3f77b27e3bf6c2062a825ea3bfe9461e505d3563f987961f2f",
-    "bytes": 1997120,
-    "lines": 1600,
+    "sha256": "43a21a1940c00e564a3667857bce54ca6fa4a6771063ff198088264a462aa983",
+    "bytes": 2032813,
+    "lines": 1645,
     "gzip_bytes": null,
-    "cutId": "bac5f29429bdc27961023b4014a4a014106cc4ddc983cc0ffde11fd22c3abe30",
+    "cutId": "cb4254e92860e22430cf396cd5b6635e0b36d7bd80d5c42f4e0ce69fd103befd",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -172,6 +172,14 @@
       "summary": "Notice a command that has already finished in between",
       "body": "in-r found a gap in the new check of two simultaneous commands. If the faster compaction began and ended within one second, the binding had the same contents as before, and the slower command started a second server. The two never worked at the same time, but the second should have been refused.\n\nEach use of a session now raises a counter in its binding that is never taken back. In the reproduction the slower compaction or turn is refused in 24 of 24 tries, and in none of 24 before. A new unit test fails without the counter. Seven test files pass in quick run fd07f2f934864b709475616f08b88056.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "726492e335f97c3f77b27e3bf6c2062a825ea3bfe9461e505d3563f987961f2f"
+    },
+    {
+      "change_id": "rmvowtlzvmqxzqzlsrylqpplsuswprzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a rehearsed host die after its client is noted",
+      "body": "The rehearsal had a third rare error, seen only on a very busy machine. A case kills the launcher and its client once the client works. The client can report itself a moment before the launcher has noted its process. Killed in that moment, the case was another one than its name says, and it waited until its time ran out.\n\nThe case now waits for the note. The launcher is unchanged. At a load of about 80, 2 of 36 tries were wrong before and none of 36 after, at the same time. A new unit test covers the moment before the note.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "43a21a1940c00e564a3667857bce54ca6fa4a6771063ff198088264a462aa983"
     }
   ],
   "logs": {
@@ -280,6 +288,15 @@
       "lines": 1600,
       "gzip_bytes": null,
       "cutId": "bac5f29429bdc27961023b4014a4a014106cc4ddc983cc0ffde11fd22c3abe30",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "43a21a1940c00e564a3667857bce54ca6fa4a6771063ff198088264a462aa983": {
+      "url": null,
+      "bytes": 2032813,
+      "lines": 1645,
+      "gzip_bytes": null,
+      "cutId": "cb4254e92860e22430cf396cd5b6635e0b36d7bd80d5c42f4e0ce69fd103befd",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

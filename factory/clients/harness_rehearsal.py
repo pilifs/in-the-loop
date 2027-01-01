@@ -138,7 +138,7 @@ def die(client, base, session, thread, script, point):
         turn.process.wait()
         turn._reader.join()
     elif script == "silent" or point == "started":
-        until(lambda: rehearsal.launches() > before)
+        until(lambda: rehearsal.launches() > before and (point == "started" or noted(rehearsal, session)))
     else:
         reached(turn, lambda event: event.get("type") == "assistant" if client in OFFLINE else event.get("subtype") == "init")
     # As if the launcher had gone just before it took the worker's receipt, or while it passed the answer on after that.
@@ -160,12 +160,21 @@ def reached(turn, wanted):
         raise TimeoutError("the turn never came to this point")
 
 
+def marks_of(rehearsal, session):
+    paths = (rehearsal.state / f"{session}.json", rehearsal.state / "attempts" / session / "first-turn.json")
+    return [mark for path in paths if path.exists() and (mark := json.loads(path.read_text()).get("pending"))]
+
+
+def noted(rehearsal, session):
+    """Whether the launcher has written down its client's process. A client can be at work a moment before that."""
+    return any(isinstance(mark.get("client"), dict) for mark in marks_of(rehearsal, session))
+
+
 def end_all(rehearsal, session, launcher):
     """The launcher and its client, at once."""
-    paths = (rehearsal.state / f"{session}.json", rehearsal.state / "attempts" / session / "first-turn.json")
-    marks = [json.loads(path.read_text()).get("pending") for path in paths if path.exists()]
+    marks = marks_of(rehearsal, session)
     os.killpg(launcher["pid"], signal.SIGKILL)
-    until(lambda: processes.gone(launcher) and all(processes.gone(mark["client"]) for mark in marks if mark and mark.get("client")))
+    until(lambda: processes.gone(launcher) and all(processes.gone(mark["client"]) for mark in marks if mark.get("client")))
 
 
 def look(rehearsal, session, attempt):
@@ -210,7 +219,7 @@ def end_badly(client, name):
         turn = rehearsal.resume(session, thread, "Made-up, go on.", *ask) if thread else rehearsal.start(session, "A made-up task.", *ask)
         cleanup.callback(stop, processes.identity(turn.process.pid), signal.SIGKILL)
         if outcome == "cancelled":
-            until(lambda: rehearsal.launches() > before)
+            until(lambda: rehearsal.launches() > before and (offline or noted(rehearsal, session)))
             if not first:
                 turn.saw(lambda event: event.get("type") == "assistant" if offline else event.get("subtype") == "init")
             ended = turn.cancel()
