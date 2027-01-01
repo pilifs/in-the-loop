@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T18:13:00.941Z",
-  "duration_seconds": 814575,
+  "ended": "2027-01-01T18:15:12.115Z",
+  "duration_seconds": 814706,
   "stats": {
-    "turns": 164,
-    "api_calls": 3064,
-    "tool_calls": 3939,
+    "turns": 165,
+    "api_calls": 3077,
+    "tool_calls": 3953,
     "tool_errors": 53,
     "compactions": 33,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6534,
-      "output_tokens": 5036677,
-      "cache_read_input_tokens": 993577942,
-      "cache_creation_input_tokens": 17546608
+      "input_tokens": 6564,
+      "output_tokens": 5045632,
+      "cache_read_input_tokens": 997666983,
+      "cache_creation_input_tokens": 17585792
     }
   },
   "tools": {
-    "Bash": 3868,
+    "Bash": 3881,
     "TaskStop": 26,
     "ToolSearch": 21,
     "Write": 7,
-    "SendMessage": 5,
+    "SendMessage": 6,
     "Read": 4,
     "Skill": 4,
     "ListAgents": 3,
@@ -514,24 +514,24 @@
     {
       "index": 33,
       "started": "2027-01-01T18:00:46.953Z",
-      "ended": "2027-01-01T18:13:00.941Z",
-      "turns": 0,
-      "api_calls": 30,
+      "ended": "2027-01-01T18:15:12.115Z",
+      "turns": 1,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 47129,
-        "cache_read_input_tokens": 6675811,
-        "cache_creation_input_tokens": 274360
+        "input_tokens": 94,
+        "output_tokens": 56084,
+        "cache_read_input_tokens": 10764852,
+        "cache_creation_input_tokens": 313544
       },
-      "peak_context_tokens": 295911
+      "peak_context_tokens": 335095
     }
   ],
   "log": {
-    "sha256": "beab0ee9a566666f9ab203b793618944149ab82494d2949149910aedaaf1b08c",
-    "bytes": 37863352,
-    "lines": 31548,
+    "sha256": "d42845a45be70961d46aaf9443cb1338fb854458e4e354cf48a4ac59b0b814fa",
+    "bytes": 37985306,
+    "lines": 31650,
     "gzip_bytes": null,
-    "cutId": "52d8808b8f7f29f9ccb00838c83a8b16a1ded104037cfcd325001b0738008b87",
+    "cutId": "6a0042c81a7963967787570a61414965e10a5d4361ec39c5fe4c09bcb59807ab",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2672,6 +2672,14 @@
       "summary": "Write the project and runner rows as they are true on the line",
       "body": "A1 with its parts and A2.2 and A2.3 are done. A2.4, the runner's own move, is the next delivery of lab-q277.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "beab0ee9a566666f9ab203b793618944149ab82494d2949149910aedaaf1b08c"
+    },
+    {
+      "change_id": "olnzztmlqktplnnyuzpmrstzomslnmpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the moved Java tools into a replay of another revision",
+      "body": "A replay with --code copies the tools of that revision. It took the old names in jobs/ and not the files that they now lead to, so the setup replay could not load. la-r found this in review. All 287 saved cases agree with the code of 72fb373594f1 and of 8e9516d1476a, and the test of the copy covers the new folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d42845a45be70961d46aaf9443cb1338fb854458e4e354cf48a4ac59b0b814fa"
     }
   ],
   "logs": {
@@ -4733,6 +4741,15 @@
       "lines": 31548,
       "gzip_bytes": null,
       "cutId": "52d8808b8f7f29f9ccb00838c83a8b16a1ded104037cfcd325001b0738008b87",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d42845a45be70961d46aaf9443cb1338fb854458e4e354cf48a4ac59b0b814fa": {
+      "url": null,
+      "bytes": 37985306,
+      "lines": 31650,
+      "gzip_bytes": null,
+      "cutId": "6a0042c81a7963967787570a61414965e10a5d4361ec39c5fe4c09bcb59807ab",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
