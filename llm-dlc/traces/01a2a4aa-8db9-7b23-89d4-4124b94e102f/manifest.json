@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T22:14:13.523Z",
-  "duration_seconds": 782597,
+  "ended": "2027-01-01T23:01:28.582Z",
+  "duration_seconds": 785432,
   "stats": {
     "turns": 96,
-    "api_calls": 8078,
-    "tool_calls": 15406,
-    "tool_errors": 214,
+    "api_calls": 8175,
+    "tool_calls": 15597,
+    "tool_errors": 216,
     "compactions": 18,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 11726249,
-      "output_tokens": 2348705,
-      "cache_read_input_tokens": 2305330797,
+      "input_tokens": 11804841,
+      "output_tokens": 2366418,
+      "cache_read_input_tokens": 2319003685,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 7268,
-    "Bash": 7251,
-    "apply_patch": 457,
+    "exec": 7359,
+    "Bash": 7337,
+    "apply_patch": 465,
+    "wait": 124,
     "followup_task": 120,
-    "wait": 118,
     "send_message": 105,
     "spawn_agent": 53,
     "list_agents": 11,
@@ -47,6 +47,8 @@
     "~/code/in-the-loop-factory-views/.itl/factory-views.toml",
     "~/code/in-the-loop-factory-views/.itl/operational-store.toml",
     "~/code/in-the-loop-factory-views/briefs/README.md",
+    "~/code/in-the-loop-factory-views/build/checks/failed_again.py",
+    "~/code/in-the-loop-factory-views/build/checks/test_failed_again.py",
     "~/code/in-the-loop-factory-views/docs/architecture.md",
     "~/code/in-the-loop-factory-views/engine/cli/README.md",
     "~/code/in-the-loop-factory-views/engine/python/itl_plugins.py",
@@ -641,24 +643,24 @@
     {
       "index": 18,
       "started": "2027-01-01T21:58:25.775Z",
-      "ended": "2027-01-01T22:14:13.523Z",
+      "ended": "2027-01-01T23:01:28.582Z",
       "turns": 0,
-      "api_calls": 72,
+      "api_calls": 169,
       "usage": {
-        "input_tokens": 102523,
-        "output_tokens": 11816,
-        "cache_read_input_tokens": 5179915,
+        "input_tokens": 181115,
+        "output_tokens": 29529,
+        "cache_read_input_tokens": 18852803,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 105868
+      "peak_context_tokens": 184006
     }
   ],
   "log": {
-    "sha256": "4278a691e7d70bbafa4190179832375f8671289013d542f11f528e90887a2dc5",
-    "bytes": 77487802,
-    "lines": 63393,
+    "sha256": "d8c4bc897e1d461b0c397a0726287fc3225455d740dbf05797ceaea3a7b4dbd3",
+    "bytes": 78249032,
+    "lines": 64052,
     "gzip_bytes": null,
-    "cutId": "8f919705f25d3b092ca21d3251a66f8f28cfbccdde502f19331bb9d5daadce4c",
+    "cutId": "fbf64f903152aafe5d89b36d71a1babe56656b1feff8c4c150dc325c9353381a",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2199,6 +2201,14 @@
       "summary": "Link the archive metrics selection regression to its repair",
       "body": "Record the exact merge that first selects all sessions for edits under either archive path. Confirmation at the future archive move remains open.\n\nThe regression lookup recognizes the guard. No additional test run for this metadata link.",
       "log_sha256": "4278a691e7d70bbafa4190179832375f8671289013d542f11f528e90887a2dc5"
+    },
+    {
+      "change_id": "unwstnxonmzquuqorkxsvykmqzrxsuxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow moved Python tests across two saved runs",
+      "body": "Match reciprocal file locations and unique class and method names while retaining each attempt under its original name. Respect separate files in one receipt and keep gaps and retries visible. Record the checks that the four future tool moves still owe.\n\nThe quick-only series passed 117 tests with three regression guards and 294 saved replays. Four tests were filtered. Invented receipts cover movement in both directions, equal names elsewhere, an unreadable attempt and a failure that passes only on retry.",
+      "log_sha256": "d8c4bc897e1d461b0c397a0726287fc3225455d740dbf05797ceaea3a7b4dbd3"
     }
   ],
   "logs": {
@@ -3801,6 +3811,15 @@
       "lines": 63393,
       "gzip_bytes": null,
       "cutId": "8f919705f25d3b092ca21d3251a66f8f28cfbccdde502f19331bb9d5daadce4c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "d8c4bc897e1d461b0c397a0726287fc3225455d740dbf05797ceaea3a7b4dbd3": {
+      "url": null,
+      "bytes": 78249032,
+      "lines": 64052,
+      "gzip_bytes": null,
+      "cutId": "fbf64f903152aafe5d89b36d71a1babe56656b1feff8c4c150dc325c9353381a",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

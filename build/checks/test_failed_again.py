@@ -81,6 +81,23 @@ class Failures(Receipts):
         later["attempts"].pop()
         self.assertEqual([f["outcome"] for f in self.compare().data["failures"]], ["target left out"]*2)
 
+        # A move changes the target and can also change the module part of the unittest id.
+        old, new = "lib/tools/test_failed_again.py", "build/checks/test_failed_again.py"
+        name = "test_failed_again.Failures.test_first"
+        moved = "build.checks." + name
+        self.attempt(self.a, {name: "failed", self.other: "error"}, file=old)
+        self.attempt(self.b, {moved: "failed", "test_reader.Other.test_second": "passed"}, file=new)
+        self.attempt(self.b, {moved: "passed"}, file=new, number=2)
+        self.attempt(self.b, {name: "passed"}, file="other/test_failed_again.py").unlink()
+        shown = self.compare()
+        self.assertEqual(shown.code, 0, shown.lines)
+        self.assertEqual([(r["target"], r["name"], r["outcome"]) for r in shown.data["failures"]],
+                         [(old, name, "retry-only"), (old, self.other, "case absent"),
+                          (self.file, self.name, "target left out"), (self.file, self.other, "target left out")])
+        # Both files really ran. The exact path takes precedence over the other file's retry.
+        self.attempt(self.b, {name: "passed"}, file=old)
+        self.assertEqual(self.compare().data["failures"][0]["outcome"], "passed")
+
     # guards: esc-c3348f006621432db59cad210dc23844
     def test_both_attempts_survive_a_retry_changed_tree_and_tier(self):
         for run, tier in ((self.a, "tool"), (self.b, "unit")):
@@ -266,6 +283,24 @@ class Added(Receipts):
         self.assertEqual(self.added()["elsewhere/test_reader.py", self.name], "second")
         self.assertEqual(self.side("first", file="elsewhere/test_reader.py"), ("absent", "target left out", []))
         self.assertEqual((len(self.new()), self.side("second")), (1, ("ran", "passed", [])))
+
+        old, new = "lib/tools/test_failed_again.py", "build/checks/test_failed_again.py"
+        moved = "build.checks." + self.name
+        self.attempt(self.a, {self.name: "failed", self.other: "passed"}, file=old)
+        later = self.attempt(self.b, {moved: "failed", self.other: "failed"}, file=new)
+        joined = self.added()
+        self.assertEqual(len(joined), 5)
+        self.assertEqual((joined[old, self.name], joined[old, self.other]), ("both", "both"))
+        self.assertEqual({(c["target"], c["name"]): c["failure"] for c in self.shown.data["cases"] if c["failure"]},
+                         {(old, self.other): "passed before", ("elsewhere/test_reader.py", self.name): "newly exercised"})
+        reverse = tests.added(self.b, self.a).data["cases"]
+        self.assertEqual([(c["name"], c["by"]) for c in reverse if c["target"] == new], [(moved, "both"), (self.other, "both")])
+        # A lost attempt at the moved place cannot turn a known failure into a new one.
+        self.receipts[self.b]["suites"] = [dict(target=new, state="failed/incomplete", firstFailure=dict(names=[moved, self.other]))]
+        later.unlink()
+        self.assertEqual(self.added(1)[old, self.name], "open")
+        self.assertEqual(self.side("second", file=old), ("open", "conflicting", []))  # only the summary reports the failures
+        self.assertFalse(any(c["failure"] for c in self.shown.data["cases"] if c["name"] == self.name and c["target"] == old))
 
     def test_a_skip_is_no_execution_and_a_changed_result_stays_visible(self):
         self.attempt(self.a, {self.name: "skipped", self.other: "passed"}, tier="unit")

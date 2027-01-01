@@ -6,6 +6,7 @@ import re
 
 import guard_evidence
 import run_evidence
+from build.checks.unittest_evidence import name as method_name
 
 
 FAILED = ("failed", "error")
@@ -245,13 +246,61 @@ def _profiles(parts):
     return "same" if all(p == tiers[0] for p in tiers) else "different"
 
 
+def _places(target):
+    # A more specific move can own a subtree of a moved folder. Require the reverse lookup too.
+    return [place for place in run_evidence.recorded_places(target) if target in run_evidence.recorded_places(place)]
+
+
+def _names(attempts, failures, wanted=None):
+    names = defaultdict(set)
+    for (target, _), rows in attempts.items():
+        if wanted is not None and target not in wanted:
+            continue
+        for row in rows:
+            if row["problem"] != "target left out":
+                names[target].update(row.get("cases", ()), row.get("waiting", ()))
+    for target, name in failures:
+        names[target].add(name)
+    return names
+
+
+def _unique(names):
+    """Unittest's module prefix can change at the move. Only drop it for unambiguous names."""
+    groups = defaultdict(list)
+    for name in names:
+        groups[method_name(name)].append(name)
+    return {method: names[0] for method, names in groups.items() if len(names) == 1}
+
+
+def _pairs(first, second):
+    """Pair receipt keys without changing them. Keep the first spelling for display when both ran."""
+    # If both places appear in one run, respect the two distinct files and match only exact paths.
+    moved = {a: b for a in first.keys() - second.keys() for b in _places(a) if b in second and b not in first}
+    pairs = {}
+    for target in first.keys() | (second.keys() - set(moved.values())):
+        other = moved.get(target, target)
+        left, right = first.get(target, set()), second.get(other, set())
+        aliases = {}
+        if target != other:
+            old, new = _unique(left), _unique(right)
+            aliases = {old[method]: new[method] for method in old.keys() & new.keys()}
+        for name in left:
+            pairs[target, name] = ((target, name), (other, aliases.get(name, name)))
+        for name in right.difference(left, aliases.values()):
+            pairs[other, name] = ((target, name), (other, name))
+    return pairs
+
+
 def compare(original, later):
     _distinct(original, later)
     before, a, failures = _read(original)
-    after, b, _ = _read(later, {target for target, name in failures})
+    failed_targets = {target for target, _ in failures}
+    wanted = {place for target in failed_targets for place in _places(target) if place == target or (place, 1) not in a}
+    after, b, reported = _read(later, wanted)
+    pairs = _pairs(_names(a, failures, wanted), _names(b, reported))
     rows = []
     for target, name in sorted(failures):
-        old, new = _case(a, target, name), _case(b, target, name)
+        old, new = _case(a, target, name), _case(b, *pairs[target, name][1])
         outcome = new[0]["status"]
         if len(new) > 1:
             if len(new) == 2 and outcome in FAILED and new[1]["status"] != "case absent":
@@ -302,24 +351,23 @@ def added(first, second):
     A case that one run exercised is only its own if the other run's record of that file is whole. Otherwise it is open."""
     _distinct(first, second)
     runs = [_read(run) for run in (first, second)]
-    targets = {target for _, attempts, _ in runs for target, number in attempts if attempts[target, number]}
-    for meta, attempts, failures in runs:
+    pairs = _pairs(*(_names(attempts, failures) for _, attempts, failures in runs))
+    for index, (meta, attempts, failures) in enumerate(runs):
+        targets = {keys[index][0] for keys in pairs.values()}
         if left := {target for target in targets if not attempts.get((target, 1))}:
             # The run has no attempt at these files, so this reads its receipt again and nothing else.
             again, rows, reported = _read(meta["id"], left)
             attempts.update(rows)
             failures.update(reported)
             meta["issues"].extend(issue for issue in again["issues"] if issue not in meta["issues"])
-    names = {(target, name) for _, attempts, _ in runs for (target, _), rows in attempts.items()
-             for row in rows for name in (*row.get("cases", ()), *row.get("waiting", ()))}
     cases = []
-    for target, name in sorted(names.union(*(failures for _, _, failures in runs))):
-        a, b = (_side(meta, attempts, target, name) for meta, attempts, _ in runs)
+    for (target, name), keys in sorted(pairs.items()):
+        a, b = (_side(meta, attempts, *key) for (meta, attempts, _), key in zip(runs, keys))
         states = {a["state"], b["state"]}
         by = ("both" if states == {"ran"} else "open" if "open" in states else "neither" if "ran" not in states
               else "first" if a["state"] == "ran" else "second")
         # A summary can name a failure whose attempt can't be read. It counts as one, while the case itself stays open.
-        before, now = (_failed(side, (target, name) in failures) for side, (_, _, failures) in zip((a, b), runs))
+        before, now = (_failed(side, key in failures) for side, key, (_, _, failures) in zip((a, b), keys, runs))
         cases.append(dict(target=target, name=name, by=by, first=a, second=b, failure=_news(before, now, by, a),
                           profiles=_profiles(a["attempts"] + b["attempts"])))
     (before, *_), (after, *_) = runs
