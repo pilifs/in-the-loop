@@ -42,11 +42,9 @@ def implementation():
     from . import revision
 
     files = {}
-    for name in revision.FILES + revision.PAIR_FILES:
-        path = ROOT / name
-        for item in path.glob("*.py") if name == "factory/operational" else (path,):
-            if item.suffix == ".py" and not item.name.startswith("test_"):
-                files[str(item.relative_to(ROOT))] = hashlib.sha256(item.read_bytes()).hexdigest()
+    for item in revision.present(ROOT, revision.both(revision.FILES + revision.PAIR_FILES)):
+        if item.suffix == ".py" and not item.name.startswith("test_"):
+            files[str(item.relative_to(ROOT))] = hashlib.sha256(item.read_bytes()).hexdigest()
     return key(files)
 
 

@@ -56,9 +56,9 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | C1 | Active | M1 | Move the [Rust workspace](#core) intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Q268 · M1.6 landed as `d71458cdc176` · [rehearsal findings](#engine-move-checks) require readers first · no folder moved yet |
 | C1.1 | Prepared | M1 | [Rehearse the move](factory/README.md#rehearse-the-engine-move) on a pinned tree and on a proposed moving commit. Show which readers would lose coverage. | MAT · Q268 · [controls](factory/test_rehearse_engine.py) and [replay](replays/build-boundaries/made-up-engine.json) · next verify admission |
 | C1.2 | Waiting | C1.1 | Teach test inventory, tier selection, replay, evidence, lint and guide readers both layouts. Compare all nine packages and selectors before and after a disposable move, including a saved pre-move run and a change only under the new root. Reject two manifests. | Unassigned · [test discovery](lib/tools/rust_test_run.py) currently loses every crate |
-| C1.3 | Waiting | C1.1 | Teach host imports, bundle assembly and service source lists both paths. Verify restart decisions, old journal and revision reads, and the listener and follower on made-up inputs before and after the move. | Unassigned · keep installed programs and dispatch unchanged · check [service inputs](#engine-move-checks) |
-| C1.4 | Blocked | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip · decide and perform the switch after C1.3 · the current installed loader needs the old Python path |
-| C1.5 | Waiting | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Keep old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | Unassigned · keep the old route until all checks agree · verify the admitted copy before closing C1 |
+| C1.3 | Prepared | C1.1 | Teach host imports, bundle assembly and service source lists [both paths](#engine-move-checks). Verify restart decisions, old journal and revision reads, and the listener and follower on made-up inputs before and after the move. | Pair LAB and la-r, `lab-q298` · [rehearsal of the host](factory/services/rehearse_engine_host.py), part of `rehearse_move.py engine` · [tests](factory/test_engine_host.py) and [replay](replays/build-boundaries/made-up-engine-host.json) · today's bundle keeps its bytes, installed programs unchanged · `build/` paths stay with H1.3.2 · next verify admission |
+| C1.4 | Blocked | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip · decide and perform the switch once C1.3 is on the line · the installed loader copies only the old Python path, the [new one](factory/services/pairs_unit.py) copies both and works before the move too · one replacement can serve H1.4 if it waits for H1.3 |
+| C1.5 | Waiting | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Leave the [tried forward](factory/services/rehearse_engine_host.py) at each old Python name, keep the other old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | Unassigned · keep the old route until all checks agree · verify the admitted copy before closing C1 |
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | MAT · Q269 · preparation only · keep the watched inbox and every approved record in place |
 | B1.1 | Prepared | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · [intake rehearsal](llm-dlc/tools/test_brief_intake.py), [Git checks](factory/test_brief_paths.py) and [replay](replays/brief-paths/made-up-move.json) · verify admission |
@@ -164,12 +164,21 @@ The live release test remains a separate decision.
   the Rust linter, `ruff.toml`, `toolchains.toml` and the guide and retirement globs. Keep original paths on
   stored records and select by the revision being read. Check imports that count parents in the Python tests,
   inbox lab, ledger tools and timeout oracle.
-- **Service inputs.** [Pairs](factory/services/pairs_unit.py) copies regular blobs from the writer line.
-  Its source list omits `core/engine/python`. A directory link supplies no blobs and old Python forwarders
-  alone omit their destinations. Check [restart comparisons](factory/operational/revision.py),
-  [bundle inputs](factory/dispatch_bundle.py), late imports in the queue, runner and sync command, and the
-  [historical reader](llm-dlc/tools/managed_recording.py). Exercise both clean workspaces and ones with
-  ignored `engine/target` and Python caches. Never discard those files to make a link fit.
+- **Service inputs.** [Pairs](factory/services/pairs_unit.py) copies regular blobs from the writer line, now
+  from both places. So do the [restart comparisons](factory/operational/revision.py), the
+  [saved reading](factory/operational/pairs_checkpoint.py) of a journal, the [bundle](factory/dispatch_bundle.py),
+  the [worker check](llm-dlc/tools/managed_recording.py), the [review host](loops/plugin_review.py) and its rehearsal.
+  Every import uses the old name, so these readers require it. If it forwards to missing code, the follower asks for
+  a restart and the bundle is not made. Retiring the old names at R1 has to change the imports and this rule together.
+- **Old Python names.** Host imports stay as they are and go through a forward. The forward that other tool
+  folders use is not enough. It needs the checkout on the import path. A tool has that only once it has imported
+  `factory` through the [shims](jobs/factory/__init__.py), and `project_plan.py` hasn't at that point. It takes the
+  failed import for a checkout without a recorder and goes on unrecorded, without a word. `job_events` and
+  `native_events` fail as the first import of a process. The [engine's forward](factory/services/rehearse_engine_host.py) finds the
+  checkout itself. It serves imports only. Started as a program it does nothing and reports success, so C1.5 has to
+  settle `itl_turns.py`, `itl_inference.py`, `review_order.py`, `word_count.py` and the two `check_` files.
+- **Ignored files.** Exercise both clean workspaces and ones with ignored `engine/target` and Python caches.
+  Never discard those files to make a link fit.
 
 ### Build
 

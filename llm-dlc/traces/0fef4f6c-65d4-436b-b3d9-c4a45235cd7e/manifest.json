@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T01:25:27.792Z",
-  "duration_seconds": 754121,
+  "ended": "2027-01-01T14:25:31.707Z",
+  "duration_seconds": 800925,
   "stats": {
-    "turns": 137,
-    "api_calls": 2686,
-    "tool_calls": 3495,
-    "tool_errors": 49,
-    "compactions": 29,
+    "turns": 142,
+    "api_calls": 2770,
+    "tool_calls": 3601,
+    "tool_errors": 52,
+    "compactions": 30,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5686,
-      "output_tokens": 4506123,
-      "cache_read_input_tokens": 862443773,
-      "cache_creation_input_tokens": 15620719
+      "input_tokens": 5868,
+      "output_tokens": 4606094,
+      "cache_read_input_tokens": 885603821,
+      "cache_creation_input_tokens": 15977564
     }
   },
   "tools": {
-    "Bash": 3433,
-    "TaskStop": 24,
-    "ToolSearch": 17,
+    "Bash": 3537,
+    "TaskStop": 25,
+    "ToolSearch": 18,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -458,24 +458,38 @@
     {
       "index": 29,
       "started": "2027-01-01T01:04:09.699Z",
-      "ended": "2027-01-01T01:25:27.792Z",
-      "turns": 5,
-      "api_calls": 56,
+      "ended": "2027-01-01T01:30:15.764Z",
+      "turns": 7,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 72398,
-        "cache_read_input_tokens": 13359287,
-        "cache_creation_input_tokens": 321106
+        "input_tokens": 158,
+        "output_tokens": 82276,
+        "cache_read_input_tokens": 18680968,
+        "cache_creation_input_tokens": 342741
       },
-      "peak_context_tokens": 342657
+      "peak_context_tokens": 364292
+    },
+    {
+      "index": 30,
+      "started": "2027-01-01T02:25:06.795Z",
+      "ended": "2027-01-01T14:25:31.707Z",
+      "turns": 3,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 148,
+        "output_tokens": 90093,
+        "cache_read_input_tokens": 17838367,
+        "cache_creation_input_tokens": 335210
+      },
+      "peak_context_tokens": 356761
     }
   ],
   "log": {
-    "sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce",
-    "bytes": 33331880,
-    "lines": 27931,
+    "sha256": "36bb903c699d9c748f5034252ccd932cd58a0bb64e59f852ccd9f937b65e086b",
+    "bytes": 34279612,
+    "lines": 28753,
     "gzip_bytes": null,
-    "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
+    "cutId": "8ee69b50985a5131b40d2438713979d6c7c77597048a400542c7b088dfc0e986",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2440,6 +2454,30 @@
       "summary": "Offer two checks of change check as script targets",
       "body": "The links of changed guides and the retired names could only be asked through change check, which also runs the tests, or by the path of an older tool.\n\nscripts run guides and scripts run retired now ask exactly that. The target reader holds the commands, and change check reads them from there too, so the two routes can't drift apart. The reader keeps the five actions that preflight requires apart from these checks of files. Neither kind can stand in for the other or share a group with it, and the new runner has no way to publish. Options that such a target would ignore are refused, also for a dry run.\n\nIn the plan H1.1 is prepared. P3.1 and P4 are done, as their revisions are on the line, and P3.2 is ready with that. Switching a live client stays the user's decision.\n\nVerified with the 12 tests of the targets, a comparison of the old and the new route on clean files and on made-up faults (same text, findings and exit codes in 8 of 8 cases), all saved replays and 23 broken versions, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce"
+    },
+    {
+      "change_id": "upwrmxosqrtyllmrwmnxrtyqynsonsly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the engine's Python clients before and after its move",
+      "body": "Row C1.3 of restructure.md. The engine will move to core/engine/. The host's own readers now accept both places, so that the moving commit breaks none of them: the Pairs loader, the follower's restart list, the saved reading of a journal, the dispatcher bundle, the check whether a worker can record, and the review host. Nothing moves here, and today's bundle keeps its bytes.\n\nA disposable move showed two silent failures. With the forward that other tool folders use, jobs/pipeline.py, project_plan.py and merge_discovery.py went on without recording, because the checkout is not on their import path and they take a failed import for a checkout without a recorder. A new forward finds the checkout itself. And a saved part of a journal reading would have survived a change of the moved client. A bundle is now refused when an old name leads to no code.\n\nrehearse_move.py engine asks these readers before and after the move, each in a fresh process. Nine quick tests and a saved replay case cover the decisions. The real listener and follower gave the same answers on an invented journal on both sides, and a journal written before the move was read and continued after it. Test discovery, one Rust include and the release routes still stop the move. They belong to C1.2 and C1.5.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b"
+    },
+    {
+      "change_id": "rstvrntsqrplzqyuxtuxrlvlnorrynry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse an old engine name that leads to no code",
+      "body": "Found by la-r in the first candidate. The follower's check called a checkout ready when an old engine name forwarded to a file that isn't there, or when only the new place had the code. Every import uses the old name, so neither could have started. Both now ask for a restart, also once such a tree has landed.\n\nThe rehearsal of the host took a silent crash of its question for a good answer. It now reads the exit code. The rehearsal of the Pelican reader copied the engine's plugin client alone, which after the move is only a forward. It now takes the code along. In a made-up history with the engine moved it agrees before and after, where the version on the line fails.\n\nThe plan says that the old names are required until R1 changes the imports and this rule together.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cec9e121699ec04da3fdbf99319c198643c7edf40f638b76fbac510a5f51b0b8"
+    },
+    {
+      "change_id": "vrzysmtxspyoxwrpvnuwpwvvotozqyml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the first build readers into the engine host readers",
+      "body": "mat-q299 landed first. Two handwritten files conflicted, and both sides stay. The folder rehearsal now lists the build entry files and folders among the paths that its one export copies, where a revision has them. The boundary replay answers both new kinds of case and watches the modules of both.\n\nThe line's new import shims put the checkout on the path of most tools. Measured again on the merged tree, an ordinary forward at the engine's old names would now lose the recording of project_plan.py alone, no longer of three tools. The plan and the comments say so. The engine's own forward is still needed.\n\nThe rehearsal of factory/base passes all its checks on the merged tree, and the engine's host checks pass too.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "36bb903c699d9c748f5034252ccd932cd58a0bb64e59f852ccd9f937b65e086b"
     }
   ],
   "logs": {
@@ -4312,6 +4350,33 @@
       "lines": 27931,
       "gzip_bytes": null,
       "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b": {
+      "url": null,
+      "bytes": 33982043,
+      "lines": 28423,
+      "gzip_bytes": null,
+      "cutId": "c6556682a7f7138a07114e1379cd1cd93631d3bc63ac1aa5d8e240ee7c1fdaf7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cec9e121699ec04da3fdbf99319c198643c7edf40f638b76fbac510a5f51b0b8": {
+      "url": null,
+      "bytes": 34107698,
+      "lines": 28550,
+      "gzip_bytes": null,
+      "cutId": "b2f9c8f613e5a7ea7331bb94bf41f0a3871a7ca8bd7b3744e890fe5844008ab5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "36bb903c699d9c748f5034252ccd932cd58a0bb64e59f852ccd9f937b65e086b": {
+      "url": null,
+      "bytes": 34279612,
+      "lines": 28753,
+      "gzip_bytes": null,
+      "cutId": "8ee69b50985a5131b40d2438713979d6c7c77597048a400542c7b088dfc0e986",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

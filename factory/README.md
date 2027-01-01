@@ -562,10 +562,18 @@ sources, paths visible to Git, literal Rust includes and sparse installation rou
 The downstream consumer uses offline Cargo metadata with default features disabled.
 Its only dependencies should be `itl-engine` and `itl-sha`.
 
-This is a source rehearsal. It neither compiles the selected code nor runs the release
+The [host's readers](services/rehearse_engine_host.py) are asked before and after the move as well, each in a fresh
+process with the revision's own code. The old Python names must load the moved clients once, also for a caller without
+the checkout on its import path. The Pairs services and the dispatcher bundle must carry the code, an edit of it must
+restart the follower, and a worker must still be able to record. Before the moving commit exists the rehearsal writes
+the old names itself. That commit should leave the same text. The full run takes seconds. It starts no service and
+reads no store. To exercise the listener and follower on an invented journal, run
+`python3 -m factory.test_pairs_viewer --capture` from a disposable checkout of the moved tree.
+
+The workspace part is a source rehearsal. It neither compiles the selected code nor runs the release
 fixture. It recognizes ordinary quoted includes in Rust source, checked against
 the workspace and repository event declarations, and the current literal release
-commands. Review generated paths, dynamic imports, service copies, public links and
+commands. Review generated paths, dynamic imports, public links and
 the contents of any forwarders separately. [C1](../restructure.md#core) also needs
 a scratch CLI build, a comparison with installed exports and a compiled downstream
 consumer. Keep the installed programs in place.

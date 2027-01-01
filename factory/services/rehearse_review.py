@@ -13,11 +13,12 @@ NEW = layout.planned(OLD)
 HOST = "loops/plugin_review.py"
 PAIR = ("cover-only", "cover-and-title")
 SOURCES = ("component.toml", "pelican_runs.py")
+PLUGINS = layout.places("engine/python/itl_plugins.py")    # the second only once the engine has moved. The first then forwards to it
 INPUTS = tuple(f"{OLD}/{key}/{name}" for key in PAIR for name in ("run.json", "results.md", "rehearsal.json"))
 
 
 def _files(pin, folder):
-    paths = [HOST, ".itl/plugins.toml", ".itl/project.toml", "engine/python/itl_plugins.py",
+    paths = [HOST, ".itl/plugins.toml", ".itl/project.toml", PLUGINS[0], *pin.list_paths(PLUGINS[1]),
              "loops/run_review.py", "loops/loop-review.toml", "loops/review-types.toml", *INPUTS,
              *(f"{folder}/{name}" for name in SOURCES), f"{OLD}/review.py"]
     if folder == NEW:
@@ -60,8 +61,10 @@ def rehearse(repo, rev, before_rev=None):
     else:
         # Trial the current host on relocated bytes, before changing the catalog or moving any file.
         new = old.copy()
-        for program in (HOST, "engine/python/itl_plugins.py"):
-            new[program] = (repo / program).read_bytes()
+        for program in (HOST, *PLUGINS):
+            new.pop(program, None)
+            if program != PLUGINS[1] or (repo / program).is_file():
+                new[program] = (repo / program).read_bytes()
         new[".itl/plugins.toml"] = old[".itl/plugins.toml"].replace(f"{OLD}/component.toml".encode(),
                                                                   f"{NEW}/component.toml".encode())
         for name in SOURCES:
