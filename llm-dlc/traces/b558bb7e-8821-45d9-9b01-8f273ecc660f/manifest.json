@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T16:40:22.355Z",
-  "duration_seconds": 1564,
+  "ended": "2027-01-01T17:41:30.865Z",
+  "duration_seconds": 5232,
   "stats": {
-    "turns": 4,
-    "api_calls": 59,
-    "tool_calls": 86,
+    "turns": 10,
+    "api_calls": 88,
+    "tool_calls": 117,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 363269,
+    "peak_context_tokens": 456745,
     "usage": {
-      "input_tokens": 124,
-      "output_tokens": 84946,
-      "cache_read_input_tokens": 14596834,
-      "cache_creation_input_tokens": 341222
+      "input_tokens": 194,
+      "output_tokens": 115835,
+      "cache_read_input_tokens": 25957785,
+      "cache_creation_input_tokens": 433487
     }
   },
   "tools": {
-    "Bash": 85,
+    "Bash": 116,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-01T16:40:22.355Z",
-      "turns": 4,
-      "api_calls": 59,
+      "ended": "2027-01-01T17:41:30.865Z",
+      "turns": 10,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 84946,
-        "cache_read_input_tokens": 14596834,
-        "cache_creation_input_tokens": 341222
+        "input_tokens": 194,
+        "output_tokens": 115835,
+        "cache_read_input_tokens": 25957785,
+        "cache_creation_input_tokens": 433487
       },
-      "peak_context_tokens": 363269
+      "peak_context_tokens": 456745
     }
   ],
   "log": {
-    "sha256": "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee",
-    "bytes": 954535,
-    "lines": 650,
+    "sha256": "cc88da1fa1cf755857ce7eb11cb1dfb0566fce2bfb8c2f3a24fa3cfe1fdcd2bd",
+    "bytes": 1253643,
+    "lines": 911,
     "gzip_bytes": null,
-    "cutId": "bc323a5cca27f94dc79ae455e30b88495f5df9bc34ceb7d4b45ad2d5ae9239ac",
+    "cutId": "1a87879778449b4a9010351900e5043cebac52fd0240c20f900027efc70bf311",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -85,6 +85,14 @@
       "summary": "Merge the line with the recording of agent turns",
       "body": "The line moved to f463d5244ce9 and met the held session in launch(). Both sides stay: a client that can't be started, also because of its text, leaves no mark and is recorded as not started.\n\nA new test checks that a turn whose client was never noted records nothing while its session is held. After somebody settled it, the next turn records the lost attempt as missed and partial. Recording itself stays off. Six test files pass in quick run d66962207a5f43f89eb0a6dbd86d26ce, and all rehearsal cases are right.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee"
+    },
+    {
+      "change_id": "lrlwsunmnqnlmwpqkykposzqkwvwmrrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark a compaction of Codex like a turn",
+      "body": "compact started the app server on a bound conversation and left no mark. A turn could start beside it, and after a killed launcher nobody saw whether the server still worked.\n\nThe binding now names the launcher and the server from just before the start until the server has ended, and the compaction's own file. A turn, another compaction and reconcile refuse in the meantime, by the rules of an open turn. If the end was missed, the last turn keeps its own end. A compaction that is stopped with SIGTERM now ends its server and its mark before it exits with 143.\n\nFound by reading the code. Three killed launchers in the rehearsal and a stopped one in the tests show it with the stand-in. Row P4.5 is new: two commands that start in the same moment can both pass the check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc88da1fa1cf755857ce7eb11cb1dfb0566fce2bfb8c2f3a24fa3cfe1fdcd2bd"
     }
   ],
   "logs": {
@@ -112,6 +120,15 @@
       "lines": 650,
       "gzip_bytes": null,
       "cutId": "bc323a5cca27f94dc79ae455e30b88495f5df9bc34ceb7d4b45ad2d5ae9239ac",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "cc88da1fa1cf755857ce7eb11cb1dfb0566fce2bfb8c2f3a24fa3cfe1fdcd2bd": {
+      "url": null,
+      "bytes": 1253643,
+      "lines": 911,
+      "gzip_bytes": null,
+      "cutId": "1a87879778449b4a9010351900e5043cebac52fd0240c20f900027efc70bf311",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

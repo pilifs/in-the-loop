@@ -50,6 +50,8 @@ turn is refused while either process may still run, since two clients must not w
 recorded as missed and the thread goes on. The next turn's `init` event names the attempt (`after_missed_end`).
 Until the client's process is noted, the mark says `starting` in its place. If this process is killed by then, a client may
 run that nobody can name. The session is held until the machine was started again or a person has looked for that client.
+A compaction of Codex is marked in the same way, with the file that it writes under `compaction`. If its end was missed, the
+last turn keeps the end that it had.
 
 The first turn of a session has no binding to mark until its client names the thread. It leaves `first-turn.json` in the
 session's folder of attempts instead. If its host is killed before the thread is bound, nobody knows whether the client
@@ -75,6 +77,7 @@ never prevents a turn.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -268,10 +271,11 @@ STARTING = "starting"  # in place of the client's process, from just before its 
 
 def marked(pending) -> bool:
     """Whether PENDING says who carries an open turn. The host is there from the start, its client a moment later. Until
-    2027-01-01 a mark had None where it now has STARTING."""
+    2027-01-01 a mark had None where it now has STARTING. That of a compaction names its file under `compaction`."""
     def process(who):
         return isinstance(who, dict) and type(who.get("pid")) is int
-    return isinstance(pending, dict) and process(pending.get("host")) and (pending.get("client") in (None, STARTING) or process(pending["client"]))
+    return isinstance(pending, dict) and process(pending.get("host")) and (
+        pending.get("client") in (None, STARTING) or process(pending["client"])) and isinstance(pending.get("compaction"), str | None)
 
 
 def unnoted(pending: dict) -> bool:
@@ -341,15 +345,17 @@ def named(attempt: str | Path, client: str) -> str | None:
 def ended(session: str, turn: dict, *, no_client: bool = False) -> None:
     """Refuse as long as the host or the client of an open TURN may still be running. NO_CLIENT is a person's word that a
     client which nobody noted isn't running. It doesn't count against a process that is noted or in sight."""
+    compaction = turn["pending"].get("compaction")
+    what, attempt = (f"a compaction of session {session}", compaction) if compaction else (f"turn {turn.get('attempts')} of session {session}", turn.get("attempt"))
     for role in ("host", "client"):
         who = turn["pending"].get(role)
         if isinstance(who, dict) and not processes.gone(who):
-            raise Problem(f"turn {turn.get('attempts')} of session {session} may still be running: its {role}, process "
+            raise Problem(f"{what} may still be running: its {role}, process "
                           f"{who.get('pid')}, has not ended or cannot be seen from here. Nothing was started")
-    if unnoted(turn["pending"]) and ((found := in_sight(turn.get("attempt"))) or not no_client):
-        raise Problem(f"turn {turn.get('attempts')} of session {session} lost its host while the client was being started, and nobody "
+    if unnoted(turn["pending"]) and ((found := in_sight(attempt)) or not no_client):
+        raise Problem(f"{what} lost its host while the client was being started, and nobody "
                       f"noted whether that client runs. {f'Process {found} was started for it' if found else 'None is in sight, which proves nothing'}. "
-                      f"Look at {turn.get('attempt')} and for a client that still works. Only when you know that none runs, use "
+                      f"Look at {attempt} and for a client that still works. Only when you know that none runs, use "
                       f"`agent_client.py reconcile --client {turn.get('client')} --session {session} --no-client-runs`. Nothing was started")
 
 
@@ -367,6 +373,10 @@ def settled(session: str, cwd: Path, bound: dict | None, *, no_client: bool = Fa
     if bound.get("pending") is None:
         return bound
     ended(session, bound, no_client=no_client)
+    if compaction := bound["pending"].get("compaction"):  # the last turn has its own end, and that one stays
+        print(f"agent_client.py: the end of a compaction of session {session} was missed, because its host was killed. What it left "
+              f"is in {compaction}", file=sys.stderr)
+        return bind(session, cwd, pending=None)
     print(f"agent_client.py: the end of turn {bound.get('attempts')} of session {session} was missed, because its host was "
           f"killed. What it left is in {bound.get('attempt')}", file=sys.stderr)
     return bind(session, cwd, pending=None, last={"ended": None, "exit": None, "result": None, "missed": bound.get("attempt")})
@@ -1454,6 +1464,8 @@ class AppServer:
             self.server.wait(10)
         except (OSError, subprocess.TimeoutExpired):
             self.server.kill()
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                self.server.wait(10)
 
 
 def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
@@ -1465,7 +1477,21 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"),
                 resumed=thread, compact=True)
     turn.thread = thread
-    server = AppServer(cwd, turn.attempt, timeout)
+    # Marked like a turn (launch): from just before the server starts until it has certainly ended.
+    pending = {"host": processes.identity(), "client": STARTING, "compaction": str(turn.attempt)}
+    bind(session, cwd, pending=pending)
+    try:
+        server = AppServer(cwd, turn.attempt, timeout)
+    except Problem:
+        bind(session, cwd, pending=None)
+        raise
+    bind(session, cwd, pending={**pending, "client": processes.identity(server.server.pid)})
+
+    def stop(signum, _frame):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        sys.exit(128 + signum)  # through the end below, so that neither the server nor its mark stays behind
+
+    signal.signal(signal.SIGTERM, stop)
     try:
         problem = server.connect()
         if not problem:
@@ -1476,6 +1502,8 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
             problem = server.compact(thread)
     finally:
         server.close()
+        if server.server.poll() is not None:
+            bind(session, cwd, pending=None)
     emit({"type": "system", "subtype": "init", "session_id": session, "client": "codex", "thread_id": thread})
     if problem:
         emit(turn.result("error_during_execution", problem))
