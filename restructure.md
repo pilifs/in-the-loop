@@ -82,7 +82,7 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | A2 | Active | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | LAB and la-r, `lab-q277` · close after A2.2 to A2.4 |
 | A2.2 | Prepared | A2.1 | [Let the runner work without the Java project](#a22-the-runner-without-the-java-project), in today's layout. Name its modules in the table, and find its adapter at either place. | LAB and la-r, `lab-q277` · [the real commands without any Java file or JDK](jobs/test_runner_alone.py), with a generic job, a proof that waits and a receipt of the first format |
 | A2.3 | Prepared | A2.2 | [Move the Java side of `jobs/`](#a23-the-java-side-moves-and-its-keys-stay) to `projects/java-proof-workflow/workloads/`. Keep the old commands and the keys of prepared tasks. | LAB and la-r, `lab-q277` · [rehearsal](factory/services/rehearse_workloads.py) on the commit of the move · two modules and the profiles stay for A3 |
-| A2.4 | Waiting | A2.3, H1 | Move the runner to `build/jobs/`. Keep the old commands, and let a running runner hand over. | Needs `build/` as a package from H1. The installed runner and storage service stay with the operator |
+| A2.4 | Waiting | A2.3, H1.5 | [Prepare the runner for `build/jobs/`](#a24-what-the-runners-own-move-needs), then move it in a commit of its own. Keep the old commands, and let a running runner hand over. | Unassigned · needs `build/` as a package from H1.5 · installed services stay with the operator |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | A3.1 | Prepared | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | Workspace `build-name` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged · next verify admission, then close |
 | H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · no move yet |
@@ -465,6 +465,18 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 - **The [profiles](jobs/profiles/README.md) stay too.** Requests, records and proposals name them by path, and the queue reads them there.
 - The tests of the moved modules stay beside the runner's tests, whose fixtures they share. They move with A2.4.
 - The adapter left no old name. The runner finds it, and nothing else loaded it by its path.
+
+#### A2.4: what the runner's own move needs
+
+A trial in a throwaway copy of `8283a08604f1` moved the 60 modules of the runner to `build/jobs/` and left ordinary old names. 14 of them no longer
+loaded, and five more loaded twice when the new name came first. So prepare these readers in today's layout first, as H1.3 did for the checks:
+
+- **The checkout.** Thirteen modules count the folders above them to find it, the engine's client or the tools.
+- **One identity.** [`pipeline`](jobs/pipeline.py) loads its parts by path under names of their own, and the same files are also imported by bare name.
+  [`attempts`](jobs/attempts.py), [`batch`](jobs/batch.py), [`evidence`](jobs/evidence.py) and [`readiness`](jobs/readiness.py) put their own folder on the search path. An old name that is loaded by path
+  gives an empty module, which [`verification/pipeline.py`](verification/pipeline.py) and [`sync.py`](factory/older/sync.py) would meet.
+- **Lists of exact files.** The [follower](factory/operational/revision.py) names 22 modules of `jobs/`, and its `PLACES` needs them.
+- **Services.** The units in `jobs/systemd/` start old names, which stay. The installed copy and its services change only when the operator installs again.
 
 ### Planning
 
