@@ -85,14 +85,23 @@ VIA = {"opencode": "http", "pi": "rpc"}
 CHECK = policy.CHECK
 
 
+def ask(client, model, **effort):
+    """What an offline worker runs for a request by the one rule (harness_rule.decide), or None if it refuses."""
+    from factory.clients import harness_policy  # on the host only. A worker decides nothing
+    if client not in PINS or not isinstance(model, str):
+        return None
+    return harness_policy.ask(client, model, requires=(harness_policy.OFFLINE,), **effort)["effective"]
+
+
 def resolve(client, model):
-    require(client in PINS and model == MODEL, "only fixture/local is available offline. Live dispatch is disabled")
-    return MODEL
+    found = ask(client, model)
+    require(found, "only fixture/local is available offline. Live dispatch is disabled")
+    return found["model"]
 
 
 def plan(client, model, effort, *, skills=(), sandbox="auto"):
     resolve(client, model)
-    require(effort == "low", "the offline fixture supports only low effort")
+    require(ask(client, model, effort=effort), "the offline fixture supports only low effort")
     require(sandbox in policy.MODES, "unsupported offline sandbox")
     return dict(client=client, model=model, effort=effort, provider="fixture", modelId="local",
                 agent="default", billingProfile="offline", sandbox=policy.MODES[sandbox], queueEligible=False,

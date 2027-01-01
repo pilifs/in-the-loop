@@ -234,6 +234,13 @@ retries, including failures that a passing file summary can hide. It never start
 To [see what a second quick run added](../lib/README.md#recover-from-a-failed-check), also when everything passed, use
 `python3 factory test added FIRST SECOND`. It reads every Python attempt of both runs.
 
+For [session reader changes](../session-restructure.md#check-live-capture-evidence), run
+`python3 factory test sessions s1-claude s1-codex` on the capture host. It compares the same local
+redacted cuts and hook reports each time. It also checks a split read of each Claude cut
+against a clean read. Preview another pair with `test sessions --rev REV`
+and [save a new reference](../session-restructure.md#add-a-reference) with `test pin-session NAME REV`.
+Run `python3 lib/tools/replay.py run session-tools` anywhere for the synthetic cases.
+
 `python3 factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
 tests in `lib` or `engine`. It updates the whole register from the working tree with `test_costs.py estimate --reuse`,
 then tags only the files you named. The estimate can reuse cached analysis of unchanged files. It reads timings
@@ -307,7 +314,7 @@ For a private handoff, set `run` to the 32 hex digits from a test run or change 
 
 ```sh
 python3 factory test handoff "$run" --rev "$revision" \
-    --test lib/tools/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt \
+    --test build/checks/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt \
     --escape esc-0cee3c29961447d497b095b835ba5653
 ```
 
@@ -402,7 +409,7 @@ What a job's output replaced is in the job's own result, under `collected.before
 ## Interface and dependencies
 
 Factory owns [the command table](run.py). Give a command name and the inputs in its help.
-Use `python3 factory change explain factory/base/headings.py` for the area's rules, or see [the command tests](test_run.py).
+Use `python3 factory change explain build/libs/headings.py` for the area's rules, or see [the command tests](test_run.py).
 Python's standard library reads the declarations. Answers are text or `--json` with an exit code.
 Check the command's kind and help before acting. Factory keeps [a record of the call](calls.py).
 
@@ -413,7 +420,7 @@ or `scripts TARGET`. Each points to the same lookup. These examples only read de
 
 ```sh
 python3 factory guide 'change explain' --interface
-python3 factory guide factory/base/headings.py --interface
+python3 factory guide build/libs/headings.py --interface
 python3 factory guide llm-dlc/tools/doc_links.py --interface
 python3 factory guide 'scripts guides' --interface
 python3 factory guide projects/pelican-swarm-benchmark/runs/pelican_runs.py --interface --json
@@ -472,12 +479,12 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **`rules/` says what follows from what happened,** one file for each area. A rule is asked about an event with a reader for the
   files of a revision, and answers. It writes nothing. So the code that acts and the replays ask the same rule.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
-  The [area map](base/area_map.py) says which area each file there belongs to. Give a new one its area.
+  The [area map](../build/libs/area_map.py) says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
   file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
   That works from the root of the checkout without any setup: the package itself knows where the older tools lie.
 - **The tests are still in `llm-dlc/tools`,** as `test_NAME.py`. Many of them cover several areas.
-- **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `factory/base/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
+- **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `build/libs/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.
 - **One question, one place.** What only a person may do asks `base/person.py`. An error meant for whoever asked is a `Problem` from `base/problem.py`, and every entry point prints it without a traceback.
 - **A program that watches its own code** lists it: the job runner in `CODE_PARTS` (`jobs/pipeline.py`), the brief queue in `OWN_CODE` (`briefs/brief_queue.py`). Put a new folder on both lists, or they keep running old code. The maintenance service watches all of `factory/` already.
 - **A check that walks through `llm-dlc/tools` or compares files there** has to look here too. A short file under an old name would pass such a check for the code that moved.
@@ -492,14 +499,14 @@ preview with `python3 lib/tools/test_costs.py run factory/test_borders.py --dry-
 the same command without `--dry-run`.
 
 - The [Python reader](borders.py) walks production modules under the source roots in
-  [the area map](base/area_map.py), including nested namespace packages and package initializers.
+  [the area map](../build/libs/area_map.py), including nested namespace packages and package initializers.
   A private package inherits the nearest named area. A new top-level area under `factory/` or
   `build/` needs an explicit owner. The check names unassigned modules and compares owners with
-  the [pinned reader](base/deprecation.py). Bare imports under `lib/tools` and `jobs` keep the same
+  the [pinned reader](../build/libs/deprecation.py). Bare imports under `lib/tools` and `jobs` keep the same
   names under `build/checks` and `build/jobs`. The check follows chains of declared forwarders
   to the final owner and rejects cycles and conflicting destinations. It skips generated directories,
   tests other than the test runner and archived verification data.
-- The [direct caller check](base/operation_callers.py) looks inside those modules. Only
+- The [direct caller check](../build/libs/operation_callers.py) looks inside those modules. Only
   `sync_commands.commit.run` calls `writer_commit.commit` in production. Both branches belong to
   that one caller. Only `hook_commit.run` calls `after_plain_commit`. `sync_commands.writer.submit`
   has five callers, which are both of those writer operations, `writer_workspace.land` and
@@ -521,7 +528,7 @@ the same command without `--dry-run`.
   also hide calls. The walk excludes `loops/`, `examples/tools/`, `engine/python/`,
   `projects/` and `verification/experiments/`. Keep the writer and intake checks at the point of action.
 - The [Rust reader](rust_borders.py) expects one location for each workspace in the
-  [layout table](base/layout.py). When moving the checker, remove `lib/Cargo.toml`.
+  [layout table](../build/libs/layout.py). When moving the checker, remove `lib/Cargo.toml`.
   A second manifest stops the check even if it only lists the moved crate as a workspace member.
   A directory link at the old location adds no manifest of its own.
   It uses `cargo metadata --format-version 1 --no-deps --locked --offline` without compiling
@@ -541,15 +548,26 @@ without starting Cargo.
 
 Run `python3 factory/services/rehearse_move.py factory/base --rev REV --json` on a trusted local revision.
 The [rehearsal](services/rehearse_move.py) creates two temporary source trees, keeps the rules at
-`factory/deprecations/` and tries the proposed `build/libs/` package. Existing destination files are preserved.
+`factory/deprecations/` and tries the proposed `build/libs/` package. On the moving commit, it exports that commit
+and its first parent instead of generating a move. Both isolated checkers must refuse a private
+import and accept the repair. The new checker must judge the change following the move too.
 It compares the old and new module names in both orders, tries a public and a private import at admission,
 and checks that both service lists include the two root entry points. An unrelated `build` package competes
 with the local sources in fresh interpreters started from the tool paths or a [small test copy](copies.py).
+
+The [pipeline fixture](../verification/test_pipeline.py) copies only the base helpers.
+At `db896971bf74` the priority hold command failed there because the forwards had no targets.
+Use `copies.base_sources` to carry their package without copying adjacent build outputs.
+
+Import checks alone miss readers of source bytes. At the first handoff, editing either implementation
+behind a forward at `18a45ff7eceb` left the [snapshot resume digest](../llm-dlc/tools/viewer_snapshot/snapshot_inventory.py)
+unchanged. The [snapshot check](../llm-dlc/tools/test_viewer_snapshot.py) varies each reader in memory
+while keeping its forward unchanged. At `db896971bf74` each edit changed the digest and the
+unchanged control kept it.
 The [tests](test_build_bootstrap.py) also exercise an occupied destination and missing or linked files.
 
 Exit 1 reports a failed check. Exit 2 means the rehearsal could not finish. Inspect `byHand` even on success.
-Keep the current checkout layout until the [other readers and installed loader](../restructure.md#readers-before-the-first-build-move)
-are ready. This rehearsal starts no live service and exercises no installed program.
+This rehearsal starts no live service and exercises no installed program.
 
 For every folder under `factory/` the rehearsal also asks the [readers around the Pairs services](services/rehearse_engine_host.py)
 with the moved code. The loader has to copy the package whole, an edit or a missing part has to restart the follower, the dispatcher
@@ -572,11 +590,20 @@ They must agree, or a prepared task would be made again. It fetches nothing and 
 Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the
 [rules for the move](../restructure.md#one-name-for-each-build-module) ask, and starts real interpreters in the copies. Each old and new
 spelling of a module is imported first once, beside another package called `build`. The help of every launcher must stay the same.
-A program and its child each get one [recorder](../lib/tools/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
+A program and its child each get one [recorder](../build/checks/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
 The [questions](services/rehearse_checks.py) start no test. So run one test through its preview after the real move.
 
-The last line names the files that the moving commit edits: those that name a test, a script or a data file, which leave no old
-name. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
+At `00d7fa38974b` launcher help passed but five files failed twice in the integrated quick run.
+The older layout tool imported the package instead of `example_build`, the guide check read below
+`build/` instead of `lib/`, and three tests imported shared fixtures by bare names. Try the moved
+tests as `build.checks.NAME` with the root and `lib/tools` on the import path. Use qualified imports
+for test fixtures and check data paths separately.
+
+At `c6300ce2e7b4`, the benchmark guests imported a forward without the process accounting helper.
+The blind callers mount the same implementation bytes at the frozen guest path. New organic
+exports include the forward and its target. Older inventories keep their own path lists.
+
+For the moving commit the rehearsal compares its tree with the parent. The last line names files to check by hand. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
 
 #### Rehearse the planning moves
 

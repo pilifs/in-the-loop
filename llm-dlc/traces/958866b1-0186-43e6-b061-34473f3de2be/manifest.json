@@ -12,31 +12,33 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-28T13:51:45.061Z",
-  "duration_seconds": 335800,
+  "ended": "2027-01-01T17:53:34.356Z",
+  "duration_seconds": 695909,
   "stats": {
-    "turns": 731,
-    "api_calls": 3239,
-    "tool_calls": 4757,
-    "tool_errors": 30,
-    "compactions": 29,
+    "turns": 812,
+    "api_calls": 3702,
+    "tool_calls": 5356,
+    "tool_errors": 37,
+    "compactions": 32,
     "peak_context_tokens": 566331,
     "usage": {
-      "input_tokens": 7826,
-      "output_tokens": 3268480,
-      "cache_read_input_tokens": 953811323,
-      "cache_creation_input_tokens": 15423359
+      "input_tokens": 8988,
+      "output_tokens": 3604632,
+      "cache_read_input_tokens": 1083873261,
+      "cache_creation_input_tokens": 17627378
     }
   },
   "tools": {
-    "Bash": 4460,
-    "SendMessage": 231,
-    "ToolSearch": 24,
-    "ListAgents": 17,
-    "TaskStop": 16,
+    "Bash": 4946,
+    "SendMessage": 332,
+    "ToolSearch": 28,
+    "ListAgents": 19,
+    "TaskStop": 18,
     "AskUserQuestion": 4,
-    "Read": 3,
-    "CronCreate": 1,
+    "Read": 4,
+    "CronCreate": 2,
+    "CronDelete": 1,
+    "PushNotification": 1,
     "Write": 1
   },
   "files_touched": [
@@ -452,24 +454,66 @@
     {
       "index": 29,
       "started": "2026-12-28T07:22:17.036Z",
-      "ended": "2026-12-28T13:51:45.061Z",
-      "turns": 8,
-      "api_calls": 37,
+      "ended": "2026-12-28T14:01:02.898Z",
+      "turns": 12,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 27193,
-        "cache_read_input_tokens": 4887976,
-        "cache_creation_input_tokens": 156229
+        "input_tokens": 112,
+        "output_tokens": 33612,
+        "cache_read_input_tokens": 6406365,
+        "cache_creation_input_tokens": 189375
       },
-      "peak_context_tokens": 179829
+      "peak_context_tokens": 214442
+    },
+    {
+      "index": 30,
+      "started": "2026-12-28T14:56:36.677Z",
+      "ended": "2027-01-01T01:24:05.334Z",
+      "turns": 23,
+      "api_calls": 150,
+      "usage": {
+        "input_tokens": 370,
+        "output_tokens": 118535,
+        "cache_read_input_tokens": 48800293,
+        "cache_creation_input_tokens": 1170270
+      },
+      "peak_context_tokens": 466769
+    },
+    {
+      "index": 31,
+      "started": "2027-01-01T01:24:06.667Z",
+      "ended": "2027-01-01T16:43:40.015Z",
+      "turns": 38,
+      "api_calls": 207,
+      "usage": {
+        "input_tokens": 524,
+        "output_tokens": 140572,
+        "cache_read_input_tokens": 59300490,
+        "cache_creation_input_tokens": 734468
+      },
+      "peak_context_tokens": 464321
+    },
+    {
+      "index": 32,
+      "started": "2027-01-01T16:43:41.123Z",
+      "ended": "2027-01-01T17:53:34.356Z",
+      "turns": 16,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 246,
+        "output_tokens": 70626,
+        "cache_read_input_tokens": 20442766,
+        "cache_creation_input_tokens": 266135
+      },
+      "peak_context_tokens": 293812
     }
   ],
   "log": {
-    "sha256": "870741ae4203001e10dc91190a125a2ee6c51c520875e1a35ded0efc5c6d09cc",
-    "bytes": 35576217,
-    "lines": 38280,
+    "sha256": "bcd1d6bad8baab62c804af186b682e88cc0d29d6d3b2867dec812ee039ca017c",
+    "bytes": 39138455,
+    "lines": 43240,
     "gzip_bytes": null,
-    "cutId": "21a7081c093d95ecab7e1373ac8052ac33a8a08e12891229a32aff30bc20ab98",
+    "cutId": "98580f55c205bacd17421419c97da475f759be6f8e961ef81d082321c7780eb3",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -1562,6 +1606,22 @@
       "summary": "Keep background metrics out of pair completion and agent status",
       "body": "Check the incoming and admitted revisions against the indexed writer journal while leaving the metrics delivery entirely to integration. Agent change status uses the same filter. Operator queries and the writer still see all deliveries, including retries and failures.\n\nReproduced the wait with two deliveries and a notification across an incoming revision and its merge. Both editors can now close after the notification settles, with the original ledger entries intact. All 318 selected test targets passed and 240 replays agreed.",
       "log_sha256": "870741ae4203001e10dc91190a125a2ee6c51c520875e1a35ded0efc5c6d09cc"
+    },
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "c6fdb099c14a22c0e2e6b389598d970dde35344413a5ec69196bd694b0dc00d0"
+    },
+    {
+      "change_id": "sqrtpkxlnolpttqosxpwsvkwwyumqook",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how bundled rounds change over and land",
+      "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bcd1d6bad8baab62c804af186b682e88cc0d29d6d3b2867dec812ee039ca017c"
     }
   ],
   "logs": {
@@ -2489,6 +2549,24 @@
       "lines": 38280,
       "gzip_bytes": null,
       "cutId": "21a7081c093d95ecab7e1373ac8052ac33a8a08e12891229a32aff30bc20ab98",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "c6fdb099c14a22c0e2e6b389598d970dde35344413a5ec69196bd694b0dc00d0": {
+      "url": null,
+      "bytes": 39004549,
+      "lines": 43085,
+      "gzip_bytes": null,
+      "cutId": "90311f43cd3199349a82dfa4cc19ce82a044b2e0a49846d8a08fe1ea4dd39d55",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "bcd1d6bad8baab62c804af186b682e88cc0d29d6d3b2867dec812ee039ca017c": {
+      "url": null,
+      "bytes": 39138455,
+      "lines": 43240,
+      "gzip_bytes": null,
+      "cutId": "98580f55c205bacd17421419c97da475f759be6f8e961ef81d082321c7780eb3",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

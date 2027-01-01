@@ -115,6 +115,44 @@ ancestry, a current landing, or permission to act. For a manual comparison, foll
 
 Exit 3 means coverage is partial. Check the listed gaps and retry at a safe boundary. A moving journal gets one retry. Recheck writer evidence with `python3 factory change show REVISION`. A missing source cannot clear an earlier concern. If an owner disagrees or the desk is unavailable, disregard that suggestion and continue with the existing roster, manual checks and writer. No installation or rollback operation is needed.
 
+## Assign a stream to a pair
+
+For campaigns and ad hoc work, look at everything still open before each round.
+A design decision or a foundation that other pairs need can justify a separate round.
+Once the direction is clear, **bundle the remaining small items by stream, one pair per stream**.
+Before sending a small item alone, ask what prevents the pair from finishing the next related
+item in the same delivery. A separate plan row, commit or rehearsal is no reason to stop.
+
+1. **Group by outcome.** Keep the pair that knows the work where possible. Give it one short
+   assignment with the goal, ordered items, dependencies, required checks and where to stop.
+   Keep item IDs for tracking. Split where another owner, a required intermediate landing,
+   a separate permission or a change of direction intervenes. Keep independent work moving.
+2. **Prepare the next round while this one finishes.** The actions advisor resolves file
+   overlaps, agrees on landing order with the watcher and arranges authorized closes.
+   Schedule the next bundle as early as the permission allows. Use [landing conditions](#wait-for-a-landing-before-offering-a-notice)
+   where applicable. Check the current owners, review, landing and availability before the next start.
+   Close both seats before either one gets the next start, and leave no note for a seat that is
+   about to stop. A late note or a partner who has moved on holds up the close.
+3. **Bundle before freezing.** For a [standing list](#sign-a-standing-work-list), give the
+   bundle one queue number. Keep existing signed entries, sources and limits intact.
+   For personal approval put one message per pair in [one numbered group](#approve-a-numbered-group)
+   where possible. State the decisions plainly. Keep watcher requests and other direct
+   decisions under **Yours**. Group approval cannot settle those. A decision that is stated
+   in the message itself counts once the user approves that message personally.
+
+For example, a single assignment can cover two folder moves.
+
+> Move the definition code first, then the intake code. Rehearse each move on its parent,
+> check that both import paths load the same module and keep each move in a separate commit.
+> Hand off the series together for one review and landing. Leave the live inbox where it is
+> until the user decides to switch.
+
+For an ad hoc command fix, include the related help text and stale examples in the same assignment.
+
+Use the [worker and reviewer procedure](../.claude/skills/pairs/pair.md#first-slice)
+for the whole delivery. Preserve frozen terms, holds and all required checks, including
+launcher kill checks. Only the authorized watcher can land the reviewed revision.
+
 ## Start a round
 
 For new assignments use the [quick-test decision table](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
@@ -326,6 +364,127 @@ list of seats, clients and session IDs. The ordinary build includes no such list
 always identifies its own signer. Neither the source tree nor a configured rehearsal directory
 selects the installation.
 
+Settings use the [dispatch declarations](../.itl/events/pair-dispatch.toml)
+`DispatchSettingsDraft` and `DispatchSettingsApproval`. Include both in the
+[operator's journal check](#enable-the-shared-journal) before deploying the
+updated dispatcher. Ordinary approvals cannot recover or deliver a settings
+message. Prepare fresh settings after upgrading a trial.
+
+### Compact an idle conversation
+
+From your own foreground terminal, use the installed dispatcher and the exact
+Pairs seat. Check the route first. Once you have verified that the client is
+idle at an empty prompt with no queued work, send the request once.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch compact Birch-W --dry-run
+/usr/local/lib/itl-pairs/dispatch compact Birch-W --idle
+```
+
+`--idle` is your confirmation. Keep the client free of other input until
+it finishes. A completed workstream or a mailbox stop alone cannot establish
+that the client is idle. No report, close, wait or timer triggers compaction.
+The last confirmed close still identifies an editor while the same session
+owns the seat. Reassignment, a workspace move or stopping dispatch during
+the check invalidates the request.
+
+* For a dedicated Claude Code, Antigravity or Codex client on the current
+  tmux server, dispatch matches the session against the foreground process.
+  It checks the cursor row for an empty prompt, types only `/compact` and
+  checks for that exact command before sending Enter. It keeps no screen
+  text. An unfamiliar prompt, multiple open conversations in one terminal
+  or an ambiguous match can prevent delivery. Synchronized panes and narrow
+  windows are refused. Dedicated Codex and Antigravity terminals must hold
+  the conversation lock in the client's standard directory under your home.
+* For a Codex thread without a dedicated match, dispatch asks the running
+  local Codex daemon for that thread's status and queue. It needs both an
+  exact idle match and an empty `thread/queue/list` result before either
+  compaction or settings. An older daemon without this API cannot proceed.
+  Dispatch never resumes or launches a client.
+
+A successful submission still needs a completion check in the client.
+If interrupted or unconfirmed, inspect the conversation and any partial
+input before doing anything else. Never retry an uncertain request.
+Compaction has no mailbox, assignment, approval or acknowledgment effect.
+Ordinary messages, standing work and blanket permission cannot invoke it.
+Follow the [usual return checks](mailbox.md#participant-procedure) after compaction.
+
+### Review client settings before a workstream
+
+The operator or the current Claude actions advisor can draft a settings
+message for one seat. Use the installed dispatcher. Choose either setting
+or both. Leave a setting out to keep it unchanged.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch settings draft Birch-R --effort high --autocompact 500k
+```
+
+Only the operator can review and approve in a foreground terminal. Copy
+the printed lines with the exact message ID. Compare the proposal with the
+current values in the client. Close any open settings dialog before the
+route check. Review shows the proposed changes and checks the destination
+without entering text. A shared Codex daemon can also report the thread's
+model and current effort. Always check the effective values after submission.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch settings review ID
+/usr/local/lib/itl-pairs/dispatch settings approve ID --idle
+/usr/local/lib/itl-pairs/dispatch settings status ID
+```
+
+| Client | Effort | Autocompact |
+| --- | --- | --- |
+| Claude Code | Check `/effort status`. Choose `low`, `medium`, `high`, `xhigh`, `max` or `auto`. | Check `/autocompact`. Use `auto` or at least 100k tokens, for example `500000`, `500k` or `1M`. A bare 100 through 1000 means thousands. |
+| Codex | Check `/model`. Choose `low`, `medium`, `high`, `xhigh`, `max` or `ultra` if supported. | Skipped. Codex manages the window. |
+| Antigravity | Check `/effort`. Choose `low`, `medium`, `high`, `xhigh` or `max` if supported. | Skipped. Antigravity manages the window. |
+
+Claude Code can save [window changes](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)
+for later sessions and sync them to the account. Effort may also persist.
+Client or model overrides can limit what takes effect. A skipped window
+leaves any effort request intact. The dispatcher checks the window syntax
+even for clients that skip it. A request with nothing left creates no
+message. Antigravity's interactive [effort levels](https://antigravity.google/docs/cli/commands/effort/)
+depend on the model. Pairs leaves out the launch option `none`. No setting schedules an immediate compact or starts work.
+
+The default deadline is 24 hours. Use `--expires YYYY-MM-DDTHH:MM:SSZ` on
+the draft for an earlier deadline. A newer settings draft for that owner
+replaces the previous pending one. Ordinary messages, chat approvals,
+standing lists and blanket permissions cannot apply settings.
+
+As with [compact](#compact-an-idle-conversation), `--idle` confirms the
+client has an empty prompt and no pending work. Check the displayed seat,
+round, proposed values and deadline before signing with the operator key.
+The dispatcher sends the native command directly to that CLI. A shared
+Codex daemon must support thread settings updates. On Claude the window
+goes first. The dispatcher waits up to five seconds for the same prompt to
+return before submitting effort. If the prompt stays busy, the client changes
+or a draft appears, inspect the first setting and leave the second for a new
+request. The operator or drafting
+advisor can use `status` to check submission. Verify the result in the
+client before beginning work. Inspect partial input after an interruption.
+The same signed message cannot send again.
+
+### Check a client version before first use
+
+Use an attended disposable seat with no pending work and check its exact
+assignment. Never test with someone else's conversation. Record the client
+version and the starting values. Do not copy screen text into reports.
+
+1. Check `compact SEAT --dry-run` and verify the displayed route. An empty
+   prompt should place the cursor in column two counting from zero.
+   A visible interruption, cancellation or dismissal hint blocks the check.
+   Even a mention of the hint in visible output can stop it.
+2. On the disposable seat, try a single approved setting. Expect
+   `/effort LEVEL` on Claude or Antigravity and `/model --reasoning=LEVEL`
+   on dedicated Codex. Test Claude's `/autocompact TOKENS` with effort together
+   only after confirming the impact on saved settings. Restore those settings
+   after the trial.
+3. Try `compact SEAT --idle` only when the test conversation can be summarized.
+   For each command, verify the native result in the same conversation.
+   A menu can consume Enter. An inline hint on a typed command can prevent
+   submission. If a menu or partial command remains, stop and inspect it.
+   Never send a second Enter automatically.
+
 ### Submit a final draft
 
 The active Claude actions advisor can work from the integration checkout without an editor
@@ -405,6 +564,9 @@ The wait itself gives no authority.
 
 ### Approve a numbered group
 
+First [bundle related work for each pair](#assign-a-stream-to-a-pair). Putting several
+single-item rounds in one approval still leaves a review and handoff for every round.
+
 An actions advisor in Claude submits a refresh with the installed `dispatch group FILE`.
 Use a private JSON file with a `windows` mapping from seat names to numeric window labels,
 a `messages` array of final packets, and optionally a `yours` array of personal steps.
@@ -420,7 +582,7 @@ Here is the shape of a refresh. Replace the deadline before using it.
     "sections": [{"members": ["Birch-W", "Birch-R"], "text": "Describe its color."}],
     "expires": "2026-12-26T18:00:00Z"
   }],
-  "yours": ["Compact window 8."]
+  "yours": ["Check Birch-W for idle compaction."]
 }
 ```
 
@@ -918,6 +1080,7 @@ the person can approve an ordinary message without a category.
 
 ### Sign a standing work list
 
+Choose the [scope of each assignment](#assign-a-stream-to-a-pair) before numbering the list.
 The enrolled actions advisor can prepare a list with `dispatch list FILE`. Each queue
 number such as `Q24` appears once. Pages are local Markdown or text files under the
 reports folder, relative to the list file or absolute. Use team names for `pairs` or

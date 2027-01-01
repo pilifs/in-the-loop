@@ -1,0 +1,52 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+  "source": {"log_sha256":"4a2c740903e08620e38ce6818fb08a0b64fc365da6d5b4602a5197567f204ecf","log_lines":259,"redaction_policy":12},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":2,"compactions":0,"subagents":0,"tool_errors":0,"peak_context_tokens":111623,"api_calls":34,"tool_calls":62,"input_tokens":102486,"output_tokens":7864,"thinking_tokens":1148,"cache_read_tokens":2853378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.275801,"uncached_usd":23.961472,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":279735,"agent_ms":279306,"model_ms":219638,"tool_ms":92255,"busy_ms":279306,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":34,"tool_calls":62,"input_tokens":102486,"output_tokens":7864,"thinking_tokens":1148,"cache_read_tokens":2853378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.275801,"uncached_usd":23.961472,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"xhigh","api_calls":34,"tool_calls":62,"input_tokens":102486,"output_tokens":7864,"thinking_tokens":1148,"cache_read_tokens":2853378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.275801,"uncached_usd":23.961472,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":33,"errors":0,"no_result":0,"total_ms":64090,"median_ms":1074,"max_ms":10193,"result_chars":322166},
+    {"name":"Bash","calls":27,"errors":0,"no_result":0,"total_ms":86412,"median_ms":531,"max_ms":35074,"result_chars":378954},
+    {"name":"apply_patch","calls":2,"errors":0,"no_result":0,"total_ms":13,"median_ms":8,"max_ms":8,"result_chars":219}
+  ],
+  "by_bash_family": [
+    {"family":"sed","calls":10,"errors":0,"no_result":0,"total_ms":54791,"median_ms":531,"max_ms":35074,"result_chars":234624},
+    {"family":"python3","calls":4,"errors":0,"no_result":0,"total_ms":18485,"median_ms":1873,"max_ms":15816,"result_chars":28694},
+    {"family":"rg","calls":3,"errors":0,"no_result":0,"total_ms":3342,"median_ms":2,"max_ms":3339,"result_chars":26144},
+    {"family":"jj","calls":2,"errors":0,"no_result":0,"total_ms":6032,"median_ms":4419,"max_ms":4419,"result_chars":18172},
+    {"family":"tail","calls":2,"errors":0,"no_result":0,"total_ms":1870,"median_ms":1581,"max_ms":1581,"result_chars":3763},
+    {"family":"head","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":10362},
+    {"family":"log","calls":1,"errors":0,"no_result":0,"total_ms":1224,"median_ms":1224,"max_ms":1224,"result_chars":1124},
+    {"family":"ls","calls":1,"errors":0,"no_result":0,"total_ms":128,"median_ms":128,"max_ms":128,"result_chars":43905},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":36},
+    {"family":"pwd","calls":1,"errors":0,"no_result":0,"total_ms":540,"median_ms":540,"max_ms":540,"result_chars":10583},
+    {"family":"wc","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":1547}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2027-01-01","api_calls":34,"tool_calls":62,"input_tokens":102486,"output_tokens":7864,"thinking_tokens":1148,"cache_read_tokens":2853378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.275801,"uncached_usd":23.961472,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2027-01-01T17:41:38.685Z","ended":"2027-01-01T17:46:17.991Z","prompts":1,"peak_context_tokens":111623,"api_calls":34,"tool_calls":62,"input_tokens":102486,"output_tokens":7864,"thinking_tokens":1148,"cache_read_tokens":2853378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.275801,"uncached_usd":23.961472,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"oytrlyttpttorrtwuyxxvpmzowqqoosq","summary":"Bundle small Pairs assignments by stream as the design settles","log_sha256":"5eaa4727e6e67921f3d452cd3bb260eaba8d694325b5ed1276008302ee513b3e","log_lines":215,"log_bytes":814417,"log_gzip_bytes":199831,"ts":"2027-01-01T17:45:30.320Z","api_calls":28,"tool_calls":52,"input_tokens":99888,"output_tokens":7026,"thinking_tokens":1080,"cache_read_tokens":2193759,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.957649,"uncached_usd":18.630216,"unpriced_calls":0,"prompts":1,"agent_ms":279306,"tool_errors":0},
+    {"index":1,"change_id":"sqrtpkxlnolpttqosxpwsvkwwyumqook","summary":"Say how bundled rounds change over and land","log_sha256":"4a2c740903e08620e38ce6818fb08a0b64fc365da6d5b4602a5197567f204ecf","log_lines":259,"log_bytes":844410,"log_gzip_bytes":203622,"ts":"2027-01-01T17:46:18.238Z","api_calls":6,"tool_calls":10,"input_tokens":2598,"output_tokens":838,"thinking_tokens":68,"cache_read_tokens":659619,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.318152,"uncached_usd":5.331256,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2027-01-01T17:41:38.685Z","end":"2027-01-01T17:46:17.991Z","line":14,"window":0,"commit":0,"chars":11592,"text":"I'd like you to look into how we can operationalize one process enhancement. It has been very hard for us to complete a set of work (sometimes known as a \"campaign\", but could also be ad hoc) through…","api_calls":34,"tool_calls":62,"input_tokens":102486,"output_tokens":7864,"thinking_tokens":1148,"cache_read_tokens":2853378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.275801,"uncached_usd":23.961472,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":279306,"model_ms":219638,"tool_ms":92255,"busy_ms":279306,"peak_context_tokens":111623,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":34,"usd":2.275801}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":34,"tools":62,"bytes":37612,"sha256":"ee875c70b81958b4d240bf0bd9a7bbf5fa54e453aa4138e11395142cc5cf3b52"},
+  "cache_events": []
+}

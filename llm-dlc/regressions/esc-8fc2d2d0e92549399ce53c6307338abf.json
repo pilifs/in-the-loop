@@ -1,0 +1,47 @@
+{
+  "id": "esc-8fc2d2d0e92549399ce53c6307338abf",
+  "strategy": "priority-hold",
+  "date": "2027-01-01",
+  "head": "82f5c8b06949516346ae2e2064ebcecc615a0004",
+  "firstFailure": "82f5c8b06949516346ae2e2064ebcecc615a0004",
+  "fix": "4e9870bc7991bf2a7b8b7cc27de9a98cf53cb9b7",
+  "owner": "Queue pipeline maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "a3c2a8072503403292c544bb8cfa58cb",
+  "detectingRun": "unknown",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::cmd_resolve"
+  ],
+  "component": "Readiness resolution for held jobs",
+  "evidence": "verification/README.md#priority-holds-and-superseded-requesters",
+  "symptom": "When a sole priority-held requester had a queued replacement that did not need the readiness key, resolve KEY --again --source REV proposed a resolver wanted only by that held job.",
+  "expected": "resolve KEY --again --source REV skips a readiness key when all original requesters are priority-held, even if a queued replacement supersedes the held job, while allowing shared active unheld consumers and non-held superseded-only forced resolution.",
+  "cause": "cmd_resolve filtered supersededBy entries out of all_consumers before checking priority holds, leaving all_consumers empty and letting the forced --source branch fall through.",
+  "invariant": "A readiness key whose only requesters are priority-held is never proposed for resolution, even with --again --source or a queued replacement.",
+  "miss": "missing scenario",
+  "whyMissed": "The pre-handoff test checked a non-held superseded-only forced-source key and a non-superseded held key separately, never a held requester with a queued replacement.",
+  "lesson": "Check priority-hold status across all original requesters before dropping superseded entries, and pair superseded-only positive controls with held negative controls.",
+  "next": "Keep the in-process guard covering held-plus-replacement (normal and unschedulable), shared active requester, and unheld vs held superseded-only forced resolution.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "verification/README.md#priority-holds-and-superseded-requesters",
+    "failure": "On 82f5c8b06949516346ae2e2064ebcecc615a0004, an isolated queue with sole priority-held requester and a queued replacement proposed 1 resolver and called request_operation under resolve --again --source in both normal and oversized host states.",
+    "fixed": "After checking priority holds across all original requesters before removing supersededBy entries, resolve --again --source skips the held-only key without calling request_operation in both normal and oversized host states, while shared active and unheld superseded-only controls still propose 1 resolver."
+  },
+  "guards": [
+    {
+      "selector": "jobs/test_view.py::PriorityHoldDecisions.test_priority_hold_lifecycle_and_superseded_resolve_decisions",
+      "strategy": "unit",
+      "claim": "cmd_resolve skips held-only keys under --again --source even when the held requester has a queued replacement (in normal and unschedulable host states), while still resolving when an active unheld consumer shares the key or when a non-held superseded requester uses --again --source.",
+      "control": "Pair the non-held superseded-only --again --source positive control with a priority hold on the same requester and verify --again --source is skipped; also verify shared active unheld consumer resolves.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/README.md#priority-holds-and-superseded-requesters"
+      }
+    }
+  ]
+}

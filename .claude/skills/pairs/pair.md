@@ -6,7 +6,12 @@ Keep using `python3 factory` before each command below. The [workspace rules](..
 
 After joining, run `pairs sync` on a clean workspace before starting a fresh domain. Record the starting SHA. On an interrupted slice inspect `jj status` first. Never reset, rebase a published candidate or move while another process uses your files. Use the repository's stale-workspace recovery instructions.
 
-Agree on one small outcome, the next review checkpoint, a stable report path and who runs the final series checks. Use `pairs status working PHASE --base SHA`. The first sync of a round already reports you as working. Use waiting, testing, blocked or incomplete when appropriate. Blocked means that the pair can't go on by itself. A review with open faults is still working. Mark working again when the condition ends. Keep the current handoff above the dated history in your report.
+Agree on the outcome of the whole assignment, the next review checkpoint, a stable report path and who runs the final series checks. Use `pairs status working PHASE --base SHA`. The first sync of a round already reports you as working. Use waiting, testing, blocked or incomplete when appropriate. Blocked means that the pair can't go on by itself. A review with open faults is still working. Mark working again when the condition ends. Keep the current handoff above the dated history in your report.
+
+For a [bundle](../../../factory/pairs.md#assign-a-stream-to-a-pair), work through the agreed items in order
+without a new round or approval for each. Fix small leftovers within scope as you go. Leave optional
+improvements for later. If a decision blocks one item, flag it and continue independent authorized work.
+Account for each item in the existing report, including any gaps. Aim for one page with links to evidence.
 
 Check `test escapes PATH` for each path you plan to edit or add. Include any relevant replacement, visibility limit or compatibility obligation from `change explain PATH` in your private briefing for your partner. Use `change callers PATH` when planning a migration.
 
@@ -27,7 +32,21 @@ Verify a saved case or the stated blocker and named check.
 
 Count escapes from the worker's final `pairs status handoff`. Earlier commit findings stay in the review report. Before fixing a later defect, [record the first failure and head](../../../llm-dlc/regressions/README.md). The worker checks the guards and scope before the last handoff. Worker and reviewer each add **one line** to their existing report, `- Escapes` followed by IDs, exact guards run and gaps, or `- Escapes none`. Use `- Escapes unknown` for an incomplete review.
 
-The worker judges the combined result. The reviewer verifies inclusion or the equivalent fix and names the covered range. Check the delta on any newer revision and re-evaluate a rewrite. Follow the [series checks](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) once for the finished series. Keep run IDs, exact revisions, skipped or pending tests, disagreements, assumptions and next actions.
+The worker judges the combined result. The reviewer verifies inclusion or the equivalent fix and names the covered range. Check the delta on any newer revision and re-evaluate a rewrite. Keep run IDs, exact revisions, skipped or pending tests, disagreements, assumptions and next actions.
+
+Group small edits that belong together in one commit. Use focused checks while building and add tests
+for concrete failure modes. Keep required checks for each step and commit.
+Run the final [quick checks and replays](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
+once per delivery from the agreed base, even across several commits. Give one handoff and review for the
+whole range. The reviewer reads the changes once, checks the worker's evidence and independently probes
+the riskiest points, usually two or three. Avoid repeating covered tests. Send work back for a concrete
+fault or a missing requirement. Leave preferences as nonblocking notes.
+
+If the preview of that final run is refused, don't repeat it. Hand over without the run and say so.
+The watcher's own quick run on the merged version covers it before the landing.
+
+When a delivery has several commits, the code and its tests load after each one. The reviewer records the
+tip and names the earlier commits that can land alone. Under "not run", name the slower test of what changed.
 
 ### Check the evidence
 

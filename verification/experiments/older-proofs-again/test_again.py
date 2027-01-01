@@ -67,6 +67,7 @@ class OlderLayout(unittest.TestCase):
         self.assertFalse(again.compare_layout(oldest("violation"), plain)["same"])
         self.assertFalse(again.compare_layout({**oldest(), "after": {"code": "c"}}, plain)["same"])
 
+    # guards: esc-e5226e6019984f4fa5a5ba5333837ca2
     def test_a_run_keeps_the_new_record_and_leaves_the_example_as_it_was(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

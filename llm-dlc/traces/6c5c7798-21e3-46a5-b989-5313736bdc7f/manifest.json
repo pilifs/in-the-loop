@@ -13,32 +13,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-31T23:14:03.406Z",
-  "duration_seconds": 3995197,
+  "ended": "2027-01-01T17:42:15.929Z",
+  "duration_seconds": 4061689,
   "stats": {
-    "turns": 5584,
-    "api_calls": 26861,
-    "tool_calls": 26268,
-    "tool_errors": 267,
-    "compactions": 109,
+    "turns": 5659,
+    "api_calls": 27232,
+    "tool_calls": 26756,
+    "tool_errors": 269,
+    "compactions": 112,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 65678,
-      "output_tokens": 13581964,
-      "cache_read_input_tokens": 8341751727,
-      "cache_creation_input_tokens": 60024612
+      "input_tokens": 66620,
+      "output_tokens": 13842742,
+      "cache_read_input_tokens": 8456773201,
+      "cache_creation_input_tokens": 61569357
     }
   },
   "tools": {
-    "Bash": 25251,
-    "SendMessage": 436,
+    "Bash": 25688,
+    "SendMessage": 479,
     "Edit": 120,
-    "ToolSearch": 107,
-    "TaskStop": 103,
-    "Read": 73,
+    "ToolSearch": 111,
+    "TaskStop": 104,
+    "Read": 74,
     "AskUserQuestion": 61,
     "Write": 56,
-    "ListAgents": 31,
+    "ListAgents": 33,
     "Skill": 7,
     "WebFetch": 5,
     "PushNotification": 4,
@@ -1670,24 +1670,66 @@
     {
       "index": 109,
       "started": "2026-12-31T23:13:03.295Z",
-      "ended": "2026-12-31T23:14:03.406Z",
-      "turns": 0,
-      "api_calls": 3,
+      "ended": "2027-01-01T00:29:56.104Z",
+      "turns": 22,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 6,
-        "output_tokens": 2788,
-        "cache_read_input_tokens": 346097,
-        "cache_creation_input_tokens": 154883
+        "input_tokens": 260,
+        "output_tokens": 73007,
+        "cache_read_input_tokens": 33131347,
+        "cache_creation_input_tokens": 449874
       },
-      "peak_context_tokens": 168935
+      "peak_context_tokens": 464910
+    },
+    {
+      "index": 110,
+      "started": "2027-01-01T00:29:57.603Z",
+      "ended": "2027-01-01T01:57:36.306Z",
+      "turns": 20,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 232,
+        "output_tokens": 62251,
+        "cache_read_input_tokens": 27678513,
+        "cache_creation_input_tokens": 419054
+      },
+      "peak_context_tokens": 433106
+    },
+    {
+      "index": 111,
+      "started": "2027-01-01T02:53:51.095Z",
+      "ended": "2027-01-01T16:34:59.447Z",
+      "turns": 22,
+      "api_calls": 119,
+      "usage": {
+        "input_tokens": 298,
+        "output_tokens": 79300,
+        "cache_read_input_tokens": 36108369,
+        "cache_creation_input_tokens": 452746
+      },
+      "peak_context_tokens": 464505
+    },
+    {
+      "index": 112,
+      "started": "2027-01-01T16:35:01.108Z",
+      "ended": "2027-01-01T17:42:15.929Z",
+      "turns": 11,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 158,
+        "output_tokens": 49008,
+        "cache_read_input_tokens": 18449342,
+        "cache_creation_input_tokens": 377954
+      },
+      "peak_context_tokens": 393814
     }
   ],
   "log": {
-    "sha256": "12ffaaf95b3447632fcc6038197f77cffb6148eab45724ebfca400f5a62e3853",
-    "bytes": 135851330,
-    "lines": 167130,
+    "sha256": "32dd274c66f51b70472c1e193506155e1639cdbbf5260856027ca530a22c2c10",
+    "bytes": 139634038,
+    "lines": 171240,
     "gzip_bytes": null,
-    "cutId": "7ec6151d261456193845ae1aae3412eacc5e59176f266df554a1593254bc2460",
+    "cutId": "7d6818d887e93f18bb34f24d485a8eebc446e62286c493b1661769ab3c9cf785",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -61559,6 +61601,14 @@
       "summary": "Let the checkpoint accept older proof summaries read by hand",
       "body": "Temporary, needs a repair. The security target of factory scripts stopped with a KeyError on the real tree, so preflight and checkpoint --publish could not pass. 96 summaries of the proof-01 campaign have rows where the reader expects checks.\n\nUntil the reader understands that layout, such a summary counts as reviewed if the watcher's private list has unread:PATH for it and develop already holds the same bytes. A new, changed or unlisted summary and any unknown layout still stop the check. The output gives their number. A TODO in claim_review.py, a section in factory/scripts.md and the open record esc-77e6454e1f9149d4858b1a3bf48418db name the repair: read the verdicts in rows, then remove the exception.\n\nVerified with the security target on the real tree (162 claims, 0 unreviewed, 96 older summaries read by hand), 326 of 326 quick targets, 263 replays, lint and links. The slower suite has not run.\n\n- Escapes esc-77e6454e1f9149d4858b1a3bf48418db. Its guard passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "12ffaaf95b3447632fcc6038197f77cffb6148eab45724ebfca400f5a62e3853"
+    },
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "32dd274c66f51b70472c1e193506155e1639cdbbf5260856027ca530a22c2c10"
     }
   ],
   "logs": {
@@ -87797,6 +87847,15 @@
       "lines": 167130,
       "gzip_bytes": null,
       "cutId": "7ec6151d261456193845ae1aae3412eacc5e59176f266df554a1593254bc2460",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "32dd274c66f51b70472c1e193506155e1639cdbbf5260856027ca530a22c2c10": {
+      "url": null,
+      "bytes": 139634038,
+      "lines": 171240,
+      "gzip_bytes": null,
+      "cutId": "7d6818d887e93f18bb34f24d485a8eebc446e62286c493b1661769ab3c9cf785",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

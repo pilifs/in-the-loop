@@ -167,7 +167,17 @@ def decide(job: dict, problems: list, cannot_run: list, needs: list[dict]) -> tu
 def priority_of(job, priorities):
     """The queue's priority for a job, if it sets one, else the job's own (0 by default). Higher runs first."""
     entry = priorities.get(job.get("id"))
-    return entry["priority"] if entry else int(job.get("priority", 0))
+    if isinstance(entry, dict) and isinstance(entry.get("priority"), int) and not isinstance(entry.get("priority"), bool):
+        return entry["priority"]
+    return int(job.get("priority", 0))
+
+
+def hold_of(job, priorities):
+    """The queue's explicit hold reason for a job in verification/priorities.json, or None."""
+    entry = priorities.get(job.get("id"))
+    if isinstance(entry, dict) and entry.get("held") is True:
+        return entry.get("reason") or "held in verification/priorities.json"
+    return None
 
 
 def selected(found, settled, priorities, hold, wanted=None, min_priority=None, release_job=None):
@@ -178,7 +188,9 @@ def selected(found, settled, priorities, hold, wanted=None, min_priority=None, r
         job_id = job.get("id") or Path(path).stem
         if settled(job_id):
             continue
-        if brief_source.requested(job) and not source:
+        if why := hold_of(job, priorities):
+            held[job_id] = f"held in verification/priorities.json: {why}"
+        elif brief_source.requested(job) and not source:
             held[job_id] = brief_source.waiting(job)
         elif wanted and job_id not in wanted:
             held[job_id] = "this runner was started for other jobs by name"

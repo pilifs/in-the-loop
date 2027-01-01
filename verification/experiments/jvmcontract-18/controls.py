@@ -100,7 +100,7 @@ def induction(case):
     os.environ["JAVA_HOME"] = str(Path.home()/".sdkman/candidates/java/25.0.5.0+8-tem")
     os.environ["JVMCONTRACT_Z3"] = str(Path.home()/"tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3")
     sys.path.insert(0,str(ROOT/"examples/tools"))
-    import build
+    import example_build as build
     from targets import array_induction_native, sidecar
     folder, = build.EXAMPLES.glob(example + "-*")
     target = sidecar.load(folder,build.load_example(folder))

@@ -220,7 +220,7 @@ class Prerequisites(unittest.TestCase):
         policy = SimpleNamespace(prepare=lambda pins: None, visible=lambda *pair: True)
         texts = set()
         for reason, state in (("blocked", "blocked"), ("waiting", "waiting"), ("dependency-held", "held"), ("dependency-blocked", "blocked"),
-                              ("source-permission", "waiting"), ("drain", "queued")):
+                              ("source-permission", "waiting"), ("drain", "queued"), ("priority-hold", "held")):
             data = dict(state="observed", observed_at=0, age_seconds=1, items=[self.row(*["satisfied"] * 3, "failed", state=state, reason=reason)],
                         attempts=[], runner={}, more=False, after=None)
             open_jobs._restrict(policy, data, {"line": "b" * 40}, None)
@@ -228,7 +228,7 @@ class Prerequisites(unittest.TestCase):
             self.assertEqual(len(lines), 3, lines)
             self.assertNotRegex(" ".join(lines), "prerequisite|readiness|n[1-4] |more|failed|satisfied")
             texts.add(lines[2].split(" · ")[1])
-        self.assertEqual(texts, {"not ready to start", REASON["drain"]}, "the other reasons stay")
+        self.assertEqual(texts, {"not ready to start", REASON["drain"], REASON["priority-hold"]}, "the other reasons stay")
 
     def test_each_reason_that_names_a_prerequisite_has_the_neutral_text(self):
         from factory.commands.open_jobs import OF_PREREQUISITES

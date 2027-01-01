@@ -16,7 +16,7 @@ from history import OUTPUT,ROOT,encoded,digest,scratch
 from freeze_product import verify
 from packets import BASE
 from references import DOCKET,REFS
-from run_operator import launch,JDK
+from run_operator import JDK,USAGE,guest,launch
 
 PUBLIC=OUTPUT/"blind"
 
@@ -106,6 +106,8 @@ def matched_namespace(pair,ref,out,checker,physical,worker="matched_worker.py", 
             "--setenv","TZ","UTC","--setenv","LANG","C.UTF-8","--chdir",fake_home+"/.cache/in-the-loop/tmp"]
         for rel in ("lib/benchmark","lib/python","lib/tools","examples/tools"):
             cmd+=["--ro-bind",str(ROOT/rel),"/tool/"+rel]
+        # Keep the existing guest path, without mounting the rest of build.
+        cmd+=["--ro-bind",str(ROOT/USAGE),guest(USAGE)]
         if worker not in ("matched_worker.py","assisted_worker.py","identity_worker.py"):raise ValueError("unknown matched worker")
         cmd+=["/usr/bin/python3","-B","/tool/lib/benchmark/beyond-jbmc/blind/"+worker]
         if physical:cmd.append("--physical-only")

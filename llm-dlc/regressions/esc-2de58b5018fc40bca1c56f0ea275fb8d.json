@@ -1,0 +1,40 @@
+{
+  "id": "esc-2de58b5018fc40bca1c56f0ea275fb8d",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs client controls",
+  "paths": [
+    "factory/services/dispatch_codex.py"
+  ],
+  "head": "63f11a176dec46999652cc1e7fb6ec7885692c13",
+  "firstFailure": "63f11a176dec46999652cc1e7fb6ec7885692c13",
+  "submitted": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "originalRun": "6ced2cf1d3f04760a4f3dc75cb96671a",
+  "detectingRun": "Pairs compact review",
+  "expected": "Require an empty queue as well as an idle thread before control requests.",
+  "symptom": "A daemon compact was attempted for an idle thread with pending work.",
+  "evidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks",
+  "invariant": "Require an empty queue as well as an idle thread before control requests.",
+  "cause": "The daemon reports active work and queued input separately.",
+  "miss": "missing scenario",
+  "whyMissed": "Checking an active thread left out an idle thread with pending input.",
+  "lesson": "Require an empty queue as well as an idle thread before control requests.",
+  "next": "Retain this check with the Pairs dispatcher.",
+  "strategy": "dispatch-compact",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_compact.py::Daemon.test_queued_or_unavailable_work_blocks_both_controls",
+      "strategy": "deterministic test",
+      "claim": "Require an empty queue as well as an idle thread before control requests.",
+      "control": "Checking an active thread left out an idle thread with pending input.",
+      "reason": "The daemon reports active work and queued input separately.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks"
+      }
+    }
+  ]
+}

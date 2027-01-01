@@ -19,10 +19,11 @@ The JSON answer keeps the requested and the effective values, a reason for every
 which stays the same through another CLI. A refusal gives its reasons and exits 1. `registered`, `capable`, `available`
 and `authorized` are separate answers, and the last two stay `unknown`: no tool is looked for and no permission is given.
 
-`agent_client.py` still decides every turn. The [rule of the plan](harness_rule.py) says the same a second time, and
-[its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
-the reviewer and a run's start. If you change a rule in one, change the other. A new name for a model or another highest
-effort is no rule. Change only the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`, which both read.
+`agent_client.py` decides every turn and the offline workers theirs, both by [the same rule](harness_rule.py) and [the same
+tables](harness_policy.py) as the plan. The words of a refusal are their own, and so is one old case. If a line break follows the effort in
+the name of an Antigravity model, as in `gemini-4-carbon-max`, the launcher still lowers the effort, and the plan doesn't. [Saved cases](../../replays/harness-plans/)
+keep what the launcher answered while it had a rule of its own. A new name for a model or another highest effort is no change
+of the rule. Edit the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`.
 
 ### Keep a plan
 
@@ -165,6 +166,15 @@ the same name.
 
 [`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
 
+## Compare session tools offline
+
+Use [Core's Claude and Codex readers](../../core/engine/python/sessions.md) on supplied root records.
+[`session_tools`](session_tools.py) keeps both import names and reads Factory's normalized Codex cuts.
+Pass the snapshot and a saved ITL tool report to [`compare`](../../core/engine/python/itl_sessions.py).
+The [worked example](../../session-restructure.md#try-the-first-comparison) shows a failed command
+whose hook saw only that it ended. [Scope and gaps](../../session-restructure.md#what-the-comparison-proves)
+explain when the readers withhold results. No launcher or live capture uses this comparison.
+
 ## After a killed host or a damaged binding
 
 `agent_client.py` keeps what a session is bound to in `agent-sessions/SESSION.json`. These rules hold for the turns of the
@@ -176,6 +186,8 @@ loops as well as for the rehearsal.
 - **A turn is marked as open before its client starts.** The mark names both processes by number, start time and boot.
   Until the client's process is noted, `starting` stands in its place. The mark goes when the end is recorded, whether the
   turn answered, failed or was stopped. A client that can't be started leaves none.
+- **A compaction of Codex is marked in the same way**, from just before its server starts until that one has ended. Until
+  2027-01-01 a turn could start beside it. If its end was missed, the last turn keeps the end that it had.
 - **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it
   beside the first. A process on another host counts as running, since nobody can see from here that it has ended.
 - **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and

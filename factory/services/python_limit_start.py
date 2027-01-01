@@ -189,7 +189,7 @@ def environment_of(pid):
     return dict(item.split("=", 1) for item in words(pid, "environ") if "=" in item)
 
 
-def conversations(client, pid, home=HOME):
+def conversations(client, pid, home=HOME, *, standard_home=False):
     """The conversations that this process of the client has open now, by what the client itself keeps about them."""
     if client == "claude":
         import json
@@ -204,6 +204,10 @@ def conversations(client, pid, home=HOME):
         except OSError:
             continue
         if held in path and path.endswith(".lock"):
+            if standard_home:
+                folder = ".codex/thread-writer-locks" if client == "codex" else ".gemini/antigravity-cli/presence"
+                if os.path.dirname(path) != os.path.join(home, folder):
+                    raise ValueError("conversation lock outside the standard client directory")
             found.add(os.path.basename(path)[:-5])
     return found
 

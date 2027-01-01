@@ -631,6 +631,7 @@ class ManagedJournal(unittest.TestCase):
             with self.assertRaises(ValueError):
                 locate()
 
+    # guards: esc-95d734901aed48228fef9c49e6f937f6
     def test_only_a_confirmed_managed_write_turn_gets_the_opted_in_directory(self):
         import client_events
 
@@ -639,6 +640,7 @@ class ManagedJournal(unittest.TestCase):
                 if failed:
                     raise ValueError("rejected binding")
                 env["ITL_EVENT_INPUT"] = "selection"
+                return mock.Mock(attempt="a" * 32)
             prior = dict(client=client, thread=str(uuid.uuid4())) if resume else None
             with (mock.patch.dict(os.environ, dict(self.env, **overrides), clear=True),
                   mock.patch.object(client_events, "Recording", side_effect=select),
@@ -1256,6 +1258,36 @@ class TheBinding(unittest.TestCase):
         for theirs, why in ((self.me, "its client, process"), ("ended", "is damaged")):  # neither is a matter of anybody's word
             self.bound(pending=dict(host=self.ended, client=theirs))
             self.assertIn(why, self.ask("reconcile", "codex", "--no-client-runs")[2])
+
+    def test_a_compaction_is_marked_and_holds_the_conversation_like_a_turn(self):
+        last = {"ended": "earlier", "exit": 0, "result": True}
+        for client, why in ((self.me, "a compaction of session .* may still be running: its client"), ("starting", "a compaction of session .* nobody noted")):
+            self.bound(pending=dict(host=self.ended, client=client, compaction="kept/002.compact.jsonl"))
+            kept = self.path.read_bytes()
+            for command in ("run", "compact", "reconcile"):
+                with self.subTest(why, command=command):
+                    code, _, err = self.ask(command)
+                    self.assertEqual((code, self.path.read_bytes()), (2, kept))
+                    self.assertRegex(err, why)
+        for client, more in ((self.ended, ()), ("starting", ("--no-client-runs",))):
+            self.bound(pending=dict(host=self.ended, client=client, compaction="kept/002.compact.jsonl"))
+            code, out, err = self.ask("reconcile", "codex", *more)
+            self.assertEqual((code, json.loads(out)["recovered"]), (0, True))
+            self.assertIn("the end of a compaction", err)
+            now = json.loads(self.path.read_text())
+            self.assertEqual((now["last"], now["attempts"], "pending" in now), (last, 2, False), "the last turn keeps its own end")
+        self.bound(pending=dict(host=self.ended, client=self.ended, compaction=3))
+        self.assertIn("is damaged", self.ask("run")[2])
+
+        def start(*_, **__):
+            marks.append(json.loads(self.path.read_text())["pending"])
+            raise FileNotFoundError(2, "No such file")
+        marks, self.popen.side_effect = [], start
+        self.bound()
+        self.assertIn("could not start the app server", self.ask("compact")[2])
+        self.assertEqual((marks[-1]["host"], marks[-1]["client"]), (self.me, "starting"))
+        self.assertRegex(marks[-1]["compaction"], r"/002-.*\.compact\.jsonl$")
+        self.assertNotIn("pending", json.loads(self.path.read_text()))
 
     def test_a_client_that_cannot_be_given_its_text_leaves_nothing_behind(self):
         for error in (ValueError("embedded null byte"), OSError(7, "Argument list too long")):

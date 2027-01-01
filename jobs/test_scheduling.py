@@ -97,6 +97,25 @@ class TheStateOfAJobThatHasNotStarted(unittest.TestCase):
         self.assertEqual([job["id"] for job, *_ in taken("landed")[0]], [A, B])
         self.assertIn("under this runner's minimum", taken("landed", min_priority=0)[1][B])
 
+    def test_a_priority_hold_stops_the_job_without_a_minimum_and_even_when_named(self):
+        priorities = {
+            A: {"priority": -20, "reason": "low priority only"},
+            B: {"priority": -1, "held": True, "reason": "dropped by operator"},
+            C: {"held": True, "reason": "held without explicit priority"},
+        }
+        found = [({"id": A}, A, "rev"), ({"id": B}, B, "rev"), ({"id": C}, C, "rev")]
+        out, held = scheduling.selected(found, lambda job: False, priorities, lambda job: None)
+        self.assertEqual([job["id"] for job, *_ in out], [A])
+        self.assertEqual(held[B], "held in verification/priorities.json: dropped by operator")
+        self.assertEqual(held[C], "held in verification/priorities.json: held without explicit priority")
+        # Even negative min_priority and explicit selection by name do not run a held job.
+        out_named, held_named = scheduling.selected(found, lambda job: False, priorities, lambda job: None, wanted=[B], min_priority=-100)
+        self.assertEqual(out_named, [])
+        self.assertEqual(held_named[B], "held in verification/priorities.json: dropped by operator")
+        self.assertEqual((scheduling.priority_of({"id": A}, priorities), scheduling.priority_of({"id": C}, priorities)), (-20, 0))
+        self.assertIsNone(scheduling.hold_of({"id": A}, priorities))
+        self.assertEqual(scheduling.hold_of({"id": B}, priorities), "dropped by operator")
+
     def test_a_failed_prerequisite_outranks_one_still_running(self):
         known = Known({A: {}, B: {}}, {A: "failed"})
         self.assertEqual(decide({}, [], [], prerequisites(needing(A, B), known))[0], "blocked")

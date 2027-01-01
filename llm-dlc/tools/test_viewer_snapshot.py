@@ -23,6 +23,21 @@ from cost_tier import cost  # noqa: E402
 
 
 class Snapshot(unittest.TestCase):
+    # guards: esc-464317a81676421da1dff2f5dd08fc89
+    def test_resume_tracks_the_implementation_behind_a_forward(self):
+        root = Path(__file__).resolve().parents[2]
+        read = Path.read_bytes
+        original = inventory.readers_digest()
+        for name in ("brief_paths.py", "layout.py"):
+            target = root / "build/libs" / name
+
+            def edited(path):
+                return read(path) + (b"\n# changed reader\n" if path.resolve() == target else b"")
+
+            with self.subTest(reader=name), patch.object(Path, "read_bytes", edited):
+                self.assertNotEqual(inventory.readers_digest(), original)
+        self.assertEqual(inventory.readers_digest(), original)
+
     def test_interrupted_stage_resume_and_captured_input_change(self):
         with tempfile.TemporaryDirectory() as td, files.private(Path(td) / "run") as root:
             folder = root / "capture"

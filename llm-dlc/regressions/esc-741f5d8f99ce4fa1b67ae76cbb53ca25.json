@@ -1,0 +1,43 @@
+{
+  "id": "esc-741f5d8f99ce4fa1b67ae76cbb53ca25",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "firstFailure": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "component": "Session tool comparison",
+  "paths": [
+    "factory/clients/session_tools.py",
+    "factory/test_session_tools.py"
+  ],
+  "symptom": "A Codex helper with the string source subagent was counted as a root rollout.",
+  "evidence": "session-restructure.md#rechecking-the-first-comparison",
+  "next": "Withhold the whole stream on any evidence of inherited history.",
+  "expected": "Withhold the whole stream on any evidence of inherited history.",
+  "invariant": "Withhold the whole stream on any evidence of inherited history.",
+  "cause": "The reader checked only the object form of the helper source.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixture represented one producer shape.",
+  "lesson": "Withhold the whole stream on any evidence of inherited history.",
+  "strategy": "session-tools",
+  "fix": "3bf33fb25b12ac9a13e1e23513ef40428948392e",
+  "guards": [
+    {
+      "selector": "factory/test_session_tools.py::NativeReaders.test_a_fork_or_a_different_rollout_withholds_the_whole_prefix",
+      "strategy": "unit",
+      "claim": "Withhold the whole stream on any evidence of inherited history.",
+      "control": "A matching root still reports its command.",
+      "reason": "The basic two-source replays have one fully identified root operation each.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-the-first-comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-the-first-comparison",
+    "failure": "A Codex helper with the string source subagent was counted as a root rollout.",
+    "fixed": "Withhold the whole stream on any evidence of inherited history."
+  }
+}

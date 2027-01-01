@@ -14,6 +14,10 @@ The watcher keeps the separate watcher procedure and its safe boundaries.
 - **advisor** speaks once per material decision, unexpected stop or urgent risk. Keep routine checks quiet. Avoid speculative assignments. Show a user-requested overview in the order below. Offer a checked handoff for a stopped session only when asked.
 - **watcher** collects external advice when it can safely yield between completed tasks. Verify current setup activity, exact candidate, approval, conflicts, tests and holds before acting under the existing watcher procedure. Advice alone cannot start an operation.
 
+When assigned to schedule work, [group the remaining items by stream](../../../factory/pairs.md#assign-a-stream-to-a-pair)
+before each dispatch, including after a restart. Give each pair one outcome covering the related
+small items. Prepare the next bundles while reviews finish. Surface only decisions the user needs to make.
+
 ## Overview on demand
 
 1. **Needs you.** Give the agent, outstanding decision, consequences, recommendation and evidence. Identify actual client failures separately from idle, waiting or background work.

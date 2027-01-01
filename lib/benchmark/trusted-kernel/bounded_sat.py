@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "examples/tools"))
 
 def instrumented_task():
     # Identical task, actual CLI, classpath, model, and bounds. Limit the diagnostic setting to this process.
-    import build
+    import example_build as build
     from targets import runtime
 
     runtime.VERIFIER_PASS = (*runtime.VERIFIER_PASS, "JVMCONTRACT_TRANSCRIPTS")

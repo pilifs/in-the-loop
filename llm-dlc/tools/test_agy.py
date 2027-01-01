@@ -716,6 +716,14 @@ print(json.dumps(dict(added=[])))
         self.assertEqual((ccode, cevents), (2, []))
         self.assertIn("compacts a conversation by itself", cerr)
 
+    # guards: esc-1d39c5ffa71e47db9048d5b2b513f3f0
+    def test_a_line_break_after_the_effort_in_a_models_name_changes_no_cap(self):
+        for model, effort, given in (("gemini-4-carbon-max", "max", "high"), ("gemini-4-neon-max", "max", "xhigh"), ("gemini-4-carbon-max", "low", "low")):
+            for name in (model, model + "\n"):
+                with self.subTest(name):
+                    self.assertEqual(agent_client.plan("agy", name, effort), {"client": "agy", "model": name, "effort": given})
+        self.assertEqual(agent_client.plan("agy", "gemini-4-carbon\n", "max")["effort"], "max", "another name, without a cap")
+
 
 class AgyCostAndDelegationTests(unittest.TestCase):
     def test_delegation_costs_and_tool_time_accept_agy(self):

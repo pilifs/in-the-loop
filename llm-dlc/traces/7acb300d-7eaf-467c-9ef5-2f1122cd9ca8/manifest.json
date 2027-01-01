@@ -9,37 +9,53 @@
     "version": null
   },
   "models": [
-    "gemini-4-carbon"
+    "gemini-4-carbon",
+    "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T22:13:30Z",
-  "duration_seconds": 50578,
+  "ended": "2027-01-01T18:14:26Z",
+  "duration_seconds": 468234,
   "stats": {
-    "turns": 3,
-    "api_calls": 835,
-    "tool_calls": 1162,
-    "tool_errors": 43,
-    "compactions": 7,
-    "peak_context_tokens": 511239,
+    "turns": 5,
+    "api_calls": 1172,
+    "tool_calls": 1681,
+    "tool_errors": 151,
+    "compactions": 10,
+    "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 5663629,
-      "output_tokens": 1527805,
-      "cache_read_input_tokens": 219958655,
+      "input_tokens": 10892538,
+      "output_tokens": 1930190,
+      "cache_read_input_tokens": 295727450,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 438,
-    "Read": 434,
-    "Edit": 133,
-    "Write": 77,
-    "update_steps": 47,
-    "manage_task": 32,
+    "Bash": 712,
+    "Read": 589,
+    "Edit": 170,
+    "Write": 84,
+    "update_steps": 75,
+    "manage_task": 50,
     "schedule": 1
   },
   "files_touched": [
+    "factory/briefs/queue_keeping.py",
+    "factory/briefs/upcoming_work.py",
+    "factory/commands/open_jobs.py",
+    "factory/operational/observe.py",
+    "factory/operational/test_open_jobs.py",
+    "jobs/README.md",
+    "jobs/pipeline.py",
+    "jobs/scheduling.py",
+    "jobs/test_scheduling.py",
+    "jobs/test_view.py",
     "lib/tests/paired_loops.rs",
     "lib/tests/replay_arrays.rs",
+    "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
+    "llm-dlc/regressions/strategies/priority-hold.json",
+    "llm-dlc/tools/test_queue_keeping.py",
+    "restructure.md",
+    "verification/README.md",
     "verification/experiments/lean-trial-kani/Cargo.toml",
     "verification/experiments/lean-trial-kani/README.md",
     "verification/experiments/lean-trial-kani/build.rs",
@@ -84,12 +100,15 @@
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/tests/inspect.rs",
     "~/.cache/in-the-loop/paired-loops-q208/decide-5ea99516.txt",
     "~/.cache/in-the-loop/paired-loops-q208/decide-7930d52d.txt",
+    "~/.cache/in-the-loop/paired-loops-q208/decide-8312751f.txt",
     "~/.cache/in-the-loop/paired-loops-q208/decide-8605770a.txt",
     "~/.cache/in-the-loop/replay-arrays-q205/decide-0828731b.txt",
     "~/.cache/in-the-loop/reports/lc-2-q115-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q141-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q205-L-C-2.md",
-    "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md"
+    "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md"
   ],
   "context_windows": [
     {
@@ -193,24 +212,66 @@
     {
       "index": 7,
       "started": "2026-12-27T21:56:15Z",
-      "ended": "2026-12-27T22:13:30Z",
-      "turns": 0,
-      "api_calls": 34,
+      "ended": "2026-12-31T23:25:20Z",
+      "turns": 1,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 198824,
-        "output_tokens": 56065,
-        "cache_read_input_tokens": 3832936,
+        "input_tokens": 2937310,
+        "output_tokens": 75132,
+        "cache_read_input_tokens": 10222546,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178006
+      "peak_context_tokens": 226450
+    },
+    {
+      "index": 8,
+      "started": "2026-12-31T23:25:20Z",
+      "ended": "2027-01-01T15:12:15Z",
+      "turns": 1,
+      "api_calls": 87,
+      "usage": {
+        "input_tokens": 1159959,
+        "output_tokens": 136742,
+        "cache_read_input_tokens": 23773425,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511660
+    },
+    {
+      "index": 9,
+      "started": "2027-01-01T15:12:15Z",
+      "ended": "2027-01-01T17:31:39Z",
+      "turns": 0,
+      "api_calls": 126,
+      "usage": {
+        "input_tokens": 990113,
+        "output_tokens": 171603,
+        "cache_read_input_tokens": 33635672,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 500022
+    },
+    {
+      "index": 10,
+      "started": "2027-01-01T17:31:39Z",
+      "ended": "2027-01-01T18:14:26Z",
+      "turns": 0,
+      "api_calls": 81,
+      "usage": {
+        "input_tokens": 340351,
+        "output_tokens": 74973,
+        "cache_read_input_tokens": 11970088,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 263212
     }
   ],
   "log": {
-    "sha256": "9aaf1922b8e9ffe527c992ab7018adc945c574841b1058ffecbc423b05d7e009",
-    "bytes": 9814827,
-    "lines": 2179,
+    "sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf",
+    "bytes": 13415244,
+    "lines": 3097,
     "gzip_bytes": null,
-    "cutId": "9245121235f4aac0b391cf31d0424cca4e2177039ffc37cef145a31590a64651",
+    "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -343,6 +404,62 @@
       "summary": "Test paired loop summary reuse against exhaustive JVM observations",
       "body": "Add lib/tests/paired_loops.rs alongside lib/tests/pairing.rs with six focused tool-tier paired-loop checks (< 7 s individually across debug and test-fast profiles) plus an explicit opt-in bounded local driver (Q208_EXTRA_SPEC / Q208_BOUNDED_DRIVER) and update lib/tests/costs.json additively. Verified per-test runtimes, fresh-JVM 10-row enumerations across 16-cell and >64-cell VF-164 unknown-content tables, unambiguous first-loop summary reuse attribution, disposable stale-state/shortcut/refutation/timeout controls, tier lints, borders, architecture, and 240 replays.",
       "log_sha256": "9aaf1922b8e9ffe527c992ab7018adc945c574841b1058ffecbc423b05d7e009"
+    },
+    {
+      "change_id": "rrwnnpwtosnzlkyvvxwxloklpwvpttur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold Q261 Nextest job and update landed restructure rows",
+      "body": "Add --hold to jobs/pipeline.py prioritize and enforce unconditional priority holds across scheduling, queue view, readiness resolution, open-job reporting, and queue keeping so held jobs never run (even with negative --min-priority or named selection) and held-only readiness keys stay suppressed (including under --again --source and unschedulable host states) without blocking shared active consumers or ordinary forced-source routes. Hold 20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315 in verification/priorities.json without resolving readiness 9bcd05af26df or altering either record. Update restructure.md on base 139b34d9bed8 to close T3 with the explicit real-release Nextest gap, mark all 17 verified landed rows Done (P2.1, P2.2, P4.0, T3, M1, M1.6, M3, N1, M2, C1.1, C1.3, B1.1, A1.1, A3.1, H1.1, H1.3.1, H1.3.3), update T4/C1.4 notes, and flip newly unblocked Waiting rows Ready (C1.2, B1.2, A1.2, H1.3.2). Verified on base 139b34d9bed8 with isolated quick-only run 2abb5ac3565842bbaff1eef3aef309f8 (341/341 quick Python targets, 280/280 saved replays, guides, retired names, Ruff lint, test register, deprecations, and sync.py scan); the slower suite has not run.",
+      "log_sha256": "15def9294d535091c177e51c031e2c70a8f226c37a4a91c39db2504598580d85"
+    },
+    {
+      "change_id": "kyxklnzpwwxyrrzmukqopolxtltkuyuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge develop 10b682f74888 into Q261 candidate and update C1.2 rows",
+      "body": "Merge landed C1.2.1 (10b682f74888) with the Q261 priority-hold and restructure update (845266764705). Resolve the single conflict in restructure.md by keeping C1.2 Active, marking landed C1.2.1 Done (10b682f74888), marking newly unblocked C1.2.2 and C1.2.3 Ready, and retaining all Q261 updates to C1.1, C1.3, C1.4, T3, T4, and the other 17 landed rows. Verified across both parents with isolated quick-only Python run a3c2a8072503403292c544bb8cfa58cb (342/342 quick Python targets, 281/281 saved replays, guides, retired names, Ruff + Clippy lint, test register, deprecations, and sync.py scan); lib/tests/tiers.rs (changed only in landed parent 10b682f74888) and the slower suite did not run.",
+      "log_sha256": "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754"
+    },
+    {
+      "change_id": "psymtuswnvqqzwzwxytwullwmpuuunxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix held-replacement resolve gate, replace slow test, and sync restructure.md",
+      "body": "Record post-handoff escape esc-8fc2d2d0e92549399ce53c6307338abf and priority-hold strategy, fix jobs/pipeline.py::cmd_resolve to check priority holds across all original requesters before removing superseded entries, replace the 14.6 s subprocess test in jobs/test_view.py with in-process unit PriorityHoldDecisions and @cost(\"tool\") PriorityHoldCli, and reconcile restructure.md with develop c4064e83888b.",
+      "log_sha256": "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141"
+    },
+    {
+      "change_id": "ypwkrvlzzwpprunwnkpxzzkruyutykzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record fix revision for esc-8fc2d2d0e92549399ce53c6307338abf",
+      "body": "Record fix commit 4e9870bc7991bf2a7b8b7cc27de9a98cf53cb9b7 in llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json.",
+      "log_sha256": "a18193570524d2545f4e195d85d55021b75570bbadc1657956f0ad6942c029ef"
+    },
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "5dede2049e4b0040c1f45b25f2f8cb6cd1db9a8609034cac0e0306350f3c691f"
+    },
+    {
+      "change_id": "sqrtpkxlnolpttqosxpwsvkwwyumqook",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how bundled rounds change over and land",
+      "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "88bf06870f000c0a9d99fade870a41e6e269a09beb6037999ff352bedd2fdca4"
+    },
+    {
+      "change_id": "volrmlmsoqtplnzkozxpsrwrxnxukkwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge develop ed1053510548 into Q261 candidate and reconcile restructure.md",
+      "body": "Merge develop ed1053510548f1bedf80b38feab896fd1c985263 (including ink-q322 and lab-q277) into reviewed Q261 candidate 928ce14b5b54de4496340ee3c04539060299fa19. Keep Q261 rows alongside P3.2, P4.4, P4.5, and A1.3-A1.5 from the line, fix P4.2 commit prefix typo to 98c1147d093e, and resolve generated trace records with merge_resolution.py. Only restructure.md and trace records changed; no new test series run per delivery 5cb78c1507d7.",
+      "log_sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf"
     }
   ],
   "logs": {
@@ -355,12 +472,48 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
+    "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359": {
+      "bytes": 5084328,
+      "lines": 1214,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "15def9294d535091c177e51c031e2c70a8f226c37a4a91c39db2504598580d85": {
+      "bytes": 11872289,
+      "lines": 2669,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ae2e12bf77198630c31856592e2b63be02d2fef9246fc56f992b56dfff62f659",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
     "2496c83a81feb94b9813ab3040d64b9c84f6a9d1519dc540c6ca8bca5add534c": {
       "bytes": 3000334,
       "lines": 821,
       "gzip_bytes": null,
       "url": null,
       "cutId": "c4d64f46eeb99c2c1b68f8fd6ace35a416fe1637d30dfe504ad20418a2040e06",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "5dede2049e4b0040c1f45b25f2f8cb6cd1db9a8609034cac0e0306350f3c691f": {
+      "bytes": 13098868,
+      "lines": 2989,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aed25c95d82cba0b32bdefddf8b7b1a801b702f6601535d080d5fd8783638ca7",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b": {
+      "bytes": 7579615,
+      "lines": 1633,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
@@ -373,12 +526,75 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
+    "7f6d6623b47f765384e94f4c650865ca58d744a9de2be1d745006026b56502fc": {
+      "bytes": 8481816,
+      "lines": 1844,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dd7cee6d7d145011816f0bd9cea95f62b1ae301269524ef9d3313588bb4f6901",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82": {
+      "bytes": 7530374,
+      "lines": 1612,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "88bf06870f000c0a9d99fade870a41e6e269a09beb6037999ff352bedd2fdca4": {
+      "bytes": 13266615,
+      "lines": 3039,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e719e2b6da3a115fcaa343289a2efee335f4c71ec5dc4813296b47d09f19f34f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
     "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265": {
       "bytes": 3213984,
       "lines": 898,
       "gzip_bytes": null,
       "url": null,
       "cutId": "f6956dabf067d22a415f4921d29e2343be3179ed52d8e884438c691043928497",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "9311609efa78f6064a6ad39dbcfa5ff2cab6ecc2e91ba5e4a337284eafbcb53b": {
+      "bytes": 4943355,
+      "lines": 1166,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "91c4f1d96cdd26bcfb5583d59a61ba127f27160a121af448daaa9f1d942a6539",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "9aaf1922b8e9ffe527c992ab7018adc945c574841b1058ffecbc423b05d7e009": {
+      "bytes": 9814827,
+      "lines": 2179,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9245121235f4aac0b391cf31d0424cca4e2177039ffc37cef145a31590a64651",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "a18193570524d2545f4e195d85d55021b75570bbadc1657956f0ad6942c029ef": {
+      "bytes": 13191762,
+      "lines": 3007,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d9a3ca2c3a5789657b28545ac4d67082d2d8accea50440470665da9283eee5cb",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141": {
+      "bytes": 13184139,
+      "lines": 3001,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "803ba3a7e87cb7ece2d9505040d315aa08966c0cb468d7c1d6ac7f62edd8ec08",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
@@ -391,6 +607,42 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
+    "d6eabe56b21ecbb7450320d4e706a228ac7915c6e04a01dd5016597b580caf61": {
+      "bytes": 7377206,
+      "lines": 1571,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5f9d94946212c703118360ac6eb758866fa5aa465755c7e847da9fae455a544b",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754": {
+      "bytes": 12098099,
+      "lines": 2733,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6c54cc75bff0519c7c6f66fa6aa5e0e0642c5943d8e66c739122ca5a106a71dd",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6": {
+      "bytes": 7172048,
+      "lines": 1514,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "14d7c0a576135ed47ac6b63465819899538e963fc5afc6cbe4ec0e553a71fc24",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8": {
+      "bytes": 5037683,
+      "lines": 1195,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
     "fe84f6b79c1572778746aef2e0c7641cf1ee8ba5a0a35c2369140cce4dc27923": {
       "bytes": 2412746,
       "lines": 669,
@@ -400,84 +652,12 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
-    "9311609efa78f6064a6ad39dbcfa5ff2cab6ecc2e91ba5e4a337284eafbcb53b": {
+    "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf": {
       "url": null,
-      "bytes": 4943355,
-      "lines": 1166,
+      "bytes": 13415244,
+      "lines": 3097,
       "gzip_bytes": null,
-      "cutId": "91c4f1d96cdd26bcfb5583d59a61ba127f27160a121af448daaa9f1d942a6539",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "f1a7145d2629e6bb7f114b363c497e1def81d7eaeb10448374dc7a70962680e8": {
-      "url": null,
-      "bytes": 5037683,
-      "lines": 1195,
-      "gzip_bytes": null,
-      "cutId": "7701309ab46d042f16e4172da6f1b83b80ce544ca7c851ada0e6071da86980e0",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359": {
-      "url": null,
-      "bytes": 5084328,
-      "lines": 1214,
-      "gzip_bytes": null,
-      "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6": {
-      "url": null,
-      "bytes": 7172048,
-      "lines": 1514,
-      "gzip_bytes": null,
-      "cutId": "14d7c0a576135ed47ac6b63465819899538e963fc5afc6cbe4ec0e553a71fc24",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "d6eabe56b21ecbb7450320d4e706a228ac7915c6e04a01dd5016597b580caf61": {
-      "url": null,
-      "bytes": 7377206,
-      "lines": 1571,
-      "gzip_bytes": null,
-      "cutId": "5f9d94946212c703118360ac6eb758866fa5aa465755c7e847da9fae455a544b",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82": {
-      "url": null,
-      "bytes": 7530374,
-      "lines": 1612,
-      "gzip_bytes": null,
-      "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b": {
-      "url": null,
-      "bytes": 7579615,
-      "lines": 1633,
-      "gzip_bytes": null,
-      "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "7f6d6623b47f765384e94f4c650865ca58d744a9de2be1d745006026b56502fc": {
-      "url": null,
-      "bytes": 8481816,
-      "lines": 1844,
-      "gzip_bytes": null,
-      "cutId": "dd7cee6d7d145011816f0bd9cea95f62b1ae301269524ef9d3313588bb4f6901",
-      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
-      "generation": 1
-    },
-    "9aaf1922b8e9ffe527c992ab7018adc945c574841b1058ffecbc423b05d7e009": {
-      "url": null,
-      "bytes": 9814827,
-      "lines": 2179,
-      "gzip_bytes": null,
-      "cutId": "9245121235f4aac0b391cf31d0424cca4e2177039ffc37cef145a31590a64651",
+      "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

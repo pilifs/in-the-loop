@@ -1,0 +1,40 @@
+{
+  "id": "esc-3d534bba629c4de4b6767eb077ec021c",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs client controls",
+  "paths": [
+    "factory/services/dispatch_settings.py"
+  ],
+  "head": "63f11a176dec46999652cc1e7fb6ec7885692c13",
+  "firstFailure": "63f11a176dec46999652cc1e7fb6ec7885692c13",
+  "submitted": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "originalRun": "6ced2cf1d3f04760a4f3dc75cb96671a",
+  "detectingRun": "Pairs compact review",
+  "expected": "Ordinary draft and approval queries must exclude settings.",
+  "symptom": "An ordinary proposal lookup of a settings ID raised a missing packet error.",
+  "evidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks",
+  "invariant": "Ordinary draft and approval queries must exclude settings.",
+  "cause": "Two incompatible documents used the same dispatch event kinds.",
+  "miss": "missing scenario",
+  "whyMissed": "Counting ordinary deliveries missed collisions in the draft and approval streams.",
+  "lesson": "Ordinary draft and approval queries must exclude settings.",
+  "next": "Retain this check with the Pairs dispatcher.",
+  "strategy": "dispatch-settings",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_settings.py::Messages.test_review_sign_and_deliver_once_with_no_ordinary_notice",
+      "strategy": "real boundary",
+      "claim": "Ordinary draft and approval queries must exclude settings.",
+      "control": "Counting ordinary deliveries missed collisions in the draft and approval streams.",
+      "reason": "Two incompatible documents used the same dispatch event kinds.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks"
+      }
+    }
+  ]
+}

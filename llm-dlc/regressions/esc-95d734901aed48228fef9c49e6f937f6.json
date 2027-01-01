@@ -1,0 +1,36 @@
+{
+  "id": "esc-95d734901aed48228fef9c49e6f937f6",
+  "date": "2027-01-01",
+  "head": "98c1147d093e",
+  "firstFailure": "98c1147d093e",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Agent launcher maintainers",
+  "paths": [
+    "llm-dlc/tools/test_agent_client.py",
+    "factory/clients/agent_client.py"
+  ],
+  "component": "Journal access of a managed turn",
+  "evidence": "factory/clients/README.md#record-the-turns-of-a-launch",
+  "symptom": "The test that gives a confirmed write turn the journal's folder fails on the line. The launcher says that the ITL selection is unavailable and leaves the folder out.",
+  "next": "Run the whole file by name at the landing and attach the result.",
+  "expected": "A turn whose selection is confirmed gets the journal's folder, whatever else the launcher reads of the recording.",
+  "cause": "Since 98c1147d093e the launcher reads the attempt's name from the recording. The stand-in of this test returned nothing, so the read failed and the selection was dropped. A real recording always has the name.",
+  "invariant": "A stand-in has every field that the code under test reads of the real object.",
+  "miss": "test left out",
+  "whyMissed": "The test takes more than 0.2 seconds. The quick-only series of spy-q304 left it out, and the handoff named the file but not this test.",
+  "lesson": "When the code reads a new field of an object, search the tests for every stand-in of it and check those that a quick run leaves out.",
+  "gap": "The repaired test hasn't run yet. It is over the limit of a quick-only round.",
+  "settledBy": "A natural run of the test passes on a line that has this repair.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::ManagedJournal.test_only_a_confirmed_managed_write_turn_gets_the_opted_in_directory",
+      "strategy": "deterministic test",
+      "claim": "A confirmed write turn of Codex and Antigravity gets the journal's folder.",
+      "control": "A rejected binding, a read-only turn and a missing setting leave it out.",
+      "reason": "The grant is an argument of the client's start. A saved stream doesn't show it."
+    }
+  ]
+}

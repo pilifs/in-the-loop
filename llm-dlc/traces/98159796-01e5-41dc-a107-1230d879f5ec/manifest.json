@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T17:26:53.421Z",
-  "duration_seconds": 938830,
+  "ended": "2027-01-01T18:04:47.871Z",
+  "duration_seconds": 941104,
   "stats": {
-    "turns": 155,
-    "api_calls": 4672,
-    "tool_calls": 7040,
-    "tool_errors": 85,
+    "turns": 159,
+    "api_calls": 4729,
+    "tool_calls": 7099,
+    "tool_errors": 86,
     "compactions": 61,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9702,
-      "output_tokens": 10103576,
-      "cache_read_input_tokens": 1578959243,
-      "cache_creation_input_tokens": 31815143
+      "input_tokens": 9842,
+      "output_tokens": 10157538,
+      "cache_read_input_tokens": 1602788091,
+      "cache_creation_input_tokens": 31934650
     }
   },
   "tools": {
-    "Bash": 6852,
+    "Bash": 6906,
     "Write": 53,
     "Read": 35,
-    "ToolSearch": 30,
+    "ToolSearch": 31,
     "Agent": 21,
-    "TaskStop": 20,
+    "TaskStop": 21,
+    "SendMessage": 12,
     "WebSearch": 10,
-    "SendMessage": 9,
     "ListAgents": 3,
     "Monitor": 3,
     "Skill": 2,
@@ -950,24 +950,24 @@
     {
       "index": 61,
       "started": "2027-01-01T16:31:50.571Z",
-      "ended": "2027-01-01T17:26:53.421Z",
-      "turns": 2,
-      "api_calls": 47,
+      "ended": "2027-01-01T18:04:47.871Z",
+      "turns": 6,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 75472,
-        "cache_read_input_tokens": 11155243,
-        "cache_creation_input_tokens": 345424
+        "input_tokens": 244,
+        "output_tokens": 129434,
+        "cache_read_input_tokens": 34984091,
+        "cache_creation_input_tokens": 464931
       },
-      "peak_context_tokens": 367159
+      "peak_context_tokens": 486668
     }
   ],
   "log": {
-    "sha256": "1034c944555f77542f41deefba04ec4c1747860aa280f2643d3d0f92796f627f",
-    "bytes": 65850800,
-    "lines": 54578,
+    "sha256": "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a",
+    "bytes": 66274543,
+    "lines": 55071,
     "gzip_bytes": null,
-    "cutId": "62c60af35c5d7b7d45021726acdb6fb03d324bfe06a76ae25890086f5c3a01e9",
+    "cutId": "38b18733fc9136f7bf47681a3748c66355e57810ea03afabac062428f6f20a7a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3822,6 +3822,30 @@
       "summary": "Rehearse the planning moves and the way back",
       "body": "Row B1.3 (Q311) is split by folder, and its first part rehearses each move by itself. Nothing moves, and the watched inbox, new admissions and approved records stay where they are.\n\nThe data rehearsal lets the code from before and after the cutover take turns on one made-up checkout, in processes of their own. It covers drafts that Git must not see, manual and automatic routing, stale previews, admissions cut off on either side, amendments, and the way back. The code rehearsal moves the four definition files and the three intake files one folder at a time. The table of moves and the test runner's list name these seven files.\n\nIt found steps for the operator, now in the plan. The inbox and the destination have to change in one commit, or old previews stay valid. Drafts have to be carried over by hand, and a name in both inboxes is compared first. Maintenance needs a fresh start if the way back is the exact code it had before.\n\nAll three rehearsals pass on 8f2ec164f8d7, also one after the other in a scratch repository. Seven planted faults in the intake were noticed. Review notes by sp-r led to five of the points. No slow suite, Rust test, live service or real inbox was used.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1034c944555f77542f41deefba04ec4c1747860aa280f2643d3d0f92796f627f"
+    },
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "1b1bc49902abbaee262580a8669a8863b1db4b9f77666bd7ea215d01f5d9dab8"
+    },
+    {
+      "change_id": "sqrtpkxlnolpttqosxpwsvkwwyumqook",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how bundled rounds change over and land",
+      "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1b1bc49902abbaee262580a8669a8863b1db4b9f77666bd7ea215d01f5d9dab8"
+    },
+    {
+      "change_id": "kpkwxswzsmxsrpqkyxkzopukzlmprryk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the launcher test a recording with its attempt",
+      "body": "Since 98c1147d093e the launcher reads the attempt's name from the recording of a turn. A real recording always has it. The stand-in in this test returned nothing, so the launcher dropped the selection and the test failed on the line. Only the stand-in changes.\n\nThe record esc-95d734901aed48228fef9c49e6f937f6 was written before the repair. A script that calls the launcher in the same way shows the selection dropped with the old stand-in and kept with the new one, for Codex and Antigravity. The test itself is over the limit of a quick-only round and hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a"
     }
   ],
   "logs": {
@@ -6126,6 +6150,24 @@
       "lines": 54578,
       "gzip_bytes": null,
       "cutId": "62c60af35c5d7b7d45021726acdb6fb03d324bfe06a76ae25890086f5c3a01e9",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1b1bc49902abbaee262580a8669a8863b1db4b9f77666bd7ea215d01f5d9dab8": {
+      "url": null,
+      "bytes": 66057434,
+      "lines": 54851,
+      "gzip_bytes": null,
+      "cutId": "6f089193604b71904015523db6465dab8f76229c44c167fdc0f88f976a4527eb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a": {
+      "url": null,
+      "bytes": 66274543,
+      "lines": 55071,
+      "gzip_bytes": null,
+      "cutId": "38b18733fc9136f7bf47681a3748c66355e57810ea03afabac062428f6f20a7a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

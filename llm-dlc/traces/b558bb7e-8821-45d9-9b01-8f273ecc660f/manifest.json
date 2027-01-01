@@ -12,51 +12,52 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T16:40:22.355Z",
-  "duration_seconds": 1564,
+  "ended": "2027-01-01T17:52:45.983Z",
+  "duration_seconds": 5907,
   "stats": {
-    "turns": 4,
-    "api_calls": 59,
-    "tool_calls": 86,
+    "turns": 14,
+    "api_calls": 116,
+    "tool_calls": 144,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 363269,
+    "peak_context_tokens": 522512,
     "usage": {
-      "input_tokens": 124,
-      "output_tokens": 84946,
-      "cache_read_input_tokens": 14596834,
-      "cache_creation_input_tokens": 341222
+      "input_tokens": 258,
+      "output_tokens": 150996,
+      "cache_read_input_tokens": 39873510,
+      "cache_creation_input_tokens": 499254
     }
   },
   "tools": {
-    "Bash": 85,
-    "Write": 1
+    "Bash": 142,
+    "Write": 2
   },
   "files_touched": [
-    "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md"
+    "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md",
+    "~/.cache/in-the-loop/reports/ink-q322-handoff-2027-01-01.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-01T16:40:22.355Z",
-      "turns": 4,
-      "api_calls": 59,
+      "ended": "2027-01-01T17:52:45.983Z",
+      "turns": 14,
+      "api_calls": 116,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 84946,
-        "cache_read_input_tokens": 14596834,
-        "cache_creation_input_tokens": 341222
+        "input_tokens": 258,
+        "output_tokens": 150996,
+        "cache_read_input_tokens": 39873510,
+        "cache_creation_input_tokens": 499254
       },
-      "peak_context_tokens": 363269
+      "peak_context_tokens": 522512
     }
   ],
   "log": {
-    "sha256": "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee",
-    "bytes": 954535,
-    "lines": 650,
+    "sha256": "3fc6aaa81c70847a0520f16b8530d6d8d35ab88c30bf389889ee5a022b8a14cd",
+    "bytes": 1472844,
+    "lines": 1153,
     "gzip_bytes": null,
-    "cutId": "bc323a5cca27f94dc79ae455e30b88495f5df9bc34ceb7d4b45ad2d5ae9239ac",
+    "cutId": "386d7ffd05b7a34d8446808e0859cbae6990f614701d7ce04c258b47f139d289",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -85,33 +86,101 @@
       "summary": "Merge the line with the recording of agent turns",
       "body": "The line moved to f463d5244ce9 and met the held session in launch(). Both sides stay: a client that can't be started, also because of its text, leaves no mark and is recorded as not started.\n\nA new test checks that a turn whose client was never noted records nothing while its session is held. After somebody settled it, the next turn records the lost attempt as missed and partial. Recording itself stays off. Six test files pass in quick run d66962207a5f43f89eb0a6dbd86d26ce, and all rehearsal cases are right.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee"
+    },
+    {
+      "change_id": "lrlwsunmnqnlmwpqkykposzqkwvwmrrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark a compaction of Codex like a turn",
+      "body": "compact started the app server on a bound conversation and left no mark. A turn could start beside it, and after a killed launcher nobody saw whether the server still worked.\n\nThe binding now names the launcher and the server from just before the start until the server has ended, and the compaction's own file. A turn, another compaction and reconcile refuse in the meantime, by the rules of an open turn. If the end was missed, the last turn keeps its own end. A compaction that is stopped with SIGTERM now ends its server and its mark before it exits with 143.\n\nFound by reading the code. Three killed launchers in the rehearsal and a stopped one in the tests show it with the stand-in. Row P4.5 is new: two commands that start in the same moment can both pass the check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc88da1fa1cf755857ce7eb11cb1dfb0566fce2bfb8c2f3a24fa3cfe1fdcd2bd"
+    },
+    {
+      "change_id": "lnyltyptowvmvvpqunwrwpozkuwrusly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let every launcher ask the one rule for model and effort",
+      "body": "agent_client.py, agy_client.py and managed_worker.py each had a copy of the rule that says which model and effort a client runs. They now ask harness_rule.decide, as the plugin catalog does. The tables stay where the operator edits them, and harness_policy.py gives them to the rule without loading the catalog. Each launcher keeps its own words for a refusal.\n\nThe launcher before this change and the new one gave the same 10,612 answers, with the words of each refusal and the command line of each client, also for missing values. A new saved case keeps 180 of them, confirmed by the old launcher.\n\nNine test files pass in quick run 2ff0b3aff2a14582ad514680f7c50ee8. One rehearsal of the offline worker goes wrong in 2 of 100 tries under load, before this change as well.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0bb6c03dbebf2937287e16b5b43c62e9e88a17f84c7c1a54b37a6ea5a85b115a"
+    },
+    {
+      "change_id": "sovvmqxnxmskptsumlsukuqyuospnkwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the effort cap for a model name with a line break",
+      "body": "in-r found one request that changed when the launchers began to ask the shared rule. For an Antigravity model with an effort in its name and one line break after it, the launcher passed the effort on uncapped. Its old pattern ignored that line break, and the rule takes it for a part of the name.\n\nThe Antigravity client now gives the rule the name without the line break. The rule stays as it is, so kept decisions can still be worked out again. The launcher from before and the new one agree on 47,375 requests, now also with line breaks, spaces and efforts after the names. Five test files pass in quick run c6e48c11e75947698738d41a8326142c.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026"
+    },
+    {
+      "change_id": "sqrtpkxlnolpttqosxpwsvkwwyumqook",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how bundled rounds change over and land",
+      "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3fc6aaa81c70847a0520f16b8530d6d8d35ab88c30bf389889ee5a022b8a14cd"
     }
   ],
   "logs": {
-    "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351": {
-      "url": null,
-      "bytes": 717330,
-      "lines": 412,
-      "gzip_bytes": null,
-      "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
-      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
-      "generation": 1
-    },
     "00bde23bbb53dadc0a365faab1f59c9b0bcae2baec1774e5caec2b2d19540d30": {
-      "url": null,
       "bytes": 806917,
       "lines": 512,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "1a528ba5a06ab5ab995c6378f07f333912d317010db2b009f30a9714525757bc",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     },
-    "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee": {
+    "0bb6c03dbebf2937287e16b5b43c62e9e88a17f84c7c1a54b37a6ea5a85b115a": {
+      "bytes": 1372778,
+      "lines": 1009,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "4fda21f9763fc7776662b4b63dc7ac2238f46417c0ac110b97a09db848d4d81a",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "3fc6aaa81c70847a0520f16b8530d6d8d35ab88c30bf389889ee5a022b8a14cd": {
+      "bytes": 1472844,
+      "lines": 1153,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "386d7ffd05b7a34d8446808e0859cbae6990f614701d7ce04c258b47f139d289",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026": {
+      "bytes": 1438579,
+      "lines": 1095,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0baec00eb9bfe62ffae8e5c33f319f22e5677357e06c8bbd17c7435ea66b2180",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "cc88da1fa1cf755857ce7eb11cb1dfb0566fce2bfb8c2f3a24fa3cfe1fdcd2bd": {
+      "bytes": 1253643,
+      "lines": 911,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1a87879778449b4a9010351900e5043cebac52fd0240c20f900027efc70bf311",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee": {
       "bytes": 954535,
       "lines": 650,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "bc323a5cca27f94dc79ae455e30b88495f5df9bc34ceb7d4b45ad2d5ae9239ac",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351": {
+      "bytes": 717330,
+      "lines": 412,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

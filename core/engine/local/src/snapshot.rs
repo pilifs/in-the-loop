@@ -101,7 +101,7 @@ fn finish_copy(dir: &Path, head: &Head) -> Result<()> {
 
 /// Rename without replacing anything. Even an empty directory at the target
 /// must survive a race.
-pub(super) fn rename_new(from: &Path, to: &Path) -> io::Result<()> {
+pub fn rename_new(from: &Path, to: &Path) -> io::Result<()> {
     let from = CString::new(from.as_os_str().as_bytes())?;
     let to = CString::new(to.as_os_str().as_bytes())?;
     // SAFETY: both paths are live, NUL-terminated strings.

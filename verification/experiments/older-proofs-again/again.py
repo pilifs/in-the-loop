@@ -482,7 +482,7 @@ def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dic
 
 
 def run_layout(number: str) -> int:
-    from build import EVIDENCE
+    from example_build import EVIDENCE
 
     folder = next(ROOT.glob(f"examples/{number}-*"))
 
