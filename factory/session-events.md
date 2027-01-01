@@ -1,8 +1,8 @@
 # Session cuts in ITL · version 1
 
-[Factory's declarations](services/session-events.toml) live outside the shared kinds directory.
-The [reader](services/session_events.py) interprets one repository at a time. The
-[rehearsal](services/session_journal.py) creates a fresh repository and journal and discards them
+[Factory's declarations](../build/publication/sessions/session-events.toml) live outside the shared kinds directory.
+The [reader](../build/publication/sessions/session_events.py) interprets one repository at a time. The
+[rehearsal](../build/publication/sessions/session_journal.py) creates a fresh repository and journal and discards them
 on exit. Nothing calls it from capture, commit, publication or maintenance.
 
 ## Try the contract

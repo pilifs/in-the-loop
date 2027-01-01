@@ -66,7 +66,7 @@ A pin requires at least one agreement or partial match. Choose a fresh lowercase
 intentional reader change, keep the old result for review and create a new name explicitly.
 Store only aggregate conclusions in the work log.
 
-The [commands](factory/commands/sessions.py) call the [comparison service](factory/services/session_comparison.py).
+The [commands](factory/commands/sessions.py) call the [comparison service](build/publication/sessions/session_comparison.py).
 It uses local Git objects, jj for workspace selection, the installed ITL CLI and the host's
 [verified redacted cuts](llm-dlc/tools/capture_store.py). It verifies the committed manifest,
 cut identity, stream, generation, digest and size. It checks local closures, withdrawals,
@@ -263,7 +263,7 @@ adds a separate test file and fixtures. Recheck the [six cases](replays/session-
 
 | Owner | Files and boundary | What the next consumer can rely on |
 | --- | --- | --- |
-| S1.3 | New source selection module and tests. Start with [the disposable stores](factory/services/session_sources.py). Keep real homes, launches and settings untouched. | An approved source has a distinct stream per repository, worktree and physical source, an explicit generation and a policy version. An exclusion wins over a callback hint. Return reasons for gaps without paths or native IDs. |
+| S1.3 | New source selection module and tests. Start with [the disposable stores](build/publication/sessions/session_sources.py). Keep real homes, launches and settings untouched. | An approved source has a distinct stream per repository, worktree and physical source, an explicit generation and a policy version. An exclusion wins over a callback hint. Return reasons for gaps without paths or native IDs. |
 | S2 | [Claude](core/engine/python/itl_claude.py), [Codex](core/engine/python/itl_codex.py) and [lineage fixtures](#provider-evidence-for-s2). Work from supplied snapshots while discovery is in progress. | The same operation keeps its source positions on resume. Preserve uncertain ownership. Compare a clean read against a late marker that changes an earlier claim. |
 | S3 | New Antigravity module and synthetic database and companion fixtures. Use the [shared types](core/engine/python/itl_session_types.py) directly. | Stable IDs connect operations despite reordering. Preserve database positions separately. A JSONL byte offset has no meaning in a mutable database. |
 

@@ -92,7 +92,7 @@ Historical evidence alone grants no permission.
 3. The [writer ledger](landing/writer_ledger.py) records the ordinary
    `RequestCheckpoint` identity over repository, expected develop and exact target.
    The exercise queues only in that ledger. It rechecks the pins, decisions and holds
-   while excluding concurrent authority changes. The [disposable Git adapter](services/session_release_git.py)
+   while excluding concurrent authority changes. The [disposable Git adapter](../build/publication/sessions/session_release_git.py)
    verifies forward ancestry and uses an expected-old-value ref update. Its ref log
    records the intent digest in the same local operation. Main, tags and the two
    disconnected [release stores](session-release.md) have no checkpoint action.

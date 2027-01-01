@@ -34,7 +34,7 @@ segment store in this backup include that extension. The earlier database
 does not. The original disposable host is kept separately during the
 exercise. Its provider survives at the same location.
 
-The [reader](services/session_stream_repair.py) can report the gap from the
+The [reader](../build/publication/sessions/session_stream_repair.py) can report the gap from the
 verified snapshot and restored journal alone. In the bound example events
 9 and 10 cover byte offsets 66 through 132 inclusive. A later append is
 already present in the provider. It cannot fill or change the older interval.

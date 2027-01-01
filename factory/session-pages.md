@@ -44,7 +44,7 @@ inventory owner reconciles the complete range, origins, permissions and exclusio
 separately from the candidate producer. The caller supplies the approval authorities.
 A digest made by reading the candidate back cannot establish completeness.
 
-The [Python API](services/session_pages.py) takes single-pass iterables of bounded
+The [Python API](../build/publication/sessions/session_pages.py) takes single-pass iterables of bounded
 JSON values. Freeze the order of each stream independently. Use the same order for
 the candidate. `Streams` takes these seven arguments in order.
 
@@ -127,7 +127,7 @@ and actual bytes. It requires an exact terminal commitment and EOF.
 
 A checkpoint between metadata and objects binds the preceding headers, counts
 and reconciled state. It is a consistency check, **never a shortcut for replay**.
-Every open reconstructs the [private index](services/session_page_index.py), checks
+Every open reconstructs the [private index](../build/publication/sessions/session_page_index.py), checks
 all earlier events, verifies the checkpoint and reads all required objects. The
 same v1 transitions operate on a bounded window of prerequisites fetched by ID.
 The index retains needed facts and joins on disk. No v1 export is assembled and

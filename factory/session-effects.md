@@ -47,7 +47,7 @@ remote custody. A stopped comparison leaves the obligation open.
 
 ## What counts as evidence
 
-The [comparison](services/session_effects.py) pins the schedule before the
+The [comparison](../build/publication/sessions/session_effects.py) pins the schedule before the
 action. The two input columns must agree on the case, logical occurrences,
 order, generations and expected byte digests. Each side has its own physical
 store and binding destination. A missing effect fails even when both sides

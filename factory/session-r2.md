@@ -1,6 +1,6 @@
 # The private R2 store for session cuts
 
-[The adapter](services/session_archive_r2.py) carries out the [session archive's](session-archive.md) reads and conditional writes as requests
+[The adapter](../build/publication/sessions/session_archive_r2.py) carries out the [session archive's](session-archive.md) reads and conditional writes as requests
 to R2's S3 API. **It is off.** Nothing selects it, and it can't open a connection by itself. It reads no credential file and no environment
 variable. The caller hands over the routing, the keys and the connection. No request has ever gone to R2 with it.
 
@@ -18,7 +18,7 @@ its objects in one folder. Clients in other processes reach it through a Unix so
 
 ## What a request is bound to
 
-- `Private` names the approved [layout](services/session_archive_store.py), the repository, the endpoint, a reading key and, only for a writer,
+- `Private` names the approved [layout](../build/publication/sessions/session_archive_store.py), the repository, the endpoint, a reading key and, only for a writer,
   a second key for writing. A bucket of the originals or the public logs is refused, and so is any host other than a private R2 endpoint.
 - An object `store` says which repository, destination, environment, generation, bucket and access class the bucket is for. The adapter reads
   it first. If it is missing or different, no other request follows. `prepare` writes it once, and only into an empty bucket.

@@ -1,6 +1,6 @@
 # Rehearse a commit against an exact session cut
 
-The [example](session_commit_fixture.py) selects the [isolated adapter](services/session_commits.py).
+The [example](session_commit_fixture.py) selects the [isolated adapter](../build/publication/sessions/session_commits.py).
 There is no command, setting, hook or live journal that selects it. Ordinary `sync.py commit` still
 uses manifests. The existing admission, outbound, archive and release checks stay in force.
 
@@ -11,7 +11,7 @@ boundary. No real session, endpoint, store credential or publication is needed.
 
 ## Capture boundary
 
-A single owner serializes capture, preparation and recovery. The [provider adapter](services/session_sources.py)
+A single owner serializes capture, preparation and recovery. The [provider adapter](../build/publication/sessions/session_sources.py)
 takes an explicit fixture workspace, native client directories and the excluded consultations.
 It uses the Claude project directory, the Codex rollout header and both Antigravity parent
 relations. An input outside the declared workspace or under its scratch directory cannot become
@@ -36,7 +36,7 @@ for scratch, with synthetic identities and explicit consultation exclusions.
   cannot establish continuity. The provider's last complete safe record fixes the cut. Only
   private custody retains pending bytes. A stable prefix can reuse redacted segments. A
   changed provider interpretation can require a new pass. Each new variant uses the
-  [record qualifier](services/session_records.py). A new policy edition invalidates the durable
+  [record qualifier](../build/publication/sessions/session_records.py). A new policy edition invalidates the durable
   scanner identity, even on rollback. Supply the current effective policy and complete
   dispositions from a trusted authority. A published cut requiring different bytes needs
   [separate correction review](session-redaction.md).

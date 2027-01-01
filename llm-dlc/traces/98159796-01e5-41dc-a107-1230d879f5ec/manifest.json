@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T23:18:33.526Z",
-  "duration_seconds": 959930,
+  "ended": "2027-01-01T23:49:03.459Z",
+  "duration_seconds": 961760,
   "stats": {
     "turns": 173,
-    "api_calls": 5122,
-    "tool_calls": 7579,
-    "tool_errors": 88,
+    "api_calls": 5149,
+    "tool_calls": 7612,
+    "tool_errors": 90,
     "compactions": 65,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10758,
-      "output_tokens": 10655717,
-      "cache_read_input_tokens": 1740383684,
-      "cache_creation_input_tokens": 33865128
+      "input_tokens": 10822,
+      "output_tokens": 10697869,
+      "cache_read_input_tokens": 1748636749,
+      "cache_creation_input_tokens": 33955773
     }
   },
   "tools": {
-    "Bash": 7346,
+    "Bash": 7376,
     "Write": 53,
-    "SendMessage": 40,
+    "SendMessage": 43,
     "ToolSearch": 38,
     "Read": 35,
     "TaskStop": 25,
@@ -1006,24 +1006,24 @@
     {
       "index": 65,
       "started": "2027-01-01T22:48:34.677Z",
-      "ended": "2027-01-01T23:18:33.526Z",
+      "ended": "2027-01-01T23:49:03.459Z",
       "turns": 0,
-      "api_calls": 27,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 43342,
-        "cache_read_input_tokens": 5524036,
-        "cache_creation_input_tokens": 240165
+        "input_tokens": 132,
+        "output_tokens": 85494,
+        "cache_read_input_tokens": 13777101,
+        "cache_creation_input_tokens": 330810
       },
-      "peak_context_tokens": 261716
+      "peak_context_tokens": 352361
     }
   ],
   "log": {
-    "sha256": "fd7dd1ab6f345e30f68d9844651b27ebb645691dfe749d61ae8fad125438e2a2",
-    "bytes": 70976055,
-    "lines": 59150,
+    "sha256": "2bfea15f06422e82c7abbbbbbb9a37278a2293f5dbe93adab46c08e2c171d5a7",
+    "bytes": 71269292,
+    "lines": 59428,
     "gzip_bytes": null,
-    "cutId": "6ca320984b709777630e3a2177841e6c59aca28aa0bbe898c0ebf6207b3dec2d",
+    "cutId": "d19ed6c1f3dc646748c009e70647e66cfca5e7397ec8bb347bcf822067cdf918",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4022,6 +4022,14 @@
       "summary": "Merge the comparison of moved tests into the preparations",
       "body": "Only the plan conflicted. Every row comes from the side that changed it. No code differs from the two parents.\n\nThe plan now names an open decision. After a plain revert the running writer service stays stopped until an operator starts it. A changed comment would bring it back without that. Filip decides whether it may be used, and the moves that the live service sees wait for the answer.\n\nLinks, the test register, retired names and lint were checked on the merged state.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fd7dd1ab6f345e30f68d9844651b27ebb645691dfe749d61ae8fad125438e2a2"
+    },
+    {
+      "change_id": "xslltvorunklxnxqokwkoksyowtoulow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the session archive and release files to build/publication",
+      "body": "36 modules and their two event declarations go to build/publication/sessions, with unchanged bytes. Every old name stays and loads the moved module, also in a small copy of the tree. The one module that is started still starts under its old name. The guides link to the new places.\n\nThe commands factory test sessions and factory test pin-session gave the same answers to made-up data before and after, and a change of any of these files chooses the same tests. What is released, and who may release it, doesn't change.\n\nThe plan has the new order: this move needs only the preparations, and the landing's moves don't wait for those of agent execution. It also says in which cases the writer service came back after a revert, and that a repair forward needs no start by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2bfea15f06422e82c7abbbbbbb9a37278a2293f5dbe93adab46c08e2c171d5a7"
     }
   ],
   "logs": {
@@ -6470,6 +6478,15 @@
       "lines": 59150,
       "gzip_bytes": null,
       "cutId": "6ca320984b709777630e3a2177841e6c59aca28aa0bbe898c0ebf6207b3dec2d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "2bfea15f06422e82c7abbbbbbb9a37278a2293f5dbe93adab46c08e2c171d5a7": {
+      "url": null,
+      "bytes": 71269292,
+      "lines": 59428,
+      "gzip_bytes": null,
+      "cutId": "d19ed6c1f3dc646748c009e70647e66cfca5e7397ec8bb347bcf822067cdf918",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
