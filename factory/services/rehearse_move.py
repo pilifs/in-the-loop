@@ -60,7 +60,7 @@ COPIED = (".gitignore", ".itl", "engine/README.md", "engine/python", "core/engin
           "loops/plugin_review.py", "loops/review_cases.py", "loops/run_html.py", "loops/run_review.py",
           "projects/README.md", "projects/plugin_review.py", "projects/review_cases.py", "projects/run_html.py", "projects/run_review.py",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
-          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", *copies.PARTS, "core/engine/work", "engine/work",
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "build/jobs", *copies.PARTS, "core/engine/work", "engine/work",
           "llm-dlc/site/policy.json", "planning/briefs", "planning/intake",
           "projects/java-proof-workflow/workloads")
 RULES = rehearse_rules.OLD
@@ -326,6 +326,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     if folder == "projects/java-proof-workflow/workloads":
         from factory.services import rehearse_workloads
         return rehearse_workloads.rehearse(ROOT, rev, before_rev)
+    if folder == "jobs":
+        from factory.services import rehearse_runner
+        return rehearse_runner.rehearse(ROOT, rev, before_rev)
     if before_rev:
         raise ValueError("--before is only for moves to projects/")
     if folder == "briefs":
@@ -493,7 +496,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only), loops/discovery, loops/pelican-swarm-benchmark (its active workflow) or its runs, projects/java-proof-workflow/workloads (the Java side of jobs)")
+    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only), loops/discovery, loops/pelican-swarm-benchmark (its active workflow) or its runs, projects/java-proof-workflow/workloads (the Java side of jobs), jobs (the runner)")
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--before", help="unmoved revision for a series moving review files")
     parser.add_argument("--json", action="store_true")

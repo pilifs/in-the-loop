@@ -50,10 +50,10 @@ print(json.dumps([keys, {mode: template.behavior_digest(mode) for mode in ("mave
 """
 
 
-def _tree(pin, root):
+def _tree(pin, root, more=()):
     root.mkdir()
     there = [path for path in COPIED if pin.list_paths(path)]
-    packed = subprocess.run(["git", "-C", str(pin.repo_root), "archive", pin.sha, *there, *CASES], check=True, capture_output=True).stdout
+    packed = subprocess.run(["git", "-C", str(pin.repo_root), "archive", pin.sha, *there, *CASES, *more], check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(packed)) as tar:
         tar.extractall(root, filter="data")
 

@@ -73,6 +73,9 @@ def copies(d, manifest, name):
         if not page["digest"]:
             result.append(reference(page))
             continue
+        if manifest.get("group", {}).get("unattended"):
+            # Only exact signed page references pass. The blanket reader renders these with the section.
+            continue
         raw = d.vault.read(page["digest"])
         try:
             changed = digest(read_file(page["path"])) != page["digest"]

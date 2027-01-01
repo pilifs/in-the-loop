@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:42:46.949Z",
-  "duration_seconds": 823561,
+  "ended": "2027-01-01T22:37:13.858Z",
+  "duration_seconds": 830428,
   "stats": {
-    "turns": 166,
-    "api_calls": 3177,
-    "tool_calls": 4079,
-    "tool_errors": 55,
-    "compactions": 34,
+    "turns": 167,
+    "api_calls": 3283,
+    "tool_calls": 4204,
+    "tool_errors": 57,
+    "compactions": 35,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6778,
-      "output_tokens": 5164290,
-      "cache_read_input_tokens": 1029424509,
-      "cache_creation_input_tokens": 18072485
+      "input_tokens": 7024,
+      "output_tokens": 5306291,
+      "cache_read_input_tokens": 1067766404,
+      "cache_creation_input_tokens": 18601704
     }
   },
   "tools": {
-    "Bash": 3999,
+    "Bash": 4116,
     "TaskStop": 29,
-    "ToolSearch": 22,
-    "SendMessage": 10,
+    "ToolSearch": 23,
+    "SendMessage": 17,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -528,24 +528,38 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:42:46.949Z",
+      "ended": "2027-01-01T21:06:08.245Z",
       "turns": 0,
-      "api_calls": 95,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 200,
-        "output_tokens": 116461,
-        "cache_read_input_tokens": 30070352,
-        "cache_creation_input_tokens": 480712
+        "input_tokens": 248,
+        "output_tokens": 148824,
+        "cache_read_input_tokens": 41720935,
+        "cache_creation_input_tokens": 545204
       },
-      "peak_context_tokens": 502263
+      "peak_context_tokens": 566755
+    },
+    {
+      "index": 35,
+      "started": "2027-01-01T21:06:09.503Z",
+      "ended": "2027-01-01T22:37:13.858Z",
+      "turns": 1,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 198,
+        "output_tokens": 109638,
+        "cache_read_input_tokens": 26691312,
+        "cache_creation_input_tokens": 464727
+      },
+      "peak_context_tokens": 486786
     }
   ],
   "log": {
-    "sha256": "7c31dad42138f6c8a98ae6f9ba53e8b3048e1c0f87db32aaee6d4c905ce6aa0d",
-    "bytes": 39259619,
-    "lines": 32661,
+    "sha256": "cdf7306b68f3e016afe82486c864d5fe362fa7291483444b65013d9ea5ffeb57",
+    "bytes": 40480055,
+    "lines": 33724,
     "gzip_bytes": null,
-    "cutId": "db6cadc120ddfb0e231e3808c96f9d24c3135cd01a4fa1a4e7a90d07e0c450eb",
+    "cutId": "c0cd0861debaee9ad720aa804089ee4cc50e566d3c0ea44e10ebbbbd2473fa7b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2758,6 +2772,102 @@
       "summary": "Copy the planning folders in the Java tools' rehearsal too",
       "body": "The new comparison of copied folders with old names failed on the merge: this rehearsal copied factory/ without planning/, where seven of its old names lead now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7c31dad42138f6c8a98ae6f9ba53e8b3048e1c0f87db32aaee6d4c905ce6aa0d"
+    },
+    {
+      "change_id": "yylllrrsskqwturkmwtmpmknvllltorl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the job runner for a second place",
+      "body": "In a trial move to build/jobs/, 14 of the runner's modules no longer loaded and five loaded twice. They counted the folders above them, or put their own folder on the search path. Each now finds the checkout from either place and asks for its neighbours by the one name in jobs/. In the same trial every module loads as one object under both names. Nothing moves here.\n\nFour programs load or read a runner file by its path. They now follow an old name to the file behind it: the follower's observation, the allow-list check, the check of a worker's sources and the dark run of the script inventory. The follower's list, the rehearsals and the workflow replay know the new folder.\n\nA handover restarts the runner by its public name jobs/pipeline.py. The memory limiter recognizes it by that name, and a landing can be taken back.\n\njobs/archives.py is unchanged and stays. Its syntax is in the key of every prepared task.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a4f56911fea0b9a9911279ccfb975005d9a06e026b3e5e4a26ab5f298ec82d35"
+    },
+    {
+      "change_id": "vklrxpxytwrslxrrpxonmtypzsuzloun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the job runner to build/jobs",
+      "body": "59 modules, three job types and the storage policy, with unchanged bytes. Every old name and command in jobs/ stays. The schemas, units, guides, profiles and tests stay in jobs/, and so do archives, lean and project_inputs, whose content is in the keys of prepared tasks and registered proofs. Job specifications, results and records don't move.\n\nA rehearsal comes with it: python3 factory/services/rehearse_move.py jobs. It compares the bytes, the keys of all committed setups, both names of each module and the commands. A stand-in runner lives through the landing in a throwaway repository. It hands over by itself as the same process, finishes the job it was running on the old code and runs the next one on the new code. It finds jobs of both formats by ID and hands over again when the move is taken back.\n\nThe table of moves now finds lessons and tests of the runner under both names. One saved answer changes with it, because that list had no row for verification/layout.py.\n\nNobody started or restarted the real runner, a service or a queued job.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3"
+    },
+    {
+      "change_id": "wpkymnnnwvxqkqvxvnukqkkvnprwstny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the job runner is now",
+      "body": "The plan has A2.4 and A2 as done, with what stays in jobs/ and why. The guide of the runner, the page of the rehearsals and five messages name the new folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e0f196d0c007a91d4da4631a6c2c76b5d8c76c0531c46507431a5bb21d9b54da"
+    },
+    {
+      "change_id": "lmotrrzortwnuxwqzozzzlqmpqplylwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the repository door in jobs/",
+      "body": "A task behind a repository door sees the folder of door.py alone in its sandbox. With the door moved, a setup job that runs during the landing found only an old name there, and its next round failed. The same happened when the move was taken back. The door needs nothing but the standard library, so it stays in jobs/, and the runner names it there from either place.\n\nThe rehearsal opens the door in the real sandbox while the files change, in both directions. It stops on the revision before this one. With --before it no longer compares bytes, which only the moving commit can answer for.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "abc7cf249b9d40238688739f218834062ca8aa51cf63bd52fc4d11f2d12d6523"
+    },
+    {
+      "change_id": "typrpylxrvzspvzktsvwsnpurzyywxpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name each function's present file in the list of actions",
+      "body": "72 rows of factory/actions.md named a file in jobs/ that is only an old name now: seven since the setup tool moved with A2.3, the rest with the runner. The check of that list takes over 0.2 s, so no quick run had it. A quick check now refuses an old name there, and the escape is recorded.\n\nThe storage policy stays in jobs/, as the schemas do. A runner that started before the move reads it when it finishes an interrupted release, and would have found no file. The rehearsal reads it while the files change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561"
+    },
+    {
+      "change_id": "ykppvuvsmysopmtskyvqzssoqlpvoolq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the command and rule moves",
+      "body": "The line now holds the move of the commands to build/commands/ and of the rules to build/checks/deprecations/. The guide keeps the rehearsals of both sides. The list of actions was checked again, row by row, against the functions in this tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e547e674be335413045cf45511c4dfa25163edadd32c6bc3aef77ddffe7681d2"
+    },
+    {
+      "change_id": "zwpnnukwrnxqkqwwmmqswklylttqtxuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note the runner's new place",
+      "body": "The change note of A2.4, the commit that fixed the list of actions in its escape record, and the three commits of A2.4 in the plan.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5789dfa8f91a5528da120cb84488a88a19f1498b561f40de209d14d08e66874d"
+    },
+    {
+      "change_id": "wtryzvkoowkmmnunkpsmywrvoryvrvtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name three strategy rules where they live now",
+      "body": "The landing preview reads the strategies with the line's own table of moves, which doesn't know the runner's move yet. It found no rule at three old names in jobs/.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ddf19a6bcb09b563fb21c87df7c521ea8cec7681322bbc7e63f04d87ec2f2589"
+    },
+    {
+      "change_id": "pxmqqvmpukorytoyxzkskxmmqqoskqzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show a job the folder of its repository door",
+      "body": "A job behind a prepared door ended with an error before its first step. The runner still showed its sandbox the folder of the readiness module, which has moved, while the door stayed in jobs/. It was the only place that used this folder from outside the module.\n\nThe rehearsal now has jobs with prepared setup. One runs across the landing, with a step that starts behind its door after the files have changed. One is prepared and run on the new code, and one runs after the way back. It stops on the version before this commit, and on the one where the door had moved. A quick check refuses a file that is named by another module's folder. The escape is recorded.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "62e351ea82f6d0f91399c2877f80c1d0172b7e31bb46f66f99116704590dbb46"
+    },
+    {
+      "change_id": "ryzxwwukonrkpnkmnrouxrtovuvtuwqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the folder table and its checks, and read moved runner files",
+      "body": "The line now holds the prepared moves of the split folders and the repair of the trial move. All six lists keep both sides.\n\nChecks that read a moved file met only its old name. The snapshot of the script list compared the code with the old name's bytes, and would have refused every history. A case script that loads a runner module by its path, as the guide asks, got an empty module. The choice of tests for a changed schema lost seven of 49 tests, because what a moved module names is one import further now. All three look behind the old name. Quick checks cover them, also the rule that no moved module imports a planned root folder by its bare name.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4d7cab291caaf37fa98e3cd17126abab1b13c4f3cc37b329279c8847cc636b6b"
+    },
+    {
+      "change_id": "zqknwkntsykuwqzrqnyqpnuvmurkqnql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the door and the checks that went blind",
+      "body": "The escape record names its fix, and the plan says what to look for in the next move.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "74fc5576e25a344ba1374944079572cb728b8d055191f1e5860f475098435ec6"
+    },
+    {
+      "change_id": "xxvtwmskuypwoztsstkkoxsszoxxskmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the recorders' readers and read the runner by the same rule",
+      "body": "The line now holds the readers for the move of the recorders, and C2. The check of a worker's sources follows the old names of the runner's three files by the same rule as the recorders', in place of a case of its own. It refuses an old name that leads elsewhere, also where the feature's name stands beside it. A quick test covers the runner's files.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cdf7306b68f3e016afe82486c864d5fe362fa7291483444b65013d9ea5ffeb57"
     }
   ],
   "logs": {
@@ -4900,6 +5010,114 @@
       "lines": 32661,
       "gzip_bytes": null,
       "cutId": "db6cadc120ddfb0e231e3808c96f9d24c3135cd01a4fa1a4e7a90d07e0c450eb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a4f56911fea0b9a9911279ccfb975005d9a06e026b3e5e4a26ab5f298ec82d35": {
+      "url": null,
+      "bytes": 39321589,
+      "lines": 32729,
+      "gzip_bytes": null,
+      "cutId": "7d5dadaf6c09fbc9f36155ef407d5303b76d6d940ca083ea421179d036b7644e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3": {
+      "url": null,
+      "bytes": 39374886,
+      "lines": 32785,
+      "gzip_bytes": null,
+      "cutId": "197484cdf96911510f579426353bcc58209f5f498aa540ad37de41037ca97528",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e0f196d0c007a91d4da4631a6c2c76b5d8c76c0531c46507431a5bb21d9b54da": {
+      "url": null,
+      "bytes": 39421484,
+      "lines": 32823,
+      "gzip_bytes": null,
+      "cutId": "74724b258032b95e670d6592a0fc59262ebe02002f782f27d7717df2aa49e477",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "abc7cf249b9d40238688739f218834062ca8aa51cf63bd52fc4d11f2d12d6523": {
+      "url": null,
+      "bytes": 39578326,
+      "lines": 32976,
+      "gzip_bytes": null,
+      "cutId": "428bca128711954e35157b05a31d6b8477b18638ab7a58c2847299bc44df75e9",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561": {
+      "url": null,
+      "bytes": 39696905,
+      "lines": 33082,
+      "gzip_bytes": null,
+      "cutId": "01d6525b84030dce62278c05f60752b4680f6808b8e9cf774b2e5d51bda2ee4c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e547e674be335413045cf45511c4dfa25163edadd32c6bc3aef77ddffe7681d2": {
+      "url": null,
+      "bytes": 39716357,
+      "lines": 33098,
+      "gzip_bytes": null,
+      "cutId": "960186fa1e9589e46c52be8cc453f0b46a8b6e85cca1ba30edba6027a37b2c55",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5789dfa8f91a5528da120cb84488a88a19f1498b561f40de209d14d08e66874d": {
+      "url": null,
+      "bytes": 39725506,
+      "lines": 33104,
+      "gzip_bytes": null,
+      "cutId": "32a22440835fe15f98887a7259ff94e92b965425f0e7a13f5f0f25066e2180a4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ddf19a6bcb09b563fb21c87df7c521ea8cec7681322bbc7e63f04d87ec2f2589": {
+      "url": null,
+      "bytes": 39786033,
+      "lines": 33178,
+      "gzip_bytes": null,
+      "cutId": "afac2091e0ad670c4ba0932483ce14ea12a2f7a3bc8148f370626ec6b378cf5d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "62e351ea82f6d0f91399c2877f80c1d0172b7e31bb46f66f99116704590dbb46": {
+      "url": null,
+      "bytes": 40061839,
+      "lines": 33393,
+      "gzip_bytes": null,
+      "cutId": "279f62f76205bb4286c401eafcb7da9848dbe4d2895d574f36724e695032c049",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "4d7cab291caaf37fa98e3cd17126abab1b13c4f3cc37b329279c8847cc636b6b": {
+      "url": null,
+      "bytes": 40344593,
+      "lines": 33573,
+      "gzip_bytes": null,
+      "cutId": "b453bdf12628c33da969a8a4f02840a18ff1befeb2f18abbbdabfa292ee0c1e2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "74fc5576e25a344ba1374944079572cb728b8d055191f1e5860f475098435ec6": {
+      "url": null,
+      "bytes": 40352664,
+      "lines": 33584,
+      "gzip_bytes": null,
+      "cutId": "498e11a434ef2639666da3f17193fe1e4147f98479d0647a5060b137010b2642",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cdf7306b68f3e016afe82486c864d5fe362fa7291483444b65013d9ea5ffeb57": {
+      "url": null,
+      "bytes": 40480055,
+      "lines": 33724,
+      "gzip_bytes": null,
+      "cutId": "c0cd0861debaee9ad720aa804089ee4cc50e566d3c0ea44e10ebbbbd2473fa7b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

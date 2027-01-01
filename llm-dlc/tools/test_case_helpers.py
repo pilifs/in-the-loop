@@ -74,6 +74,12 @@ class LoadingByPath(Checkout):
         self.assertTrue(all(name.startswith("itl_by_path_") and name.endswith("_measure") for name in added))
         self.assertIs(case_helpers.load(self.root / "llm-dlc/tools/measure.py"), tools)   # one file, one module
 
+    def test_the_old_name_of_a_moved_helper_gives_the_moved_module(self):
+        known = set(sys.modules)
+        self.addCleanup(lambda: [sys.modules.pop(name, None) for name in set(sys.modules) - known])
+        old = put(self.root / "jobs/reading.py", "import sys, types\nmoved = types.ModuleType('moved')\nmoved.answer = 7\nsys.modules[__name__] = moved\n")
+        self.assertEqual(case_helpers.load(old).answer, 7)
+
     def test_a_helper_that_fails_to_load_leaves_nothing_behind_and_a_missing_one_is_said(self):
         known = set(sys.modules)
         with self.assertRaises(ZeroDivisionError):

@@ -179,7 +179,7 @@ def _append_fallback(path: Path, raw: bytes, limit: int) -> bool:
 def _protected_relay():
     # The loop can run in a task directory outside the checkout that launched it.
     script = os.environ.get("ITL_PROGRESS_SCRIPT")
-    return (protected(Path.cwd()) or protected(Path(__file__).resolve().parents[3])
+    return (protected(Path.cwd()) or protected(wire.CHECKOUT)
             or bool(script and protected(Path(script).resolve().parent)))
 
 

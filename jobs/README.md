@@ -3,7 +3,8 @@
 For registered allocations, operator lookup and reversible release, see [proof storage](storage.md).
 
 Work that should not run in an agent's session is described as a **job**, committed, and run later by a runner
-under limits: a proof, a build, a test run, a dependency resolution. This folder holds the pipeline's shared code.
+under limits: a proof, a build, a test run, a dependency resolution. The pipeline's code is in [`build/jobs/`](../build/jobs/pipeline.py).
+Every command and import keeps its name in this folder, which also holds the schemas, the guides and the tests.
 The records it reads and writes are where they have always been, under [`verification/`](../verification/README.md):
 `verification/jobs` (specifications) and `verification/results` (receipts), found by job id through
 [`verification/layout.py`](../verification/layout.py). Nothing recorded there is moved.
@@ -12,10 +13,10 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 
 ## Interface and dependencies
 
-The [pipeline](pipeline.py) owns [scheduling](scheduling.py), [sandboxed execution](sandbox.py),
-[receipt collection](records.py) and [job status](lifecycle.py). Job files and receipts stay under
-`verification/jobs/` and `verification/results/`. [Workload services](workload_services.py) expose
-`Services` and `JobServices` to [generic jobs](workloads/generic.py) and the
+The [pipeline](../build/jobs/pipeline.py) owns [scheduling](../build/jobs/scheduling.py), [sandboxed execution](../build/jobs/sandbox.py),
+[receipt collection](../build/jobs/records.py) and [job status](../build/jobs/lifecycle.py). Job files and receipts stay under
+`verification/jobs/` and `verification/results/`. [Workload services](../build/jobs/workload_services.py) expose
+`Services` and `JobServices` to [generic jobs](../build/jobs/workloads/generic.py) and the
 [Java workflow](../projects/java-proof-workflow/workloads/verification.py).
 The runner retains resource limits, fetch permissions and receipt approval.
 Generic jobs use Python 3.11 or later, Git and the configured isolation tools.
@@ -26,14 +27,14 @@ See [format tests](test_formats.py) and [workload checks](test_workloads.py).
 | File | What it is |
 |---|---|
 | [`pipeline.py`](pipeline.py) | the one implementation of admission, claiming, execution, collection and reporting, and every command. It was `verification/pipeline.py` until 2026-11-27, and that path is still an entry point that runs this file, so every command a job, a hook or a note names keeps working |
-| [`workloads/`](workloads) | what a kind of work means: [`generic.py`](workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](../projects/java-proof-workflow/workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
+| [`workloads/`](../build/jobs/workloads/generic.py) | what a kind of work means: [`generic.py`](../build/jobs/workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](../projects/java-proof-workflow/workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
 | [`schema/job.schema.json`](schema/job.schema.json), [`schema/result.schema.json`](schema/result.schema.json) | the second job format, `itl-job/v2` (a purpose, a workload, labels, prerequisites, a permitted environment, required outputs, what a step promises), and its result, `itl-job-result/v2` |
 | [`schema/job-format.json`](schema/job-format.json) | the levels of the job format (`itl-job-format/v1`): the level this checkout's code reads, and the level each word added since the first came with ([below](#the-job-format-has-levels-and-the-runner-records-its-code)); [`test_view.py`](test_view.py) holds every word of both job schemas to it |
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
 | [`evidence.py`](evidence.py) | what a step did besides exiting: which tests executed, read from JUnit XML reports or the log's summary lines; [`test_evidence.py`](test_evidence.py) |
 | [`scheduling.py`](scheduling.py) | whether a committed job may start, and why not: its prerequisites and its state, one decision for the runner and for every view; [`test_scheduling.py`](test_scheduling.py) |
 | [`archives.py`](archives.py) | an archive's identity at two levels, its bytes and its entries, and the level two records are bound at: what a receipt records for each JAR, and what a binding check compares when two builds of one revision differ in their bytes; and a long list of entries as a record of its own, named by its digest, with the receipt that names it ([`readiness.py`](readiness.py) `entries`, `slim`); [`test_archives.py`](test_archives.py), [`test_entry_lists.py`](test_entry_lists.py) |
-| [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
+| [`readiness.py`](readiness.py) | setup a running case asks for: an operation, its resolution in rounds by running the task offline, the bundle and the receipt; [`workloads/resolution.py`](../build/jobs/workloads/resolution.py) is the resolution job's adapter. [`test_readiness.py`](test_readiness.py) resolves a made-up nested build against a repository served on this machine, and [`test_delayed_setup.py`](test_delayed_setup.py) takes it through the pipeline with a runner at work |
 | [`batch.py`](batch.py) | a batch of jobs from one manifest: one ordinary job a row, ids the manifest alone decides, and the map from rows to jobs; [`test_batch.py`](test_batch.py) tests the map's rules in process, and [`test_fanout.py`](test_fanout.py) runs the 49 rows of [`fixtures/batch-49.json`](fixtures/batch-49.json) end to end |
 | [`script_inventory.py`](script_inventory.py) | Lists scripts under `verification/` and their classification in [the inventory](../verification/scripts.md). The [writer](../llm-dlc/tools/writer_projections.py) renders it after admission. [Recover both files](#recover-both-script-inventory-files-at-one-commit) or [look up all detected callers](#find-a-scripts-callers-at-one-commit) at a local commit. [Tests](test_script_inventory.py) check both routes. |
 | [`test_view.py`](test_view.py) | the lifecycle view, the typed `wait` and `collect`, and a queue that could not be read, in throwaway repositories |
@@ -151,9 +152,9 @@ built tool, and running a command before the steps under the runner's limits. A 
 permission to fetch. What an adapter needs beyond that is a new field there, with its reason. The checks that decide over
 the machine stay in the runner, among them who may start a release rehearsal.
 
-**The runner works without the Java project.** The [table of folders](../build/libs/layout.py) names the modules of this folder that belong to
+**The runner works without the Java project.** The [table of folders](../build/libs/layout.py) names the modules that belong to
 it (`JAVA_JOBS`). The runner imports one of them, the reader of registered project inputs, and a job that needs it waits where it is missing. The
-project's adapter may lie here or at its planned place in `projects/`. [One test](test_runner_alone.py) runs the real commands with all
+project's adapter may lie with the runner's or at its planned place in `projects/`. [One test](test_runner_alone.py) runs the real commands with all
 of this left out.
 
 A checkout can lack an adapter, or hold one that can't be loaded. Its jobs then wait, and `status` says why. Everything else goes on, up to the commit of
@@ -270,7 +271,7 @@ which rebuilds a narrower rule could identify in advance and why the full tree s
 
 Use `python3 jobs/pipeline.py run --release-rehearsal JOB` in the operator's terminal in the refreshed
 integration checkout. The runner selects one
-committed [release rehearsal](workloads/release_rehearsal.py), a `release_rehearsal` job with an exact base and target. It requires systemd resource limits.
+committed [release rehearsal](../build/jobs/workloads/release_rehearsal.py), a `release_rehearsal` job with an exact base and target. It requires systemd resource limits.
 An unattended runner leaves these jobs held. The original generic attempts that referenced the hidden
 host checkout also stay held while unstarted. Select the replacement by ID.
 

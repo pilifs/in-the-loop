@@ -1173,7 +1173,7 @@ class LineMovedOn(Checkout):
 
 class WhatTheHookWrites(unittest.TestCase):
     def test_every_file_of_the_real_examples_hook_belongs_to_a_collection(self):
-        with (mock.patch.object(sys, "path", [str(Path(pipeline.__file__).parents[1] / "examples/tools"), *sys.path]),
+        with (mock.patch.object(sys, "path", [str(pipeline.CODE / "examples/tools"), *sys.path]),
               tempfile.TemporaryDirectory() as folder):
             import example_build as build
             examples = Path(folder)

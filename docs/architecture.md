@@ -91,6 +91,17 @@ authorized start. Checking a reference only when drafting could send obsolete
 work when a delayed landing fixes its own defect. A landing hold belongs to
 the particular blanket start and survives the window that created it.
 
+An [unattended window](../factory/pairs.md#run-a-signed-list-unattended)
+explicitly delegates routine choices on one signed list. A draft can send
+immediately. A later instruction must trace to both original readers of a
+start in that window. A different list, assignment, report or expired
+window can invalidate an unread choice even after the client accepted
+its notice. The operator retains product direction, permissions and holds.
+The advisor and editors must compare the meaning of a proposal to the
+signed work pages. A reference proves the source but cannot prove that
+a proposed correction belongs there. Parked items carry reasons and
+cannot become personal approvals under the same draft.
+
 In the [queue rehearsal](../factory/queue-assign.md) the operator can expressly
 allow later selections at opening. Each addition needs its own attended signature
 over the editions and the same window. The desk can choose a pair and time only

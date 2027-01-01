@@ -15,7 +15,7 @@ import uuid
 
 from factory import ROOT
 from factory.base.refs import OID
-from . import database
+from . import database, revision
 
 REASONS = frozenset("""
     uncommitted invalid unschedulable blocked held waiting deferred queued running finished
@@ -29,6 +29,7 @@ def pipeline(root: Path):
     """Give the trusted pipeline its own read context. Never import code from the data checkout."""
     try:
         path = ROOT / "jobs/pipeline.py"
+        path = ROOT / (revision.forward(path) or path)    # an old name would give an empty module
         if path.resolve(strict=True) != path:
             raise database.Error("local-unavailable")
         spec = importlib.util.spec_from_file_location("_itl_observer_" + uuid.uuid4().hex, path)

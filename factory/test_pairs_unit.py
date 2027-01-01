@@ -78,6 +78,11 @@ class Launch(unittest.TestCase):
         for name in ("factory/__init__.py", "build/__init__.py", "factory/operational/revision.py", "llm-dlc/tools/git_objects.py",
                      "llm-dlc/tools/measure.py"):
             self.put(name, (ROOT / name).read_text())
+        # The real revision reader imports git_objects, which in turn imports measure.
+        # The old files remain launchers after their move, so the small tree needs both.
+        for name in ("build/libs/__init__.py", "build/libs/git_objects.py", "build/libs/measure.py"):
+            if (ROOT / name).is_file():
+                self.put(name, (ROOT / name).read_text())
         self.put("factory/base/refs.py", f"LINE = {pairs_unit.LINE!r}")
         self.put("factory/operational/database.py", """
 from pathlib import Path

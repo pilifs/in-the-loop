@@ -30,6 +30,8 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
          ("loops/pelican-swarm-benchmark/", "projects/pelican-swarm-benchmark/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")),
          *((f"factory/briefs/{name}.py/", f"planning/briefs/{name}.py/") for name in ("brief_artifacts", "brief_authoring", "brief_read", "durable_brief")),
          *((f"factory/briefs/{name}.py/", f"planning/intake/{name}.py/") for name in ("brief_inbox", "brief_intake", "intake_delivery")),
+         ("jobs/", "build/jobs/"),    # the runner. Its tests, schemas and guides are still at the old place, which a reader finds too
+         *((f"verification/{name}.py/", f"build/jobs/{name}.py/") for name in ("capture", "layout")),    # these two don't come from jobs/
          # The split folders factory/briefs, rules, services and older, and the files beside them, file by file as in the table.
          *((f"factory/{name}.py/", f"build/landing/service/{name}.py/") for name in (
              "watcher_checkpoint_fixture", "watcher_exception_fixture", "watcher_runner_fixture")),
@@ -94,7 +96,7 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "dispatch_groups", "dispatch_history", "dispatch_impact", "dispatch_installation", "dispatch_lab", "dispatch_line", "dispatch_list",
              "dispatch_pages", "dispatch_pane", "dispatch_permission", "dispatch_prompt", "dispatch_queue", "dispatch_ready", "dispatch_recipient",
              "dispatch_routes", "dispatch_settings", "dispatch_signing", "dispatch_sources", "dispatch_standing", "dispatch_terminal",
-             "dispatch_trial_signer", "dispatch_wait", "dispatch_walkthrough", "dispatch_window", "pair_briefing", "pair_briefing_auth",
+             "dispatch_trial_signer", "dispatch_unattended", "dispatch_wait", "dispatch_walkthrough", "dispatch_window", "pair_briefing", "pair_briefing_auth",
              "pair_briefing_journal", "pair_briefing_provider", "pair_briefing_rehearsal", "pair_briefing_requests", "pair_briefing_source",
              "pair_briefing_store", "pair_dispatch", "pair_evidence", "pair_finish", "pair_inbox", "pair_merges", "pair_moves", "pair_receive",
              "pair_review", "pair_updates", "pair_verdicts", "pairs", "pairs_provider", "pairs_unit", "planning_dispatch", "planning_dispatch_lab",

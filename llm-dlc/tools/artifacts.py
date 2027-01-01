@@ -299,11 +299,24 @@ CODE_FILES = ("artifacts.py", "transfer_budget.py")
 
 def code_digest(tools: Path | None = None) -> str | None:
     """The SHA-256 of the uploader's code in a tools folder (this file's by default); None when it cannot be read."""
+    folder = Path(tools) if tools is not None else Path(__file__).resolve().parent
     h = hashlib.sha256()
     try:
         for name in CODE_FILES:
-            h.update(name.encode() + b"\0" + (Path(tools or Path(__file__).resolve().parent) / name).read_bytes() + b"\0")
-    except OSError:
+            data = (folder / name).read_bytes()
+            # The old launcher must stay usable. Compare the code the new process would load,
+            # under the same logical names as LOADED_CODE, even from another checkout.
+            header = data.partition(b"\n")[2] if data.startswith(b"#!") else data
+            if header.startswith(b'"""Moved to '):
+                target = f"build/publication/archive/{name}"
+                if folder.parts[-2:] != ("llm-dlc", "tools") or not header.startswith(f'"""Moved to {target}.'.encode()):
+                    return None
+                source = folder.resolve().parents[1] / target
+                if not source.is_file() or source.resolve() != source:
+                    return None
+                data = source.read_bytes()
+            h.update(name.encode() + b"\0" + data + b"\0")
+    except (OSError, RuntimeError):
         return None
     return h.hexdigest()
 

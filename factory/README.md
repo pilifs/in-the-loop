@@ -640,6 +640,10 @@ Run `python3 factory/services/rehearse_move.py projects/java-proof-workflow/work
 `--before BASE` for a later one. The [rehearsal](services/rehearse_workloads.py) computes the key of every task of the committed setups on both sides.
 They must agree, or a prepared task would be made again. It fetches nothing and submits no job.
 
+Run `python3 factory/services/rehearse_move.py jobs --rev REV` for the commit that moved the runner to `build/jobs/`. This
+[rehearsal](services/rehearse_runner.py) lets a stand-in runner live through the landing in a repository of its own, with made-up jobs, and takes the move back again.
+It takes about a minute and touches no real queue, runner or store.
+
 #### Rehearse the command move
 
 Run `python3 factory/services/rehearse_move.py factory/commands --rev REV --json` with the prepared

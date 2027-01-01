@@ -43,13 +43,15 @@ def unstarted(d, batch, m, part):
     now = d.clock()
     selected, grant, *rows = d.work.ask({"value": slot(m["draft"])}, {"value": window.GRANT},
                                          *({"show": s["delivery"]} for s in seats))["answers"]
-    if not all(row["command"]["state"] in ("pending", "withdrawn") for row in rows):
-        return False
-    return (all(row["command"]["state"] == "withdrawn" for row in rows)
-            or d.programs is None or m.get("scope", d.scope) != d.scope
-            or (selected["value"], selected["generation"]) != (batch, 2)
-            or grant["value"] != ref
-            or now >= min(m["expires"], m["blanket"]["until"]))
+    states = [row["command"]["state"] for row in rows]
+    ended = (m.get("scope", d.scope) != d.scope
+             or (selected["value"], selected["generation"]) != (batch, 2)
+             or grant["value"] != ref
+             or now >= min(m["expires"], m["blanket"]["until"]))
+    if all(s in ("pending", "withdrawn") for s in states):
+        return all(s == "withdrawn" for s in states) or d.programs is None or ended
+    return (bool(m.get("group", {}).get("unattended")) and ended
+            and all(s in ("pending", "withdrawn", "accepted", "offered") for s in states))
 
 
 def hold_entries(desk, event, *, verified=None):
@@ -323,13 +325,13 @@ def accounting(d, grant, ref, *, events=False):
     attempts = results["unknown"] + results["attempting"]
     delivered = sum(results[k] for k in ("read", "completed", "offered", "accepted"))
     lines = [f"Signed {len(decisions)}/{cap['messages']} messages · {sum(rounds.values())} starts "
-             f"(cap {cap['rounds']} per pair) · {sum(sources_used.values())} sections (cap {cap['perSource']} per source)",
+             f"(cap {cap['rounds']} per pair) · {sum(sources_used.values())} sections (cap {policy.source_summary(grant)})",
              f"Recipients {len(targets)} · offered or collected {delivered} · acknowledged {results['completed']} "
              f"· uncertain {attempts} · not offered {results['pending']} ({results['conditional']} conditional) "
              f"· withdrawn {results['withdrawn']}"]
     if events:
         lines.extend(f"Starts · {team} {n}/{cap['rounds']}" for team, n in sorted(rounds.items()))
-        lines.extend(f"Sections · {source} {n}/{cap['perSource']}" for source, n in sorted(sources_used.items()))
+        lines.extend(f"Sections · {source} {n}/{policy.source_limit(cap, source)}" for source, n in sorted(sources_used.items()))
         lines.extend(ledger)
     return lines
 

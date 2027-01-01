@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -30,10 +31,10 @@ def put(root, name, text=""):
 class Places(unittest.TestCase):
     def test_the_list_gives_each_file_the_place_of_the_table(self):
         for old, new in run_evidence.MOVES:
-            self.assertEqual(layout.planned(old[:-1]), new[:-1])
+            self.assertIn(new[:-1], layout.places(old[:-1])[1:])
         covered = {old[:-1] for old, _ in run_evidence.MOVES}
         self.assertEqual(covered, {path for path in layout.PLANNED if path.startswith(("engine", "factory/", "lib/tools", "loops/discovery", "loops/pelican"))
-                                   or path in {f"jobs/{name}.py" for name in layout.JAVA_JOBS}})
+                                   or path in {f"jobs/{name}.py" for name in layout.JAVA_JOBS}} | {"jobs", "verification/capture.py", "verification/layout.py"})
 
     def test_the_content_is_read_where_it_lies(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -45,6 +46,37 @@ class Places(unittest.TestCase):
                 for path in (OLD, NEW):
                     (Path(tmp) / path).unlink()
             self.assertEqual(run_evidence.recorded_path(tmp, OLD), OLD)
+
+    # guards: esc-efe216ec41744d95b71a279156e9080d
+    def test_the_list_of_actions_names_the_file_that_holds_the_function(self):
+        root = Path(__file__).resolve().parents[2]
+        named = set(re.findall(r"\| `(\S+)` `\w+` \|", (root / "factory/actions.md").read_text()))
+        self.assertIn("build/jobs/pipeline.py", named)
+        self.assertEqual({file: new for file in named for new in layout.places(file)[1:] if (root / new).is_file()}, {})    # an old name holds no function
+
+    # guards: esc-dc0fba686e89490797c9696678ac8222
+    def test_a_runner_module_names_no_file_by_the_folder_of_another_module(self):
+        root, found = Path(__file__).resolve().parents[2], []
+        for folder in ("build/jobs", "build/jobs/workloads", "projects/java-proof-workflow/workloads"):
+            for path in sorted((root / folder).glob("*.py")):
+                found += [(path.name, use) for use in re.findall(r"\b[a-z_]+\.HERE\b", path.read_text())]
+        self.assertEqual(found, [])    # a module moves, and a file that it opens can stay
+
+    def test_no_moved_module_imports_a_planned_root_folder_by_its_bare_name(self):
+        """Once such a module is loaded, Python finds nothing below that folder. factory/test_layout.py asks the same of the older folders."""
+        root, roots = Path(__file__).resolve().parents[2], "|".join(layout.ROOTS)
+        taken = re.compile(rf"^[ \t]*(?:import (?:{roots})[ \t]*(?:,|$|#|as\b)|from (?:{roots}) import)", re.M)
+        self.assertTrue(taken.search("x = 1\n    import build  # late"))
+        self.assertIsNone(taken.search("from build.jobs import storage"))
+        files = [path for folder in ("build/jobs", "projects/java-proof-workflow/workloads") for path in (root / folder).rglob("*.py")]
+        self.assertGreater(len(files), 60)
+        self.assertEqual([path.name for path in files if taken.search(path.read_text())], [])
+
+    def test_the_check_of_the_script_list_reads_the_file_that_holds_its_code(self):
+        sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+        from factory.services import inventory_snapshot
+        import script_inventory
+        self.assertEqual(Path(script_inventory.__file__).resolve(), Path(__file__).resolve().parents[2] / inventory_snapshot.RENDERER)
 
 
 class Recorded(unittest.TestCase):

@@ -63,7 +63,7 @@ from factory.base.problem import Problem
 
 REPO = Path(__file__).resolve().parents[2]
 DECISIONS = REPO / "llm-dlc" / "decisions"
-SCHEMA_PATH = Path(__file__).resolve().parents[1] / "decisions" / "schema.json"  # always this tool's own
+SCHEMA_PATH = DECISIONS / "schema.json"  # always this tool's own
 
 # Past these, a decision not reviewed yet is flagged again: the user's rule weighs how hard a decision
 # is to undo, and that grows with what is built on it (stream-conductor.md, Design 3).

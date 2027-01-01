@@ -71,68 +71,68 @@ An action changes something: a file, a store, a process or something outside thi
 |---|---|---|---|
 | Check development sources with configured linters | `build/checks/source_lint.py` `run` | local diagnostics | missing |
 | Install a pinned development tool individually or during group sync | `build/checks/toolchains.py` `publish` | user tool directory | missing |
-| Submit a job | `jobs/pipeline.py` `cmd_submit` | job file | in part |
-| Submit a batch, move or withdraw a row | `jobs/pipeline.py` `cmd_submit_manifest` | job file | itself |
-| Resubmit or supersede a job | `jobs/pipeline.py` `cmd_resubmit` | job file | itself |
-| Ask for a readiness | `jobs/pipeline.py` `cmd_submit` | job file | in part |
-| Answer a readiness request with a resolution job | `jobs/pipeline.py` `cmd_resolve` | job file | in part |
-| Set or clear a priority | `jobs/pipeline.py` `cmd_prioritize` | priorities file | missing |
-| Announce a commit to the runner | `jobs/pipeline.py` `cmd_nudge` | job times | missing |
-| Ask for a collection now | `jobs/pipeline.py` `request_collection` | nowhere | missing |
-| Stop admission (drain) | `jobs/pipeline.py` `cmd_drain` | nowhere | missing |
-| Admit jobs again | `jobs/pipeline.py` `cmd_admit` | nowhere | missing |
+| Submit a job | `build/jobs/pipeline.py` `cmd_submit` | job file | in part |
+| Submit a batch, move or withdraw a row | `build/jobs/pipeline.py` `cmd_submit_manifest` | job file | itself |
+| Resubmit or supersede a job | `build/jobs/pipeline.py` `cmd_resubmit` | job file | itself |
+| Ask for a readiness | `build/jobs/pipeline.py` `cmd_submit` | job file | in part |
+| Answer a readiness request with a resolution job | `build/jobs/pipeline.py` `cmd_resolve` | job file | in part |
+| Set or clear a priority | `build/jobs/pipeline.py` `cmd_prioritize` | priorities file | missing |
+| Announce a commit to the runner | `build/jobs/pipeline.py` `cmd_nudge` | job times | missing |
+| Ask for a collection now | `build/jobs/pipeline.py` `request_collection` | nowhere | missing |
+| Stop admission (drain) | `build/jobs/pipeline.py` `cmd_drain` | nowhere | missing |
+| Admit jobs again | `build/jobs/pipeline.py` `cmd_admit` | nowhere | missing |
 | Give or withdraw early-setup permits | `factory/briefs/brief_queue.py` `write_permits` | nowhere | missing |
-| Allow a source | `jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
-| Approve a stand-in for a source | `jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
-| Commit pending or earlier source decisions | `jobs/source_grants.py` `record` | verification/source-grants | missing |
+| Allow a source | `build/jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
+| Approve a stand-in for a source | `build/jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
+| Commit pending or earlier source decisions | `build/jobs/source_grants.py` `record` | verification/source-grants | missing |
 | Start a runner | `factory/briefs/queue_keeping.py` `ensure_runner` | nowhere | missing |
-| Hand the runner over to landed code, or refuse | `jobs/pipeline.py` `handed_over` | handover log | missing |
-| End a runner | `jobs/pipeline.py` `cmd_run` | nowhere | missing |
-| Remove a dead runner's claim | `jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
-| Hold, block, postpone or refuse a job | `jobs/pipeline.py` `cmd_run` | decision files | in part |
+| Hand the runner over to landed code, or refuse | `build/jobs/pipeline.py` `handed_over` | handover log | missing |
+| End a runner | `build/jobs/pipeline.py` `cmd_run` | nowhere | missing |
+| Remove a dead runner's claim | `build/jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
+| Hold, block, postpone or refuse a job | `build/jobs/pipeline.py` `cmd_run` | decision files | in part |
 | Bind a returned job to a guarded worker command | `core/engine/cli/src/events/worker/jobs.rs` `stage` | submission and returned job | in part |
-| Admit a job | `jobs/pipeline.py` `permit_claim` | attempt file | copied |
-| Open an attempt | `jobs/attempts.py` `begin` | attempt file | in part |
-| Allocate and lease the attempt's storage | `jobs/storage.py` `allocate` | storage journal | missing |
-| Prepare the work folder, lay needed files | `jobs/pipeline.py` `prepare` | result | in part |
-| Start a step | `jobs/pipeline.py` `run_steps` | result | missing |
-| Stop a step (stalled, ceiling, cancelled) | `jobs/pipeline.py` `stop` | result | in part |
-| Stop the newest job for the machine's memory | `jobs/pipeline.py` `relieve` | result | in part |
-| Take or give back a download turn | `jobs/readiness.py` `turn` | nowhere | missing |
-| Slow down for a host, or speed up again | `jobs/readiness.py` `note_host_throttle` | nowhere | missing |
-| Fetch a file from an outside source | `jobs/readiness.py` `authorise` | readiness receipt | missing |
+| Admit a job | `build/jobs/pipeline.py` `permit_claim` | attempt file | copied |
+| Open an attempt | `build/jobs/attempts.py` `begin` | attempt file | in part |
+| Allocate and lease the attempt's storage | `build/jobs/storage.py` `allocate` | storage journal | missing |
+| Prepare the work folder, lay needed files | `build/jobs/pipeline.py` `prepare` | result | in part |
+| Start a step | `build/jobs/pipeline.py` `run_steps` | result | missing |
+| Stop a step (stalled, ceiling, cancelled) | `build/jobs/pipeline.py` `stop` | result | in part |
+| Stop the newest job for the machine's memory | `build/jobs/pipeline.py` `relieve` | result | in part |
+| Take or give back a download turn | `build/jobs/readiness.py` `turn` | nowhere | missing |
+| Slow down for a host, or speed up again | `build/jobs/readiness.py` `note_host_throttle` | nowhere | missing |
+| Fetch a file from an outside source | `build/jobs/readiness.py` `authorise` | readiness receipt | missing |
 | Seal originals and upload them | `verification/capture.py` `sealed_run` | archive journal | in part |
-| Stage the result | `jobs/pipeline.py` `finish_result` | result | itself |
-| Finish the attempt | `jobs/pipeline.py` `_execute` | attempt file | itself |
-| Delete an attempt's work folder | `jobs/attempts.py` `release` | attempt file | missing |
-| Hand the work folder to a review | `jobs/storage_review.py` `handoff` | storage journal | missing |
-| Give the claim back | `jobs/pipeline.py` `release` | nowhere | missing |
-| Recognise and seal an interrupted attempt | `jobs/pipeline.py` `recover` | attempt file | missing |
-| Run a release rehearsal | `jobs/pipeline.py` `admit_rehearsal` | result | in part |
-| Collect a result: apply, keep or refuse its outputs | `jobs/pipeline.py` `collect_locked` | result | in part |
-| Run a hook after a collect | `jobs/pipeline.py` `cmd_collect` | nowhere | missing |
-| Delete the staged copy | `jobs/pipeline.py` `release_admitted` | storage journal | missing |
-| Set an unsealed result aside | `jobs/pipeline.py` `release_staged` | a folder | missing |
-| Delete a kept work folder (prune) | `jobs/pipeline.py` `prune_workdirs` | attempt file | missing |
-| Save the outputs of old failed runs | `jobs/pipeline.py` `recover_kept_outputs` | archive journal | missing |
+| Stage the result | `build/jobs/pipeline.py` `finish_result` | result | itself |
+| Finish the attempt | `build/jobs/pipeline.py` `_execute` | attempt file | itself |
+| Delete an attempt's work folder | `build/jobs/attempts.py` `release` | attempt file | missing |
+| Hand the work folder to a review | `build/jobs/storage_review.py` `handoff` | storage journal | missing |
+| Give the claim back | `build/jobs/pipeline.py` `release` | nowhere | missing |
+| Recognise and seal an interrupted attempt | `build/jobs/pipeline.py` `recover` | attempt file | missing |
+| Run a release rehearsal | `build/jobs/pipeline.py` `admit_rehearsal` | result | in part |
+| Collect a result: apply, keep or refuse its outputs | `build/jobs/pipeline.py` `collect_locked` | result | in part |
+| Run a hook after a collect | `build/jobs/pipeline.py` `cmd_collect` | nowhere | missing |
+| Delete the staged copy | `build/jobs/pipeline.py` `release_admitted` | storage journal | missing |
+| Set an unsealed result aside | `build/jobs/pipeline.py` `release_staged` | a folder | missing |
+| Delete a kept work folder (prune) | `build/jobs/pipeline.py` `prune_workdirs` | attempt file | missing |
+| Save the outputs of old failed runs | `build/jobs/pipeline.py` `recover_kept_outputs` | archive journal | missing |
 | Give the queue's upkeep to the service | `factory/landing/writer_maintenance.py` `configure` | ledger | missing |
 | Start and settle an operation of the keeper | `factory/briefs/keeper_receipts.py` `begin` | keeper's state | copied |
 | Raise or clear a keeper problem | `factory/briefs/keeper_receipts.py` `observe` | ledger | copied |
 | Deliver results to a session | `factory/briefs/queue_keeping.py` `_mail` | nowhere | missing |
 | Drop the note "collected, not committed" | `factory/briefs/queue_keeping.py` `_retire_marker` | nowhere | missing |
-| Write or change a setup request | `jobs/setup.py` `edit_request` | setup files | missing |
-| Ask for one more task | `jobs/setup.py` `_add` | setup files | missing |
-| Map a planned task to the project's | `jobs/setup.py` `_map` | setup files | missing |
-| Record or replace a judgment | `jobs/setup.py` `_judge` | setup files | missing |
-| Pin the inputs, with signature checks | `jobs/setup.py` `pin` | result | missing |
-| Clone or update a mirror | `jobs/storage.py` `project_writer` | storage journal | missing |
-| Match released inputs | `jobs/setup.py` `released` | result | missing |
-| Install a JDK or a tool distribution | `jobs/setup.py` `install_distribution` | nowhere | missing |
-| Resolve what a job needs: ready, or withheld | `jobs/readiness.py` `resolve` | readiness receipt | in part |
-| Publish a bundle | `jobs/readiness.py` `_resolve` | readiness receipt | in part |
-| Keep a tree that a task produced | `jobs/readiness.py` `produce` | readiness receipt | missing |
-| Restore an input from the archive | `jobs/readiness.py` `restore_ready` | storage journal | missing |
-| Bring a receipt to its short form | `jobs/readiness.py` `slim_file` | readiness receipt | missing |
+| Write or change a setup request | `projects/java-proof-workflow/workloads/setup.py` `edit_request` | setup files | missing |
+| Ask for one more task | `projects/java-proof-workflow/workloads/setup.py` `_add` | setup files | missing |
+| Map a planned task to the project's | `projects/java-proof-workflow/workloads/setup.py` `_map` | setup files | missing |
+| Record or replace a judgment | `projects/java-proof-workflow/workloads/setup.py` `_judge` | setup files | missing |
+| Pin the inputs, with signature checks | `projects/java-proof-workflow/workloads/setup.py` `pin` | result | missing |
+| Clone or update a mirror | `build/jobs/storage.py` `project_writer` | storage journal | missing |
+| Match released inputs | `projects/java-proof-workflow/workloads/setup.py` `released` | result | missing |
+| Install a JDK or a tool distribution | `projects/java-proof-workflow/workloads/setup.py` `install_distribution` | nowhere | missing |
+| Resolve what a job needs: ready, or withheld | `build/jobs/readiness.py` `resolve` | readiness receipt | in part |
+| Publish a bundle | `build/jobs/readiness.py` `_resolve` | readiness receipt | in part |
+| Keep a tree that a task produced | `build/jobs/readiness.py` `produce` | readiness receipt | missing |
+| Restore an input from the archive | `build/jobs/readiness.py` `restore_ready` | storage journal | missing |
+| Bring a receipt to its short form | `build/jobs/readiness.py` `slim_file` | readiness receipt | missing |
 
 ## 4 Brief queue
 
@@ -192,7 +192,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Make or move a workspace | `factory/briefs/single_run.py` `workspace_folder` | nowhere | missing |
 | Reserve a session on the machine | `factory/briefs/machine_budget.py` `reserve` | nowhere | missing |
 | Answer whether a run goes on | `factory/briefs/single_run.py` `cmd_answer` | decision files | in part |
-| Decide after a cycle, including silence | `factory/briefs/cycle_decision.py` `decide` | decision files and decided event | itself |
+| Decide after a cycle, including silence | `core/orchestration/cycle_decision.py` `decide` | decision files and decided event | itself |
 | Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
 | End a turn at a compaction | `llm-dlc/tools/loop_events.py` `check_compaction` | decision files | in part |
 | Change the continue message | `factory/briefs/single_run.py` `cmd_message` | run folder | missing |
@@ -229,25 +229,25 @@ An action changes something: a file, a store, a process or something outside thi
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
-| Set up a volume, or bind a verified copy | `jobs/storage.py` `initialize` | storage journal | missing |
-| Allocate a scratch folder | `jobs/storage.py` `allocate` | storage journal | missing |
-| Lease and finish a scratch folder | `jobs/storage.py` `lease` | storage journal | missing |
-| Take back a dead process's lease | `jobs/storage.py` `reconcile_leases` | storage journal | missing |
-| Publish an input into the volume | `jobs/storage.py` `publish` | storage journal | missing |
-| Reference an input, or hold it for a queued job | `jobs/storage.py` `reference` | storage journal | missing |
-| Reserve space for a collection, and complete it | `jobs/storage.py` `collected` | storage journal | missing |
-| Decide what happens to a scratch folder | `jobs/storage.py` `record_review` | storage journal | missing |
-| Report what could be released | `jobs/storage.py` `plan` | storage journal | missing |
-| Release to the recycle folder | `jobs/storage.py` `release` | storage journal | missing |
-| Undo a release, or call an input back | `jobs/storage.py` `undo` | storage journal | missing |
-| Purge released data | `jobs/storage.py` `purge` | storage journal | missing |
-| Seal an input in the archive | `jobs/replay_storage.py` `seal` | storage journal | missing |
-| Rebuild the journal, or rescan | `jobs/storage.py` `reconcile` | storage journal | missing |
-| Rename a project | `jobs/storage.py` `rename_project` | storage journal | missing |
-| Practise a restore | `jobs/storage_drill.py` `run` | storage journal | missing |
-| Set or clear the low-space hold | `jobs/storage_capacity.py` `capacity` | storage journal | missing |
-| Copy a mirror into the volume | `jobs/replay_storage.py` `migrate_mirror` | storage journal | missing |
-| Accept a service run | `jobs/storage_service.py` `accept` | nowhere | missing |
+| Set up a volume, or bind a verified copy | `build/jobs/storage.py` `initialize` | storage journal | missing |
+| Allocate a scratch folder | `build/jobs/storage.py` `allocate` | storage journal | missing |
+| Lease and finish a scratch folder | `build/jobs/storage.py` `lease` | storage journal | missing |
+| Take back a dead process's lease | `build/jobs/storage.py` `reconcile_leases` | storage journal | missing |
+| Publish an input into the volume | `build/jobs/storage.py` `publish` | storage journal | missing |
+| Reference an input, or hold it for a queued job | `build/jobs/storage.py` `reference` | storage journal | missing |
+| Reserve space for a collection, and complete it | `build/jobs/storage.py` `collected` | storage journal | missing |
+| Decide what happens to a scratch folder | `build/jobs/storage.py` `record_review` | storage journal | missing |
+| Report what could be released | `build/jobs/storage.py` `plan` | storage journal | missing |
+| Release to the recycle folder | `build/jobs/storage.py` `release` | storage journal | missing |
+| Undo a release, or call an input back | `build/jobs/storage.py` `undo` | storage journal | missing |
+| Purge released data | `build/jobs/storage.py` `purge` | storage journal | missing |
+| Seal an input in the archive | `build/jobs/replay_storage.py` `seal` | storage journal | missing |
+| Rebuild the journal, or rescan | `build/jobs/storage.py` `reconcile` | storage journal | missing |
+| Rename a project | `build/jobs/storage.py` `rename_project` | storage journal | missing |
+| Practise a restore | `build/jobs/storage_drill.py` `run` | storage journal | missing |
+| Set or clear the low-space hold | `build/jobs/storage_capacity.py` `capacity` | storage journal | missing |
+| Copy a mirror into the volume | `build/jobs/replay_storage.py` `migrate_mirror` | storage journal | missing |
+| Accept a service run | `build/jobs/storage_service.py` `accept` | nowhere | missing |
 | Seal an original, a growing file or a redacted log | `llm-dlc/tools/artifacts.py` `capture` | archive journal | missing |
 | Record a missing input | `llm-dlc/tools/artifacts.py` `missing` | archive journal | missing |
 | Number or take over an attempt of a job | `llm-dlc/tools/artifacts.py` `begin_attempt` | archive journal | copied |

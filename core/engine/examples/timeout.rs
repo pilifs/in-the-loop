@@ -1,5 +1,5 @@
 //! From the repository root run
-//! `python3 engine/timeout_oracle.py | cargo run --offline --manifest-path engine/Cargo.toml --example timeout`.
+//! `python3 core/engine/timeout_oracle.py | cargo run --offline --manifest-path core/engine/Cargo.toml --example timeout`.
 
 use itl_engine::timeout::{Input, Reading, SampleRequest, State, StepProgress, Stop, Timeline, Trace, Trial};
 use itl_engine::{Event, Owner};

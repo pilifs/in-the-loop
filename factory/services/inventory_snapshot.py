@@ -16,7 +16,7 @@ from factory.services import watcher_runner_lab
 
 
 PATHS = ("verification/scripts.json", "verification/scripts.md")
-RENDERER = "jobs/script_inventory.py"
+RENDERER = "build/jobs/script_inventory.py"    # the code itself. The old name in jobs/ has other bytes
 ACTOR = itl.service("snapshot-rehearsal")
 REQUEST, OUTCOME = "InventorySnapshotRequested", "InventorySnapshotRecorded"
 FEED = "landing-record/"

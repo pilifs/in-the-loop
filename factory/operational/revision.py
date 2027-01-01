@@ -43,7 +43,8 @@ PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/li
               "queue_state.py", "queue_settings.py", "brief_queue.py", "dead_letter.py", "queue_order.py", "early_setup.py", "queue.schema.json")),
           *((f"factory/briefs/{name}.py", f"build/orchestration/runs/{name}.py") for name in ("single_run", "run_record", "session_costs")),
           ("factory/rules/pairs.py", "build/orchestration/pairs/rules/pairs.py"),
-          *((f"factory/services/{name}.py", f"build/orchestration/pairs/{name}.py") for name in ("pair_evidence", "pairs", "pairs_provider")))
+          *((f"factory/services/{name}.py", f"build/orchestration/pairs/{name}.py") for name in ("pair_evidence", "pairs", "pairs_provider")),
+          *((path, "build/" + path) for path in ("jobs/records.py", *LOCAL_FILES) if path.startswith("jobs/") and path != "jobs/project_inputs.py"))
 FOLDERS = ("factory/operational", "build/observability")
 BUILD = ("build/__init__.py", "build/__main__.py")
 MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')

@@ -48,6 +48,10 @@ MAX_SEGMENT_ROWS = 2000
 MAX_SEGMENT_BYTES = 524_288
 MAX_SAFE_INTEGER = (1 << 53) - 1
 
+# The schema travels with the package. Policy and the still-flat imports stay in llm-dlc.
+VIEWER_HOME = Path(__file__).resolve().parent.parent
+CHECKOUT = VIEWER_HOME.parents[2] if VIEWER_HOME.parts[-3:] == ("build", "publication", "viewer") else VIEWER_HOME.parents[1]
+TOOLS_DIR = CHECKOUT / "llm-dlc/tools"
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas" / "v2"
 
 _HEX32_RE = re.compile(r"^[0-9a-f]{32}$")

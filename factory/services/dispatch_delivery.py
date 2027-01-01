@@ -198,7 +198,9 @@ class Deliveries:
             if part["category"] == "close" and part["revision"] not in revisions:
                 revisions = [*revisions, part["revision"]]
                 line.check(self.d, revisions)
-        if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
+        first_read = (actor is not None and command["state"] not in ("read", "completed")
+                      and m.get("group", {}).get("unattended"))
+        if "blanket" in m and (first_read or (pending and (command["state"] == "pending" or actor is None))):
             checks.extend(blanket.gate(self.d, m, batch, seat))
         if command["state"] not in ("read", "completed") and (pending or actor is not None):
             checks.extend(closing.gate(self.d, m, batch, seat["name"]))
@@ -250,7 +252,8 @@ class Deliveries:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
         if "standing" in ticket.document and (ticket.state == "pending" or result == "attempting"):
             require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
-        if "blanket" in ticket.document and ticket.state == "pending":
+        first_read = result == "read" and ticket.document.get("group", {}).get("unattended")
+        if "blanket" in ticket.document and (ticket.state == "pending" or first_read):
             require(self.d.clock() < ticket.document["blanket"]["until"], blanket.ENDED)
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
@@ -258,7 +261,7 @@ class Deliveries:
         # offer, assignment checks cover both seats without blocking on unrelated work.
         guarded = result == "attempting" or ticket.state == "pending" and (
             "standing" in ticket.document or "blanket" in ticket.document or "selection" in ticket.document)
-        head = ticket.snapshot["head"] if guarded else None
+        head = ticket.snapshot["head"] if guarded or first_read else None
         return self.work.apply(*changes, expect=head)
 
     @reconcile
@@ -495,6 +498,13 @@ class Deliveries:
                 valid = last = "withdrawn"
             elif seat["name"] in closes and state not in ("read", "completed"):
                 valid = closes[seat["name"]]
+            elif (valid == "open" and m.get("group", {}).get("unattended")
+                  and state not in ("read", "completed") and seat["name"] in blocked):
+                valid = blocked[seat["name"]]
+                if valid == "source changed" and state in ("pending", "accepted", "offered"):
+                    from factory.services import dispatch_unattended as unattended
+                    if unattended.retired(self.d, m, seat):
+                        valid = "superseded"
             elif valid == "open" and state in AWAITING_DELIVERY:
                 if seat["name"] in blocked:
                     valid = blocked[seat["name"]]

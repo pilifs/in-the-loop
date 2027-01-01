@@ -8,12 +8,14 @@ import unicodedata
 from factory.rules.pair_dispatch import DIRECT, label, require
 
 FORMAT = "pairs.dispatch.blanket/1"
+UNATTENDED = "pairs.dispatch.blanket/3"
 ADDITIVE = "pairs.dispatch.blanket/2"
 ADDITIVE_FIELDS = frozenset(("format", "authority", "scope", "number", "origin", "start", "until", "control",
                              "seats", "generation", "public", "signer", "line", "seq", "list", "book", "hold",
                              "limits", "waiting", "excluded", "omitted", "additions"))
 APPROVAL = "DispatchBlanketApproval"
-WORK = ("queue", "defect", "finding", "review")
+ORDINARY_WORK = ("queue", "defect", "finding", "review")
+WORK = (*ORDINARY_WORK, "followup")
 LIMITS = dict(messages=60, rounds=3, perSource=2, outstanding=1, blocked=3, misses=3, idle=1800)
 MAXIMUM = dict(LIMITS, messages=1000)
 FIELDS = {"category", "reference", "sensitive", "round", "list", "assignment"}
@@ -140,6 +142,14 @@ def context(text):
             "put new work in a separate, sourced assignment")
 
 
+def same_round(text):
+    """Corrections can change an implementation but cannot open or close a round."""
+    words = " ".join(re.sub(r"[\W_]+", " ", normalized(text)).split())
+    require(not re.search(r"\b(?:join|new round|next round|new assignment|start work|start (?:a |the )?round|"
+                          r"close (?:this |the )?round|pairs close|pairs finish|switch teams?)\b", words),
+            "use a separate start or verified close for a round change")
+
+
 def review_ref(ref):
     require(isinstance(ref, dict) and set(ref) == REVIEW, "name team, round, revision and reviewer")
     for name in REVIEW - {"revision"}:
@@ -149,10 +159,16 @@ def review_ref(ref):
     return ref
 
 
-def describe(req, seats):
+def unattended(grant):
+    return bool(grant and grant.get("format") == UNATTENDED)
+
+
+def describe(req, seats, *, delegated=False):
     """A signed target round and a canonical limit key for every section."""
     cat = req.get("category")
-    require(isinstance(cat, str) and cat in (*WORK, "answer", "close"), "missing or unknown category")
+    starts = ("queue", "followup", "direction") if delegated else ORDINARY_WORK
+    allowed = (*starts, "answer", "close")
+    require(isinstance(cat, str) and cat in allowed, "missing or unknown category for this window")
     require(req.get("sensitive") == "no", "main:18 marked this sensitive or did not rule out a protected change")
     extra = ({"round"} if cat in WORK else set()) | ({"list"} if cat == "queue" else set())
     if cat in ("defect", "finding"):
@@ -163,7 +179,7 @@ def describe(req, seats):
     roles = {s["role"] for s in seats}
     require(roles <= {"worker", "reviewer"}, "only editor seats")
     ref = req.get("reference")
-    if cat != "answer":
+    if cat not in ("answer", "direction"):
         require(len(seats) == 2 and roles == {"worker", "reviewer"}, "address both members of the pair")
     if cat in WORK:
         number = label(req.get("round"))
@@ -177,6 +193,9 @@ def describe(req, seats):
         if "list" in req:
             label(req["list"])
         source = ref
+    elif cat in ("followup", "direction"):
+        require(isinstance(ref, str) and re.fullmatch(r"Q[1-9][0-9]{0,11}", ref), "name a commissioned Q number")
+        source = ref if cat == "followup" else team + "/" + number
     elif cat in ("defect", "finding"):
         pattern = r"esc-[0-9a-f]{32}" if cat == "defect" else r"VF-(?:[0-9]{3}|[1-9][0-9]{3,8})"
         require(isinstance(ref, str) and re.fullmatch(pattern, ref), "give one full " + cat + " ID")
@@ -190,8 +209,13 @@ def describe(req, seats):
         require(ref == {"team": team, "round": number}, "name the current team and round to close")
         source = team + "/" + number
     else:
-        require(isinstance(ref, dict) and set(ref) == {"question", "page"} and isinstance(ref["page"], str),
-                "name a waiting report and a supporting page")
+        if delegated:
+            require(isinstance(ref, dict) and set(ref) == {"question", "queue"}
+                    and isinstance(ref["queue"], str) and re.fullmatch(r"Q[1-9][0-9]{0,11}", ref["queue"]),
+                    "name the waiting report and its commissioned Q number")
+        else:
+            require(isinstance(ref, dict) and set(ref) == {"question", "page"} and isinstance(ref["page"], str),
+                    "name a waiting report and a supporting page")
         source = ref["question"]
         require(isinstance(source, str) and re.fullmatch(r"[0-9a-f]{32}", source), "expected a waiting report ID")
     check_text(team)
@@ -199,13 +223,32 @@ def describe(req, seats):
     return dict(category=cat, source=cat + " " + source, team=team, round=number)
 
 
-def limits(values):
-    require(isinstance(values, dict) and values.keys() == MAXIMUM.keys())
+def limits(values, *, delegated=False):
+    require(isinstance(values, dict))
+    extra = {"directions"} if delegated and "directions" in values else set()
+    require(values.keys() == MAXIMUM.keys() | extra, "only unattended windows can set --directions")
+    if extra:
+        n = values["directions"]
+        require(type(n) is int and type(values["messages"]) is int and 1 <= n <= values["messages"],
+                "--directions must be between 1 and the window message cap")
     for name, maximum in MAXIMUM.items():
         n = values[name]
         require(type(n) is int and 1 <= n <= maximum, f"{name} must be between 1 and {maximum}")
         if name not in ("messages", "rounds", "perSource"):
             require(n == maximum)
+
+
+def source_limit(limits, source):
+    if source.startswith("direction "):
+        return limits.get("directions", limits["perSource"])
+    return limits["perSource"]
+
+
+def source_summary(grant):
+    cap = grant["limits"]
+    if unattended(grant):
+        return f"{source_limit(cap, 'direction ')} directions per round · {cap['perSource']} per other source"
+    return f"{cap['perSource']} per source"
 
 
 def budget(limits, earlier, sections):
@@ -217,7 +260,8 @@ def budget(limits, earlier, sections):
             rounds[part["team"]] += 1
         sources[part["source"]] += 1
     require(max(rounds.values(), default=0) <= limits["rounds"], "pair round limit reached")
-    require(max(sources.values(), default=0) <= limits["perSource"], "source section limit reached")
+    for source, count in sources.items():
+        require(count <= source_limit(limits, source), "source section limit reached · " + source)
 
 
 def open_defect(ref, record):

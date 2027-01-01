@@ -16,6 +16,7 @@ MODULES = (
     "factory/base/problem", "factory/base/refs", "factory/base/pair_replay", "factory/rules/pair_dispatch", "factory/rules/standing", "factory/commands/dispatch",
     "factory/services/dispatch_delivery", "factory/services/dispatch_recipient",
     "factory/rules/blanket", "factory/services/dispatch_sources", "factory/services/dispatch_blanket",
+    "factory/services/dispatch_unattended",
     "factory/services/dispatch_blanket_limits", "factory/services/dispatch_blanket_audit", "factory/services/dispatch_impact",
     "factory/services/dispatch_compact", "factory/services/dispatch_pane", "factory/services/dispatch_codex",
     "factory/services/python_limit_start", "factory/services/dispatch_settings", "factory/rules/dispatch_settings",

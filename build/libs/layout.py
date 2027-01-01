@@ -91,7 +91,7 @@ PLANNED = {
         "dispatch_files", "dispatch_groups", "dispatch_history", "dispatch_impact", "dispatch_installation", "dispatch_lab",
         "dispatch_line", "dispatch_list", "dispatch_pages", "dispatch_pane", "dispatch_permission", "dispatch_prompt", "dispatch_queue",
         "dispatch_ready", "dispatch_recipient", "dispatch_routes", "dispatch_settings", "dispatch_signing", "dispatch_sources",
-        "dispatch_standing", "dispatch_terminal", "dispatch_trial_signer", "dispatch_wait", "dispatch_walkthrough", "dispatch_window",
+        "dispatch_standing", "dispatch_terminal", "dispatch_trial_signer", "dispatch_unattended", "dispatch_wait", "dispatch_walkthrough", "dispatch_window",
         "pair_briefing", "pair_briefing_auth", "pair_briefing_journal", "pair_briefing_provider", "pair_briefing_rehearsal",
         "pair_briefing_requests", "pair_briefing_source", "pair_briefing_store", "pair_dispatch", "pair_evidence", "pair_finish",
         "pair_inbox", "pair_merges", "pair_moves", "pair_receive", "pair_review", "pair_updates", "pair_verdicts", "pairs",

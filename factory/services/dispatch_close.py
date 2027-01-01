@@ -186,7 +186,13 @@ def reusable(d, state, prior, *, personal=False, standing=None):
     # A known unread offer dies at the message deadline. A grant's
     # earlier cutoff can still leave an offered message readable.
     expired = old["expires"] <= d.clock()
-    if expired:
+    blanket_ended = False
+    unattended_ended = False
+    if "blanket" in old:
+        from factory.services.dispatch_blanket import GRANT
+        blanket_ended = d.work.value(GRANT)[0] != old["blanket"]["grant"] or old["blanket"]["until"] <= d.clock()
+        unattended_ended = bool(old.get("group", {}).get("unattended")) and blanket_ended
+    if expired or unattended_ended:
         allowed.update(("accepted", "offered"))
     # Replacing a list ends unread notices from it. Only a separately
     # signed standing grant can reuse this existing list rule.
@@ -199,8 +205,7 @@ def reusable(d, state, prior, *, personal=False, standing=None):
     if "standing" in old:
         ended |= d.work.value(lists.GRANT)[0] != old["standing"]["grant"] or old["standing"]["until"] <= d.clock()
     if "blanket" in old:
-        from factory.services.dispatch_blanket import GRANT
-        ended |= d.work.value(GRANT)[0] != old["blanket"]["grant"] or old["blanket"]["until"] <= d.clock()
+        ended |= blanket_ended
     if "chat" in old:
         from factory.services.dispatch_permission import PERMISSION
         ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()

@@ -98,7 +98,10 @@ def reservation(d, ref, name, batch):
             from factory.services.dispatch_blanket import GRANT
             info = m["blanket"]
             ended = d.work.value(GRANT)[0] != info["grant"] or d.clock() >= info["until"]
-            require(unoffered and (ended or retired), "blanket work already assigned")
+            unattended_unread = bool(m.get("group", {}).get("unattended")) and all(
+                s in ("pending", "withdrawn", "accepted", "offered") for s in states)
+            require((unoffered and (ended or retired)) or (unattended_unread and ended),
+                    "blanket work already assigned")
             return itl.put(name, batch, generation)
         if not retired and standing and unoffered:
             retired = any(r["batch"] == old and r["lapsed"] for r in history.observations(d, ref))
