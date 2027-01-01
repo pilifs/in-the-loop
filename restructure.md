@@ -162,7 +162,10 @@ lost 18 links there. `replay.py run --code` asked the saved cases of both trees.
 five adapters had [answered from the working tree](llm-dlc/regressions/esc-e8c1bcb159344a5a8c9cd2f7d1d328d7.json), and now the runner refuses that.
 One call of a client was recorded once, under `core/engine/python/`, whichever name imported it. A recording from before the
 move runs its tests again, and one from after it doesn't. The engine's Python tests and tools import at both
-places, except for `engine/release-test/test_release_test.py`, which stays with C1.5.
+places. Two files stay with C1.5. `engine/release-test/test_release_test.py` belongs to the release fixture.
+`review_order.py` counts parents when started as a program, and the [receipt inventory](.itl/projects/java/python/project_receipts.py)
+holds its path and bytes. The move changes that inventory's digest in [`project.toml`](.itl/project.toml) and its
+fixture by itself, so C1.5 has to review the new inventory. `test_writer_receipts.py` notices the difference.
 
 On `d71458cdc176` the [unedited rehearsal](factory/README.md#rehearse-the-engine-move) keeps all 341 files
 visible, with identical Cargo metadata and feature edges. Three checks fail. Discovery goes from nine crates

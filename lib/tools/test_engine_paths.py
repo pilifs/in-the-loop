@@ -9,7 +9,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import textwrap
 import unittest
 from unittest.mock import Mock, patch
 
@@ -285,7 +284,8 @@ class EnginePaths(unittest.TestCase):
 
     def test_the_engines_python_files_find_their_checkout_at_both_places(self):
         """Only the lines that name the checkout run here, as if the file lay elsewhere. A sparse copy has no marker, and a
-        checkout can have the name core. None of them may take a checkout further up."""
+        checkout can have the name core. None of them may take a checkout further up. The Java receipt inventory pins the
+        path and bytes of review_order.py, so its one line changes with the move (row C1.5)."""
         root = Path(__file__).resolve().parents[2]
         folder = next(root / place for place in layout.places("engine") if (root / place / "Cargo.toml").is_file())
         (self.root / "lib/tools").mkdir(parents=True)
@@ -295,17 +295,17 @@ class EnginePaths(unittest.TestCase):
         for path in (p for part in ("*.py", "python/*.py", "tools/**/*.py", "work/**/*.py") for p in folder.glob(part)):
             name, text = path.relative_to(folder), path.read_text()
             leaving = [n for n in re.findall(r"__file__\)\.resolve\(\)\.parents\[(\d+)\]", text) if int(n) >= len(name.parts)]
-            if leaving:
-                block = re.search(r"^ *(checkout) = .*\n *if \1.*\n *\1 = .*\n", text, re.M | re.I)
+            if leaving and name != Path("python/review_order.py"):
+                block = re.search(r"^CHECKOUT = .*\nif CHECKOUT.*\n    CHECKOUT = .*\n", text, re.M)
                 self.assertTrue(block and len(leaving) == 1, name)
-                found[str(name)] = compile(textwrap.dedent(block[0]), str(name), "exec"), block[1]
+                found[str(name)] = compile(block[0], str(name), "exec")
         self.assertIn("timeout_oracle.py", found)
-        for name, (code, variable) in found.items():
+        for name, code in found.items():
             for checkout in (self.root, self.root / "above/sparse", named):
                 for place in layout.places("engine"):
                     scope = dict(Path=Path, __file__=str(checkout / place / name))
                     exec(code, scope)
-                    self.assertEqual(scope[variable], checkout, (name, place))
+                    self.assertEqual(scope["CHECKOUT"], checkout, (name, place))
 
     def test_cargo_evidence_and_exact_names_use_the_selected_prefix(self):
         self.move()

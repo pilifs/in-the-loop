@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T15:58:01.033Z",
-  "duration_seconds": 933498,
+  "ended": "2027-01-01T16:00:10.535Z",
+  "duration_seconds": 933627,
   "stats": {
     "turns": 151,
-    "api_calls": 4560,
-    "tool_calls": 6894,
+    "api_calls": 4567,
+    "tool_calls": 6902,
     "tool_errors": 85,
     "compactions": 60,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9456,
-      "output_tokens": 9910393,
-      "cache_read_input_tokens": 1541765178,
-      "cache_creation_input_tokens": 31163227
+      "input_tokens": 9470,
+      "output_tokens": 9915536,
+      "cache_read_input_tokens": 1543621754,
+      "cache_creation_input_tokens": 31178192
     }
   },
   "tools": {
-    "Bash": 6711,
+    "Bash": 6719,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 28,
@@ -936,24 +936,24 @@
     {
       "index": 60,
       "started": "2027-01-01T15:49:14.068Z",
-      "ended": "2027-01-01T15:58:01.033Z",
+      "ended": "2027-01-01T16:00:10.535Z",
       "turns": 0,
-      "api_calls": 29,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 44785,
-        "cache_read_input_tokens": 6046995,
-        "cache_creation_input_tokens": 237685
+        "input_tokens": 72,
+        "output_tokens": 49928,
+        "cache_read_input_tokens": 7903571,
+        "cache_creation_input_tokens": 252650
       },
-      "peak_context_tokens": 259236
+      "peak_context_tokens": 274201
     }
   ],
   "log": {
-    "sha256": "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2",
-    "bytes": 64237530,
-    "lines": 53453,
+    "sha256": "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0",
+    "bytes": 64289007,
+    "lines": 53507,
     "gzip_bytes": null,
-    "cutId": "3e4c5e7867bbc8961ccd605c2b00b0deae66e5f8f7866619e342363803496099",
+    "cutId": "c64a0fdb470c260d47abb390afcb445ea0acc7e9c9bba63dd87bd4733c4ebd4b",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3776,6 +3776,14 @@
       "summary": "Answer a replay of earlier code with that code only",
       "body": "The copy of a requested revision loaded today's run_evidence, so the engine cases were answered by today's rules. The paths are now listed without an import. The runner also refuses a component whose module comes from another checkout. A case newer than the revision now differs honestly, because the revision lacks what it asks for.\n\nreview_order.py works out its checkout only when started as a program, since the guide lets people import a loose copy.\n\nVerified with sp-r's made-up revisions, a new test in a fresh process that notices the old import, and both trees of the disposable move, where all saved cases agree. Quick run 6baedd15b01a497c9fda8eaeabd67ed8 passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2"
+    },
+    {
+      "change_id": "wxkmlrwrntymrlqmlsvumuylktupokxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the review reader to the move of the engine",
+      "body": "The Java receipt inventory holds the path and bytes of review_order.py, and the quick series noticed the edit. The file is back to what the line has. Its one parent count and the inventory's new digest are now named for row C1.5, because the move changes both.\n\nQuick run e0e502f975ab4ddf841e443eb77caf0e on c70770b420e8 passed 349 of 350 files and failed in test_writer_receipts.py for this reason. Run c34a42b400e144ff9f72495e98deeff4 passes that file now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0"
     }
   ],
   "logs": {
@@ -6044,6 +6052,15 @@
       "lines": 53453,
       "gzip_bytes": null,
       "cutId": "3e4c5e7867bbc8961ccd605c2b00b0deae66e5f8f7866619e342363803496099",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0": {
+      "url": null,
+      "bytes": 64289007,
+      "lines": 53507,
+      "gzip_bytes": null,
+      "cutId": "c64a0fdb470c260d47abb390afcb445ea0acc7e9c9bba63dd87bd4733c4ebd4b",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

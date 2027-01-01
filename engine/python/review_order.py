@@ -390,10 +390,7 @@ def main():
     args = cli.parse_args()
     start = perf_counter()
     executions = {} if args.files else None
-    checkout = Path(__file__).resolve().parents[2]
-    if checkout.name == "core" and not (checkout / "lib/tools").is_dir():
-        checkout = checkout.parent  # the engine's planned place is core/engine
-    history, source = capture(checkout, executions=executions)
+    history, source = capture(Path(__file__).resolve().parents[2], executions=executions)
     with history as h:
         opened = perf_counter()
         rows, finish, collection = compare(h, source, args.withhold)
