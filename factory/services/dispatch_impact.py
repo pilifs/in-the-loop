@@ -165,8 +165,7 @@ def _effect(state, selected, expired, status, gated, retired):
         return "read retained · original ID subject to checks"
     if retired:
         return "close already settled or superseded"
-    # A prior offer normally survives. The enrolled intake also gates the
-    # first read after an offer, unlike an ordinary blanket delivery.
+    # Intake and unattended windows also gate the first read after an offer.
     if state == "pending" or gated:
         return ("ends on replacement" if status == "current" else "window ended") + " · fresh request needed"
     return "prior attempt survives · original ID subject to checks"
@@ -226,8 +225,12 @@ def _message(d, reader, result, ref, grant, batch, now, owners, conditions, gene
             hold = ""
             try:
                 if audit.held(reader.d, batch, ref, part["team"], part["round"]):
-                    if any(states[n] not in ("pending", "withdrawn") for n in section["members"]):
+                    unattended = policy.unattended(grant)
+                    harmless = ("pending", "withdrawn", "accepted", "offered") if unattended else ("pending", "withdrawn")
+                    if any(states[n] not in harmless for n in section["members"]):
                         hold = "landing hold survives"
+                    elif unattended and any(states[n] in ("accepted", "offered") for n in section["members"]):
+                        hold = "no verified read · no continuing hold after replacement"
                     else:
                         hold = "no prior offer · no continuing hold after replacement"
             except ERRORS:
@@ -235,7 +238,8 @@ def _message(d, reader, result, ref, grant, batch, now, owners, conditions, gene
                 result.gaps.append(hold)
             holds[index] = hold
         retired = name in displaced or closing.retired(d.work, message, seat)
-        effect = _effect(state, selected, expired, result.status, intake(d) is not None, retired)
+        effect = _effect(state, selected, expired, result.status,
+                         intake(d) is not None or policy.unattended(grant), retired)
         entries.append(Delivery(seat["delivery"], f"{groups.label(message)} / {index} · {name} ({label(seat['role'])})",
                                 state, state == "pending" and selected and not expired, effect, condition, owner,
                                 holds.get(index, "")))
