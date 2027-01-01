@@ -20,7 +20,8 @@ remeasurement draw. The slower suite and the promotion run remain separate.
 
 Factory owns [the targets](../toolchains.toml). `python3 factory scripts run guides --dry-run` shows the plan.
 Use the [script tests](test_scripts.py) to check the runner. Reading a plan starts nothing.
-Running a check produces a verdict, an exit code and a log. See the exact inputs and effects below.
+Running a check produces a verdict, an exit code and a log. See the [checks of files](#two-checks-of-the-files-here)
+and [checks of a revision](#five-independent-checks) for the exact inputs and effects.
 File checks read this checkout. Committed checks can contact origin. Only the explicit publication step can push.
 
 ## Two checks of the files here

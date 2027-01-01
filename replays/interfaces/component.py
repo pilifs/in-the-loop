@@ -9,4 +9,4 @@ def history():
 
 
 def answer(given):
-    return {name: interfaces.exports(source) for name, source in given.items()}
+    return {name: interfaces.declarations(source)["exports"] for name, source in given.items()}

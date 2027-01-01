@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT, commands, run  # noqa: E402,F401
+from factory.base import deprecation  # noqa: E402
 from factory.commands import scripts  # noqa: E402
 from factory.services import interfaces  # noqa: E402
 from engine.python import itl_plugins  # noqa: E402
@@ -49,6 +50,54 @@ class Interfaces(unittest.TestCase):
                 self.assertEqual(data["exports"], names)
                 self.assertIsNone(data["guide"])
             self.assertFalse((root / ".itl").exists())
+
+    # guards: esc-71b526edf4ac4bb182386f019492570b
+    def test_an_old_entry_point_names_its_new_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "llm-dlc/tools").mkdir(parents=True)
+            old = root / "llm-dlc/tools/notes.py"
+            said = "Moved to factory/base/notes.py. This file keeps the old name working."
+            for text, expected in ((f'#!/usr/bin/env python3\n"""{said}"""\nraise AssertionError("import")\n', said),
+                                   ("x = 1\n", None), ("def broken(:\n", None)):
+                old.write_text(text)
+                data = interfaces.describe(root, "llm-dlc/tools/notes.py", scripts)
+                self.assertEqual(data.get("about"), expected)
+                self.assertEqual("About  " + said in interfaces.lines(data), expected is not None)
+
+    def test_the_printed_command_and_its_module_show_the_same_call(self):
+        for name, expected in (
+                ("change explain", ("python3 factory change explain PATH · ask", "Show the rules")),
+                ("factory/commands/changes.py", ("python3 factory change explain PATH · ask", "python3 factory change callers PATH · ask"))):
+            self.printed(name, expected)
+
+    def test_the_printed_plan_and_reader_name_their_effects(self):
+        for name, expected in (
+                ("scripts guides", ("python3 factory scripts run guides --dry-run", "python3 llm-dlc/tools/doc_links.py --changed")),
+                ("projects/pelican-swarm-benchmark/runs/pelican_runs.py",
+                 ("pelican.run-review  project binding  pelican", "Calls  pelican_runs.catalog", "Effects  read-project-evidence"))):
+            self.printed(name, expected)
+
+    def printed(self, name, expected):
+        out = []
+        self.assertEqual(run.run(["guide", name, "--interface", "--full"], out=out.append), 0)
+        for words in expected:
+            self.assertIn(words, "\n".join(out))
+
+    def test_a_guide_without_an_interface_section_is_named_as_such(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "factory").mkdir()
+            (root / "factory/README.md").write_text("# Notes\n")
+            data = interfaces.describe(root, "factory", scripts)
+        self.assertEqual((data["guide"], data["documentation"]), ("factory/README.md", None))
+        self.assertIn("No interface section here. Check the owning guide and path restrictions before use.", interfaces.lines(data))
+
+    def test_the_other_views_lead_here(self):
+        self.assertEqual(scripts.scripts("guides").next, "guide 'scripts guides' --interface")
+        with patch.object(deprecation, "explain", return_value=dict(ok=True, tracked=True)), \
+                patch.object(deprecation, "lines", return_value=["made up"]):
+            self.assertIn("python3 factory guide 'made up/notes.py' --interface", run.TABLE["change explain"].call("made up/notes.py").lines)
 
     def test_a_command_uses_its_real_signature_and_effect(self):
         entry = run.TABLE["scripts run"]

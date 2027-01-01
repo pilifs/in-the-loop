@@ -1,0 +1,41 @@
+{
+  "id": "esc-71b526edf4ac4bb182386f019492570b",
+  "date": "2027-01-01",
+  "head": "3f163147f63c60c935e0d8438a7a4d647902532d",
+  "firstFailure": "3f163147f63c60c935e0d8438a7a4d647902532d",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "d9ba6c43acf74214a0f8df9cb202fc23",
+  "detectingRun": "unknown",
+  "paths": [
+    "factory/services/interfaces.py"
+  ],
+  "component": "Factory interface lookup",
+  "evidence": "factory/README.md#find-a-supported-call",
+  "symptom": "Asking about llm-dlc/tools/sync.py returned the old guide without the declared destination factory/older/sync.py.",
+  "expected": "The original command should lead a reader to the module named by its forwarding notice.",
+  "cause": "Discovery used only mapped owners and explicit exports. A forwarding module in the older flat folder has neither.",
+  "invariant": "A maintained old entry point should expose its declared destination without running it.",
+  "miss": "missing scenario",
+  "whyMissed": "The ordinary module example had an explicit export list and no older path.",
+  "lesson": "Check discovery from the old path in both text and JSON before moving the next tool.",
+  "next": "Repeat the lookup on the first shared helper moved to build/libs.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#find-a-supported-call",
+    "failure": "Run afc54a9ada994d088524cd8f8bd855a6 found no explanation of the forwarding module.",
+    "fixed": "Run 04f3641455cc4a82b75f61a57c8fdbd2 showed the declared destination without importing code."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_interfaces.py::Interfaces.test_an_old_entry_point_names_its_new_place",
+      "strategy": "unit",
+      "claim": "An older forwarding module presents its first-line destination in the data and the printed answer.",
+      "control": "Files without a docstring and incomplete source provide no introduction.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#find-a-supported-call"
+      }
+    }
+  ]
+}

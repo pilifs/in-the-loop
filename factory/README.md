@@ -419,7 +419,9 @@ python3 factory guide projects/pelican-swarm-benchmark/runs/pelican_runs.py --in
 
 The [lookup](services/interfaces.py) uses command help, [script plans](scripts.md), the nearest maintained
 README with an **Interface and dependencies** section, and literal Python `__all__` declarations in mapped
-areas. It reads Python files up to 1 MB. A computed export list stays unknown. It never imports the subject.
+areas. For Python modules up to 1 MB in those areas and the older `llm-dlc/tools/` folder, **About** quotes
+the first line of the module's docstring. An old entry point such as `llm-dlc/tools/sync.py` names the
+current file there. Ask about that path next. A computed export list stays unknown. Discovery never imports the subject.
 Use the command name without arguments. For a named check use `scripts NAME` or `scripts run NAME`.
 Direct file checks can also be found through the path in their [action](../lib/tools/script_targets.py).
 

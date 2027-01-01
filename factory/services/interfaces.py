@@ -7,12 +7,19 @@ from .. import run
 from ..base import area_map
 
 
-def exports(source):
-    """One literal __all__ declaration. Don't infer a supported API from every non-private definition."""
+def declarations(source):
+    """Read the module's own introduction and explicit exports in a single parse."""
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError):
-        return None
+        return dict(about=None, exports=None)
+    doc = ast.get_docstring(tree)
+    first = doc.splitlines()[0] if doc else None
+    return dict(about=first if first and first.isprintable() else None, exports=exports(tree))
+
+
+def exports(tree):
+    """One literal __all__ declaration. Don't infer a supported API from every non-private definition."""
     references = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == "__all__"]
     if len(references) != 1:
         return None
@@ -120,15 +127,22 @@ def describe(root, subject, scripts):
             dict(name=e.name, usage=f"{run.CALL} {e.use}", effect=e.kind, help=e.text) for e in commands])
     if file.is_dir():
         file /= "__init__.py"
-    if data["owner"] and file.suffix == ".py" and file.is_file() and file.resolve() == file and file.stat().st_size <= 1_000_000:
-        module = area_map.module(file.parent.relative_to(root).as_posix(), file.stem)
-        data.update(module=module, exports=exports(file.read_text(encoding="utf-8")))
+    parent = file.parent.relative_to(root).as_posix()
+    if ((data["owner"] or parent == area_map.FLAT) and file.suffix == ".py" and file.is_file()
+            and file.resolve() == file and file.stat().st_size <= 1_000_000):
+        data.update(declarations(file.read_text(encoding="utf-8")))
+        if parent == area_map.FLAT:
+            data["owner"] = next((key for key, names in area_map.AREAS.items() if file.stem in names.split()), None)
+        if data["owner"]:
+            data["module"] = area_map.module(parent, file.stem)
     return dict(data, kind="module" if data.get("module") else "path")
 
 
 def lines(data):
     path = data["path"]
     out = [f"{data['kind']}  {path}", f"Owner  {data['owner'] or 'not declared'}"]
+    if data.get("about"):
+        out.append("About  " + data["about"])
     for entry in data.get("commands", []):
         out += [entry["usage"] + " · " + entry["effect"], entry["help"].splitlines()[0]]
     for plan in data.get("plans", []):

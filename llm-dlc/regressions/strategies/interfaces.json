@@ -33,6 +33,19 @@
       ],
       "reason": "The export fixture has neither a tool manifest nor a catalog. Compare to the checkout's own declarations, refuse probes and process starts, and supply an unrelated sibling and a linked folder.",
       "alternative": "replay:interfaces:made-up/exports"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The printed answer and the hints lead to the same calls, including a declared forward and a guide without an interface section.",
+      "tests": [
+        "factory/test_interfaces.py::Interfaces.test_an_old_entry_point_names_its_new_place",
+        "factory/test_interfaces.py::Interfaces.test_the_printed_command_and_its_module_show_the_same_call",
+        "factory/test_interfaces.py::Interfaces.test_the_printed_plan_and_reader_name_their_effects",
+        "factory/test_interfaces.py::Interfaces.test_a_guide_without_an_interface_section_is_named_as_such",
+        "factory/test_interfaces.py::Interfaces.test_the_other_views_lead_here"
+      ],
+      "reason": "The replay checks exports alone. It cannot detect a missing hint in another command or an omitted detail in the rendered CLI output.",
+      "alternative": "factory/test_interfaces.py::Interfaces.test_a_command_uses_its_real_signature_and_effect"
     }
   ]
 }
