@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T01:12:10.125Z",
-  "duration_seconds": 753324,
+  "ended": "2027-01-01T01:25:27.792Z",
+  "duration_seconds": 754121,
   "stats": {
-    "turns": 132,
-    "api_calls": 2649,
-    "tool_calls": 3456,
+    "turns": 137,
+    "api_calls": 2686,
+    "tool_calls": 3495,
     "tool_errors": 49,
     "compactions": 29,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5600,
-      "output_tokens": 4464311,
-      "cache_read_input_tokens": 852519755,
-      "cache_creation_input_tokens": 15506327
+      "input_tokens": 5686,
+      "output_tokens": 4506123,
+      "cache_read_input_tokens": 862443773,
+      "cache_creation_input_tokens": 15620719
     }
   },
   "tools": {
-    "Bash": 3394,
+    "Bash": 3433,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -458,24 +458,24 @@
     {
       "index": 29,
       "started": "2027-01-01T01:04:09.699Z",
-      "ended": "2027-01-01T01:12:10.125Z",
-      "turns": 0,
-      "api_calls": 19,
+      "ended": "2027-01-01T01:25:27.792Z",
+      "turns": 5,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 30586,
-        "cache_read_input_tokens": 3435269,
-        "cache_creation_input_tokens": 206714
+        "input_tokens": 124,
+        "output_tokens": 72398,
+        "cache_read_input_tokens": 13359287,
+        "cache_creation_input_tokens": 321106
       },
-      "peak_context_tokens": 228265
+      "peak_context_tokens": 342657
     }
   ],
   "log": {
-    "sha256": "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6",
-    "bytes": 32961893,
-    "lines": 27617,
+    "sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce",
+    "bytes": 33331880,
+    "lines": 27931,
     "gzip_bytes": null,
-    "cutId": "e67de9b26159c6f93580a53c5064662c26109bc89531bbaca5b73881fe1add49",
+    "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2432,6 +2432,14 @@
       "summary": "Complete a half passed-on answer instead of repeating it",
       "body": "The launcher of an offline worker passes on the tool results, the closing words and the result in three writes. If it died between them, the recovery added all three again, so a tool call and a message were counted twice. la-r found this after the handoff. It is recorded as esc-763b9ffacdee4b62a254295ef9d6bbb4.\n\nThe recovery now adds only what the kept stream lacks. For a turn that failed it adds the result alone, as the launcher does. The rehearsal cuts after each of these writes and compares tools and messages too. The version before this one fails exactly the four new cases.\n\nThe earlier messages of this series speak of 51 rehearsed cases. That count was wrong: there were 43, and now there are 47.\n\nVerified with 30 quick tests, la-r's four scripts, all 47 rehearsed cases, all saved replays and 57 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6"
+    },
+    {
+      "change_id": "qkywrowoslyoutnlpvnqrzvwxmtsuqro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Offer two checks of change check as script targets",
+      "body": "The links of changed guides and the retired names could only be asked through change check, which also runs the tests, or by the path of an older tool.\n\nscripts run guides and scripts run retired now ask exactly that. The target reader holds the commands, and change check reads them from there too, so the two routes can't drift apart. The reader keeps the five actions that preflight requires apart from these checks of files. Neither kind can stand in for the other or share a group with it, and the new runner has no way to publish. Options that such a target would ignore are refused, also for a dry run.\n\nIn the plan H1.1 is prepared. P3.1 and P4 are done, as their revisions are on the line, and P3.2 is ready with that. Switching a live client stays the user's decision.\n\nVerified with the 12 tests of the targets, a comparison of the old and the new route on clean files and on made-up faults (same text, findings and exit codes in 8 of 8 cases), all saved replays and 23 broken versions, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce"
     }
   ],
   "logs": {
@@ -4295,6 +4303,15 @@
       "lines": 27617,
       "gzip_bytes": null,
       "cutId": "e67de9b26159c6f93580a53c5064662c26109bc89531bbaca5b73881fe1add49",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce": {
+      "url": null,
+      "bytes": 33331880,
+      "lines": 27931,
+      "gzip_bytes": null,
+      "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

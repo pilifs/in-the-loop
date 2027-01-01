@@ -16,9 +16,31 @@ and private log path. Logs use `TMPDIR` when set and `~/.cache/in-the-loop/` oth
 [quick selection](../lib/README.md#how-changed-tests-are-selected), including its normal
 remeasurement draw. The slower suite and the promotion run remain separate.
 
+## Two checks of the files here
+
+`guides` and `retired` ask exactly what `python3 factory change check` asks about the links and the retired names,
+without its tests. Use them while you edit a guide or retire a name. They take about a second.
+
+```sh
+python3 factory scripts run guides
+python3 factory scripts run guides --from develop@origin
+python3 factory scripts run retired
+```
+
+| Target | What it runs |
+| --- | --- |
+| `guides` | `python3 llm-dlc/tools/doc_links.py --changed`, which compares with each parent, or `--from BASE` with a jj revision |
+| `retired` | `python3 llm-dlc/tools/retired.py check`, always for the whole checkout |
+
+Like `change check`, the target exits 1 if its check stops. With `--json` each result has the check's own `exit` and the
+`log` of all it said. `--rev` and `--workspace` are refused, also for a dry run, because these checks read the files here.
+
+**They clear no checkpoint.** They say nothing about a committed revision, so they can't replace or join the five checks
+below. A group holds either kind and never both.
+
 ## Five independent checks
 
-Use `python3 factory scripts run NAME` for a single row or `python3 factory scripts run preflight`
+These look at one committed revision. Use `python3 factory scripts run NAME` for a single row or `python3 factory scripts run preflight`
 to run all five concurrently. Add `--json` for per-check results and the selected range.
 **Adding `--dry-run` to any target only prints its plan.** It starts no test or network request.
 To actually rehearse the checkpoint without a push, run the `rehearse` target.
@@ -91,6 +113,7 @@ Declare a summary, a reviewed action and tool IDs from `[tools]`, or group disti
 These declarations describe dependencies. They never install packages or change the environment.
 Validate edits with `python3 factory lint toolchains.toml`.
 
-The [target reader](../lib/tools/script_targets.py) rejects shell text, unknown actions, repeated
-checks and nested groups. Adding an action requires reviewed code, tests and a manifest entry.
+The [target reader](../lib/tools/script_targets.py) keeps the five actions of `preflight` (`REQUIRED`) apart from the
+checks of files (`FILES`), whose commands `change check` reads from it too. It rejects shell text, unknown actions,
+repeated checks, mixed kinds and nested groups. Adding an action requires reviewed code, tests and a manifest entry.
 Only `checkpoint` can publish, and it must depend on the full `preflight` group.
