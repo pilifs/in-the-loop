@@ -21,6 +21,30 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-lost-stop-of-an-offline-worker: an offline OpenCode worker sometimes never notices that it was asked to stop
+
+- **Importance**: 2
+- **Status**: open
+- **Raised**: 2027-01-01. Seen by the reviewer of `ink-q323` and then repeated with scripted clients on the development machine.
+  No job and no real client. The worker's code is the same on the line at `c449252ee69e`.
+- **Found**: The launcher stops an offline worker by closing its control pipe. In the sandbox, `stop_on_eof` in
+  [`harness_trial.py`](../factory/harness_trial.py) turns that into one `SIGINT`, and the worker relies on the `KeyboardInterrupt` that follows.
+  Python drops an exception that is raised while it clears away an object. OpenCode's transport opens and closes a connection for every
+  question to its server ([`http`](../factory/clients/trial_transport.py)), so the signal sometimes strikes while a socket is being closed.
+  The worker then goes on as if nobody had asked.
+  - 8 of 850 late stops went this way with OpenCode, and none of 90 with Pi, which asks over a pipe. 760 of the 850 ran in a copy that only
+    logged more. The scripted turn that waits for its stop (`hold`) comes with `ink-q323`.
+  - In one of them the worker had seen the closed pipe and the signal arrived in `socket.py`, `_real_close`. Three seconds later it was still
+    reading messages. A short script shows the same loss with an exception in `__del__`.
+  - The launcher waits 10 seconds (`GRACE` in [`managed_worker.py`](../factory/clients/managed_worker.py)) and then kills the sandbox. The
+    turn stays uncertain, `reconcile` refuses with "unconfirmed offline completion", and the session is held.
+  - So nothing is started twice, but the conversation can't go on.
+- **Needs**: a stop that is repeated until the worker has noticed it, without interrupting the clean-up that follows. This changes the worker
+  of live offline turns, so the repair starts only when the user says so.
+- **Tracked in**: nowhere else yet.
+- **Closes when**: a test in which the first signal is dropped on purpose still ends with a cancelled turn and its receipt, for OpenCode and Pi, and
+  500 late stops of OpenCode with the scripted client leave none uncertain.
+
 ### VF-218: the Java proof cache reuses stored proofs after callback-only edits
 
 - **Importance**: 1
