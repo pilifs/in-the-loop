@@ -6,8 +6,8 @@ by default (.claude/skills/orchestrate-run/queue.md).
                                       that two sessions' lines never conflict), committed with the queue's own commits;
                                       the lines before 2026-12-07 are in llm-dlc/loops/queue.jsonl, frozen. Read the
                                       whole log with queue_state.journal_rows (`queue_history.py --root .`)
-  briefs/inbox/manual/               interactive review with /intake-brief
-  briefs/inbox/auto/                 submissions explicitly delegated to the watcher
+  planning/inbox/manual/             interactive review with /intake-brief
+  planning/inbox/auto/               submissions explicitly delegated to the watcher
 
 Briefs in one workspace take turns: the one that has begun, else the first in the queue. Briefs in different
 workspaces (the setting `workspace`) run side by side (queue_order.py).
@@ -753,7 +753,7 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
 
 def add(root: Path, source: Path, name: str | None = None, where: str | None = None, other: str | None = None,
         over: dict | None = None) -> dict:
-    if source.expanduser().resolve().is_relative_to(root.resolve() / brief_inbox.INBOX):
+    if any(source.expanduser().resolve().is_relative_to(root.resolve() / folder) for folder in brief_paths.INBOXES):
         raise Problem("review submissions with intake preview before admitting them")
     if not source.expanduser().is_file():
         raise Problem(f"no brief at {source}")

@@ -30,7 +30,7 @@ class Places(unittest.TestCase):
         """The job tools also run from a copy without llm-dlc/. Loading the workload is what every submission does."""
         import pipeline
         with mock.patch.dict(sys.modules, {"checker_source": None}):    # an import of it raises
-            adapter = pipeline.records.load("workload_without_the_rule", ROOT / "jobs/workloads/verification.py")
+            adapter = pipeline.records.load("workload_without_the_rule", ROOT / layout.planned("jobs/workloads/verification.py"))
             host = types.SimpleNamespace(build_memory=9)
             self.assertEqual(adapter.reservation(host, {"requires": ["java"]}, {"memoryLimit": 1}, "HEAD"), 1)
             adapter.prepare(host, {"requires": ["java"]}, "HEAD", None, {})

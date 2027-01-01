@@ -361,7 +361,7 @@ class WithoutTheVerificationAdapter(unittest.TestCase):
         self.assertIn(f"{proof}: unschedulable: its workload 'verification' has no adapter", self.say("run", "--rev", "HEAD")[0])
         self.assertEqual(list((self.root / "verification/.state/results").iterdir()), [], "nothing of it ran")
         _, _, why = self.say("submit", "--title", "An example", "--description", DESCRIPTION, "--capability", "B1", "--example", "001")
-        self.assertIn("lacks jobs/workloads/verification.py", why)
+        self.assertIn("lacks projects/java-proof-workflow/workloads/verification.py", why)
 
     @cost("tool")
     def test_an_old_receipt_of_the_verification_workload_can_be_read(self):

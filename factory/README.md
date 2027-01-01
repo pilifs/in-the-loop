@@ -591,6 +591,10 @@ Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --r
 `--before BASE`. It imports the old folder in both orders, compares commands, scripted decisions and source pins, and lets each layout
 read a report that the other one saved. It calls no model and starts no test.
 
+Run `python3 factory/services/rehearse_move.py projects/java-proof-workflow/workloads --rev REV` for the commit that moved the Java side of `jobs/`, with
+`--before BASE` for a later one. The [rehearsal](services/rehearse_workloads.py) computes the key of every task of the committed setups on both sides.
+They must agree, or a prepared task would be made again. It fetches nothing and submits no job.
+
 #### Rehearse the command move
 
 Run `python3 factory/services/rehearse_move.py factory/commands --rev REV --json` with the prepared
@@ -641,10 +645,10 @@ The first two move the files of `factory/briefs` that the [table](base/layout.py
 `factory/`. They end with what the moved code still uses of the queue and the clients. Give the moving commit itself to compare it with
 its first parent.
 
-The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Two copies of the code differ
-in two lines, the watched inbox and the folder of new definitions. They take turns as they would at the cutover and on the way back. It checks the
+The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Give it the commit that
+changes the watched inbox and the folder of new definitions. That commit and its first parent take turns as they would at the cutover and on the way back. It checks the
 private drafts in Git, manual and automatic drafts, stale previews, one decision for each approved revision, and whether maintenance and the queue
-restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. Give it a revision from before the cutover. The
+restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. The
 [tests](test_rehearse_planning.py) run the same steps in one process.
 
 #### Rehearse the engine move

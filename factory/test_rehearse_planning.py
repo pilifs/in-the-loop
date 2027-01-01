@@ -28,10 +28,10 @@ class OneProcess(planning.Checkout):
     def ask(self, when, *steps):
         scope = {"there": self.root, "asked": json.loads(json.dumps(steps))}
         with contextlib.ExitStack() as stack:
-            if when == "after" and "INBOX" in self.switched:
-                stack.enter_context(patch.object(brief_inbox, "INBOX", Path(planning.NEW)))
-            if when == "after" and "ACCEPTED" in self.switched:
-                stack.enter_context(patch.object(brief_intake, "ACCEPTED", "planning/accepted"))
+            if when == "before" or "INBOX" not in self.switched:
+                stack.enter_context(patch.object(brief_inbox, "INBOX", Path(planning.OLD)))
+            if when == "before" or "ACCEPTED" not in self.switched:
+                stack.enter_context(patch.object(brief_intake, "ACCEPTED", "briefs/accepted"))
             exec(planning.STEPS, scope)
         self.said = json.loads(json.dumps(scope["say"]))
         return self.said
@@ -71,24 +71,20 @@ class Data(unittest.TestCase):
         rehearse_move.commit(at.root, "Forget the new inbox")
         self.assertIn("Git sees no draft in the new inbox", self.wrong(at))
 
-    def test_code_that_decides_its_places_in_another_way_is_refused(self):
-        made = planning.switched(ROOT)
-        self.assertEqual(len(made), 2)
-        for (path, text), (_, old, new) in zip(made.items(), planning.SWITCH, strict=True):
-            self.assertEqual(text.replace(new, old), path.read_text())
-        # Once the code has moved, the old name holds a forward and the switch is made behind it.
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for path, old, _ in planning.SWITCH:
-            for at, text in ((path, "# a forward"), (layout.planned(path), old)):
-                (root / at).parent.mkdir(parents=True, exist_ok=True)
-                (root / at).write_text(text)
-        made = planning.switched(root)
-        self.assertEqual({path.relative_to(root).as_posix(): text for path, text in made.items()},
-                         {layout.planned(path): new for path, _, new in planning.SWITCH})
-        for path, text in made.items():
-            path.write_text(text)
-        with self.assertRaisesRegex(ValueError, "before the cutover"):
-            planning.switched(root)
+    def test_only_the_commit_of_the_switch_can_be_rehearsed(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        before, after = folder / "before", folder / "after"
+        for path, old, new in planning.SWITCH:
+            # The code has moved already: the old name holds a forward, and the switch is made behind it.
+            for root, text in ((before, old), (after, new)):
+                for at, content in ((path, "# a forward"), (layout.planned(path), text)):
+                    (root / at).parent.mkdir(parents=True, exist_ok=True)
+                    (root / at).write_text(content)
+            self.assertIn(new, (ROOT / layout.planned(path)).read_text())
+        planning.check(before, after)
+        for pair in ((before, before), (after, after), (after, before)):
+            with self.assertRaisesRegex(ValueError, "the commit that makes the switch"):
+                planning.check(*pair)
 
     def test_a_draft_of_the_same_name_in_the_other_inbox_stops_the_carrying(self):
         at = planning.Checkout(Path(self.enterContext(tempfile.TemporaryDirectory())), None, None)

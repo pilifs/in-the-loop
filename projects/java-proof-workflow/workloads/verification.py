@@ -31,7 +31,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
+TOOLS = Path(__file__).resolve().parents[3] / "llm-dlc/tools"
 
 NAME = "verification"
 services = None

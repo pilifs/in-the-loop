@@ -1,7 +1,7 @@
 """Rehearse the cutover of the planning data and the way back, on a made-up checkout. Part of `rehearse_move.py briefs`.
 
-Two copies of a revision's tools differ in two lines: the watched inbox and the folder of new definitions. Each step runs in
-a process of its own, with the code that would be installed then. So a program from before the cutover meets a queue from
+The commit that makes the switch and its first parent take turns. They differ in the watched inbox and the folder of new
+definitions. Each step runs in a process of its own, with the code that would be installed then. So a program from before the cutover meets a queue from
 after it, and the other way round. Only the delivery's own commit is replaced, by a plain one in the made-up checkout.
 It reads no real inbox, queue or brief, and moves nothing.
 """
@@ -16,7 +16,7 @@ from factory.base.git_pinned import GitPinned
 from factory.base.places import scratch
 
 OLD, NEW = brief_paths.INBOXES
-# The whole switch. Everything else that is known of a brief is pinned in its queue entry.
+# What decides the places. Everything else that is known of a brief is pinned in its queue entry.
 SWITCH = (("factory/briefs/brief_inbox.py", f'INBOX = Path("{OLD}")', f'INBOX = Path("{NEW}")'),
           ("factory/briefs/brief_intake.py", "ACCEPTED = brief_paths.ACCEPTED[0]", "ACCEPTED = brief_paths.ACCEPTED[1]"))
 # What the intake reads of a checkout, and the public files that say where drafts go.
@@ -55,8 +55,9 @@ def apply(operation, name, token, *options, automatic=False, interrupted=False):
         return delivery.apply(q, there, args, intake.prepare)
 def resume(name): return delivery.finish(q, there, name)
 def listing():
-    woken = (inbox.notice(there) or {}).get("submissions", [])
-    return {"drafts": sorted([row["file"], row["status"]] for row in inbox.inventory(there, state.read(there))), "woken": sorted(row["file"] for row in woken)}
+    said = inbox.notice(there) or {}
+    woken = said.get("submissions", [])
+    return {"left": said.get("leftBehind", {}).get("files", 0), "drafts": sorted([row["file"], row["status"]] for row in inbox.inventory(there, state.read(there))), "woken": sorted(row["file"] for row in woken)}
 def ledger():
     data = state.read(there)
     rows = state.journal_rows(there)
@@ -95,16 +96,13 @@ say.append(take(before, {}))
 """
 
 
-def switched(root: Path) -> dict[Path, str]:
-    """The files of the switch with their new text. Refuse code that decides its places in another way than the one rehearsed here."""
-    made = {}
+def check(before: Path, after: Path) -> None:
+    """Refuse two versions that differ in another way than the switch rehearsed here."""
     for path, old, new in SWITCH:
-        file = next((root / at for at in reversed(layout.places(path)) if (root / at).is_file()), root / path)    # an old name can lead there
-        text = file.read_text()
-        if text.count(old) != 1:
-            raise ValueError(f"{file.relative_to(root)} doesn't contain exactly one `{old}`. Give a revision from before the cutover")
-        made[file] = text.replace(old, new)
-    return made
+        for root, line in ((before, old), (after, new)):
+            file = next((root / at for at in reversed(layout.places(path)) if (root / at).is_file()), root / path)    # an old name can lead there
+            if [file.read_text().count(text) for text in (old, new)] != [line == old, line == new]:
+                raise ValueError(f"{file.relative_to(root)} doesn't contain exactly one `{line}`. Give the commit that makes the switch")
 
 
 class Checkout:
@@ -121,7 +119,7 @@ class Checkout:
     def draft(self, inbox: str, mode: str, name: str, attachment: str | None = None, note: str | None = None):
         path = self.root / inbox / mode / f"{name}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f"# The work of {name}\n\n## Stopping point\nA passing test.\n")
+        path.write_text(f"# The work of {name}\n\nDropped in {OLD}/{mode}/{name}.md.\n\n## Stopping point\nA passing test.\n")
         if note:
             path.with_suffix(".intake.md").write_text(note)
         if attachment:
@@ -179,16 +177,16 @@ def trial(at: Checkout) -> dict:
     checks["the previews stay valid until the switch"] = at.ask("before", waiting, routine) == previews or previews
     at.carry(OLD, NEW)
     checks["Git sees no draft in the new inbox"] = at.exposed() or True
-    checks["a draft left behind is not watched, so the same stop carries all of them"] = unseen == {"drafts": [], "woken": []} or unseen
+    checks["drafts left behind are not watched, and their number is said"] = unseen == {"left": 8, "drafts": [], "woken": []} or unseen
     older, late = at.ask("before", step("listing"), step("apply", "preview", "waiting", old_waiting["preview"], *files))
     checks["a program from before the cutover sees an empty inbox and admits nothing"] = (
-        older == {"drafts": [], "woken": []} and refused(late, "found 0") is True or [older, late])
+        older["drafts"] == older["woken"] == [] and refused(late, "found 0") is True or [older, late])
     seen, stale, stale_auto, recovered, repeated, undelegated, moved_waiting, moved_routine = at.ask(
         "after", step("listing"), step("apply", "preview", "waiting", old_waiting["preview"], *files),
         step("apply", "preview", "routine", old_routine["preview"], "--reason", "Routine", automatic=True), step("resume", "cut-off"),
         step("apply", "preview", "settled", first["preview"], *files), step("preview", "preview", "waiting", "--reason", "Try"), waiting, routine)
     checks["the new inbox keeps manual and automatic apart and wakes the watcher"] = seen == {
-        "drafts": [[f"{NEW}/auto/routine.md", "needs watcher assessment"], [f"{NEW}/manual/cut-off.md", "admission pending"],
+        "left": 0, "drafts": [[f"{NEW}/auto/routine.md", "needs watcher assessment"], [f"{NEW}/manual/cut-off.md", "admission pending"],
                    [f"{NEW}/manual/waiting.md", "needs user review"]],
         "woken": [f"{NEW}/{name}.md" for name in ("auto/routine", "manual/cut-off", "manual/waiting")]} or seen
     checks["a preview from before the cutover is stale"] = all(refused(said, "stale preview") is True for said in (stale, stale_auto)) or [stale, stale_auto]
@@ -230,6 +228,9 @@ def trial(at: Checkout) -> dict:
                                    step("admit", "late"), step("ledger"))
     checks["a brief from after the cutover is amended at its place by the old code"] = changed.get("copy") == "planning/accepted/routine.md" or changed
     checks["the next definition goes to the old folder again"] = last.get("copy") == "briefs/accepted/late.md" or last
+    checks["a draft that names the old inbox keeps its words"] = all(
+        f"Dropped in {OLD}/{where}.md." in (at.committed(said["copy"]) or "") for where, said in (("manual/cut-off", recovered), ("auto/routine", automatic), ("manual/waiting", waited))) or [
+        recovered, automatic, waited]
     receipts = [[said.get("name"), said.get("definitionSha256")] for said in (settled, recovered, automatic, amended, waited, changed, last)]
     checks["one decision for each approved revision"] = sorted(ledger["approved"], key=str) == sorted(receipts, key=str) or ledger["approved"]
     checks["the queue equals its journal"] = ledger["differences"] or True
@@ -241,27 +242,25 @@ def trial(at: Checkout) -> dict:
 
 
 def rehearse(repo: Path, rev: str) -> dict:
-    """Use a trusted local revision from before the cutover."""
+    """Use a trusted local commit that makes the switch. Its first parent is the code from before it."""
     from factory.services import rehearse_move as move
 
     pin = GitPinned(repo, rev)
     templates = [path for path in pin.list_paths("llm-dlc/loops") if any(Path(path).match(pattern) for pattern in INPUTS)]
-    inputs = pin.read_many([".gitignore", *templates, *(f"{OLD}/{mode}/.gitkeep" for mode in ("manual", "auto"))])
+    inputs = pin.read_many([".gitignore", *templates, *(f"{inbox}/{mode}/.gitkeep" for inbox in (OLD, NEW) for mode in ("manual", "auto"))])
     with scratch("rehearse-planning-") as tmp:
         before, after, there = (Path(tmp).resolve() / name for name in ("before", "after", "checkout"))
-        move.export(repo, pin.sha, before)
+        move.export(repo, move.git(repo, "rev-parse", f"{pin.sha}^1"), before)
         move.git(before, "init", "-q")
         move.commit(before, "Before")
         subprocess.run(["git", "clone", "-q", str(before), str(after)], check=True, capture_output=True)
-        for path, text in switched(after).items():
-            path.write_text(text)
+        move.git(after, "rm", "-rq", ".")
+        move.export(repo, pin.sha, after)
+        check(before, after)
         move.commit(after, "Switch")
         for path, data in inputs.items():
             (there / path).parent.mkdir(parents=True, exist_ok=True)
             (there / path).write_bytes(data)
-        for mode in ("manual", "auto"):    # the new folders come with the cutover
-            (there / NEW / mode).mkdir(parents=True)
-            (there / NEW / mode / ".gitkeep").write_bytes(b"")
         move.git(there, "init", "-q")
         move.commit(there, "Made up")
         at = Checkout(there, before, after)
