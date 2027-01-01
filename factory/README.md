@@ -307,7 +307,7 @@ For a private handoff, set `run` to the 32 hex digits from a test run or change 
 
 ```sh
 python3 factory test handoff "$run" --rev "$revision" \
-    --test lib/tools/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt \
+    --test build/checks/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt \
     --escape esc-0cee3c29961447d497b095b835ba5653
 ```
 
@@ -553,9 +553,10 @@ At `db896971bf74` the priority hold command failed there because the forwards ha
 Use `copies.base_sources` to carry their package without copying adjacent build outputs.
 
 Import checks alone miss readers of source bytes. At the first handoff, editing either implementation
-behind a forward left the [snapshot resume digest](../llm-dlc/tools/viewer_snapshot/snapshot_inventory.py)
+behind a forward at `18a45ff7eceb` left the [snapshot resume digest](../llm-dlc/tools/viewer_snapshot/snapshot_inventory.py)
 unchanged. The [snapshot check](../llm-dlc/tools/test_viewer_snapshot.py) varies each reader in memory
-while keeping its forward unchanged.
+while keeping its forward unchanged. At `db896971bf74` each edit changed the digest and the
+unchanged control kept it.
 The [tests](test_build_bootstrap.py) also exercise an occupied destination and missing or linked files.
 
 Exit 1 reports a failed check. Exit 2 means the rehearsal could not finish. Inspect `byHand` even on success.
@@ -578,11 +579,20 @@ read a report that the other one saved. It calls no model and starts no test.
 Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the
 [rules for the move](../restructure.md#one-name-for-each-build-module) ask, and starts real interpreters in the copies. Each old and new
 spelling of a module is imported first once, beside another package called `build`. The help of every launcher must stay the same.
-A program and its child each get one [recorder](../lib/tools/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
+A program and its child each get one [recorder](../build/checks/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
 The [questions](services/rehearse_checks.py) start no test. So run one test through its preview after the real move.
 
-The last line names the files that the moving commit edits: those that name a test, a script or a data file, which leave no old
-name. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
+At `00d7fa38974b` launcher help passed but five files failed twice in the integrated quick run.
+The older layout tool imported the package instead of `example_build`, the guide check read below
+`build/` instead of `lib/`, and three tests imported shared fixtures by bare names. Try the moved
+tests as `build.checks.NAME` with the root and `lib/tools` on the import path. Use qualified imports
+for test fixtures and check data paths separately.
+
+At `c6300ce2e7b4`, the benchmark guests imported a forward without the process accounting helper.
+The blind callers mount the same implementation bytes at the frozen guest path. New organic
+exports include the forward and its target. Older inventories keep their own path lists.
+
+For the moving commit the rehearsal compares its tree with the parent. The last line names files to check by hand. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
 
 #### Rehearse the planning moves
 

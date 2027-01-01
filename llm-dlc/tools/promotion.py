@@ -683,7 +683,9 @@ def _count(rows: list[dict], key: str) -> dict:
 # --------------------------------------------------------------------------- the writer
 
 # What decides whether a commit may become `main`: named in the review view when the range itself changes one.
-GATE_TOOLS = ("lib/tools/test_costs.py", "lib/tools/default_run.py", "lib/tools/cost_tier.py", "llm-dlc/tools/redaction_rules.py",
+GATE_TOOLS = ("lib/tools/test_costs.py", "lib/tools/default_run.py", "lib/tools/cost_tier.py",
+              "build/checks/test_costs.py", "build/checks/default_run.py", "build/checks/cost_tier.py",
+              "llm-dlc/tools/redaction_rules.py",
               "llm-dlc/tools/redactor.py", "llm-dlc/tools/checkpoint.py", "llm-dlc/tools/promotion.py")
 
 

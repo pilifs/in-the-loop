@@ -1,25 +1,12 @@
-"""Wait for one Unix process and retain its own CPU and peak RSS accounting."""
-
-import os
-import signal
-import time
-
-
-def wait(process, seconds, *, process_group=False):
-    deadline = time.monotonic() + seconds
-    timed_out = False
-    while True:
-        pid, status, usage = os.wait4(process.pid, os.WNOHANG)
-        if pid:
-            process.returncode = os.waitstatus_to_exitcode(status)
-            return timed_out, usage
-        if time.monotonic() >= deadline and not timed_out:
-            try:
-                if process_group:
-                    os.killpg(process.pid, signal.SIGKILL)
-                else:
-                    os.kill(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass  # The exit raced with the deadline; wait4 still owns the child's status.
-            timed_out = True
-        time.sleep(0.01)
+"""Moved to build/checks/process_usage.py. This file keeps the old name working."""
+from pathlib import Path
+import sys
+ROOT = str(Path(__file__).resolve().parents[2])
+if sys.path[:1] != [ROOT]:
+    sys.path.insert(__name__ == "__main__", ROOT)    # a script's own folder stays first
+if __name__ == "__main__":
+    import runpy
+    runpy.run_path(ROOT + "/build/checks/process_usage.py", run_name="__main__")
+else:
+    from build.checks import process_usage
+    sys.modules[__name__] = process_usage

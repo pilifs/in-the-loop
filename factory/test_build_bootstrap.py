@@ -81,7 +81,7 @@ class Bootstrap(unittest.TestCase):
         for path in ("jobs/factory/__init__.py", "llm-dlc/tools/factory/__init__.py", "jobs/immutable.py",
                      "lib/tools/cost_observations.py", "factory/copies.py", "factory/base/area_map.py", "factory/base/layout.py",
                      "factory/base/person.py"):
-            shutil.copyfile(ROOT / (layout.planned(path) if path.startswith("factory/base/") else path), self.write(path))
+            shutil.copyfile(ROOT / (layout.planned(path) if path.startswith(("factory/base/", "lib/tools/")) else path), self.write(path))
         self.move()
         self.assertIs(rehearse_move.startup(self.root, self.temp), True)
         # At the root the new name can load first. A write through it must reach the old name.

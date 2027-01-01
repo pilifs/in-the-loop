@@ -17,7 +17,8 @@ Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For planning/briefs and planning/intake, move only the files of factory/briefs that the table sends there.
 For briefs, move no file. Try the cutover of the inbox and of new definitions, and the way back, on a made-up checkout.
-For lib/tools, leave a launcher at each old name. Start a made-up test, its child and the help of every launcher.
+For lib/tools, try the launchers in scratch or check the actual moving commit.
+Start a made-up test, its child and the help of every launcher.
 For factory/base, try the move with the rules retargeted in place or compare the actual moving
 revision with its parent. Check startup, a small copy, both import orders and both checkers.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
@@ -302,11 +303,11 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
         rev = git(ROOT, "rev-parse", "--verify", rev + "^{commit}")
-        checker_path = f"{place}/deprecation.py"
-        candidate = folder == "factory/base" and bool(git(ROOT, "ls-tree", rev, "--", checker_path))
+        marker = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py"}.get(folder)
+        candidate = bool(marker and git(ROOT, "ls-tree", rev, "--", f"{place}/{marker}"))
         prior = git(ROOT, "rev-parse", rev + "^") if candidate else rev
-        if candidate and git(ROOT, "ls-tree", prior, "--", checker_path):
-            raise ValueError("select the commit that moves factory/base")
+        if candidate and git(ROOT, "ls-tree", prior, "--", f"{place}/{marker}"):
+            raise ValueError(f"select the commit that moves {folder}")
         export(ROOT, prior, before)
         git(before, "init", "-q")
         base = commit(before, "Before")
@@ -318,9 +319,12 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         git(before, "clone", "-q", *(["--no-checkout"] if candidate else []), str(before), str(after))
         if candidate:
             export(ROOT, rev, after)
-            private = closed(before)
-            names = {path: layout.planned(path) for path in held if path.endswith(".py") and path not in private
-                     and Path(path).name != "__init__.py" and not Path(path).name.startswith("test_")}
+            if folder == rehearse_checks.OLD:
+                names = {path: layout.planned(path) for path in held if rehearse_checks.left(path)}
+            else:
+                private = closed(before)
+                names = {path: layout.planned(path) for path in held if path.endswith(".py") and path not in private
+                         and Path(path).name != "__init__.py" and not Path(path).name.startswith("test_")}
         else:
             names = move(after, folder, place)
         moved = commit(after, "Move")

@@ -1,0 +1,41 @@
+{
+  "id": "esc-e5226e6019984f4fa5a5ba5333837ca2",
+  "date": "2027-01-01",
+  "head": "00d7fa38974baf34bb60325145542ed7d3ad75c3",
+  "firstFailure": "00d7fa38974baf34bb60325145542ed7d3ad75c3",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build checks maintainers",
+  "component": "Example builder name",
+  "paths": [
+    "verification/experiments/older-proofs-again/again.py",
+    "verification/experiments/jvmcontract-18/controls.py",
+    "lib/benchmark/trusted-kernel/bounded_sat.py"
+  ],
+  "evidence": "factory/README.md#rehearse-the-checks-move",
+  "symptom": "The older layout command failed to import EVIDENCE once the test runner loaded the build package.",
+  "expected": "An example builder lookup must work after the build package loads.",
+  "invariant": "An example builder lookup must work after the build package loads.",
+  "cause": "A late import asked for build even though the owner is example_build.",
+  "miss": "missing scenario",
+  "whyMissed": "The launcher rehearsal omitted test imports and the quick-only preview refused before launch.",
+  "lesson": "Try a late import after starting the test runner.",
+  "gap": "The integrated run is pending.",
+  "next": "Check the guard on the next integrated run.",
+  "settledBy": "The runner reports a first pass with the moved tools.",
+  "guards": [
+    {
+      "selector": "verification/experiments/older-proofs-again/test_again.py::OlderLayout.test_a_run_keeps_the_new_record_and_leaves_the_example_as_it_was",
+      "strategy": "deterministic test",
+      "claim": "An example builder lookup must work after the build package loads.",
+      "control": "The pre-move file passed with the same runner selection.",
+      "reason": "Import resolution and local source paths require the actual runner layout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-checks-move"
+      }
+    }
+  ]
+}
