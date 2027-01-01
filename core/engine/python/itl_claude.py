@@ -128,5 +128,5 @@ def decode(session_id, rows, previous=None):
         starts = {o.call for o in seen if o.phase == "start"}
         hints = [(row, call) for row, call in hints if call not in starts]
         gaps.extend((row, "unmodeled-call") for row, _ in hints)
-        gaps.sort()
+        gaps.sort(key=lambda gap: gap[0])
     return Snapshot("claude", session, number, tuple(seen), tuple(gaps)), tuple(hints)

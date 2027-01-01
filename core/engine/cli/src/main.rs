@@ -284,6 +284,7 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 
 /// Keep the decoders beside the shared types. Reserve a fresh package and write its entry point last.
 fn export_sessions(directory: &Path) -> Result<i32> {
+    use std::io::ErrorKind;
     const FILES: &[(&str, &[u8])] = &[
         ("itl_events.py", include_bytes!("../../python/itl_events.py")),
         ("itl_session_types.py", include_bytes!("../../python/itl_session_types.py")),
@@ -293,12 +294,26 @@ fn export_sessions(directory: &Path) -> Result<i32> {
         ("__init__.py", include_bytes!("../../python/itl_sessions.py")),
     ];
     let path = directory.join("itl_sessions");
-    if directory.join("itl_sessions.py").try_exists()? {
-        return Err("itl_sessions.py already exists, choose a different directory".into());
+    match std::fs::symlink_metadata(directory.join("itl_sessions.py")) {
+        Ok(_) => return Err("itl_sessions.py already exists, choose a different directory".into()),
+        Err(e) if e.kind() == ErrorKind::NotFound => {}
+        Err(e) => return Err(e.into()),
     }
-    std::fs::create_dir(&path).map_err(|e| format!("cannot create {} ({e})", path.display()))?;
-    for (name, bytes) in FILES {
-        std::fs::File::create_new(path.join(name))?.write_all(bytes)?;
+    match std::fs::create_dir(&path) {
+        Ok(()) => {}
+        Err(e) if e.kind() == ErrorKind::AlreadyExists =>
+            return Err("itl_sessions already exists, choose a different directory".into()),
+        Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
+    }
+    let write = || -> std::io::Result<()> {
+        for (name, bytes) in FILES {
+            std::fs::File::create_new(path.join(name))?.write_all(bytes)?;
+        }
+        Ok(())
+    };
+    if let Err(err) = write() {
+        let _ = std::fs::remove_dir_all(&path);
+        return Err(err.into());
     }
     println!("Wrote {} · Python 3.11+ · from itl_sessions import read_jsonl, compare", path.display());
     Ok(0)

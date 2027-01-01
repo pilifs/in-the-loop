@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from hashlib import sha256
 import json
+import math
 
 if __package__:
     from . import itl_claude, itl_codex
@@ -52,13 +53,21 @@ def _invalid(value):
     raise ValueError("non-finite number")
 
 
+def _float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("non-finite number")
+    return value
+
+
 def _rows(data, start, end):
     while start < end:
         stop = data.index(b"\n", start, end)
         if stop - start > _MAX_RECORD:
             raise ReadGap("record-too-large")
         try:
-            row = json.loads(data[start:stop].decode("utf-8"), object_pairs_hook=_object, parse_constant=_invalid)
+            row = json.loads(data[start:stop].decode("utf-8"), object_pairs_hook=_object,
+                             parse_constant=_invalid, parse_float=_float)
         except (ValueError, RecursionError):
             # Keep the physical line in the count. Never relay a decoder's exception or input text.
             row = None
@@ -94,7 +103,7 @@ def read_jsonl(client: str, session_id: str, data: bytes, *, stream: str, genera
         if (previous.stream != source or previous.snapshot.client != client
                 or previous.snapshot.session != session):
             raise ReadGap("different-source")
-        if previous.generation != generation:
+        if type(previous.generation) is not int or previous.generation != generation:
             raise ReadGap("different-generation")
         if previous.policy != rules:
             raise ReadGap("different-policy")
@@ -114,10 +123,10 @@ def read_jsonl(client: str, session_id: str, data: bytes, *, stream: str, genera
     end = data.rfind(b"\n") + 1
     if len(data) - end > _MAX_RECORD:
         raise ReadGap("record-too-large")
+    if (previous.snapshot.rows if previous else 0) + data.count(b"\n", start, end) > _MAX_ROWS:
+        raise ReadGap("too-many-rows")
     if previous is not None and start == end:
         return replace(previous, pending_bytes=len(data) - end)
-    if (previous.snapshot.rows if previous else 0) + data.count(b"\n", start) > _MAX_ROWS:
-        raise ReadGap("too-many-rows")
     digest.update(memoryview(data)[start:end])
     snapshot, hints = reader.decode(session_id, _rows(data, start, end), previous)
     return Reading(snapshot, source, generation, rules, reader.VERSION, end, digest.hexdigest(), len(data) - end, hints)

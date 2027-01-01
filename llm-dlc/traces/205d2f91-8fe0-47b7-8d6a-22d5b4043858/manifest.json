@@ -12,31 +12,36 @@
     "gemini-4-neon"
   ],
   "started": "2027-01-01T15:32:35Z",
-  "ended": "2027-01-01T16:29:51Z",
-  "duration_seconds": 3436,
+  "ended": "2027-01-01T17:44:38Z",
+  "duration_seconds": 7923,
   "stats": {
-    "turns": 2,
-    "api_calls": 115,
-    "tool_calls": 257,
-    "tool_errors": 13,
+    "turns": 3,
+    "api_calls": 158,
+    "tool_calls": 329,
+    "tool_errors": 15,
     "compactions": 1,
     "peak_context_tokens": 510965,
     "usage": {
-      "input_tokens": 780307,
-      "output_tokens": 179423,
-      "cache_read_input_tokens": 27659892,
+      "input_tokens": 1150780,
+      "output_tokens": 227282,
+      "cache_read_input_tokens": 38860282,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 121,
-    "Bash": 111,
-    "update_steps": 11,
-    "Edit": 6,
-    "manage_task": 6,
-    "schedule": 2
+    "Read": 149,
+    "Bash": 139,
+    "update_steps": 17,
+    "Edit": 11,
+    "manage_task": 7,
+    "schedule": 6
   },
   "files_touched": [
+    "core/engine/cli/src/main.rs",
+    "core/engine/cli/tests/adoption.rs",
+    "core/engine/python/itl_claude.py",
+    "core/engine/python/itl_jsonl.py",
+    "core/engine/python/test_sessions.py",
     "engine/python/itl_sessions.py",
     "factory/clients/session_tools.py",
     "factory/commands/sessions.py",
@@ -62,24 +67,24 @@
     {
       "index": 1,
       "started": "2027-01-01T16:17:10Z",
-      "ended": "2027-01-01T16:29:51Z",
-      "turns": 0,
-      "api_calls": 47,
+      "ended": "2027-01-01T17:44:38Z",
+      "turns": 1,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 230006,
-        "output_tokens": 50978,
-        "cache_read_input_tokens": 5815393,
+        "input_tokens": 600479,
+        "output_tokens": 98837,
+        "cache_read_input_tokens": 17015783,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 181080
+      "peak_context_tokens": 320631
     }
   ],
   "log": {
-    "sha256": "bc7e6222fde8738fddeb12a48f9651b1f1b28fbb633b7562d3c461eb18dd2421",
-    "bytes": 1885010,
-    "lines": 392,
+    "sha256": "f8eb6bd05d2241fe79f07ac3e6e9410866db9e540219e8190f1cc8ae41723836",
+    "bytes": 2273753,
+    "lines": 516,
     "gzip_bytes": null,
-    "cutId": "8d84bca7547284a29780600bb008bd38574ac59ca5496eb2ba6e762e4b2bc9dc",
+    "cutId": "4d1e59a6bc48dd23bb60eabb41e499fa4540992c581f65d28648403fa028fa10",
     "generation": 1,
     "stream": "205d2f91-8fe0-47b7-8d6a-22d5b4043858"
   },
@@ -100,6 +105,14 @@
       "summary": "Harden live session comparison checks, restrictions and counter deltas",
       "body": "Catch Unavailable when listing saved references in test sessions and reject --trace 0 with exit 2 before running git. Bind sync.services() to the caller's root in _permitted and fail closed on any non-public publication disposition (including unpublished). Check the shared .git directory and primary checkout in directory(), fail fast on a broken symlink in pin(), validate before['trace'] >= 1 before running git in check(), and report deltas for reportedFailures, helperTools and empty-snapshot.\n\nVerified in session-foundation-review on 1ce6af59: test_costs.py run --changed (run 38824fbec08241ca94fcd318eb26747a: 338/338 targets, 3584 tests executed, 13 skipped, 286/286 replays matched), factory test sessions s1-claude s1-codex (both unchanged), Ruff 3/3 clean, test_costs.py lint, doc_links.py --changed and retired.py check passed. The slower suite did not run.\n\n- Escapes none",
       "log_sha256": "bc7e6222fde8738fddeb12a48f9651b1f1b28fbb633b7562d3c461eb18dd2421"
+    },
+    {
+      "change_id": "usuyoquokptsymusyoytknxnrozxuyvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep incremental Claude gaps aligned with clean reads and harden JSONL and package export",
+      "body": "Sort Claude gaps stably by row number only (key=lambda gap: gap[0]) so multi-gap rows keep physical block order regardless of whether a prior start hint cleared, eliminating clean-vs-incremental read_jsonl divergence. Reject overflow non-finite JSON floats (e.g. 1e500) via parse_float, reject bool generation values in previous Readings, enforce _MAX_ROWS before the start == end shortcut, and bound the newline count to [start:end] instead of scanning pending tail bytes. In itl python --sessions, check itl_sessions.py with symlink_metadata (catching dangling symlinks), standardize AlreadyExists diagnostics, and remove the partial itl_sessions/ directory if writing fails so Python cannot import an incomplete namespace package.\n\nVerified in session-foundation-review on 869e3550: test_costs.py run --changed (run 05cecf03f337413b8f3feba3f6386459: 35 targets, 603 tests executed, 0 skipped, 293/293 replays matched, 24 Rust test binaries including adoption.rs 61/61), factory lint --changed (Ruff 3/3 clean, Clippy 1/1 clean), factory test sessions s1-claude s1-codex (both unchanged), test_costs.py lint, doc_links.py --changed and retired.py check passed. The slower suite did not run (3 tests over 0.2 s left for --slow).\n\n- Escapes esc-11171aed74c64b30bce648eb74e966ed esc-5cae719fd4a44022860bd8224b5ee53c esc-d8b0f5b53bf54b27966d30a4992e587e esc-f082243f5514459bb2f5136c7f54defc all five linked guards matched.",
+      "log_sha256": "f8eb6bd05d2241fe79f07ac3e6e9410866db9e540219e8190f1cc8ae41723836"
     }
   ],
   "logs": {
@@ -118,6 +131,15 @@
       "lines": 392,
       "gzip_bytes": null,
       "cutId": "8d84bca7547284a29780600bb008bd38574ac59ca5496eb2ba6e762e4b2bc9dc",
+      "stream": "205d2f91-8fe0-47b7-8d6a-22d5b4043858",
+      "generation": 1
+    },
+    "f8eb6bd05d2241fe79f07ac3e6e9410866db9e540219e8190f1cc8ae41723836": {
+      "url": null,
+      "bytes": 2273753,
+      "lines": 516,
+      "gzip_bytes": null,
+      "cutId": "4d1e59a6bc48dd23bb60eabb41e499fa4540992c581f65d28648403fa028fa10",
       "stream": "205d2f91-8fe0-47b7-8d6a-22d5b4043858",
       "generation": 1
     }

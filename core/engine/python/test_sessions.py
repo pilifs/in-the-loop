@@ -60,6 +60,13 @@ class CatchUp(unittest.TestCase):
         self.assertEqual(compare(last.snapshot)["counts"], {"native-only": 1})
         self.assertEqual(last, read(lines(HINT, OPEN, END)))
         self.assertEqual(first.snapshot.gaps, ((1, "unmodeled-call"),))
+        # Multi-gap rows keep physical block order whether or not a prior start hint cleared earlier.
+        mixed = dict(type="assistant", sessionId=SESSION, message=dict(content=[
+            dict(type="weird"), dict(type="tool_use", id="bad", name="")]))
+        resolved = read(lines(HINT, OPEN))
+        resumed = read(lines(HINT, OPEN, mixed), resolved)
+        self.assertEqual(resumed.snapshot.gaps, ((3, "unknown-record"), (3, "invalid-record")))
+        self.assertEqual(resumed, read(lines(HINT, OPEN, mixed)))
 
     def test_late_fork_evidence_withholds_prior_and_subsequent_effects(self):
         parent = read(lines(META, EFFECT), client="codex")
@@ -88,18 +95,20 @@ class CatchUp(unittest.TestCase):
                 read(raw, saved, **options)
         with self.assertRaisesRegex(ReadGap, "^different-decoder$"):
             read(data, replace(saved, decoder="older"))
+        with self.assertRaisesRegex(ReadGap, "^different-generation$"):
+            read(data, replace(saved, generation=True))
         with self.assertRaisesRegex(ReadGap, "^invalid-position$"):
             read(data, replace(saved, offset=-1))
         self.assertEqual(read(data, saved), read(data))
 
     def test_malformed_lines_keep_their_positions_without_disclosing_content(self):
-        bad = b'\n\xff\n[\n{"type":"system","type":"system"}\n{"type":"system","a":NaN}\n'
+        bad = b'\n\xff\n[\n{"type":"system","type":"system"}\n{"type":"system","a":NaN}\n{"type":"system","a":1e500}\n'
         raw = lines(HINT) + bad + lines(OPEN) + PRIVATE.encode()
         scope = dict(stream=PRIVATE, policy=PRIVATE)
         first = read(lines(HINT), **scope)
         last = read(raw, first, **scope)
-        self.assertEqual(last.snapshot.gaps, tuple((i, "invalid-record") for i in range(2, 7)))
-        self.assertEqual(last.snapshot.observations[0].row, 7)
+        self.assertEqual(last.snapshot.gaps, tuple((i, "invalid-record") for i in range(2, 8)))
+        self.assertEqual(last.snapshot.observations[0].row, 8)
         self.assertEqual(last.pending_bytes, len(PRIVATE))
         for result in (first, last):
             stored = json.dumps(asdict(result), ensure_ascii=False)
@@ -115,6 +124,9 @@ class CatchUp(unittest.TestCase):
         with patch.object(itl_jsonl, "_MAX_ROWS", 1):
             with self.assertRaisesRegex(ReadGap, "too-many-rows"):
                 read(small + small, saved)
+        with patch.object(itl_jsonl, "_MAX_ROWS", 0):
+            with self.assertRaisesRegex(ReadGap, "too-many-rows"):
+                read(small, saved)
         with patch.object(itl_jsonl, "_MAX_RECORD", 2):
             for suffix in (b"123", b"123\n"):
                 with self.assertRaisesRegex(ReadGap, "record-too-large"):

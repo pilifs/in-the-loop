@@ -4362,6 +4362,13 @@ fn exported_session_readers_work_without_a_checkout_hooks_or_a_provider() {
     assert!(!itl(here, &export).output().unwrap().status.success());
     assert!(!here.join("itl_sessions").exists());
     fs::remove_file(here.join("itl_sessions.py")).unwrap();
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(here.join("missing"), here.join("itl_sessions.py")).unwrap();
+        assert!(!itl(here, &export).output().unwrap().status.success());
+        assert!(!here.join("itl_sessions").exists());
+        fs::remove_file(here.join("itl_sessions.py")).unwrap();
+    }
 
     read(here, &export);
     let before = snapshot(here);
