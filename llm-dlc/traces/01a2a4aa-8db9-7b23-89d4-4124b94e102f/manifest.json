@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T19:26:44.871Z",
-  "duration_seconds": 772548,
+  "ended": "2027-01-01T20:05:19.376Z",
+  "duration_seconds": 774863,
   "stats": {
     "turns": 96,
-    "api_calls": 7557,
-    "tool_calls": 14359,
-    "tool_errors": 193,
+    "api_calls": 7628,
+    "tool_calls": 14495,
+    "tool_errors": 194,
     "compactions": 17,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 11326892,
-      "output_tokens": 2240013,
-      "cache_read_input_tokens": 2126425513,
+      "input_tokens": 11359417,
+      "output_tokens": 2249068,
+      "cache_read_input_tokens": 2145734375,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 6809,
-    "Bash": 6724,
+    "exec": 6867,
+    "Bash": 6789,
     "apply_patch": 457,
     "followup_task": 120,
     "send_message": 105,
-    "wait": 57,
+    "wait": 70,
     "spawn_agent": 53,
     "list_agents": 11,
     "send_message_to_user_async": 10,
@@ -627,24 +627,24 @@
     {
       "index": 17,
       "started": "2027-01-01T18:13:39.800Z",
-      "ended": "2027-01-01T19:26:44.871Z",
+      "ended": "2027-01-01T20:05:19.376Z",
       "turns": 0,
-      "api_calls": 299,
+      "api_calls": 370,
       "usage": {
-        "input_tokens": 254266,
-        "output_tokens": 54976,
-        "cache_read_input_tokens": 43574809,
+        "input_tokens": 286791,
+        "output_tokens": 64031,
+        "cache_read_input_tokens": 62883671,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256446
+      "peak_context_tokens": 288626
     }
   ],
   "log": {
-    "sha256": "ce2664e52c237319168d1932084ce00199acf6f9af3cd55e1e286309aecb48a5",
-    "bytes": 73727619,
-    "lines": 59589,
+    "sha256": "057ec9fa5b26f74cec951e7a64da2bd79b790966162d9533389a990169784063",
+    "bytes": 74091298,
+    "lines": 60076,
     "gzip_bytes": null,
-    "cutId": "50991f5d7fbe134075b3f8ae724e93916949a7af157c8c534848e04acd33acab",
+    "cutId": "073976546e4188028a2be2039d73829091fb6d1a6280b8e333fc9443e7f335af",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2113,6 +2113,14 @@
       "summary": "Move checks to build/checks and carry their code to isolated tools",
       "body": "Keep launchers, modes and historical lookup. Qualify test fixtures, address inputs under lib and use the example builder by name. Hash and mount the same accounting implementation at the established guest path. Inventory 4 carries the new code for future baselines without altering prior inventories or frozen records.\n\nThe five previously failing files passed 104 selected cases and 55 passed after qualifying fixture imports. Three organic inventory checks passed. Isolated operator and worker imports resolved the accounting helper, and exports from inventories 3 and 4 loaded their own code. No redraw of the refused quick-only series.",
       "log_sha256": "ce2664e52c237319168d1932084ce00199acf6f9af3cd55e1e286309aecb48a5"
+    },
+    {
+      "change_id": "kutkntmpxmpmulsullrusqtozvuutzon",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Include the build initializer in the Pairs launcher fixture",
+      "body": "The fixture uses the real factory initializer in a temporary repository. Include the source defining ROOT too, so importing the landed files works without access to the surrounding checkout. The launcher itself is unchanged.\n\nThe isolated import failed without build and succeeded with the copied file. Two focused cases and all 42 selected quick tests passed. All 294 saved cases matched. Three launch scenarios were filtered, including both affected guards.",
+      "log_sha256": "057ec9fa5b26f74cec951e7a64da2bd79b790966162d9533389a990169784063"
     }
   ],
   "logs": {
@@ -3634,6 +3642,15 @@
       "lines": 59589,
       "gzip_bytes": null,
       "cutId": "50991f5d7fbe134075b3f8ae724e93916949a7af157c8c534848e04acd33acab",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "057ec9fa5b26f74cec951e7a64da2bd79b790966162d9533389a990169784063": {
+      "url": null,
+      "bytes": 74091298,
+      "lines": 60076,
+      "gzip_bytes": null,
+      "cutId": "073976546e4188028a2be2039d73829091fb6d1a6280b8e333fc9443e7f335af",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
