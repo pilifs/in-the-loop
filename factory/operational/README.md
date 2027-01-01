@@ -1,6 +1,6 @@
 # Recorded job actions, specifications and receipts
 
-The watcher and keeper record observations and clears in the [writer ledger](../briefs/writer_attention.py).
+The watcher and keeper record observations and clears in the [writer ledger](../../build/orchestration/queue/writer_attention.py).
 A job can have several outstanding problems. A clear resolves a particular observation. A recurrence gets a new
 observation ID. A clear says nothing about whether the job passed, and silence says nothing about unrecorded work.
 

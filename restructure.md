@@ -113,7 +113,7 @@ or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-r
 | H2.1 | Done | B1.3.3 | [Prepare the readers](#moving-agent-execution) for both places and move nothing. Name the `rules` folders of pairs and campaigns in the [table](build/libs/layout.py). Teach the restart lists, small copies, recording check, kept plans, viewer and area map. Let the [rehearsal](factory/services/rehearse_move.py) ask about each of them. | INK and in-r · `ink-q326` · `fc21d329c8f7`, repairs `78dd23c1f757` and `25fc5a53a4f9` · [questions](factory/services/rehearse_readers.py) and [guide](factory/README.md#rehearse-one-place-of-a-split-folder) · 13 trial moves in a row pass · `feature-loop.sh` is left to C2 |
 | H2.2 | Done | H2.1 | Name the full package in the imports between the modules of pairs and campaigns. The commit that moves a folder adjusts the modules that count folders. Files that are started by path keep their own start. Behavior stays the same. | INK and in-r · `f0fa9e483460` · 475 relative imports |
 | H2.3 | Ready | H2.1, H1.9, C2, A2 | `factory/clients` is now [build/orchestration/clients](build/orchestration/clients/), with its provider declarations and their paths in the [catalog](.itl/plugins.toml). The old names forward. | INK and in-r · `ink-q326` · done when it has landed and the services that read it have taken it over · [limits](#moving-agent-execution) |
-| H2.4 | Waiting | H2.3 | Move only the queue's files of [factory/briefs](factory/briefs/) to `build/orchestration/queue/`, with the queue's schema and the viewer's kept cases. | INK and in-r · [limits](#moving-agent-execution) · hand over a `next` in a made-up checkout and read a queue saved before the move |
+| H2.4 | Ready | H2.3 | The queue's files of `factory/briefs` are now [build/orchestration/queue](build/orchestration/queue/), with the queue's schema and the viewer's kept cases. The old names forward. | INK and in-r · `ink-q326` · done when it has landed and the services that read it have taken it over · [limits](#moving-agent-execution) |
 | H2.5 | Waiting | H2.4 | Move only the files of a run to `build/orchestration/runs/`. Queue and runs import each other, so the old names must work in both directions between H2.4 and H2.5. | INK and in-r · [limits](#moving-agent-execution) · run the loop with a stand-in through a cycle end, a stop and a restart · `test_single_run` is the proof that [the loop](llm-dlc/tools/feature-loop.sh) doesn't read the cycle rule from the old file. It runs that text, and a forward would end every run after its first cycle. C2 changes this · `test_session_costs` counts folders and changes with the move |
 | H2.6 | Waiting | H2.2, H2.5 | Move only the pairs' files of [factory/rules](factory/rules/) to `build/orchestration/pairs/rules/`. | INK and in-r · [limits](#moving-agent-execution) · the queue and the job runner must still list all of them · `test_pair_briefing_requests` reads `pair_briefing_script.py` by its path and changes with it |
 | H2.7 | Waiting | H2.6 | Move only the campaigns' files of `factory/rules` to `build/orchestration/campaigns/rules/`. | INK and in-r · [limits](#moving-agent-execution) |
@@ -374,7 +374,7 @@ started from its result. Without that none of the split folders passed.
 **What a passing rehearsal still missed.** An old name that forwards helps an import only. H2.1 closes these gaps and adds them to the rehearsal.
 
 - **Restart lists.** 21 names exist in both `rules` and `services`, so the rules need a folder of their own. The table names only the
-  parents. The [queue](factory/briefs/brief_queue.py) and the [job runner](jobs/pipeline.py) then no longer notice a change in 31 files.
+  parents. The [queue](build/orchestration/queue/brief_queue.py) and the [job runner](jobs/pipeline.py) then no longer notice a change in 31 files.
 - **Reading a file as text.** The [loop](llm-dlc/tools/feature-loop.sh) reads the cycle rule from its file and would get only the forward.
   The [recording check](llm-dlc/tools/managed_recording.py) no longer finds the client.
 - **Starting a module.** `python3 -m OLD.NAME` of a plain forward does nothing and exits zero. A module that is started needs a forward that starts it.
@@ -579,7 +579,7 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 **B1 · Preserve approval.** The [artifact path](factory/briefs/brief_artifacts.py) appears in both
 settings and the body covered by the [definition digest](factory/briefs/durable_brief.py). Keep
 existing approved artifacts at their recorded paths. Use the new root for new definitions after
-cutover. Teach [historical reads](factory/briefs/brief_read.py), [queue snapshots](factory/briefs/brief_queue.py)
+cutover. Teach [historical reads](factory/briefs/brief_read.py), [queue snapshots](build/orchestration/queue/brief_queue.py)
 and [merge checks](factory/landing/writer_workspace.py) both layouts first. Check conflicting edits to
 the same brief across roots. Refuse a missing pinned file even if a namesake exists under the other root.
 
@@ -626,7 +626,7 @@ parsing from the client launch and the queue remains a task of its own. The [rec
 the other shared helpers, because the runner reads it too.
 
 **The cutover of the data.** One commit changed `INBOX` and `ACCEPTED`. With only the inbox changed, a draft that is carried over
-would have kept its old preview. [`add`](factory/briefs/brief_queue.py) refuses a file from either inbox.
+would have kept its old preview. [`add`](build/orchestration/queue/brief_queue.py) refuses a file from either inbox.
 
 1. A program can't carry the drafts over, because Git ignores both inboxes. The watcher does it around the landing, and compares every file.
 2. A file that stays in `briefs/inbox/` or is dropped there later is read by nobody. `intake list` and the watcher's notice say how many lie there, without names.
@@ -838,7 +838,7 @@ Pelican resolves to eight, the configured workflow to six and its explicit previ
 stays at twelve. The eight-entry override is a test case only. Preserve today's twelve for both pilot readers.
 
 This builds on [question defaults](core/engine/cli/README.md#declare-a-question) and
-[queue settings with recorded origins](factory/briefs/queue_settings.py). Keep their current semantics through
+[queue settings with recorded origins](build/orchestration/queue/queue_settings.py). Keep their current semantics through
 adapters, including kind selection, explicit-only fields and durable amendments. Machine limits, source
 permissions, disclosure, operator grants and required writer checks remain independent constraints.
 A lower level cannot waive them. A later invocation cannot reinterpret an admitted brief.
@@ -958,7 +958,7 @@ new explanation for extra metadata. Here are controls observed at `3dcfb27ded90`
 
 Keep four facts distinct in the answer. A provider can be listed, support a request, have the required
 tools installed and be authorized for that particular role. Only the host can establish the last fact.
-Check [durable brief validation](factory/briefs/durable_brief.py), [queue settings](factory/briefs/queue_settings.py),
+Check [durable brief validation](factory/briefs/durable_brief.py), [queue settings](build/orchestration/queue/queue_settings.py),
 [review selection](factory/briefs/run_record.py) and [run startup](factory/briefs/single_run.py) against
 the same requests. Include unknown clients, unmapped models, conflicting settings and stored bindings.
 Save representative inputs and expected decisions as replays. Resolve each difference before switching callers. No live calls are needed.

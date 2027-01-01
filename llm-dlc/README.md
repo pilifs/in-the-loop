@@ -123,7 +123,7 @@ llm-dlc/
                                     folder (landings.jsonl): the wait for the writer apart, each stage once, what no
                                     stage accounts for; `landing_timing.py [RUN ...]` reads them and names the slowest
                                     stage; test_landing_timing.py tests it on a made-up clock
-  ../factory/briefs/queue_keeping.py  the verification queue as a run's watcher keeps it: collects and commits what is
+  ../build/orchestration/queue/queue_keeping.py  the verification queue as a run's watcher keeps it: collects and commits what is
                                     back, starts the runner when jobs wait; test_queue_keeping.py tests it
   tools/agent_client.py             the client boundary of a loop's turn: starts, resumes and compacts a Codex turn and
                                     prints the stream the loops read from Claude Code (code: build/orchestration/clients/);
@@ -404,7 +404,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   The watcher stops it if it drifts into claims, examples or library code. The first one (2026-11-22, the Spring and
   Java data brief) took two cycles, and the domain agent then scored the whole brief in its first cycle without
   fetching anything.
-- **A queue of briefs** ([`tools/brief_queue.py`](../factory/briefs/brief_queue.py)). Domain runs follow their queue turns.
+- **A queue of briefs** ([`tools/brief_queue.py`](../build/orchestration/queue/brief_queue.py)). Domain runs follow their queue turns.
   [Early setup](early-setup.md) allows an explicitly selected future brief to prepare privately.
   The watcher accepts the handoff by name and the queue lands it when the brief is due. The queue is data: `llm-dlc/loop-summaries/queue.json`,
   with changes logged in `loops/queue-journal/` after the frozen `loops/queue.jsonl`.

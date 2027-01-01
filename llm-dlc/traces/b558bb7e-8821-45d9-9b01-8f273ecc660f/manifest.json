@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T23:51:59.308Z",
-  "duration_seconds": 27461,
+  "ended": "2027-01-01T23:57:49.125Z",
+  "duration_seconds": 27810,
   "stats": {
     "turns": 26,
-    "api_calls": 536,
-    "tool_calls": 659,
+    "api_calls": 541,
+    "tool_calls": 665,
     "tool_errors": 9,
     "compactions": 4,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1214,
-      "output_tokens": 746363,
-      "cache_read_input_tokens": 182812078,
-      "cache_creation_input_tokens": 2413667
+      "input_tokens": 1226,
+      "output_tokens": 753514,
+      "cache_read_input_tokens": 184162420,
+      "cache_creation_input_tokens": 2435753
     }
   },
   "tools": {
-    "Bash": 620,
-    "SendMessage": 25,
+    "Bash": 625,
+    "SendMessage": 26,
     "TaskStop": 5,
     "ToolSearch": 5,
     "Write": 2,
@@ -101,24 +101,24 @@
     {
       "index": 4,
       "started": "2027-01-01T23:21:51.632Z",
-      "ended": "2027-01-01T23:51:59.308Z",
+      "ended": "2027-01-01T23:57:49.125Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 58537,
-        "cache_read_input_tokens": 8232825,
-        "cache_creation_input_tokens": 240364
+        "input_tokens": 106,
+        "output_tokens": 65688,
+        "cache_read_input_tokens": 9583167,
+        "cache_creation_input_tokens": 262450
       },
-      "peak_context_tokens": 261915
+      "peak_context_tokens": 284003
     }
   ],
   "log": {
-    "sha256": "900a7594ddc25460154a683697beb3a887695f86d521bcddae77ed61d2de012d",
-    "bytes": 6147963,
-    "lines": 5518,
+    "sha256": "ec8adc5343a8413602a3fffff71998997ef900a7db171a96a957dc7c7a666427",
+    "bytes": 6216804,
+    "lines": 5572,
     "gzip_bytes": null,
-    "cutId": "a574cbf916694a8bb974b7213d3e9c1228d28eb87d84df5e92307e024e5b07c0",
+    "cutId": "c575817bba776c875f509d32bdac2315c2313abd1bb3195d5095ba676a8c0b8d",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -395,6 +395,14 @@
       "summary": "Keep the old names of moved programs short",
       "body": "The border check allows at most 13 lines in a file that only keeps an old name. The form that the rehearsal writes for a module with a start of its own had 13, and a file that is started by its path gets one more for its first line. So two old names of H2.3 had 14 lines, and the move failed in the watcher's full run (esc-c5ee7ccad25d4ddca19a4cb4ac408227, recorded before the repair).\n\nThe form has one empty line less now. What it does is unchanged. The limit of the border check is unchanged too.\n\nA new fast test asks for the length of all four forms, because the border check is too slow for a quick run.\n\nVerified with the new test, which failed before, 46 affected test files and all saved cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "900a7594ddc25460154a683697beb3a887695f86d521bcddae77ed61d2de012d"
+    },
+    {
+      "change_id": "swzozymnxyznkqlylktwtpwusrovnyuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the queue to build/orchestration/queue",
+      "body": "The brief queue, its settings, order and state, the early setups and the keeper of the jobs move from factory/briefs to build/orchestration/queue. This is H2.4 of the restructure. The files of a run stay where they are until H2.5.\n\nEvery old module name forwards. The queue's schema and the kept cases of the viewer are at the new place only, and their readers ask for both places. All links name the new place.\n\nTwo tests read a file by its fixed path and follow it. One compares the fields of the queue with the schema. The other changes the queue's own code in a made-up checkout and lets a next hand over to it.\n\nVerified with the affected test files, all saved cases, borders, lint and links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec8adc5343a8413602a3fffff71998997ef900a7db171a96a957dc7c7a666427"
     }
   ],
   "logs": {
@@ -692,6 +700,15 @@
       "lines": 5518,
       "gzip_bytes": null,
       "cutId": "a574cbf916694a8bb974b7213d3e9c1228d28eb87d84df5e92307e024e5b07c0",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "ec8adc5343a8413602a3fffff71998997ef900a7db171a96a957dc7c7a666427": {
+      "url": null,
+      "bytes": 6216804,
+      "lines": 5572,
+      "gzip_bytes": null,
+      "cutId": "c575817bba776c875f509d32bdac2315c2313abd1bb3195d5095ba676a8c0b8d",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

@@ -47,7 +47,7 @@ A person's reason for a decision can hold U+2028, U+2029 or U+0085, for example 
 | `queue_history.py` on a saved log | stopped with an error | reads it |
 | Recovery of a plan from before the log was a folder | could add the decision again | finds it |
 
-`journal_lines` in [`queue_state.py`](../../factory/briefs/queue_state.py) now ends a record only at LF, CRLF or CR. Nothing on disk has to be repaired.
+`journal_lines` in [`queue_state.py`](../../build/orchestration/queue/queue_state.py) now ends a record only at LF, CRLF or CR. Nothing on disk has to be repaired.
 The recovery and the lone CR were the reviewer's findings.
 
 ## Checks

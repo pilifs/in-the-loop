@@ -16,7 +16,7 @@ runner lookup replaced. No job is submitted or run.
 | Same request after an unrelated job changed | Recorded the unrelated job | Recorded all three jobs of the named change |
 
 The [commit command](../../factory/older/sync_commands/commit.py) returned through
-the stand-in writer without a direct nudge. The [keeper](../../factory/briefs/queue_keeping.py)
+the stand-in writer without a direct nudge. The [keeper](../../build/orchestration/queue/queue_keeping.py)
 independently nudged once for waiting work with an active runner. The previous
 [guide](../../verification/README.md#for-the-agent-managing-the-pipeline) attributed
 every announcement to the commit command. It now distinguishes these routes.

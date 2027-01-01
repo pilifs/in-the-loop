@@ -214,24 +214,24 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 KNOWN = {(user, name) for line in """
     checkpoint: factory.landing.writer_publication factory.landing.writer_workspace
     planning.intake.brief_intake: brief_lifecycle factory_events intake_events
-    factory.briefs.early_dispatch: recording_archive
+    build.orchestration.queue.early_dispatch: recording_archive
     planning.intake.intake_delivery: intake_events
-    factory.briefs.preparation_upgrade: recording_archive
+    build.orchestration.queue.preparation_upgrade: recording_archive
     factory.briefs.single_run: factory.older.sync recording_archive run_events
-    factory.briefs.upcoming_work: queue_events
-    factory.briefs.writer_upcoming: factory.services.writer_backlog
+    build.orchestration.queue.upcoming_work: queue_events
+    build.orchestration.queue.writer_upcoming: factory.services.writer_backlog
     build.orchestration.clients.agent_client: client_events factory.briefs.tool_time loop_events
     factory.landing.commit_writer: writer_events
-    factory.landing.landing: factory.briefs.queue_state
-    factory.landing.merge_resolution: factory.briefs.queue_state
+    factory.landing.landing: build.orchestration.queue.queue_state
+    factory.landing.merge_resolution: build.orchestration.queue.queue_state
     factory.landing.prune_workspaces: recording_archive
-    factory.landing.writer_commit: factory.briefs.keeper_receipts factory.older.sync factory.older.sync_commands.writer
-    factory.landing.writer_effects: factory.briefs.writer_attention factory.briefs.writer_polls factory.briefs.writer_runs
+    factory.landing.writer_commit: build.orchestration.queue.keeper_receipts factory.older.sync factory.older.sync_commands.writer
+    factory.landing.writer_effects: build.orchestration.queue.writer_attention build.orchestration.queue.writer_polls factory.briefs.writer_runs
     factory.landing.writer_effects: finding_disclosure writer_projections writer_reviews
-    factory.landing.writer_maintenance: factory.briefs.queue_keeping
-    factory.landing.writer_shadow: factory.briefs.queue_state
-    factory.landing.writer_workspace: planning.briefs.durable_brief factory.briefs.early_setup factory.briefs.queue_order
-    factory.landing.writer_workspace: factory.briefs.queue_state factory.briefs.run_record factory.older.sync
+    factory.landing.writer_maintenance: build.orchestration.queue.queue_keeping
+    factory.landing.writer_shadow: build.orchestration.queue.queue_state
+    factory.landing.writer_workspace: planning.briefs.durable_brief build.orchestration.queue.early_setup build.orchestration.queue.queue_order
+    factory.landing.writer_workspace: build.orchestration.queue.queue_state factory.briefs.run_record factory.older.sync
     factory.landing.writer_workspace: factory.older.sync_commands.writer
     finding_workflow: factory.older.sync
     job_events: project_evidence
@@ -246,7 +246,7 @@ KNOWN = {(user, name) for line in """
     publication_guard.gates: factory.landing.writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
-    review_candidates: factory.briefs.queue_state
+    review_candidates: build.orchestration.queue.queue_state
     trace_uploader: factory.landing.writer_workspace
     viewer_export.disclosure: factory.older.sync
     viewer_export.readers: factory.older.sync

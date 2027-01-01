@@ -26,7 +26,7 @@ The [finding](../../verification/findings.md#vf-121-every-change-to-shared-state
 remains open. The user made two decisions on 25 December 2026.
 
 * **Accept concurrent direct resolution.** Two direct `resolve` calls can stage duplicate drafts.
-  The [keeper](../../factory/briefs/queue_keeping.py) still takes the workspace writer lock, refreshes
+  The [keeper](../../build/orchestration/queue/queue_keeping.py) still takes the workspace writer lock, refreshes
   its view and checks the admitted paths.
 * **Serialize delegation changes across checkouts.** In a disposable fixture one checkout turned
   delegation off while another was preparing a new grant. The older update enabled it again.
