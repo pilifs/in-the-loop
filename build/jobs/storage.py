@@ -24,10 +24,15 @@ AREAS = ("projects", "inputs", "work", "scratch", "staging", "recycle")
 # A dot cannot start an allocation owner. This one private store moves with work.
 EXPORT_BUNDLES = Path("work/.repository-bundles/v1")
 GRACE = 14 * 86400  # the v1 default, also used by historical rehearsal jobs
+HERE = Path(__file__).resolve().parent
+CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
 
 
 def grace_period():
-    return json.loads(Path(__file__).with_name("storage-policy.json").read_bytes())["graceDays"] * 86400
+    """Read when it is needed, so a runner of the code before a move reads it after the move too. It stays in jobs/."""
+    return json.loads((CHECKOUT / "jobs/storage-policy.json").read_bytes())["graceDays"] * 86400
+
+
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,199}\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
 

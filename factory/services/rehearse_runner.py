@@ -141,8 +141,9 @@ def landing(before, after, tmp):
 DOOR = """import json, pathlib, shutil, subprocess, sys, tempfile
 root, later = pathlib.Path.cwd(), pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(root / "jobs"))
-import readiness, sandbox
+import readiness, sandbox, storage
 def opens():
+    storage.grace_period()    # it reads the storage policy each time
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         (folder / "closed.json").write_text(json.dumps({"staged": [], "held": [], "log": None}))
@@ -160,7 +161,7 @@ print(json.dumps([*answers, opens()]))
 
 
 def door(before, after, tmp):
-    """A job behind a repository door that runs while the files change, in both directions. Its sandbox shows the folder of the door alone."""
+    """What a runner opens late, while the files change, in both directions. The sandbox of a job shows the folder of the door alone."""
     found = []
     for root, later in ((before, after), (after, before)):
         here = tmp / "door"
@@ -210,7 +211,7 @@ def rehearse(repo, rev, before_rev=None):
         }
         if before_rev:    # the bytes are the moving commit's own question. Others may have changed a module since
             del checks["moved files keep their bytes"]
-        checks["a repository door opens in the sandbox, also while the move lands or is taken back"] = door(before, after, tmp)
+        checks["a repository door opens in the sandbox and the storage policy is read, also while the move lands or is taken back"] = door(before, after, tmp)
         checks |= landing(before, after, tmp)
     return dict(folder="the job runner", place=NEW, rev=selected.sha, base=base.sha, files=len(moved), names=len(names), commands=len(commands), checks=checks,
                 ok=all(answer is True for answer in checks.values()), byHand=[])

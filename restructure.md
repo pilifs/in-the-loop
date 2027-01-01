@@ -439,13 +439,14 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
   proofs. A forward in their place would make finished evidence look out of date. Their move needs a key that reads both places.
 - **The [profiles](jobs/profiles/README.md) stay too.** Requests, records and proposals name them by path, and the queue reads them there.
 - The tests of the moved modules stay beside the runner's tests, whose fixtures they share. They stay in `jobs/` for now.
+- **The [list of actions](factory/actions.md) names a function by its file.** Seven rows still named `jobs/setup.py` after the landing. A quick check now refuses an old name there.
 - The adapter left no old name. The runner finds it, and nothing else loaded it by its path.
 - **A copy that takes `jobs/` needs the project's folder too.** Three copies lacked it: the metrics pages, the workflow replay and the rehearsals
   of the folders still to move. [A test](factory/test_service_places.py) compares four such lists with the old names.
 
 #### A2.4: the runner moves and hands over
 
-58 modules, three job types and the storage policy are in [`build/jobs/`](build/jobs/pipeline.py). Every old name in `jobs/` stays, as a command and as an import.
+58 modules and three job types are in [`build/jobs/`](build/jobs/pipeline.py). Every old name in `jobs/` stays, as a command and as an import.
 
 - **The readers came first.** A trial of `8283a08604f1` lost 14 modules and loaded five twice. They counted the folders above them, or put their own
   folder on the search path. Now each finds the checkout from either place and asks for its neighbours by the one name in `jobs/`.
@@ -453,7 +454,7 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 - **A running runner hands over by itself.** It sees the new code after a landing, waits until nothing runs, and becomes that code as the same process. It starts again
   by its public name `jobs/pipeline.py`, by which the memory limiter knows it. Taking the move back works the same way.
 - **What stays in `jobs/`.** [`archives`](jobs/archives.py), [`lean`](jobs/lean.py) and [`project_inputs`](jobs/project_inputs.py), whose content is in the keys of prepared tasks and registered proofs.
-  The [schemas](jobs/schema/job-format.json), because a runner of an older line reads the level of the job format there, and a data file leaves no old name behind.
+  The [schemas](jobs/schema/job-format.json) and the [storage policy](jobs/storage-policy.json). A runner that started on older code still reads them there, and a data file leaves no old name behind.
   [`door`](jobs/door.py), which a sandbox shows with its folder alone. A job that runs during the landing would find only an old name there.
   The units in `jobs/systemd/`, the guides, the profiles and the tests.
 - **Services.** The units start old names. The installed copy changes only when the operator installs again.

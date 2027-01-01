@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T21:10:54.420Z",
-  "duration_seconds": 825248,
+  "ended": "2027-01-01T21:19:23.425Z",
+  "duration_seconds": 825757,
   "stats": {
     "turns": 166,
-    "api_calls": 3207,
-    "tool_calls": 4115,
+    "api_calls": 3218,
+    "tool_calls": 4128,
     "tool_errors": 55,
     "compactions": 35,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6842,
-      "output_tokens": 5209560,
-      "cache_read_input_tokens": 1042277300,
-      "cache_creation_input_tokens": 18299768
+      "input_tokens": 6870,
+      "output_tokens": 5224023,
+      "cache_read_input_tokens": 1044537413,
+      "cache_creation_input_tokens": 18342576
     }
   },
   "tools": {
-    "Bash": 4033,
+    "Bash": 4044,
     "TaskStop": 29,
-    "ToolSearch": 22,
-    "SendMessage": 12,
+    "ToolSearch": 23,
+    "SendMessage": 13,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -542,24 +542,24 @@
     {
       "index": 35,
       "started": "2027-01-01T21:06:09.503Z",
-      "ended": "2027-01-01T21:10:54.420Z",
+      "ended": "2027-01-01T21:19:23.425Z",
       "turns": 0,
-      "api_calls": 8,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 12907,
-        "cache_read_input_tokens": 1202208,
-        "cache_creation_input_tokens": 162791
+        "input_tokens": 44,
+        "output_tokens": 27370,
+        "cache_read_input_tokens": 3462321,
+        "cache_creation_input_tokens": 205599
       },
-      "peak_context_tokens": 184342
+      "peak_context_tokens": 227150
     }
   ],
   "log": {
-    "sha256": "abc7cf249b9d40238688739f218834062ca8aa51cf63bd52fc4d11f2d12d6523",
-    "bytes": 39578326,
-    "lines": 32976,
+    "sha256": "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561",
+    "bytes": 39696905,
+    "lines": 33082,
     "gzip_bytes": null,
-    "cutId": "428bca128711954e35157b05a31d6b8477b18638ab7a58c2847299bc44df75e9",
+    "cutId": "01d6525b84030dce62278c05f60752b4680f6808b8e9cf774b2e5d51bda2ee4c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2804,6 +2804,14 @@
       "summary": "Leave the repository door in jobs/",
       "body": "A task behind a repository door sees the folder of door.py alone in its sandbox. With the door moved, a setup job that runs during the landing found only an old name there, and its next round failed. The same happened when the move was taken back. The door needs nothing but the standard library, so it stays in jobs/, and the runner names it there from either place.\n\nThe rehearsal opens the door in the real sandbox while the files change, in both directions. It stops on the revision before this one. With --before it no longer compares bytes, which only the moving commit can answer for.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "abc7cf249b9d40238688739f218834062ca8aa51cf63bd52fc4d11f2d12d6523"
+    },
+    {
+      "change_id": "typrpylxrvzspvzktsvwsnpurzyywxpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name each function's present file in the list of actions",
+      "body": "72 rows of factory/actions.md named a file in jobs/ that is only an old name now: seven since the setup tool moved with A2.3, the rest with the runner. The check of that list takes over 0.2 s, so no quick run had it. A quick check now refuses an old name there, and the escape is recorded.\n\nThe storage policy stays in jobs/, as the schemas do. A runner that started before the move reads it when it finishes an interrupted release, and would have found no file. The rehearsal reads it while the files change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561"
     }
   ],
   "logs": {
@@ -4982,6 +4990,15 @@
       "lines": 32976,
       "gzip_bytes": null,
       "cutId": "428bca128711954e35157b05a31d6b8477b18638ab7a58c2847299bc44df75e9",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561": {
+      "url": null,
+      "bytes": 39696905,
+      "lines": 33082,
+      "gzip_bytes": null,
+      "cutId": "01d6525b84030dce62278c05f60752b4680f6808b8e9cf774b2e5d51bda2ee4c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

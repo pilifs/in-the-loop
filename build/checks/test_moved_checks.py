@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,13 @@ class Places(unittest.TestCase):
                 for path in (OLD, NEW):
                     (Path(tmp) / path).unlink()
             self.assertEqual(run_evidence.recorded_path(tmp, OLD), OLD)
+
+    # guards: esc-efe216ec41744d95b71a279156e9080d
+    def test_the_list_of_actions_names_the_file_that_holds_the_function(self):
+        root = Path(__file__).resolve().parents[2]
+        named = set(re.findall(r"\| `(\S+)` `\w+` \|", (root / "factory/actions.md").read_text()))
+        self.assertIn("build/jobs/pipeline.py", named)
+        self.assertEqual({file: new for file in named for new in layout.places(file)[1:] if (root / new).is_file()}, {})    # an old name holds no function
 
 
 class Recorded(unittest.TestCase):

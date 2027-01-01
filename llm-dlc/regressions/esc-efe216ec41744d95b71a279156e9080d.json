@@ -1,0 +1,40 @@
+{
+  "id": "esc-efe216ec41744d95b71a279156e9080d",
+  "date": "2027-01-01",
+  "head": "8ded5f34435e84b5184c1938642ce1cebab530d3",
+  "firstFailure": "951e578abadc4f8f7f7c6a8dc48efc91a191eb56",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Job tooling maintainers",
+  "component": "List of actions",
+  "paths": [
+    "factory/actions.md",
+    "projects/java-proof-workflow/workloads"
+  ],
+  "evidence": "restructure.md#a23-the-java-side-moves-and-its-keys-stay",
+  "symptom": "On the integrated line the check of the list of actions failed. Seven rows named jobs/setup.py, which holds no function since its move.",
+  "expected": "Each row of the list of actions names the file that holds the function.",
+  "invariant": "The list of actions names no file that is only an old name of a moved one.",
+  "cause": "The move left an old name at jobs/setup.py. The list names a file and a function in two code spans, which neither the link check nor a search for an import sees.",
+  "miss": "selection",
+  "whyMissed": "The check that reads the list takes over 0.2 s, so a quick run leaves it out. The move didn't touch the list or its check.",
+  "lesson": "After a move, look for lists that name a function by file and name. Say of a quick run which checks of a file it left out.",
+  "gap": "The guard sees a file that has moved. That the function exists in the named file is checked by the slower test only.",
+  "next": "Run factory/test_commands.py in full on the integrated line after every folder move.",
+  "settledBy": "factory/test_commands.py passes in full on the integrated line.",
+  "guards": [
+    {
+      "selector": "build/checks/test_moved_checks.py::Places.test_the_list_of_actions_names_the_file_that_holds_the_function",
+      "strategy": "deterministic test",
+      "claim": "The list of actions names no file that is only an old name of a moved one.",
+      "control": "On the version before the fix the test names jobs/setup.py and its place in the project.",
+      "reason": "It compares the named files with the table of moves in this checkout and takes a few milliseconds.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#a23-the-java-side-moves-and-its-keys-stay"
+      }
+    }
+  ]
+}
