@@ -1,0 +1,41 @@
+{
+  "id": "esc-e0f27b57563c43909e91d4a97559a65c",
+  "date": "2027-01-01",
+  "head": "4c73c7e0aeaf2d3674de72bf010cad42f195edd7",
+  "firstFailure": "0398740ff1139831d99dbfb1222cf0d3d3198b7a",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Workflow replay maintainers",
+  "paths": [
+    "verification/replay/replay_workflows.py",
+    "factory/base/decided.py",
+    "build/libs/decided.py"
+  ],
+  "component": "Workflow replay",
+  "evidence": "verification/replay/README.md#workflow-replay",
+  "symptom": "The isolated replay stopped before its first comparison. The old decided module could not import build.libs.",
+  "expected": "The isolated worker starts and compares all 24 cases on either side of the move.",
+  "invariant": "A source mount that includes a forward must include its target.",
+  "cause": "The replay mounted factory and lib/tools without the new build packages.",
+  "miss": "test left out",
+  "whyMissed": "The quick-only preview refused the series before its workflow replay could start.",
+  "lesson": "Exercise the workflow replay separately when a move changes an import in the sandbox.",
+  "gap": "An integrated receipt is pending.",
+  "next": "Check the workflow guard in the next integrated run.",
+  "settledBy": "The integrated workflow replay matches the reviewed baseline.",
+  "guards": [
+    {
+      "selector": "verification/test_workflow_replay.py::WorkflowReplay.test_workflow_records_match_the_reviewed_baseline",
+      "strategy": "deterministic test",
+      "claim": "The isolated worker can import the moved source and match every command.",
+      "control": "Old checkouts still replay without a build package.",
+      "reason": "The namespace has a different import path from the host.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/replay/README.md#workflow-replay"
+      }
+    }
+  ]
+}

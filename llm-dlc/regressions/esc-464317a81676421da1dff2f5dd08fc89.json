@@ -1,0 +1,38 @@
+{
+  "id": "esc-464317a81676421da1dff2f5dd08fc89",
+  "date": "2027-01-01",
+  "head": "18a45ff7eceb8798e951fe5aeecd1067596ecb26",
+  "firstFailure": "18a45ff7eceb8798e951fe5aeecd1067596ecb26",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Viewer snapshot maintainers",
+  "paths": [
+    "llm-dlc/tools/viewer_snapshot/snapshot_inventory.py",
+    "llm-dlc/tools/test_viewer_snapshot.py",
+    "build/libs/brief_paths.py",
+    "build/libs/layout.py"
+  ],
+  "component": "Viewer snapshot resume",
+  "evidence": "factory/README.md#rehearse-the-base-move",
+  "symptom": "In a synthetic read at the first handoff, changing the bytes of either moved reader alone left the resume digest unchanged. Changing the layout forward did change it.",
+  "expected": "A change to either reader must invalidate the saved input, even if the old imports stay unchanged.",
+  "invariant": "Snapshot resume binds the implementations of its readers.",
+  "cause": "After the base move the two tracked paths became forwarding modules.",
+  "miss": "missing scenario",
+  "whyMissed": "Import parity does not exercise a later edit to the implementation.",
+  "lesson": "Check readers of source bytes independently of callers importing old names.",
+  "gap": "No integrated receipt for the reader change.",
+  "next": "Check the snapshot resume guard after integration.",
+  "settledBy": "A first pass on the integrated line detects both implementation edits and accepts unchanged inputs.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_viewer_snapshot.py::Snapshot.test_resume_tracks_the_implementation_behind_a_forward",
+      "strategy": "deterministic test",
+      "claim": "Editing the implementation of either layout reader invalidates the digest.",
+      "control": "Unchanged readers retain their digest.",
+      "reason": "Saved exports cannot represent a later implementation edit."
+    }
+  ]
+}

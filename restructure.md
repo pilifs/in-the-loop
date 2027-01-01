@@ -46,13 +46,13 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | T4 | Done | T3 | [Preview upgrades and rollback](factory/lint.md#preview-an-upgrade-or-rollback) for managed pins without changing installations or requests. | Factory tools · `9b95286397cf` · [release comparison](replays/source-lint/made-up-upgrades.json) · run `fd15685535284ad3ab6e2687caff60ab` · both pin round trips are offline, independent of T3’s held release job |
 | T5 | Done | T4, P1 | [Check plugin tools](factory/lint.md#check-a-plugins-tools) by ID, project binding or operation, with source digests and separate pin and machine evidence. | Factory tools · `83dcd524c8d6` · [compatibility replay](replays/source-lint/made-up-plugin-tools.json) · run `326822115d6e41e6b72e8114b60b3c5f` · 7 providers, optional Java queue reader unpinned |
 | M1 | Done | — | [Prepare both layouts](#before-a-move) for `factory/` → `build/`. Extend [existing boundary checks](#build). Verify ignores, classification, admission, service handover and discovery in a disposable checkout. Closes with its six parts. | M1.1 to M1.6 done on the line (`b6ad1e2afd`, `7022dc7c6e96`, `d71458cdc176`) |
-| M1.1 | Done | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before |
-| M1.2 | Done | M1.1 | [Restart lists](factory/base/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · [checks](factory/test_layout.py) · today's lists and digests unchanged |
-| M1.3 | Done | M1.1 | [Admission](factory/landing/writer_checks.py), the [resolver](factory/base/dependencies.py) and [borders](factory/borders.py) find the checker, its rules and the area map at either place, and refuse two of them. A folder can move together with its own rule. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · [a real writer over a move](factory/test_deprecation_writer.py) · [replay](replays/deprecations/made-up-folder-move.json) · answers on today's tree unchanged |
+| M1.1 | Done | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](build/libs/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before |
+| M1.2 | Done | M1.1 | [Restart lists](build/libs/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · [checks](factory/test_layout.py) · today's lists and digests unchanged |
+| M1.3 | Done | M1.1 | [Admission](factory/landing/writer_checks.py), the [resolver](build/libs/dependencies.py) and [borders](factory/borders.py) find the checker, its rules and the area map at either place, and refuse two of them. A folder can move together with its own rule. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · [a real writer over a move](factory/test_deprecation_writer.py) · [replay](replays/deprecations/made-up-folder-move.json) · answers on today's tree unchanged |
 | M1.4 | Done | M1.2, M1.3 | [Rehearse a whole-folder move](factory/services/rehearse_move.py) in a disposable copy. It checks tracking, old names, borders, handover lists, admission of the move and the next admission, and lists what to edit by hand. | `de5a2f79c52f` · on the line since `b6ad1e2afd` · `factory/base`, `landing`, `clients` and `operational` pass since N1 · the tools before M1 fail the same rehearsal · `factory/commands` and `lib/tools` are not ready, see [before a move](#before-a-move) |
 | M1.5 | Done | M1.3 | [Check ownership](#build) of Python modules in nested packages and of Rust crate dependencies and features, in both layouts. A new module that no area covers is reported. | `fa2586e74028` · on the line since `7022dc7c6e96` · [checks](factory/README.md#python-and-rust-boundaries) · [both layouts](factory/test_borders.py) · [replays](replays/build-boundaries/) · [forwarding](factory/README.md#rechecking-a-nested-move) (`4e240c2d9b7b`) · [Cargo checks](factory/README.md#rechecking-cargo-workspace-selection) |
-| M1.6 | Done | M1.3 | [Restrict consequential operations](#build) to their designated production callers. Test a second direct caller inside an allowed area and a missing owner, and report dynamic calls. | `d71458cdc176` · MAT, Q262 · [writer and intake owners](factory/base/operation_callers.py) · [both layouts](factory/test_borders.py) · [caller replay](replays/build-boundaries/made-up-callers.json) · [limits](factory/README.md#python-and-rust-boundaries) · runtime checks unchanged |
-| M3 | Done | M1.6 | Extend [the caller check](factory/base/operation_callers.py) to the [plain commit hook](factory/older/sync_commands/hook_commit.py) and [writer submission](factory/older/sync_commands/writer.py). Require the hook caller of `after_plain_commit` and the existing production callers of `submit`. Reject an extra peer and a missing caller in both layouts. | `139b34d9bed8` (merge of `c38fddf68500`) · SPY and sp-r, `spy-q289` · [one hook caller and five submitters](factory/base/operation_callers.py) · [both layouts](factory/test_borders.py) · [replay](replays/build-boundaries/made-up-submission.json) · exercises listed apart, campaign admission among them until it goes live · [limits](factory/README.md#python-and-rust-boundaries) · hooks and admission unchanged |
+| M1.6 | Done | M1.3 | [Restrict consequential operations](#build) to their designated production callers. Test a second direct caller inside an allowed area and a missing owner, and report dynamic calls. | `d71458cdc176` · MAT, Q262 · [writer and intake owners](build/libs/operation_callers.py) · [both layouts](factory/test_borders.py) · [caller replay](replays/build-boundaries/made-up-callers.json) · [limits](factory/README.md#python-and-rust-boundaries) · runtime checks unchanged |
+| M3 | Done | M1.6 | Extend [the caller check](build/libs/operation_callers.py) to the [plain commit hook](factory/older/sync_commands/hook_commit.py) and [writer submission](factory/older/sync_commands/writer.py). Require the hook caller of `after_plain_commit` and the existing production callers of `submit`. Reject an extra peer and a missing caller in both layouts. | `139b34d9bed8` (merge of `c38fddf68500`) · SPY and sp-r, `spy-q289` · [one hook caller and five submitters](build/libs/operation_callers.py) · [both layouts](factory/test_borders.py) · [replay](replays/build-boundaries/made-up-submission.json) · exercises listed apart, campaign admission among them until it goes live · [limits](factory/README.md#python-and-rust-boundaries) · hooks and admission unchanged |
 | N1 | Done | M1.4 | Free the import name `build` before the first move into `build/`. The [command](examples/tools/build.py) keeps its path, and its code is in [example_build.py](examples/tools/example_build.py). Imported as `build`, the command file becomes the package at the root and runs its `__init__.py`. Older code still reads and patches the names it knew. | `e49f61bf1300` and `b399862724ca` · on the line via `231fde77ea6c` · run `ef4fa983bf894920aede258b18ffed6b` · [both uses of the name in one process](examples/tools/test_build.py) · [no live tool takes it](factory/test_layout.py) |
 | M2 | Done | M1 | [Find an interface](#finding-an-interface) from a path or command. Demonstrate a plain Python feature, a script target and a selectable adapter. Only the adapter needs catalog exposure. | `f8af78c463f3`, `9ae40b4b8248` and `b3154b4965a6` · MAT and ma-r, mat-q266 · [guide lookup](factory/README.md#find-a-supported-call) · [old paths](llm-dlc/regressions/esc-71b526edf4ac4bb182386f019492570b.json) · [checks](factory/test_interfaces.py) · [exports replay](replays/interfaces/) |
 | C1 | Active | M1 | Move the [Rust workspace](#core) intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Q268 · M1.6 landed as `d71458cdc176` · [rehearsal findings](#engine-move-checks) require readers first · C1.5 (`c2bb08d70954`) verifies the moved workspace before closing C1 |
@@ -80,10 +80,10 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | A1.4 | Prepared | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | LAB and la-r, `lab-q277` · [moved files](projects/pelican-swarm-benchmark/README.md) · [rehearsal](#a13-what-moves-and-who-keeps-the-old-route) against the parent · studies, job records and results in place |
 | A1.5 | Prepared | A1.4 | Rehearse and move [discovery](projects/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | LAB and la-r, `lab-q277` · [rehearsal](#a13-what-moves-and-who-keeps-the-old-route) against the parent · the pinned packets stay |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | `b3c07315b742` · run `18a769cbed404c4b910e832399971069` · LAB and la-r, `lab-q265` · [contracts](jobs/workload_services.py) · [adapters and runner](jobs/test_workloads.py) · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
-| A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
+| A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](build/libs/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | A3.1 | Done | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | `4c627249e2c9` and `b399862724ca` · on the line via `231fde77ea6c` · run `ef4fa983bf894920aede258b18ffed6b` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged |
-| H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · no move yet |
+| H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · [shared helpers](build/libs/README.md) first |
 | H1.1 | Done | M1 | [Adopt two existing Python checks](#build) as named script targets. Compare their plans and results with the current commands. Keep the five required preflight checks unchanged. | `4dfe072e8bf1` · Pair LAB and la-r, `lab-q267` · [`guides` and `retired`](factory/scripts.md#two-checks-of-the-files-here) · one [definition](lib/tools/script_targets.py) for both routes, and a [runner](factory/services/file_checks.py) that can't publish · [tests](factory/test_scripts.py) · [replay](replays/checkpoint-scripts/made-up-file-checks.json) |
 | H1.2 | Done | M1, N1 | Choose the checkout root, command loader and check imports. Rehearse both import orders in [disposable copies](#one-name-for-each-build-module). Move nothing. | MAT · Q273 landed as `cfe6e0366a1e` · trial on `a8788af60a2a` compared 39 check modules and 133 command entries |
 | H1.3 | Done | H1.2 | [Prepare readers](#readers-before-the-first-build-move) for both layouts. Rehearse the actual forwards, isolated copies, service handover and admission. Move nothing. | H1.3.1 to H1.3.5 done on the line (`16adf3b73d09`, `12c2ea26a87c`, `b8e6cb1581eb`, `6223c73e17fe`, `3d609942ae`); H1.3.6 remains Ready; keep startup independent of the new paths until H1.4 |
@@ -93,9 +93,9 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | H1.3.4 | Done | H1.3.2, H1.3.3 | Prepare the [tool readers](#readers-before-the-first-build-move) and repeat the [import trials](#one-name-for-each-build-module) with real launchers in scratch. Verify checkpoint and job recognition, lint, guides, retirements, test guards, historical selectors and replays. | Pair LAB and la-r, `lab-q308` · [rehearsal](factory/README.md#rehearse-the-checks-move) with real launchers · [tests](lib/tools/test_moved_checks.py) · replays of [places](replays/engine-tests/made-up-checks.json) and [test commands](replays/engine-tests/made-up-test-commands.json) · one recorder in a test and in its child, the five preflight actions unchanged · commands stay with H1.7 · landed as `6223c73e17fe`, run `dc2eb767cead4eca8fb3aa44bec2fe05` |
 | H1.3.5 | Done | H1.3.4 | Read a run from before a move of its test. From a checkout after the move the [guard check](lib/tools/guard_evidence.py) and the [named tests](lib/tools/named_tests.py) accept the earlier place only with the same bytes, tier and packages, and keep every present refusal. | `2778591b0d` (landed via `3d609942ae`) · Pair LAB and la-r, `lab-q312` · [tests](lib/tools/test_named_tests.py) · a trial move of two folders with real runs, and saved runs from before the [engine move](#engine-move-checks) read after it · a test that the moving commit edits stays refused, so read that one from a checkout of its own revision |
 | H1.3.6 | Ready | H1.3.5 | Compare two runs across a move. `python3 factory test failures` and `test added` ([reader](lib/tools/failed_again.py)) join the cases of two runs by path and full name. A test that moved between them counts as left out of one and as new in the other, and its known failure as newly exercised. Join it by its [places](lib/tools/run_evidence.py) and class, and keep two tests with one name in different files apart. | Unassigned · useful before H1.6, no move depends on it · until then ask each run by itself with `test named` or `test handoff` |
-| H1.4 | Ready | H1.3 | Confirm installed readers can start from either layout. Exercise the same source selection on stand-ins and retain a way back. | Filip · C1.4 replacement complete, installed copy matches `f463d5244ce9` and reads both places · H1.3.1 to H1.3.5 on the line (`3d609942ae`); confirm the installed copy against the line before moving build code |
-| H1.5 | Waiting | H1.4 | Move only [factory/base](factory/base/) to `build/libs/`. Add the path initializer. Preserve public aliases, restrict internal imports and keep rules at their current paths. Verify isolated admission of this move and the next change. | Unassigned · test an allowed repair and a forbidden import with both checkers |
-| H1.6 | Waiting | H1.5, H1.1, H1.3.5 | Move only [lib/tools](lib/tools/) to `build/checks/`. Keep script entry points and [one module per check](#one-name-for-each-build-module). | Unassigned · the [rehearsal](factory/README.md#rehearse-the-checks-move) leaves the launchers and names the files to edit · the release's [list of judging tools](llm-dlc/tools/promotion.py) has to name both places, which Filip decides · compare the inventory, selection, attempts, guards and replays, including a historical run |
+| H1.4 | Done | H1.3 | Confirm installed readers can start from either layout. Exercise the same source selection on stand-ins and retain a way back. | Filip · C1.4 replacement serves H1.4 too · installed launcher matches the line at `c77530f76e31` (SHA-256 starts `3917581d6e43`) · rollback copy retained |
+| H1.5 | Done | H1.4 | Move only [factory/base](factory/base/) to `build/libs/`. Add the path initializer. Preserve public aliases, restrict internal imports and keep rules at their current paths. Verify isolated admission of this move and the next change. | MAT and ma-r · Q274 · [rehearsal](factory/README.md#rehearse-the-base-move) checks both isolated checkers, repair, refusal, import order, service inputs and admission |
+| H1.6 | Waiting | H1.5, H1.1, H1.3.5 | Move only [lib/tools](lib/tools/) to `build/checks/`. Keep script entry points and [one module per check](#one-name-for-each-build-module). | Unassigned · the [rehearsal](factory/README.md#rehearse-the-checks-move) leaves the launchers and names the files to edit · the release's [list of judging tools](llm-dlc/tools/promotion.py) has to name both places, approved for additions only · compare the inventory, selection, attempts, guards and replays, including a historical run |
 | H1.7 | Waiting | H1.6 | Prepare command support in `build/commands/`. Give the [runner](factory/run.py), [loader](factory/areas.py), [words](factory/words.py) and [call recorder](factory/calls.py) one implementation each and retain their old imports. Keep the adapters in place. | Unassigned · verify one table, one call record and unchanged help through Factory |
 | H1.8 | Waiting | H1.7 | Move only [factory/commands](factory/commands/) into the prepared `build/commands/`. Compare [both entry points](#one-name-for-each-build-module) before a default changes. | Unassigned · retain `python3 factory` and the standalone dispatcher |
 | H1.9 | Waiting | H1.8 | Move only [factory/deprecations](factory/deprecations/) to `build/checks/deprecations/`. Compare policy digests, findings and coverage on both sides of the move. | Unassigned · require exactly one rules folder and verify the next admission before closing H1 |
@@ -164,8 +164,7 @@ turns exports and has older inference code. The minimal downstream crate compile
 Selecting `core/engine` brings in the new workspace and CLI. Existing ignored build outputs stay in place.
 
 The Java receipt inventory changes only the path and digest of [the reader](core/engine/python/review_order.py).
-The examples in `.itl` still name the paths in the revisions they measured. The earlier receipt lookup gap
-is tracked under H1.3.5. The release owner approved only the path adjustments and sparse update instructions.
+The examples in `.itl` still name the paths in the revisions they measured. H1.3.5 restores receipt lookup for unchanged tests. The release owner approved only the path adjustments and sparse update instructions.
 The release test was not run. Its README retains the old command spelling. The current script lives
 [here](core/engine/release-test/release_test.py). Revert the move as a unit to restore the previous routes.
 
@@ -226,7 +225,7 @@ The [install page](core/engine/install.md) selected `engine` and installed from 
 
 | Destination | Current source and public interface | Dependencies and limits |
 | --- | --- | --- |
-| `build/libs/` | [Base helpers](factory/base/) and shared Git, filesystem, locking and process readers in `llm-dlc/tools/`. Export named capabilities such as pinned tree reads. | Standard library, Git or OS interfaces as declared. Keep landing refs with landing and brief parsing with planning. |
+| `build/libs/` | [Base helpers](build/libs/) and shared Git, filesystem, locking and process readers in `llm-dlc/tools/`. Export named capabilities such as pinned tree reads. | Standard library, Git or OS interfaces as declared. Keep landing refs with landing and brief parsing with planning. |
 | `build/orchestration/{queue,runs}/` | Queue, conductor, settings, single-run and recovery code in [factory/briefs](factory/briefs/). Accept reviewed work, expose status and coordinate execution. | Core policies, host job and landing APIs, private queue state, jj workspaces and explicit execution permissions. |
 | `build/orchestration/{clients,pairs,campaigns}/` | [Clients](factory/clients/), dispatch and campaign code in `factory/{rules,services,contracts}/`. Expose client capabilities, assignments and handoffs. | Client binaries, shared journal, permission and delivery checks. Keep agent mailboxes here and simulations isolated from live delivery. |
 | `build/jobs/` | Generic [pipeline](jobs/README.md), lifecycle, scheduling, records, sandbox, schemas, [layout](verification/layout.py) and [capture](verification/capture.py). Submit, inspect and collect by job ID. | Resource controls, storage, trusted execution and workload contracts. Keep Java interpretation behind the workload interface. |
@@ -239,7 +238,7 @@ The [install page](core/engine/install.md) selected `engine` and installed from 
 Group each capability's rules, service and tests together. A helper belongs in a shared library once multiple
 consumers need it and its imports respect the [area order](factory/README.md#the-areas-behind-the-commands).
 
-**M1 · Check ownership.** Extend the [area map](factory/base/area_map.py), [border tests](factory/test_borders.py)
+**M1 · Check ownership.** Extend the [area map](build/libs/area_map.py), [border tests](factory/test_borders.py)
 and [visibility rules](factory/deprecation.md) across both layouts. Check new Python modules in nested
 packages and Rust crate dependencies and features. A move must not make a dependency disappear from
 coverage. Use the existing caller checks to restrict consequential operations to their designated
@@ -279,7 +278,7 @@ calling the same entry function exactly once, including the recording and exit h
 [test_costs.py](lib/tools/test_costs.py). Never add `build/checks` to the module search path.
 Use qualified or sibling imports inside it. A path launcher must remove the implementation
 directory from the search path before its first sibling import. Retain `lib/tools` for old
-bare callers while they need it. The [area map](factory/base/area_map.py) can still compare
+bare callers while they need it. The [area map](build/libs/area_map.py) can still compare
 edges by their historical short identifiers. Those identifiers do not select runtime modules.
 Keep stored test and job names intact and resolve them at the requested revision.
 
@@ -312,13 +311,19 @@ default on any difference.
 
 #### Readers before the first build move
 
+**H1.5.** The 19 public modules in `factory/base` forward to [the shared helpers](build/libs/README.md).
+The three private modules have no old imports. The [visibility rule](factory/deprecations/deprecation-internals.json)
+still lives with the other rules. Both orders of import must produce one module per file.
+Factory re-exports the checkout root defined in [the path initializer](build/__init__.py).
+To undo the move, restore the package, visibility paths and root definition together.
+
 **H1.3.1.** The [rehearsal](factory/services/rehearse_move.py) simulates the path initializer in scratch.
 Before this change a competing `build` package won from all three tool folders and both small copies.
 The [shims](jobs/factory/__init__.py) now select the checkout root. The test-cost observation reader
 in `lib/tools` gets there through `jobs/factory`. Compare both import orders, keep the three internal
 modules private and retarget the rules in place. A future real move still needs to account for
 the intentional root import in [the bare-name check](factory/test_layout.py) and update guide locations.
-The four command support files now have individual [destinations](factory/base/layout.py).
+The four command support files now have individual [destinations](build/libs/layout.py).
 
 - **Bootstrap and copies.** Starting in `jobs/`, `llm-dlc/tools/` or `lib/tools/` without the
   checkout root on the search path failed in the trial. Resolve the local root in their
@@ -330,17 +335,17 @@ The four command support files now have individual [destinations](factory/base/l
   the [offline worker](factory/clients/managed_worker.py) follow a forward from an approved file to its one
   planned place, and refuse when that is missing. Nothing beside it comes along.
 - **Services.** The [Pairs loader](factory/services/pairs_unit.py) reads today's folders and every place that
-  the [table](factory/base/layout.py) gives their files, except the two project folders with applications and evidence.
+  the [table](build/libs/layout.py) gives their files, except the two project folders with applications and evidence.
   It refuses an old name without its code. The [restart checks](factory/operational/revision.py) watch both places of a folder that
   moves whole. They refuse a file that moved to a place their list doesn't name, or nobody would notice an edit there. So the
   changes that split `factory/{briefs,rules,services}`, `jobs` and `llm-dlc/tools` have to add their places to `PLACES` there.
   The rehearsal of each `factory/` folder asks these readers. `factory/commands` can't pass before H1.7. Verify
   [writer inputs](factory/services/writer_service.py),
-  [queue and runner lists](factory/base/own_code.py) and the watcher exclusions for the exact
+  [queue and runner lists](build/libs/own_code.py) and the watcher exclusions for the exact
   new files, including `build/__init__.py` and `build/__main__.py`. Require matching lists from
   old and new readers. Keep a working old tree through the operator handover.
 - **Admission.** Classify the new root files without giving unknown subfolders a default owner.
-  Teach the [reference reader](factory/base/references.py) both loader spellings and cover both
+  Teach the [reference reader](build/libs/references.py) both loader spellings and cover both
   adapter trees in the caller rules. Check the [writer's isolated copy](factory/landing/writer_checks.py)
   with only the selected checker folder, independent of parent initializers. The base rehearsal
   retargets rules in place for H1.5 and leaves no forwards for `dependencies`, `deprecation_rules`
@@ -449,7 +454,7 @@ Left for A2:
 | Destination | Current source and public interface | Dependencies and limits |
 | --- | --- | --- |
 | `planning/{inbox,accepted,artifacts,templates}/` | [Briefs](briefs/README.md), preferences and [authoring guidance](llm-dlc/loops/product-planning-handoff-v2.md). Expose reviewed definitions and artifact references. | Manual and automatic intake retain distinct meanings. Ignore private notes and pending attachments. Keep one watched inbox during cutover. |
-| `planning/briefs/` | [Record reader](factory/base/brief_record.py) and definition parsing, validation, rendering and amendments from [durable briefs](factory/briefs/durable_brief.py). | Text, versioned schemas and digests. Separate parsing from client launch, queue mutation and delivery. |
+| `planning/briefs/` | [Record reader](build/libs/brief_record.py) and definition parsing, validation, rendering and amendments from [durable briefs](factory/briefs/durable_brief.py). | Text, versioned schemas and digests. Separate parsing from client launch, queue mutation and delivery. |
 | `planning/intake/` | Split [inbox](factory/briefs/brief_inbox.py), [preview](factory/briefs/brief_intake.py) and [delivery](factory/briefs/intake_delivery.py). Hand off the reviewed revision, settings, digest and attachment references. | The host rechecks the approved inputs and admits once under queue ownership. Execution prompts belong to the host or project. |
 
 **B1 · Preserve approval.** The [artifact path](factory/briefs/brief_artifacts.py) appears in both
@@ -470,10 +475,10 @@ draft, changes the destination for future definitions and resumes from staging. 
 and its artifact router keep their approved bytes. Separate cases amend an existing definition
 and admit a new one at the new location. Retries leave one queue decision and one confirmation
 per revision. The tests substitute the publisher and verify the bytes in temporary Git commits.
-The [path rules](factory/base/brief_paths.py) distinguish an exact pin from a name lookup.
+The [path rules](build/libs/brief_paths.py) distinguish an exact pin from a name lookup.
 Two branches changing one name under different roots require reconciliation.
 
-**B1.2 · Readers at both places.** Each asks the [path rules](factory/base/brief_paths.py), and none searches for a namesake
+**B1.2 · Readers at both places.** Each asks the [path rules](build/libs/brief_paths.py), and none searches for a namesake
 of a pinned copy.
 
 | Reader | One copy at either place | Missing pin | Two copies |
@@ -573,7 +578,7 @@ that the writer allows on a quiet machine. It takes 17 now.
 ## Finding an interface
 
 Use [`python3 factory guide PATH --interface`](factory/README.md#find-a-supported-call) or quote a command name.
-Try [a normal module](factory/base/headings.py), `'scripts guides'` and [the Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py).
+Try [a normal module](build/libs/headings.py), `'scripts guides'` and [the Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py).
 The [checks](factory/test_interfaces.py) add an ordinary export with no catalog and exercise discovery without running the subject.
 
 Start with [command help](factory/README.md#add-a-command), [script targets](factory/scripts.md) or
@@ -977,12 +982,12 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   `factory/` with a resolved dependency into it and 399 links in the other direction. The map normalizes
   forwarders and omits dynamic calls and most tests.
 - **Protect inputs.** [Git ignores](.gitignore) name the planned folders under `build/` one by one, and anything else there
-  is ignored without a word. Add a folder's line, and its row in the [table of moves](factory/base/layout.py) if it moves whole,
+  is ignored without a word. Add a folder's line, and its row in the [table of moves](build/libs/layout.py) if it moves whole,
   before creating it. The commit that moves the admission checker is judged by the checker before it, so what a move needs has
   to land first. The [layout test](factory/test_layout.py) compares every tracked file at both places. Verify tracked source, ignored generated output, model classes, fixtures,
   inspection targets, private inbox drops, pending attachments and runner state with `git check-ignore -v --no-index`.
 - **Teach readers first.** Land dual-layout support in the [writer](factory/landing/writer_checks.py),
-  [resolver](factory/base/dependencies.py), [area map](factory/base/area_map.py), import checks, tests,
+  [resolver](build/libs/dependencies.py), [area map](build/libs/area_map.py), import checks, tests,
   guide readers and service restart lists before relocating their inputs. The admitted writer materializes
   `factory/base/` in isolation and reads `factory/deprecations/`. Exercise a permitted repair, a new prohibited
   use, a partial commit, a stale merge and the next admission after the move. Check restart after changing
@@ -994,7 +999,7 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
 - **Switch in stages.** Add the supported interface and its compatibility tests. Compare old and new answers
   before switching defaults. Use [visibility and deprecation](factory/deprecation.md) to keep internals private,
   observe old routes, block new uses and close old folders to additions. A long-running program hands over only to code
-  that lists the same files, so land a new place in the [table](factory/base/layout.py) before the move that needs it. Avoid adding a second writer,
+  that lists the same files, so land a new place in the [table](build/libs/layout.py) before the move that needs it. Avoid adding a second writer,
   watcher or live dispatcher. On disagreement keep the old route authoritative and retain the evidence.
 - **Verify and close.** Follow the repository's [test procedure](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
   and [application controls](loops/README.md#check-a-change). Compare identities and execution counts.

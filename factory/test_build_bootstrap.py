@@ -81,7 +81,7 @@ class Bootstrap(unittest.TestCase):
         for path in ("jobs/factory/__init__.py", "llm-dlc/tools/factory/__init__.py", "jobs/immutable.py",
                      "lib/tools/cost_observations.py", "factory/copies.py", "factory/base/area_map.py", "factory/base/layout.py",
                      "factory/base/person.py"):
-            shutil.copyfile(ROOT / path, self.write(path))
+            shutil.copyfile(ROOT / (layout.planned(path) if path.startswith("factory/base/") else path), self.write(path))
         self.move()
         self.assertIs(rehearse_move.startup(self.root, self.temp), True)
         # At the root the new name can load first. A write through it must reach the old name.
@@ -99,7 +99,7 @@ class Bootstrap(unittest.TestCase):
         self.write("build/unrelated.py")
         self.assertEqual([p.name for p in own_code.files(self.root, own_code.SHARED) if p.parent == self.root / "build"],
                          ["__init__.py", "__main__.py"])
-        tree = deprecation.snapshot("stand-in", {**dict.fromkeys(names, ""), deprecation.MAP: (ROOT / deprecation.MAP).read_text()})
+        tree = deprecation.snapshot("stand-in", {**dict.fromkeys(names, ""), deprecation.MAP: Path(area_map.__file__).read_text()})
         self.assertEqual([tree.area(path) for path in names], ["commands", "commands"])
         self.assertIsNone(area_map.owner("build/unclaimed", area_map.FOLDERS))
         for name in ("areas", "calls", "run", "words"):

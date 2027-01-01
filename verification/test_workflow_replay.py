@@ -77,6 +77,7 @@ class WorkflowReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             json.loads('{"x": 1, "x": 0}', object_pairs_hook=driver.unique)
 
+    # guards: esc-e0f27b57563c43909e91d4a97559a65c
     @cost("tool")
     def test_workflow_records_match_the_reviewed_baseline(self):
         replay = Path(__file__).resolve().parent / "replay/replay_workflows.py"
