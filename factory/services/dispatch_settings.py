@@ -12,11 +12,11 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.dispatch_settings import settings
 from factory.rules.pair_dispatch import canonical, deadline, decode, identity, label, require
-from . import dispatch_approval as terminal, dispatch_codex, dispatch_pane
-from .dispatch_compact import exclusive
-from .dispatch_installation import connect
-from .dispatch_permission import advisor, utc
-from .pair_dispatch import MAX_AGE, event, guards, roster
+from factory.services import dispatch_approval as terminal, dispatch_codex, dispatch_pane
+from factory.services.dispatch_compact import exclusive
+from factory.services.dispatch_installation import connect
+from factory.services.dispatch_permission import advisor, utc
+from factory.services.pair_dispatch import MAX_AGE, event, guards, roster
 
 FORMAT = "pairs.dispatch.settings/1"
 

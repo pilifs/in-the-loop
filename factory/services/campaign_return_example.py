@@ -10,8 +10,8 @@ from engine.python import itl_work as itl
 from factory.base.refs import key
 from factory.rules import campaign_integration as integration
 from factory.rules.campaigns import DISPATCHER, owner, require
-from . import campaign_fixture as fixture, campaign_return_card as card
-from .dispatch_campaign import OPERATOR, PREFIX
+from factory.services import campaign_fixture as fixture, campaign_return_card as card
+from factory.services.dispatch_campaign import OPERATOR, PREFIX
 
 MANAGER, WORKER, PEER, WHOLE = map(fixture.agent, ("harbour", "Cedar-W", "Cedar-R", "harbour-whole"))
 TASK = "harbour/task/time"

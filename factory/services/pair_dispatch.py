@@ -145,7 +145,7 @@ class Dispatch:
     def draft(self, path, author, actor):
         path = Path(path).absolute()
         raw = read_file(path)
-        from .dispatch_line import finalize
+        from factory.services.dispatch_line import finalize
         packet = finalize(self, rules.packet(raw))
         if gate := intake(self):
             checks = gate.guards()
@@ -259,12 +259,12 @@ class Dispatch:
             from factory.rules.blanket import APPROVAL
             actor, kind = blanket_actor, APPROVAL
         elif standing_actor:
-            from .dispatch_history import APPROVAL
+            from factory.services.dispatch_history import APPROVAL
             actor, kind = standing_actor, APPROVAL
         elif chat_actor:
             actor, kind = chat_actor, "DispatchChatApproval"
         elif not self.verifier.rehearsal:
-            from .dispatch_signing import terminal
+            from factory.services.dispatch_signing import terminal
             terminal()
         gate = intake(self)
         if queue_actor is not None:
@@ -288,7 +288,7 @@ class Dispatch:
             facts["grant"] = manifest["standing"]["grant"]
         if blanket_actor:
             facts["grant"] = manifest["blanket"]["grant"]
-        from .dispatch_close import reserve
+        from factory.services.dispatch_close import reserve
         changes = [*scope_checks, *reserve(self, manifest, batch), itl.put(slot(ref), batch, 1),
                    event(actor, kind, batch, facts, ref)]
         # Only the disposable reservation journal supports campaigns. Include
@@ -350,7 +350,7 @@ class Dispatch:
             actor, reason = withdraw_by, "withdrawn"
         else:
             if not self.verifier.rehearsal:
-                from .dispatch_signing import terminal
+                from factory.services.dispatch_signing import terminal
                 terminal()
             actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
             reason = "cancelled"

@@ -23,7 +23,7 @@ from factory.base import pairing
 from factory.base.places import scratch
 from factory.base.refs import CONTROL, JOURNAL, LINE, PREFIX
 from factory.landing.commit_writer import FORMAT, GUARDED, Authority
-from . import pair_moves, pairs, watcher_collector as service
+from factory.services import pair_moves, pairs, watcher_collector as service
 
 INSIDE = "ITL_COLLECTOR_REHEARSAL"
 ASKS_AND_DIES = """

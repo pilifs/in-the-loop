@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT / "lib/tools"))
@@ -14,6 +16,20 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 
 
 class WorkflowReplay(unittest.TestCase):
+    def test_the_sandbox_shows_every_planned_place_of_the_code_it_mounts(self):
+        """The whole replay is too slow for the quick tests. A forward without its code would stop it before the first comparison."""
+        from factory.base import layout
+        mounted = ("factory", "jobs", "lib/tools", "llm-dlc/tools")
+        planned = {place for row in (*layout.PLANNED, *layout.SPLIT) if f"{row}/".startswith(tuple(f"{top}/" for top in mounted))
+                   for place in layout.places(row)[1:] if not place.startswith((f"{layout.JAVA}/verification", f"{layout.JAVA}/workflow"))}
+        self.assertEqual({place for place in planned if not f"{place}/".startswith(tuple(f"{path}/" for path in driver.MOVED))}, set())
+        with tempfile.TemporaryDirectory() as tmp, patch.object(driver.subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, "[1, {}]", "")
+            (Path(tmp) / "build/orchestration").mkdir(parents=True)
+            driver.replay(Path(tmp))
+            self.assertIn("/case/build/orchestration", run.call_args.args[0])
+            self.assertNotIn("/case/build/libs", run.call_args.args[0])    # an older checkout
+
     def test_recovery_requires_exact_polls_cuts_and_inventory(self):
         from copy import deepcopy
         baseline = driver.load_baseline(1)

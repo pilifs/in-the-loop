@@ -1,0 +1,108 @@
+"""What a passing import doesn't show about a move. Part of `rehearse_move.py`, on its two copies.
+
+An old name that forwards helps an import only. So ask the running programs for the files they watch, read as text what is read as text,
+and look at every module that somebody starts."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
+# For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
+# its path finds the checkout from here. The lines that hand out the module are those of the plain form, as the check of the callers
+# (build/libs/operation_callers.py) reads them. So the start ends by itself.
+STARTS = '''"""Moved to {path}. This file keeps the old name working."""
+import sys
+
+if __name__ == "__main__":
+    from pathlib import Path
+    import runpy
+    sys.path.insert(0, str(Path(__file__).resolve().parents[{depth}]))
+    runpy.run_module("{package}.{name}", run_name="__main__", alter_sys=True)
+    sys.exit()
+
+from {package} import {name}
+
+sys.modules[__name__] = {name}
+'''
+START = 'if __name__ == "__main__":'
+
+
+def forward(old: str, new: str, code: str) -> str:
+    """The text that stays at OLD for the module that is now at NEW."""
+    package, _, name = new.removesuffix(".py").replace("/", ".").rpartition(".")
+    text = (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
+    return code.partition("\n")[0] + "\n" + text if code.startswith("#!") else text
+
+
+def leave(root: Path, old: str, new: str) -> None:
+    """Leave the old name of the module that is now at NEW. A program that is started by its path alone stays one there."""
+    (root / old).write_text(forward(old, new, (root / new).read_text()))
+    if os.access(root / new, os.X_OK):
+        (root / old).chmod((root / new).stat().st_mode)
+
+
+def programs(here: Path, there: Path, paths: dict[str, str]) -> list[str]:
+    """The files of THERE that can't be started by their path, although the code for them in HERE can. PATHS has the code of each."""
+    return [path for path, code in paths.items() if os.access(here / code, os.X_OK)
+            and not (os.access(there / path, os.X_OK) and (there / path).read_bytes().startswith(b"#!"))]
+
+
+LISTED = """
+from factory.base import own_code
+from factory.briefs import brief_queue
+from factory.operational import revision
+from factory.services import writer_service
+import pipeline
+follower = set(revision._paths(local=True, briefing=True, pairs=True))
+def under(path, folders): return any(path == folder or path.startswith(folder + "/") for folder in folders)
+lists = {"the queue": lambda path: own_code.belongs(path, brief_queue.OWN_CODE), "the job runner": lambda path: own_code.belongs(path, pipeline.CODE_PARTS),
+         "the writer service": lambda path: writer_service.source(path) and under(path, writer_service.FOLDERS),
+         "the Pairs follower": lambda path: path in follower or path.endswith(".py") and path.rpartition("/")[0] in revision.FOLDERS}
+say = [f"{who} watched {old} and would miss {new}" for who, watches in lists.items() for old, new in asked.items() if watches(old) and not watches(new)]
+"""
+RECORDS = """
+import managed_recording
+say = managed_recording.missing_tools(lambda path: (there / path).read_bytes() if (there / path).is_file() else b"")
+"""
+SNAPSHOT = """
+from viewer_export import wire
+from viewer_snapshot import snapshot_inventory
+import os
+seen = {}
+wire.logical_hash = lambda found: seen.update(found) or ""
+snapshot_inventory.readers_digest()
+read = {os.path.normpath("llm-dlc/tools/" + path) for path in seen}
+say = [f"the viewer's snapshot reads {old} and not {new}" for old, new in asked.items() if old in read and new not in read]
+"""
+KEEP = """
+from factory import ROOT
+from factory.clients import harness_decision
+say = harness_decision.freeze("codex", "claude-opus-5-6", "high", root=ROOT)
+"""
+KEPT = """
+from factory import ROOT
+from factory.clients import harness_decision
+say = [f"{row['name']}: {row['reason']}" for row in harness_decision.recover(asked, ROOT)["gaps"]]
+if harness_decision.freeze("codex", "claude-opus-5-6", "high", root=ROOT)["plan"] != asked["plan"]: say.append("a new plan is another one")
+"""
+
+
+def checks(ask, before, after, moved: dict[str, str], names: dict[str, str]) -> dict:
+    """MOVED has every file, also those that leave no old name behind. NAMES has the old names and their code."""
+    def said(question, asked=None, judge=lambda found: found):
+        try:
+            return judge(ask(after, after, question, asked)) or True
+        except RuntimeError as exc:
+            return str(exc).splitlines()[-1]
+
+    silent = programs(after, after, {path: new for old, new in names.items() for path in (old, new)})
+    silent += [old for old, new in names.items() if (after / new).is_file() and f"\n{START}" in (after / new).read_text() and START not in (after / old).read_text()]
+    lacking = ask(before, before, RECORDS)
+    return {
+        "every running program still watches the files it watched": said(LISTED, moved),
+        "a module that can be started still starts under its old name": silent or True,
+        "the recording check finds the same tools": said(RECORDS, judge=lambda found: sorted(set(found) - set(lacking))),
+        "the viewer's snapshot reads the code and not its old name": said(SNAPSHOT, moved),
+        "a plan kept before the move can be worked out again, and a new one is the same": said(KEPT, ask(before, before, KEEP)),
+    }

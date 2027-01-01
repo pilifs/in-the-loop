@@ -139,7 +139,7 @@ import time
 from pathlib import Path
 
 from factory.briefs import conductor
-from factory.base import brief_paths, decided, own_code, person
+from factory.base import brief_paths, decided, layout, own_code, person
 from factory.briefs.brief_authoring import front_matter as front_matter
 from factory.briefs import brief_records
 from factory.briefs import brief_inbox
@@ -1945,7 +1945,8 @@ CODE_ROOT = REPO  # the checkout this code is in: a landing into it changes the 
 # What `next` runs, its imports included: the run tools, and the pipeline's modules they load by path.
 OWN_CODE = (("factory/briefs", "queue.schema.json"), ("factory/briefs", "*.py"), ("factory/clients", "*.py"), ("factory/landing", "*.py"), ("factory/rules", "*.py"),
             ("factory/older", "*.py"), ("factory/older/sync_commands", "*.py"), ("factory/services", "*.py"), ("llm-dlc/tools", "*.py"), ("llm-dlc/tools", "*.sh"),
-            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED)
+            ("jobs", "*.py"), ("verification", "layout.py"), ("verification", "capture.py"), *own_code.SHARED,
+            *(tuple(path.rsplit("/", 1)) for path in layout.CHECKS))
 HANDOVER_ENV = "ITL_QUEUE_NEXT_CARRY"  # where the call that handed over left what it had done, for the one it became
 HANDOVER_LIMIT = 8
 AS_COMMAND = False  # this file is the command at work (`command`): only a command can become another

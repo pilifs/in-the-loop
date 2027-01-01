@@ -1,7 +1,7 @@
 """When an earlier ordinary message still binds a pair. Decided on plain values, without the journal."""
 from __future__ import annotations
 
-from . import blanket, standing
+from factory.rules import blanket, standing
 
 UNREAD = ("pending", "attempting", "offered", "accepted", "unknown")
 READ = ("read", "completed")

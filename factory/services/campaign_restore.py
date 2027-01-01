@@ -15,9 +15,9 @@ from factory.base.refs import encoded, full_sha, key
 from factory.landing.campaign_line import ref, seats
 from factory.rules.campaigns import digest, require
 from factory.rules.pair_dispatch import decode
-from . import campaign_fixture, campaign_integration, campaign_restore_read as reader, pairs
-from .dispatch_files import read_file
-from .session_journal import _environment
+from factory.services import campaign_fixture, campaign_integration, campaign_restore_read as reader, pairs
+from factory.services.dispatch_files import read_file
+from factory.services.session_journal import _environment
 
 FORM = "campaign-cold-rehearsal/v1"
 LIMIT = 2 * 1024 * 1024

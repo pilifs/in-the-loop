@@ -1,6 +1,6 @@
 """CAM-05 decisions. No Git, clocks, delivery or canonical admission."""
 from factory.base.refs import full_sha, key
-from .campaigns import DISPATCHER, digest, owner, require
+from factory.rules.campaigns import DISPATCHER, digest, owner, require
 
 SETTLED = ("refused", "never-sent")
 FAILED = ("failed", "conflict")

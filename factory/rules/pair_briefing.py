@@ -3,7 +3,7 @@ from collections import defaultdict, deque
 import re
 
 from factory.base.refs import key
-from .pair_briefing_sources import SOURCES, observe, valid_key
+from factory.rules.pair_briefing_sources import SOURCES, observe, valid_key
 
 AREAS = {"title": "note", "question": "action", "answer": "note", "recommendation": "action",
          "task": "upcoming", "hold": "action", "later": "upcoming", "note": "note", "headline": "headline"}

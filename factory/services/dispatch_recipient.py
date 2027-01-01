@@ -146,7 +146,7 @@ def explanation(desk, actor, *, collect, timed):
 
 def _binding(desk, actor):
     """Resolve both directions, also for a prior reader whose last seat has closed."""
-    from .pair_dispatch import CONTROL
+    from factory.services.pair_dispatch import CONTROL
     session = pairing.session(actor)
     name, generation = desk.work.value(session)
     require(name and generation, "missing recipient")
@@ -207,7 +207,7 @@ def _prior_activation(desk, row):
 
 def _refusal(desk, row, error):
     """Only a known negative can disappear. Never relay ticket diagnostics, identities or conditions."""
-    from . import dispatch_blanket, dispatch_close, dispatch_standing, dispatch_list, dispatch_permission
+    from factory.services import dispatch_blanket, dispatch_close, dispatch_standing, dispatch_list, dispatch_permission
     why = str(error)
     if why.startswith("waiting for the landing of "):
         return "held"
@@ -249,7 +249,7 @@ def _collect(desk, actor, delivery):
 
 
 def _candidates(desk, owner, lane, position, limit):
-    from .dispatch_delivery import STATES
+    from factory.services.dispatch_delivery import STATES
     states = STATES - {"completed"}
     if lane == UNREAD:
         states = states - {"read"}

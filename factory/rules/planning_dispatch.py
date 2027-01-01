@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from factory.base.problem import Problem
 from factory.base.refs import key
-from .pair_dispatch import EARLIER_WORK, QUICK_WORK, canonical, identity, landed, validate_packet
+from factory.rules.pair_dispatch import EARLIER_WORK, QUICK_WORK, canonical, identity, landed, validate_packet
 
 VERSION = "planning-dispatch/1"
 STATUS = "What is the current status?"

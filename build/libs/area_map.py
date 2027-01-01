@@ -9,9 +9,13 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
            "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            "llm-dlc/tools/publication_guard": "publish", "llm-dlc/tools/viewer_export": "viewer", "llm-dlc/tools/viewer_snapshot": "viewer",
-           # The planned places (layout.py), so that a file keeps its area when it moves. The folders where two areas meet
-           # (build/orchestration/pairs and campaigns, the project folders) get theirs from the change that splits them.
+           # The planned places (layout.py), so that a file keeps its area when it moves. The project folders, where two
+           # areas meet, get theirs from the change that splits them. Pairs and campaigns keep their rules in a folder of its own.
            "build": "commands", "build/libs": "base", "build/orchestration/clients": "clients", "build/landing": "landing", "build/orchestration/queue": "briefs",
+           "build/orchestration": "commands", "build/orchestration/pairs": "commands", "build/orchestration/pairs/rules": "proof",
+           "build/orchestration/campaigns": "commands", "build/orchestration/campaigns/rules": "proof",
+           "build/landing/rules": "proof", "build/landing/service": "commands", "build/observability/recording": "recording",
+           "build/publication/archive": "publish", "build/publication/sessions": "commands", "build/publication/viewer": "viewer",
            "build/orchestration/runs": "briefs", "planning/briefs": "briefs", "planning/intake": "briefs", "build/jobs": "jobs",
            "build/jobs/workloads": "jobs", "build/checks": "tests", "build/publication": "publish", "build/observability": "commands",
            "build/commands": "commands"}
@@ -56,19 +60,25 @@ MOVED = re.compile(r'"""Moved to ((?:build|factory|planning)/[\w/]+)\.py\.')
 FORWARDS = ("llm-dlc/tools/", "factory/", "jobs/", "lib/tools/")    # a file that moved can leave its old name behind here
 BARE = (FLAT, "jobs", "build/jobs", "lib/tools", "build/checks")
 PACKAGES = ("factory", "build", "planning")
+# A folder that a move of a split folder will fill. Its area is for the files in it. A new folder below it needs an entry of its own.
+ALONE = ("build/orchestration", "build/orchestration/pairs", "build/orchestration/pairs/rules", "build/orchestration/campaigns", "build/orchestration/campaigns/rules",
+         "build/landing/rules", "build/landing/service", "build/observability/recording", "build/publication/archive", "build/publication/sessions",
+         "build/publication/viewer")
 # Walk source roots only. In particular, verification/ also holds project records and job outputs.
 RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jobs", "lib/tools")
 PREFIXES = tuple(root + "/" for root in RECURSIVE)
 
 
 def owner(folder, folders):
-    """A nested package inherits its nearest declared area. Top-level host scripts own no subtrees."""
+    """A nested package inherits its nearest declared area, but none from a folder in ALONE. Top-level host scripts own no subtrees."""
     if folder in folders:
         return folders[folder]
     if not folder.startswith(PREFIXES):
         return None
     while folder:
         folder = folder.rpartition("/")[0]
+        if folder in ALONE:
+            return None
         if folder in folders and folder not in PACKAGES:
             return folders[folder]
     return None

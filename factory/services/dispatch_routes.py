@@ -7,8 +7,8 @@ from engine.python import itl_work as itl
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import decode, prose, require
-from .dispatch_clients import NotStarted
-from .dispatch_files import read_file
+from factory.services.dispatch_clients import NotStarted
+from factory.services.dispatch_files import read_file
 
 
 def queue_argv(actor, notice):

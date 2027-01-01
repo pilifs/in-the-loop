@@ -52,11 +52,11 @@ class Probe:
 
     def desk(self, deadline):
         """Only the protected desk can translate an intake change into outstanding selections."""
-        from .selection_ledger import STREAM
+        from factory.services.selection_ledger import STREAM
         if not self.room.work.value(STREAM)[1]:
             return None
         if self.fetch is not installed:
-            from .dispatch_queue import mailbox
+            from factory.services.dispatch_queue import mailbox
             pending = mailbox(self.room.work.intake_gate.d, self.room.actor)
         else:
             left = deadline - self.clock()

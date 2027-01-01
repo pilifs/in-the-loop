@@ -4,7 +4,7 @@ from factory.base import pairing
 from factory.base.refs import full_sha, key
 from factory.rules import campaigns, campaign_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, require
-from .campaigns import Campaigns
+from factory.services.campaigns import Campaigns
 
 WRITER = itl.service("campaign-private-writer-fixture")
 
@@ -80,8 +80,8 @@ class Evidence:
 
     def supply(self, campaign, item, kind, actor, **fields):
         """Simulate a report, private receipt or independent closure, never a real merge."""
-        from .dispatch_campaign import CampaignDispatch
-        from .campaign_receipts import connected
+        from factory.services.dispatch_campaign import CampaignDispatch
+        from factory.services.campaign_receipts import connected
         require(kind == "finding" or not connected(self.work, campaign),
                 "use the recorded campaign reports and private receipts")
         c = CampaignDispatch(self.d)

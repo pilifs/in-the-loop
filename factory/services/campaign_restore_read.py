@@ -4,8 +4,8 @@ from factory.landing.campaign_line import ref
 from factory.rules import campaign_branches, campaign_integration, campaign_queue, campaign_restore
 from factory.rules.campaigns import event_id, owner, require
 from factory.rules.pair_dispatch import decode
-from . import campaign_queue as entries, campaigns
-from .campaign_integration import KIND
+from factory.services import campaign_queue as entries, campaigns
+from factory.services.campaign_integration import KIND
 
 
 def streams(name):

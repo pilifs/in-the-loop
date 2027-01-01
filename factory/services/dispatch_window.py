@@ -7,10 +7,10 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import MAX_SEATS, deadline, require, select
-from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
-from . import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_list as lists
-from . import dispatch_permission as permission, dispatch_ready as ready, dispatch_recipient as recipient
-from .pair_dispatch import intake, roster, slot, still_current
+from factory.services import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
+from factory.services import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_list as lists
+from factory.services import dispatch_permission as permission, dispatch_ready as ready, dispatch_recipient as recipient
+from factory.services.pair_dispatch import intake, roster, slot, still_current
 
 
 def brief(title, items, limit=3):
@@ -234,7 +234,7 @@ def drafts(d, view, number=0):
 
 def deliveries(desk, view):
     """Earlier windows, standing lists and personal approvals may still occupy a seat."""
-    from .dispatch_wait import batches
+    from factory.services.dispatch_wait import batches
     observed = defaultdict(list)
     for batch in batches(desk.work, since=desk.d.clock() - 2*86400):
         try:
@@ -268,12 +268,12 @@ def wait_status(d, needed):
         lock = "unknown"
     yield f"Landing wait {lock} · advisor liveness unknown"
     if needed and lock == "not running":
-        from .dispatch_wait import watch_line
+        from factory.services.dispatch_wait import watch_line
         yield "After restart or compaction start one background wait · " + watch_line(d)
 
 
 def summary(desk, actor, number="", *, group=0, returning=False):
-    from . import dispatch_decisions as decisions
+    from factory.services import dispatch_decisions as decisions
     d = desk.d
     audit.access(d, actor)
     grant, ref = lookup(d, number)

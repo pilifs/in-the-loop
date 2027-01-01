@@ -70,7 +70,7 @@ def scoped(room, participant, *, hand=None, limit=None):
         require(hand in facts)
         line = evidence.writer(evidence.LocalAuthority(room.root), pairs.candidates(facts), [hand.base])
     elif pairs.handoffs(facts):
-        from . import pair_updates
+        from factory.services import pair_updates
         authority = evidence.LocalAuthority(room.root)
         line = evidence.writer(authority, pairs.candidates(facts), sorted({h.base for h in pairs.handoffs(facts) if h.base}))
         issues = pair_updates.range_problems(authority, pairs.Journal(repository, "", 0, tuple(facts)))

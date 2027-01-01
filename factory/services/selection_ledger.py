@@ -9,7 +9,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical, decode, digest, require
 from factory.rules.planning_selection import DESK, OPERATOR, State
-from .dispatch_signing import Verifier
+from factory.services.dispatch_signing import Verifier
 
 FORMAT = "planning-selection/1"
 STREAM = "planning/intake/v1"
@@ -35,13 +35,13 @@ def utc(seconds):
 
 class Ledger:
     def __init__(self, journal, vault, copies, pins, clock):
-        from .queue_installation import QueueJournal
+        from factory.services.queue_installation import QueueJournal
         if type(journal) is QueueJournal:
             self.recorder = itl.service("dispatch-lab")
         else:
             # These two older fixtures are deliberately absent from the dispatcher bundle.
-            from .selection_fixture import Journal
-            from .campaign_fixture import Journal as CampaignJournal
+            from factory.services.selection_fixture import Journal
+            from factory.services.campaign_fixture import Journal as CampaignJournal
             require(type(journal) in (Journal, CampaignJournal), "only isolated planning rehearsals are available")
             self.recorder = itl.service("planning-trial" if type(journal) is Journal else "campaign-fixture")
         require(type(pins["operator"]) is OperatorPin and type(pins["desk"]) is DeskPin

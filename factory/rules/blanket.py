@@ -5,7 +5,7 @@ from collections import Counter
 import re
 import unicodedata
 
-from .pair_dispatch import DIRECT, label, require
+from factory.rules.pair_dispatch import DIRECT, label, require
 
 FORMAT = "pairs.dispatch.blanket/1"
 ADDITIVE = "pairs.dispatch.blanket/2"

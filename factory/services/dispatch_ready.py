@@ -9,10 +9,10 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import label, require
-from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
-from . import dispatch_history as history, dispatch_list as lists, dispatch_permission as permission
-from . import dispatch_routes as routes, dispatch_sources as sources, dispatch_standing as standing
-from .pair_dispatch import intake, roster
+from factory.services import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
+from factory.services import dispatch_history as history, dispatch_list as lists, dispatch_permission as permission
+from factory.services import dispatch_routes as routes, dispatch_sources as sources, dispatch_standing as standing
+from factory.services.pair_dispatch import intake, roster
 
 
 def permissions(d, *, after=None, active_grants=None):
@@ -69,7 +69,7 @@ def route(d, seat, actor, directory):
             if routes.claude_name(directory[0], actor):
                 return "unique relay · reader unknown"
             return "relay unavailable or ambiguous"
-        from .dispatch_recipient import collection
+        from factory.services.dispatch_recipient import collection
         hint = collection(d, seat["owner"])
         return {"inboxWait": "inbox wait running", "collecting": "recent wake · reader unknown"}.get(
             hint, "no inbox wait · reader unknown")
@@ -192,7 +192,7 @@ def entry(d, book, q, item, seats, *, issues=(), held=False, checks=None, alerts
 
 
 def outstanding(desk, names, alerts=None):
-    from .dispatch_wait import batches
+    from factory.services.dispatch_wait import batches
     for batch in batches(desk.work, since=desk.d.clock()-2*history.DAY):
         try:
             rows = desk.status(batch)
