@@ -4,7 +4,7 @@ from ..run import Answer, CHANGE, LATER, NO, Refused, WRONG, command
 
 
 def _options(workspace, trace, at):
-    if trace is not None and (not trace.isascii() or not trace.isdecimal() or len(trace) > 6):
+    if trace is not None and (not trace.isascii() or not trace.isdecimal() or len(trace) > 6 or int(trace) < 1):
         raise Refused("use a one-based trace number", WRONG)
     return dict(trace=int(trace) if trace is not None else None, workspace=workspace, at=at)
 
@@ -47,7 +47,11 @@ def sessions(*names: "NAME", rev: "REV" = None, trace: "NUMBER" = None, workspac
         return Answer(lines, data, code=0 if usable else LATER)
     if any(v is not None for v in (trace, workspace, at)):
         raise Refused("saved references already specify the trace, workspace and journal head", WRONG)
-    names = names or service.names(ROOT)
+    if not names:
+        try:
+            names = service.names(ROOT)
+        except service.Unavailable as exc:
+            raise Refused(str(exc), LATER) from None
     if not names:
         raise Refused("no local session references, see test pin-session --help", LATER)
     lines, results, code = [], [], 0

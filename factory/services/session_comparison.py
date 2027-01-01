@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from hashlib import sha256
 import io
 import json
@@ -83,9 +84,10 @@ def _permitted(root, sid, digest):
             or held_results.before_an_upload(root, sid)):
         raise Unavailable("capture unavailable or held")
     services = sync.services()
+    services = replace(services, repo=replace(services.repo, REPO=Path(root)))
     local = promotion.publications(services).get((sid, "sha256:" + digest), {})
     release = promotion.released(services, read_only=True).get((sid, digest), {})
-    if any(row.get("disposition") in ("withdrawn", "resealed") for row in (local, release)):
+    if any(row.get("disposition") not in (None, "public") for row in (local, release)):
         raise Unavailable("capture withdrawn or superseded")
 
 
@@ -167,10 +169,19 @@ def observe(root, rev, *, trace=None, workspace="default", at=None):
 def directory(root):
     """Workers share the repository's private references across jj workspaces."""
     from factory.base.pairing import common_dir
+    from factory.base.problem import Problem
+
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
-    if not state.is_absolute() or state.resolve().is_relative_to(root.resolve()):
+    try:
+        common = common_dir(root)
+    except Problem as exc:
+        raise Unavailable(str(exc)) from None
+    checkout = [Path(root).resolve(), common]
+    if common.name == ".git":
+        checkout.append(common.parent)
+    if not state.is_absolute() or any(state.resolve().is_relative_to(folder) for folder in checkout):
         raise Unavailable("the session reference directory must be outside the checkout")
-    return state / "in-the-loop/session-checks" / key(str(common_dir(root)))
+    return state / "in-the-loop/session-checks" / key(str(common))
 
 
 def _path(root, name):
@@ -186,7 +197,7 @@ def names(root):
 def pin(root, name, rev, **options):
     """A create-only local reference. No input rows, report bodies or session handles."""
     dest = _path(root, name)
-    if dest.exists():
+    if dest.exists() or dest.is_symlink():
         raise Unavailable("reference already exists, use a new name for a new comparison")
     reading = observe(root, rev, **options)
     if not reading["summary"]["paired"]:
@@ -214,7 +225,7 @@ def check(root, name):
         if (before["schema"] != PIN or before["name"] != name or data["digest"] != key(before)
                 or not re.fullmatch("[0-9a-f]{40}", before["revision"]) or not DIGEST.fullmatch(before["head"])
                 or not DIGEST.fullmatch(before["report"]) or not DIGEST.fullmatch(before["comparison"])
-                or not isinstance(before["workspace"], str) or type(before["trace"]) is not int
+                or not isinstance(before["workspace"], str) or type(before["trace"]) is not int or before["trace"] < 1
                 or type(before["summary"]["paired"]) is not int or before["summary"]["paired"] < 1):
             raise ValueError
     except (OSError, KeyError, ValueError, TypeError, RecursionError):
@@ -229,13 +240,20 @@ def check(root, name):
     try:
         deltas = {}
         for group, fields in (("counts", ("agree", "partial", "conflict", "hook-only", "native-only")),
-                              ("gaps", (*itl_sessions.NATIVE_GAPS, "capture-gap", "subagent-turn", "inconsistent-hook-ends"))):
+                              ("gaps", (*itl_sessions.NATIVE_GAPS, "capture-gap", "subagent-turn",
+                                        "inconsistent-hook-ends", "empty-snapshot"))):
             for field in fields:
                 old = before["summary"][group].get(field, 0)
                 if type(old) is not int:
                     raise ValueError
                 if delta := current["summary"][group].get(field, 0) - old:
                     deltas[field] = delta
+        for field in ("helperTools", "reportedFailures"):
+            old = before["summary"].get(field, 0)
+            if type(old) is not int:
+                raise ValueError
+            if delta := current["summary"].get(field, 0) - old:
+                deltas[field] = delta
     except (KeyError, TypeError, ValueError, AttributeError):
         raise Unavailable("damaged comparison counters") from None
     return current, deltas

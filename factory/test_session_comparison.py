@@ -3,6 +3,7 @@ from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -45,9 +46,10 @@ class LiveInputs(unittest.TestCase):
                              client=dict(tool="claude-code"), redaction_policy=sync.REDACTION_POLICY)
         cut = dict(log, session=self.sid, schema=capture_store.FORMAT, segments=[{}])
         self.trailer = f"LLM-Trace: {self.sid} sha256:{self.sha}"
+        self.real_directory = checks.directory
         self.stub(checks, "directory", return_value=self.directory)
         self.stub(checks, "watcher_root", return_value=ROOT)
-        self.stub(git_objects, "git", side_effect=self.git)
+        self.git_mock = self.stub(git_objects, "git", side_effect=self.git)
         self.stub(artifacts, "off", return_value=False)
         self.closed = self.stub(artifacts.TraceClosures, "closed", return_value=False)
         self.held = self.stub(held_results, "before_an_upload", return_value=[])
@@ -111,11 +113,20 @@ class LiveInputs(unittest.TestCase):
             start, end = result.observations
             return replace(result, observations=(replace(start, response=None), end))
 
+        def failed(session, rows):
+            result = read(session, rows)
+            start, end = result.observations
+            return replace(result, observations=(start, replace(end, status="failed")))
+
         with patch.dict(checks.READERS, {"claude-code": other}):
             self.assertIn("same comparison counts", self.ask("sessions", "trial", code=1))
+        with patch.dict(checks.READERS, {"claude-code": failed}):
+            changed = json.loads(self.ask("sessions", "trial", "--json", code=1))["checks"][0]
+            self.assertEqual(changed["deltas"]["reportedFailures"], 1)
         with patch.dict(checks.READERS, {"claude-code": lambda sid, rows: read(sid, [])}):
             changed = json.loads(self.ask("sessions", "trial", "--json", code=1))["checks"][0]
             self.assertEqual(changed["deltas"]["agree"], -1)
+            self.assertEqual(changed["deltas"]["empty-snapshot"], 1)
         self.assertIn("unchanged", self.ask("sessions", "trial"))
 
     def test_wrong_cut_or_session_is_unavailable_without_echoing_private_errors(self):
@@ -141,11 +152,16 @@ class LiveInputs(unittest.TestCase):
         self.restore.reset_mock()
         for check, stopped in ((self.closed, True), (self.held, [PRIVATE]),
                                (self.decisions, {(self.sid, "sha256:" + self.sha): {"disposition": "withdrawn"}}),
+                               (self.decisions, {(self.sid, "sha256:" + self.sha): {"disposition": "unpublished"}}),
                                (self.tags, {(self.sid, self.sha): {"disposition": "resealed"}})):
             old, check.return_value = check.return_value, stopped
             self.ask("sessions", code=3)
             check.return_value = old
         self.restore.assert_not_called()
+        other = self.directory / "other-checkout"
+        checks.observe(other, REVISION)
+        self.assertEqual(self.tags.call_args.args[0].repo.REPO, other)
+        self.restore.reset_mock()
         self.closed.side_effect = [False, True]
         self.ask("sessions", code=3)
         self.restore.assert_called_once()
@@ -174,7 +190,19 @@ class LiveInputs(unittest.TestCase):
         self.ask("pin-session", "../new", REVISION, code=3)
         self.ask("sessions", "missing", "--at", self.report["head"], code=2)
         self.ask("sessions", "--rev", REVISION, "--trace", "abc", code=2)
+        self.ask("sessions", "--rev", REVISION, "--trace", "0", code=2)
+        (self.directory / "link.json").symlink_to(self.directory / "nowhere")
+        self.ask("pin-session", "link", REVISION, code=3)
+        (self.directory / "link.json").unlink()
+        with patch.object(checks, "directory", side_effect=checks.Unavailable("outside the checkout")):
+            self.ask("sessions", code=3)
+        with patch("factory.base.pairing.common_dir", return_value=ROOT / ".git"):
+            for bad_state in ("relative/state", str(ROOT / "state"), str(ROOT / ".git/state")):
+                with patch.dict(os.environ, {"XDG_STATE_HOME": bad_state}):
+                    with self.assertRaises(checks.Unavailable):
+                        self.real_directory(self.directory / "sibling-ws")
         self.restore.assert_not_called()
+        self.git_mock.assert_not_called()
         self.report["invocations"] = []
         self.ask("pin-session", "empty", REVISION, code=3)
         self.assertEqual(list(self.directory.iterdir()), [])
@@ -182,8 +210,16 @@ class LiveInputs(unittest.TestCase):
         self.pin()
         self.assertIn("unchanged", self.ask("sessions", "missing", "trial", code=3))
         ref, = self.directory.iterdir()
-        ref.write_text(ref.read_text().replace(REVISION, "b" * 40))
+        doc = json.loads(ref.read_text())
+        doc["reference"]["trace"] = 0
+        doc["digest"] = checks.key(doc["reference"])
+        ref.write_text(checks.encoded(doc))
         self.restore.reset_mock()
+        self.git_mock.reset_mock()
+        self.ask("sessions", code=3)
+        self.restore.assert_not_called()
+        self.git_mock.assert_not_called()
+        ref.write_text(ref.read_text().replace(REVISION, "b" * 40))
         self.ask("sessions", code=3)
         self.restore.assert_not_called()
 
