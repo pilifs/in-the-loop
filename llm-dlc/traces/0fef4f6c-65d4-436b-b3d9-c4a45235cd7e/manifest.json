@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T14:11:52.562Z",
-  "duration_seconds": 800106,
+  "ended": "2027-01-01T14:17:12.597Z",
+  "duration_seconds": 800426,
   "stats": {
     "turns": 139,
-    "api_calls": 2731,
-    "tool_calls": 3557,
-    "tool_errors": 51,
+    "api_calls": 2747,
+    "tool_calls": 3574,
+    "tool_errors": 52,
     "compactions": 30,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5780,
-      "output_tokens": 4571377,
-      "cache_read_input_tokens": 873447035,
-      "cache_creation_input_tokens": 15892496
+      "input_tokens": 5812,
+      "output_tokens": 4588831,
+      "cache_read_input_tokens": 878106558,
+      "cache_creation_input_tokens": 15929215
     }
   },
   "tools": {
-    "Bash": 3495,
+    "Bash": 3512,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -472,24 +472,24 @@
     {
       "index": 30,
       "started": "2027-01-01T02:25:06.795Z",
-      "ended": "2027-01-01T14:11:52.562Z",
+      "ended": "2027-01-01T14:17:12.597Z",
       "turns": 0,
-      "api_calls": 30,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 55376,
-        "cache_read_input_tokens": 5681581,
-        "cache_creation_input_tokens": 250142
+        "input_tokens": 92,
+        "output_tokens": 72830,
+        "cache_read_input_tokens": 10341104,
+        "cache_creation_input_tokens": 286861
       },
-      "peak_context_tokens": 271693
+      "peak_context_tokens": 308412
     }
   ],
   "log": {
-    "sha256": "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b",
-    "bytes": 33982043,
-    "lines": 28423,
+    "sha256": "cec9e121699ec04da3fdbf99319c198643c7edf40f638b76fbac510a5f51b0b8",
+    "bytes": 34107698,
+    "lines": 28550,
     "gzip_bytes": null,
-    "cutId": "c6556682a7f7138a07114e1379cd1cd93631d3bc63ac1aa5d8e240ee7c1fdaf7",
+    "cutId": "b2f9c8f613e5a7ea7331bb94bf41f0a3871a7ca8bd7b3744e890fe5844008ab5",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2462,6 +2462,14 @@
       "summary": "Find the engine's Python clients before and after its move",
       "body": "Row C1.3 of restructure.md. The engine will move to core/engine/. The host's own readers now accept both places, so that the moving commit breaks none of them: the Pairs loader, the follower's restart list, the saved reading of a journal, the dispatcher bundle, the check whether a worker can record, and the review host. Nothing moves here, and today's bundle keeps its bytes.\n\nA disposable move showed two silent failures. With the forward that other tool folders use, jobs/pipeline.py, project_plan.py and merge_discovery.py went on without recording, because the checkout is not on their import path and they take a failed import for a checkout without a recorder. A new forward finds the checkout itself. And a saved part of a journal reading would have survived a change of the moved client. A bundle is now refused when an old name leads to no code.\n\nrehearse_move.py engine asks these readers before and after the move, each in a fresh process. Nine quick tests and a saved replay case cover the decisions. The real listener and follower gave the same answers on an invented journal on both sides, and a journal written before the move was read and continued after it. Test discovery, one Rust include and the release routes still stop the move. They belong to C1.2 and C1.5.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b"
+    },
+    {
+      "change_id": "rstvrntsqrplzqyuxtuxrlvlnorrynry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse an old engine name that leads to no code",
+      "body": "Found by la-r in the first candidate. The follower's check called a checkout ready when an old engine name forwarded to a file that isn't there, or when only the new place had the code. Every import uses the old name, so neither could have started. Both now ask for a restart, also once such a tree has landed.\n\nThe rehearsal of the host took a silent crash of its question for a good answer. It now reads the exit code. The rehearsal of the Pelican reader copied the engine's plugin client alone, which after the move is only a forward. It now takes the code along. In a made-up history with the engine moved it agrees before and after, where the version on the line fails.\n\nThe plan says that the old names are required until R1 changes the imports and this rule together.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cec9e121699ec04da3fdbf99319c198643c7edf40f638b76fbac510a5f51b0b8"
     }
   ],
   "logs": {
@@ -4343,6 +4351,15 @@
       "lines": 28423,
       "gzip_bytes": null,
       "cutId": "c6556682a7f7138a07114e1379cd1cd93631d3bc63ac1aa5d8e240ee7c1fdaf7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cec9e121699ec04da3fdbf99319c198643c7edf40f638b76fbac510a5f51b0b8": {
+      "url": null,
+      "bytes": 34107698,
+      "lines": 28550,
+      "gzip_bytes": null,
+      "cutId": "b2f9c8f613e5a7ea7331bb94bf41f0a3871a7ca8bd7b3744e890fe5844008ab5",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

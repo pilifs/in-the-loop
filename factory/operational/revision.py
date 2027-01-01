@@ -37,15 +37,19 @@ def both(files):
 
 
 def present(root, files):
-    """The files to read, with the ones in the package's folder. An engine file can be missing at one of its two places."""
+    """The files to read, with the ones in the package's folder. Reading one that should be there and isn't fails.
+    Imports use the engine's old names. So those stay, and the new place may be empty only while no old name leads there."""
     for file in files:
+        path = root / file
         if file == "factory/operational":
-            yield from (root / file).glob("*.py")
-            continue
-        other = "core/" + file if file.startswith("engine/") else file.removeprefix("core/")
-        # One that is at neither place is still named. Reading it then fails like any other missing file.
-        if other == file or os.path.lexists(root / file) or not os.path.lexists(root / other):
-            yield root / file
+            yield from path.glob("*.py")
+        elif not file.startswith("core/") or os.path.lexists(path) or _forwards(root, file):
+            yield path
+
+
+def _forwards(root, new):
+    with (root / new.removeprefix("core/")).open("rb") as old:
+        return old.readline().startswith(f'"""Moved to {new}.'.encode())
 
 
 def _git(root, *args):

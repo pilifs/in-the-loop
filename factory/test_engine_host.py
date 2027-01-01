@@ -48,21 +48,21 @@ class Lists(Tree):
                 self.assertTrue(engine)
                 self.assertEqual({path for path in listed if path.startswith("core/")}, {layout.planned(path) for path in engine})
 
-    def test_a_listed_file_may_be_missing_at_one_place_only(self):
-        both = revision.both((WORK,))
+    def test_only_the_new_place_may_be_empty_and_only_while_no_old_name_leads_there(self):
+        def read():
+            return [path.read_text() and path.relative_to(self.root).as_posix() for path in revision.present(self.root, revision.both((WORK,)))]
 
-        def asked():
-            return [path.relative_to(self.root).as_posix() for path in revision.present(self.root, both)]
-
-        self.assertEqual(asked(), list(both))    # at neither: reading it fails, as for any other file
-        self.put(WORK, "")
-        self.assertEqual(asked(), [WORK])
+        self.put(WORK, "one")
+        self.assertEqual(read(), [WORK])
         new = self.move()
-        self.assertEqual(asked(), [WORK, new])
+        self.assertEqual(read(), [WORK, new])
+        (self.root / new).unlink()
+        self.assertRaises(FileNotFoundError, read)    # the old name leads to nothing
+        self.put(new, "one")
         (self.root / WORK).unlink()
-        self.assertEqual(asked(), [new])
-        (self.root / WORK).symlink_to("gone")
-        self.assertEqual(asked(), [WORK, new])    # a link is no missing file
+        self.assertRaises(FileNotFoundError, read)    # every import uses the old name
+        (self.root / new).unlink()
+        self.assertRaises(FileNotFoundError, read)
 
     def test_an_unfinished_reading_ends_when_the_code_behind_the_old_name_changes(self):
         self.put(WORK, "one")
@@ -100,7 +100,10 @@ class Lists(Tree):
                 self.assertFalse(ready())
                 (self.root / path).unlink()
                 self.assertFalse(ready())
+                rehearse_move.commit(self.root, "gone")    # landed like that, the checkout agrees and still can't start
+                self.assertFalse(ready())
                 self.put(path, text)
+                rehearse_move.commit(self.root, "back")
         self.assertTrue(ready())
 
 

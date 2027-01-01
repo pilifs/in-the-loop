@@ -49,6 +49,7 @@ for first in ("bare", "dotted"):
             "    except Exception as exc: print(name, type(exc).__name__, exc)\\n")
     done = subprocess.run([sys.executable, "-IB", "-c", test, str(there / old), new, first, *names], cwd="/", capture_output=True, text=True)
     say += done.stdout.splitlines() + done.stderr.splitlines()[-1:]
+    if done.returncode: say.append(f"{first} names first: exit {done.returncode}")
 """
 SERVICE = """
 import subprocess, tempfile
@@ -59,7 +60,8 @@ with tempfile.TemporaryDirectory() as tmp:
             "from factory.services import pairs, pairs_provider\\nfrom engine.python import itl_work\\nimport job_events, itl_events\\n"
             "print(itl_work.__file__, itl_events.__file__, sep='\\\\n')")
     done = subprocess.run([sys.executable, "-IB", "-c", test, tmp], cwd="/", capture_output=True, text=True)
-    say = [path.removeprefix(tmp + "/") for path in done.stdout.splitlines()] or done.stderr.splitlines()[-1:]
+    say = [path.removeprefix(tmp + "/") for path in done.stdout.splitlines()]
+    if done.returncode: say += [f"exit {done.returncode}", *done.stderr.splitlines()[-1:]]
 """
 RESTART = """
 from factory.operational import pairs_checkpoint, revision
@@ -75,6 +77,12 @@ for name in asked:
     if ready() != "restart-required": say.append("no restart after an edit of " + name)
     if name.endswith("itl_work.py") and pairs_checkpoint.implementation() == code: say.append("an unfinished reading survives an edit of " + name)
     path.write_bytes(before)
+    path.unlink()
+    git = lambda *args: revision._git(there, *args).strip()
+    git("add", "-A")
+    gone = git("-c", "user.name=Rehearsal", "-c", "user.email=rehearsal@example.invalid", "commit-tree", git("write-tree"), "-m", "gone")
+    if revision.readiness(there, gone, sources=("local", "briefing", "pairs")) == "ready": say.append("ready without " + name)
+    path.write_bytes(before)
 """
 BUNDLE = """
 import subprocess, tempfile
@@ -85,7 +93,8 @@ with tempfile.TemporaryDirectory() as tmp:
     test = ("import sys\\nsys.path.insert(0, sys.argv[1])\\nfrom factory.services import dispatch_entry\\n"
             "from engine.python import itl_work\\nprint(itl_work.__file__)")
     done = subprocess.run([sys.executable, "-ISB", "-c", test, str(made)], cwd="/", capture_output=True, text=True)
-    say = [path.removeprefix(str(made) + "/") for path in done.stdout.splitlines()] or done.stderr.splitlines()[-1:]
+    say = [path.removeprefix(str(made) + "/") for path in done.stdout.splitlines()]
+    if done.returncode: say += [f"exit {done.returncode}", *done.stderr.splitlines()[-1:]]
 """
 WORKER = """
 import managed_recording

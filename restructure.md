@@ -163,8 +163,9 @@ The live release test remains a separate decision.
 - **Service inputs.** [Pairs](factory/services/pairs_unit.py) copies regular blobs from the writer line, now
   from both places. So do the [restart comparisons](factory/operational/revision.py), the
   [saved reading](factory/operational/pairs_checkpoint.py) of a journal, the [bundle](factory/dispatch_bundle.py),
-  the [worker check](llm-dlc/tools/managed_recording.py) and the [review host](loops/plugin_review.py).
-  An engine file may be missing at one place, never at both. The bundle is refused if the old name leads to no code.
+  the [worker check](llm-dlc/tools/managed_recording.py), the [review host](loops/plugin_review.py) and its rehearsal.
+  Every import uses the old name, so these readers require it. If it forwards to missing code, the follower asks for
+  a restart and the bundle is not made. Retiring the old names at R1 has to change the imports and this rule together.
 - **Old Python names.** Host imports stay as they are and go through a forward. The forward that other tool
   folders use is not enough. It needs the checkout on the import path, which `jobs/pipeline.py`, `project_plan.py`
   and `merge_discovery.py` don't have at that point. They take the failed import for a checkout without a recorder

@@ -82,10 +82,10 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "Every literal list of the host names both places of the table of moves, and one missing place is no missing file.",
+      "claim": "Every literal list of the host names both places of the table of moves, and only the new place may be empty.",
       "tests": [
         "factory/test_engine_host.py::Lists.test_every_list_of_the_host_names_both_places",
-        "factory/test_engine_host.py::Lists.test_a_listed_file_may_be_missing_at_one_place_only",
+        "factory/test_engine_host.py::Lists.test_only_the_new_place_may_be_empty_and_only_while_no_old_name_leads_there",
         "factory/test_engine_host.py::Lists.test_an_unfinished_reading_ends_when_the_code_behind_the_old_name_changes"
       ],
       "reason": "The replay sees one list at a time. Another list could forget the new place without changing a saved answer.",
