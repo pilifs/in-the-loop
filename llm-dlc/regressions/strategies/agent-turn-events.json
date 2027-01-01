@@ -3,19 +3,21 @@
   "behavior": "What do the recorded events of an agent's turns say, for any client?",
   "paths": [
     "engine/python/itl_turns.py",
-    "factory/clients/turn_events.py"
+    "factory/clients/turn_events.py",
+    "factory/clients/turn_recording.py"
   ],
   "claims": [
     {
       "strategy": "replay",
-      "claim": "The kept streams of two clients, with a lost attempt between two good ones, are explained the same way.",
+      "claim": "The kept streams of three clients, with a lost attempt between two good ones, are explained the same way.",
       "rule": "engine/python/itl_turns.py::explain",
       "origin": "synthetic",
       "tests": [
         "replay:agent-turns:made-up/codex",
-        "replay:agent-turns:made-up/agy"
+        "replay:agent-turns:made-up/agy",
+        "replay:agent-turns:made-up/claude"
       ],
-      "expected": "The conversation has its last running count, 3500 input tokens. The third attempt and the lost one share 2500 of them. The cost is incomplete, and nothing is a gap."
+      "expected": "For Codex and Antigravity the conversation has its last running count, 3500 input tokens, of which the third attempt and the lost one share 2500. Claude Code counts each turn for itself, so what its lost attempt used and cost stays unknown. The sums are incomplete, and nothing is a gap."
     },
     {
       "strategy": "deterministic test",
@@ -40,6 +42,28 @@
       "reason": "The program carries its own copy of the file, and a consumer has nothing else.",
       "alternative": "engine/python/test_turns.py::Traces.test_a_consumer_needs_this_file_and_a_trace_alone",
       "shrink": "One export and three traces."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recording is off, changes nothing that a launch prints or keeps, and records a killed or unrecorded attempt once the next turn starts. What is lost for good is marked as missing.",
+      "tests": [
+        "factory/test_turn_recording.py::Launcher.test_it_is_off_and_then_everything_printed_and_kept_is_the_same",
+        "factory/test_turn_recording.py::Launcher.test_the_next_turn_records_a_killed_one_whole_and_its_end_as_missed",
+        "factory/test_turn_recording.py::Launcher.test_a_turn_whose_client_was_never_noted_records_nothing_more_until_somebody_settled_it",
+        "factory/test_turn_recording.py::Launcher.test_a_journal_that_fails_changes_no_turn_and_the_next_one_fills_the_gap",
+        "factory/test_turn_recording.py::Launcher.test_what_cannot_be_found_again_is_marked_as_missing",
+        "factory/test_turn_recording.py::Launcher.test_a_compaction_comes_from_codexs_own_log_and_without_it_nobody_knows",
+        "factory/test_turn_recording.py::Launcher.test_a_turn_whose_host_may_still_run_is_left_alone",
+        "factory/test_turn_recording.py::ClaudeCode.test_a_turn_is_reserved_at_its_launch_and_told_from_the_kept_stream",
+        "factory/test_turn_recording.py::ClaudeCode.test_a_turn_that_nobody_confirmed_is_missed_and_one_that_never_ran_says_so",
+        "factory/test_turn_recording.py::OfflineWorker.test_a_worker_that_fails_keeps_the_results_of_its_tools",
+        "factory/test_turn_recording.py::Launcher.test_only_the_part_of_the_log_that_a_killed_turn_wrote_is_counted",
+        "factory/test_turn_recording.py::ClaudeCode.test_a_stream_that_itl_did_not_observe_for_this_turn_says_nothing_about_it",
+        "factory/test_turn_recording.py::ClaudeCode.test_a_second_part_without_a_result_leaves_the_end_and_the_numbers_open",
+        "factory/test_turn_recording.py::ClaudeCode.test_a_confirmed_turn_is_recorded_later_if_the_journal_fails"
+      ],
+      "reason": "The order of the launcher's own steps decides what is known after a stop. A saved stream alone doesn't have it. The client and the journal are made up.",
+      "alternative": "replay:agent-turns:made-up/codex"
     }
   ]
 }

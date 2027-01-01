@@ -426,14 +426,14 @@ def command_for(store, cwd, client, archive, selected, fresh):
     return args
 
 
-def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
+def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now, teller=None):
     """One isolated attempt, with only a public handle in the loop's legacy lookup."""
     trace, client = args.session, args.client
     compact = args.command == "compact"
     operation = "compact" if compact else "prompt"
     common = dict(session_id=trace, client=client)
     started = time.monotonic()
-    observe = lambda *unused: None
+    observe = tell = lambda *unused: None
     attempt = None
 
     def send(row):
@@ -445,6 +445,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             except OSError:
                 print("offline progress log unavailable", file=sys.stderr)
         emit(row)
+        tell("hear", row)
 
     supplied = False
     admitted = False
@@ -500,10 +501,12 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                          prompt=dict(sha256=stamp, chars=len(prompt)), resumed=thread if before else None,
                          operation=operation, selection=selected, build=build, instructionsSha256=doc)
             persist(attempt.with_suffix(".given.json"), given)
+            turn = SimpleNamespace(client=client, session=trace, cwd=cwd, attempt=attempt, observed=worker_attempt.hex)
             if not compact:
-                observe = observer(dict(os.environ), SimpleNamespace(client=client, session=trace, cwd=cwd),
-                                   number, given, None, prompt=prompt)
+                observe = observer(dict(os.environ), turn, number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
+            if teller:
+                tell = teller(turn, number, given)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
                           operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp,
                           **({"previous": before} if before else {}))
@@ -533,6 +536,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             else:
                                 admit_first(Path(scratch), store, path, record)
                             admitted = True
+                            tell("launched")
                             continue
                         if kind == "error":
                             require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",
@@ -624,6 +628,9 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         observe("finished", code, subtype)
     else:
         observe("failed")
+    if not admitted:
+        tell("not_started")
     send(dict(common, type="result", subtype=subtype, is_error=bool(code), result=output,
               duration_ms=int((time.monotonic()-started)*1000), **amounts))
+    tell("ended", code, subtype, None, subtype == "error_cancelled")
     return code

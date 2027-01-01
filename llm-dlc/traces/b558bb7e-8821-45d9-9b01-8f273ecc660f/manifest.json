@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T16:32:20.305Z",
-  "duration_seconds": 1082,
+  "ended": "2027-01-01T16:40:22.355Z",
+  "duration_seconds": 1564,
   "stats": {
-    "turns": 3,
-    "api_calls": 44,
-    "tool_calls": 70,
+    "turns": 4,
+    "api_calls": 59,
+    "tool_calls": 86,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 319954,
+    "peak_context_tokens": 363269,
     "usage": {
-      "input_tokens": 90,
-      "output_tokens": 70176,
-      "cache_read_input_tokens": 9530889,
-      "cache_creation_input_tokens": 298056
+      "input_tokens": 124,
+      "output_tokens": 84946,
+      "cache_read_input_tokens": 14596834,
+      "cache_creation_input_tokens": 341222
     }
   },
   "tools": {
-    "Bash": 69,
+    "Bash": 85,
     "Write": 1
   },
   "files_touched": [
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-01T16:32:20.305Z",
-      "turns": 3,
-      "api_calls": 44,
+      "ended": "2027-01-01T16:40:22.355Z",
+      "turns": 4,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 70176,
-        "cache_read_input_tokens": 9530889,
-        "cache_creation_input_tokens": 298056
+        "input_tokens": 124,
+        "output_tokens": 84946,
+        "cache_read_input_tokens": 14596834,
+        "cache_creation_input_tokens": 341222
       },
-      "peak_context_tokens": 319954
+      "peak_context_tokens": 363269
     }
   ],
   "log": {
-    "sha256": "00bde23bbb53dadc0a365faab1f59c9b0bcae2baec1774e5caec2b2d19540d30",
-    "bytes": 806917,
-    "lines": 512,
+    "sha256": "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee",
+    "bytes": 954535,
+    "lines": 650,
     "gzip_bytes": null,
-    "cutId": "1a528ba5a06ab5ab995c6378f07f333912d317010db2b009f30a9714525757bc",
+    "cutId": "bc323a5cca27f94dc79ae455e30b88495f5df9bc34ceb7d4b45ad2d5ae9239ac",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -77,6 +77,14 @@
       "summary": "Merge the line with the shared review move",
       "body": "The line moved to bc3383121a79 after the change that holds a session with an unnoted client was committed. Nothing was resolved by hand. Both sides touch restructure.md and the test register, in different rows. The four changed test files pass here in quick run 5ddd58dbc6c64698b638ea6cbc83e2c1, and all rehearsal cases are right.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "00bde23bbb53dadc0a365faab1f59c9b0bcae2baec1774e5caec2b2d19540d30"
+    },
+    {
+      "change_id": "szvtyqmpxylkyvnyukpzzvyllzovlnoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the recording of agent turns",
+      "body": "The line moved to f463d5244ce9 and met the held session in launch(). Both sides stay: a client that can't be started, also because of its text, leaves no mark and is recorded as not started.\n\nA new test checks that a turn whose client was never noted records nothing while its session is held. After somebody settled it, the next turn records the lost attempt as missed and partial. Recording itself stays off. Six test files pass in quick run d66962207a5f43f89eb0a6dbd86d26ce, and all rehearsal cases are right.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee"
     }
   ],
   "logs": {
@@ -95,6 +103,15 @@
       "lines": 512,
       "gzip_bytes": null,
       "cutId": "1a528ba5a06ab5ab995c6378f07f333912d317010db2b009f30a9714525757bc",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee": {
+      "url": null,
+      "bytes": 954535,
+      "lines": 650,
+      "gzip_bytes": null,
+      "cutId": "bc323a5cca27f94dc79ae455e30b88495f5df9bc34ceb7d4b45ad2d5ae9239ac",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

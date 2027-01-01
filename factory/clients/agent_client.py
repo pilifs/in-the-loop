@@ -387,7 +387,7 @@ def now() -> str:
 # run's name). Claude Code's workers get the same from feature-loop.sh and, in a stream's workspace, from
 # .claude/settings.local.json, which Codex does not read.
 RUN_PREFIXES = ("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_")
-RUN_NAMES = ("LOOP_CONDUCTOR", "AGENT_CLIENT_ITL_JOURNAL_WRITE")
+RUN_NAMES = ("LOOP_CONDUCTOR", "AGENT_CLIENT_ITL_JOURNAL_WRITE", "ITL_AGENT_TURNS")
 
 
 def tmp_of(session: str | None) -> Path:
@@ -495,6 +495,8 @@ class Turn:
         self.got_over = False  # the turn completed after an `error` event: an error it went on from
         self.commits: list[str] = []  # the commands that made a commit without sync.py
         self.pending: dict | None = None  # the processes that carry it, from its launch on
+        self.observed: str | None = None  # the name of this attempt in the worktree journal
+        self.tell = lambda *_: None  # its agent turn events, if the operator wants them (turn_teller)
         self.started = time.monotonic()
         self.log = TurnLog(client, resumed, compact=compact)
 
@@ -1120,6 +1122,7 @@ def event_observer(env, turn, n, given, argv, *, prompt=None):
             if hashlib.sha256(prompt.encode()).hexdigest() != given["prompt"]["sha256"]:
                 raise ValueError("selected prompt differs from the argument supplied to the client")
             recording = Recording(env, turn.cwd, turn.session, n, given)
+            turn.observed = recording.attempt
     except Exception:
         # Without a confirmed selection a nested client's jobs must not
         # inherit the enclosing turn's selection as their submitter.
@@ -1141,6 +1144,37 @@ def event_observer(env, turn, n, given, argv, *, prompt=None):
                 print("agent_client.py: ITL observation interrupted, continuing client", file=sys.stderr)
 
     return observe
+
+
+def turn_teller(turn, n: int, given: dict):
+    """What to tell the events of this turn to, as any reader of ITL understands them (turn_recording.py). Off for every
+    client that the operator didn't name in ITL_AGENT_TURNS. The client itself never gets that variable."""
+    if turn.client not in os.environ.get("ITL_AGENT_TURNS", "").split(","):
+        return lambda *_: None
+    from factory.clients import turn_recording
+    if not turn_recording.wanted(turn.client):
+        return turn_recording.silent
+    return turn_recording.start(turn.client, turn.session, n, given, cwd=turn.cwd, state=state_dir(turn.cwd), stream=turn.attempt,
+                                attempt=getattr(turn, "observed", None), log=ThreadLog if turn.client == "codex" else None)
+
+
+class ThreadLog:
+    """Which compactions in Codex's own log belong to a turn that nobody followed to its end."""
+
+    @staticmethod
+    def end(thread: str | None) -> dict | None:
+        """Where the log of a thread ends now. A new thread has none yet. None if the one of an earlier thread isn't there."""
+        if not thread:
+            return {"path": None, "size": 0}
+        path = rollout_of(thread)
+        return path and {"path": str(path), "size": path.stat().st_size}
+
+    @staticmethod
+    def count(thread: str, place: dict) -> int | None:
+        log = Compactions(None)
+        log.thread, log.since, log.offset = thread, "", place["size"]
+        log.find()
+        return None if log.path is None or place["path"] not in (None, str(log.path)) else len(log.new(""))
 
 
 def _managed_journal(cwd: Path, cli: str, env: dict) -> Path:
@@ -1188,6 +1222,7 @@ def observed_launch(env, turn, n, given, sandbox, command):
         except (KeyError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
             print("agent_client.py: ITL journal access unavailable, keeping original sandbox", file=sys.stderr)
     observe("policy", turn.client, argv, sandbox, bool(pin), journal)
+    turn.tell = turn_teller(turn, n, given)
     return argv, observe
 
 
@@ -1204,6 +1239,7 @@ def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | Non
     result = turn.result(subtype, text, model)
     emit(result)
     observe("finished", code, subtype)
+    turn.tell("ended", code, subtype, result["turn_cost_usd"], bool(cancelled))
     if subtype == "success":
         return 0
     if cancelled and not mismatch:
@@ -1229,6 +1265,7 @@ def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, 
             try:
                 os.link(draft, first)
             except FileExistsError:
+                turn.tell("not_started")
                 raise Problem(f"another first turn of session {turn.session} has just started. Nothing was started here") from None
             finally:
                 draft.unlink()
@@ -1243,9 +1280,11 @@ def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, 
     except (OSError, ValueError) as e:  # a text that can't be an argument is a ValueError. Neither leaves a client
         mark(pending=None) if before else first.unlink()
         observe("failed")
+        turn.tell("not_started")
         raise Problem(f"could not start {argv[0]}: {getattr(e, 'strerror', None) or e}")
     turn.pending["client"] = processes.identity(child.pid)
     mark(pending=turn.pending)
+    turn.tell("launched")
     return child
 
 
@@ -1287,6 +1326,7 @@ def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
                 event = None
             if not isinstance(event, dict):
                 continue
+            turn.tell("hear", event)
             kind = event.get("type")
             if kind == "thread.started":
                 turn.thread = event.get("thread_id")
@@ -1307,11 +1347,17 @@ def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
                 observe("item", kind, event.get("item") or {})
             turn.hear(event, (before or {}).get("tokens"))
             compactions.thread = compactions.thread or turn.thread
-            for out in compactions.new(session) + translate(event, session):
+            for out in compactions.new(session):
+                emit(out)
+                turn.tell("compacted", "auto")
+            for out in translate(event, session):
                 emit(out)
     code = child.wait()
     for out in compactions.new(session):
         emit(out)
+        turn.tell("compacted", "auto")
+    if turn.thread and compactions.path is None:
+        turn.tell("unseen")  # without its log nobody knows if it compacted
     close(turn, n, before, code)
     if turn.thread and not mismatch and not cancelled:
         after_turn(cwd, turn.thread, model, turn.commits, attempt.with_suffix(".hooks.log"))
@@ -1818,7 +1864,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 0 if (bound.get("client") == a.client
                              and managed_worker.ready(bound, state_dir(cwd), cwd, a.session)) else 1
             prompt = "" if a.command == "compact" else sys.stdin.read() if a.prompt == "-" else a.prompt
-            return managed_worker.run(a, cwd, state_dir(cwd), prompt, emit=emit, observer=event_observer,
+            return managed_worker.run(a, cwd, state_dir(cwd), prompt, emit=emit, observer=event_observer, teller=turn_teller,
                                       resume=resume_binding, attempt_path=attempt_path, now=now)
         if getattr(a, "archive", None):
             raise Problem("--archive is only for offline clients")
