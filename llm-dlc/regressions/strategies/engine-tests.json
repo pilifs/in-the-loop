@@ -54,8 +54,11 @@
     {
       "strategy": "real boundary",
       "claim": "The code of a requested revision brings the engine from each place where that revision has it.",
-      "tests": ["lib/tools/test_replay.py::HistoricalCode.test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision"],
-      "reason": "Git decides which paths a tree has and refuses to archive a missing one.",
+      "tests": [
+        "lib/tools/test_replay.py::HistoricalCode.test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision",
+        "lib/tools/test_replay.py::HistoricalCode.test_a_fresh_process_answers_with_the_requested_module_and_not_with_its_own"
+      ],
+      "reason": "Git decides which paths a tree has and refuses to archive a missing one. Only a fresh process shows which module an adapter gets.",
       "alternative": "replay:engine-tests:made-up/places",
       "shrink": "Two trees of a temporary repository with one made-up client and a forward."
     },

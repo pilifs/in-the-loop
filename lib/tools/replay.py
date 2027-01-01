@@ -206,8 +206,10 @@ def components(names=(), code=ROOT):
         except Exception as error:  # the code under change may not even load
             component.broken = f"{type(error).__name__}: {error}"
         else:
-            if component.code != Path(code).resolve():
-                component.broken = "it replaced the checkout that it was given, so another one would answer"
+            asked = Path(code).resolve()
+            origins = [Path(m.__file__).resolve() for m in getattr(component, "WATCH", ()) if getattr(m, "__file__", None)] if asked != ROOT else []
+            if component.code != asked or not all(path.is_relative_to(asked) for path in origins):
+                component.broken = "it took its code from another checkout than the one that is asked"
         yield component
 
 
@@ -872,9 +874,9 @@ def code_of(revision):
     """The tools as they were at REVISION, in a folder of their own."""
     with tempfile.TemporaryDirectory() as folder:
         # Some adapters also load helpers, the result schema or the viewer's policy by checkout-relative path. Older revisions can predate them.
-        # Once the engine has moved, its old names lead to the new place, and both come along.
-        from run_evidence import engine_places
-        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", *engine_places("engine/python"), "lib/python",
+        # Once the engine has moved, its old names lead to the new place, and both come along. Import no helper for that:
+        # the adapters would then find today's module in place of the requested one.
+        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "engine/python", "core/engine/python", "lib/python",
                                 "examples/schema/result.schema.json", "llm-dlc/site/policy.json"],
                                capture_output=True, check=True, text=True)
         packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],

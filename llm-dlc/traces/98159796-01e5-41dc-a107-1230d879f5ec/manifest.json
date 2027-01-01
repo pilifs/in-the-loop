@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T15:55:11.592Z",
-  "duration_seconds": 933328,
+  "ended": "2027-01-01T15:58:01.033Z",
+  "duration_seconds": 933498,
   "stats": {
     "turns": 151,
-    "api_calls": 4550,
-    "tool_calls": 6884,
+    "api_calls": 4560,
+    "tool_calls": 6894,
     "tool_errors": 85,
     "compactions": 60,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9436,
-      "output_tokens": 9897745,
-      "cache_read_input_tokens": 1539301719,
-      "cache_creation_input_tokens": 31139119
+      "input_tokens": 9456,
+      "output_tokens": 9910393,
+      "cache_read_input_tokens": 1541765178,
+      "cache_creation_input_tokens": 31163227
     }
   },
   "tools": {
-    "Bash": 6701,
+    "Bash": 6711,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 28,
@@ -936,24 +936,24 @@
     {
       "index": 60,
       "started": "2027-01-01T15:49:14.068Z",
-      "ended": "2027-01-01T15:55:11.592Z",
+      "ended": "2027-01-01T15:58:01.033Z",
       "turns": 0,
-      "api_calls": 19,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 32137,
-        "cache_read_input_tokens": 3583536,
-        "cache_creation_input_tokens": 213577
+        "input_tokens": 58,
+        "output_tokens": 44785,
+        "cache_read_input_tokens": 6046995,
+        "cache_creation_input_tokens": 237685
       },
-      "peak_context_tokens": 235128
+      "peak_context_tokens": 259236
     }
   ],
   "log": {
-    "sha256": "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0",
-    "bytes": 64158492,
-    "lines": 53381,
+    "sha256": "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2",
+    "bytes": 64237530,
+    "lines": 53453,
     "gzip_bytes": null,
-    "cutId": "4bbeeea611dfddef15c1002263caa8849d29be0517883c501125e31e5db87d80",
+    "cutId": "3e4c5e7867bbc8961ccd605c2b00b0deae66e5f8f7866619e342363803496099",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3768,6 +3768,14 @@
       "summary": "Name the repair in the two records of replay --code",
       "body": "Both records now point to the commit that repaired them. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0"
+    },
+    {
+      "change_id": "yxusxrnksqnmukotmrkpkxyrrrxswxoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Answer a replay of earlier code with that code only",
+      "body": "The copy of a requested revision loaded today's run_evidence, so the engine cases were answered by today's rules. The paths are now listed without an import. The runner also refuses a component whose module comes from another checkout. A case newer than the revision now differs honestly, because the revision lacks what it asks for.\n\nreview_order.py works out its checkout only when started as a program, since the guide lets people import a loose copy.\n\nVerified with sp-r's made-up revisions, a new test in a fresh process that notices the old import, and both trees of the disposable move, where all saved cases agree. Quick run 6baedd15b01a497c9fda8eaeabd67ed8 passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2"
     }
   ],
   "logs": {
@@ -6027,6 +6035,15 @@
       "lines": 53381,
       "gzip_bytes": null,
       "cutId": "4bbeeea611dfddef15c1002263caa8849d29be0517883c501125e31e5db87d80",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2": {
+      "url": null,
+      "bytes": 64237530,
+      "lines": 53453,
+      "gzip_bytes": null,
+      "cutId": "3e4c5e7867bbc8961ccd605c2b00b0deae66e5f8f7866619e342363803496099",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -1724,7 +1724,8 @@ python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier 
 `run --changed` includes the first and `--slow` the second. With `--code REV`, today's cases ask the tools
 from that revision, including the engine's Python clients at either place, the helpers for verdicts and the
 viewer's policy. A difference is a warning. The runner sets `code` in an adapter to the folder to import from.
-An adapter that puts another one in its place isn't run.
+An adapter that takes its code from elsewhere isn't run. A case that is newer than the revision can differ because
+the revision lacks what the case asks for.
 
 The runner passes `--outcomes FILE` to keep case IDs, digests and outcomes privately from that same pass.
 History completeness is separate. The [guard check](../llm-dlc/regressions/README.md#link-a-guard)

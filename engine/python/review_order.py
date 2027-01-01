@@ -14,10 +14,6 @@ from time import perf_counter
 
 from itl import Arrival, Choice, Claim, History, Node
 
-CHECKOUT = Path(__file__).resolve().parents[2]
-if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
-    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
-
 
 def digest(raw):
     return sha256(raw).hexdigest()
@@ -394,7 +390,10 @@ def main():
     args = cli.parse_args()
     start = perf_counter()
     executions = {} if args.files else None
-    history, source = capture(CHECKOUT, executions=executions)
+    checkout = Path(__file__).resolve().parents[2]
+    if checkout.name == "core" and not (checkout / "lib/tools").is_dir():
+        checkout = checkout.parent  # the engine's planned place is core/engine
+    history, source = capture(checkout, executions=executions)
     with history as h:
         opened = perf_counter()
         rows, finish, collection = compare(h, source, args.withhold)

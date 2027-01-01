@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import Mock, patch
 
@@ -295,16 +296,16 @@ class EnginePaths(unittest.TestCase):
             name, text = path.relative_to(folder), path.read_text()
             leaving = [n for n in re.findall(r"__file__\)\.resolve\(\)\.parents\[(\d+)\]", text) if int(n) >= len(name.parts)]
             if leaving:
-                block = re.search(r"^CHECKOUT = .*\nif CHECKOUT.*\n    CHECKOUT = .*\n", text, re.M)
+                block = re.search(r"^ *(checkout) = .*\n *if \1.*\n *\1 = .*\n", text, re.M | re.I)
                 self.assertTrue(block and len(leaving) == 1, name)
-                found[str(name)] = compile(block[0], str(name), "exec")
+                found[str(name)] = compile(textwrap.dedent(block[0]), str(name), "exec"), block[1]
         self.assertIn("timeout_oracle.py", found)
-        for name, code in found.items():
+        for name, (code, variable) in found.items():
             for checkout in (self.root, self.root / "above/sparse", named):
                 for place in layout.places("engine"):
                     scope = dict(Path=Path, __file__=str(checkout / place / name))
                     exec(code, scope)
-                    self.assertEqual(scope["CHECKOUT"], checkout, (name, place))
+                    self.assertEqual(scope[variable], checkout, (name, place))
 
     def test_cargo_evidence_and_exact_names_use_the_selected_prefix(self):
         self.move()

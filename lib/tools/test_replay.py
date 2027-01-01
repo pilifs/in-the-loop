@@ -474,6 +474,25 @@ class ExperimentLimits(unittest.TestCase):
 
 
 class HistoricalCode(unittest.TestCase):
+    def repository(self):
+        """A temporary repository that the replays take for theirs, and what writes files there and keeps the whole as a tree."""
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(replay, "ROOT", root))
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+        def tree(files):
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            git("add", "-A")
+            return git("write-tree")
+
+        git("init", "-q")
+        tree({f"{folder}/__init__.py": "" for folder in (*replay.CODE, "llm-dlc/tools/factory", "verification")})
+        return root, tree
+
     @cost("tool")
     def test_client_and_verdict_dependencies_come_from_the_requested_revision(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -513,35 +532,45 @@ class HistoricalCode(unittest.TestCase):
         for name, line in (("given", "code: Path"), ("own", "code = Path(__file__).resolve().parents[2]")):
             (folder / "replays" / name).mkdir(parents=True)
             (folder / "replays" / name / "component.py").write_text(f"from pathlib import Path\n{line}\n")
-        for code, broken in ((folder / "asked", {"own"}), (folder, set())):
+        # A module that the runner has loaded before stays in place of the one that is asked.
+        (folder / "replays/loaded").mkdir()
+        (folder / "replays/loaded/component.py").write_text("import made_up_rule\nWATCH = [made_up_rule]\n")
+        today = mock.Mock(__file__=str(folder / "jobs/made_up_rule.py"))
+        self.enterContext(mock.patch.dict(sys.modules, made_up_rule=today))
+        for code, broken in ((folder / "asked", {"own", "loaded"}), (folder, set())):
+            self.assertEqual({c.name for c in replay.components(code=code) if c.broken and "another checkout" in c.broken}, broken)
             self.assertEqual({c.name for c in replay.components(code=code) if c.broken}, broken)
-        self.assertFalse({c.name for c in replay.components(code=folder / "asked") if c.broken and "checkout" not in c.broken})
 
     # guards: esc-64256e71b49d4f52858b5975488e3fc9
     @cost("tool")
     def test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.enterContext(mock.patch.object(replay, "ROOT", root))
-
-        def git(*args):
-            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
-
-        def tree(files):
-            for name, text in files.items():
-                (root / name).parent.mkdir(parents=True, exist_ok=True)
-                (root / name).write_text(text)
-            git("add", "-A")
-            return git("write-tree")
-
-        git("init", "-q")
+        _, tree = self.repository()
         client, moved, policy = "engine/python/itl_events.py", "core/engine/python/itl_events.py", "llm-dlc/site/policy.json"
-        shared = {f"{folder}/__init__.py": "" for folder in (*replay.CODE, "llm-dlc/tools/factory", "verification")}
-        before = tree({**shared, client: "the client", policy: "old"})
+        before = tree({client: "the client", policy: "old"})
         after = tree({client: "a forward", moved: "the client", policy: "new"})
         for revision, expected in ((before, {client: "the client", policy: "old"}),
                                    (after, {client: "a forward", moved: "the client", policy: "new"})):
             with replay.code_of(revision) as code:
                 self.assertEqual({name: (code / name).read_text() for name in (client, moved, policy) if (code / name).exists()}, expected)
+
+    @cost("tool")
+    def test_a_fresh_process_answers_with_the_requested_module_and_not_with_its_own(self):
+        """Making the copy must load none of today's tools, as an adapter would then get those."""
+        root, tree = self.repository()
+        revision = tree({"lib/tools/run_evidence.py": "answer = 'the requested one'\n",
+                         "replays/probe/component.py": "import run_evidence\nWATCH = [run_evidence]\n"})
+        child = """if True:
+            import sys
+            from pathlib import Path
+            sys.path.insert(0, sys.argv[1])
+            import replay
+            replay.ROOT = Path(sys.argv[2])
+            replay.REPLAYS = replay.ROOT / "replays"
+            with replay.code_of(sys.argv[3]) as code:
+                component, = replay.components(code=code)
+                print(component.broken or component.run_evidence.answer)"""
+        said = subprocess.check_output([sys.executable, "-I", "-c", child, str(Path(replay.__file__).parent), str(root), revision], text=True)
+        self.assertEqual(said, "the requested one\n")
 
 
 class ManifestCases(unittest.TestCase):
