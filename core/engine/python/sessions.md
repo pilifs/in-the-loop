@@ -1,0 +1,74 @@
+# Read a supplied session without hooks
+
+Run `itl python --sessions .` in a fresh script directory. This writes an `itl_sessions/` package
+from the binary. Python 3.11 and its standard library suffice after export. In this checkout use
+`PYTHONPATH=core/engine/python` instead. No harness, project, journal or hook is needed.
+
+## Try an interrupted write
+
+This example uses an invented Codex rollout. The first read stops just before the final newline.
+The second read sees the finished command. Repeating it gives exactly the same answer.
+
+```python
+import json
+from itl_sessions import read_jsonl, compare
+
+meta = {"type": "session_meta", "payload": {"id": "trial"}}
+command = {"type": "CommandExecution", "id": "one", "exit_code": 7}
+end = {"type": "event_msg", "payload": {"type": "item_completed", "item": command}}
+data = b"".join(json.dumps(row).encode() + b"\n" for row in (meta, end))
+source = dict(stream="trial/worktree-a/root", generation=1, policy="example/v1")
+
+first = read_jsonl("codex", "trial", data[:-1], **source)
+assert first.snapshot.rows == 1 and first.pending_bytes > 0
+now = read_jsonl("codex", "trial", data, previous=first, **source)
+assert now == read_jsonl("codex", "trial", data, previous=now, **source)
+tool, = compare(now.snapshot)["tools"]
+print(tool["state"], tool["native"][0]["status"], tool["native"][0]["exit"])
+```
+
+Expect `native-only failed 7`. The native log tells us about the failure. With no report,
+`compare` includes a `no-hook-report` gap. To compare the same operation against hooks, pass an
+already selected [tool report](../cli/README.md#read-recorded-tools-in-a-program) as the second
+argument. Its session must match, and it must carry a full head. Keep both inputs pinned.
+A hook match cannot establish who made a commit.
+
+## Refresh an approved source
+
+The host authorizes and obtains one immutable snapshot. Respect current scope, exclusions,
+corrections and withdrawals before each read and before showing a result. Pass the complete
+UTF-8 JSONL as `bytes`. Use a distinct `stream` for each repository, worktree and physical
+source, increment `generation` on rotation and change `policy` when the rules change.
+Those labels let the reader detect mixed inputs. Only the host can decide if access is allowed.
+
+- A [Reading](itl_jsonl.py) keeps the decoder version, stream and policy handles, generation,
+  SHA-256 of the complete prefix, byte offset just past its final LF and count of pending bytes.
+  Its [Snapshot](itl_session_types.py) keeps one-based physical row and block positions. Blank,
+  malformed or duplicate-key records occupy a row and leave a gap. An unterminated tail awaits
+  the next read, even if it parses.
+- Pass the prior, unmodified `Reading` from the same process as `previous`. The reader checks
+  the entire old prefix and decodes only new complete rows. Replace the previous view as a unit.
+  A later Claude start can clear a hint. A late Codex fork marker can invalidate earlier effects.
+  Keep the old reading separate for any permitted historical comparison.
+- Catch `ReadGap` on a rewrite, truncation, different source, generation, policy or decoder, or
+  a size limit. Mark the current view unavailable. Never carry the old result forward as current.
+  A fresh read without `previous` begins an independent observation. The bounds are 64 MiB,
+  100,000 complete lines and 4 MiB per line excluding LF, including an unfinished last line.
+  Prefix verification costs time proportional to the covered bytes.
+- Keep all results private. The in-memory state contains linkable handles. It is unsuitable
+  as a receipt or an input from an untrusted caller. This package performs no discovery,
+  permission checks, durable storage, callback delivery or publication.
+
+## Use already decoded rows
+
+[`claude(session_id, rows)`](itl_claude.py) reads root tool blocks.
+[`codex(session_id, rows)`](itl_codex.py) reads root command and file-change effects.
+These functions return a `Snapshot` directly. The caller handles framing and bounds.
+Pass a placeholder for a damaged row. A nested or uncertain source can leave gaps or
+withhold the effects. A named result may arrive after other calls.
+
+[`compare(snapshot, report=None)`](itl_sessions.py) retains both sources. Inspect `gaps` alongside
+`counts`. An `agree` pair has consistent known outcomes. A `partial` pair lacks evidence.
+A `conflict` preserves contradictory claims. `native-only` and `hook-only` identify unmatched
+operations within the inputs. Neither timing nor row order pairs a call. The [turn reader](turns.md)
+handles launcher evidence separately.

@@ -154,6 +154,7 @@ const HELP: &str = "itl  ·  local agent history
   itl python --questions DIRECTORY Add itl_questions.py for use with itl_inference.py
   itl python --plugins DIRECTORY   Add itl_plugins.py to resolve this repository's plugins
   itl python --turns DIRECTORY     Add itl_turns.py to explain the turns of recorded agents
+  itl python --sessions DIRECTORY  Export the offline session readers and hook comparison
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
   itl inference --source ID         Which later attempts list this input directly?
@@ -281,6 +282,28 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
     Ok(())
 }
 
+/// Keep the decoders beside the shared types. Reserve a fresh package and write its entry point last.
+fn export_sessions(directory: &Path) -> Result<i32> {
+    const FILES: &[(&str, &[u8])] = &[
+        ("itl_events.py", include_bytes!("../../python/itl_events.py")),
+        ("itl_session_types.py", include_bytes!("../../python/itl_session_types.py")),
+        ("itl_claude.py", include_bytes!("../../python/itl_claude.py")),
+        ("itl_codex.py", include_bytes!("../../python/itl_codex.py")),
+        ("itl_jsonl.py", include_bytes!("../../python/itl_jsonl.py")),
+        ("__init__.py", include_bytes!("../../python/itl_sessions.py")),
+    ];
+    let path = directory.join("itl_sessions");
+    if directory.join("itl_sessions.py").try_exists()? {
+        return Err("itl_sessions.py already exists, choose a different directory".into());
+    }
+    std::fs::create_dir(&path).map_err(|e| format!("cannot create {} ({e})", path.display()))?;
+    for (name, bytes) in FILES {
+        std::fs::File::create_new(path.join(name))?.write_all(bytes)?;
+    }
+    println!("Wrote {} · Python 3.11+ · from itl_sessions import read_jsonl, compare", path.display());
+    Ok(0)
+}
+
 fn dispatch(args: &[OsString]) -> Result<i32> {
     #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
     if args.first().is_some_and(|word| word == "inbox-lab") {
@@ -318,6 +341,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     if args.first().is_some_and(|a| a == "python") {
         use std::io::ErrorKind;
         let (directory, name, bytes): (_, _, &[u8]) = match args {
+            [_, flag, dir] if flag == "--sessions" => return export_sessions(Path::new(dir)),
+            [_, flag] if flag == "--sessions" => return Err("expected itl python --sessions DIRECTORY".into()),
             [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
             [_, flag, dir] if flag == "--events" => (dir, "itl_events.py", include_bytes!("../../python/itl_events.py")),
             [_, flag, dir] if flag == "--work" => (dir, "itl_work.py", include_bytes!("../../python/itl_work.py")),
@@ -327,7 +352,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             [_, flag, dir] if flag == "--plugins" => (dir, "itl_plugins.py", include_bytes!("../../python/itl_plugins.py")),
             [_, flag, dir] if flag == "--turns" => (dir, "itl_turns.py", include_bytes!("../../python/itl_turns.py")),
             [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
-            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support | --plugins | --turns] DIRECTORY".into()),
+            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support | --plugins | --turns | --sessions] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {

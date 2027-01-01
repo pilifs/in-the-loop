@@ -1,0 +1,43 @@
+{
+  "id": "esc-b4f27d3ba0b6408b975de1352457b224",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "firstFailure": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "component": "Session tool comparison",
+  "paths": [
+    "factory/clients/session_tools.py",
+    "factory/test_session_tools.py"
+  ],
+  "symptom": "A cancelled Codex command with a nonzero exit lost its explicit outcome.",
+  "evidence": "session-restructure.md#rechecking-the-first-comparison",
+  "next": "Preserve an explicit cancellation and its nonzero exit independently.",
+  "expected": "Preserve an explicit cancellation and its nonzero exit independently.",
+  "invariant": "Preserve an explicit cancellation and its nonzero exit independently.",
+  "cause": "Every nonzero exit was treated as exclusively a failure.",
+  "miss": "missing scenario",
+  "whyMissed": "Only failure and completion were paired with exits.",
+  "lesson": "Preserve an explicit cancellation and its nonzero exit independently.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "factory/test_session_tools.py::NativeReaders.test_explicit_cancellation_is_distinct_from_an_exit_code",
+      "strategy": "unit",
+      "claim": "Preserve an explicit cancellation and its nonzero exit independently.",
+      "control": "The same exit alone cannot establish cancellation.",
+      "reason": "The basic two-source replays have one fully identified root operation each.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-the-first-comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-the-first-comparison",
+    "failure": "A cancelled Codex command with a nonzero exit lost its explicit outcome.",
+    "fixed": "Preserve an explicit cancellation and its nonzero exit independently."
+  },
+  "fix": "0da64f40d1fefbac7fb961b719b43f5157b8517f"
+}
