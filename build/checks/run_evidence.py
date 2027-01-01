@@ -201,8 +201,28 @@ def wall_seconds(rows):
     return round(total, 6)
 
 
+def fixture_outcomes(plan, rows):
+    """Keep every attempt of each required identity, including a failed first attempt."""
+    for case in plan["cases"]:
+        for member in case["members"]:
+            if member["status"] == "deferred":
+                continue
+            attempts = member["attempts"] = []
+            for row in rows:
+                name = member["name"]
+                if row["target"] != member["file"] or name not in row.get("planned", []):
+                    continue
+                hits = [c for c in row["cases"] if c["name"] == name]
+                status = hits[0]["status"] if len(hits) == 1 else "missing"
+                attempts.append(dict(number=row["number"], status=status, fileSeconds=row["seconds"],
+                                     bodySeconds=hits[0].get("seconds") if hits else None,
+                                     setupShare=row.get("setup", {}).get(name.rpartition(".")[0])))
+            member["status"] = attempts[-1]["status"] if attempts else "missing"
+
+
 class Run:
-    def __init__(self, root, scope, targets, tree, workers, lock_wait=0, *, workload="ordinary", quick_selection=None):
+    def __init__(self, root, scope, targets, tree, workers, lock_wait=0, *, workload="ordinary", quick_selection=None,
+                 fixture_selection=None):
         self.id = uuid.uuid4().hex
         self.folder = home() / self.id
         self.folder.mkdir(parents=True, mode=0o700)
@@ -238,6 +258,8 @@ class Run:
             availableCpus=len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count(),
             result="incomplete",
         )
+        if fixture_selection is not None:
+            self.doc["fixtureSelection"] = fixture_selection
         if quick_selection is not None:
             # An interrupted invocation can still tell us its selection. This is never a launch receipt.
             selection = dict(quick_selection, run=self.id, tree=tree, scope=scope)
@@ -334,6 +356,8 @@ class Run:
             }
             for r in self.rows
         ]
+        if "fixtureSelection" in self.doc:
+            fixture_outcomes(self.doc["fixtureSelection"], self.rows)
         if guards and (rows := guards(self)) is not None:
             self.doc["guardSelection"] = rows
         issues = [
@@ -372,7 +396,7 @@ class Run:
             },
             suites=[s for s in suites if s["state"] != "clean-pass"],
         )
-        summary.update({key: self.doc[key] for key in ("replaySummary", "guardSelection") if key in self.doc})
+        summary.update({key: self.doc[key] for key in ("replaySummary", "guardSelection", "fixtureSelection") if key in self.doc})
         # This invocation's choice belongs in the answer. Only the attempt evidence can establish execution.
         if remeasurement is not None:
             summary["selectedForRemeasurement"] = remeasurement
@@ -391,6 +415,14 @@ class Attempt:
     def __init__(self, run, target, command, env, cwd, number=1, *, python=False, case=None, build=False, planned=None, parts=({},)):
         self.run, self.command, self.env, self.cwd, self.python = run, list(command), env, cwd, python
         self.build, self.planned, self.parts = build, planned, parts
+        self.exact = python and "--exact" in command
+        if self.exact:
+            requested = env["ITL_TESTS_ONLY"].splitlines()
+            partitions = [{**env, **part}["ITL_TESTS_ONLY"].splitlines() for part in parts]
+            if (not requested or not all(partitions) or not all(requested)
+                    or Counter(requested) != Counter(key for group in partitions for key in group)):
+                raise ValueError("invalid or empty fixture partition")
+            self.planned = [command[3] + "." + key for key in requested]
         self.slot, self.ended, self.lock = run.folder / uuid.uuid4().hex, [None] * len(parts), threading.Lock()
         self.row = dict(
             run=run.id,
@@ -405,6 +437,8 @@ class Attempt:
             build=build,
             log=str((self.slot / "output.log").relative_to(run.folder)),
         )
+        if self.exact:
+            self.row["planned"] = self.planned
         self.row["profile"] = {key: env.get(key) for key in ("TEST_COST", "JVMCONTRACT_TEST_TIER")}
 
     def folder(self, part):
@@ -476,6 +510,8 @@ class Attempt:
             row["planned"] = self.planned
             row["unexecuted"] = list((Counter(self.planned) - actual).elements())
             row["complete"] = row["complete"] and Counter(self.planned) == actual
+        if self.exact and any(c["status"] == "skipped" for c in row["cases"]):
+            row["complete"] = False
         row["order"] = [c["name"] for c in row["cases"]]
         row["orderKind"] = "observed completion"
         row.update(counts(row["cases"]))

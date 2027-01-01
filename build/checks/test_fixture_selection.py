@@ -1,0 +1,218 @@
+"""Fixture declarations, selection and the real unittest worker on a disposable file."""
+from contextlib import redirect_stdout, redirect_stderr
+from copy import deepcopy
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import claim_strategy
+import guard_evidence
+import guard_links
+import quick_tests
+import run_evidence
+import test_costs
+from build.checks import fixture_selection
+from factory.commands import tests
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+FILE = "test_read.py"
+FAST = "Reader.test_offline"
+REAL = "Generator.test_collect"
+OTHER = "Generator.test_other"
+CASE = "read/dates"
+SOURCE = """import unittest
+from pathlib import Path
+
+class Reader(unittest.TestCase):
+    def test_offline(self):
+        self.assertEqual('2031-12-02'[:4], '2031')
+
+class Generator(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        Path('started').touch()
+
+    def test_collect(self):
+        self.assertEqual(Path('collector').read_text()[:4], '2031')
+
+    def test_other(self):
+        raise AssertionError('unpaired guard')
+"""
+
+
+class Fixtures(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.dict(os.environ, XDG_CACHE_HOME=str(self.root / "cache"),
+                                     ITL_TEST_RUNS=str(self.root / "runs")))
+        self.source = self.root / FILE
+        self.source.write_text(SOURCE)
+        self.path = self.root / "lib/tests/costs.json"
+        self.path.parent.mkdir(parents=True)
+        self.inventory = dict(python=[dict(file=FILE, name=n, tier="unit") for n in (FAST, REAL, OTHER)], rust=[])
+        self.path.write_text(json.dumps(self.inventory))
+        self.folder = self.root / claim_strategy.FOLDER
+        self.folder.mkdir(parents=True)
+        self.claim = dict(strategy="deterministic test", fixture=dict(id="dates", boundary="collection"),
+                          tests=[FILE + "::" + FAST], alternative=FILE + "::" + REAL,
+                          claim="Use the actual year", reason="The real command needs its output")
+        self.write(self.claim)
+        self.times = {FILE: {FAST: [0.01] * 3, REAL: [0.4] * 3, OTHER: [1] * 3}}
+        quick_tests.timing_path().parent.mkdir(parents=True)
+        quick_tests.timing_path().write_text(json.dumps(self.times))
+
+    def write(self, *claims):
+        group = dict(id="read", paths=["data/sample.json"], behavior="Read", claims=claims, blocker="Need actual I/O")
+        (self.folder / "read.json").write_text(json.dumps(group))
+
+    def test_explicit_pairs_are_bidirectional_and_separate_from_other_guards(self):
+        fast, real, other = [FILE + "::" + name for name in (FAST, REAL, OTHER)]
+        record = dict(guards=[dict(selector=s) for s in (real, other)])
+        self.source.write_text("raise AssertionError('do not import')\n" + SOURCE)
+        groups = claim_strategy.catalog(self.root, [record])
+        cases, selectors = claim_strategy.fixture_index(groups)
+        self.assertEqual(list(cases), [CASE])
+        self.assertEqual(selectors, {fast: (CASE, "fixture"), real: (CASE, "real")})
+        self.assertEqual(groups["read"]["unpairedGuards"], [other])
+        self.assertTrue(claim_strategy.matches(groups["read"], real))
+        self.write({k: v for k, v in self.claim.items() if k != "fixture"})
+        self.assertEqual(claim_strategy.fixture_index(claim_strategy.catalog(self.root, [])), ({}, {}))
+
+    def test_bad_declarations_and_changed_names_fail_before_import(self):
+        for fields in (dict(fixture={}), dict(fixture=dict(id="bad/id", boundary="jobs")),
+                       dict(fixture=dict(id="x", boundary=" ")), dict(tests=[FILE+"::"+FAST, FILE+"::"+OTHER]),
+                       dict(alternative=FILE+"::"+FAST), dict(alternative="missing.py::Gone.test_missing")):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                self.write({**self.claim, **fields})
+                claim_strategy.catalog(self.root, [])
+        for other in (self.claim, dict(self.claim, fixture=dict(id="two", boundary="export"),
+                                       tests=[FILE+"::"+REAL], alternative=FILE+"::"+OTHER)):
+            self.write(self.claim, other)
+            self.assertTrue(guard_links.validate(self.root, [claim_strategy.FOLDER + "/read.json"], []))
+        self.write(self.claim)
+        doc = deepcopy(self.inventory)
+        doc["python"].append(doc["python"][1])
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            claim_strategy.catalog(self.root, [], doc)
+        doc["python"].pop()
+        doc["python"][1]["tier"] = "proof"
+        with self.assertRaisesRegex(ValueError, "unit or tool"):
+            claim_strategy.catalog(self.root, [], doc)
+        self.source.write_text(SOURCE.replace("    def test_collect", "    @cost('proof')\n    def test_collect"))
+        with self.assertRaisesRegex(ValueError, "tiers differ"):
+            claim_strategy.catalog(self.root, [])
+        self.source.write_text(SOURCE.replace("test_collect", "test_renamed"))
+        self.assertTrue(guard_links.validate(self.root, [FILE], []))
+
+    def test_strategy_data_and_imported_helpers_reach_the_tests(self):
+        self.source.write_text("import support\n" + SOURCE)
+        (self.root / "support.py").write_text("def inputs(): return 1\n")
+        for change in (claim_strategy.FOLDER+"/read.json", "data/sample.json", "support.py"):
+            _, selected = test_costs.changed_selection(self.root, self.inventory, [change])
+            self.assertIn(change, selected[FILE])
+
+    def test_quick_only_checks_exact_members_and_conflicting_scopes_never_start(self):
+        with (patch.object(run_evidence, "Run", side_effect=AssertionError("started")),
+              redirect_stdout(io.StringIO()) as preview, redirect_stderr(io.StringIO()) as stop):
+            for mode, expected in (("fixture", 0), ("real", 1), ("both", 1)):
+                self.assertEqual(test_costs.run_tier("default", self.path, self.root, focus=(CASE, None, mode),
+                                                     dry_run=True, quick_only=True, no_slow_exceptions=True), expected)
+            self.assertIn("focused selection", stop.getvalue())
+            self.assertNotIn("edited", stop.getvalue())
+            self.assertNotIn("its own draw", stop.getvalue())
+            said = tests.Said(1, preview.getvalue() + stop.getvalue(), self.root / "preview.log")
+            with patch.object(tests, "tool", return_value=said):
+                answer = tests.run_tests(case=CASE, mode="both", quick_only=True, dry_run=True)
+            self.assertIn(REAL, answer.lines[0])
+            self.assertNotIn("selectedForRemeasurement", answer.data)
+            self.assertEqual([m["status"] for m in answer.data["fixtureSelection"]["cases"][0]["members"]],
+                             ["deferred", "filtered"])
+            for args in (["--case", CASE], ["--mode", "real"], ["--strategy", "read", "--mode", "both", "--whole"],
+                         ["--case", CASE, "--mode", "real", "--changed"], ["--case", CASE, "--mode", "both", FILE]):
+                with self.subTest(args=args), self.assertRaises(SystemExit):
+                    test_costs.main(["run", *args, "--dry-run"])
+            with self.assertRaises(tests.Refused):
+                tests.run_tests(case=CASE, mode="both", slow=True)
+        problems = quick_tests.TimingProblems()
+        self.times[FILE][FAST] = [0.201] * 3
+        plan = fixture_selection.plan(self.root, self.inventory, (None, "read", "both"), self.times, problems)
+        self.assertTrue(plan["cases"][0]["members"][0]["repair"])
+        self.assertTrue(fixture_selection.limits(self.root, [], [], plan, self.times, problems,
+                                                agent=True, preview=False, quick_only=False))
+
+    def invoke(self, mode, code=0):
+        # Keep the inner runner, its clock samples and all attempts in this disposable repository.
+        program = """from pathlib import Path
+from unittest.mock import patch
+import default_run, test_costs
+root = Path.cwd()
+with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
+    raise SystemExit(test_costs.run_tier('default', root/'lib/tests/costs.json', root,
+                                        python_jobs=2, focus=('read/dates', None, MODE)))
+"""
+        root = Path(__file__).resolve().parents[2]
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root / "lib/tools"), str(root)]))
+        done = subprocess.run([sys.executable, "-c", program.replace("MODE", repr(mode))], env=env, cwd=self.root,
+                              capture_output=True, text=True, timeout=10)
+        self.assertEqual(done.returncode, code, (done.stdout, done.stderr))
+        account = tests.account(done.stdout)
+        folder = run_evidence.home() / account["run"]
+        doc = json.loads((folder / "run.json").read_bytes())
+        self.assertEqual(doc["scope"], "fixture-selection")
+        self.assertNotIn("replaySummary", doc)
+        self.assertEqual(doc["fixtureSelection"], account["fixtureSelection"])
+        members = doc["fixtureSelection"]["cases"][0]["members"]
+        return folder, doc, members
+
+    @cost("tool")
+    def test_fixture_does_not_enter_real_setup_or_close_a_real_guard(self):
+        folder, doc, members = self.invoke("fixture")
+        self.assertFalse((self.root / "started").exists())
+        self.assertEqual([m["status"] for m in members], ["passed", "deferred"])
+        self.assertEqual([guard_evidence.assess(folder, doc, m, doc["tree"], self.root) for m in members],
+                         ["matched", "left out"])
+        (self.root / "collector").write_text("2031-12-02")
+        folder, doc, members = self.invoke("real")
+        self.assertTrue((self.root / "started").exists())
+        self.assertEqual([m["status"] for m in members], ["deferred", "passed"])
+        self.assertEqual(guard_evidence.assess(folder, doc, members[1], doc["tree"], self.root), "matched")
+        doc["treeVerified"] = False
+        self.assertEqual(guard_evidence.assess(folder, doc, members[1], doc["tree"], self.root), "incomplete")
+
+    @cost("tool")
+    def test_split_and_retry_keep_exact_cases_when_collection_breaks(self):
+        # Force two parts. The other, failing method of the Generator class must never run.
+        self.times[FILE].update({FAST: [13.0], REAL: [13.0]})
+        quick_tests.timing_path().write_text(json.dumps(self.times))
+        folder, doc, (fast, real) = self.invoke("both", 1)
+        self.assertEqual([a["status"] for a in fast["attempts"]], ["passed"])
+        self.assertEqual([a["status"] for a in real["attempts"]], ["error", "error"])
+        first, retry = [guard_evidence.read_attempt(folder, doc, ref) for ref in doc["attempts"]]
+        self.assertTrue((folder / first["log"]).with_name("part-2").is_dir())
+        self.assertEqual(set(first["planned"]), {m["name"] for m in (fast, real)})
+        self.assertEqual(retry["planned"], [real["name"]])
+        self.assertEqual(first["cases"][1]["exception"], "FileNotFoundError")
+        self.assertEqual(doc["result"], "failed/incomplete")
+
+    @cost("tool")
+    def test_skips_empty_discovery_and_duplicate_methods_cannot_pass(self):
+        self.source.write_text(SOURCE.replace("    def test_collect", "    @unittest.skip('missing')\n    def test_collect"))
+        _, _, (_, real) = self.invoke("real", 1)
+        self.assertEqual(real["status"], "skipped")
+        # unittest still runs class setup before noticing an individual method skip.
+        (self.root / "started").unlink(missing_ok=True)
+        for count in (0, 2):
+            self.source.write_text(SOURCE + f"""
+def load_tests(loader, tests, pattern):
+    return unittest.TestSuite(Generator('test_collect') for _ in range({count}))
+""")
+            _, _, (_, real) = self.invoke("real", 1)
+            self.assertEqual(real["status"], "missing")
+            self.assertFalse((self.root / "started").exists())

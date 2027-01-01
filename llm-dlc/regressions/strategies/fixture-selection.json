@@ -1,0 +1,40 @@
+{
+  "id": "fixture-selection",
+  "behavior": "Which declared fixture or real checks did this focused request actually run?",
+  "paths": [
+    "build/checks/claim_strategy.py",
+    "build/checks/fixture_selection.py",
+    "build/checks/test_costs.py",
+    "build/checks/quick_tests.py",
+    "build/checks/unittest_evidence.py",
+    "build/checks/run_evidence.py",
+    "factory/commands/tests.py"
+  ],
+  "blocker": "A saved result cannot demonstrate which classes were initialized or which methods ran in a new worker. Disposable modules expose the setup and retry effects directly.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only explicit, unique pairs resolve and a change to their inputs reaches them.",
+      "tests": [
+        "build/checks/test_fixture_selection.py::Fixtures.test_explicit_pairs_are_bidirectional_and_separate_from_other_guards",
+        "build/checks/test_fixture_selection.py::Fixtures.test_bad_declarations_and_changed_names_fail_before_import",
+        "build/checks/test_fixture_selection.py::Fixtures.test_strategy_data_and_imported_helpers_reach_the_tests",
+        "build/checks/test_fixture_selection.py::Fixtures.test_quick_only_checks_exact_members_and_conflicting_scopes_never_start"
+      ],
+      "reason": "Use invented registrations, actual source and controlled timing samples. Only execution can establish membership after discovery.",
+      "alternative": "build/checks/test_fixture_selection.py::Fixtures.test_fixture_does_not_enter_real_setup_or_close_a_real_guard"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Setup, exact attempts and guard credit stay isolated across selection, splitting and retry.",
+      "tests": [
+        "build/checks/test_fixture_selection.py::Fixtures.test_fixture_does_not_enter_real_setup_or_close_a_real_guard",
+        "build/checks/test_fixture_selection.py::Fixtures.test_split_and_retry_keep_exact_cases_when_collection_breaks",
+        "build/checks/test_fixture_selection.py::Fixtures.test_skips_empty_discovery_and_duplicate_methods_cannot_pass"
+      ],
+      "reason": "A mock of discovery would assume the class setup and retry behavior under test.",
+      "alternative": "build/checks/test_fixture_selection.py::Fixtures.test_quick_only_checks_exact_members_and_conflicting_scopes_never_start",
+      "shrink": "One local module, two classes and an unpaired failure replace the project and its services."
+    }
+  ]
+}
