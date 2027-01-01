@@ -10,7 +10,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_service_places.py`, `test_vm_inventory.py`, `test_capture.py` | `build/libs/layout.py`; `factory/briefs/brief_queue.py`; `factory/services/pairs_unit.py`; 7 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_service_places.py`, `test_runner_alone.py`, `test_vm_inventory.py` | `build/libs/layout.py`; `factory/briefs/brief_queue.py`; `factory/services/pairs_unit.py`; 7 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `layout.py` | the pipeline | none | `test_replay.py`, `test_base.py`, `test_layout.py` | `build/checks/cost_inventory.py`; `build/checks/run_evidence.py`; `build/libs/area_map.py`; 10 page(s), such as `factory/operational/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
@@ -47,7 +47,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 5 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `test_layout.py` | the pipeline | none | none | 4 page(s), such as `lib/tests/costs.json` |
 | `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
-| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_test_costs.py`, `test_dark_jobs.py`, `test_layout.py` | `core/engine/timeout_oracle.py`; `jobs/pipeline.py`; `verification/storage/current-drive/exercise.py`; 24 page(s), such as `factory/README.md`; 12 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
+| `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_test_costs.py`, `test_dark_jobs.py`, `test_layout.py` | `core/engine/timeout_oracle.py`; `factory/services/rehearse_workloads.py`; `jobs/pipeline.py`; 23 page(s), such as `factory/README.md`; 12 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
 | `test_workflow_replay.py` | the pipeline | none | `test_quick_history.py`, `test_quick_only.py` | `build/checks/quick_tests.py`; `factory/rules/pair_dispatch.py`; 8 page(s), such as `briefs/accepted/boot-u16-u20-logging.md`; 1 run record(s), such as `llm-dlc/loops/16-durable-brief-records-results.md` |
 
 ## Supported campaign replay (358)

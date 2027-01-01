@@ -408,7 +408,7 @@ What a job's output replaced is in the job's own result, under `collected.before
 
 ## Interface and dependencies
 
-Factory owns [the command table](run.py). Give a command name and the inputs in its help.
+Factory owns [the command table](../build/commands/run.py). Give a command name and the inputs in its help.
 Use `python3 factory change explain build/libs/headings.py` for the area's rules, or see [the command tests](test_run.py).
 Python's standard library reads the declarations. Answers are text or `--json` with an exit code.
 Check the command's kind and help before acting. Factory keeps [a record of the call](calls.py).
@@ -442,7 +442,17 @@ This describes the working files. Keep using `change explain PATH` for restricti
 
 ## Add a command
 
-A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
+The [runner](../build/commands/run.py), [loader](../build/commands/areas.py),
+[words](../build/commands/words.py) and [call recorder](../build/commands/calls.py) live in
+`build.commands`. The old imports in `factory` share those modules. Loading the package alone
+registers no command, so the standalone dispatcher can select its own adapters.
+
+Both `python3 factory` and `python3 build` use the [same entry point](../build/__main__.py).
+Keep using `python3 factory` in examples and in recorded commands.
+Import each new adapter in the [catalogue](../build/commands/catalog.py) and give it its place
+in `ADAPTERS`. This keeps help in order even when someone imports a command early.
+
+A command is a function in [build/commands](../build/commands/). Its name, its first line of text and its parameters are the help.
 
 ```python
 @command("job show", replaces=["pipeline.py status ID"])
@@ -589,6 +599,22 @@ Run `python3 factory/services/rehearse_move.py jobs --rev REV` for the commit th
 [rehearsal](services/rehearse_runner.py) lets a stand-in runner live through the landing in a repository of its own, with made-up jobs, and takes the move back again.
 It takes about a minute and touches no real queue, runner or store.
 
+#### Rehearse the command move
+
+Run `python3 factory/services/rehearse_move.py factory/commands --rev REV --json` with the prepared
+parent or the actual move. In [disposable copies](services/rehearse_commands.py) each adapter
+loads first in turn. Both launchers must keep the original help order, exit status and call records.
+A stand-in supplies the same quick selection and replay result. A streaming command receives
+an interrupt and, on a separate start, a kill signal. The standalone dispatcher keeps its own table.
+
+#### Rehearse the rule move
+
+Run `python3 factory/services/rehearse_move.py factory/deprecations --rev REV --json` with
+the parent or the moving commit. The [comparison](services/rehearse_rules.py) checks that
+[one rules folder](../build/checks/deprecations/) holds the same files and decisions. It uses
+identical caller edits to compare findings, gaps and the number of callers checked. A second
+copy must stop admission. Test the next public repair with both isolated checkers.
+
 #### Rehearse the checks move
 
 Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the
@@ -623,10 +649,10 @@ The first two move the files of `factory/briefs` that the [table](base/layout.py
 `factory/`. They end with what the moved code still uses of the queue and the clients. Give the moving commit itself to compare it with
 its first parent.
 
-The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Two copies of the code differ
-in two lines, the watched inbox and the folder of new definitions. They take turns as they would at the cutover and on the way back. It checks the
+The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Give it the commit that
+changes the watched inbox and the folder of new definitions. That commit and its first parent take turns as they would at the cutover and on the way back. It checks the
 private drafts in Git, manual and automatic drafts, stale previews, one decision for each approved revision, and whether maintenance and the queue
-restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. Give it a revision from before the cutover. The
+restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. The
 [tests](test_rehearse_planning.py) run the same steps in one process.
 
 #### Rehearse the engine move

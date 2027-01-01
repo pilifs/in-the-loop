@@ -102,6 +102,7 @@ def discovery(history, folder, pair):
 
 
 def intake(history, folder, case, client):
+    from factory.briefs import brief_inbox
     from factory.briefs import brief_queue
     from factory.briefs import brief_intake
     import intake_events
@@ -116,7 +117,7 @@ def intake(history, folder, case, client):
     for source in (brief_queue.KINDS, brief_queue.PROMPT_TEMPLATE.format("aspirational-product")):
         Path(source).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / source, source)
-    submitted = Path("briefs/inbox/manual/local-recheck.md")
+    submitted = brief_inbox.INBOX / "manual/local-recheck.md"
     submitted.parent.mkdir(parents=True)
     submitted.write_text("# Recheck the retained Commons IO comparison.\n\n## Stopping point\nCheck the claim count.\n")
     submitted.with_suffix(".intake.md").write_text("Private advice for the fixture reviewer.")

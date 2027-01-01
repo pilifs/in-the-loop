@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T20:34:04.912Z",
-  "duration_seconds": 950061,
+  "ended": "2027-01-01T20:43:52.989Z",
+  "duration_seconds": 950650,
   "stats": {
-    "turns": 164,
-    "api_calls": 4883,
-    "tool_calls": 7298,
+    "turns": 166,
+    "api_calls": 4901,
+    "tool_calls": 7318,
     "tool_errors": 86,
     "compactions": 63,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10194,
-      "output_tokens": 10332778,
-      "cache_read_input_tokens": 1657034740,
-      "cache_creation_input_tokens": 32793323
+      "input_tokens": 10238,
+      "output_tokens": 10354894,
+      "cache_read_input_tokens": 1662153305,
+      "cache_creation_input_tokens": 32832059
     }
   },
   "tools": {
-    "Bash": 7089,
+    "Bash": 7107,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 34,
+    "SendMessage": 24,
     "TaskStop": 23,
-    "SendMessage": 22,
     "Agent": 21,
     "WebSearch": 10,
     "ListAgents": 4,
@@ -978,24 +978,24 @@
     {
       "index": 63,
       "started": "2027-01-01T20:14:00.845Z",
-      "ended": "2027-01-01T20:34:04.912Z",
-      "turns": 1,
-      "api_calls": 23,
+      "ended": "2027-01-01T20:43:52.989Z",
+      "turns": 3,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 38890,
-        "cache_read_input_tokens": 5141959,
-        "cache_creation_input_tokens": 247407
+        "input_tokens": 96,
+        "output_tokens": 61006,
+        "cache_read_input_tokens": 10260524,
+        "cache_creation_input_tokens": 286143
       },
-      "peak_context_tokens": 268958
+      "peak_context_tokens": 307696
     }
   ],
   "log": {
-    "sha256": "858cf20c68fb3e64812298cfa10bf97a00714d8e22b80ad9316a35fa719e09b8",
-    "bytes": 68358294,
-    "lines": 56751,
+    "sha256": "65a96a796053b08302750dd85f6c5868a413fc0fb438d685bfba3a112532acfa",
+    "bytes": 68499521,
+    "lines": 56910,
     "gzip_bytes": null,
-    "cutId": "a78fd39b45c27766debd9d3ac287f8206f9fe4c47db562804e4095e4ec18c4ed",
+    "cutId": "cd98e9998c3a2d1c01b9379c42f74368fab96d00f996d35be1f6458ef19b140b",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3914,6 +3914,14 @@
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): citations of ids numbered before were brought up to their numbers. The ids were rewritten in 4 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "858cf20c68fb3e64812298cfa10bf97a00714d8e22b80ad9316a35fa719e09b8"
+    },
+    {
+      "change_id": "smttlytlkzznqszmsvospprwmpkzkwrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Switch the planning inbox and new definitions to planning/",
+      "body": "New drafts now go to planning/inbox/, and newly accepted briefs to planning/accepted/ with their attachments in planning/artifacts/. Briefs that were accepted earlier stay where they were approved, also when they are amended. An admission that was cut off ends at its approved place. Every preview from before the switch is stale.\n\nNobody reads the old inbox anymore. So that no draft is forgotten there, intake list and the watcher's notice say how many files still lie in briefs/inbox/, without their names. brief_queue.py add refuses a file from either inbox. Git ignores both.\n\nThe commit moves no draft. Git has no copy of the real ones, and the watcher carries them over around the landing.\n\nThe rehearsal of the data move now compares the commit that makes the switch with its first parent, where it used to edit two lines of a copy.\n\nChecked: the rehearsal passed on the base, 29 of 29, and on the draft, 30 of 30, both with the way back and with made-up drafts only. The focused quick tests pass. Four slower intake tests had to be edited and haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "65a96a796053b08302750dd85f6c5868a413fc0fb438d685bfba3a112532acfa"
     }
   ],
   "logs": {
@@ -6272,6 +6280,15 @@
       "lines": 56751,
       "gzip_bytes": null,
       "cutId": "a78fd39b45c27766debd9d3ac287f8206f9fe4c47db562804e4095e4ec18c4ed",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "65a96a796053b08302750dd85f6c5868a413fc0fb438d685bfba3a112532acfa": {
+      "url": null,
+      "bytes": 68499521,
+      "lines": 56910,
+      "gzip_bytes": null,
+      "cutId": "cd98e9998c3a2d1c01b9379c42f74368fab96d00f996d35be1f6458ef19b140b",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

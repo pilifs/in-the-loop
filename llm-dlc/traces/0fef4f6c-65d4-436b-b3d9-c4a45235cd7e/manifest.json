@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T21:19:23.425Z",
-  "duration_seconds": 825757,
+  "ended": "2027-01-01T21:20:23.030Z",
+  "duration_seconds": 825817,
   "stats": {
     "turns": 166,
-    "api_calls": 3218,
-    "tool_calls": 4128,
+    "api_calls": 3220,
+    "tool_calls": 4130,
     "tool_errors": 55,
     "compactions": 35,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6870,
-      "output_tokens": 5224023,
-      "cache_read_input_tokens": 1044537413,
-      "cache_creation_input_tokens": 18342576
+      "input_tokens": 6874,
+      "output_tokens": 5226285,
+      "cache_read_input_tokens": 1044993967,
+      "cache_creation_input_tokens": 18348205
     }
   },
   "tools": {
-    "Bash": 4044,
+    "Bash": 4046,
     "TaskStop": 29,
     "ToolSearch": 23,
     "SendMessage": 13,
@@ -542,24 +542,24 @@
     {
       "index": 35,
       "started": "2027-01-01T21:06:09.503Z",
-      "ended": "2027-01-01T21:19:23.425Z",
+      "ended": "2027-01-01T21:20:23.030Z",
       "turns": 0,
-      "api_calls": 19,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 27370,
-        "cache_read_input_tokens": 3462321,
-        "cache_creation_input_tokens": 205599
+        "input_tokens": 48,
+        "output_tokens": 29632,
+        "cache_read_input_tokens": 3918875,
+        "cache_creation_input_tokens": 211228
       },
-      "peak_context_tokens": 227150
+      "peak_context_tokens": 232779
     }
   ],
   "log": {
-    "sha256": "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561",
-    "bytes": 39696905,
-    "lines": 33082,
+    "sha256": "e547e674be335413045cf45511c4dfa25163edadd32c6bc3aef77ddffe7681d2",
+    "bytes": 39716357,
+    "lines": 33098,
     "gzip_bytes": null,
-    "cutId": "01d6525b84030dce62278c05f60752b4680f6808b8e9cf774b2e5d51bda2ee4c",
+    "cutId": "960186fa1e9589e46c52be8cc453f0b46a8b6e85cca1ba30edba6027a37b2c55",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2812,6 +2812,14 @@
       "summary": "Name each function's present file in the list of actions",
       "body": "72 rows of factory/actions.md named a file in jobs/ that is only an old name now: seven since the setup tool moved with A2.3, the rest with the runner. The check of that list takes over 0.2 s, so no quick run had it. A quick check now refuses an old name there, and the escape is recorded.\n\nThe storage policy stays in jobs/, as the schemas do. A runner that started before the move reads it when it finishes an interrupted release, and would have found no file. The rehearsal reads it while the files change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1872eb0a46a4a2cea4974728f46cc82e6c0445837847e5f3307ea32d2125b561"
+    },
+    {
+      "change_id": "ykppvuvsmysopmtskyvqzssoqlpvoolq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the command and rule moves",
+      "body": "The line now holds the move of the commands to build/commands/ and of the rules to build/checks/deprecations/. The guide keeps the rehearsals of both sides. The list of actions was checked again, row by row, against the functions in this tree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e547e674be335413045cf45511c4dfa25163edadd32c6bc3aef77ddffe7681d2"
     }
   ],
   "logs": {
@@ -4999,6 +5007,15 @@
       "lines": 33082,
       "gzip_bytes": null,
       "cutId": "01d6525b84030dce62278c05f60752b4680f6808b8e9cf774b2e5d51bda2ee4c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e547e674be335413045cf45511c4dfa25163edadd32c6bc3aef77ddffe7681d2": {
+      "url": null,
+      "bytes": 39716357,
+      "lines": 33098,
+      "gzip_bytes": null,
+      "cutId": "960186fa1e9589e46c52be8cc453f0b46a8b6e85cca1ba30edba6027a37b2c55",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

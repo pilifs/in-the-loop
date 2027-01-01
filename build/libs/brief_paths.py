@@ -4,7 +4,7 @@ from .problem import Problem
 
 ACCEPTED = layout.places("briefs/accepted")
 ARTIFACTS = layout.places("briefs/artifacts")
-INBOXES = layout.places("briefs/inbox")    # private notes at either place. Only the first is watched
+INBOXES = layout.places("briefs/inbox")    # private notes at either place. Only the second is watched
 REVIEWED = tuple(p + "/" for p in ACCEPTED + ARTIFACTS)
 
 
