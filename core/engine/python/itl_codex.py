@@ -56,14 +56,17 @@ def codex(session_id: str, rows: Iterable[dict]) -> Snapshot:
     return decode(session_id, rows)[0]
 
 
-def decode(session_id, rows, previous=None):
+def decode(session_id, rows, previous=None, *, copied=0, parent=None, helper=False):
     """Extend a verified prefix. A late lineage marker can disqualify the entire prefix."""
     session = session_handle("codex", session_id)
     before = previous.snapshot if previous else Snapshot("codex", session, 0, (), ())
     seen, gaps, number = list(before.observations), list(before.gaps), before.rows
     for number, row in enumerate(rows, before.rows + 1):
+        if number <= copied:
+            continue
+        first = number == copied + 1
         if not isinstance(row, dict):
-            gaps.append((number, "uncertain-history" if number == 1 else "invalid-record"))
+            gaps.append((number, "uncertain-history" if first else "invalid-record"))
             continue
         payload, kind = row.get("payload"), row.get("type")
         if _inherited(row, session_id):
@@ -73,15 +76,27 @@ def decode(session_id, rows, previous=None):
             gaps.append((number, "different-session"))
             continue
         if not isinstance(payload, dict):
-            gaps.append((number, "uncertain-history" if number == 1 or kind == "session_meta" else "invalid-record"))
+            gaps.append((number, "uncertain-history" if first or kind == "session_meta" else "invalid-record"))
             continue
         # This reader cannot establish which records predate the fork. This applies to the whole
         # snapshot even when the evidence of inherited history comes after a completed command.
+        if first and parent is not None:
+            field = "parent_thread_id" if helper else "forked_from_id"
+            if (kind != "session_meta" or native_handle("session", "codex", payload.get(field)) != parent
+                    or helper and payload.get("source") != "subagent"):
+                gaps.append((number, "uncertain-history"))
+                continue
+            # Consume just the evidence we verified. Another marker, including an
+            # ordinal of unknown meaning, must still disqualify the whole stream.
+            payload = payload.copy()
+            del payload[field]
+            if helper:
+                del payload["source"]
         if _inherited(payload, session_id):
             gaps.append((number, "uncertain-history"))
             continue
-        if number == 1 or kind == "session_meta":
-            if (number != 1 or kind != "session_meta" or payload.get("id") != session_id
+        if first or kind == "session_meta":
+            if (not first or kind != "session_meta" or payload.get("id") != session_id
                     or payload.get("thread_id", session_id) != session_id):
                 gaps.append((number, "different-session"))
             continue

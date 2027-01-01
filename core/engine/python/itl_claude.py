@@ -54,7 +54,7 @@ def claude(session_id: str, rows: Iterable[dict]) -> Snapshot:
     return decode(session_id, rows)[0]
 
 
-def decode(session_id, rows, previous=None):
+def decode(session_id, rows, previous=None, *, copied=0, parent=None, agent=None):
     """Extend a verified prefix. A later tool block can resolve an earlier start hint."""
     session = session_handle("claude", session_id)
     before = previous.snapshot if previous else Snapshot("claude", session, 0, (), ())
@@ -63,10 +63,26 @@ def decode(session_id, rows, previous=None):
     gaps = [(n, gap) for n, gap in before.gaps if n not in pending or gap != "unmodeled-call"]
     seen, number = list(before.observations), before.rows
     for number, row in enumerate(rows, before.rows + 1):
+        if number <= copied:
+            continue
         if not isinstance(row, dict):
-            gaps.append((number, "invalid-record"))
+            gaps.append((number, "uncertain-history" if parent and number == copied + 1 else "invalid-record"))
             continue
         role, msg = row.get("type"), row.get("message")
+        if parent is not None and number == copied + 1:
+            if (role != "derived-from" or row.get("sessionId") != session_id
+                    or row.get("isSidechain") is not None or row.get("agentId") is not None
+                    or row.get("parent_tool_use_id") is not None
+                    or native_handle("session", "claude", row.get("parentSessionId")) != parent):
+                gaps.append((number, "uncertain-history"))
+            continue
+        if agent is not None:
+            if (row.get("isSidechain") is not True or row.get("sessionId") != session_id
+                    or native_handle("agent", session, row.get("agentId")) != agent
+                    or row.get("parent_tool_use_id") is not None):
+                gaps.append((number, "uncertain-history"))
+                continue
+            row = dict(row, isSidechain=False, agentId=None)
         if role in _CLAUDE_METADATA or role in ("call-started", "derived-from", "fork-context-ref"):
             if row.get("sessionId") not in (None, session_id):
                 gaps.append((number, "different-session"))

@@ -2,9 +2,23 @@
   "id": "session-tools",
   "behavior": "Which native tool operations can we identify in ITL's hook report, and what did each source observe?",
   "paths": ["core/engine/python/itl_sessions.py", "core/engine/python/itl_session_types.py", "core/engine/python/itl_jsonl.py",
-            "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
+            "core/engine/python/itl_lineage.py", "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
             "factory/services/session_comparison.py", "factory/commands/sessions.py"],
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a pinned, identical copied prefix and a matching child marker support a fork boundary. A resumed thread contributes each named action once.",
+      "tests": [
+        "core/engine/python/test_lineage.py::Lineage.test_copied_calls_stay_with_parent_across_resume_and_identical_reads",
+        "core/engine/python/test_lineage.py::Lineage.test_boundary_requires_exact_parent_and_marker_not_ordinal_or_order",
+        "core/engine/python/test_lineage.py::Lineage.test_late_marker_withdraws_actions_in_both_clients",
+        "core/engine/python/test_lineage.py::Lineage.test_claude_delayed_finish_and_batch_interruption_keep_positions_and_gaps",
+        "core/engine/python/test_lineage.py::Lineage.test_claude_helper_requires_both_pinned_event_handles",
+        "core/engine/python/test_lineage.py::Lineage.test_intercepted_patch_keeps_parent_conflict_or_two_unmatched_facts"
+      ],
+      "reason": "Vary the prefix, scope, marker and order independently. Keep delayed outcomes and verify both helper event handles at a single head. These are invented formats, with no ordinal interpretation.",
+      "alternative": "replay:session-tools:made-up/resume"
+    },
     {
       "strategy": "replay",
       "claim": "A pending tool can gain its native result after a late newline without double counting.",

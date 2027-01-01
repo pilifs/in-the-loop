@@ -79,3 +79,32 @@ withhold the effects. A named result may arrive after other calls.
 A `conflict` preserves contradictory claims. `native-only` and `hook-only` identify unmatched
 operations within the inputs. Neither timing nor row order pairs a call. The [turn reader](turns.md)
 handles launcher evidence separately.
+
+## Check one family of supplied threads
+
+The [lineage reader](itl_lineage.py) is a checkout trial on [invented inputs](test_lineage.py).
+It uses a separate versioned cursor. The existing root readers and their version 2 cursors
+keep their interpretation. The caller supplies the authorized family, distinct streams,
+a common policy and the exact parent cut. A matching ID grants no access.
+
+Call `read_thread` with the arguments of `read_jsonl` for the root. For each child also
+pass that root as `parent` and select one of the following cases.
+
+- With `kind="fork"`, supply the complete parent bytes through that cut, then the new
+  session's marker and rows. The trial uses a Codex `session_meta` naming `forked_from_id`
+  or a Claude `derived-from` naming `sessionId` and `parentSessionId`. The prefix must
+  match byte for byte. The reader does not interpret provider ordinals.
+- With `kind="helper"`, supply a separate stream of new work. Codex needs its own
+  `session_meta` with `source="subagent"` and `parent_thread_id`. Claude keeps the root
+  session. Pass `agent_id` and mark each row with the same `agentId` and `isSidechain=true`.
+  To check hook ownership call `claude_helper_events(thread, report, events)` with an
+  authorized event reader. It checks both ends with `lookup` at the report's pinned head.
+  Missing or conflicting evidence leaves the association unknown.
+
+Resume with `previous` for that thread and the same parent cut. On `ReadGap`, keep the last
+reading separate and report the gap. Replace each view as a whole. A late conflicting marker
+can withdraw earlier attribution. Pass the latest views to `reconcile(root, helper, fork)`.
+Each key in `actions` identifies one thread and one call. Its observations retain their
+one-based physical rows and block positions. Check `gaps` for conflicting phases and uncertain
+history. A copied prefix adds no actions. An identical cut can be supplied twice. Conflicting
+cuts for one thread require resolution by the caller.

@@ -85,9 +85,14 @@ def read_jsonl(client: str, session_id: str, data: bytes, *, stream: str, genera
     """
     if type(client) is not str or client not in _READERS:
         raise ValueError("unsupported session reader")
+    reader = _READERS[client]
+    return _read(client, session_id, data, stream, generation, policy, previous, reader.VERSION, reader.decode)
+
+
+def _read(client, session_id, data, stream, generation, policy, previous, version, decode):
+    """A decoder can share the framing and resume checks without sharing its cursor."""
     if type(data) is not bytes or type(generation) is not int or generation < 0:
         raise ValueError("expected immutable bytes and a nonnegative generation")
-    reader = _READERS[client]
     session = session_handle(client, session_id)
     source = native_handle("stream", session, stream)
     rules = native_handle("policy", policy)
@@ -107,7 +112,7 @@ def read_jsonl(client: str, session_id: str, data: bytes, *, stream: str, genera
             raise ReadGap("different-generation")
         if previous.policy != rules:
             raise ReadGap("different-policy")
-        if previous.decoder != reader.VERSION:
+        if previous.decoder != version:
             raise ReadGap("different-decoder")
         start = previous.offset
         if type(start) is not int or start < 0:
@@ -128,5 +133,5 @@ def read_jsonl(client: str, session_id: str, data: bytes, *, stream: str, genera
     if previous is not None and start == end:
         return replace(previous, pending_bytes=len(data) - end)
     digest.update(memoryview(data)[start:end])
-    snapshot, hints = reader.decode(session_id, _rows(data, start, end), previous)
-    return Reading(snapshot, source, generation, rules, reader.VERSION, end, digest.hexdigest(), len(data) - end, hints)
+    snapshot, hints = decode(session_id, _rows(data, start, end), previous)
+    return Reading(snapshot, source, generation, rules, version, end, digest.hexdigest(), len(data) - end, hints)
