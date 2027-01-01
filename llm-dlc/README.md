@@ -620,12 +620,12 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2027-01-01 17:41 UTC | [01a2d256-1dfe-7443-a8a5-6f099f298f9b](traces/01a2d256-1dfe-7443-a8a5-6f099f298f9b/summary.md) | 1 | 2 | open |
 | 2027-01-01 17:31 UTC | [01a2d249-186c-7130-93f2-4ddf1ad90395](traces/01a2d249-186c-7130-93f2-4ddf1ad90395/summary.md) | 2 | 2 | open |
 | 2027-01-01 16:14 UTC | [Agent_client launcher kill gap](traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/summary.md) | 14 | 4 | open |
-| 2027-01-01 15:32 UTC | [205d2f91-8fe0-47b7-8d6a-22d5b4043858](traces/205d2f91-8fe0-47b7-8d6a-22d5b4043858/summary.md) | 3 | 2 | open |
+| 2027-01-01 15:32 UTC | [205d2f91-8fe0-47b7-8d6a-22d5b4043858](traces/205d2f91-8fe0-47b7-8d6a-22d5b4043858/summary.md) | 3 | 5 | open |
 | 2026-12-31 21:33 UTC | [06025ab5-2625-4da2-b4ca-02c2b6ca54b9](traces/06025ab5-2625-4da2-b4ca-02c2b6ca54b9/summary.md) | 3 | 2 | open |
 | 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 16 | 14 | open |
 | 2026-12-31 21:10 UTC | [CI tooling configuration audit](traces/a8572378-56b1-468a-88fd-f4ec2b4a1389/summary.md) | 23 | 17 | open |
 | 2026-12-31 20:54 UTC | [Plugin architecture implementation plan](traces/923dbb83-c782-4206-8156-79cf939b3d23/summary.md) | 17 | 15 | open |
-| 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 29 | 26 | open |
+| 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 30 | 33 | open |
 | 2026-12-28 04:03 UTC | [6df465ec-3f5d-4e33-88eb-410eca279c59](traces/6df465ec-3f5d-4e33-88eb-410eca279c59/summary.md) | 2 | 6 | open |
 | 2026-12-27 23:39 UTC | [01a2b9e0-08bb-7873-a89e-55fb8ffe3594](traces/01a2b9e0-08bb-7873-a89e-55fb8ffe3594/summary.md) | 12 | 42 | open |
 | 2026-12-27 08:14 UTC | [01a2b648-5ac7-7083-ae93-6b89f6da0ed2](traces/01a2b648-5ac7-7083-ae93-6b89f6da0ed2/summary.md) | 5 | 1 | open |

@@ -15,6 +15,8 @@ To [select a repository's plugins](../cli/README.md#see-which-plugins-a-reposito
 
 To [explain what agents did](turns.md) under different clients, run `itl python --turns .`.
 
+To [read approved Claude Code or Codex records without hooks](sessions.md), run `itl python --sessions .`.
+
 ## Try a review without a project or provider
 
 ```python

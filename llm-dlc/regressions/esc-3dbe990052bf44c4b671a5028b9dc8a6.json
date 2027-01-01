@@ -1,0 +1,44 @@
+{
+  "id": "esc-3dbe990052bf44c4b671a5028b9dc8a6",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "firstFailure": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "originalRun": "4724ae849e894d6f99836777cc24c4b4",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_claude.py",
+    "core/engine/python/test_sessions.py"
+  ],
+  "symptom": "A clean Claude read sorted two gaps in one row by reason while a resumed read kept block order.",
+  "evidence": "session-restructure.md#rechecking-resume-and-export",
+  "next": "Resolve a start hint before a row with two gaps and compare both orders.",
+  "expected": "Preserve physical block order within each row across all read boundaries.",
+  "invariant": "Preserve physical block order within each row across all read boundaries.",
+  "cause": "Sorting pairs after handling hints also sorted reasons within each row.",
+  "miss": "missing scenario",
+  "whyMissed": "The split examples contained no row with two distinct gaps after a resolved hint.",
+  "lesson": "Resolve a start hint before a row with two gaps and compare both orders.",
+  "strategy": "session-tools",
+  "fix": "f288bed679bfdab68939607af0e8ea67f33375bc",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_sessions.py::CatchUp.test_revisit_the_tail_and_decode_only_new_records",
+      "strategy": "unit",
+      "claim": "Preserve physical block order within each row across all read boundaries.",
+      "control": "The same row in a clean read must keep the first block first.",
+      "reason": "Use small invented input and vary only the resume condition.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-resume-and-export"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-resume-and-export",
+    "failure": "A clean Claude read sorted two gaps in one row by reason while a resumed read kept block order.",
+    "fixed": "Preserve physical block order within each row across all read boundaries."
+  }
+}

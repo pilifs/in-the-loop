@@ -22,6 +22,7 @@ use pack::{Packs, Part, PARTS};
 mod past;
 mod rows;
 mod snapshot;
+pub use snapshot::rename_new;
 pub mod work;
 mod payload;
 use payload::Payloads;

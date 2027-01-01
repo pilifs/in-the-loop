@@ -1,0 +1,43 @@
+{
+  "id": "esc-ca9c94bd30e04c33a15cc1eec7f240e0",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "firstFailure": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "component": "Session tool comparison",
+  "paths": [
+    "engine/python/itl_sessions.py",
+    "factory/test_session_tools.py"
+  ],
+  "symptom": "A hook turn marked as a subagent was compared against the root snapshot.",
+  "evidence": "session-restructure.md#rechecking-the-first-comparison",
+  "next": "Account separately for marked helpers without matching them to root operations.",
+  "expected": "Account separately for marked helpers without matching them to root operations.",
+  "invariant": "Account separately for marked helpers without matching them to root operations.",
+  "cause": "The compared projection omitted the subagent flag.",
+  "miss": "missing scenario",
+  "whyMissed": "The first hook fixtures had root turns only.",
+  "lesson": "Account separately for marked helpers without matching them to root operations.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "factory/test_session_tools.py::Comparison.test_flagged_helper_cannot_match_a_root_tool",
+      "strategy": "unit",
+      "claim": "Account separately for marked helpers without matching them to root operations.",
+      "control": "An unmarked root tool still matches.",
+      "reason": "The basic two-source replays have one fully identified root operation each.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-the-first-comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-the-first-comparison",
+    "failure": "A hook turn marked as a subagent was compared against the root snapshot.",
+    "fixed": "Account separately for marked helpers without matching them to root operations."
+  },
+  "fix": "0da64f40d1fefbac7fb961b719b43f5157b8517f"
+}
