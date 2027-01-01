@@ -6,11 +6,11 @@ import sys
 code = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(code))
 try:
-    from factory.clients import agent_client, agy_client, harness_plan
+    from factory.clients import agent_client, agy_client, harness_plan, harness_rule
 finally:
     sys.path.pop(0)
 
-WATCH = [harness_plan, agent_client, agy_client]
+WATCH = [harness_plan, harness_rule, agent_client, agy_client]
 
 
 def history():
@@ -25,7 +25,7 @@ def answer(given):
 
 def compared(client, model, effort, requires=()):
     provider = f"harness.{client}"
-    plan = harness_plan.decide(provider, model, effort, requires, harness_plan.equivalences().get(provider))
+    plan = harness_rule.decide(provider, model, effort, requires, harness_plan.policy(provider))
     effective = plan["effective"]
     row = {"plan": f"{effective['model']} {effective['effort']}"} if effective else {"refused": len(plan["reasons"])}
     try:

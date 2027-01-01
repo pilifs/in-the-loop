@@ -1,0 +1,33 @@
+{
+  "id": "harness-decisions",
+  "behavior": "Which model and effort was a request planned with, and on what basis, after the tables have changed?",
+  "paths": [
+    "factory/clients/harness_decision.py",
+    "factory/clients/harness_rule.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "A decision that was kept under old tables still gives its own plan, and today's rule gives the same under the kept policy.",
+      "rule": "factory/clients/harness_rule.py::decide",
+      "origin": "synthetic",
+      "tests": [
+        "replay:harness-decisions:made-up/mapping",
+        "replay:harness-decisions:made-up/refusal"
+      ],
+      "expected": "gpt-6.2-sol and gemini-4-carbon at high are kept, and only the later tables give another answer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recovery reads nothing of today, a changed rule or declaration is a gap before anything runs, and a damaged decision is refused.",
+      "tests": [
+        "factory/test_harness_decision.py::Kept.test_a_changed_mapping_leaves_the_kept_request_and_its_basis_as_they_were",
+        "factory/test_harness_decision.py::Kept.test_recovery_looks_at_no_table_and_no_catalog_of_today",
+        "factory/test_harness_decision.py::Changed.test_another_rule_or_declaration_is_a_gap_and_nothing_is_run",
+        "factory/test_harness_decision.py::Changed.test_a_damaged_decision_is_refused"
+      ],
+      "reason": "The tables are data and the files are copies in a folder of their own, so each change can be made alone.",
+      "alternative": "factory/test_harness_plan.py::Parity.test_every_request_gets_the_answer_of_the_client_that_decides_today"
+    }
+  ]
+}

@@ -19,9 +19,31 @@ The JSON answer keeps the requested and the effective values, a reason for every
 which stays the same through another CLI. A refusal gives its reasons and exits 1. `registered`, `capable`, `available`
 and `authorized` are separate answers, and the last two stay `unknown`: no tool is looked for and no permission is given.
 
-`agent_client.py` still decides every turn. The [plan](harness_plan.py) states the same rules a second time, and
+`agent_client.py` still decides every turn. The [rule of the plan](harness_rule.py) says the same a second time, and
 [its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
-the reviewer and a run's start. If you change a rule in one, change the other.
+the reviewer and a run's start. If you change a rule in one, change the other. A new name for a model or another highest
+effort is no rule. Change only the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`, which both read.
+
+### Keep a plan
+
+Say a brief asks for `claude-opus-5-6` and Codex runs `gpt-6.2-sol` for it. Next month the operator maps that name to
+another model. To be able to say later what ran and why, keep the decision.
+
+```sh
+python3 -m factory.clients.harness_decision freeze --client codex --model claude-opus-5-6 --effort high > decision.json
+python3 -m factory.clients.harness_decision recover decision.json
+python3 -m factory.clients.harness_decision compare decision.json
+```
+
+- **`freeze`** keeps the request, the plan with its reasons, all tables behind it, the digests of the provider's
+  declarations and of the rule, and what `agent_client.py` decided for the same request. A refusal is kept as well.
+- **`recover`** gives the original request and its basis and never looks at today's tables. `exact` means that the same
+  rule gave the same answer again. If the rule or a declaration has changed since, it runs nothing, gives the plan as it
+  was written down, names each difference under `gaps` and exits 2.
+- **`compare`** lists what changed and gives three plans: the kept one, today's rule with the kept tables, and today's
+  rule with today's tables.
+- **Nothing keeps a decision by itself yet**, and a kept one is no permission to start anything. Its digest shows damage.
+  It is no signature.
 
 ## Rehearse a turn
 

@@ -1,0 +1,180 @@
+{
+ "id": "made-up/refusal",
+ "why": "A refusal is kept with its reason. A client that takes a further effort later leaves it as it was.",
+ "input": [
+  {
+   "decision": {
+    "schema": "harness-decision/v1",
+    "call": {
+     "schema": "itl-plugin-call/v1",
+     "selection": {
+      "schema": "itl-plugin-explanation/v1",
+      "id": "harness.claude",
+      "interface": "harness-plan/v1",
+      "project": null,
+      "workflow": null,
+      "answers": {
+       "registered": "yes",
+       "capable": "yes",
+       "available": "unknown",
+       "authorized": "unknown"
+      },
+      "problems": [],
+      "catalog": {
+       "path": ".itl/plugins.toml",
+       "sha256": "d77ce73d8f964ef5674e05011f4d9e9048d66740085c251cb9375c131d7bcc5b"
+      },
+      "selected_by": "exact ID",
+      "version": "2.0.0",
+      "owner": "factory-clients",
+      "provides": [
+       "harness-plan/v1"
+      ],
+      "manifest": {
+       "path": "factory/clients/claude/component.toml",
+       "sha256": "fedef06967808f909cf59f4f5343cae32c1de18f184a575eeab91c1b304a2652"
+      },
+      "contract": {
+       "path": "factory/clients/harness-plan.toml",
+       "sha256": "3327f8e9e57fa6e30045a8a9d34399911e372f887cfd189876cd0abd8c31d5de"
+      },
+      "operations": [
+       "plan"
+      ],
+      "public": [
+       "factory.clients.harness_plan.propose"
+      ],
+      "effects": [],
+      "limits": [
+       "The host decides whether a queue role may use this client."
+      ],
+      "external": [
+       {
+        "name": "python",
+        "version": ">=3.11",
+        "optional": false,
+        "on_missing": "unavailable",
+        "found": "unknown",
+        "for": [
+         "plan"
+        ]
+       }
+      ],
+      "settings": {},
+      "rejected": [],
+      "missing_settings": [],
+      "requires": [],
+      "code": [
+       {
+        "path": "factory/clients/harness_rule.py",
+        "sha256": "08624ae16182693ddf50771b8317cb7d8b384b1ac42215922d9269bba16b1275"
+       }
+      ],
+      "runtime": {
+       "python": "3.14"
+      },
+      "dependencies": []
+     },
+     "request": {
+      "client": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "ultra",
+      "requires": []
+     },
+     "inputs": {
+      "policy": "2d2a164b2d4d9576e9b35876d34731fb59205dcb7cdfe46ec553d8187e7d2476"
+     },
+     "code": [],
+     "result": "d1e42e7207f8140e8e631aa4c09ac2f42abb356a19de74fa6cf755a6cd439382"
+    },
+    "policy": {
+     "prefixes": [
+      "claude-"
+     ],
+     "models": [],
+     "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "capabilities": [
+      "queued-role"
+     ],
+     "equivalences": {},
+     "highest": {},
+     "families": {
+      "claude-": "claude",
+      "gpt-": "gpt",
+      "gemini-": "gemini",
+      "fixture/": "fixture"
+     }
+    },
+    "plan": {
+     "schema": "harness-plan/v1",
+     "client": "claude",
+     "provider": "harness.claude",
+     "version": "2.0.0",
+     "requested": {
+      "model": "claude-opus-5-6",
+      "effort": "ultra",
+      "requires": []
+     },
+     "tools": [
+      {
+       "name": "claude",
+       "found": "unknown"
+      }
+     ],
+     "answers": {
+      "registered": "yes",
+      "capable": "no",
+      "available": "unknown",
+      "authorized": "unknown"
+     },
+     "outcome": "refused",
+     "effective": null,
+     "adjustments": [],
+     "reasons": [
+      "harness.claude has no effort 'ultra': it has low, medium, high, xhigh, max"
+     ]
+    },
+    "host": {
+     "by": "agent_client.plan",
+     "turn": null,
+     "refused": "'ultra' is an effort of Codex's alone: claude has low, medium, high, xhigh, max"
+    },
+    "sha256": "15b5198b267ebdfee0f1e4d321b082e422acfe89c3c428207d40691ae7c33f5d"
+   },
+   "tables": {
+    "efforts": [
+     "low",
+     "medium",
+     "high",
+     "xhigh",
+     "max",
+     "ultra"
+    ]
+   }
+  }
+ ],
+ "answer": [
+  {
+   "kept": [
+    "harness.claude has no effort 'ultra': it has low, medium, high, xhigh, max"
+   ],
+   "again": [
+    "harness.claude has no effort 'ultra': it has low, medium, high, xhigh, max"
+   ],
+   "later": {
+    "model": "claude-opus-5-6",
+    "effort": "ultra",
+    "family": "claude"
+   },
+   "changed": [
+    "efforts"
+   ]
+  }
+ ]
+}

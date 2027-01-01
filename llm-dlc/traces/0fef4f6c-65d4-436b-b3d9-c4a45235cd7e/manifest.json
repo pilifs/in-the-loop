@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T00:26:50.220Z",
-  "duration_seconds": 750604,
+  "ended": "2027-01-01T00:39:55.175Z",
+  "duration_seconds": 751389,
   "stats": {
-    "turns": 128,
-    "api_calls": 2562,
-    "tool_calls": 3355,
+    "turns": 131,
+    "api_calls": 2592,
+    "tool_calls": 3386,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5410,
-      "output_tokens": 4288477,
-      "cache_read_input_tokens": 821318389,
-      "cache_creation_input_tokens": 15031249
+      "input_tokens": 5480,
+      "output_tokens": 4332149,
+      "cache_read_input_tokens": 831186442,
+      "cache_creation_input_tokens": 15124251
     }
   },
   "tools": {
-    "Bash": 3293,
+    "Bash": 3324,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,24 +444,24 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T00:26:50.220Z",
-      "turns": 0,
-      "api_calls": 34,
+      "ended": "2027-01-01T00:39:55.175Z",
+      "turns": 3,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 83848,
-        "cache_read_input_tokens": 7919121,
-        "cache_creation_input_tokens": 276251
+        "input_tokens": 138,
+        "output_tokens": 127520,
+        "cache_read_input_tokens": 17787174,
+        "cache_creation_input_tokens": 369253
       },
-      "peak_context_tokens": 297802
+      "peak_context_tokens": 390804
     }
   ],
   "log": {
-    "sha256": "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96",
-    "bytes": 31901352,
-    "lines": 26778,
+    "sha256": "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7",
+    "bytes": 32189524,
+    "lines": 27032,
     "gzip_bytes": null,
-    "cutId": "dc3c18fe988577e77f2e9d9ae56294d058693f1230db9dbbb306e5db628c6034",
+    "cutId": "ee69d3cd6e865e177b3dca690e698d6a0e85a1564a7898ba54028a6fcc8816c1",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2370,6 +2370,14 @@
       "summary": "Leave agent turn sums open where a count can't be placed",
       "body": "The review found three totals that looked complete and weren't. A running count without a named conversation was added although a later count could hold it already. A count that fell went unnoticed if the report between lacked it. And a conflicting event, a cut line or an attempt without its reservation left the total complete. Each of them now leaves the sum open and gives its reason.\n\nThe quick series also refused the decoder's dependency on client_events, which is a layer above the clients. The names of the clients' tools and agy_step moved to factory/clients/tool_steps.py. client_events imports them from there and records what it did before.\n\nVerified with 33 quick tests, the border tests, all saved replays and 40 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96"
+    },
+    {
+      "change_id": "rlnvprtsptprmozsvollkrmwmouvxzno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a model plan with the policy it was made from",
+      "body": "After a change of a model mapping nobody could say what an earlier request was planned with, or why, because a plan named its result and not the tables behind it. harness_decision freezes the selected provider, the request with its required capabilities, the plan with its reasons, the whole policy and the host's own answer. It recovers the original without looking at today's tables, and compares it with today. A changed rule or declaration, or a program that still runs an older rule, is a named gap, and a damaged record is refused.\n\nThe rule itself is now harness_rule.decide, which works from a policy given as data and imports nothing of this repository. It is the one to keep. agent_client and managed_worker still decide every turn by their own copy, and the command line of the plan prints what it did before. Removing the copies is the new plan row P3.2 and needs an approved switch for live clients. P4.1 and A2.1 are closed in the plan, since their revisions are on the line.\n\nVerified with 22 quick tests, among them every client, model and effort against today's launcher, four replays and 30 broken versions of the code, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7"
     }
   ],
   "logs": {
@@ -4179,6 +4187,15 @@
       "lines": 26778,
       "gzip_bytes": null,
       "cutId": "dc3c18fe988577e77f2e9d9ae56294d058693f1230db9dbbb306e5db628c6034",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7": {
+      "url": null,
+      "bytes": 32189524,
+      "lines": 27032,
+      "gzip_bytes": null,
+      "cutId": "ee69d3cd6e865e177b3dca690e698d6a0e85a1564a7898ba54028a6fcc8816c1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

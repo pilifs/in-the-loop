@@ -1,0 +1,411 @@
+{
+ "id": "made-up/mapping",
+ "why": "Two requests were kept on 2027-01-01 and the tables changed afterwards. The kept plans name gpt-6.2-sol and gemini-4-carbon at high, as the tables at that time did. Only the later tables give another model or effort.",
+ "input": [
+  {
+   "decision": {
+    "schema": "harness-decision/v1",
+    "call": {
+     "schema": "itl-plugin-call/v1",
+     "selection": {
+      "schema": "itl-plugin-explanation/v1",
+      "id": "harness.codex",
+      "interface": "harness-plan/v1",
+      "project": null,
+      "workflow": null,
+      "answers": {
+       "registered": "yes",
+       "capable": "yes",
+       "available": "unknown",
+       "authorized": "unknown"
+      },
+      "problems": [],
+      "catalog": {
+       "path": ".itl/plugins.toml",
+       "sha256": "d77ce73d8f964ef5674e05011f4d9e9048d66740085c251cb9375c131d7bcc5b"
+      },
+      "selected_by": "exact ID",
+      "version": "2.0.0",
+      "owner": "factory-clients",
+      "provides": [
+       "harness-plan/v1"
+      ],
+      "manifest": {
+       "path": "factory/clients/codex/component.toml",
+       "sha256": "c7115edc3bb4e60e2c06bae480a372575685a974dda0366e9659affb5d14fb92"
+      },
+      "contract": {
+       "path": "factory/clients/harness-plan.toml",
+       "sha256": "3327f8e9e57fa6e30045a8a9d34399911e372f887cfd189876cd0abd8c31d5de"
+      },
+      "operations": [
+       "plan"
+      ],
+      "public": [
+       "factory.clients.harness_plan.propose"
+      ],
+      "effects": [],
+      "limits": [
+       "The host decides whether a queue role may use this client."
+      ],
+      "external": [
+       {
+        "name": "python",
+        "version": ">=3.11",
+        "optional": false,
+        "on_missing": "unavailable",
+        "found": "unknown",
+        "for": [
+         "plan"
+        ]
+       }
+      ],
+      "settings": {},
+      "rejected": [],
+      "missing_settings": [],
+      "requires": [],
+      "code": [
+       {
+        "path": "factory/clients/harness_rule.py",
+        "sha256": "08624ae16182693ddf50771b8317cb7d8b384b1ac42215922d9269bba16b1275"
+       }
+      ],
+      "runtime": {
+       "python": "3.14"
+      },
+      "dependencies": []
+     },
+     "request": {
+      "client": "codex",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "requires": [
+       "queued-role"
+      ]
+     },
+     "inputs": {
+      "policy": "aa2f2a345f6609c3bee660950842b0adaa4b536042c92a2b231354bc7ed5e28e"
+     },
+     "code": [],
+     "result": "d362c948e3ebeb47ea571691ceb279e88cc2a1b4d0eecdfd425a9634df4aa8f9"
+    },
+    "policy": {
+     "prefixes": [
+      "gpt-"
+     ],
+     "models": [],
+     "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max",
+      "ultra"
+     ],
+     "capabilities": [
+      "queued-role"
+     ],
+     "equivalences": {
+      "claude-fable-5-2": "gpt-6.3-astra",
+      "claude-opus-5-6": "gpt-6.2-sol",
+      "claude-opus-5-5": "gpt-6.2-sol"
+     },
+     "highest": {},
+     "families": {
+      "claude-": "claude",
+      "gpt-": "gpt",
+      "gemini-": "gemini",
+      "fixture/": "fixture"
+     }
+    },
+    "plan": {
+     "schema": "harness-plan/v1",
+     "client": "codex",
+     "provider": "harness.codex",
+     "version": "2.0.0",
+     "requested": {
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "requires": [
+       "queued-role"
+      ]
+     },
+     "tools": [
+      {
+       "name": "codex",
+       "found": "unknown"
+      }
+     ],
+     "answers": {
+      "registered": "yes",
+      "capable": "yes",
+      "available": "unknown",
+      "authorized": "unknown"
+     },
+     "outcome": "proposed",
+     "effective": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "family": "gpt"
+     },
+     "adjustments": [
+      {
+       "field": "model",
+       "from": "claude-opus-5-6",
+       "to": "gpt-6.2-sol",
+       "reason": "the operator's equivalence"
+      }
+     ],
+     "reasons": []
+    },
+    "host": {
+     "by": "agent_client.plan",
+     "turn": {
+      "client": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "for": "claude-opus-5-6"
+     },
+     "refused": null
+    },
+    "sha256": "1436eed4e670457c43c626e409ac48c875bedd1e2158c478fbceabe286869a99"
+   },
+   "tables": {
+    "equivalences": {
+     "claude-opus-5-6": "gpt-made-up"
+    }
+   }
+  },
+  {
+   "decision": {
+    "schema": "harness-decision/v1",
+    "call": {
+     "schema": "itl-plugin-call/v1",
+     "selection": {
+      "schema": "itl-plugin-explanation/v1",
+      "id": "harness.agy",
+      "interface": "harness-plan/v1",
+      "project": null,
+      "workflow": null,
+      "answers": {
+       "registered": "yes",
+       "capable": "yes",
+       "available": "unknown",
+       "authorized": "unknown"
+      },
+      "problems": [],
+      "catalog": {
+       "path": ".itl/plugins.toml",
+       "sha256": "d77ce73d8f964ef5674e05011f4d9e9048d66740085c251cb9375c131d7bcc5b"
+      },
+      "selected_by": "exact ID",
+      "version": "2.0.0",
+      "owner": "factory-clients",
+      "provides": [
+       "harness-plan/v1"
+      ],
+      "manifest": {
+       "path": "factory/clients/agy/component.toml",
+       "sha256": "5539704746bcd9032450622c0adfe0b89de23a11006da3cfe10a5865c0feb3cf"
+      },
+      "contract": {
+       "path": "factory/clients/harness-plan.toml",
+       "sha256": "3327f8e9e57fa6e30045a8a9d34399911e372f887cfd189876cd0abd8c31d5de"
+      },
+      "operations": [
+       "plan"
+      ],
+      "public": [
+       "factory.clients.harness_plan.propose"
+      ],
+      "effects": [],
+      "limits": [
+       "The host decides whether a queue role may use this client.",
+       "It lowers an effort that the model does not have to the highest one it has."
+      ],
+      "external": [
+       {
+        "name": "python",
+        "version": ">=3.11",
+        "optional": false,
+        "on_missing": "unavailable",
+        "found": "unknown",
+        "for": [
+         "plan"
+        ]
+       }
+      ],
+      "settings": {},
+      "rejected": [],
+      "missing_settings": [],
+      "requires": [],
+      "code": [
+       {
+        "path": "factory/clients/harness_rule.py",
+        "sha256": "08624ae16182693ddf50771b8317cb7d8b384b1ac42215922d9269bba16b1275"
+       }
+      ],
+      "runtime": {
+       "python": "3.14"
+      },
+      "dependencies": []
+     },
+     "request": {
+      "client": "agy",
+      "model": "claude-fable-5-2",
+      "effort": "max",
+      "requires": []
+     },
+     "inputs": {
+      "policy": "2ef31063f093b69bf4960180d417c782d7d1a98669e32d01b8f1e8a68ca48416"
+     },
+     "code": [],
+     "result": "7f4336217cadc3612f699c879b82e60509d955db12a555e59b2e88c2de4cc9e6"
+    },
+    "policy": {
+     "prefixes": [
+      "gemini-",
+      "claude-"
+     ],
+     "models": [],
+     "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "capabilities": [
+      "queued-role"
+     ],
+     "equivalences": {
+      "claude-fable-5-2": "gemini-4-carbon",
+      "claude-opus-5-6": "gemini-4-neon",
+      "claude-opus-5-5": "gemini-4-neon"
+     },
+     "highest": {
+      "gemini-4-carbon": "high",
+      "gemini-4-neon": "xhigh",
+      "gemini-4-hydrogen": "xhigh",
+      "claude-opus-5-5": "high",
+      "claude-sonnet-5-5": "high"
+     },
+     "families": {
+      "claude-": "claude",
+      "gpt-": "gpt",
+      "gemini-": "gemini",
+      "fixture/": "fixture"
+     }
+    },
+    "plan": {
+     "schema": "harness-plan/v1",
+     "client": "agy",
+     "provider": "harness.agy",
+     "version": "2.0.0",
+     "requested": {
+      "model": "claude-fable-5-2",
+      "effort": "max",
+      "requires": []
+     },
+     "tools": [
+      {
+       "name": "agy",
+       "found": "unknown"
+      }
+     ],
+     "answers": {
+      "registered": "yes",
+      "capable": "yes",
+      "available": "unknown",
+      "authorized": "unknown"
+     },
+     "outcome": "proposed",
+     "effective": {
+      "model": "gemini-4-carbon",
+      "effort": "high",
+      "family": "gemini"
+     },
+     "adjustments": [
+      {
+       "field": "model",
+       "from": "claude-fable-5-2",
+       "to": "gemini-4-carbon",
+       "reason": "the operator's equivalence"
+      },
+      {
+       "field": "effort",
+       "from": "max",
+       "to": "high",
+       "reason": "the highest effort of gemini-4-carbon here"
+      }
+     ],
+     "reasons": []
+    },
+    "host": {
+     "by": "agent_client.plan",
+     "turn": {
+      "client": "agy",
+      "model": "gemini-4-carbon",
+      "effort": "high",
+      "for": "claude-fable-5-2"
+     },
+     "refused": null
+    },
+    "sha256": "1340e90eacfc5ef77c2bd8fef8c07425425a7dbc071c1a95b318f8285fb0d6e9"
+   },
+   "tables": {
+    "highest": {
+     "gemini-4-carbon": "max"
+    }
+   }
+  }
+ ],
+ "answer": [
+  {
+   "kept": {
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "family": "gpt"
+   },
+   "again": {
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "family": "gpt"
+   },
+   "later": {
+    "model": "gpt-made-up",
+    "effort": "high",
+    "family": "gpt"
+   },
+   "changed": [
+    "equivalences.claude-fable-5-2",
+    "equivalences.claude-opus-5-6",
+    "equivalences.claude-opus-5-5"
+   ]
+  },
+  {
+   "kept": {
+    "model": "gemini-4-carbon",
+    "effort": "high",
+    "family": "gemini"
+   },
+   "again": {
+    "model": "gemini-4-carbon",
+    "effort": "high",
+    "family": "gemini"
+   },
+   "later": {
+    "model": "gemini-4-carbon",
+    "effort": "max",
+    "family": "gemini"
+   },
+   "changed": [
+    "highest.gemini-4-carbon",
+    "highest.gemini-4-neon",
+    "highest.gemini-4-hydrogen",
+    "highest.claude-opus-5-5",
+    "highest.claude-sonnet-5-5"
+   ]
+  }
+ ]
+}
