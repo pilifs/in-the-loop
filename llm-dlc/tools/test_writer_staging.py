@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -56,6 +57,58 @@ def collect(host, files):
 
 
 class PrivateResults(unittest.TestCase):
+    def test_mock_collector_outputs(self):
+        stage = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        directory = "verification/results/undated/fixture"
+        kept = stage / directory
+        outputs = kept / "outputs"
+        outputs.mkdir(parents=True)
+        (outputs / "retained").write_bytes(b"kept")
+        (kept / "changes.diff").write_bytes(
+            b"--- a/changed\n+++ b/changed\n@@ -1 +1 @@\n-before\n+after\n"
+            b"--- /dev/null\n+++ b/added\n@@ -0,0 +1 @@\n+new\n")
+        source = "a" * 40
+        data = {"retained": b"kept", "empty": b"", "copied": b"applied", "changed": b"after\n", "added": b"new\n"}
+        items = [dict(path=k, bytes=len(v), sha256=immutable.digest(v)) for k, v in data.items()]
+        next(item for item in items if item["path"] == "changed")["sourceSha256"] = immutable.digest(b"before\n")
+        items.append(dict(path="removed", change="deleted"))
+        raw = immutable.encoded(dict(id="fixture", sourceCommit=source, outputs=items))
+        blobs = {"copied": b"applied", "changed": b"later edit", "added": None}
+        bases = {(source, "changed"): b"before\n"}
+
+        def recover():
+            return result_inputs.recover_outputs(stage, directory, raw, blobs.__getitem__, lambda rev, name: bases[rev, name])
+
+        self.assertEqual(recover(), {"retained": "retained", "empty": "empty", "copied": "applied",
+                                     "changed": "patch", "added": "patch"})
+        self.assertEqual({p.name: p.read_bytes() for p in outputs.iterdir()}, data)
+        (outputs / "added").unlink()
+        delta = kept / "changes.diff"
+        patch_bytes = delta.read_bytes()
+        delta.unlink()
+        with self.assertRaisesRegex(ValueError, "lacks verified output bytes for added"):
+            recover()
+        delta.write_bytes(patch_bytes)
+        (outputs / "changed").unlink()
+        bases[source, "changed"] = b"wrong base"
+        with self.assertRaisesRegex(ValueError, "different collector patch base"):
+            recover()
+        (outputs / "retained").write_bytes(b"bad!")
+        with self.assertRaisesRegex(ValueError, "lacks verified output bytes for retained"):
+            recover()
+
+    def test_mock_review_requires_the_exact_collector(self):
+        prior = dict(job="fixture", collectorSha256="a" * 64, stage={"canonicalCommit": "b" * 40})
+        pin = dict(job=prior["job"], receiptSha256=prior["collectorSha256"],
+                   canonicalCommit=prior["stage"]["canonicalCommit"], review=prior)
+        with patch.object(writer_staging, "requalify", autospec=True) as verify:
+            for field in ("job", "receiptSha256", "canonicalCommit"):
+                with self.subTest(field=field), self.assertRaisesRegex(WriterError, "requested collector"):
+                    writer_staging.export("writer", "source", {**pin, field: "other"}, "work")
+            verify.assert_not_called()
+            writer_staging.export("writer", "source", pin, "work")
+            verify.assert_called_once_with("writer", "source", prior, work="work")
+
     # guards: esc-7a35058f5bf549b6ab31486dc1fd96bc
     @cost("tool")
     def test_export_reopens_the_selected_receipt_without_overwriting_the_consumer(self):

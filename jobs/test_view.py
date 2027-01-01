@@ -347,35 +347,96 @@ class AJobsSubmissionTime(View):
     """An id is stable, so the time it begins with is when its request was first written: when the job was submitted
     is said beside it (the pin job `20261201-170000-...` was submitted at 19:33Z on 2026-12-02)."""
 
+    def check_dates(self, today, reused, submitted, view, status, report, listed):
+        made = f"{reused[:4]}-{reused[4:6]}-{reused[6:8]}"
+        rows = {j["id"]: j for j in view["jobs"]}
+        self.assertEqual(rows[reused]["submittedAt"], "2031-12-02T19:33:10+00:00")
+        self.assertEqual(rows[today]["submittedAt"], submitted)
+        self.assertEqual(list(rows[reused])[:2], ["id", "submittedAt"])
+        self.assertIn(f"{reused}  Made again from an earlier request  (submitted 2031-12-02 19:33Z, under an id of {made})", status)
+        self.assertNotIn("Submitted when its id says  (submitted", status)
+        self.assertIn(f"), submitted 2031-12-02 19:33Z, under an id of {made}\n", report)
+        self.assertRegex(report, rf"`{today}` Submitted when its id says: .*\), submitted \d{{4}}-\d\d-\d\d \d\d:\d\dZ?\n")
+        self.assertEqual({r["id"]: r["submittedAt"] for r in listed["results"]},
+                         {today: submitted, reused: "2031-12-02T19:33:10+00:00"})
+
+    def test_mock_submission_dates(self):
+        from types import SimpleNamespace
+        import pipeline
+
+        today, reused = "20311202-090000-first", "20311201-090000-second"
+        at = "2031-12-02T09:00:00+00:00"
+        jobs, receipts = [], []
+        for ident, title, when in ((today, "Submitted when its id says", at),
+                                   (reused, "Made again from an earlier request", "2031-12-02T19:33:10+00:00")):
+            spec = dict(title=title, submitted={"at": when})
+            jobs.append({**pipeline.submission_fields(ident, spec), **spec, "state": "queued"})
+            receipts.append(dict(id=ident, title=title, job={"spec": spec}, status="passed", summary="done",
+                                 steps=[], attention=[], outputs=[], operationalReasons=[], sourceCommit="a" * 40, finishedAt=when))
+        view = dict(jobs=jobs, snapshot={"revision": "a" * 40})
+        status = "\n".join(pipeline.legacy_rows(view)["pending"])
+
+        def render(fmt):
+            out = io.StringIO()
+            with mock.patch.object(pipeline, "load_results", return_value=receipts), contextlib.redirect_stdout(out):
+                self.assertEqual(pipeline.cmd_report(SimpleNamespace(format=fmt, ids=[])), 0)
+            return out.getvalue()
+
+        self.check_dates(today, reused, at, view, status, render("markdown"), json.loads(render("json")))
+        self.assertEqual(pipeline.submitted_note(today, None), "")
+        self.assertEqual(pipeline.submitted_note(today, {"at": "2031-12-01T23:30:00-03:00"}), "submitted 2031-12-02 02:30Z")
+
     def test_is_beside_its_id_in_the_view_the_status_and_the_report(self):
         repo = self.repo()
         today = repo.submit2("Submitted when its id says", "build", "--run", "true")
         reused = repo.submit2("Made again from an earlier request", "build", "--run", "true")
-        # The same job submitted on a later day than its request was written: its id is the request's, and stays.
-        path, old = repo.job_path(reused), reused
-        made = f"{old[:4]}-{old[4:6]}-{old[6:8]}"
-        job = json.loads(path.read_text())
+        job = repo.job(reused)
         job["submitted"]["at"] = "2031-12-02T19:33:10+00:00"
-        path.write_text(json.dumps(job, indent=2) + "\n")
+        repo.job_path(reused).write_text(json.dumps(job, indent=2) + "\n")
         repo.commit("jobs")
         view, _ = self.view(repo)
-        rows = {j["id"]: j for j in view["jobs"]}
-        self.assertEqual(rows[old]["submittedAt"], "2031-12-02T19:33:10+00:00")
-        self.assertEqual(rows[today]["submittedAt"], repo.job(today)["submitted"]["at"])
-        self.assertEqual(list(rows[old])[:2], ["id", "submittedAt"])  # beside the id
         status = repo.pipeline("status", "--rev", "HEAD").stdout
-        self.assertIn(f"{old}  Made again from an earlier request  (submitted 2031-12-02 19:33Z, under an id of {made})", status)
-        self.assertNotIn("Submitted when its id says  (submitted", status)  # an id of the day it was submitted needs no note
         repo.pipeline("run", "--rev", "HEAD")
         repo.pipeline("collect")
-        report = repo.pipeline("report").stdout
-        self.assertIn(f"), submitted 2031-12-02 19:33Z, under an id of {made}\n", report)
-        self.assertRegex(report, rf"`{today}` Submitted when its id says: .*\), submitted \d{{4}}-\d\d-\d\d \d\d:\d\dZ?\n")
-        listed = {r["id"]: r["submittedAt"] for r in json.loads(repo.pipeline("report", "--format", "json").stdout)["results"]}
-        self.assertEqual(listed[old], "2031-12-02T19:33:10+00:00")
+        self.check_dates(today, reused, repo.job(today)["submitted"]["at"], view, status,
+                         repo.pipeline("report").stdout, json.loads(repo.pipeline("report", "--format", "json").stdout))
 
 
 class EveryJobHasOneStateAndItsReason(View):
+    def test_mock_domain_landings(self):
+        import brief_source
+
+        from factory.base import brief_record
+
+        def reported(phase, status):
+            rev = "a" * 40
+            doc = dict(schema=brief_record.DELIVERY_SCHEMA, briefId="first",
+                       results=dict(status=status, resultRevision=rev),
+                       runs=[dict(phase=phase, status="established", landedRevision=rev)])
+            text = f"{brief_record.DEL_START}\n```json\n{json.dumps(doc)}\n```\n{brief_record.DEL_END}"
+            return brief_source.recorded(text, "first")
+
+        self.assertIsNone(reported("setup", "completed"))
+        self.assertIsNone(reported("domain", "failed"))
+        self.assertEqual(reported("domain", "completed-with-caveats"), "a" * 40)
+
+        # One landing is on another branch. The merge is the first tree containing both.
+        history = {"before": (), "submitted": ("before",), "partial": ("submitted",),
+                   "unrelated": ("before",), "merge": ("partial", "unrelated"), "later": ("merge",)}
+
+        def ancestor(earlier, later):
+            return earlier == later or any(ancestor(earlier, parent) for parent in history[later])
+
+        def results(commit):
+            self.assertNotEqual(commit, "before")
+            return None if commit == "submitted" else ("submitted", "unrelated")
+
+        def choose(changes):
+            return brief_source.first_ready(changes, "submitted", results, ancestor)
+
+        self.assertIsNone(choose(["before", "submitted", "partial"]))
+        self.assertEqual(choose(["before", "submitted", "partial", "merge", "later"]), "merge")
+
     # guards: esc-762ebb99263b49c9a03e3739974064a1
     @cost("tool")
     def test_both_job_formats_wait_for_all_domain_landings_and_share_one_frozen_source(self):

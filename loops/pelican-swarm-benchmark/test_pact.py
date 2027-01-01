@@ -2,6 +2,8 @@
 from contextlib import redirect_stdout
 import io
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -10,6 +12,55 @@ import providers
 import test_caucus
 import test_inquest
 import pact
+
+
+class MockPact(unittest.TestCase):
+    """One invented decision, independent of the cost of producing its parent studies."""
+
+    def test_mock_spread_size(self):
+        import pact_review as view
+        size = 15 + len('{"scene":"café"}\n'.encode())
+        view.check_spread_size(15, size, {"scene": "café"})
+        with self.assertRaisesRegex(ValueError, "unexpected spread check size"):
+            view.check_spread_size(15, size - 1, {"scene": "café"})
+
+    def test_mock_replay_stops_at_an_unseen_input(self):
+        import pact_question as q
+        opening = ["a", "b", "c", "d", "left", "right", "chair"]
+        t = dict(shown="plain", opening=opening, before={"books": ["one", "two"]}, rounds=[dict(ask="ask")])
+        events = {k: {"code": "KEEP" if k != "chair" else "TAKE"} for k in opening[-3:]}
+        changed = q.path(t, events, "card", "majority", "either", 4)
+        self.assertEqual(changed["unsupported"], ["c", "d"])
+        self.assertNotIn("ruling", changed)
+        study = dict(cases=[dict(id="story-0001", pact=t)], events=events, pact="example")
+        replay = q.replay(study, keep="unanimous")
+        self.assertEqual(replay["selected"]["stopped"]["start"], 1)
+        self.assertEqual(replay["stories"][0]["unsupported"], ["ask"])
+        self.assertNotIn("ruling", replay["stories"][0])
+
+    def test_mock_unaligned_proposal_preserves_the_incumbent(self):
+        import pact_review as view
+        from itl_inference import Ledger
+        h = Ledger()
+        for key in ("pact/bargain/edit", "pact/spreads/story-0001", "post/final", "prompt/final"):
+            h.add(key, "evidence", "test")
+        turn = dict(n=1, base="base", edit="edit", last="base", target="1", protect="1", kept=True)
+        t = dict(rounds=[turn], final="final", last="base", scenes={"base": "1"*12, "edit": "-"})
+        view.follow(h, dict(id="story-0001", pact=t), turn, lambda _: "test")
+        result = h["pact/outcome/edit"]
+        self.assertEqual(result["gaps"]["defender_proposed"], "unaligned spreads")
+        self.assertTrue(result["facts"]["defender_advanced"])
+        self.assertFalse(result["facts"]["critic_advanced"])
+
+    def test_mock_page_escapes_private_text(self):
+        import pact_review as view
+        injection = "</script><script>unsafe()"
+        data = {"cases": [], "events": {"edit": {"reason": injection}}}
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "pact.html"
+        view.write_page(path, data)
+        html = path.read_text()
+        self.assertNotIn(injection, html)
+        self.assertEqual(json.loads(html.split('id="data">')[1].split("</script>")[0]), data)
 
 
 class Pact(unittest.TestCase):

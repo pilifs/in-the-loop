@@ -4877,7 +4877,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
             rows.append({"id": job_id, "state": "collected", "supersedes": job.get("supersedes"),
                          "result": {"status": index[job_id].get("status")}})
             continue
-        row = {"id": job_id, "submittedAt": (job.get("submitted") or {}).get("at"), "title": job.get("title"),
+        row = {**submission_fields(job_id, job), "title": job.get("title"),
                "format": job.get("schema"), "path": path,
                "purpose": job.get("purpose"), "workload": workload_name(job), "case": job.get("case"), "batch": job.get("batch"),
                "labels": job.get("labels") if is_v2(job) else {"capability": job_capabilities(job)},
@@ -5269,6 +5269,11 @@ def view_of(args, *, with_steps=False, for_now=False):
 
 
 ID_MADE = re.compile(r"^(\d{4})(\d{2})(\d{2})-\d{6}-")
+
+
+def submission_fields(job_id, spec):
+    """A resubmission keeps its original id. Both views show the actual date beside it."""
+    return {"id": job_id, "submittedAt": (spec.get("submitted") or {}).get("at")}
 
 
 def submitted_note(job_id, submitted):
@@ -6932,7 +6937,7 @@ def cmd_report(args):
 
     if args.format == "json":
         print(json.dumps({"schema": "verification-report/v1", "withoutLocalReceipt": pending, "results": [{
-            "id": r["id"], "submittedAt": (r["job"]["spec"].get("submitted") or {}).get("at"),
+            **submission_fields(r["id"], r["job"]["spec"]),
             "title": r.get("title"), "status": r["status"], "summary": r["summary"],
             "machine": machine_label(r), "attention": r["attention"], "operationalReasons": r["operationalReasons"],
             "capabilities": job_capabilities(r["job"]["spec"]),
