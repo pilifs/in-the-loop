@@ -215,7 +215,10 @@ def _mixed_retry(doc, link, first, retry):
         return False
     # tier_runs names the tier's methods with -k. The retry further restricts that same command by environment.
     filters = first["command"][4:]
-    if profile["TEST_COST"] in ("proof", "timing"):
+    if doc.get("scope") == "fixture-selection":
+        if filters != ["--exact"] or profile["TEST_COST"] != "tool":
+            return False
+    elif profile["TEST_COST"] in ("proof", "timing"):
         import unittest_evidence
 
         if (len(filters) % 2 or any(flag != "-k" for flag in filters[::2])

@@ -199,6 +199,22 @@ Use the original log, `--full` or the `quickStop` lines in `--json` (`tests.quic
 Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
 with an already permitted timing file. If none is available, report the block and ask for direction.
 
+For a declared pair, use `python3 factory test strategy slow-test-restructure --full` to
+find the case ID and the dependency each fixture replaces. Preview from the repository root.
+
+```sh
+python3 factory test run --case slow-test-restructure/submission-dates --mode both --dry-run
+python3 factory test run --strategy slow-test-restructure --mode fixture --dry-run --full
+```
+
+Choose `fixture`, `real` or `both`. Omit `--dry-run` to execute within the assignment.
+A focused run starts only those methods. A missing or skipped member fails the request.
+A preview warns if the agent limit would stop the launch. For a single case, guards linked
+to the same defect in other cases are shown as deferred. A failed run keeps its ID and
+member outcomes in the short answer. Use `--full` or its saved log for the traceback.
+See [focused checks](../lib/README.md#run-a-fixture-or-its-real-check) for coverage and
+the `fixtureSelection` field of `--json`. Keep the changed check and its replays.
+
 An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`
 revision named in the answer, then repeat the [same preview](../lib/README.md#how-changed-tests-are-selected).
 
@@ -428,8 +444,9 @@ python3 factory guide projects/pelican-swarm-benchmark/runs/pelican_runs.py --in
 
 The [lookup](services/interfaces.py) uses command help, [script plans](scripts.md), the nearest maintained
 README with an **Interface and dependencies** section, and literal Python `__all__` declarations in mapped
-areas. For Python modules up to 1 MB in those areas and the older `llm-dlc/tools/` folder, **About** quotes
-the first line of the module's docstring. An old entry point such as `llm-dlc/tools/sync.py` names the
+areas as well as `core/`, `projects/` and `planning/`. For Python modules up to 1 MB in those areas and the
+legacy forwarder folders (`llm-dlc/tools/`, `engine/`, `loops/`), **About** quotes
+the first line of the module's docstring. An old entry point such as `llm-dlc/tools/sync.py` or `engine/python/itl.py` names the
 current file there. Ask about that path next. A computed export list stays unknown. Discovery never imports the subject.
 Use the command name without arguments. For a named check use `scripts NAME` or `scripts run NAME`.
 Direct file checks can also be found through the path in their [action](../lib/tools/script_targets.py).
@@ -470,8 +487,12 @@ def show(job, *more):
 
 Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
 
-The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`,
-which wait for the moves of the split folders. There a new folder is reported until it has an entry of its own.
+The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`.
+Those wait for the moves of the split folders, or hold folders of several areas. There a new folder is reported until it has an entry of its own.
+
+`jobs/fixtures/` and `build/checks/fixtures/` hold test support and have no area. Production code may not use a module there.
+The [border check](borders.py) reports every import, literal path and literal module name, also at the place where these files will move.
+It can't see a path put together at run time, or a caller outside the sources it reads.
 
 | Area | Answers for |
 |---|---|

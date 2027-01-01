@@ -159,8 +159,9 @@ def remember(found, path=None):
 
 
 def seconds(row):
-    """What each passed test of a finished test file took, with its share of the set-up"""
-    return {name(c["name"]): round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3) for c in row["cases"] if c["status"] == "passed"}
+    """Comparable passes only. Focused subsets retain their actual setup charge in the receipt."""
+    return {name(c["name"]): round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3)
+            for c in row["cases"] if c["status"] == "passed" and not c.get("partialClass")}
 
 
 def save(rows, path=None):
@@ -171,11 +172,16 @@ def save(rows, path=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         problems = TimingProblems()
         known = times(path, problems=problems)
+        # One focused invocation cannot rebuild a missing or unreadable baseline.
+        if problems.reason and any("--exact" in row.get("command", ()) for row in rows):
+            return
         # Before the oldest times go. A new one is still there the next time.
         remember({file: {test for test, took in tests.items() if min(took) <= LIMIT} for file, tests in known.items()}, path)
         for row in rows:
             old = known.get(row["target"], {})
             took = {test: [*old.get(test, []), new][-TRIES:] for test, new in seconds(row).items()}
+            if row["leftOut"] and not took:
+                continue  # An excluded sample cannot establish even an empty file history.
             if not row["leftOut"]:
                 # The complete roster tells us what disappeared. Only a pass replaces a sample.
                 present = {name(case["name"]) for case in row["cases"]}
@@ -344,17 +350,19 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
                     names.add(row["name"])
     covered, damaged, affected = set(), set(), {}
     for file, names in candidates.items():
+        only = set(reached[file].get("ITL_TESTS_ONLY", "").splitlines())
+        target = names & only if only else names
         timed = names & known.get(file, {}).keys()
         bad = problems.invalid.get(file, {})
-        if bad is None or bad.keys() & names:
+        if bad is None or bad.keys() & target or (not timed and bad.keys() & names):
             damaged.add(file)
         elif timed:
             covered.add(file)
             continue
-        elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, names, reached[file]):
+        elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, target, reached[file]):
             # A completed suite with every test skipped records {}. It supplies no times for other suites.
             continue
-        affected[file] = names - timed
+        affected[file] = target - timed
     if not affected:
         return None
     direct = candidates.keys() & set(direct)
@@ -588,7 +596,13 @@ def omissions(filtered, partition, guards, named):
 def expected(run, known):
     """What each test in a run of one file should take."""
     left = set(run[2].get("ITL_TESTS_LEFT_OUT", "").split("\n"))
-    return {test: min(took) for test, took in known.get(run[0], {}).items() if test not in left}
+    times = known.get(run[0], {})
+    if "--exact" in run[1]:
+        names = run[2]["ITL_TESTS_ONLY"].splitlines()
+        if not names or not all(names):
+            raise ValueError("empty focused selection")
+        return {test: min(times.get(test, [0])) for test in names}
+    return {test: min(took) for test, took in times.items() if test not in left}
 
 
 # The three suites specified for separate reporting. Adding a file to EVERYWHERE must not move it
@@ -605,12 +619,15 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
     """Check the final worker exclusions, before splitting files. Do not change the plan or consult another draw."""
     import cost_inventory
 
-    candidates = {}
+    candidates, focused = {}, set()
     for file, _, env, _ in runs:
         if file.endswith(".py") and file not in whole:
             left = set(env.get("ITL_TESTS_LEFT_OUT", "").split("\n"))
+            only = set(env.get("ITL_TESTS_ONLY", "").splitlines())
+            if only:
+                focused.add(file)
             high = {name: min(times) for name, times in known.get(file, {}).items()
-                    if name not in left and len(times) == TRIES and min(times) > LIMIT}
+                    if name not in left and (not only or name in only) and len(times) == TRIES and min(times) > LIMIT}
             if high:
                 candidates[file] = high
     if not candidates:
@@ -653,7 +670,8 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
                     continue  # A draw can still be skipped by the worker's cost decorator.
                 reason = "uncertain tier · source and registration disagree"
             else:
-                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if named and file in _WHOLE_GROUP
+                why = ("focused selection" if file in focused else "drawn" if f"{file}::{name}" in again
+                       else "named whole suite" if named and file in _WHOLE_GROUP
                        else "automatic suite under --no-slow-exceptions" if file in _WHOLE_GROUP
                        else "other whole suite" if file in EVERYWHERE else "edited")
                 reason = "slow Python method · " + why
@@ -662,6 +680,7 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
             problems.append(f"{reason} {identity} · minimum {least} s in {TRIES}")
     if problems:
         return "\n".join([f"Quick tests stopped before launch · --quick-only · {problems[0]}",
+                          "Choose an eligible member. A focused check has no draw." if focused else
                           "Check the selection and timing evidence. A preview has its own draw.",
                           *(f"  Quick-only detail · {p}" for p in problems[1:])])
     return None
@@ -800,6 +819,11 @@ def parts(run, known, most):
             min(groups, key=lambda group: sum(group.values()))[piece] = pieces[piece]
         # Times can round to zero and leave groups empty. An empty ONLY would run the whole file.
         first, *others = (group for group in groups if group)
+        if others and "--exact" in run[1]:
+            # Keep class setup together, but expand only within the requested methods.
+            return [(sum(group.values()), {"ITL_TESTS_ONLY": "\n".join(
+                test for test in took if test in group or test.rpartition(".")[0] + ".*" in group)})
+                    for group in (first, *others)]
         if others:
             elsewhere = {test for group in others for test in group}
             left = {*env.get("ITL_TESTS_LEFT_OUT", "").split("\n"), *elsewhere} - {""}

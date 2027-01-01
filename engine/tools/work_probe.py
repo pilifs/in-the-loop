@@ -1,4 +1,4 @@
-"""Compatibility route for core/engine/tools/work_probe.py."""
+"""Moved to core/engine/tools/work_probe.py. This file keeps the old name working."""
 from pathlib import Path
 import runpy
 import sys

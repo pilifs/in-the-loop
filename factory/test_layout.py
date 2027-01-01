@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -186,6 +187,36 @@ class LongRunning(unittest.TestCase):
 
 
 class Rehearsal(unittest.TestCase):
+    @cost("tool")
+    def test_mock_package_keeps_public_imports_and_refuses_a_collision(self):
+        """Use a four-file stand-in checkout with real Git tracking and Python imports."""
+        from factory.services import rehearse_move as moves
+
+        folder = "factory/operational"
+        place = layout.PLANNED[folder]
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        subprocess.run(["git", "init", "-q", "--template="], cwd=root, check=True)
+        (root / folder).mkdir(parents=True)
+        (root / "factory/__init__.py").touch()
+        (root / folder / "__init__.py").touch()
+        name = folder + "/sample.py"
+        (root / name).write_text("marker = object()\n")
+        (root / "reader.py").write_text(f'SOURCE = "{name}"\n')
+        moves.git(root, "add", ".")
+        self.assertEqual(moves.by_hand(root, folder), ["reader.py (1)"])
+        # A collision must leave the existing file intact.
+        occupied = root / place / "__init__.py"
+        occupied.parent.mkdir(parents=True)
+        occupied.write_text("existing")
+        with self.assertRaisesRegex(ValueError, "already occupied"):
+            moves.move(root, folder, place)
+        self.assertEqual(occupied.read_text(), "existing")
+        occupied.unlink()
+        self.assertEqual(moves.move(root, folder, place), {name: place + "/sample.py"})
+        old, new = moves.name_of(name), moves.name_of(place + "/sample.py")
+        self.assertEqual(moves.ask(root, root, moves.NAMES, [(old, new)]), {old: True})
+        self.assertEqual(moves.ask(root, root, moves.NAMES, [(new, old)]), {new: True})
+
     # guards: esc-6a28243015ad4b5c9b2d8ef41699a956
     @cost("tool")
     def test_a_whole_folder_of_this_checkout_can_move(self):
@@ -222,6 +253,55 @@ class Rehearsal(unittest.TestCase):
             if taken.search(text):
                 conflicts.append(path.relative_to(ROOT).as_posix())
         self.assertEqual(conflicts, [])
+
+
+
+class NoOwner(unittest.TestCase):
+    # guards: esc-79f474094e2b4bb5a2dc8c7e67fe0aaf
+    def test_a_forbidden_link_into_a_folder_without_an_owner_is_stopped_by_one_check_or_the_other(self):
+        """test_borders.py asks this checkout both questions, and it runs whole with every change."""
+        for folder in ("build/landing/new", "build/observability/new", "build/publication/new", "build/orchestration/new", "build/orchestration/pairs/new"):
+            with self.subTest(folder), tempfile.TemporaryDirectory() as tmp:
+                name, user = folder.replace("/", ".") + ".reader", "build.libs.refs"
+                for path, text in (("build/libs/refs.py", f"from {folder.replace('/', '.')} import reader\n"), (f"{folder}/reader.py", "")):
+                    (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / path).write_text(text)
+                self.assertEqual([who for who, (area, _) in borders.modules(Path(tmp)).items() if area is None], [name])
+                self.assertEqual((borders.links(Path(tmp)), borders.wrong(Path(tmp))), ({(user, name)}, set()))
+                with patch.dict(borders.FOLDERS, {folder: "commands"}):    # the entry that the first check asks for uncovers the link
+                    self.assertEqual([who for who, (area, _) in borders.modules(Path(tmp)).items() if area is None], [])
+                    self.assertEqual(borders.wrong(Path(tmp)), {(user, name)})
+
+
+class TestSupport(unittest.TestCase):
+    # guards: esc-b572314e3e5c4dc79c5da7daf86a01ae
+    def test_production_cannot_use_a_test_support_module(self):
+        uses = {"jobs/bare.py": "from fixtures import live", "jobs/inside.py": "def go():\n    from fixtures.deep.more import run", "jobs/whole.py": "import jobs.fixtures.live as x",
+                "build/landing/land.py": "from build.checks.fixtures import run", "build/checks/near.py": "from .fixtures.run import go",
+                "factory/started.py": 'PROGRAM = "jobs/fixtures/live.py"', "factory/named.py": "load('fixtures.live')"}
+        fine = {"jobs/test_view.py": "from fixtures import live", "jobs/fixtures/other.py": "from fixtures import live", "jobs/data.py": 'ROOT / "jobs/fixtures/batch.json"',
+                "factory/clients/own.py": "from .fixtures import live", "factory/clients/fixtures/live.py": "", "build/checks/words.py": "# fixtures.live is for tests"}
+        with tempfile.TemporaryDirectory() as tmp:
+            for path, text in {**uses, **fine, "jobs/fixtures/live.py": "", "jobs/fixtures/deep/more.py": "", "build/checks/fixtures/run.py": ""}.items():
+                (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / path).write_text(text + "\n")
+            self.assertEqual({user for user, _ in borders.borrowed(Path(tmp))}, set(uses))
+
+    # guards: esc-fb11b08ba262445f88c8d5f818e42758
+    def test_the_layout_of_a_statement_does_not_hide_a_use_of_test_support(self):
+        checks, jobs, later = "build/checks/fixtures/dates.py", "jobs/fixtures/dates.py", "build/jobs/fixtures/dates.py"
+        uses = {"jobs/inner.py": ("def setup(): import jobs.fixtures.dates", {jobs}), "jobs/next.py": ("from jobs.fixtures import \\\n    dates", {jobs}),
+                "jobs/both.py": ("import os; from fixtures import (  # one of them\n    dates)", {checks, jobs, later}), "jobs/all.py": ("from jobs.fixtures import *", {"jobs/fixtures"}),
+                "build/jobs/moved.py": ("from .fixtures import dates", {later}), "factory/run_it.py": ('RUN = f"{ROOT}/build/jobs/fixtures/dates.py"', {later}),
+                "factory/broken.py": ("import fixtures.dates as", {"not readable as Python"})}
+        fine = {"jobs/ok.py": '# Replaces "jobs.fixtures.dates"', "jobs/told.py": '"""jobs.fixtures.dates"""', "jobs/similar.py": 'NAME = "other_jobs/fixtures/dates.py"',
+                "factory/glob.py": 'FILES = "fixtures.*"'}
+        with tempfile.TemporaryDirectory() as tmp:
+            for path, text in {**{path: text for path, (text, _) in uses.items()}, **fine, checks: "", jobs: "", later: ""}.items():
+                (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / path).write_text(text + "\n")
+            found = borders.borrowed(Path(tmp))
+        self.assertEqual({user: {file for who, file in found if who == user} for user in {who for who, _ in found}}, {path: files for path, (_, files) in uses.items()})
 
 
 if __name__ == "__main__":

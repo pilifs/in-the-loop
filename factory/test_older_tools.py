@@ -27,6 +27,8 @@ ASKED = {
     "job wait --batch b": (JOBS, "wait --batch b --timeout 540"),
     "test run": (TESTS, "run --changed"),
     "test run --from abc --slow": (TESTS, "run --changed --from abc --slow"),
+    "test run --case s/c --mode both --dry-run": (TESTS, "run --case s/c --mode both --dry-run"),
+    "test run --strategy s --mode fixture --quick-only --dry-run": (TESTS, "run --strategy s --mode fixture --quick-only --dry-run"),
     "change land abc": (SYNC, "writer land-candidate abc --prepare-on-conflict"),
     "change preview abc": (SYNC, "writer land-candidate abc --dry-run"),
 }

@@ -1145,12 +1145,16 @@ def _imported(text, loaders):
     return sorted(names, key=lambda row: (row[0], row[1] or "", row[2])), sorted(loads)
 
 
-def _named_folders(path, cache):
-    """The words a file's code names in its strings, split at slashes and spaces: where a folder it puts on sys.path,
-    or joins a path from, shows (`ROOT / "jobs"`, `"lib/tools"`)."""
-    key = "folders", Path(path)
+def _named_folders(path, cache, neighbour):
+    """A local module wins over a word in a message, but a literal folder or path still counts."""
+    key = "folders", Path(path), neighbour
     if key not in cache:
-        cache[key] = set(re.split(r"[\s/\\]+", _strings(path, cache)))
+        folders = set()
+        for line in _strings(path, cache).splitlines():
+            for word in line.replace("\\", "/").split():
+                if not neighbour or "/" in word or word == line.strip():
+                    folders.update(word.split("/"))
+        cache[key] = folders
     return cache[key]
 
 
@@ -1182,7 +1186,11 @@ def _meant(path, found, cache):
     names the folder. Where neither shows, nothing is known and every file of the name is kept."""
     if len(found) < 2:
         return found
-    words = _named_folders(path, cache)
+    # A package can extend its own search path. Keep the wider lookup for packages
+    # and unresolved names. For a neighbouring file, prose such as "different checks"
+    # is not a reason to resolve import replay to build/checks/replay.py as well.
+    neighbour = any(m.parent == path.parent and m.name != "__init__.py" for m in found)
+    words = _named_folders(path, cache, neighbour)
     near = [m for m in found if _home(m) == path.parent or _home(m).name in words]
     return near or found
 
@@ -1459,8 +1467,13 @@ def changed_selection(root, doc, changed):
         return used
 
     tests = {rel: test for rel in sorted({r["file"] for r in doc["python"]} | new_tests) if (test := (root / rel).resolve()).exists()}
+    fixture_inputs = {}
+    # The disposable runner can have no policy directory or strategy reader.
+    if (root / "llm-dlc/regressions/strategies").is_dir():
+        import claim_strategy
+        fixture_inputs = claim_strategy.fixture_inputs(real, changed)
     python = [f for f in changed_abs if f.suffix == ".py"]
-    if not (named or python or new_tests or tests.keys() & set(changed)):  # records alone, which no test imports or is taken to name
+    if not (fixture_inputs or named or python or new_tests or tests.keys() & set(changed)):  # records alone, which no test imports or is taken to name
         return rust, {rel: everywhere for rel in tests if rel in quick_tests.EVERYWHERE}
     modules = _python_modules(root)
     if keep := FACTS_KEPT if real == ROOT else None:
@@ -1481,6 +1494,8 @@ def changed_selection(root, doc, changed):
             why = f"it checks the offline Pairs briefing for {briefing_input}"
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
+        elif rel in fixture_inputs:
+            why = fixture_inputs[rel]
         elif case_of(rel) in cases:
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
@@ -1774,6 +1789,7 @@ def run_tier(
     files=(),
     quick_only=False,
     no_slow_exceptions=False,
+    focus=None,
 ):
     """Run one tier and report a verified retry separately from a clean pass.
 
@@ -1788,26 +1804,50 @@ def run_tier(
     if no_slow_exceptions and not quick_only:
         print("--no-slow-exceptions requires --quick-only", file=sys.stderr)
         return 2
-    if quick_only and (tier != "default" or slow or only == "rust" or not files and changed is None):
+    if focus and (files or changed is not None or tier != "default" or slow or only or tests or test_threads is not None):
+        print("fixture selection cannot be combined with another test scope", file=sys.stderr)
+        return 2
+    if quick_only and (tier != "default" or slow or only == "rust" or not files and changed is None and not focus):
         print(QUICK_ONLY_SCOPE, file=sys.stderr)
         return 2
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
     registered = len(doc.get("python", ()))
-    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run, files)
+    runs = selected_runs(tier, doc, root, "python" if focus else only, tests, test_threads, changed, dry_run, files)
     changed_scope = "files-quick" if files else "changed" if slow else "changed-quick"
     part = bool(files) or changed is not None
     here = Path(root).resolve() == ROOT
-    full = full_default(tier, changed, only, tests, files, path)
+    full = not focus and full_default(tier, changed, only, tests, files, path)
     # The small writer rehearsal copies this runner without Factory's checker or policies.
     cold = here and full and ((ROOT / "factory/base/deprecation.py").exists() or (ROOT / "factory/deprecations").exists())
-    replay_selected = here and tier == "default" and only != "rust" and not tests and not files
+    replay_selected = here and tier == "default" and only != "rust" and not tests and not files and not focus
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     reached = runs
     again = None  # No quick selection. An empty list means the selector drew nothing.
     selection = None
     filtered = {}
-    if tier == "default" and part and not slow:
+    focused = None
+    if focus:
+        from build.checks import fixture_selection
+        problems = quick_tests.TimingProblems()
+        known = quick_tests.times(problems=problems, root=Path(root))
+        try:
+            focused = fixture_selection.plan(Path(root).resolve(), doc, focus, known, problems)
+            runs = fixture_selection.restrict(runs, focused)
+        except (ValueError, OSError, KeyError, TypeError, SyntaxError) as exc:
+            print(f"Fixture selection refused · {exc}", file=sys.stderr)
+            return 2
+        stop = fixture_selection.limits(Path(root), runs, doc["python"], focused, known, problems,
+                                        quick_only=quick_only, agent=person.in_agent_session(), preview=dry_run)
+        if dry_run or stop:
+            print(*fixture_selection.describe(focused), sep="\n")
+            print(fixture_selection.PREFIX + json.dumps(focused, separators=(",", ":")), flush=True)
+            if stop:
+                print(stop, file=sys.stderr)
+            return int(bool(stop))
+        if focused.get("singleAttempt"):
+            retry = False
+    elif tier == "default" and part and not slow:
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.
         problems = quick_tests.TimingProblems()
@@ -1910,7 +1950,7 @@ def run_tier(
     import default_run
 
     identity = default_run.tree_of("@", root)
-    scope = tier + "-selection"
+    scope = "fixture-selection" if focus else tier + "-selection"
     if part:
         scope = changed_scope
     elif full:
@@ -1934,6 +1974,7 @@ def run_tier(
         lock_wait,
         workload="fixture" if Path(root) != ROOT and workload == "ordinary" else workload,
         quick_selection=selection,
+        fixture_selection=focused,
     )
     journal.doc["selectionSeconds"] = journal.begin - selection_start
     journal.doc["context"] = os.environ.get("ITL_TEST_CONTEXT", "command")
@@ -1994,6 +2035,8 @@ def run_tier(
     journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky, guards, remeasurement=again)
     if evidence is not None:
         evidence.update(journal.doc)
+    if focused:
+        print(*fixture_selection.describe(focused), sep="\n")
     show_guards(journal.doc.get("guardSelection"))
     line = (
         f"{tier} tier: {len(runs) - len(failed)} of {len(runs)} passed"
@@ -2218,6 +2261,10 @@ def main(argv=None):
     r = sub.add_parser("run", help="run one tier: default (what runs inline), unit (the unit tier alone), proof "
                                    "(a pipeline job, never inline) or timing (load/timing-sensitive tests)")
     r.add_argument("files", nargs="*", metavar="FILE", help="only the quick tests of these Python test files, whatever changed")
+    choice = r.add_mutually_exclusive_group()
+    choice.add_argument("--case", metavar="STRATEGY/ID", help="one declared fixture pair, with --mode")
+    choice.add_argument("--strategy", metavar="ID", help="all declared fixture pairs in one strategy, with --mode")
+    r.add_argument("--mode", choices=("fixture", "real", "both"), help="exact members for --case or --strategy")
     r.add_argument("--tier", choices=RUN_TIERS, default="default")
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
@@ -2312,9 +2359,17 @@ def main(argv=None):
         run_evidence.report()
         return 0
     if a.command == "run":
+        focus = None
+        if a.case is not None or a.strategy is not None or a.mode is not None:
+            if not (a.case or a.strategy) or not a.mode:
+                p.error("choose --case STRATEGY/ID or --strategy ID and --mode fixture, real or both")
+            if (a.whole or a.changed or a.since is not None or a.files or a.slow or a.tier != "default"
+                    or a.only or a.test or a.test_threads is not None or Path(a.path) != INVENTORY):
+                p.error("fixture selection cannot be combined with another test scope or inventory")
+            focus = (a.case, a.strategy, a.mode)
         if a.no_slow_exceptions and not a.quick_only:
             p.error("--no-slow-exceptions requires --quick-only")
-        if a.quick_only and (a.whole or a.slow or a.tier != "default" or a.only == "rust" or not (a.changed or a.since or a.files)):
+        if a.quick_only and (a.whole or a.slow or a.tier != "default" or a.only == "rust" or not (a.changed or a.since or a.files or focus)):
             p.error(QUICK_ONLY_SCOPE)
         if a.slow and not (a.changed or a.since):
             p.error("--slow needs --changed or --from")
@@ -2325,7 +2380,7 @@ def main(argv=None):
         files = [named_suite(name, ROOT) for name in a.files]
         # A queued job and a promotion have been decided on. An older commit's runner, which a promotion can start, has no --whole.
         decided = a.whole or os.environ.get("VERIFY_JOB_ID") or os.environ.get("ITL_TEST_CONTEXT") == "promotion"
-        some = a.changed or a.since or files or a.test and a.only == "rust"  # --test alone leaves every Python test in
+        some = focus or a.changed or a.since or files or a.test and a.only == "rust"  # --test alone leaves every Python test in
         if a.tier == "default" and not (some or a.dry_run or decided) and person.in_agent_session():
             print("this runs every test, also the slow ones, and only the user decides when. For the quick ones use `run --changed` or "
                   "`run FILE ...`, for one Rust binary `run --only rust --test NAME`. If the user asked for all of them, add --whole",
@@ -2346,7 +2401,7 @@ def main(argv=None):
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
                             changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files,
-                            quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions)
+                            quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions, focus=focus)
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -2354,19 +2409,19 @@ def main(argv=None):
                 and not os.environ.get("ITL_UNDER_TEST")):
             try:
                 import cost_events
-                observation = cost_events.run_request(ROOT, tier=a.tier, changed=changed is not None, only=a.only)
+                observation = cost_events.run_request(ROOT, tier=a.tier, changed=changed is not None, only="python" if focus else a.only)
             except Exception as exc:
                 print(f"ITL test request gap ({type(exc).__name__}).", file=sys.stderr)
         before_lock=time.monotonic()
         held = default_run.lock(ROOT)
         wait=time.monotonic()-before_lock
         # The whole default run, as it is run before a push, is recorded when it passes; a part of it is not.
-        whole = full_default(a.tier, changed, a.only, a.test, files, a.path)
+        whole = not focus and full_default(a.tier, changed, a.only, a.test, files, a.path)
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
                         workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents, files=files,
-                        quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions)
+                        quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions, focus=focus)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

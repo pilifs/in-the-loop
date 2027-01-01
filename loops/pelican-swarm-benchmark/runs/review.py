@@ -1,4 +1,4 @@
-"""Keep the original command for links and saved instructions."""
+"""Moved to projects/pelican-swarm-benchmark/runs/review.py. This file keeps the old name working."""
 from pathlib import Path
 import runpy
 

@@ -6,6 +6,17 @@ billing profiles and cannot replace a missing client in an existing binding.
 The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
 describes a separate decision. No terminal recorder is installed by these workers.
 
+## Interface and dependencies
+
+The `clients` area owns agent CLI planning ([harness_rule.py](harness_rule.py), [harness_plan.py](harness_plan.py),
+[harness_decision.py](harness_decision.py)), turn event decoding and recording ([turn_events.py](turn_events.py),
+[turn_recording.py](turn_recording.py)), the rehearsal ledger ([turn_ledger.py](turn_ledger.py),
+[harness_execution.py](harness_execution.py)) and the launchers ([agent_client.py](agent_client.py),
+[managed_worker.py](managed_worker.py)). All five provider descriptors are declared in [`.itl/plugins.toml`](../../.itl/plugins.toml)
+for `harness-plan/v1` only. Execution and recovery use Python interfaces. Live launches require the configured
+client binary and authorization from the operator or queue. Offline planning and rehearsals use Python 3.11 or later and the standard library
+(see [test_harness_plan.py](../test_harness_plan.py) and [test_turn_ledger.py](../test_turn_ledger.py)).
+
 ## See what a client declares
 
 All five clients are in the [catalog](../../.itl/plugins.toml). They declare only [planning](harness-plan.toml).

@@ -201,6 +201,107 @@ class Decisions(unittest.TestCase):
         for cold in (False, True):
             self.assertFalse(d.compare(old, new, {"scripts/two"}, cold=cold)["ok"])
 
+    def test_closed_helper_folders_allow_existing_launchers_and_external_callers(self):
+        root = Path(__file__).resolve().parents[1]
+        for folder, dest in (("factory/base", "build/libs"), ("lib/tools", "build/checks")):
+            with self.subTest(folder=folder):
+                rule = "build/checks/deprecations/" + folder.replace("/", "-") + "-legacy-tree.json"
+                old, new = folder + "/launch.py", dest + "/launch.py"
+                stub = f'"""Moved to {new}."""\n'
+                before = {rule: (root / rule).read_text(), old: stub, new: "", folder + "/other.py": ""}
+                self.assertTrue(d.replay(before, before | {old: stub + "# maintenance"})["ok"])
+                self.assertTrue(d.replay(before, before | {dest + "/more.py": ""})["ok"])
+                for item in ("more.py", "nested/data.json"):
+                    result = d.replay(before, before | {folder + "/" + item: ""})
+                    self.assertFalse(result["ok"])
+                    self.assertEqual(result["findings"][0]["message"], "closed to new files")
+                use = f'from build.commands.areas import tool\ntool("{old}", "run")'
+                self.assertTrue(d.replay(before, before | {"build/commands/client.py": use})["ok"])
+                self.assertFalse(d.replay(before, before | {folder + "/other.py": use})["ok"])
+
+    def test_core_and_projects_forwarders_are_recognized_and_checked(self):
+        root = Path(__file__).resolve().parents[1]
+        folder = "build/checks/deprecations"
+        base = {
+            "engine/python/itl.py": '"""Moved to core/engine/python/itl.py."""\n',
+            "core/engine/python/itl.py": "",
+            "jobs/jdk.py": '"""Moved to projects/java-proof-workflow/workloads/jdk.py."""\n',
+            "projects/java-proof-workflow/workloads/jdk.py": "",
+            "core/engine/README.md": "",
+            "core/engine/python/README.md": "",
+            "loops/run_review.py": '"""Moved to projects/run_review.py."""\n',
+            "projects/run_review.py": "",
+            "projects/README.md": "",
+            "loops/pelican-swarm-benchmark/art.py": '"""Moved to projects/pelican-swarm-benchmark/art.py."""\n',
+            "projects/pelican-swarm-benchmark/art.py": "",
+            "build/libs/area_map.py": (root / "build/libs/area_map.py").read_text(),
+        }
+        # Exercise the shipped rules, including their caller scopes and real target lists.
+        for name in ("engine-legacy-tree", "engine-python-old-imports", "loops-shared-review-old-paths",
+                     "llm-dlc-tools-moved-forwarders"):
+            path = f"{folder}/{name}.json"
+            base[path] = (root / path).read_text()
+            for target in json.loads(base[path])["targets"].get("files", []):
+                base.setdefault(target, "")
+        snap = d.snapshot("moved", base)
+        self.assertEqual(snap.moves["engine/python/itl.py"], "core/engine/python/itl.py")
+        self.assertEqual(snap.moves["loops/run_review.py"], "projects/run_review.py")
+        launcher = d.lookup(snap, "jobs/jdk.py")
+        self.assertEqual((launcher["area"], launcher["forwarding"]),
+                         ("base", "projects/java-proof-workflow/workloads/jdk.py"))
+        self.assertEqual(d.lookup(snap, "loops/pelican-swarm-benchmark/art.py")["forwarding"],
+                         "projects/pelican-swarm-benchmark/art.py")
+        self.assertFalse(d.replay(base, base | {"engine/extra.py": ""})["ok"])
+        warning = d.replay(base, base | {CALLER: "from engine.python import itl\n"})
+        self.assertTrue(warning["ok"])
+        self.assertEqual([r["rule"] for r in warning["findings"]], ["engine-python-old-imports"])
+        for text, rule in (("from loops import run_review", "loops-shared-review-old-paths"),
+                           ("import case_material", "llm-dlc-tools-moved-forwarders"),
+                           ('from build.commands.areas import tool\ntool("engine/python/itl.py")', "engine-legacy-tree")):
+            with self.subTest(text=text):
+                after = base | {"build/commands/client.py": text}
+                result = d.replay(base, after)
+                self.assertEqual([r["rule"] for r in result["findings"] if r["stop"]], [rule])
+                self.assertTrue(d.replay(after, after | {"build/commands/client.py": text + "\n"})["ok"])
+        self.assertTrue(d.replay(base, base | {CALLER: "from projects import run_review"})["ok"])
+        self.assertTrue(d.replay(base, base | {"factory/commands/test_compat.py": "from loops import run_review"})["ok"])
+
+    # guards: esc-cde7fdad113343e386b970ace90f8154
+    def test_a_folder_without_an_area_is_held_to_the_rules_for_production(self):
+        root = Path(__file__).resolve().parents[1]
+        rule = "build/checks/deprecations/llm-dlc-tools-moved-forwarders.json"
+        before = {rule: (root / rule).read_text(), "build/libs/area_map.py": (root / "build/libs/area_map.py").read_text()}
+        for target in json.loads(before[rule])["targets"]["files"]:
+            before.setdefault(target, "")
+        for path, ok in (("build/landing/more.py", False), ("build/landing/new/more.py", False), ("build/publication/new/more.py", False),
+                         ("build/observability/new/deep/more.py", False), ("build/orchestration/pairs/new/more.py", False), ("factory/unknown/more.py", False),
+                         ("build/landing/new/test_more.py", True), ("jobs/fixtures/more.py", True), ("verification/projects/one/more.py", True), ("briefs/more.py", True)):
+            with self.subTest(path):
+                result = d.replay(before, before | {path: "import queue_state\n"})
+                self.assertEqual(result["ok"], ok, [row["message"] for row in result["findings"]])
+        # An existing use stays as it is, and one that loses its area is no new freedom either.
+        old = before | {"build/landing/new/more.py": "import queue_state\n"}
+        self.assertTrue(d.replay(old, old | {"build/landing/new/more.py": "import queue_state\n# edited\n"})["ok"])
+        self.assertFalse(d.replay(old, old | {"build/landing/new/more.py": "import queue_state\nimport queue_keeping\n"})["ok"])
+
+    def test_a_second_move_keeps_an_old_tool_name_closed_and_the_new_names_open(self):
+        root = Path(__file__).resolve().parents[1]
+        rule = "build/checks/deprecations/llm-dlc-tools-moved-forwarders.json"
+        old, middle, new = (f"{folder}/queue_state.py" for folder in ("llm-dlc/tools", "factory/briefs", "build/orchestration/queue"))
+        first = {rule: (root / rule).read_text(), "build/libs/area_map.py": (root / "build/libs/area_map.py").read_text(),
+                 old: f'"""Moved to {middle}."""\n', middle: ""}
+        for target in json.loads(first[rule])["targets"]["files"]:
+            first.setdefault(target, "")
+        second = first | {middle: f'"""Moved to {new}."""\n', new: ""}
+        self.assertTrue(d.replay(first, second)["ok"])
+        caller = {"build/commands/caller.py": "import queue_state\n"}
+        self.assertFalse(d.replay(first | caller, second | caller)["ok"], "a caller left on the old name gets another target, so correct it first")
+        for text, ok in (("import queue_state", False), (f'from build.commands.areas import tool\ntool("{old}")', False),
+                         ("from factory.briefs import queue_state", True), ("from build.orchestration.queue import queue_state", True)):
+            for folder in ("build/commands", "build/landing", "build/orchestration/queue"):
+                with self.subTest(text=text, folder=folder):
+                    self.assertEqual(d.replay(second, second | {f"{folder}/more.py": text})["ok"], ok)
+
 
 class Pins(unittest.TestCase):
     @cost("tool")

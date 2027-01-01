@@ -171,6 +171,7 @@ class Borders(unittest.TestCase):
         wrong, order = borders.wrong(), " < ".join(borders.AREAS)
         self.assertEqual(sorted(wrong - borders.KNOWN), [], f"an area uses one that comes after it. The order: {order}. Pass what you need in, or "
                          "move a small helper to factory/base")
+        self.assertEqual(borders.borrowed(), set(), "production code uses test support. Move what it needs out of the fixtures")
         self.assertEqual(sorted(borders.KNOWN - wrong), [], "these links are gone: take them out of KNOWN in factory/borders.py")
         # The viewer package and the CLI file have the same name. Check both.
         with tempfile.TemporaryDirectory() as tmp:
@@ -255,6 +256,7 @@ class Borders(unittest.TestCase):
                     self.assertIn((caller, alias, entry), {(r["caller"], r.get("alias"), r.get("target")) for r in users})
 
     # guards: esc-3f1b6e35c37047e28860bed4013871c2
+    @patch.dict(borders.FOLDERS, {"build/landing/nested": "landing"})    # a folder below build/landing needs an entry of its own
     def test_preexisting_forward_preserves_the_edge_after_another_move(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -279,6 +281,22 @@ class Borders(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "circular module forwarding"):
                 borders.links(root)
 
+    def test_only_the_test_support_trees_are_outside_production(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = ["jobs/fixtures/dates.py", "build/checks/fixtures/sub/collector.py",
+                     "jobs/fixtures_more/work.py", "factory/clients/fixtures/live.py"]
+            for path in paths:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).touch()
+            expected = {paths[2]: "jobs", paths[3]: "clients"}
+            self.assertEqual({file.relative_to(root).as_posix(): area for area, file in borders.modules(root).values()},
+                             expected)
+            sources = dict.fromkeys(paths, "")
+            sources[deprecation.MAP] = f"FOLDERS = {borders.FOLDERS!r}\nAREAS = {borders.AREAS!r}\n"
+            pinned = deprecation.snapshot("fixture", sources)
+            self.assertEqual({p: pinned.area(p) for p in paths}, {**dict.fromkeys(paths[:2]), **expected})
+
     def test_a_new_package_needs_an_owner_and_generated_files_stay_out(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -293,8 +311,9 @@ class Borders(unittest.TestCase):
 
     # guards: esc-624f258cef7f4aff80564f911fc2495d
     def test_a_folder_below_a_planned_one_needs_an_owner_of_its_own(self):
-        planned = ("orchestration", "orchestration/pairs", "orchestration/pairs/rules", "orchestration/campaigns", "orchestration/campaigns/rules", "landing/rules",
-                   "landing/service", "observability/recording", "publication/archive", "publication/sessions", "publication/viewer")
+        planned = ("landing", "landing/rules", "landing/service", "observability", "observability/recording", "orchestration", "orchestration/campaigns",
+                   "orchestration/campaigns/rules", "orchestration/pairs", "orchestration/pairs/rules", "publication", "publication/archive",
+                   "publication/sessions", "publication/viewer")
         with tempfile.TemporaryDirectory() as tmp:
             for folder in planned:
                 for name in ("reader.py", "unknown/reader.py", "unknown/deeper/reader.py"):

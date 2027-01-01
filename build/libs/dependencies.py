@@ -112,10 +112,18 @@ class Tree:
         area = area_map.owner(folder, self.folders)
         if area is None and folder != area_map.FLAT:
             return None
-        if path == "verification/pipeline.py" or path in self.moves:
+        if path == "verification/pipeline.py" or (path in self.moves and area_map.host_destination(self.moves[path])):
             return None
         name = area_map.module(folder, file[:-3])
         return self.flat.get(name, area) if name else None
+
+    def standing(self, path):
+        """The area of a file, or UNOWNED for production code that nobody has given one. Without an area map nobody could."""
+        folder, _, file = path.rpartition("/")
+        if (area := self.area(path)) or not self.folders or not file.endswith(".py") or file.startswith("test_"):
+            return area
+        outside = not (folder + "/").startswith(area_map.PREFIXES) or area_map.test_support(folder) or path in self.moves
+        return None if outside else area_map.UNOWNED
 
     def named(self, spelling):
         """The files an import can mean. A name left behind beside its own destination is one module, and the old name

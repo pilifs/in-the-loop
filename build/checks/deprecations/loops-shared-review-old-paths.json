@@ -1,0 +1,31 @@
+{
+  "schema": "factory-deprecation/v1",
+  "id": "loops-shared-review-old-paths",
+  "owner": "projects",
+  "targets": {
+    "files": [
+      "loops/plugin_review.py",
+      "loops/review_cases.py",
+      "loops/run_html.py",
+      "loops/run_review.py"
+    ]
+  },
+  "callers": {
+    "areas": [
+      "base",
+      "publish",
+      "clients",
+      "landing",
+      "jobs",
+      "proof",
+      "briefs",
+      "tests",
+      "viewer",
+      "recording",
+      "commands"
+    ]
+  },
+  "replacement": {"path": "projects/README.md"},
+  "reason": "Shared run review modules moved to projects/. Keep the old entry points for compatibility tests and commands, and add no new production callers.",
+  "mode": "no-new-uses"
+}

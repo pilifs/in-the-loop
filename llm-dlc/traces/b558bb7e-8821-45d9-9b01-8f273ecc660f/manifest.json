@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T22:07:30.737Z",
-  "duration_seconds": 21192,
+  "ended": "2027-01-01T22:51:19.489Z",
+  "duration_seconds": 23821,
   "stats": {
-    "turns": 25,
-    "api_calls": 392,
-    "tool_calls": 484,
+    "turns": 26,
+    "api_calls": 456,
+    "tool_calls": 558,
     "tool_errors": 6,
     "compactions": 3,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 886,
-      "output_tokens": 537087,
-      "cache_read_input_tokens": 133446488,
-      "cache_creation_input_tokens": 1837002
+      "input_tokens": 1038,
+      "output_tokens": 631110,
+      "cache_read_input_tokens": 155456830,
+      "cache_creation_input_tokens": 2055458
     }
   },
   "tools": {
-    "Bash": 459,
-    "SendMessage": 12,
+    "Bash": 528,
+    "SendMessage": 17,
     "TaskStop": 5,
     "ToolSearch": 4,
     "Write": 2,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2027-01-01T21:55:20.174Z",
-      "ended": "2027-01-01T22:07:30.737Z",
-      "turns": 1,
-      "api_calls": 25,
+      "ended": "2027-01-01T22:51:19.489Z",
+      "turns": 2,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 62,
-        "output_tokens": 29833,
-        "cache_read_input_tokens": 4087061,
-        "cache_creation_input_tokens": 208070
+        "input_tokens": 214,
+        "output_tokens": 123856,
+        "cache_read_input_tokens": 26097403,
+        "cache_creation_input_tokens": 426526
       },
-      "peak_context_tokens": 229623
+      "peak_context_tokens": 448077
     }
   ],
   "log": {
-    "sha256": "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88",
-    "bytes": 4640772,
-    "lines": 4018,
+    "sha256": "843130c64275ef5b717672d85d1265f1b2f0d367a60178637838892025fc21b1",
+    "bytes": 5320667,
+    "lines": 4660,
     "gzip_bytes": null,
-    "cutId": "bd9588fa2d2259ea6c6ff8569b8bb554be899000a6959616d61ab582b3a1c698",
+    "cutId": "f71cfca3ffbdabb89ec4642095c0450cecbb1606f297cfd09c1c02d4bac2750a",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -301,6 +301,46 @@
       "summary": "Raise only a file's own count in a trial move",
       "body": "A trial move raised every parents[2] in a moved file, also where the count starts from data, such as the folder of a run. In the trial move of factory/briefs the conductor then saved no decisions, and the copy of a run's scratch was not started. The rehearsal had said ok (esc-e64566692447405f969d5f478b7bc894).\n\nOnly a count that starts from the file itself changes now. The record was written before the repair, and the new test failed on the old behavior with the three data paths.\n\nFound by running the quick tests of 401 files in two disposable clones, before and after the seven moves H2.3 to H2.9. The guide names this comparison as a step. After the repair the two affected test files pass on the moved tree.\n\nVerified with the quick series of this change: 15 of 15 targets pass and all saved cases agree (run a63d19cc337a44a493606d6d7e74036e). The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5c669055967f174e96173bedc01e15edacc789f70658f07790efc7eea1f33a88"
+    },
+    {
+      "change_id": "numvxlvxzlypllytyrnkqnwlmnntvrwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report production code that uses test support",
+      "body": "The fixture selection takes jobs/fixtures and build/checks/fixtures out of the ownership rule. A module there has no area, so an import from production gave no link and nobody reported it. Production code could be placed there and used unnoticed.\n\nThe border check now reports every production file that imports a module of these two folders, or names one in a literal path or module name. Tests, data files and the support modules themselves are not affected. A path that is put together at run time stays unseen, and the guide says so.\n\nThe gap was found in review and recorded before the repair (esc-b572314e3e5c4dc79c5da7daf86a01ae). The new test failed for all seven made-up uses and passes now. This checkout has no such use. The quick series refused over a drawn slow test, and test_borders.py has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "806f77e9386cc466c6be564c8d5353204d9abd228ceb2940aab448326e6ab71e"
+    },
+    {
+      "change_id": "pqrqzwmprlytxkmlzmtvsvnqkksttmso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fit the marking cleanup to the planned moves",
+      "body": "The cleanup closes the old folders engine/, factory/base/ and lib/tools/ to new files and refuses new uses of moved tools. This fits it to the moves that are still to come.\n\nA new folder below build/landing, build/publication or build/observability no longer takes the area of its parent. It is reported until it has an entry of its own, as below build/orchestration. No existing folder loses its area. The table of moves names the place of jobs/fixtures.\n\nNone of the policies refuses one of the seven moves H2.3 to H2.9. A new test keeps that, and that an old tool name stays closed when a second move follows. If a production caller of an old tool name is left, the check refuses the move itself. The plan says to correct such callers first. There are none today.\n\nThe plan also names what has to change with each move, what to look for by hand because the rehearsal doesn't see it, the rule for the old folders of H2 and the separate plan for the slow tests.\n\nVerified with the affected test files by name, all saved cases, lint and links. In a disposable clone with the cleanup the deprecation check passes for each of the seven trial moves. test_borders.py with the three new folders has not run, and the quick series refused over a drawn slow test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4477b5852992525f4c38acb9d4400a5fc35451b2eb8b73c1e2441ef4eb1a9823"
+    },
+    {
+      "change_id": "zyskuznytzsnxryywlroxrpmwqsnypun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the syntax when checking for test support",
+      "body": "The check for production code that uses test support read the source by pattern. in-r showed that it missed an import inside a function written on one line and one continued with a backslash, and that it reported a name in a comment (esc-fb11b08ba262445f88c8d5f818e42758, recorded before the repair).\n\nIt now reads the syntax of every source that mentions fixtures. Comments and docstrings don't count. A file that can't be read as Python is reported. The check also covers build/jobs/fixtures, where the job fixtures will move, and names every file that a bare name can mean when both folders have one. The exception itself is not wider.\n\nVerified with the reviewer's cases, which failed before, six affected test files and a probe of this checkout, which has no such use. test_borders.py has not run here, because it can't run under the quick-only rule.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0f0044a77d7c08a3e9c8a28e31ca6958e3b77ca6fb50cb23b4cb926c049e680b"
+    },
+    {
+      "change_id": "wlmssrlpkznymwwzqkwtkwmwtomqtpns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold files without an area to the production rules",
+      "body": "Two consequences of the stricter folders, both recorded before the repair.\n\nThe watcher found that a border test no longer saw a forbidden link into a made-up folder below build/landing (esc-79f474094e2b4bb5a2dc8c7e67fe0aaf). A link to a module without an area is left out of the forbidden links, and the same test file reports the missing owner instead. The made-up folder has an entry now and the expectation is unchanged. A new test holds both faults at once: the missing owner is reported first, and with an entry the link is.\n\nThe admission does not run the border tests. There a file in a folder without an area matched no rule that selects its callers by area, so it could use a closed tool name (esc-cde7fdad113343e386b970ace90f8154). Such a production file is now held to every one of these rules. This only refuses more. No file of this checkout is without an area.\n\nThe plan names two lists that would go blind with H2.3 and from H2.6 on, and says at R1 that old callers have to be corrected before a move.\n\nVerified with both new tests, 14 affected test files, all saved cases and the deprecation check over the whole range from the line. test_borders.py has not run here, because it can't run under the quick-only rule.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "19e6354ee70ebd5ae801264f4733dd4169cb82f4b702ab132deddfe2d760733b"
+    },
+    {
+      "change_id": "ttspqslnqkrsxxmmvsqnrpyvovumloxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the move of the job runner into the cleanup",
+      "body": "The line now has LAB's A2.4, which moved the runner to build/jobs. Four files were changed on both sides. Their forwards in jobs/ are as on the line, and the cleanup's changes to them are in build/jobs, line by line the same.\n\nIn jobs/README.md the section on the interface linked to workloads/generic.py, which has moved. The links of this section lead to build/jobs now.\n\nVerified on the merged tree: 21 affected test files by name, all saved cases, the border check asked about the real files, the deprecation check from both parents, lint and links. test_borders.py and the quick series have not run here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "843130c64275ef5b717672d85d1265f1b2f0d367a60178637838892025fc21b1"
     }
   ],
   "logs": {
@@ -508,6 +548,51 @@
       "lines": 4018,
       "gzip_bytes": null,
       "cutId": "bd9588fa2d2259ea6c6ff8569b8bb554be899000a6959616d61ab582b3a1c698",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "806f77e9386cc466c6be564c8d5353204d9abd228ceb2940aab448326e6ab71e": {
+      "url": null,
+      "bytes": 4917083,
+      "lines": 4260,
+      "gzip_bytes": null,
+      "cutId": "9b7291bb8f69d0d1ec5cb27090a201730e1ddd41e1c6a097f2bc9ef1e57717fc",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "4477b5852992525f4c38acb9d4400a5fc35451b2eb8b73c1e2441ef4eb1a9823": {
+      "url": null,
+      "bytes": 4924624,
+      "lines": 4268,
+      "gzip_bytes": null,
+      "cutId": "41be66867171a0897de8129aa5cb762c3b5488f7626d81c2c5b05b36435d2a12",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "0f0044a77d7c08a3e9c8a28e31ca6958e3b77ca6fb50cb23b4cb926c049e680b": {
+      "url": null,
+      "bytes": 5082554,
+      "lines": 4394,
+      "gzip_bytes": null,
+      "cutId": "221422a6d247bd51f5b4348a2ee690d70a0b8b86cd901f2e3f06b800246de78b",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "19e6354ee70ebd5ae801264f4733dd4169cb82f4b702ab132deddfe2d760733b": {
+      "url": null,
+      "bytes": 5171612,
+      "lines": 4474,
+      "gzip_bytes": null,
+      "cutId": "3fe5d5864731c85589a4ee659c227f1954ae9a0f253fd46f0ae4fb1a068418cb",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "843130c64275ef5b717672d85d1265f1b2f0d367a60178637838892025fc21b1": {
+      "url": null,
+      "bytes": 5320667,
+      "lines": 4660,
+      "gzip_bytes": null,
+      "cutId": "f71cfca3ffbdabb89ec4642095c0450cecbb1606f297cfd09c1c02d4bac2750a",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
