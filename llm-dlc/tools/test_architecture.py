@@ -126,7 +126,7 @@ class Ownership(unittest.TestCase):
         protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
                      "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
                      "r2-originals-writer", "r2-originals-reader", ".wrangler"}
-        for path in (*TOOLS.rglob("*.py"), *(ROOT / "factory").rglob("*.py")):
+        for path in (*TOOLS.rglob("*.py"), *(path for folder in ("factory", "build", "planning/briefs", "planning/intake") for path in (ROOT / folder).rglob("*.py"))):
             if path.name.startswith("test_"):
                 continue
             text = path.read_text()  # a file that mentions none of the names has nothing to find, and most don't
