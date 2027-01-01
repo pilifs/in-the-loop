@@ -13,7 +13,7 @@ import sqlite3
 
 from factory.base.refs import encoded, key
 from factory.rules.pairs import Fact, Journal
-from . import database, pairs, pairs_board, pairs_policy
+from factory.operational import database, pairs, pairs_board, pairs_policy
 
 
 FORMAT = 1  # How rows are stored. The reader's `selection` notices by itself when a fact's fields or meaning change.
@@ -39,7 +39,7 @@ def _header(fd):
 def implementation():
     """A partial scan cannot cross a code update, even when the selection is unchanged."""
     from factory import ROOT
-    from . import revision
+    from factory.operational import revision
 
     files = {}
     for item in revision.checkpoint(ROOT):

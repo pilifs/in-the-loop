@@ -13,7 +13,7 @@ import stat
 
 from factory.base.refs import encoded, key
 from factory.briefs import brief_queue, queue_state, single_run
-from . import database, local_views, project as checks
+from factory.operational import database, local_views, project as checks
 
 
 @contextmanager

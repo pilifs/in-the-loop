@@ -219,6 +219,11 @@ def chosen(root: Path, folder: str, place: str) -> list[str]:
     return [path for path in git(root, "ls-files", folder).splitlines() if (layout.planned(path) or "").startswith(place + "/")]
 
 
+def tests_in(files) -> dict[str, str]:
+    """The moved test files with their new places."""
+    return {path: layout.planned(path) for path in files if path.endswith(".py") and Path(path).name.startswith("test_")}
+
+
 def declared(root: Path, folder: str, catalog: str) -> list[str]:
     """The files of FOLDER that the catalog of plugins names and that are at their planned place in ROOT."""
     return sorted({path for path in re.findall(r'"([^"]+)"', catalog) if path.startswith(folder + "/") and (at := layout.planned(path)) and (root / at).is_file()})
@@ -232,7 +237,8 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
     (root / place).mkdir(parents=True, exist_ok=True)
     if folder == rehearse_commands.OLD:
         return rehearse_commands.move(root, sorted(chosen(root, folder, place)), FORWARD)
-    for path in sorted(chosen(root, folder, place)):
+    files = sorted(chosen(root, folder, place))
+    for path in files:
         new = root / layout.planned(path)
         if new.resolve() != new or new.exists() or new.is_symlink():
             raise ValueError(f"already occupied: {new.relative_to(root)}")
@@ -253,6 +259,8 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
             else:
                 rehearse_readers.leave(root, path, layout.planned(path))
                 names[path] = layout.planned(path)
+    for path, text in rehearse_readers.borrowed(root, tests_in(files)).items():
+        (root / path).write_text(text)
     catalog = root / CATALOG
     if catalog.is_file():    # it names the declarations of the providers by path, and a declaration leaves no old name behind
         text = catalog.read_text()
@@ -473,7 +481,10 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
         if place.startswith("build/") and folder.startswith("factory/"):
-            checks.update(rehearse_readers.checks(ask, before, after, {path: layout.planned(path) for path in held}, names))
+            places = {path: layout.planned(path) for path in held}
+            borrowers = rehearse_readers.borrowed(before, tests_in(held))
+            todo += [f"{path} (it names a moved test)" for path in borrowers if path not in places]
+            checks.update(rehearse_readers.checks(ask, before, after, places, names, [places.get(path, path) for path in borrowers if path.startswith("factory/")]))
             said["ok"] = all(v is True for v in checks.values())
         if folder in layout.SPLIT or folder.startswith("factory/"):
             small = Path(tmp) / "small"

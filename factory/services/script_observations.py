@@ -357,7 +357,7 @@ def _sample(scenario):
             env["PATH"] += os.pathsep + str(Path(path).parent)
         env.update(PYTHONPATH=str(ROOT), ITL_LANDING_RELAY="off", ITL_UNDER_TEST="1",
                    GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="file", GIT_NO_REPLACE_OBJECTS="1")
-        result = subprocess.run([sys.executable, "-B", "-m", "factory.services.script_observation_lab", scenario],
+        result = subprocess.run([sys.executable, "-B", "-m", f"{__package__}.script_observation_lab", scenario],
                                 cwd=root, env=env, capture_output=True, stdin=subprocess.DEVNULL, timeout=45)
         require(result.returncode == 0, "producer-unavailable")
         reply = json.loads(result.stdout)

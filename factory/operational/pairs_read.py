@@ -2,7 +2,7 @@
 import time
 
 from factory.base.refs import key
-from . import database, pairs, pairs_policy as policy, pairs_wire
+from factory.operational import database, pairs, pairs_policy as policy, pairs_wire
 
 WITHHELD = 403, b'{"schema":"pairs.board/2","state":"withheld"}'
 UNAVAILABLE = 503, b'{"schema":"pairs.board/2","state":"unavailable"}'

@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 
 from factory.base.refs import path_scope
-from . import watcher_gate_git as objects
-from .watcher_gate_fixture import example, pin
+from factory.services import watcher_gate_git as objects
+from factory.services.watcher_gate_fixture import example, pin
 
 
 class Lab:

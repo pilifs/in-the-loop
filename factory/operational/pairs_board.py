@@ -4,7 +4,7 @@ import re
 
 from factory.base.refs import full_sha, key
 from factory.rules import pairs as rules
-from . import pairs_wire as wire
+from factory.operational import pairs_wire as wire
 
 # Only these literals may become participant names. Roles can swap between rounds.
 TEAMS = {

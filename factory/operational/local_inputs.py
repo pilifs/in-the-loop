@@ -16,7 +16,7 @@ from factory.base import brief_paths
 from factory.base.refs import key, OID
 import job_report
 from records import layout
-from . import database, observe, wake
+from factory.operational import database, observe, wake
 
 
 @dataclass(frozen=True)

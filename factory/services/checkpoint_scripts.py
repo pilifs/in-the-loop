@@ -18,8 +18,8 @@ from publication_guard.gates import public_target
 import run_evidence
 import script_targets
 
-from ..base.refs import LINE, OID
-from . import claim_review
+from factory.base.refs import LINE, OID
+from factory.services import claim_review
 
 DEVELOP = "refs/remotes/origin/develop"
 SYNC = "llm-dlc/tools/sync.py"

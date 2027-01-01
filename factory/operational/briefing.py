@@ -10,9 +10,9 @@ from factory import run
 from factory.base.refs import encoded, key, OID
 from factory.commands import now
 from records import layout
-from . import activity, activity_events, attempt_history, database, disclosure, local, local_inputs
-from .job_order import Order
-from . import local_views as views, observe, project, source
+from factory.operational import activity, activity_events, attempt_history, database, disclosure, local, local_inputs
+from factory.operational.job_order import Order
+from factory.operational import local_views as views, observe, project, source
 
 WIP = "wip: another session's files"
 
