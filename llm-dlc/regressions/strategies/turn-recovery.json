@@ -1,0 +1,35 @@
+{
+  "id": "turn-recovery",
+  "behavior": "What may follow a turn whose host died?",
+  "paths": [
+    "factory/clients/turn_ledger.py",
+    "factory/clients/harness_execution.py",
+    "factory/clients/harness_rehearsal.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "The facts of an interrupted turn say whether it may be sent again, is settled or is held.",
+      "rule": "factory/clients/turn_ledger.py::judge",
+      "origin": "synthetic",
+      "tests": [
+        "replay:turn-recovery:made-up/rehearsed",
+        "replay:turn-recovery:made-up/hidden"
+      ],
+      "expected": "Only a turn for which no client was started is unsent. A client whose process was never noted is uncertain."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Nothing follows an open turn, only a proven unsent one is asked again, an answer is given once, and the proof rests on the order in which the launcher writes.",
+      "tests": [
+        "factory/test_turn_ledger.py::TheLedger.test_only_a_proven_unsent_turn_is_asked_again",
+        "factory/test_turn_ledger.py::TheProof.test_each_step_of_the_launcher_leaves_its_proof",
+        "factory/test_turn_ledger.py::TheProof.test_the_launcher_writes_its_files_in_the_order_that_the_proof_rests_on",
+        "factory/test_turn_ledger.py::TheNextHost.test_a_finished_turn_gives_its_answer_and_is_counted_once",
+        "factory/test_turn_ledger.py::TheNextHost.test_an_uncertain_turn_is_held_and_nothing_gives_up_on_a_client_that_may_run"
+      ],
+      "reason": "Each record is written by hand at one step, so the points that nobody can hit on purpose are covered as well. python3 -m factory.clients.harness_rehearsal shows the same with real processes of the four stand-ins.",
+      "alternative": "factory/test_harness_execution.py::Turns.test_a_host_killed_before_the_conversation_is_named_never_leads_to_a_second_client"
+    }
+  ]
+}

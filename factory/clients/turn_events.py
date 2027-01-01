@@ -1,4 +1,5 @@
-"""What a client's own stream says, as agent turn events (engine/python/turns.md). Codex and Antigravity so far.
+"""What a client's own stream says, as agent turn events (engine/python/turns.md). Codex, Antigravity and the offline
+workers, whose kept stream is the one that the loops read.
 
     rows = decode("codex", lines, session=..., number=1, attempt=..., given=..., end=(0, "success"))
     report = itl_turns.explain(rows)
@@ -18,7 +19,7 @@ from factory.clients import tool_steps
 
 # Codex prints nothing about a compaction in the middle of a turn. Its own log has it, which isn't read here.
 OBSERVES = {"codex": ["progress", "tools", "tool-outcomes", "usage", "cost"],
-            "agy": ["progress", "tools", "tool-outcomes", "compaction", "usage", "cost"]}
+            **dict.fromkeys(("agy", "opencode", "pi"), ["progress", "tools", "tool-outcomes", "compaction", "usage", "cost"])}
 # How the launcher names an end (agent_client.Turn.ending). Any other name is a failure.
 OUTCOMES = {"success": "answered", "error_cancelled": "cancelled", "error_timeout": "cancelled",
             "error_mismatched_thread": "mismatched"}
@@ -29,7 +30,8 @@ MISSED = object()  # as an END: nobody saw it, and the launcher recorded that
 class Trace:
     """The events of one attempt, from its reservation on. An attempt without an end stays open."""
 
-    def __init__(self, client: str, *, session: str, number: int, attempt: str, given: dict, turn: str | None = None):
+    def __init__(self, client: str, *, session: str, number: int, attempt: str, given: dict, turn: str | None = None,
+                 evidence: list[dict] | None = None):
         if client not in OBSERVES:
             raise ValueError(f"no decoder for the stream of {client}")
         self.client, self.attempt, self.resumed = client, attempt, given.get("resumed")
@@ -43,7 +45,8 @@ class Trace:
         known = {"model": given.get("model"), "effort": given.get("effort"), "resumes": self.resumed,
                  "prompt": (given.get("prompt") or {}).get("sha256")}
         self.add("TurnReserved", occurred=given.get("started"), turn=turn or f"{session}/{number}", session=session,
-                 number=number, observes=list(OBSERVES[client]), **{k: v for k, v in known.items() if v})
+                 number=number, observes=list(OBSERVES[client]), **{k: v for k, v in known.items() if v},
+                 **({"evidence": evidence} if evidence else {}))
 
     def add(self, kind: str, **facts) -> str:
         made = itl_turns.row(self.client, self.attempt, len(self.rows), kind, **facts)
@@ -56,11 +59,11 @@ class Trace:
     def hear(self, event: dict) -> None:
         """Take in one event of the client's stream. What isn't known here adds nothing."""
         if not self.strange:
-            (self._codex if self.client == "codex" else self._agy)(event)
+            {"codex": self._codex, "agy": self._agy}.get(self.client, self._worker)(event)
 
     def cost(self, usd: float) -> None:
         """What this attempt alone cost, as the launcher worked it out (agent_client.Turn.result)."""
-        self.add("CostReported", scope="attempt", usd=format(round(Decimal(str(usd)), 9).normalize(), "f"), basis="estimate")
+        self.add("CostReported", scope="attempt", usd=_written(usd), basis="estimate")
 
     def not_started(self) -> None:
         """Its process could not be started. Instead of `launched`."""
@@ -164,6 +167,51 @@ class Trace:
                 self._spoke()
             elif what == "checkpoint" and body.get("state") == "DONE":
                 self.add("ContextCompacted", trigger="auto")
+
+
+    def _worker(self, event: dict) -> None:
+        kind, thread = event.get("type"), event.get("thread_id")
+        if not self._ours(thread):
+            self.strange = True
+            return
+        if kind == "system":
+            if event.get("subtype") == "init":
+                self._bind(thread)
+            elif event.get("subtype") == "compact_boundary":
+                self.add("ContextCompacted", trigger="manual")
+        elif kind in ("assistant", "user"):
+            said = event.get("message")
+            content = said.get("content") if isinstance(said, dict) else None
+            for block in filter(lambda block: isinstance(block, dict), content if isinstance(content, list) else ()):
+                if block.get("type") == "tool_use":  # its one tool, under a digest as its ID
+                    self._tool("command_execution", ("tool", block.get("id")), True, None)
+                elif block.get("type") == "tool_result":
+                    self._tool("command_execution", ("tool", block.get("tool_use_id")), False, "failed" if block.get("is_error") else "completed")
+                elif block.get("type") == "text":
+                    self._spoke()
+        elif kind == "result":
+            self._settled(event)
+
+    def _settled(self, event: dict) -> None:
+        """The worker counts each turn for itself, and its input has no part that it wrote into a cache."""
+        self.closed = True
+        used = event.get("usage") if isinstance(event.get("usage"), dict) else {}
+        counts = {ours: used[theirs] for ours, theirs in dict(
+            input="input_tokens", cache_read="cache_read_input_tokens", cache_write="cache_creation_input_tokens",
+            output="output_tokens", reasoning="reasoning_output_tokens").items() if type(used.get(theirs)) is int and used[theirs] >= 0}
+        if "input" in counts and "cache_write" in counts:
+            counts["input"] += counts["cache_write"]
+        else:
+            counts.pop("input", None)
+        self.add("UsageReported", scope="attempt", tokens=counts)
+        usd = event.get("turn_cost_usd")
+        if type(usd) in (int, float):
+            told = event.get("reported_cost_source") in ("client", "provider") and usd == event.get("reported_cost_usd")
+            self.add("CostReported", scope="attempt", usd=_written(usd), basis="client" if told else "estimate")
+
+
+def _written(usd: float) -> str:
+    return format(round(Decimal(str(usd)), 9).normalize(), "f")
 
 
 def decode(client: str, lines: Iterable[str], *, end=None, usd: float | None = None, **about) -> list[dict]:

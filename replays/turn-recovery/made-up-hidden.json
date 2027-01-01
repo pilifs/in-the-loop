@@ -1,0 +1,71 @@
+{
+ "id": "made-up/hidden",
+ "why": "Points that a rehearsal can't hit on purpose. A client whose process was never noted may be running, so it is held. A record that can't be read never becomes unsent, and a turn whose launcher still lives is never settled over its head.",
+ "input": {
+  "launcher died while it started the client": {
+   "client": "codex",
+   "held": false,
+   "damaged": null,
+   "attempt": "attempt.jsonl",
+   "handed": true,
+   "mark": "no client named",
+   "end": null
+  },
+  "launcher still there": {
+   "client": "codex",
+   "held": true,
+   "damaged": null,
+   "attempt": "attempt.jsonl",
+   "handed": true,
+   "mark": null,
+   "end": {
+    "exit": 0,
+    "good": true
+   }
+  },
+  "binding damaged": {
+   "client": "codex",
+   "held": false,
+   "damaged": "binding",
+   "attempt": "attempt.jsonl",
+   "handed": true,
+   "mark": null,
+   "end": null
+  },
+  "another host's processes": {
+   "client": "codex",
+   "held": false,
+   "damaged": null,
+   "attempt": "attempt.jsonl",
+   "handed": true,
+   "mark": "alive",
+   "end": null
+  },
+  "end recorded as missed": {
+   "client": "codex",
+   "held": false,
+   "damaged": null,
+   "attempt": "attempt.jsonl",
+   "handed": true,
+   "mark": null,
+   "end": "missed"
+  },
+  "start failed": {
+   "client": "codex",
+   "held": false,
+   "damaged": null,
+   "attempt": "attempt.jsonl",
+   "handed": false,
+   "mark": null,
+   "end": null
+  }
+ },
+ "answer": {
+  "launcher died while it started the client": "uncertain",
+  "launcher still there": "running",
+  "binding damaged": "damaged",
+  "another host's processes": "running",
+  "end recorded as missed": "missed",
+  "start failed": "unsent"
+ }
+}

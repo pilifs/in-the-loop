@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T00:39:55.175Z",
-  "duration_seconds": 751389,
+  "ended": "2027-01-01T00:59:26.869Z",
+  "duration_seconds": 752561,
   "stats": {
-    "turns": 131,
-    "api_calls": 2592,
-    "tool_calls": 3386,
+    "turns": 132,
+    "api_calls": 2624,
+    "tool_calls": 3423,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5480,
-      "output_tokens": 4332149,
-      "cache_read_input_tokens": 831186442,
-      "cache_creation_input_tokens": 15124251
+      "input_tokens": 5550,
+      "output_tokens": 4422843,
+      "cache_read_input_tokens": 845740688,
+      "cache_creation_input_tokens": 15283717
     }
   },
   "tools": {
-    "Bash": 3324,
+    "Bash": 3361,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,24 +444,24 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T00:39:55.175Z",
-      "turns": 3,
-      "api_calls": 64,
+      "ended": "2027-01-01T00:59:26.869Z",
+      "turns": 4,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 127520,
-        "cache_read_input_tokens": 17787174,
-        "cache_creation_input_tokens": 369253
+        "input_tokens": 208,
+        "output_tokens": 218214,
+        "cache_read_input_tokens": 32341420,
+        "cache_creation_input_tokens": 528719
       },
-      "peak_context_tokens": 390804
+      "peak_context_tokens": 550270
     }
   ],
   "log": {
-    "sha256": "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7",
-    "bytes": 32189524,
-    "lines": 27032,
+    "sha256": "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be",
+    "bytes": 32632866,
+    "lines": 27326,
     "gzip_bytes": null,
-    "cutId": "ee69d3cd6e865e177b3dca690e698d6a0e85a1564a7898ba54028a6fcc8816c1",
+    "cutId": "6c2fedf670da4baa15870c17f25ea0ecef1bb7979e8f5db1c522ea272cb0d2a0",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2378,6 +2378,14 @@
       "summary": "Keep a model plan with the policy it was made from",
       "body": "After a change of a model mapping nobody could say what an earlier request was planned with, or why, because a plan named its result and not the tables behind it. harness_decision freezes the selected provider, the request with its required capabilities, the plan with its reasons, the whole policy and the host's own answer. It recovers the original without looking at today's tables, and compares it with today. A changed rule or declaration, or a program that still runs an older rule, is a named gap, and a damaged record is refused.\n\nThe rule itself is now harness_rule.decide, which works from a policy given as data and imports nothing of this repository. It is the one to keep. agent_client and managed_worker still decide every turn by their own copy, and the command line of the plan prints what it did before. Removing the copies is the new plan row P3.2 and needs an approved switch for live clients. P4.1 and A2.1 are closed in the plan, since their revisions are on the line.\n\nVerified with 22 quick tests, among them every client, model and effort against today's launcher, four replays and 30 broken versions of the code, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7"
+    },
+    {
+      "change_id": "ylutlkzkvmkukyntwxtlykvmpmkyyqzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prove what may follow an interrupted turn of a stand-in",
+      "body": "A host that died left no word of what it had meant to send. The next one could only see what the launcher had recorded, so it could not tell a turn that was never sent from one that had arrived, and a finished turn's answer was lost with its host.\n\nIn the rehearsal every turn now goes into a ledger with its frozen plan before it is handed over, and its launcher inherits the session's lock. turn_ledger.judge reads from the launcher's files whether the turn was never sent, has ended, still runs or is uncertain, for Codex and Antigravity as well as for the offline workers. Only a proven unsent turn may be sent again, as the same request in the same place. A finished one keeps its answer, and an uncertain one holds the session. turn_events decodes the offline workers' stream too, so each token is counted once for all four.\n\npython3 -m factory.clients.harness_rehearsal interrupts the four stand-ins at each point with hosts that really die, and compares launches, endings, tokens and answers with what has to come out. The live launchers are unchanged. One gap of today's launcher is the new plan row P4.3.\n\nVerified with 34 quick tests, 51 rehearsed cases four times in a row, the border tests, all saved replays and 42 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be"
     }
   ],
   "logs": {
@@ -4196,6 +4204,15 @@
       "lines": 27032,
       "gzip_bytes": null,
       "cutId": "ee69d3cd6e865e177b3dca690e698d6a0e85a1564a7898ba54028a6fcc8816c1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be": {
+      "url": null,
+      "bytes": 32632866,
+      "lines": 27326,
+      "gzip_bytes": null,
+      "cutId": "6c2fedf670da4baa15870c17f25ea0ecef1bb7979e8f5db1c522ea272cb0d2a0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -7,7 +7,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from factory.clients import turn_events  # noqa: E402
 from factory.clients.turn_events import MISSED, Trace, decode, itl_turns  # noqa: E402
 
 THREAD, OTHER = "11111111-2222-4333-8444-555555555555", "99999999-2222-4333-8444-555555555555"
@@ -43,7 +42,7 @@ INIT = {"event": "init", "conversation_id": THREAD, "init": {}}
 
 class Decoding(unittest.TestCase):
     def test_the_example_traces_are_what_the_decoder_makes_of_the_saved_streams(self):
-        for client in turn_events.OBSERVES:
+        for client in ("codex", "agy"):
             rows = []
             for attempt in json.loads((ROOT / f"replays/agent-turns/made-up-{client}.json").read_text())["input"]["attempts"]:
                 rows += decode(client, attempt["lines"], end=attempt["end"], usd=attempt["usd"], **attempt["about"])
@@ -102,6 +101,25 @@ class Decoding(unittest.TestCase):
         self.assertEqual(used({"input_tokens": 10, "cached_input_tokens": 20}), {"cache_read": 20})
         self.assertEqual(used({"output_tokens": "2"}), {})
         self.assertEqual(used(None), {})
+
+    def test_the_stream_of_an_offline_worker(self):
+        def said(kind, *blocks, **more):
+            return dict(type=kind, thread_id=THREAD, message=dict(content=list(blocks)), **more)
+        call, done = dict(type="tool_use", id="a", name="Bash", input=dict(command=SECRET)), dict(type="tool_result", tool_use_id="a", content=SECRET)
+        end = dict(type="result", thread_id=THREAD, result=SECRET, turn_cost_usd=0.5, reported_cost_usd=0.5, reported_cost_source="client",
+                   usage=dict(input_tokens=5, cache_creation_input_tokens=2, cache_read_input_tokens=1, output_tokens=3))
+        events = [dict(type="system", subtype="init", thread_id=THREAD), said("assistant", call), said("user", done | dict(is_error=True)),
+                  dict(type="system", subtype="compact_boundary", thread_id=THREAD), said("assistant", dict(type="text", text=SECRET)), end]
+        found, rows, report = read("pi", *events, end=(0, "success"))
+        self.assertEqual((found["conversation"], found["messages"], found["compactions"], [t["outcome"] for t in found["tools"]], report["gaps"]),
+                         (THREAD, 1, 1, ["failed"], []))
+        self.assertEqual((report["used"]["tokens"], report["used"]["complete"]), (dict(input=7, cache_read=1, cache_write=2, output=3), True))
+        self.assertEqual((found["cost"]["usd"], found["cost"]["basis"]), ("0.5", "client"))
+        self.assertNotIn(SECRET, json.dumps(rows))
+        self.assertEqual(read("pi", end | dict(reported_cost_source="catalog"))[0]["cost"]["basis"], "estimate")
+        self.assertEqual(read("pi", dict(end, usage=dict(input_tokens=5)))[0]["used"]["tokens"], {})  # what it cached is unknown
+        other = read("pi", events[0] | dict(thread_id=OTHER), end, resumed=THREAD)[0]
+        self.assertEqual((other["conversation"], other["used"]), (None, None))
 
     def test_the_ends_that_a_launcher_sees(self):
         for end, outcome, basis in (((0, "success"), "answered", "client"), ((1, "error_during_execution"), "failed", "client"),
