@@ -1,6 +1,6 @@
 """The provider that a client name of the queue stands for. Only this build knows the names, the resolver has no list.
 
-Reads declarations and starts nothing. No caller chooses a client through this yet: `agent_client.py` decides, as before.
+Reads declarations and starts nothing. No caller chooses a client through this yet. `agent_client.py` decides without the catalog.
 """
 from __future__ import annotations
 
