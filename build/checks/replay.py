@@ -877,6 +877,7 @@ def code_of(revision):
         # Once the engine or a tool has moved, its old names lead to the new place, and both come along. Import no helper for that:
         # the adapters would then find today's module in place of the requested one.
         there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "build", "planning/briefs", "planning/intake", "engine/python", "core/engine/python", "lib/python",
+                                "projects/java-proof-workflow/workloads",
                                 "examples/schema/result.schema.json", "llm-dlc/site/policy.json"],
                                capture_output=True, check=True, text=True)
         packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],

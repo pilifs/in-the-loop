@@ -85,6 +85,9 @@ or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-r
 | A1.5 | Done | A1.4 | Rehearse and move [discovery](projects/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | LAB and la-r · `lab-q277` · `72fb373594` · [moved files](projects/discovery/README.md), the pinned packets stay |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | LAB and la-r · Q265 · `b3c07315b742` · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
 | A2 | Active | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](build/libs/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | LAB and la-r · `lab-q277` |
+| A2.2 | Done | A2.1 | [Let the runner work without the Java project](#a22-the-runner-without-the-java-project), in today's layout. Name its modules in the table, and find its adapter at either place. | LAB and la-r, `lab-q277` · `cdb20e645379` · [the real commands without any Java file or JDK](jobs/test_runner_alone.py), with a generic job, a proof that waits and a receipt of the first format |
+| A2.3 | Done | A2.2 | [Move the Java side of `jobs/`](#a23-the-java-side-moves-and-its-keys-stay) to `projects/java-proof-workflow/workloads/`. Keep the old commands and the keys of prepared tasks. | LAB and la-r, `lab-q277` · `951e578abadc` · [rehearsal](factory/services/rehearse_workloads.py) on the commit of the move · two modules and the profiles stay for A3 |
+| A2.4 | Active | A2.3, H1.5 | [Prepare the runner for `build/jobs/`](#a24-what-the-runners-own-move-needs), then move it in a commit of its own. Keep the old commands, and let a running runner hand over. | LAB and la-r, `lab-q277` · `build/` is a package since H1.5 · installed services stay with the operator |
 | A3 | Blocked | — | The checker, the examples and the Java workflow have a [plan of their own](java-proof-restructure.md). | On hold since 1 January 2027 · starts only when Filip says so |
 | A3.1 | Done | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | `b399862724ca` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) |
 | H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · H1.1 to H1.6 are on the line, H1.7 to H1.9 follow |
@@ -339,7 +342,7 @@ The four command support files now have individual [destinations](build/libs/lay
 
 | Destination | Current source and public interface | Dependencies and limits |
 | --- | --- | --- |
-| `projects/java-proof-workflow/` | The verifier, the numbered examples and the Java workflow. They stay where they are for now. | On hold, with a [plan of their own](java-proof-restructure.md) |
+| `projects/java-proof-workflow/` | The verifier, the numbered examples and the Java workflow. They stay where they are for now. The [Java side of the job tools](projects/java-proof-workflow/workloads/verification.py) is there since A2.3. | On hold, with a [plan of their own](java-proof-restructure.md) |
 | `projects/pelican-swarm-benchmark/` | [Pelican's workflow](projects/pelican-swarm-benchmark/README.md) and its reviews. The [guide, studies and records](loops/pelican-swarm-benchmark/README.md) stay in `loops/`. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
 | `projects/` shared support | [Run review](projects/run_review.py), [HTML renderer](projects/run_html.py) and [discovery examples](projects/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
 
@@ -409,14 +412,48 @@ Now an adapter sees [two contracts](jobs/workload_services.py), and a test compa
   that ran for the results at hand. `collect` and `commit-paths` report a command that no adapter knows.
 - **Loading.** A runner loads all adapters at its start. Before, it could meet a newer one after a landing.
 
-Left for A2:
+#### A2.2: the runner without the Java project
 
-- `after_collect` in [pipeline.toml](verification/pipeline.toml) names the examples command. The hook goes to the project with its adapter.
-- The runner knows three adapters by name. `verification` is the one of the first job format and of `submit --example`. `resolution` and
+`JAVA_JOBS` in the [table](build/libs/layout.py) names eleven modules of `jobs/` that go to the project. Every other module there is the runner's.
+
+| The runner needed | Now |
+| --- | --- |
+| The setup tool, to read a file back from a result's diff | That reader is [a module of the runner](jobs/result_diff.py), and the setup tool uses it too |
+| The reader of registered project inputs | It goes to the project. Without it a job that names such inputs waits, and every other job goes on |
+| The project's adapter in the folder beside it | The runner is told the adapter's name and also looks at its planned place. Nothing else in that folder becomes a job type |
+| The examples command in [pipeline.toml](verification/pipeline.toml) | The adapter names it (`COLLECT_HOOKS`). A list in the settings still replaces what the adapters name |
+
+- **These stay with the runner:** [`network_tests`](jobs/network_tests.py), which [the evidence of any job](jobs/evidence.py) reads, and [`step_tools`](jobs/step_tools.py), which finds
+  a declared tool for a step. [Readiness](jobs/readiness.py) keeps its Maven and Gradle doors. They are formats that it reads, and no project code.
+- **Three adapters are known by name.** `verification` is the one of the first job format and of `submit --example`. `resolution` and
   `release_rehearsal` carry permissions, so their names stay in the runner's checks.
-- Adapters are found in one folder beside the runner. The project's adapter needs a second place that the runner is told of.
-- The tests in `verification/test_pipeline.py` copy only the job tools and `factory/base`. An adapter that needs another file when it loads
-  breaks every submission there.
+
+#### A2.3: the Java side moves, and its keys stay
+
+Eight modules and the adapter are in [the project's folder](projects/java-proof-workflow/workloads/verification.py). Each module left its old name in `jobs/`.
+
+- **The old commands are the public ones.** A prepared task is known by a key that covers its commands, such as `python3 jobs/case_task.py`, and a digest of the
+  code behind them. So the commands stay in every new request too, and the code of the steps moved with unchanged bytes. The rehearsal computes the
+  keys of all committed setups on both sides.
+- **Two modules stay in `jobs/` until A3:** [`lean`](jobs/lean.py) and [`project_inputs`](jobs/project_inputs.py). Their bytes at that path are in the work keys of registered
+  proofs. A forward in their place would make finished evidence look out of date. Their move needs a key that reads both places.
+- **The [profiles](jobs/profiles/README.md) stay too.** Requests, records and proposals name them by path, and the queue reads them there.
+- The tests of the moved modules stay beside the runner's tests, whose fixtures they share. They move with A2.4.
+- The adapter left no old name. The runner finds it, and nothing else loaded it by its path.
+- **A copy that takes `jobs/` needs the project's folder too.** Three copies lacked it: the metrics pages, the workflow replay and the rehearsals
+  of the folders still to move. [A test](factory/test_service_places.py) compares four such lists with the old names.
+
+#### A2.4: what the runner's own move needs
+
+A trial in a throwaway copy of `8283a08604f1` moved the 60 modules of the runner to `build/jobs/` and left ordinary old names. 14 of them no longer
+loaded, and five more loaded twice when the new name came first. So prepare these readers in today's layout first, as H1.3 did for the checks:
+
+- **The checkout.** Thirteen modules count the folders above them to find it, the engine's client or the tools.
+- **One identity.** [`pipeline`](jobs/pipeline.py) loads its parts by path under names of their own, and the same files are also imported by bare name.
+  [`attempts`](jobs/attempts.py), [`batch`](jobs/batch.py), [`evidence`](jobs/evidence.py) and [`readiness`](jobs/readiness.py) put their own folder on the search path. An old name that is loaded by path
+  gives an empty module, which [`verification/pipeline.py`](verification/pipeline.py) and [`sync.py`](factory/older/sync.py) would meet.
+- **Lists of exact files.** The [follower](factory/operational/revision.py) names 22 modules of `jobs/`, and its `PLACES` needs them.
+- **Services.** The units in `jobs/systemd/` start old names, which stay. The installed copy and its services change only when the operator installs again.
 
 ### Planning
 
@@ -505,7 +542,7 @@ the revision it tests. [The layout reader](verification/layout.py) explains this
 Records of the first job format name it by a relative path, and `jobs/schema/` has files of the same names. Preserve job IDs,
 the selected source commit and the link between a job and its receipts across any new layout.
 
-**A3.1 · Resolve the checker by revision.** The [builder](jobs/workloads/verification.py), its cache lookup and the
+**A3.1 · Resolve the checker by revision.** The [builder](projects/java-proof-workflow/workloads/verification.py), its cache lookup and the
 [evidence validator](llm-dlc/tools/project_first_evidence.py) find the checker in the job's source commit by
 [one rule](llm-dlc/tools/checker_source.py) and verify the tree at that revision. A folder counts by a `Cargo.toml` that is a
 real file and names the crate `jvmcontract`. Two conflicting places are refused. A move leaves no manifest at `lib/`. Cargo
@@ -903,7 +940,7 @@ calls or an explicit argument.
 
 | Priority | Opportunity | Smallest useful contract and control |
 | --- | --- | --- |
-| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](jobs/workloads/generic.py) and [verification](jobs/workloads/verification.py), which use [explicit host services](jobs/workload_services.py). Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
+| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](jobs/workloads/generic.py) and [verification](projects/java-proof-workflow/workloads/verification.py), which use [explicit host services](jobs/workload_services.py). Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
 | Next reusable library rule | [Cycle decisions](factory/briefs/cycle_decision.py) | Return a disposition and its basis from supplied facts. Exercise [saved cycles](replays/cycles/) under two policies. Keep clocks, thresholds and dispatch in the host. |
 | When adding a test format | [Evidence readers](jobs/evidence.py) | Parse a supplied report or summary into counts and named outcomes. Keep the promise and pass decision with the runner. Check malformed reports, double counts and successful steps with zero tests. |
 | When adding an independent replay suite | [Replay components](replays/README.md) | Describe the existing `answer` function and its input schema separately from history access. Keep case IDs and reviewed digests stable. Preserve automatic coverage of repository tests. |

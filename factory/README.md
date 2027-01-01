@@ -581,6 +581,10 @@ Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --r
 `--before BASE`. It imports the old folder in both orders, compares commands, scripted decisions and source pins, and lets each layout
 read a report that the other one saved. It calls no model and starts no test.
 
+Run `python3 factory/services/rehearse_move.py projects/java-proof-workflow/workloads --rev REV` for the commit that moved the Java side of `jobs/`, with
+`--before BASE` for a later one. The [rehearsal](services/rehearse_workloads.py) computes the key of every task of the committed setups on both sides.
+They must agree, or a prepared task would be made again. It fetches nothing and submits no job.
+
 #### Rehearse the checks move
 
 Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the

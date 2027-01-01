@@ -18,7 +18,7 @@ it at once can exhaust the machine. So they go through a queue instead.
 
 Everything goes through one command. Since 2026-11-27 it is [`jobs/pipeline.py`](../jobs/pipeline.py), the
 pipeline for every kind of job ([`jobs/README.md`](../jobs/README.md)); verification is one workload of it
-([`jobs/workloads/verification.py`](../jobs/workloads/verification.py)). The commands below use it.
+([`projects/java-proof-workflow/workloads/verification.py`](../projects/java-proof-workflow/workloads/verification.py)). The commands below use it.
 [`pipeline.py`](pipeline.py) here is the same command under the name it always had: committed jobs and older pages
 use that name, and it keeps working.
 
@@ -180,7 +180,7 @@ separately before reporting both. [Commit the job with the change](#for-agents-m
 
 For builds, tests, setup and measurements use [`--purpose`](../jobs/README.md#a-job-of-the-second-format).
 Declare the outputs you need and the minimum tests that must execute.
-Use [the verification workload](../jobs/workloads/verification.py) for TLC. It recognizes the
+Use [the verification workload](../projects/java-proof-workflow/workloads/verification.py) for TLC. It recognizes the
 configured tools JAR even when there is no `tlc` executable on the runner’s path.
 Both [Rust integration tests for TLC](../lib/tests/integration.rs) are ignored by default.
 Without `--ignored`, a filter can select zero runnable tests and Cargo can still exit successfully.

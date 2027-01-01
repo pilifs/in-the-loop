@@ -70,8 +70,9 @@ class Places(unittest.TestCase):
         self.assertIsNone(layout.planned("factory/briefs/run_record.py"))
         self.assertEqual(layout.places("factory/briefs/run_record.py")[:2], ("factory/briefs/run_record.py", "build/orchestration/queue/run_record.py"))
         self.assertEqual(layout.places("verification/jobs/2026/a.json"), ("verification/jobs/2026/a.json",))
-        self.assertEqual(layout.places("jobs/workloads/verification.py")[1:],
-                         ("build/jobs/workloads/verification.py", "projects/java-proof-workflow/workloads/verification.py"))
+        self.assertEqual(layout.planned("jobs/workloads/verification.py"), "projects/java-proof-workflow/workloads/verification.py")
+        self.assertEqual(layout.places("jobs/workloads/generic.py")[1:],
+                         ("build/jobs/workloads/generic.py", "projects/java-proof-workflow/workloads/generic.py"))
         self.assertFalse(layout.PLANNED.keys() & layout.SPLIT.keys())
 
     # guards: esc-eecbcd1f7be54bd3acce972f8d720955 esc-780586c199b34e0ea63c9da1b6146da6

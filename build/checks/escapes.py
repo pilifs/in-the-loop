@@ -374,7 +374,7 @@ def view(root, query=None, *, files=None, grouped=False, search=None, needs_work
             status, answer = check_pin(pin)
             data.update(status=status, current=answer)
             lines = [f"VF-150  verification/findings.md#vf-150  {pin['id']}", pin["symptom"], pin["evidence"],
-                     "Reader  jobs/setup.py::lock_problems with jobs/schema/input-lock.schema.json",
+                     "Reader  projects/java-proof-workflow/workloads/setup.py::lock_problems with jobs/schema/input-lock.schema.json",
                      "Replay  python3 lib/tools/replay.py run setups", *selectors(pin), f"Guard health  {data['guardHealth']}",
                      f"{pin['head'][:12]}  {outcomes(pin['differential']['failure'])}",
                      f"{pin['fix'][:12]}  {outcomes(pin['differential']['fixed'])}",
