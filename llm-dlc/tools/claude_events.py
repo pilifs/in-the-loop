@@ -44,25 +44,18 @@ def own_cost(session, number, lines):
     from factory.briefs import session_costs
     from factory.clients import turn_recording
     known = {row["key"]: row.get("turnUsd") for row in session_costs.rows_of(session_costs.ledger_path(".", session))}
-    found = []
+    found = {}  # a result that the stream has twice is one row there
     for result in (row for row in turn_recording.heard(lines) if row.get("type") == "result" and row.get("parent_tool_use_id") is None):
-        keys = (session_costs.key_of(result, kind, cycle) for kind in ("cycle", "summary", "compact", "turn") for cycle in (number, None))
-        found.append(next((known[key] for key in keys if key in known), None))
-    return sum(found) if found and None not in found else None
+        keys = [session_costs.key_of(result, kind, cycle) for kind in ("cycle", "summary", "compact", "turn") for cycle in (number, None)]
+        found[keys[0]] = next((known[key] for key in keys if key in known), None)
+    return sum(found.values()) if found and None not in found.values() else None
 
 
-def settle(history, step, status, path):
-    """Record the agent turn events of a turn that has ended. The loop writes every turn into the same file. So its lines
-    count only if they are the ones that ITL has observed for this invocation."""
-    if "claude" not in os.environ.get("ITL_AGENT_TURNS", "").split(","):
-        return
+def settle(history, step, status, lines):
+    """Record the agent turn events of a turn that has ended. LINES is empty if its stream could not be confirmed."""
     try:
         from factory.clients import agent_client, turn_recording
-        try:
-            lines = checked(history, step, path)[1]
-        except Exception:
-            lines = None
-        turn_recording.settle(history, "claude", step, status, lines, state=agent_client.state_dir(Path.cwd()),
+        turn_recording.settle(history, "claude", step, status, lines or None, state=agent_client.state_dir(Path.cwd()),
                               cost=lambda session, number: own_cost(session, number, lines))
     except Exception:
         print("agent turn events unavailable", file=sys.stderr)
@@ -118,9 +111,9 @@ def launch(number, purpose, argv, notify=None):
         return 127 if isinstance(error, FileNotFoundError) else 126
 
 
-def checked(history, step, path):
-    """The selection of this invocation and the lines of the loop's tee, if they are what ITL saw on its stdout."""
-    from client_events import CLAUDE, STREAM, identity, observed_claude
+def confirm(history, step, status, path, lines=None):
+    """Check the loop's existing tee against ITL stdout before confirming a binding. Then LINES gets what it holds, if given."""
+    from client_events import CLAUDE, STREAM, event, identity, observed_claude
     selection = identity(CLAUDE, step + "/selection")
     stream = identity(STREAM, step)
     rows = history.lookup([selection, stream])
@@ -136,7 +129,7 @@ def checked(history, step, path):
     # Rust checked every top-level init against the same session and
     # kept tool pairing within each turn. Only the loop needs the ID.
     digest = hashlib.sha256()
-    session, lines = None, []
+    session, kept = None, []
     remaining = 32 * 1024 * 1024
     with path.open("rb") as source:
         while line := source.readline(2 * 1024 * 1024 + 1):
@@ -144,7 +137,8 @@ def checked(history, step, path):
             if remaining < 0 or len(line) > 2 * 1024 * 1024:
                 raise ValueError("outside the recorder's stream limits")
             digest.update(line)
-            lines.append(line.decode(errors="replace"))
+            if lines is not None:
+                kept.append(line.decode(errors="replace"))
             if session is None:
                 row = json.loads(line)
                 if (row.get("parent_tool_use_id") is None and row.get("type") == "system"
@@ -154,14 +148,8 @@ def checked(history, step, path):
         raise ValueError("the loop and foreground recorder saw different bytes")
     if not session or session != data["session"]:
         raise ValueError("unexpected Claude session")
-    return (data, root), lines
-
-
-def confirm(history, step, status, path):
-    """Check the loop's existing tee against ITL stdout before confirming a binding."""
-    from client_events import CLAUDE, STREAM, event, identity
-    (data, root), _ = checked(history, step, path)
-    selection, stream = identity(CLAUDE, step + "/selection"), identity(STREAM, step)
+    if lines is not None:
+        lines.extend(kept)
 
     # These are retrospective confirmations. Leave the occurrence time
     # unspecified and use the stream positions for individual tool actions.
@@ -175,6 +163,17 @@ def confirm(history, step, status, path):
     return history.append([supplied, bound, result])
 
 
+def close(history, step, status, path):
+    """Confirm the turn, and then settle its agent turn events if the operator wants them. Neither depends on the other."""
+    if "claude" not in os.environ.get("ITL_AGENT_TURNS", "").split(","):
+        return confirm(history, step, status, path)
+    lines = []  # the loop writes every turn into the same file, so only confirmed lines are those of this turn
+    try:
+        return confirm(history, step, status, path, lines)
+    finally:
+        settle(history, step, status, lines)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "launch":
         if sys.argv[4] == "--notify":
@@ -185,11 +184,7 @@ if __name__ == "__main__":
         _, mode, cli, step, status, path = sys.argv
         if mode != "confirm":
             sys.exit(1)
-        history = factory_launch.destination(".", cli)
-        try:
-            confirm(history, step, int(status), Path(path))
-        finally:
-            settle(history, step, int(status), Path(path))
+        close(factory_launch.destination(".", cli), step, int(status), Path(path))
     except Exception:
         # No provider text, paths or parser diagnostics on the loop's console.
         sys.exit(1)

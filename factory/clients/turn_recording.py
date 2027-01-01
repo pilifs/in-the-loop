@@ -138,6 +138,7 @@ def start(client: str, session: str, number: int, given: dict, *, cwd: Path, sta
         trace = Trace(client, session=session, number=number, attempt=attempt, given=given, clock=_now, log=log is not None)
         path = folder / f"{attempt}.json"
         note = {"client": client, "attempt": attempt, "number": number, "stream": str(stream) if stream else None, "host": processes.identity()}
+        note["reserved"] = trace.rows[0]
         if log:
             note["log"] = log.end(given.get("resumed"))
         _note(path, note)
@@ -155,8 +156,12 @@ def settle(history, client: str, attempt: str, code: int, lines: list[str] | Non
     certainly the one of this attempt. Otherwise nobody knows how it ended. COST says what this turn of a session cost."""
     try:
         for path in (state / "turn-events").glob(f"*/{attempt}.json"):
-            end = None if lines is None else {"code": code, "usd": cost(path.parent.name, json.loads(path.read_text())["number"])}
-            complete(history, client, attempt, lines, end)
+            note = json.loads(path.read_text())
+            end = None if lines is None else {"code": code, "usd": cost(path.parent.name, note["number"])}
+            # The stream is gone with the next turn. So keep its events, which hold no words of it, until the journal has them.
+            note["rows"] = [note["reserved"], *_rest([note["reserved"]], lines, end)]
+            _note(path, note)
+            history.append_batches(note["rows"])
             path.unlink()
     except Exception:
         _warn()
@@ -177,7 +182,7 @@ def _settle_others(history, client, folder, now, log) -> None:
     """Record the end of every earlier attempt of this session that still has a note. One whose host may run is left alone."""
     for path in sorted(folder.glob("*.json")):
         note = json.loads(path.read_text())
-        if note["client"] != client or not (note.get("end") or processes.gone(note["host"])):
+        if note["client"] != client or not (note.get("end") or "rows" in note or processes.gone(note["host"])):
             continue
         try:
             lines = Path(note["stream"]).read_text(errors="replace").split("\n")
@@ -188,7 +193,10 @@ def _settle_others(history, client, folder, now, log) -> None:
             if log:  # what follows in the log belongs to this attempt only if nothing else was launched since
                 known = note.get("log") is not None and _last(Path(note["stream"]), now)
                 compactions = lambda thread: log.count(thread, note["log"]) if known else None  # noqa: E731
-            complete(history, client, note["attempt"], lines, note.get("end"), compactions)
+            if "rows" in note:
+                history.append_batches(note["rows"])  # what is there already stays as it is
+            else:
+                complete(history, client, note["attempt"], lines, note.get("end"), compactions)
         except Exception:
             note["tries"] = note.get("tries", 0) + 1
             if note["tries"] < TRIES:
@@ -218,8 +226,12 @@ def complete(history, client: str, attempt: str, lines: Iterable[str] | None, en
     kept it, and END what the launcher saw, or None if nobody saw one. Once the end is there, nothing is added.
     COMPACTIONS counts those of the attempt in the client's own log, or says None if nobody can."""
     kept, settled = _recorded(history, client, attempt)
-    if settled or not kept:
-        return
+    if kept and not settled:
+        history.append_batches(_rest(kept, lines, end, compactions))
+
+
+def _rest(kept: list[dict], lines, end, compactions=None) -> list[dict]:
+    """The events that are missing after those that were KEPT, up to the end of the attempt."""
     log = compactions is not None
     trace = Trace.again(kept[0])
     events = heard(lines or ())
@@ -254,7 +266,7 @@ def complete(history, client: str, attempt: str, lines: Iterable[str] | None, en
         for _ in range(seen, there or 0):
             trace.add("ContextCompacted", trigger="auto")
     _close(trace, end)
-    history.append_batches(trace.rows[len(kept):] if whole else trace.rows)
+    return trace.rows[len(kept):] if whole else trace.rows
 
 
 def heard(lines: Iterable[str]) -> list[dict]:

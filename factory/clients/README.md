@@ -145,8 +145,8 @@ Name the clients in the environment of the loop or of `agent_client.py`.
 ITL_AGENT_TURNS=codex,agy itl run --events -- python3 llm-dlc/tools/agent_client.py run --client codex ...
 ```
 
-It needs the journal of a launch that is observed already (`ITL_EVENT_CLI`). Without one nothing is recorded. The client
-never gets the variable. What the launcher prints, its records and its costs stay the same. Both records give an attempt
+It needs the journal of a launch that is observed already (`ITL_EVENT_CLI`). Without one nothing is recorded. The launchers
+and the loop keep the variable from the client. What the launcher prints, its records and its costs stay the same. Both records give an attempt
 the same name.
 
 | Client | When its events are recorded |

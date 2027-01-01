@@ -40,6 +40,9 @@ class Journal:
             if self.rows.setdefault(ident, {**row, "id": ident}) != {**row, "id": ident}:
                 raise ValueError("conflicting occurrence")
 
+    def append(self, rows):
+        """Today's record of a turn, which goes beside."""
+
     def lookup(self, ids):
         return {ident: self.rows[ident] for ident in ids if ident in self.rows}
 
@@ -276,17 +279,18 @@ class ClaudeCode(Base):
         stream.write_text("".join(json.dumps({"session_id": SESSION, **event}) + "\n" for event in events))
         if own is not None:
             result = json.loads(stream.read_text().splitlines()[-1])
-            row = dict(schema=session_costs.SCHEMA, key=session_costs.key_of(result, "cycle", "3"), turnUsd=own)
+            row = dict(kind="cycle", schema=session_costs.SCHEMA, key=session_costs.key_of(result, "cycle", "3"), turnUsd=own)
             session_costs.append(session_costs.ledger_path(".", SESSION), row)
         selection, seen = (itl_turns.identity(source, key) for source, key in ((client_events.CLAUDE, attempt + "/selection"), (client_events.STREAM, attempt)))
-        rows = {selection: dict(kind="ContextSelected", version=1, inputs=[attempt], data=dict(invocation=attempt, attempt=attempt, session=SESSION))}
+        rows = {selection: dict(kind="ContextSelected", version=1, inputs=[attempt], data=dict(invocation=attempt, attempt=attempt, session=SESSION, promptSha256="0" * 64))}
         if observed is not None:
             rows[seen] = dict(source=client_events.STREAM, kind="TurnObserved", version=1, key=attempt, inputs=[attempt], stdout=attempt,
-                              data=dict(basis="stdout", sha256=hashlib.sha256(stream.read_bytes() if observed else b"other").hexdigest()))
+                              data=dict(basis="stdout", outcome="completed", sha256=hashlib.sha256(stream.read_bytes() if observed else b"other").hexdigest()))
         history = mock.Mock(wraps=self.journal)
         history.lookup.side_effect = lambda ids: self.journal.lookup(ids) | {i: rows[i] for i in ids if i in rows}
-        with mock.patch.object(claude_events.Path, "cwd", return_value=self.cwd):
-            claude_events.settle(history, attempt, status, stream)
+        with (mock.patch.object(claude_events.Path, "cwd", return_value=self.cwd), contextlib.redirect_stderr(io.StringIO()),
+              contextlib.nullcontext() if observed else self.assertRaises(ValueError)):
+            claude_events.close(history, attempt, status, stream)
 
     def test_a_turn_is_reserved_at_its_launch_and_told_from_the_kept_stream(self):
         self.launch("a" * 32)
@@ -312,6 +316,19 @@ class ClaudeCode(Base):
         for attempt in self.journal.report()["attempts"]:
             self.assertEqual((attempt["end"], attempt["partial"], attempt["used"], attempt["cost"]), ("missed", True, None, None))
         self.assertEqual(self.notes(), [])
+
+    def test_a_confirmed_turn_is_recorded_later_if_the_journal_fails(self):
+        self.launch("a" * 32)
+        self.journal.fails = (self.journal.calls + 1,)
+        done = dict(type="result", subtype="success", usage=dict(input_tokens=1, cache_creation_input_tokens=0, output_tokens=3), result=SECRET)
+        self.settle("a" * 32, 0, dict(type="system", subtype="init"), dict(done, subtype="error", parent_tool_use_id="child"), done, done, own=2.5)
+        note, = self.notes()
+        self.assertNotIn(SECRET, note.read_text())
+        self.assertEqual(self.journal.report()["attempts"][0]["end"], "open")
+        self.launch("b" * 32)
+        first = self.journal.report()["attempts"][0]
+        self.assertEqual((first["end"], first["outcome"], first["cost"]["usd"], first["partial"]), ("confirmed", "answered", "2.5", False))
+        self.assertFalse(note.exists())
 
     def test_a_second_part_without_a_result_leaves_the_end_and_the_numbers_open(self):
         init = dict(type="system", subtype="init")
