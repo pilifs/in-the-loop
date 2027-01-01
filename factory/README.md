@@ -447,7 +447,12 @@ The [runner](../build/commands/run.py), [loader](../build/commands/areas.py),
 `build.commands`. The old imports in `factory` share those modules. Loading the package alone
 registers no command, so the standalone dispatcher can select its own adapters.
 
-A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
+Both `python3 factory` and `python3 build` use the [same entry point](../build/__main__.py).
+Keep using `python3 factory` in examples and in recorded commands.
+Import each new adapter in the [catalogue](../build/commands/catalog.py) and give it its place
+in `ADAPTERS`. This keeps help in order even when someone imports a command early.
+
+A command is a function in [build/commands](../build/commands/). Its name, its first line of text and its parameters are the help.
 
 ```python
 @command("job show", replaces=["pipeline.py status ID"])
@@ -585,6 +590,14 @@ Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --r
 [rehearsal](services/rehearse_projects.py) tries the move on a revision before it, and compares the moving commit with its parent or
 `--before BASE`. It imports the old folder in both orders, compares commands, scripted decisions and source pins, and lets each layout
 read a report that the other one saved. It calls no model and starts no test.
+
+#### Rehearse the command move
+
+Run `python3 factory/services/rehearse_move.py factory/commands --rev REV --json` with the prepared
+parent or the actual move. In [disposable copies](services/rehearse_commands.py) each adapter
+loads first in turn. Both launchers must keep the original help order, exit status and call records.
+A stand-in supplies the same quick selection and replay result. A streaming command receives
+an interrupt and, on a separate start, a kill signal. The standalone dispatcher keeps its own table.
 
 #### Rehearse the checks move
 

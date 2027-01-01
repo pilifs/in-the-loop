@@ -41,6 +41,11 @@ def bring(root) -> None:
     support = [p for p in (ROOT / "factory").glob("*.py") if (layout.planned(f"factory/{p.name}") or "").startswith("build/commands/")]
     commands = package_sources(ROOT, "factory/commands", [*support, *(ROOT / "factory/commands").glob("*.py")])
     sources = sorted(set(base_sources(ROOT) + commands))
+    entry = ROOT / "build/__main__.py"
+    if entry.exists() or entry.is_symlink():
+        if entry.resolve() != entry or not entry.is_file():
+            raise ValueError("missing or indirect build entry point")
+        sources.append(entry)
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))

@@ -1,5 +1,6 @@
 """Rehearse the move of one folder to its planned place, in a disposable copy (restructure.md#before-a-move).
 
+  python3 factory/services/rehearse_move.py factory/commands [--rev REV] [--json]
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py planning/briefs|planning/intake [--rev REV] [--json]
   python3 factory/services/rehearse_move.py briefs [--rev REV] [--json]
@@ -17,6 +18,7 @@ Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For planning/briefs and planning/intake, move only the files of factory/briefs that the table sends there.
 For briefs, move no file. Try the cutover of the inbox and of new definitions, and the way back, on a made-up checkout.
+For factory/commands, compare registrations, launchers, a stand-in selection and interrupted calls.
 For lib/tools, try the launchers in scratch or check the actual moving commit.
 Start a made-up test, its child and the help of every launcher.
 For factory/base, try the move with the rules retargeted in place or compare the actual moving
@@ -45,7 +47,7 @@ from factory import dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
-from factory.services import rehearse_checks
+from factory.services import rehearse_checks, rehearse_commands
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
@@ -205,6 +207,8 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
     if (root / place).resolve() != root / place:
         raise ValueError(f"indirect destination: {place}")
     (root / place).mkdir(parents=True, exist_ok=True)
+    if folder == rehearse_commands.OLD:
+        return rehearse_commands.move(root, sorted(chosen(root, folder, place)), FORWARD)
     for path in sorted(chosen(root, folder, place)):
         new = root / layout.planned(path)
         if new.resolve() != new or new.exists() or new.is_symlink():
@@ -303,7 +307,8 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
         rev = git(ROOT, "rev-parse", "--verify", rev + "^{commit}")
-        marker = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py"}.get(folder)
+        marker = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py",
+                  rehearse_commands.OLD: "catalog.py"}.get(folder)
         candidate = bool(marker and git(ROOT, "ls-tree", rev, "--", f"{place}/{marker}"))
         prior = git(ROOT, "rev-parse", rev + "^") if candidate else rev
         if candidate and git(ROOT, "ls-tree", prior, "--", f"{place}/{marker}"):
@@ -372,6 +377,10 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         if folder == rehearse_checks.OLD:
             checks.update(rehearse_checks.checks(ask, before, after, [Path(path).stem for path in names]))
             todo = [*rehearse_checks.by_hand(ROOT, rev, held, names), "lib/tests/costs.json (the tests' new places, by estimate)"]
+        if folder == rehearse_commands.OLD:
+            checks["the catalogue is tracked"] = f"{place}/catalog.py" in tracked
+            checks.update(rehearse_commands.checks(ask, before, after, sorted(Path(path).stem for path in names)))
+            todo += ["factory/__main__.py", "build/__main__.py", "build/commands/catalog.py"]
         if folder.startswith("factory/"):
             from factory.operational import revision
             from factory.services import rehearse_engine_host as host
