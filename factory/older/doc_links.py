@@ -9,6 +9,7 @@ from itertools import chain
 from pathlib import Path
 from urllib.parse import unquote
 
+from factory.base import brief_paths
 from factory.base.headings import slug
 from factory.older import retired
 import session_table
@@ -182,7 +183,7 @@ def read_guide(root: Path, target: str, *, at: str | None = None) -> str:
     # links stay out of guide maintenance. Never expose a brief's delivery ledger.
     report = is_report(root, page)
     example = re.fullmatch(r"examples/[0-9]{3}-[\w.-]+/README\.md", path)
-    if (at is not None or page.parent == root / "briefs/accepted" or page.parent.name == "run-inputs"
+    if (at is not None or page.parent in (root / folder for folder in brief_paths.ACCEPTED) or page.parent.name == "run-inputs"
             or path.startswith("itl/changes/")):
         return read_brief(root, target, result=False, at=at)
     if (Path(path).is_absolute() or not page.is_file() or page.resolve() != page

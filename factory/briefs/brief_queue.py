@@ -139,7 +139,8 @@ import time
 from pathlib import Path
 
 from factory.briefs import conductor
-from factory.base import decided, own_code, person
+from factory.base import brief_paths, decided, own_code, person
+from factory.briefs.brief_authoring import front_matter as front_matter
 from factory.briefs import brief_records
 from factory.briefs import brief_inbox
 from factory.briefs import brief_intake
@@ -317,8 +318,8 @@ def log(root: Path, action: str, name: str | None, **fields) -> None:
 
 def changed(root: Path, paths: list[str]) -> list[str]:
     """Which of these files the working copy has changed."""
-    if (paths and any(p.startswith(("briefs/accepted/", "briefs/artifacts/")) for p in paths)
-            and all(p.startswith(("briefs/accepted/", "briefs/artifacts/", LOOPS + "/", queue_state.JOURNAL_DIR + "/"))
+    if (paths and any(p.startswith(brief_paths.REVIEWED) for p in paths)
+            and all(p.startswith((*brief_paths.REVIEWED, LOOPS + "/", queue_state.JOURNAL_DIR + "/"))
                     and p != queue_state.JOURNAL_DIR for p in paths)):
         # Intake names files only. A single snapshot includes all reviewed blobs up to the checkpoint limit.
         from checkpoint import MAX_BLOB
@@ -430,21 +431,6 @@ def cleanup(root: Path) -> dict:
         return {"cleared": 0, "freedGB": 0.0, "keptNotYetSealed": 0, "problem": "the pipeline's prune could not be asked"}
     return {"cleared": len(report["removed"]), "freedGB": round(report["bytes"] / 2**30, 2),
             "keptNotYetSealed": len(report["kept"])}
-
-
-def front_matter(text: str) -> dict:
-    """A brief's own settings: `durable-brief/v1` specification, or legacy `queue.KEY: VALUE` lines in a `---` block at its very top."""
-    if durable_brief.is_durable_text(text):
-        return durable_brief.extract_flat_settings(durable_brief.parse(text, strict=True)["definition"])
-    m = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*\n", text, re.S)
-    if not m:
-        return {}
-    out = {}
-    for line in m.group(1).splitlines():
-        k = re.match(r"\s*queue\.([A-Za-z]+)\s*:\s*(.*?)\s*$", line)
-        if k and k.groups() != queue_settings.NO_GENERATION:
-            out[k.group(1)] = k.group(2)
-    return out
 
 
 def queue_defaults_for_display(data):
