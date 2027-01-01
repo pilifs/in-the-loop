@@ -178,7 +178,7 @@ def end_badly(client, name):
     """A turn that its own host sees end, and the next one after it."""
     script, first, outcome = ENDINGS[name]
     offline = client in OFFLINE
-    script = "cancel" if offline and script == "hang" else script
+    script = "hold" if offline and script == "hang" else script
     with tempfile.TemporaryDirectory() as folder, ExitStack() as cleanup:
         rehearsal, session, thread = execution.Rehearsal(client, Path(folder)), str(uuid.uuid4()), None
         (rehearsal.work / "CLAUDE.md").write_text("First line.\nLast line.\n")
@@ -275,7 +275,7 @@ def _rehearse(client, name):
         if not first:
             thread = rehearsal.start(session, "A made-up task.", *ask).finish()["thread"]
         good = rehearsal.endings()
-        script = "silent" if point == "started" else ("cancel" if offline else "silent" if first else "hang") if point in ("delivered", "working") else "ok"
+        script = "silent" if point == "started" else ("hold" if offline else "silent" if first else "hang") if point in ("delivered", "working") else "ok"
         # The stand-ins of Codex and agy count their calls, and take the entry of that call.
         plan = script if offline or first else f"ok,{script}"
         host = subprocess.run([sys.executable, "-m", "factory.clients.harness_rehearsal", "--die", json.dumps([client, folder, session, thread, plan, point])],

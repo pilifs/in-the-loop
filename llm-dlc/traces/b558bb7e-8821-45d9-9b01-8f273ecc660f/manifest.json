@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T17:52:45.983Z",
-  "duration_seconds": 5907,
+  "ended": "2027-01-01T18:17:23.390Z",
+  "duration_seconds": 7385,
   "stats": {
-    "turns": 14,
-    "api_calls": 116,
-    "tool_calls": 144,
-    "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 522512,
+    "turns": 15,
+    "api_calls": 140,
+    "tool_calls": 175,
+    "tool_errors": 1,
+    "compactions": 1,
+    "peak_context_tokens": 565576,
     "usage": {
-      "input_tokens": 258,
-      "output_tokens": 150996,
-      "cache_read_input_tokens": 39873510,
-      "cache_creation_input_tokens": 499254
+      "input_tokens": 310,
+      "output_tokens": 195812,
+      "cache_read_input_tokens": 47440791,
+      "cache_creation_input_tokens": 723397
     }
   },
   "tools": {
-    "Bash": 142,
+    "Bash": 173,
     "Write": 2
   },
   "files_touched": [
@@ -40,24 +40,38 @@
     {
       "index": 0,
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-01T17:52:45.983Z",
-      "turns": 14,
-      "api_calls": 116,
+      "ended": "2027-01-01T18:10:15.608Z",
+      "turns": 15,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 258,
-        "output_tokens": 150996,
-        "cache_read_input_tokens": 39873510,
-        "cache_creation_input_tokens": 499254
+        "input_tokens": 282,
+        "output_tokens": 167921,
+        "cache_read_input_tokens": 45244997,
+        "cache_creation_input_tokens": 542318
       },
-      "peak_context_tokens": 522512
+      "peak_context_tokens": 565576
+    },
+    {
+      "index": 1,
+      "started": "2027-01-01T18:10:16.487Z",
+      "ended": "2027-01-01T18:17:23.390Z",
+      "turns": 0,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 27891,
+        "cache_read_input_tokens": 2195794,
+        "cache_creation_input_tokens": 181079
+      },
+      "peak_context_tokens": 202630
     }
   ],
   "log": {
-    "sha256": "3fc6aaa81c70847a0520f16b8530d6d8d35ab88c30bf389889ee5a022b8a14cd",
-    "bytes": 1472844,
-    "lines": 1153,
+    "sha256": "6735d364716ccf05af4f191530053735c37eaf999d1c332c79115eb9375c5cc2",
+    "bytes": 1835200,
+    "lines": 1427,
     "gzip_bytes": null,
-    "cutId": "386d7ffd05b7a34d8446808e0859cbae6990f614701d7ce04c258b47f139d289",
+    "cutId": "44079fbb9d47a2629d127192a435bc7417186396ff6411ceb46d444fb8df0853",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -118,6 +132,14 @@
       "summary": "Say how bundled rounds change over and land",
       "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3fc6aaa81c70847a0520f16b8530d6d8d35ab88c30bf389889ee5a022b8a14cd"
+    },
+    {
+      "change_id": "wylmnrlopovnmpprzxvtlqpvvrsrlyvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a rehearsed turn wait until it is stopped",
+      "body": "The rehearsal of OpenCode was sometimes wrong on a busy machine. The case stops a worker in the middle of a turn, but the scripted command didn't wait for that. The turn answered by itself after about 0.4 seconds, so a later stop met a finished turn. The launcher was right each time.\n\nScripted clients now know a command that works until the turn is stopped, and the rehearsal and two tests use it. Real clients still refuse it. Under the same load 8 of 120 tries were wrong before and none of 120 after. A new test stops the turn a second late. Three test files pass in quick run 40a424fd718946479b327840f407b478.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6735d364716ccf05af4f191530053735c37eaf999d1c332c79115eb9375c5cc2"
     }
   ],
   "logs": {
@@ -181,6 +203,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "6735d364716ccf05af4f191530053735c37eaf999d1c332c79115eb9375c5cc2": {
+      "url": null,
+      "bytes": 1835200,
+      "lines": 1427,
+      "gzip_bytes": null,
+      "cutId": "44079fbb9d47a2629d127192a435bc7417186396ff6411ceb46d444fb8df0853",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

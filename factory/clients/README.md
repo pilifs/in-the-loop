@@ -359,8 +359,8 @@ A comma starts another model step. A plus sign groups calls in one message.
 | `fail+ok,ok` | Ask for two inspections together, then a third after both results. |
 | `ok+cancel+fail` | Complete one, cancel one and fail one in the same message. |
 
-Only scripted clients support `cancel`. They simulate an interrupted command
-while the rest of the turn continues. Cancelling the whole turn requires
+Only scripted clients support `cancel` and `hold`. With `cancel` they simulate an interrupted command
+while the rest of the turn continues. With `hold` the command works until the turn is stopped. Cancelling the whole turn requires
 [confirmation from the client](#an-interrupted-attempt). The options cannot supply shell text. Each sibling has
 an adapter-assigned number and a separate one-use gate. The OpenCode profile
 allows only the exact inspection commands needed for the widest message.

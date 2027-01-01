@@ -160,7 +160,7 @@ class Turns(unittest.TestCase):
         self.refused(self.start, reason="is ready: a new conversation")
         self.refused(self.resume, str(uuid.uuid4()), reason="and not ready with")
         self.assertEqual((self.resume(thread).finish()["thread"], rehearsal.launches()), (thread, 2))
-        rehearsal.script = "cancel" if client in agent_client.OFFLINE_CLIENTS else "hang"
+        rehearsal.script = "hold" if client in agent_client.OFFLINE_CLIENTS else "hang"
         waiting = self.resume(thread, "Wait.")
         self.assertTrue(waiting.saw(lambda event: event.get("subtype") == "init"))
         stopped = self.rehearsal.cancel(waiting)
@@ -304,7 +304,7 @@ class Turns(unittest.TestCase):
             with self.subTest(client):
                 self.rehearse(client)
                 thread = self.start().finish()["thread"]
-                self.rehearsal.script = "cancel"
+                self.rehearsal.script = "hold"
                 lost = self.resume(thread, "Wait.")
                 self.assertTrue(lost.saw(lambda event: event.get("type") == "assistant"))
                 os.killpg(lost.process.pid, signal.SIGKILL)  # the sandbox dies with it, before any receipt
@@ -313,6 +313,21 @@ class Turns(unittest.TestCase):
                 self.refused(recover, self.session, reason="unconfirmed offline completion")
                 self.refused(self.resume, thread, reason="is unsettled")
                 self.refused(self.start, reason="is unsettled")
+
+    # guards: esc-d18fa8e07f2142d9850329c91e4aa832
+    @cost("tool")
+    def test_a_held_turn_of_an_offline_stand_in_works_until_it_is_stopped(self):
+        for client in ("pi", "opencode"):
+            with self.subTest(client):
+                self.rehearse(client)
+                thread = self.start().finish()["thread"]
+                self.rehearsal.script = "hold"
+                turn = self.resume(thread, "Wait.")
+                self.assertTrue(turn.saw(lambda event: event.get("type") == "assistant"))
+                time.sleep(1)  # as on a busy machine, where the stop comes late
+                self.assertIsNone(turn.process.poll())
+                self.assertEqual(turn.cancel()["outcome"], "cancelled")
+                self.assertEqual(self.rehearsal.settle(self.session)["completion"]["outcome"], "cancelled")
 
     # guards: esc-8fb31e026f804e918f05b18816822b1a
     @cost("tool")
