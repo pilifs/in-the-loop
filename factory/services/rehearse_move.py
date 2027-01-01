@@ -3,10 +3,13 @@
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
   python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--before BASE] [--json]
+  python3 factory/services/rehearse_move.py loops --rev REV [--before BASE] [--json]
 
 For the Pelican reader, use the pre-move revision to try today's host on relocated sources,
 or the moving commit to check both launchers. For a series supply its unmoved base with --before.
 Use only trusted local revisions.
+For loops, move only the shared review files. Compare both projects with the prior host,
+including a Pelican call from before the adapter move. No live queue is needed.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling. Then ask the host's
 Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
@@ -225,11 +228,14 @@ def startup(after, scratch_root):
 
 
 def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
+    if folder == "loops":
+        from factory.services import rehearse_review
+        return rehearse_review.shared(ROOT, rev, before_rev)
     if folder == "loops/pelican-swarm-benchmark/runs":
         from factory.services import rehearse_review
         return rehearse_review.rehearse(ROOT, rev, before_rev)
     if before_rev:
-        raise ValueError("--before is only for the Pelican review move")
+        raise ValueError("--before is only for review moves")
     if folder == "engine":
         from factory.services import rehearse_engine, rehearse_engine_host
         said = rehearse_engine.rehearse(ROOT, rev)
@@ -329,9 +335,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", help="a whole tool folder, engine or loops/pelican-swarm-benchmark/runs")
+    parser.add_argument("folder", help="a whole tool folder, engine, loops (shared review only) or loops/pelican-swarm-benchmark/runs")
     parser.add_argument("--rev", default="HEAD")
-    parser.add_argument("--before", help="unmoved revision for a series moving the Pelican reader")
+    parser.add_argument("--before", help="unmoved revision for a series moving review files")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:

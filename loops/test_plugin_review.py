@@ -63,7 +63,7 @@ class PluginReview(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         path = Path(folder.name, "saved.json")
-        files = ["loops/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"]
+        files = ["projects/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"]
         with patch.object(host.itl_plugins, "loaded", return_value=files):
             text, _, code = self.through("--project", "pelican", "--set", "page_size=2", "--record", "list")
         self.assertEqual(code, 0)
@@ -78,17 +78,24 @@ class PluginReview(unittest.TestCase):
         self.assertEqual(report["settings"]["page_size"]["source"], "invocation")
         self.assertEqual(report["manifest"]["path"], "projects/pelican-swarm-benchmark/runs/component.toml")
         self.assertEqual([row["path"] for row in report["code"]],
-                         ["loops/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"])
+                         ["projects/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"])
         java = json.loads(self.through("--project", "java", "--selection")[0])
+        # A call saved before the move names these contracts in loops/.
+        contracts = [java["contract"], *(row["contract"] for row in java["dependencies"])]
+        self.assertEqual([row["path"] for row in contracts],
+                         [host.MOVED[f"loops/{name}.toml"] for name in ("loop-review", "review-types", "queue-history")])
         self.assertEqual([Path(row["path"]).name for row in java["code"]], ["run_review.py", "java_runs.py", "sweeps.py", "queue_reader.py"])
 
     # guards: esc-5d6b0e548f094f768a0948c019df1dcd
     def test_old_and_current_pins_use_the_saved_settings(self):
         path, call = self.saved_list()
         report = call["selection"]
-        for folder in ("projects", "loops"):
+        for folder, shared in (("projects", "projects"), ("projects", "loops"), ("loops", "loops")):
             report["manifest"]["path"] = f"{folder}/pelican-swarm-benchmark/runs/component.toml"
             report["code"][1]["path"] = f"{folder}/pelican-swarm-benchmark/runs/pelican_runs.py"
+            report["code"][0]["path"] = f"{shared}/run_review.py"
+            report["contract"]["path"] = f"{shared}/loop-review.toml"
+            report["dependencies"][0]["contract"]["path"] = f"{shared}/review-types.toml"
             path.write_text(json.dumps(call))
             found, _, code = self.through("--inspect", str(path))
             self.assertEqual((code, json.loads(found)["gaps"]), (0, []))
@@ -109,10 +116,51 @@ class PluginReview(unittest.TestCase):
         self.assertEqual(said[0].stdout, said[1].stdout)
         self.assertTrue(json.loads(said[0].stdout)["comparison"]["complete"])
 
+    def check_names(self, *start):
+        # The first import decides which file is loaded, so each start needs a process of its own.
+        code = """
+import importlib, sys
+from pathlib import Path
+root, folder, *order = sys.argv[1:]
+sys.path[:0] = [str(Path(root, folder)), root]
+for name in ("run_review", "run_html", "review_cases", "plugin_review"):
+    first, *rest = [importlib.import_module(prefix + name) for prefix in order]
+    assert all(module is first for module in rest) and Path(first.__file__) == Path(root, "projects", name + ".py"), name
+from plugin_review import ADAPTERS, OWN, itl_plugins, run_review
+for adapter in ADAPTERS.values():
+    adapter.load()
+    assert sys.modules[adapter.module].Card is run_review.Card, adapter.module
+# A saved call never counts the application itself as code of the answer.
+assert not {"projects/__init__.py", "projects/plugin_review.py"} & (set(itl_plugins.loaded(Path(root))) - OWN)
+"""
+        child = subprocess.run([sys.executable, "-ISB", "-c", code, str(ROOT), *start], capture_output=True, text=True,
+                               stdin=subprocess.DEVNULL, timeout=5)
+        self.assertEqual((child.returncode, child.stderr), (0, ""), start)
+
+    @cost("tool")
+    def test_old_and_current_names_are_one_module(self):
+        self.check_names("loops", "", "loops.", "projects.")
+
+    @cost("tool")
+    def test_project_flat_imports_keep_the_shared_types(self):
+        self.check_names("projects", "", "projects.", "loops.")
+
+    @cost("tool")
+    def test_package_imports_keep_the_shared_types(self):
+        self.check_names(".", "projects.", "loops.", "")
+
+    @cost("tool")
+    def test_the_old_command_answers_like_the_current_one(self):
+        args = ("--project", "pelican", "--selection")
+        old = subprocess.run([sys.executable, "-ISB", str(ROOT / "loops/plugin_review.py"), *args],
+                             capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=5)
+        self.assertEqual((old.stdout, old.stderr, old.returncode), self.through(*args))
+        self.assertEqual(json.loads(old.stdout)["id"], "pelican.run-review")
+
     def test_mapping_an_old_location_never_waives_its_digest(self):
         path, call = self.saved_list()
         report = call["selection"]
-        for pin in (report["manifest"], report["code"][1]):
+        for pin in (report["manifest"], *report["code"], report["contract"], report["dependencies"][0]["contract"]):
             original = pin.copy()
             pin.update(path=pin["path"].replace("projects/", "loops/"), sha256="0" * 64)
             path.write_text(json.dumps(call))
