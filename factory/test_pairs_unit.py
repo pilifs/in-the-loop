@@ -75,7 +75,7 @@ class Launch(unittest.TestCase):
         for name in revision.FILES + revision.PAIR_FILES + revision.LOCAL_FILES + revision.BRIEFING_FILES:
             if name != "factory/operational":
                 self.put(name, "")
-        for name in ("factory/__init__.py", "factory/operational/revision.py", "llm-dlc/tools/git_objects.py",
+        for name in ("factory/__init__.py", "build/__init__.py", "factory/operational/revision.py", "llm-dlc/tools/git_objects.py",
                      "llm-dlc/tools/measure.py"):
             self.put(name, (ROOT / name).read_text())
         self.put("factory/base/refs.py", f"LINE = {pairs_unit.LINE!r}")
@@ -144,6 +144,7 @@ def ingest(root, *, follow, pairs):
         self.assertEqual(list(self.runtime.iterdir()), [])
         return self.seen.read_text() if self.seen.exists() else None
 
+    # guards: esc-8fd5259f47ed47a987b5c5a951c287f1
     @cost("tool")
     def test_only_landed_code_runs_even_during_import_and_after_a_crash(self):
         self.assertEqual(self.attempt("follower"), "first")
@@ -168,6 +169,7 @@ def ingest(root, *, follow, pairs):
         self.put(".git", "gitdir: ../git\n")
         self.assertIsNone(self.attempt("listener", os.EX_TEMPFAIL))
 
+    # guards: esc-8fd5259f47ed47a987b5c5a951c287f1
     @cost("tool")
     def test_listener_observes_the_same_permission_after_restart_and_never_grants_one(self):
         self.assertEqual(self.attempt("listener"), "403")
