@@ -3876,6 +3876,14 @@
       "summary": "Move the brief definition code to planning/briefs",
       "body": "Four files move from factory/briefs to planning/briefs: durable_brief, brief_authoring, brief_artifacts and brief_read. They define a brief, prepare it and read it. Each old name leads to the same module, so imports, commands and saved paths keep working. Nothing in the code changes.\n\nWith the files go their known link in factory/borders.py, the links in their guide and the place where the viewer hashes its reader.\n\nChecked: the rehearsal passes on the parent, 14 of 14. The workflow replay matches its baseline. Guide links, lint and the test register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a"
+    },
+    {
+      "change_id": "ywvymswmmusopsvmswqsrqqlqzwzywts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the brief intake code to planning/intake",
+      "body": "Three files move from factory/briefs to planning/intake: brief_inbox, brief_intake and intake_delivery. They watch the inbox, preview a draft and admit it. Each old name leads to the same module, so imports, commands and saved paths keep working. Nothing in the code changes, and the watched inbox stays at briefs/inbox.\n\nWith the files go their known links in factory/borders.py and the paths in the list of actions.\n\nChecked: the rehearsal passes on the parent, 14 of 14. The workflow replay matches its baseline. Guide links, lint and the test register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a"
     }
   ],
   "logs": {

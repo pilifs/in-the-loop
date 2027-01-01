@@ -172,9 +172,9 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
     checkpoint: factory.landing.writer_publication factory.landing.writer_workspace
-    factory.briefs.brief_intake: brief_lifecycle factory_events intake_events
+    planning.intake.brief_intake: brief_lifecycle factory_events intake_events
     factory.briefs.early_dispatch: recording_archive
-    factory.briefs.intake_delivery: intake_events
+    planning.intake.intake_delivery: intake_events
     factory.briefs.preparation_upgrade: recording_archive
     factory.briefs.single_run: factory.older.sync recording_archive run_events
     factory.briefs.upcoming_work: queue_events
