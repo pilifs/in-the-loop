@@ -46,6 +46,26 @@ When it goes, reuse the decision ID here and name the removed files.
 
 ## Entries
 
+### factory-base-legacy-tree
+
+- **Status:** planned
+- **What it was:** Shared Python helpers. The remaining files preserve old imports.
+- **Replaced by:** [build/libs/](../build/libs/README.md). The [migration rule](../build/checks/deprecations/factory-base-legacy-tree.json)
+  closes the old folder to additions. Review each caller and any permanent aliases under [R1](../restructure.md).
+- **Names:** `factory.base`, `factory/base/`
+- **Files:** `factory/base/`
+- **Removed in:** Pending the compatibility review. No files have been retired by this entry.
+
+### lib-tools-legacy-tree
+
+- **Status:** planned
+- **What it was:** Build checks and their command-line entry points. The original script paths remain supported.
+- **Replaced by:** [build/checks/](../build/checks/). The [migration rule](../build/checks/deprecations/lib-tools-legacy-tree.json)
+  closes the old folder to additions. Account for callers, saved jobs and permanent launcher paths under [R1](../restructure.md).
+- **Names:** `lib.tools`, `lib/tools/`
+- **Files:** `lib/tools/`
+- **Removed in:** Pending the compatibility review. No files have been retired by this entry.
+
 ### single-agent-run
 
 - **Status:** retired

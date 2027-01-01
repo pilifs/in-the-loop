@@ -27,6 +27,13 @@ existing calls to the [four shared review forwarders](../build/checks/deprecatio
 and [listed legacy tools](../build/checks/deprecations/llm-dlc-tools-moved-forwarders.json).
 Use their current destinations for new calls.
 
+The compatibility folders [factory/base/](../build/checks/deprecations/factory-base-legacy-tree.json)
+and [lib/tools/](../build/checks/deprecations/lib-tools-legacy-tree.json) accept repairs to existing
+files. Put new helpers in `build/libs/` and new checks in `build/checks/`. A wrapper should call its
+implementation directly. These rules block new files anywhere in the two old trees and new
+dependencies between wrappers within each tree. Callers outside those folders can still use
+the supported imports and launchers. Retirement requires a separate decision for each route.
+
 The [short-name rule](../build/checks/deprecations/doc-links-short-name.json) and the queue warning cover both
 `factory/commands/` and `build/commands/`, including nested adapters. The loader can move independently
 of its callers. A command in either folder may use either helper package during the migration.

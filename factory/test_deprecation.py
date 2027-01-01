@@ -201,6 +201,24 @@ class Decisions(unittest.TestCase):
         for cold in (False, True):
             self.assertFalse(d.compare(old, new, {"scripts/two"}, cold=cold)["ok"])
 
+    def test_closed_helper_folders_allow_existing_launchers_and_external_callers(self):
+        root = Path(__file__).resolve().parents[1]
+        for folder, dest in (("factory/base", "build/libs"), ("lib/tools", "build/checks")):
+            with self.subTest(folder=folder):
+                rule = "build/checks/deprecations/" + folder.replace("/", "-") + "-legacy-tree.json"
+                old, new = folder + "/launch.py", dest + "/launch.py"
+                stub = f'"""Moved to {new}."""\n'
+                before = {rule: (root / rule).read_text(), old: stub, new: "", folder + "/other.py": ""}
+                self.assertTrue(d.replay(before, before | {old: stub + "# maintenance"})["ok"])
+                self.assertTrue(d.replay(before, before | {dest + "/more.py": ""})["ok"])
+                for item in ("more.py", "nested/data.json"):
+                    result = d.replay(before, before | {folder + "/" + item: ""})
+                    self.assertFalse(result["ok"])
+                    self.assertEqual(result["findings"][0]["message"], "closed to new files")
+                use = f'from build.commands.areas import tool\ntool("{old}", "run")'
+                self.assertTrue(d.replay(before, before | {"build/commands/client.py": use})["ok"])
+                self.assertFalse(d.replay(before, before | {folder + "/other.py": use})["ok"])
+
     def test_core_and_projects_forwarders_are_recognized_and_checked(self):
         root = Path(__file__).resolve().parents[1]
         folder = "build/checks/deprecations"

@@ -1,0 +1,21 @@
+{
+  "schema": "factory-deprecation/v1",
+  "id": "lib-tools-legacy-tree",
+  "owner": "tests",
+  "targets": {
+    "trees": [
+      "lib/tools/"
+    ]
+  },
+  "callers": {
+    "trees": [
+      "lib/tools/"
+    ]
+  },
+  "replacement": {
+    "procedure": "Put new code in build/checks/. Forward each compatibility entry directly to its implementation."
+  },
+  "reason": "The move to build/checks/ is complete. Keep existing entry points available and avoid new dependencies between old wrappers.",
+  "mode": "no-new-uses",
+  "noNewFiles": true
+}
