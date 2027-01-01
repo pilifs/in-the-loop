@@ -11,8 +11,8 @@ import time
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import require
 from factory.rules.dispatch_settings import command
-from . import python_limit_start as processes
-from .dispatch_installation import home
+from factory.services import python_limit_start as processes
+from factory.services.dispatch_installation import home
 
 TMUX = ("/usr/bin/tmux",)
 PROMPT = {"claude": "❯", "codex": "›", "agy": ">"}

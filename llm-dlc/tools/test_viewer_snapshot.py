@@ -28,8 +28,8 @@ class Snapshot(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         read = Path.read_bytes
         original = inventory.readers_digest()
-        for name in ("brief_paths.py", "layout.py"):
-            target = root / "build/libs" / name
+        for name in ("build/libs/brief_paths.py", "build/libs/layout.py", "planning/briefs/brief_artifacts.py"):
+            target = root / name
 
             def edited(path):
                 return read(path) + (b"\n# changed reader\n" if path.resolve() == target else b"")
@@ -51,6 +51,19 @@ class Snapshot(unittest.TestCase):
             (checkout / moved).parent.mkdir(parents=True)
             (checkout / moved).write_bytes(b"version two")
             self.assertEqual(inventory._reader_bytes(tools, source), b"version two")
+
+    def test_a_reader_is_found_at_each_place_and_one_that_is_gone_is_still_asked_for(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tools = Path(tmp) / "llm-dlc/tools"
+            tools.mkdir(parents=True)
+            old, new = (tools / "../.." / path for path in ("factory/briefs/cases.json", "build/orchestration/queue/cases.json"))
+            self.assertEqual(inventory._places(tools, old), [old])    # reading it then fails
+            for path, found in ((old, [old]), (new, [old, new])):
+                path.parent.mkdir(parents=True)
+                path.touch()
+                self.assertEqual(inventory._places(tools, old), found)
+            old.unlink()    # a data file leaves no old name behind
+            self.assertEqual(inventory._places(tools, old), [new])
 
     def test_interrupted_stage_resume_and_captured_input_change(self):
         with tempfile.TemporaryDirectory() as td, files.private(Path(td) / "run") as root:

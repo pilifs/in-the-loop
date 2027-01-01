@@ -170,6 +170,11 @@ def unique(pairs):
     return result
 
 
+# Where the table of moves (build/libs/layout.py) puts code of the mounted folders. The driver also reads older checkouts, so it has its own list.
+MOVED = ("build/__init__.py", "build/libs", "build/checks", "build/commands", "build/jobs", "build/landing", "build/observability", "build/orchestration",
+         "build/publication", "planning/briefs", "planning/intake", "projects/java-proof-workflow/workloads")
+
+
 def replay(checkout, recovery=False):
     # Only source folders enter the namespace. In particular there is no host checkout, .git, home, queue,
     # credential store, socket or remote. Python, git and jj see the same absolute paths on every replay.
@@ -181,8 +186,7 @@ def replay(checkout, recovery=False):
     for path in ("llm-dlc/tools", "jobs", "factory", "lib/tools", "verification/layout.py", "verification/capture.py", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md", "llm-dlc/pricing.json"):
         cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
     # Old checkouts lack some of these places. Expose only the sources behind the forwards.
-    for path in ("build/__init__.py", "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake",
-                 "projects/java-proof-workflow/workloads"):
+    for path in MOVED:
         if (checkout / path).exists():
             cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
     jj = shutil.which("jj")

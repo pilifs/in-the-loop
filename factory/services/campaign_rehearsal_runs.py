@@ -19,9 +19,9 @@ from factory.base.refs import key
 from factory.campaign_rehearsal import evidence, objective, reader, scenarios
 from factory.campaign_rehearsal.objective import CAMPAIGN, ORDINARY
 from factory.rules.campaigns import DISPATCHER
-from . import campaign_fixture as lab
-from .campaign_integration import WRITER
-from .campaign_rehearsal_lab import MANAGER, PHASE, Camp, Pair, Record, land, ordinary, place
+from factory.services import campaign_fixture as lab
+from factory.services.campaign_integration import WRITER
+from factory.services.campaign_rehearsal_lab import MANAGER, PHASE, Camp, Pair, Record, land, ordinary, place
 
 # Invented in every run. Beside these the queue still hears of each delivery and of the work from the rehearsal, which the report finds in the records.
 PLAYED = ("the transport of a message and whether it arrived", "every participant, the operator's key and the clock", "the watcher, who asks the writer")

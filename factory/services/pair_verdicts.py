@@ -13,8 +13,8 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import encoded, full_sha, key
 from factory.rules import pair_verdicts as rule
-from . import pair_evidence as evidence
-from .pairs import MAX_NOTE
+from factory.services import pair_evidence as evidence
+from factory.services.pairs import MAX_NOTE
 
 DECLARATION = Path(__file__).with_name("pair-verdicts.toml")
 

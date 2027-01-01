@@ -13,7 +13,7 @@ class NotStarted(Exception):
 
 
 def binary(name):
-    from .dispatch_installation import home
+    from factory.services.dispatch_installation import home
     return home() / ".local/bin" / name
 
 
@@ -44,7 +44,7 @@ class Programs:
             require(self.trial is not None, "trial has no session list")
         else:
             require(self.trial is None, "trial connections cannot send live messages")
-            from .dispatch_installation import enabled
+            from factory.services.dispatch_installation import enabled
             enabled(dispatch.verifier, dispatch.scope)
 
     def check(self, dispatch, name, actor):
@@ -63,7 +63,7 @@ class Programs:
                    cwd=dispatch.vault.folder, timeout=5)
 
     def queue(self, dispatch, actor, notice):
-        from .dispatch_routes import queue_argv
+        from factory.services.dispatch_routes import queue_argv
         result = self._run(dispatch, notice.name, actor, queue_argv(actor, notice))
         return result.returncode == 0
 

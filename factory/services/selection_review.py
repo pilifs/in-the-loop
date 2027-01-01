@@ -10,8 +10,8 @@ from factory.base.refs import key
 from factory.rules import queue_scope
 from factory.rules.pair_dispatch import canonical, decode, digest, identity, require
 from factory.rules.planning_selection import review_key
-from . import selection_sources as sources
-from .selection_ledger import MAX_AGE
+from factory.services import selection_sources as sources
+from factory.services.selection_ledger import MAX_AGE
 
 
 def conditions(members, requested, covers):

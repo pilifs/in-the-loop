@@ -9,10 +9,10 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import identity, label, landed, require
-from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
-from . import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_permission
-from .dispatch_delivery import Deliveries
-from .pair_dispatch import CONTROL, intake, last_closed, slot
+from factory.services import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
+from factory.services import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_permission
+from factory.services.dispatch_delivery import Deliveries
+from factory.services.pair_dispatch import CONTROL, intake, last_closed, slot
 
 PAGE = 12
 ERRORS = (Problem, itl.WorkError, OSError, LookupError, ValueError, TypeError)

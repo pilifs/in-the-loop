@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 from factory import run
-from .dispatch_installation import COMMAND
+from factory.services.dispatch_installation import COMMAND
 from factory.commands import dispatch  # noqa: F401  Register just the dispatch commands.
 
 
@@ -19,19 +19,19 @@ def main():
         print("Live dispatch is off.", file=sys.stderr)
         return 1
     if sys.argv[1:2] == ["settings"]:
-        from .dispatch_settings import main as settings
+        from factory.services.dispatch_settings import main as settings
         return settings(sys.argv[2:])
     if sys.argv[1:2] == ["compact"]:
-        from .dispatch_compact import main as compact
+        from factory.services.dispatch_compact import main as compact
         return compact(sys.argv[2:])
     if sys.argv[1:] == ["prompt"]:
-        from .dispatch_prompt import hook
+        from factory.services.dispatch_prompt import hook
         return hook()
     if len(sys.argv) > 1 and sys.argv[1] in ("open", "close", "approve", "stop", "restart", "cancel", "continue", "lift", "queue"):
-        from .dispatch_approval import operator
+        from factory.services.dispatch_approval import operator
         return operator(sys.argv[1:])
     if len(sys.argv) > 1 and sys.argv[1] in ("assign", "queue-status"):
-        from .dispatch_queue import desk_command
+        from factory.services.dispatch_queue import desk_command
         return desk_command(sys.argv[1:])
     if not sys.argv[1:] or sys.argv[1] not in ("ready", "window", "park", "decisions", "resume", "list", "send", "group", "release", "holds", "show", "draft", "withdraw", "overview", "status", "inbox", "wait",
                                                "read", "ack", "relay", "relayed"):

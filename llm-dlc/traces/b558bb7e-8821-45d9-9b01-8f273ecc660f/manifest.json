@@ -12,29 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T20:50:36.928Z",
-  "duration_seconds": 16578,
+  "ended": "2027-01-01T21:50:54.160Z",
+  "duration_seconds": 20195,
   "stats": {
-    "turns": 21,
-    "api_calls": 245,
-    "tool_calls": 311,
-    "tool_errors": 3,
+    "turns": 24,
+    "api_calls": 359,
+    "tool_calls": 439,
+    "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 554,
-      "output_tokens": 335643,
-      "cache_read_input_tokens": 81441305,
-      "cache_creation_input_tokens": 1260324
+      "input_tokens": 806,
+      "output_tokens": 497625,
+      "cache_read_input_tokens": 124907851,
+      "cache_creation_input_tokens": 1612628
     }
   },
   "tools": {
-    "Bash": 299,
-    "SendMessage": 4,
-    "TaskStop": 4,
+    "Bash": 418,
+    "SendMessage": 9,
+    "TaskStop": 5,
+    "ToolSearch": 3,
     "Write": 2,
-    "Read": 1,
-    "ToolSearch": 1
+    "ListAgents": 1,
+    "Read": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md",
@@ -72,24 +73,24 @@
     {
       "index": 2,
       "started": "2027-01-01T20:41:41.499Z",
-      "ended": "2027-01-01T20:50:36.928Z",
-      "turns": 0,
-      "api_calls": 10,
+      "ended": "2027-01-01T21:50:54.160Z",
+      "turns": 3,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 18261,
-        "cache_read_input_tokens": 1578320,
-        "cache_creation_input_tokens": 174632
+        "input_tokens": 272,
+        "output_tokens": 180243,
+        "cache_read_input_tokens": 45044866,
+        "cache_creation_input_tokens": 526936
       },
-      "peak_context_tokens": 196183
+      "peak_context_tokens": 549179
     }
   ],
   "log": {
-    "sha256": "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c",
-    "bytes": 3120916,
-    "lines": 2546,
+    "sha256": "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06",
+    "bytes": 4266848,
+    "lines": 3598,
     "gzip_bytes": null,
-    "cutId": "58d197f689d627446d95cb3accb49fe99257174e674a00da7e892f9be6b95dfa",
+    "cutId": "a3827385b40e0755aa296b4f9b340824c93056810a9a3544c71879cf6556b9c5",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -246,6 +247,38 @@
       "summary": "Split the first part of H2 into ordered moves",
       "body": "H2 moves the queue, runs, clients, pairs and campaigns to build/orchestration. This commit changes words only. It adds the rows H2.1 to H2.10 to the plan: first the readers, then the imports, then one move per folder, each with its way back.\n\nThe order was tried in a disposable clone of 06f513034be9. With imports, table, area map and small test copies prepared, seven moves in a row passed the rehearsal. The trial also found what a passing rehearsal misses: the queue and the job runner stop noticing 31 rule files, the loop reads a forward instead of the cycle rule, and starting a forwarded module with -m does nothing and exits zero. The plan lists these for H2.1.\n\nVerified with the guide links (no unresolved link) and the quick series against 06f513034be9 (4 targets and 294 replays passed, run a567f39585df452e89e5c328d1752913). Two slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c"
+    },
+    {
+      "change_id": "suomnxrwypmprmzupzwrxzmopyouzxrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the readers for the moves of H2",
+      "body": "The queue, runs, clients, pairs, campaigns, landing, publication and observations are about to move below build/. This commit moves nothing. It lets the tools that list, copy or read these files by path find them at both places.\n\nThe table of moves names every file of the split folders. Rules get a folder of their own, because 21 names exist in both rules and services. Without that the queue and the job runner would no longer notice changes in 31 rule files. The Pairs follower watches each package on the way to a moved file and reads a schema where it is. The recording check, kept client plans, the viewer's snapshot, the workflow replay and the small checkouts of the tests follow a move too. The viewer's snapshot also missed a file that moved with the planning code, so a half-finished snapshot starts over once.\n\nThe rehearsal takes one place of a split folder (FOLDER:PLACE) and asks what an import doesn't show. An old name of a module with a start of its own now starts it. A plain forward does nothing there and exits zero. The check of the callers (operation_callers.py) is unchanged.\n\nVerified in a disposable clone: with the imports of H2.2 prepared, 13 moves in a row pass the rehearsal. After all of them the queue and the job runner still list all 315 and 55 files, the workflow replay matches its 24 cases and all 294 saved cases agree. In the workspace the affected quick test files pass, lint and guide links are clean. The quick series did not run: its preview refused over a drawn slow test of another tool. test_borders.py, test_architecture.py and the recorded baseline in test_workflow_replay.py have slow methods and were not run as suites. The workflow replay itself ran and matches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b"
+    },
+    {
+      "change_id": "nyznmowrmpzpxwzmxsupoqnovywrxptp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep programs and damaged plans right over a move",
+      "body": "The review of the prepared readers found two faults. Both are recorded (esc-3e9939fd65aa481696ba872d6da887a8 and esc-0e74c97db9bc43fbae93400f673bc830).\n\nTwo stand-ins of agent clients are started by their path alone. Their old names lost the first line and the permission to execute, and so did the small test copies. Both now keep them, and the rehearsal names every program that can't be started any more. With either half taken out it names exactly these two files.\n\nRecovering a kept plan with a damaged code row crashed, because the path was read before the saved plan was checked. It is refused with a reason again.\n\nVerified with both tests, which failed before, with 37 affected test files, all saved cases and the rehearsal of the clients' move in a disposable clone. The quick series did not run, because its preview refused over drawn slow tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5c4e87b97f3129c85cf187428d4b881032c73ca9f010dcdcdae9e2398c4e178"
+    },
+    {
+      "change_id": "xkxluuuosrxmzsykpvprruwmtzyxspwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the package in the imports of pairs and campaigns",
+      "body": "Their files go to four folders: build/orchestration/pairs and campaigns, each with a folder for its rules. A relative import would then look in the wrong one. So the 459 relative imports in these 125 files name the full package. Nothing else changes.\n\nVerified by comparing the syntax trees of all 125 files with the commit before: with the package written out they are the same. 55 test files of pairs, dispatch, campaigns and planning pass, all saved cases agree, and the border check finds no new link. In a disposable clone the seven moves H2.3 to H2.9 pass the rehearsal one after the other on exactly these imports. The quick series did not run, because its preview refused over drawn slow tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "87018c70bc1c7c93c7d3045b98ddb2a5fb84e5d0d5c27c5a4f8d439591bb1064"
+    },
+    {
+      "change_id": "xylqtvtkzoxrtxkzqsqoquluuynrolvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report new folders below the planned ones again",
+      "body": "The preparation for the moves of H2 gave build/orchestration and ten more folders an area, so that the moved files keep theirs. A declared folder passes its area on to everything below it. So a new folder that nobody had planned, such as build/orchestration/unknown, silently belonged to an area, where the border check used to report it. The watcher found this in the integration (esc-624f258cef7f4aff80564f911fc2495d). It fails since a35a897ca7b0.\n\nA planned folder now gives its area only to the files directly in it. Below it a new folder needs an entry of its own. That is stricter than before for six of the eleven, where an area further up used to apply. The expectation of the existing test is unchanged, and a new test asks about all eleven folders.\n\nThe record was written before the repair. Both tests failed on the unrepaired code. After the repair a probe that asks the same questions gives the expected answers. The test run itself is still open here: the preview of the quick series refused over a drawn slow test of another file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06"
     }
   ],
   "logs": {
@@ -276,12 +309,30 @@
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     },
+    "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06": {
+      "bytes": 4266848,
+      "lines": 3598,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a3827385b40e0755aa296b4f9b340824c93056810a9a3544c71879cf6556b9c5",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
     "38ea3090367c2174ccbfb069390661a1800898a480fc47c9e7b7dff69ed08330": {
       "bytes": 1850236,
       "lines": 1442,
       "gzip_bytes": null,
       "url": null,
       "cutId": "6fb4d5fadd36a5c8e52e616001c0d25431fa0409874ed8248b813e4d8f1ab3e8",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b": {
+      "bytes": 3934175,
+      "lines": 3262,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0770f7d257d0cdd1a59f494bd860993a26bc243168d4d3b1d35ab4dcc6f43ee5",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     },
@@ -339,12 +390,30 @@
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     },
+    "87018c70bc1c7c93c7d3045b98ddb2a5fb84e5d0d5c27c5a4f8d439591bb1064": {
+      "bytes": 4084092,
+      "lines": 3415,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "63c05cb23f1ca49180105daa7fe9e3835333e24af4ac961a4f9f3c8a0dabad8d",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
     "8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026": {
       "bytes": 1438579,
       "lines": 1095,
       "gzip_bytes": null,
       "url": null,
       "cutId": "0baec00eb9bfe62ffae8e5c33f319f22e5677357e06c8bbd17c7435ea66b2180",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "a5c4e87b97f3129c85cf187428d4b881032c73ca9f010dcdcdae9e2398c4e178": {
+      "bytes": 4077553,
+      "lines": 3406,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "08da69e0e0b1365e7866279e61f05df8c0f07fa41dfdf9e62f0b8c6c9c1980e0",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     },
@@ -375,6 +444,15 @@
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     },
+    "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c": {
+      "bytes": 3120916,
+      "lines": 2546,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "58d197f689d627446d95cb3accb49fe99257174e674a00da7e892f9be6b95dfa",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
     "d1700a5c9ededb612c7f59422b634b81269568169b75cfc53474afa45fab2bee": {
       "bytes": 954535,
       "lines": 650,
@@ -399,15 +477,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
-      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
-      "generation": 1
-    },
-    "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c": {
-      "url": null,
-      "bytes": 3120916,
-      "lines": 2546,
-      "gzip_bytes": null,
-      "cutId": "58d197f689d627446d95cb3accb49fe99257174e674a00da7e892f9be6b95dfa",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

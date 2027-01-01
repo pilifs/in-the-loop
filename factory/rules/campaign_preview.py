@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
-from .campaign_dispatch import EXCHANGE
+from factory.rules.campaign_dispatch import EXCHANGE
 
 NOW = "available now"
 WAIT = "waiting"

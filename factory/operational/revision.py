@@ -38,7 +38,12 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
 PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/libs/"), ("factory/commands/", "build/commands/"),
           ("factory/landing/", "build/landing/"), ("factory/operational", "build/observability"), ("factory/run.py", "build/commands/run.py"),
           ("verification/layout.py", "build/jobs/layout.py"),
-          ("jobs/project_inputs.py", "projects/java-proof-workflow/workloads/project_inputs.py"))
+          ("jobs/project_inputs.py", "projects/java-proof-workflow/workloads/project_inputs.py"),
+          *((f"factory/briefs/{name}", f"build/orchestration/queue/{name}") for name in (
+              "queue_state.py", "queue_settings.py", "brief_queue.py", "dead_letter.py", "queue_order.py", "early_setup.py", "queue.schema.json")),
+          *((f"factory/briefs/{name}.py", f"build/orchestration/runs/{name}.py") for name in ("single_run", "run_record", "session_costs")),
+          ("factory/rules/pairs.py", "build/orchestration/pairs/rules/pairs.py"),
+          *((f"factory/services/{name}.py", f"build/orchestration/pairs/{name}.py") for name in ("pair_evidence", "pairs", "pairs_provider")))
 FOLDERS = ("factory/operational", "build/observability")
 BUILD = ("build/__init__.py", "build/__main__.py")
 MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
@@ -53,11 +58,13 @@ def both(files):
     """Each file at its place before the move and after it, with the packages that the move makes. An import runs their initializers.
     Readers on either side of a move then watch the same list."""
     moved = [new for file in files for new in places(file)[1:] if new.startswith("build/") and new not in FOLDERS]
-    return tuple(dict.fromkeys((*(place for file in files for place in places(file)), *BUILD, *(_package(new) for new in moved))))
+    return tuple(dict.fromkeys((*(place for file in files for place in places(file)), *BUILD, *(package for new in moved for package in _packages(new)))))
 
 
-def _package(file):
-    return file.rpartition("/")[0] + "/__init__.py"
+def _packages(file):
+    """The initializers between build/ and FILE. An import of it runs each of them."""
+    folders = file.split("/")[:-1]
+    return tuple("/".join(folders[:end]) + "/__init__.py" for end in range(len(folders), 1, -1))
 
 
 def present(root, files):
@@ -66,9 +73,12 @@ def present(root, files):
     def found(file):
         return (root / file).glob("*.py") if file in FOLDERS else (root / file,)
 
-    read = {path for file in files for path in found(file) if not file.startswith(("build/", "core/", "projects/")) or os.path.lexists(path)}
+    def gone(file):    # a schema or another data file leaves no old name behind
+        return not file.endswith(".py") and not os.path.lexists(root / file) and any((root / new).is_file() for new in places(file)[1:] if new not in FOLDERS)
+
+    read = {path for file in files for path in found(file) if not (file.startswith(("build/", "core/", "projects/")) or gone(file)) or os.path.lexists(path)}
     forwards = {path.relative_to(root).as_posix(): target for path in read if (target := forward(path))}
-    packages = {file for file in forwards if (root / _package(file)).is_file()}
+    packages = {file for file in forwards if (root / file).with_name("__init__.py").is_file()}
     return sorted(read | {root / file for file in behind(forwards, packages)})
 
 
@@ -86,7 +96,7 @@ def behind(forwards, packages):
             raise FileNotFoundError(f"{old} moved to a place that no list names: {new}")
         needed.add(new)
         if new.startswith("build/"):
-            needed.update((BUILD[0], *([_package(new)] if old in packages else [])))
+            needed.update((BUILD[0], *(_packages(new) if old in packages else ())))
     return needed
 
 
@@ -128,10 +138,14 @@ def _code(root, tip, files):
         return not (Path(name).name.startswith("test_") or
                     name.startswith(tuple(folder + "/pairs" for folder in FOLDERS)) and PAIR_FILES[1] not in files)
 
+    def read(name):    # as `present` reads a listed folder: the Python files in it and nothing below
+        folder = next((folder for folder in FOLDERS if name.startswith(folder + "/")), None)
+        return name in files or not folder or name.endswith(".py") and name.rpartition("/")[0] == folder
+
     landed = {}
     for row in _git(root, "ls-tree", "-r", tip, "--", *files).splitlines():
         details, name = row.split("\t", 1)
-        if relevant(name) and (name.endswith((".py", ".toml", ".json")) or name in PAIR_FILES):
+        if relevant(name) and read(name) and (name.endswith((".py", ".toml", ".json")) or name in PAIR_FILES):
             landed[name] = details.split()[2]
     try:
         local = {(item.relative_to(root)).as_posix(): git_objects.git_blob_id(item.read_bytes(), len(tip))

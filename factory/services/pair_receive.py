@@ -155,7 +155,7 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
         except FAILED:
             gaps.append("queue-receipts")
     if availability is not None and me.role == "watcher":
-        from . import pair_merges
+        from factory.services import pair_merges
         try:
             extra["merges"] = pair_merges.requests(room, me)
         except FAILED:

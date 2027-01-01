@@ -32,10 +32,11 @@ TOOLS = {
     "events": ("engine/python/itl_events.py", "ITL_EVENT_START"),
 }
 CLIENT_MODULE = "factory/clients/agent_client.py"
+CLIENT_PLACE = "build/orchestration/clients/agent_client.py"    # where its move puts it (build/libs/layout.py)
 EVENTS = TOOLS["events"][0]
 RECORDERS = {f"llm-dlc/tools/{name}.py": f"build/observability/recording/{name}.py"
              for name in ("loop_events", "claude_events", "client_events", "observation_roster")}
-WORKER_SOURCES = [path for path, _ in TOOLS.values()] + [CLIENT_MODULE, "core/" + EVENTS]
+WORKER_SOURCES = [path for path, _ in TOOLS.values()] + [CLIENT_MODULE, CLIENT_PLACE, "core/" + EVENTS]
 WORKER_SOURCES.extend(RECORDERS[TOOLS[name][0]] for name in ("compactions", "claude"))
 
 
@@ -108,6 +109,8 @@ def missing_tools(read_source):
         # The loop launches the same script in both layouts. Older workers implement it there.
         if name == "clients" and b"from factory.clients import agent_client" in source:
             source = read_source(CLIENT_MODULE) if b"agent_client.main(" in source else b""
+            if source.startswith(f'"""Moved to {CLIENT_PLACE}.'.encode()):
+                source = read_source(CLIENT_PLACE)
         # After the engine's move the worker still imports the old name. It records only if that name leads to the code.
         if name == "events" and source.startswith(f'"""Moved to core/{EVENTS}.'.encode()):
             source = read_source("core/" + EVENTS)

@@ -12,13 +12,13 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, instructions, require, verify_selection
-from .dispatch_clients import NotStarted
-from . import dispatch_line as line, dispatch_history as history, dispatch_standing as standing
+from factory.services.dispatch_clients import NotStarted
+from factory.services import dispatch_line as line, dispatch_history as history, dispatch_standing as standing
 from factory.rules.pair_dispatch import landed
 from factory.rules import blanket as blanket_rules
-from . import dispatch_blanket as blanket, dispatch_blanket_limits as window_limits
-from . import dispatch_close as closing
-from .pair_dispatch import CONTROL, event, guards, intake, recipient_moving, roster, slot, still_current
+from factory.services import dispatch_blanket as blanket, dispatch_blanket_limits as window_limits
+from factory.services import dispatch_close as closing
+from factory.services.pair_dispatch import CONTROL, event, guards, intake, recipient_moving, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
 AWAITING_DELIVERY = {"pending", "attempting"}
@@ -49,7 +49,7 @@ def reconcile(operation, *, reader=False):
                     if coordinate and exc.reason == "headMoved":
                         # The first read can itself be the offer. Keep the head
                         # check and start again with a fresh ticket inside the lock.
-                        from .dispatch_recipient import retrying
+                        from factory.services.dispatch_recipient import retrying
                         retry.enter_context(retrying(self.d))
                         coordinate = False
     return run
@@ -117,14 +117,14 @@ class Deliveries:
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
         if approval["kind"] == "DispatchQueueApproval":
-            from .queue_authority import verify_assignment
+            from factory.services.queue_authority import verify_assignment
             manifest = verify_assignment(self.d, payload, proof, data["selection"])
         elif approval["kind"] == blanket_rules.APPROVAL:
             manifest = blanket.verify_message(self.d, payload, proof, data["grant"])
         elif approval["kind"] == history.APPROVAL:
             manifest = standing.verify(self.d, payload, proof, data["grant"])
         elif proof.startswith(b"{"):
-            from .dispatch_groups import verify
+            from factory.services.dispatch_groups import verify
             manifest = verify(self.d, payload, proof)
         else:
             manifest = self.d.verifier.verify(payload, proof)
@@ -187,7 +187,7 @@ class Deliveries:
                                         "read" if actor else "offer"))
         pending = command["state"] in AWAITING_DELIVERY
         if "chat" in m and pending:
-            from .dispatch_permission import active
+            from factory.services.dispatch_permission import active
             checks.extend(active(self.d, m["chat"])[1])
         if "standing" in m:
             checks.extend(standing.gate(self.d, m, batch, seat, command["state"], collecting=actor is not None))
@@ -210,7 +210,7 @@ class Deliveries:
 
     def stop(self, *, stopped=True):
         if not self.d.verifier.rehearsal:
-            from .dispatch_signing import terminal
+            from factory.services.dispatch_signing import terminal
             terminal()
         state, generation = self.work.value(CONTROL)
         if bool(state) != stopped:
@@ -272,7 +272,7 @@ class Deliveries:
             return None
         if route == "paste":
             # An inbox wait can start after the sender's status lookup.
-            from .dispatch_recipient import collection
+            from factory.services.dispatch_recipient import collection
             if collection(self.d, ticket.seat["owner"]):
                 return None
         result = self.transition(ticket, "attempting", SERVICE, destination=destination)
@@ -339,8 +339,8 @@ class Deliveries:
             if t.state == "read":
                 self.transition(t, "acknowledged", actor)
             return "Acknowledged " + delivery
-        from .dispatch_pages import copies
-        from .dispatch_permission import utc
+        from factory.services.dispatch_pages import copies
+        from factory.services.dispatch_permission import utc
         pages = copies(self.d, t.document, t.seat["name"])
         if (gate := intake(self.d)) and "standing" not in t.document:
             proposal = self.d.proposal(t.document["draft"])
@@ -387,7 +387,7 @@ class Deliveries:
         limit = 28800 if agy else 300
         require(type(seconds) is int and 0 <= seconds <= limit, f"wait from 0 to {limit} seconds")
         if agy and seconds:
-            from .dispatch_recipient import waiting, woke
+            from factory.services.dispatch_recipient import waiting, woke
             with waiting(self.d, actor) as fd:
                 found = self._inbox(actor, seconds, include_read=True, interval=5)
                 if found:
@@ -455,7 +455,7 @@ class Deliveries:
             availability = "open"
         permission_closed = False
         if availability == "open" and "chat" in m:
-            from .dispatch_permission import active as active_permission
+            from factory.services.dispatch_permission import active as active_permission
             try:
                 active_permission(self.d, m["chat"])
             except Problem:
@@ -530,7 +530,7 @@ class Deliveries:
                     valid = "awaiting landing"
                 extra = dict(section=index, landed=required, missing=absent)
             if seat["route"] == "paste" and valid == "open" and last in ("waiting", "offered", "read"):
-                from .dispatch_recipient import collection
+                from factory.services.dispatch_recipient import collection
                 hint = collection(self.d, seat["owner"])
                 if hint:
                     extra[hint] = True

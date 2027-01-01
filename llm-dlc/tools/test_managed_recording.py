@@ -108,6 +108,15 @@ class Recording(unittest.TestCase):
         client.unlink()
         client.write_text("observed_launch")
         self.assertEqual(m.capabilities(self.root), [])
+        moved = self.root / m.CLIENT_PLACE
+        moved.parent.mkdir(parents=True)
+        for place, text, missing in ((m.CLIENT_PLACE, "observed_launch", []), (m.CLIENT_PLACE, "", ["clients"]),
+                                     ("build/elsewhere/agent_client.py", "observed_launch", ["clients"])):
+            with self.subTest(place=place, text=text):
+                client.write_text(f'"""Moved to {place}. This file keeps the old name working."""\n')
+                moved.write_text(text)
+                self.assertEqual(m.capabilities(self.root), missing)
+        client.write_text("observed_launch")
         rel, marker = m.TOOLS["compactions"]
         target = self.root / m.RECORDERS[rel]
         target.parent.mkdir(parents=True, exist_ok=True)

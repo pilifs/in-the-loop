@@ -12,12 +12,12 @@ from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical, decode, identity, require
-from . import dispatch_approval, dispatch_signing, selection_ledger
-from .dispatch_clients import Programs
-from .dispatch_files import Vault
-from .pair_dispatch import Dispatch
-from .planning_selection import Desk, Verifier
-from .selection_review import Operator
+from factory.services import dispatch_approval, dispatch_signing, selection_ledger
+from factory.services.dispatch_clients import Programs
+from factory.services.dispatch_files import Vault
+from factory.services.pair_dispatch import Dispatch
+from factory.services.planning_selection import Desk, Verifier
+from factory.services.selection_review import Operator
 
 VERSION = "pairs.queue-trial/1"
 ENROLLMENT = "planning/queue/installation"
@@ -139,7 +139,7 @@ class _Review:
         dispatch_approval.display("Disposable planning selection · inspect the scope and exclusions before signing.")
         document = decode(preview.encode())["document"]
         if document["action"] == "queue":
-            from .dispatch_permission import utc
+            from factory.services.dispatch_permission import utc
             facts = document["facts"]
             terms = facts["authority"]
             eligible = sum(not m["hold"] for m in facts["members"])
@@ -169,7 +169,7 @@ class _Review:
 
 def connect(service, trial):
     """Called after the bundled reader has checked its location, public pin and activation."""
-    from .planning_dispatch import Gate
+    from factory.services.planning_dispatch import Gate
     work = QueueJournal(service, trial)
     top = work.root.parent
     d = Dispatch(work, service.vault, key([VERSION, work.context]), service.verifier, clock=work.clock)
