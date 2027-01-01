@@ -14,7 +14,7 @@ today and for a reader of a result written before these blocks were kept (`deriv
     `partial`, `not-run`, `unknown`. And `queue`, when the job's moments before its start were recorded
     (jobs/job_times.py): when it was written, announced, first seen by a runner and admitted, and each span.
 
-The domain conclusion (a checker's verdict) is the workload's (`conclusion` in jobs/workloads/), and capture,
+The domain conclusion (a checker's verdict) is the workload's (`conclusion` in build/jobs/workloads/), and capture,
 collection, application and hooks are recorded by the steps that do them (`originals`, `collected`).
 
 Standard library only.

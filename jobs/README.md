@@ -3,7 +3,8 @@
 For registered allocations, operator lookup and reversible release, see [proof storage](storage.md).
 
 Work that should not run in an agent's session is described as a **job**, committed, and run later by a runner
-under limits: a proof, a build, a test run, a dependency resolution. This folder holds the pipeline's shared code.
+under limits: a proof, a build, a test run, a dependency resolution. The pipeline's code is in [`build/jobs/`](../build/jobs/pipeline.py).
+Every command and import keeps its name in this folder, which also holds the schemas, the guides and the tests.
 The records it reads and writes are where they have always been, under [`verification/`](../verification/README.md):
 `verification/jobs` (specifications) and `verification/results` (receipts), found by job id through
 [`verification/layout.py`](../verification/layout.py). Nothing recorded there is moved.
@@ -13,7 +14,7 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | File | What it is |
 |---|---|
 | [`pipeline.py`](pipeline.py) | the one implementation of admission, claiming, execution, collection and reporting, and every command. It was `verification/pipeline.py` until 2026-11-27, and that path is still an entry point that runs this file, so every command a job, a hook or a note names keeps working |
-| [`workloads/`](workloads) | what a kind of work means: [`generic.py`](../build/jobs/workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](../projects/java-proof-workflow/workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
+| [`workloads/`](../build/jobs/workloads/generic.py) | what a kind of work means: [`generic.py`](../build/jobs/workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](../projects/java-proof-workflow/workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
 | [`schema/job.schema.json`](schema/job.schema.json), [`schema/result.schema.json`](schema/result.schema.json) | the second job format, `itl-job/v2` (a purpose, a workload, labels, prerequisites, a permitted environment, required outputs, what a step promises), and its result, `itl-job-result/v2` |
 | [`schema/job-format.json`](schema/job-format.json) | the levels of the job format (`itl-job-format/v1`): the level this checkout's code reads, and the level each word added since the first came with ([below](#the-job-format-has-levels-and-the-runner-records-its-code)); [`test_view.py`](test_view.py) holds every word of both job schemas to it |
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
@@ -138,9 +139,9 @@ built tool, and running a command before the steps under the runner's limits. A 
 permission to fetch. What an adapter needs beyond that is a new field there, with its reason. The checks that decide over
 the machine stay in the runner, among them who may start a release rehearsal.
 
-**The runner works without the Java project.** The [table of folders](../build/libs/layout.py) names the modules of this folder that belong to
+**The runner works without the Java project.** The [table of folders](../build/libs/layout.py) names the modules that belong to
 it (`JAVA_JOBS`). The runner imports one of them, the reader of registered project inputs, and a job that needs it waits where it is missing. The
-project's adapter may lie here or at its planned place in `projects/`. [One test](test_runner_alone.py) runs the real commands with all
+project's adapter may lie with the runner's or at its planned place in `projects/`. [One test](test_runner_alone.py) runs the real commands with all
 of this left out.
 
 A checkout can lack an adapter, or hold one that can't be loaded. Its jobs then wait, and `status` says why. Everything else goes on, up to the commit of

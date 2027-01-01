@@ -613,7 +613,7 @@ def submitting_run(cgroup: str = "/proc/self/cgroup") -> str | None:
     return m[1] if m else None
 
 
-# Workloads: what a kind of work means (jobs/workloads/NAME.py). The pipeline owns the rest.
+# Workloads: what a kind of work means (build/jobs/workloads/NAME.py). The pipeline owns the rest.
 
 FIRST_FORMAT_WORKLOAD = "verification"   # every job of verification-job/v1 is the verification workload's
 _WORKLOADS = {}
@@ -1691,7 +1691,7 @@ def rehearsal_hold(job):
     # The earlier jobs asked an isolated export to open the host checkout.
     if job.get("case") == "event-driven-commits" and workload_name(job) == "generic":
         if (adapter := workload("release_rehearsal")) is None:
-            return "without jobs/workloads/release_rehearsal.py nothing says whether this is a legacy rehearsal"
+            return "without build/jobs/workloads/release_rehearsal.py nothing says whether this is a legacy rehearsal"
         if any(isinstance(s, dict) and adapter.COMMAND.fullmatch(str(s.get("run"))) for s in job.get("steps") or []):
             return "legacy rehearsal requires a replacement with the release_rehearsal workload"
 
@@ -1708,7 +1708,7 @@ def admit_rehearsal(args, isolation):
     if not re.fullmatch(r"\d{8}-\d{6}-[a-z0-9][a-z0-9-]{0,60}", ident):
         raise SystemExit("expected one rehearsal job ID")
     if (adapter := workload("release_rehearsal")) is None:
-        raise SystemExit("this checkout has no jobs/workloads/release_rehearsal.py")
+        raise SystemExit("this checkout has no build/jobs/workloads/release_rehearsal.py")
     tip = default_rev()
     root = run_quiet(["jj", "--ignore-working-copy", "workspace", "root", "--name", "default"], cwd=CODE)
     if (root.returncode or not root.stdout.strip() or Path(root.stdout.strip()).resolve() != CODE
@@ -7830,7 +7830,7 @@ def main(argv=None):
     second = p.add_argument_group("a job of the second format (itl-job/v2, jobs/schema/job.schema.json)",
                                   "Asked for by --purpose. Anything a job can say that has no flag here is said in a file (--from-file).")
     second.add_argument("--purpose", choices=PURPOSES, help="what kind of work it is; says how its result is read")
-    second.add_argument("--workload", help="the adapter that knows what the steps mean (jobs/workloads/NAME.py; default generic)")
+    second.add_argument("--workload", help="the adapter that knows what the steps mean (build/jobs/workloads/NAME.py; default generic)")
     second.add_argument("--label", action="append", metavar="KEY:VALUE", help="what it is about, for grouping: project:NAME, tool:NAME, ...; repeatable")
     second.add_argument("--case", help="the case it belongs to, as its batch or brief names it")
     second.add_argument("--needs", action="append", metavar="JOB", help="a job that must have a fulfilled result first; repeatable")

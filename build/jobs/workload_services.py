@@ -1,4 +1,4 @@
-"""What the runner gives a job type (jobs/workloads/NAME.py). Nothing else of the pipeline reaches one.
+"""What the runner gives a job type (build/jobs/workloads/NAME.py). Nothing else of the pipeline reaches one.
 
 A job type knows what its commands mean. The runner keeps what decides over the machine: limits, permissions, the sandbox, how a
 command is run and stopped, and the record. So a job type asks here, and a new need becomes a field with its reason, which a

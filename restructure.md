@@ -84,10 +84,10 @@ or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-r
 | A1.4 | Done | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | LAB and la-r · `lab-q277` · `1dd06b329f` · [moved files](projects/pelican-swarm-benchmark/README.md) |
 | A1.5 | Done | A1.4 | Rehearse and move [discovery](projects/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | LAB and la-r · `lab-q277` · `72fb373594` · [moved files](projects/discovery/README.md), the pinned packets stay |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | LAB and la-r · Q265 · `b3c07315b742` · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
-| A2 | Active | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](build/libs/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | LAB and la-r · `lab-q277` |
+| A2 | Done | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](build/libs/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | LAB and la-r · `lab-q277` · A2.1 to A2.4 are on the line · [what stays in `jobs/`](#a24-the-runner-moves-and-hands-over) |
 | A2.2 | Done | A2.1 | [Let the runner work without the Java project](#a22-the-runner-without-the-java-project), in today's layout. Name its modules in the table, and find its adapter at either place. | LAB and la-r, `lab-q277` · `cdb20e645379` · [the real commands without any Java file or JDK](jobs/test_runner_alone.py), with a generic job, a proof that waits and a receipt of the first format |
 | A2.3 | Done | A2.2 | [Move the Java side of `jobs/`](#a23-the-java-side-moves-and-its-keys-stay) to `projects/java-proof-workflow/workloads/`. Keep the old commands and the keys of prepared tasks. | LAB and la-r, `lab-q277` · `951e578abadc` · [rehearsal](factory/services/rehearse_workloads.py) on the commit of the move · two modules and the profiles stay for A3 |
-| A2.4 | Active | A2.3, H1.5 | [Prepare the runner for `build/jobs/`](#a24-what-the-runners-own-move-needs), then move it in a commit of its own. Keep the old commands, and let a running runner hand over. | LAB and la-r, `lab-q277` · `build/` is a package since H1.5 · installed services stay with the operator |
+| A2.4 | Done | A2.3, H1.5 | [Prepare the runner for `build/jobs/`](#a24-the-runner-moves-and-hands-over), then move it in a commit of its own. Keep the old commands, and let a running runner hand over. | LAB and la-r · `lab-q277` · `9a118f48f599` and `52d482417235` · [rehearsal](factory/services/rehearse_runner.py) with a stand-in runner · installed services stay with the operator |
 | A3 | Blocked | — | The checker, the examples and the Java workflow have a [plan of their own](java-proof-restructure.md). | On hold since 1 January 2027 · starts only when Filip says so |
 | A3.1 | Done | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | `b399862724ca` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) |
 | H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · H1.1 to H1.6 are on the line, H1.7 to H1.9 follow |
@@ -438,22 +438,24 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 - **Two modules stay in `jobs/` until A3:** [`lean`](jobs/lean.py) and [`project_inputs`](jobs/project_inputs.py). Their bytes at that path are in the work keys of registered
   proofs. A forward in their place would make finished evidence look out of date. Their move needs a key that reads both places.
 - **The [profiles](jobs/profiles/README.md) stay too.** Requests, records and proposals name them by path, and the queue reads them there.
-- The tests of the moved modules stay beside the runner's tests, whose fixtures they share. They move with A2.4.
+- The tests of the moved modules stay beside the runner's tests, whose fixtures they share. They stay in `jobs/` for now.
 - The adapter left no old name. The runner finds it, and nothing else loaded it by its path.
 - **A copy that takes `jobs/` needs the project's folder too.** Three copies lacked it: the metrics pages, the workflow replay and the rehearsals
   of the folders still to move. [A test](factory/test_service_places.py) compares four such lists with the old names.
 
-#### A2.4: what the runner's own move needs
+#### A2.4: the runner moves and hands over
 
-A trial in a throwaway copy of `8283a08604f1` moved the 60 modules of the runner to `build/jobs/` and left ordinary old names. 14 of them no longer
-loaded, and five more loaded twice when the new name came first. So prepare these readers in today's layout first, as H1.3 did for the checks:
+59 modules, three job types and the storage policy are in [`build/jobs/`](build/jobs/pipeline.py). Every old name in `jobs/` stays, as a command and as an import.
 
-- **The checkout.** Thirteen modules count the folders above them to find it, the engine's client or the tools.
-- **One identity.** [`pipeline`](jobs/pipeline.py) loads its parts by path under names of their own, and the same files are also imported by bare name.
-  [`attempts`](jobs/attempts.py), [`batch`](jobs/batch.py), [`evidence`](jobs/evidence.py) and [`readiness`](jobs/readiness.py) put their own folder on the search path. An old name that is loaded by path
-  gives an empty module, which [`verification/pipeline.py`](verification/pipeline.py) and [`sync.py`](factory/older/sync.py) would meet.
-- **Lists of exact files.** The [follower](factory/operational/revision.py) names 22 modules of `jobs/`, and its `PLACES` needs them.
-- **Services.** The units in `jobs/systemd/` start old names, which stay. The installed copy and its services change only when the operator installs again.
+- **The readers came first.** A trial of `8283a08604f1` lost 14 modules and loaded five twice. They counted the folders above them, or put their own
+  folder on the search path. Now each finds the checkout from either place and asks for its neighbours by the one name in `jobs/`.
+- **An old name that is loaded by its path gives an empty module.** So a program that opens a runner file follows the old name to the file behind it.
+- **A running runner hands over by itself.** It sees the new code after a landing, waits until nothing runs, and becomes that code as the same process. It starts again
+  by its public name `jobs/pipeline.py`, by which the memory limiter knows it. Taking the move back works the same way.
+- **What stays in `jobs/`.** [`archives`](jobs/archives.py), [`lean`](jobs/lean.py) and [`project_inputs`](jobs/project_inputs.py), whose content is in the keys of prepared tasks and registered proofs.
+  The [schemas](jobs/schema/job-format.json), because a runner of an older line reads the level of the job format there, and a data file leaves no old name behind.
+  The units in `jobs/systemd/`, the guides, the profiles and the tests.
+- **Services.** The units start old names. The installed copy changes only when the operator installs again.
 
 ### Planning
 

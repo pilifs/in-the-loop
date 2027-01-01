@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:58:43.183Z",
-  "duration_seconds": 824517,
+  "ended": "2027-01-01T21:03:39.797Z",
+  "duration_seconds": 824814,
   "stats": {
     "turns": 166,
-    "api_calls": 3190,
-    "tool_calls": 4095,
+    "api_calls": 3194,
+    "tool_calls": 4100,
     "tool_errors": 55,
     "compactions": 34,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6806,
-      "output_tokens": 5181579,
-      "cache_read_input_tokens": 1036145788,
-      "cache_creation_input_tokens": 18105119
+      "input_tokens": 6814,
+      "output_tokens": 5188511,
+      "cache_read_input_tokens": 1038303313,
+      "cache_creation_input_tokens": 18119668
     }
   },
   "tools": {
-    "Bash": 4014,
+    "Bash": 4019,
     "TaskStop": 29,
     "ToolSearch": 22,
     "SendMessage": 11,
@@ -528,24 +528,24 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:58:43.183Z",
+      "ended": "2027-01-01T21:03:39.797Z",
       "turns": 0,
-      "api_calls": 108,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 228,
-        "output_tokens": 133750,
-        "cache_read_input_tokens": 36791631,
-        "cache_creation_input_tokens": 513346
+        "input_tokens": 236,
+        "output_tokens": 140682,
+        "cache_read_input_tokens": 38949156,
+        "cache_creation_input_tokens": 527895
       },
-      "peak_context_tokens": 534897
+      "peak_context_tokens": 549446
     }
   ],
   "log": {
-    "sha256": "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3",
-    "bytes": 39374886,
-    "lines": 32785,
+    "sha256": "e0f196d0c007a91d4da4631a6c2c76b5d8c76c0531c46507431a5bb21d9b54da",
+    "bytes": 39421484,
+    "lines": 32823,
     "gzip_bytes": null,
-    "cutId": "197484cdf96911510f579426353bcc58209f5f498aa540ad37de41037ca97528",
+    "cutId": "74724b258032b95e670d6592a0fc59262ebe02002f782f27d7717df2aa49e477",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2774,6 +2774,14 @@
       "summary": "Move the job runner to build/jobs",
       "body": "59 modules, three job types and the storage policy, with unchanged bytes. Every old name and command in jobs/ stays. The schemas, units, guides, profiles and tests stay in jobs/, and so do archives, lean and project_inputs, whose content is in the keys of prepared tasks and registered proofs. Job specifications, results and records don't move.\n\nA rehearsal comes with it: python3 factory/services/rehearse_move.py jobs. It compares the bytes, the keys of all committed setups, both names of each module and the commands. A stand-in runner lives through the landing in a throwaway repository. It hands over by itself as the same process, finishes the job it was running on the old code and runs the next one on the new code. It finds jobs of both formats by ID and hands over again when the move is taken back.\n\nThe table of moves now finds lessons and tests of the runner under both names. One saved answer changes with it, because that list had no row for verification/layout.py.\n\nNobody started or restarted the real runner, a service or a queued job.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3"
+    },
+    {
+      "change_id": "wpkymnnnwvxqkqvxvnukqkkvnprwstny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the job runner is now",
+      "body": "The plan has A2.4 and A2 as done, with what stays in jobs/ and why. The guide of the runner, the page of the rehearsals and five messages name the new folder.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e0f196d0c007a91d4da4631a6c2c76b5d8c76c0531c46507431a5bb21d9b54da"
     }
   ],
   "logs": {
@@ -4934,6 +4942,15 @@
       "lines": 32785,
       "gzip_bytes": null,
       "cutId": "197484cdf96911510f579426353bcc58209f5f498aa540ad37de41037ca97528",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e0f196d0c007a91d4da4631a6c2c76b5d8c76c0531c46507431a5bb21d9b54da": {
+      "url": null,
+      "bytes": 39421484,
+      "lines": 32823,
+      "gzip_bytes": null,
+      "cutId": "74724b258032b95e670d6592a0fc59262ebe02002f782f27d7717df2aa49e477",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -1192,7 +1192,7 @@ def authorise(url: str, allow: list[str], local_ok: bool = True, local: list | N
 
 def lists_in_force(allow, rule: dict, replace: dict) -> tuple[dict, str]:
     """What `authorise` looks at beside the address and the operation, and its digest. These settings change outside Git. A receipt
-    names the digest under `resolvedBy`, and the runner keeps each version (jobs/workloads/resolution.py)."""
+    names the digest under `resolvedBy`, and the runner keeps each version (build/jobs/workloads/resolution.py)."""
     lists = {"allow": list(allow), "local": list(rule["local"]), "unlisted": rule["unlisted"],
              "replace": {str(k).rstrip("/") + "/": str(v) for k, v in replace.items()}}
     return lists, hashlib.sha256(json.dumps(lists, sort_keys=True).encode()).hexdigest()
