@@ -266,6 +266,24 @@ class Decisions(unittest.TestCase):
         self.assertTrue(d.replay(base, base | {CALLER: "from projects import run_review"})["ok"])
         self.assertTrue(d.replay(base, base | {"factory/commands/test_compat.py": "from loops import run_review"})["ok"])
 
+    # guards: esc-cde7fdad113343e386b970ace90f8154
+    def test_a_folder_without_an_area_is_held_to_the_rules_for_production(self):
+        root = Path(__file__).resolve().parents[1]
+        rule = "build/checks/deprecations/llm-dlc-tools-moved-forwarders.json"
+        before = {rule: (root / rule).read_text(), "build/libs/area_map.py": (root / "build/libs/area_map.py").read_text()}
+        for target in json.loads(before[rule])["targets"]["files"]:
+            before.setdefault(target, "")
+        for path, ok in (("build/landing/more.py", False), ("build/landing/new/more.py", False), ("build/publication/new/more.py", False),
+                         ("build/observability/new/deep/more.py", False), ("build/orchestration/pairs/new/more.py", False), ("factory/unknown/more.py", False),
+                         ("build/landing/new/test_more.py", True), ("jobs/fixtures/more.py", True), ("verification/projects/one/more.py", True), ("briefs/more.py", True)):
+            with self.subTest(path):
+                result = d.replay(before, before | {path: "import queue_state\n"})
+                self.assertEqual(result["ok"], ok, [row["message"] for row in result["findings"]])
+        # An existing use stays as it is, and one that loses its area is no new freedom either.
+        old = before | {"build/landing/new/more.py": "import queue_state\n"}
+        self.assertTrue(d.replay(old, old | {"build/landing/new/more.py": "import queue_state\n# edited\n"})["ok"])
+        self.assertFalse(d.replay(old, old | {"build/landing/new/more.py": "import queue_state\nimport queue_keeping\n"})["ok"])
+
     def test_a_second_move_keeps_an_old_tool_name_closed_and_the_new_names_open(self):
         root = Path(__file__).resolve().parents[1]
         rule = "build/checks/deprecations/llm-dlc-tools-moved-forwarders.json"

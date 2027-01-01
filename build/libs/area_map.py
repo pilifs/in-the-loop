@@ -75,6 +75,9 @@ PREFIXES = tuple(root + "/" for root in RECURSIVE)
 TEST_SUPPORT = ("jobs/fixtures", "build/checks/fixtures")
 
 
+UNOWNED = "no area yet"    # what the deprecation check calls production code in a folder without an entry
+
+
 def test_support(folder):
     return any(folder == root or folder.startswith(root + "/") for root in TEST_SUPPORT)
 

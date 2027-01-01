@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from . import deprecation_rules as policy, retirement
+from . import area_map, deprecation_rules as policy, retirement
 from .dependencies import MAP as MAP, MAPS, RULES, VERSION, Tree, is_rule, parsed, pinned, snapshot
 from .git_pinned import GitPinned
 
@@ -31,7 +31,8 @@ def advice(rule, path, message, stop=False, **more):
 
 
 def applicable(rule, caller, area):
-    return (("callers" not in rule or policy.matches(rule["callers"], caller, area))
+    """Production code without an area is held to every rule that selects its callers by area."""
+    return (("callers" not in rule or policy.matches(rule["callers"], caller, area) or area == area_map.UNOWNED and "areas" in rule["callers"])
             and not policy.matches(rule.get("visibleTo", {}), caller, area))
 
 
@@ -117,8 +118,8 @@ def compare_rule(result, old, new, rule, changed, previous, current, cold):
     scope = old.python | new.python if expand else changed
 
     def in_scope(p):
-        return (applicable(rule, p, new.areas.get(p)) or
-                applicable(rule, p, old.area(p)) and (p in old.paths or remapped))
+        return (applicable(rule, p, new.standing(p)) or
+                applicable(rule, p, old.standing(p) if p in old.paths else old.area(p)) and (p in old.paths or remapped))
 
     callers = {p for p in scope if p.endswith(".py") and in_scope(p)}
     # A link is a tracked entry, never Python source in the tree it points at.
@@ -134,7 +135,7 @@ def compare_rule(result, old, new, rule, changed, previous, current, cold):
         prior = uses(old, rule, before, batch, gaps)
         # Moving an existing caller into a restricted area creates dependencies too.
         if "areas" in rule.get("callers", {}) or "areas" in rule.get("visibleTo", {}):
-            prior = {k: v for k, v in prior.items() if applicable(rule, k[0], old.areas.get(k[0]))}
+            prior = {k: v for k, v in prior.items() if applicable(rule, k[0], old.standing(k[0]))}
         final = uses(new, rule, after | before, batch, gaps)
         for key, locations in final.items():
             extra = locations[len(prior.get(key, ())):]

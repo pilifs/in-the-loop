@@ -203,7 +203,8 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
 
 
 def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
-    """The links to an area that comes later. A module that nobody has given an area is left out: the test names it."""
+    """The links to an area that comes later. A link to or from a module without an area is left out. So always ask `modules` for those too,
+    as the border tests and the rehearsal of a move do. Once such a module has an area, its links count here."""
     rank = {area: n for n, area in enumerate(AREAS)}
     areas, edges = _graph(root)
     return {(a, b) for a, b in edges if areas[a] and areas[b] and rank[areas[a]] < rank[areas[b]]}

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -253,6 +254,23 @@ class Rehearsal(unittest.TestCase):
                 conflicts.append(path.relative_to(ROOT).as_posix())
         self.assertEqual(conflicts, [])
 
+
+
+class NoOwner(unittest.TestCase):
+    # guards: esc-79f474094e2b4bb5a2dc8c7e67fe0aaf
+    def test_a_forbidden_link_into_a_folder_without_an_owner_is_stopped_by_one_check_or_the_other(self):
+        """test_borders.py asks this checkout both questions, and it runs whole with every change."""
+        for folder in ("build/landing/new", "build/observability/new", "build/publication/new", "build/orchestration/new", "build/orchestration/pairs/new"):
+            with self.subTest(folder), tempfile.TemporaryDirectory() as tmp:
+                name, user = folder.replace("/", ".") + ".reader", "build.libs.refs"
+                for path, text in (("build/libs/refs.py", f"from {folder.replace('/', '.')} import reader\n"), (f"{folder}/reader.py", "")):
+                    (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / path).write_text(text)
+                self.assertEqual([who for who, (area, _) in borders.modules(Path(tmp)).items() if area is None], [name])
+                self.assertEqual((borders.links(Path(tmp)), borders.wrong(Path(tmp))), ({(user, name)}, set()))
+                with patch.dict(borders.FOLDERS, {folder: "commands"}):    # the entry that the first check asks for uncovers the link
+                    self.assertEqual([who for who, (area, _) in borders.modules(Path(tmp)).items() if area is None], [])
+                    self.assertEqual(borders.wrong(Path(tmp)), {(user, name)})
 
 
 class TestSupport(unittest.TestCase):

@@ -1,0 +1,46 @@
+{
+  "id": "esc-79f474094e2b4bb5a2dc8c7e67fe0aaf",
+  "date": "2027-01-01",
+  "head": "06fa742389793eb01b409e5036881557ac4d7f42",
+  "firstFailure": "06fa742389793eb01b409e5036881557ac4d7f42",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Border check",
+  "paths": [
+    "build/libs/area_map.py",
+    "factory/test_borders.py"
+  ],
+  "evidence": "factory/README.md#the-areas-behind-the-commands",
+  "symptom": "Once build/landing stopped passing on its area, a test no longer saw a forbidden link into the made-up folder build/landing/nested. The watcher's run of test_borders.py failed in one of 18 tests.",
+  "expected": "A forbidden link into a new folder is stopped, either as a link or because the folder has no owner.",
+  "invariant": "A module without an area never passes the border tests, whatever links to it.",
+  "cause": "A link to a module without an area is left out of the forbidden links, and the made-up folder had lost its area.",
+  "miss": "test left out",
+  "whyMissed": "I could not run test_borders.py under the quick-only rule and said so, but did not look for other made-up folders below the three parents.",
+  "lesson": "When a folder stops passing on its area, search the tests for made-up folders below it.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard and test_borders.py pass on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#the-areas-behind-the-commands",
+    "failure": "With build/landing strict, the forbidden link into the made-up folder was no longer listed as a link.",
+    "fixed": "The made-up folder has an entry and the link is listed before and after the move. A test holds a missing owner and a forbidden link at once in five folders."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_layout.py::NoOwner.test_a_forbidden_link_into_a_folder_without_an_owner_is_stopped_by_one_check_or_the_other",
+      "strategy": "deterministic test",
+      "claim": "In five folders a forbidden link into a new one is stopped because the folder has no owner, and as a link once it has one.",
+      "control": "With an entry no module is without an area.",
+      "reason": "It asks both questions about the same made-up files.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#the-areas-behind-the-commands"
+      }
+    }
+  ]
+}

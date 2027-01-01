@@ -256,6 +256,7 @@ class Borders(unittest.TestCase):
                     self.assertIn((caller, alias, entry), {(r["caller"], r.get("alias"), r.get("target")) for r in users})
 
     # guards: esc-3f1b6e35c37047e28860bed4013871c2
+    @patch.dict(borders.FOLDERS, {"build/landing/nested": "landing"})    # a folder below build/landing needs an entry of its own
     def test_preexisting_forward_preserves_the_edge_after_another_move(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

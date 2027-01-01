@@ -61,6 +61,7 @@ Use exact case, forward slashes and no globs or traversal. Symlinks are never fo
 Malformed records, duplicate keys or IDs, unknown areas and missing or circular replacements stop the check.
 Area membership follows the modules classified by [borders](borders.py) at each revision. Choose a tree
 to include tests, assets, nested packages and new files in other languages. Every matching decision applies.
+Production code in a folder without an area is held to every rule that selects callers by area, until the folder has an entry.
 
 For example, a component could make one file public and keep future helpers private.
 

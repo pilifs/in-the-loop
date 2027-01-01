@@ -1,0 +1,45 @@
+{
+  "id": "esc-cde7fdad113343e386b970ace90f8154",
+  "date": "2027-01-01",
+  "head": "53cacf2b1cb1fd9f27aa64bcbff2b85039d6c306",
+  "firstFailure": "7e69f3f7d3ad8b570df2bfcb64f59024ddc734c8",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Deprecation check",
+  "paths": [
+    "build/libs/deprecation.py"
+  ],
+  "evidence": "factory/deprecation.md#record-one-decision",
+  "symptom": "A new file build/landing/new/more.py that imported a closed tool name passed the check at admission. In build/landing itself the same import is refused.",
+  "expected": "A production file whose folder has no area yet is held to the rules for production callers.",
+  "invariant": "A missing owner never gives more freedom than any owner would.",
+  "cause": "Rules for callers are chosen by area, and a file without an area matched none of them.",
+  "miss": "missing check",
+  "whyMissed": "The border tests report a missing owner, and I took that for enough. The admission does not run them.",
+  "lesson": "Ask of every rule that goes by area what it does with a file that has none.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard and test_borders.py pass on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/deprecation.md#record-one-decision",
+    "failure": "Five folders without an entry let a new use of a closed name pass, and a further use in such a file too.",
+    "fixed": "All are refused. This checkout has no production file without an area, and the whole range from the line still passes."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_a_folder_without_an_area_is_held_to_the_rules_for_production",
+      "strategy": "deterministic test",
+      "claim": "A new use of a closed name is refused in five folders without an entry, as in build/landing itself.",
+      "control": "Tests, test support, records of a case and folders outside the production roots stay free, and an existing use can be edited.",
+      "reason": "It compares made-up revisions under the shipped rule and area map.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/deprecation.md#record-one-decision"
+      }
+    }
+  ]
+}

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T22:32:37.440Z",
-  "duration_seconds": 22699,
+  "ended": "2027-01-01T22:36:25.588Z",
+  "duration_seconds": 22927,
   "stats": {
     "turns": 25,
-    "api_calls": 430,
-    "tool_calls": 529,
+    "api_calls": 438,
+    "tool_calls": 538,
     "tool_errors": 6,
     "compactions": 3,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 974,
-      "output_tokens": 591525,
-      "cache_read_input_tokens": 144664529,
-      "cache_creation_input_tokens": 1980092
+      "input_tokens": 992,
+      "output_tokens": 607922,
+      "cache_read_input_tokens": 147762581,
+      "cache_creation_input_tokens": 2010074
     }
   },
   "tools": {
-    "Bash": 502,
+    "Bash": 511,
     "SendMessage": 14,
     "TaskStop": 5,
     "ToolSearch": 4,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2027-01-01T21:55:20.174Z",
-      "ended": "2027-01-01T22:32:37.440Z",
+      "ended": "2027-01-01T22:36:25.588Z",
       "turns": 1,
-      "api_calls": 63,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 84271,
-        "cache_read_input_tokens": 15305102,
-        "cache_creation_input_tokens": 351160
+        "input_tokens": 168,
+        "output_tokens": 100668,
+        "cache_read_input_tokens": 18403154,
+        "cache_creation_input_tokens": 381142
       },
-      "peak_context_tokens": 372713
+      "peak_context_tokens": 402693
     }
   ],
   "log": {
-    "sha256": "0f0044a77d7c08a3e9c8a28e31ca6958e3b77ca6fb50cb23b4cb926c049e680b",
-    "bytes": 5082554,
-    "lines": 4394,
+    "sha256": "19e6354ee70ebd5ae801264f4733dd4169cb82f4b702ab132deddfe2d760733b",
+    "bytes": 5171612,
+    "lines": 4474,
     "gzip_bytes": null,
-    "cutId": "221422a6d247bd51f5b4348a2ee690d70a0b8b86cd901f2e3f06b800246de78b",
+    "cutId": "3fe5d5864731c85589a4ee659c227f1954ae9a0f253fd46f0ae4fb1a068418cb",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -325,6 +325,14 @@
       "summary": "Read the syntax when checking for test support",
       "body": "The check for production code that uses test support read the source by pattern. in-r showed that it missed an import inside a function written on one line and one continued with a backslash, and that it reported a name in a comment (esc-fb11b08ba262445f88c8d5f818e42758, recorded before the repair).\n\nIt now reads the syntax of every source that mentions fixtures. Comments and docstrings don't count. A file that can't be read as Python is reported. The check also covers build/jobs/fixtures, where the job fixtures will move, and names every file that a bare name can mean when both folders have one. The exception itself is not wider.\n\nVerified with the reviewer's cases, which failed before, six affected test files and a probe of this checkout, which has no such use. test_borders.py has not run here, because it can't run under the quick-only rule.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0f0044a77d7c08a3e9c8a28e31ca6958e3b77ca6fb50cb23b4cb926c049e680b"
+    },
+    {
+      "change_id": "wlmssrlpkznymwwzqkwtkwmwtomqtpns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold files without an area to the production rules",
+      "body": "Two consequences of the stricter folders, both recorded before the repair.\n\nThe watcher found that a border test no longer saw a forbidden link into a made-up folder below build/landing (esc-79f474094e2b4bb5a2dc8c7e67fe0aaf). A link to a module without an area is left out of the forbidden links, and the same test file reports the missing owner instead. The made-up folder has an entry now and the expectation is unchanged. A new test holds both faults at once: the missing owner is reported first, and with an entry the link is.\n\nThe admission does not run the border tests. There a file in a folder without an area matched no rule that selects its callers by area, so it could use a closed tool name (esc-cde7fdad113343e386b970ace90f8154). Such a production file is now held to every one of these rules. This only refuses more. No file of this checkout is without an area.\n\nThe plan names two lists that would go blind with H2.3 and from H2.6 on, and says at R1 that old callers have to be corrected before a move.\n\nVerified with both new tests, 14 affected test files, all saved cases and the deprecation check over the whole range from the line. test_borders.py has not run here, because it can't run under the quick-only rule.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "19e6354ee70ebd5ae801264f4733dd4169cb82f4b702ab132deddfe2d760733b"
     }
   ],
   "logs": {
@@ -559,6 +567,15 @@
       "lines": 4394,
       "gzip_bytes": null,
       "cutId": "221422a6d247bd51f5b4348a2ee690d70a0b8b86cd901f2e3f06b800246de78b",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "19e6354ee70ebd5ae801264f4733dd4169cb82f4b702ab132deddfe2d760733b": {
+      "url": null,
+      "bytes": 5171612,
+      "lines": 4474,
+      "gzip_bytes": null,
+      "cutId": "3fe5d5864731c85589a4ee659c227f1954ae9a0f253fd46f0ae4fb1a068418cb",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
