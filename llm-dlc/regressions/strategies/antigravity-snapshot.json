@@ -1,0 +1,31 @@
+{
+  "id": "antigravity-snapshot",
+  "behavior": "Which named operations survive a gap or reordering in the companion of a frozen Antigravity database?",
+  "paths": ["core/engine/python/itl_antigravity.py"],
+  "blocker": "The session-tools replay takes JSON rows. It cannot exercise SQLite deserialization, sparse keys or the companion byte boundary. The deterministic fixture serializes an invented database in memory for each comparison.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only stable scoped tool IDs join calls and results. A companion omission, duplicate or disagreement never changes database observations.",
+      "tests": [
+        "core/engine/python/test_antigravity.py::Antigravity.test_missing_middle_and_swapped_results_match_scoped_ids_only",
+        "core/engine/python/test_antigravity.py::Antigravity.test_omitted_call_or_conflicting_companion_cannot_supply_database_facts",
+        "core/engine/python/test_antigravity.py::Antigravity.test_ambiguous_ids_and_invalid_results_never_fall_back_to_order"
+      ],
+      "reason": "Two same-name calls have opposite outcomes. Check the row, exit and independently computed call handle of each end and compare to invented hooks. This does not establish a real provider schema.",
+      "alternative": "core/engine/python/test_antigravity.py::Antigravity.test_rewrite_preserves_the_earlier_reading_and_never_reuses_an_offset"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep a frozen database position apart from companion bytes and expose incomplete, uncertain or unavailable evidence.",
+      "tests": [
+        "core/engine/python/test_antigravity.py::Antigravity.test_foreign_nested_or_malformed_steps_are_gaps_without_content",
+        "core/engine/python/test_antigravity.py::Antigravity.test_malformed_line_and_partial_tail_keep_their_own_positions",
+        "core/engine/python/test_antigravity.py::Antigravity.test_rewrite_preserves_the_earlier_reading_and_never_reuses_an_offset",
+        "core/engine/python/test_antigravity.py::Antigravity.test_unreadable_or_unbounded_inputs_refuse_a_partial_snapshot"
+      ],
+      "reason": "Hold the companion fixed while rewriting one database result. Check the prefix digest and physical positions independently on broken lines. The host must still acquire a consistent image.",
+      "alternative": "core/engine/python/test_antigravity.py::Antigravity.test_missing_middle_and_swapped_results_match_scoped_ids_only"
+    }
+  ]
+}

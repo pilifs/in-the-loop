@@ -1,0 +1,28 @@
+{
+  "id": "session-index",
+  "behavior": "Does refreshing an invented private session index preserve the same facts, positions and maker gaps as a clean rebuild?",
+  "paths": ["core/engine/python/itl_session_index.py", "core/engine/python/session_index_trial.py"],
+  "blocker": "The session-tools replay has no SQLite connection, transaction boundary or reopen step. The fixture serializes only invented readings and checks an on-disk rollback against a clean in-memory result.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Changing a cut, adding a helper or withdrawing a binding replaces only the affected rows and never promotes ambiguous evidence to a maker.",
+      "tests": [
+        "core/engine/python/test_session_index.py::Index.test_incremental_clean_and_discarded_rebuilds_agree_at_every_cut",
+        "core/engine/python/test_session_index.py::Index.test_database_steps_and_companion_gaps_survive_a_rebuild",
+        "core/engine/python/test_session_index.py::Index.test_missing_conflicting_and_withdrawn_claims_never_pick_a_neighbor",
+        "core/engine/python/test_session_index.py::Index.test_reject_ambiguous_or_unscoped_inputs_and_leave_caller_transaction_alone"
+      ],
+      "reason": "Compare each result with a fresh connection and assert the expected exit, positions and binding states separately. Repeat in a new directory. The host still supplies the entire selection and grants access.",
+      "alternative": "core/engine/python/test_session_index.py::Index.test_interruption_after_changing_the_source_rolls_back_both_sides"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A statement failure during a refresh rolls back both a source replacement and the binding change.",
+      "tests": ["core/engine/python/test_session_index.py::Index.test_interruption_after_changing_the_source_rolls_back_both_sides"],
+      "reason": "Only a reopened SQLite database demonstrates persistence of the earlier cut. This does not simulate power failure.",
+      "shrink": "Use one source, one commit and a temporary trigger that aborts withdrawal. Verify zero writes on refresh with the earlier inputs and compare the retry with a new database.",
+      "alternative": "core/engine/python/test_session_index.py::Index.test_incremental_clean_and_discarded_rebuilds_agree_at_every_cut"
+    }
+  ]
+}
