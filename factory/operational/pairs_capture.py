@@ -10,7 +10,7 @@ from factory.base import pairing
 from factory.base.refs import OID, encoded, key
 from factory.rules.pairs import Fact
 from factory.services import pair_evidence as evidence
-from . import pairs_board, pairs_checkpoint
+from factory.operational import pairs_board, pairs_checkpoint
 
 ATTEMPTS = 5  # Absorb short bursts of appends within the child's single deadline.
 
@@ -21,7 +21,7 @@ class Unstable(ValueError):
 
 def selection():
     """Invalidate selected facts if the reader, its rules or its accepted vocabulary changed."""
-    from . import pairs_policy
+    from factory.operational import pairs_policy
 
     parts = (Fact, evidence.select, evidence.identity, evidence.choice, evidence.slot, evidence.address,
              evidence.full_sha, pairing.word, pairing.session, key, encoded)
@@ -94,7 +94,7 @@ def capture(work, authority, repository, previous=None, *, pause=None):
 def _serve(root, stamp, epoch, target, checkpoint=None):
     """No SQLite handle or publication authority. Recheck even a verified restart prefix."""
     from engine.python import itl_work
-    from . import database, pairs_policy, pairs_wire, source
+    from factory.operational import database, pairs_policy, pairs_wire, source
 
     previous = directory = None
     try:

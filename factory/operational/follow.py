@@ -5,8 +5,8 @@ from __future__ import annotations
 from contextlib import nullcontext
 import time
 
-from .revision import Code
-from . import database, disclosure, project, query, source, wake
+from factory.operational.revision import Code
+from factory.operational import database, disclosure, project, query, source, wake
 
 
 def ingest(root, *, follow=False, local=False, briefing=False, pairs=False):
@@ -22,11 +22,11 @@ def ingest(root, *, follow=False, local=False, briefing=False, pairs=False):
         path, repo = source.path(root), source.repository(root)
         pair_monitor = nullcontext()
         if pairs:
-            from .pairs_refresh import Refresh
+            from factory.operational.pairs_refresh import Refresh
             pair_monitor = Refresh(root, cfg, repo)
         if local:
-            from . import local_inputs
-            from .local import Session, warning
+            from factory.operational import local_inputs
+            from factory.operational.local import Session, warning
         monitor = local_inputs.Tracker(root) if local else nullcontext()
         with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker, pair_monitor as board:
             session = Session(root, repo, tracker, follow=follow, briefing=briefing,

@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T21:36:39.440Z",
-  "duration_seconds": 953816,
+  "ended": "2027-01-01T23:05:37.563Z",
+  "duration_seconds": 959154,
   "stats": {
-    "turns": 172,
-    "api_calls": 5017,
-    "tool_calls": 7459,
-    "tool_errors": 86,
-    "compactions": 64,
+    "turns": 173,
+    "api_calls": 5111,
+    "tool_calls": 7563,
+    "tool_errors": 88,
+    "compactions": 65,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10510,
-      "output_tokens": 10511025,
-      "cache_read_input_tokens": 1701095748,
-      "cache_creation_input_tokens": 33375330
+      "input_tokens": 10728,
+      "output_tokens": 10635707,
+      "cache_read_input_tokens": 1737783684,
+      "cache_creation_input_tokens": 33824031
     }
   },
   "tools": {
-    "Bash": 7237,
+    "Bash": 7334,
     "Write": 53,
-    "ToolSearch": 36,
+    "SendMessage": 38,
+    "ToolSearch": 37,
     "Read": 35,
-    "SendMessage": 32,
     "TaskStop": 24,
     "Agent": 21,
     "WebSearch": 10,
@@ -992,24 +992,38 @@
     {
       "index": 64,
       "started": "2027-01-01T21:17:25.027Z",
-      "ended": "2027-01-01T21:36:39.440Z",
-      "turns": 2,
-      "api_calls": 53,
+      "ended": "2027-01-01T22:48:33.306Z",
+      "turns": 3,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 63212,
-        "cache_read_input_tokens": 11792853,
-        "cache_creation_input_tokens": 287472
+        "input_tokens": 306,
+        "output_tokens": 164562,
+        "cache_read_input_tokens": 45556753,
+        "cache_creation_input_tokens": 537105
       },
-      "peak_context_tokens": 309023
+      "peak_context_tokens": 558658
+    },
+    {
+      "index": 65,
+      "started": "2027-01-01T22:48:34.677Z",
+      "ended": "2027-01-01T23:05:37.563Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 23332,
+        "cache_read_input_tokens": 2924036,
+        "cache_creation_input_tokens": 199068
+      },
+      "peak_context_tokens": 220619
     }
   ],
   "log": {
-    "sha256": "f630dbd4cc9563e94031d0bc789e5de43aeafa1274ca02ca30f7b5e3ab6e0e52",
-    "bytes": 69824773,
-    "lines": 58091,
+    "sha256": "15ce5e6fbe01858fdfff626afb4d487ec4ddb3d436495cd5b1a12960ec6f4fbf",
+    "bytes": 70849700,
+    "lines": 59016,
     "gzip_bytes": null,
-    "cutId": "94d32a6d761ee1c2fad34aca8fbe6837a1ee73e17ea27958d7de4095530a37cb",
+    "cutId": "8a2957a57f3034e866c8771e2336cabeab2e37b9c54c1430de9c6a12c34469cd",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3968,6 +3982,38 @@
       "summary": "Correct a count and the publication guard in the deferred items",
       "body": "The 52 that the watcher carried over are files of four drafts, with attachments and notes, and not 52 drafts. Filip's answer on H2.23 didn't name the publication guard. It stays in place like the other tools, and whether it moves later is a decision of its own.\n\nWords only. Links were checked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f630dbd4cc9563e94031d0bc789e5de43aeafa1274ca02ca30f7b5e3ab6e0e52"
+    },
+    {
+      "change_id": "rokumrnkznsopotluvnxrlyksxzkswtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the full package in the imports of landing and observations",
+      "body": "69 imports in the files of landing, the session files, the watcher's services and the observations named their neighbors relative to their own folder. Their folders are split when they move, so the neighbor can lie elsewhere. They now name the full package by its old name. Behavior is unchanged.\n\nChecked with lint and with the quick tests that use these modules. Tried with six moves in a disposable clone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "df6cd905fdf305868a2c74eaeedf198ceee52b325271ef42202f7c11715e3762"
+    },
+    {
+      "change_id": "pwpmspwqqukvmxqxrtptumnnksuwyzpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare landing and observations for their move",
+      "body": "Programs that start a neighbor now name the module by the place it was loaded from, so the Pairs view, the dark run and the script comparison work before and after their move. The script comparison and the session release find their files at both places.\n\nA new test runs the command line of the backup unit and the dark run unit in a made-up checkout, before and after a move. It looks at what was written and reads it back, because both programs end with zero even when they did nothing or stopped.\n\nThe rehearsal of a move now rewrites the tests that load helpers from a moved test file, names them and loads them. Three tests of the Pairs board would no longer have started after the move of factory/operational, and the rehearsal said ok.\n\nSix moves in a row pass in a disposable clone, and 177 quick test files have the same outcome before and after. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6808c5bf49b4fcd5805a4957a50595969bc6b4bb86f70d33b21306341e5f214b"
+    },
+    {
+      "change_id": "zxtnnxqkmvvokttxwsnytpzslwppmstp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write down what the moves of landing and observations have to follow",
+      "body": "H2.1, H2.2 and H2.11 are done. A new table names every reader that knows a moved file by its path and would read only the forward afterwards, such as the identity of the review rules. In a trial it missed a planted change and noticed it once its path was followed.\n\nThe cleanup page gets D8 on failures inside the runner. The check for retired names now reads that page too.\n\nLinks and retired names were checked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9d8ad1b7803363edf2f228b044f629d7032635ac917f4015abcba71cb008c7e0"
+    },
+    {
+      "change_id": "tkpovnzzlulownmtnyprwkusuzqoxwsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the cleanup into the preparations for landing",
+      "body": "Three files conflicted. The line's words stay in the script comparison, where the job runner's move had made the same repair. The follower's check keeps both imports. In the plan every row comes from the side that changed it.\n\nNew in the plan: LAB prepares the observations. A stand-in ran the real writer service in a sandbox through each of the six trial moves. A plain revert of H2.14 can leave that service stopped, so its revert also changes a comment in one of the service's files.\n\nLinks, the test register, retired names and lint were checked on the merged state.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "15ce5e6fbe01858fdfff626afb4d487ec4ddb3d436495cd5b1a12960ec6f4fbf"
     }
   ],
   "logs": {
@@ -6371,6 +6417,42 @@
       "lines": 58091,
       "gzip_bytes": null,
       "cutId": "94d32a6d761ee1c2fad34aca8fbe6837a1ee73e17ea27958d7de4095530a37cb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "df6cd905fdf305868a2c74eaeedf198ceee52b325271ef42202f7c11715e3762": {
+      "url": null,
+      "bytes": 70285523,
+      "lines": 58490,
+      "gzip_bytes": null,
+      "cutId": "0f8c925810b4e54c83dbc753f9347fa21b1e480b71b74aea45cf2b426c36a3b0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "6808c5bf49b4fcd5805a4957a50595969bc6b4bb86f70d33b21306341e5f214b": {
+      "url": null,
+      "bytes": 70413994,
+      "lines": 58612,
+      "gzip_bytes": null,
+      "cutId": "53eed76db1d7505a57eba6f7daf07c0da9583f00c188631e6d9c88502aeb52be",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9d8ad1b7803363edf2f228b044f629d7032635ac917f4015abcba71cb008c7e0": {
+      "url": null,
+      "bytes": 70473879,
+      "lines": 58662,
+      "gzip_bytes": null,
+      "cutId": "d06f470d7e8e4727fc47371377879822ad9acdc2280d6adb7ecf191485b725d8",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "15ce5e6fbe01858fdfff626afb4d487ec4ddb3d436495cd5b1a12960ec6f4fbf": {
+      "url": null,
+      "bytes": 70849700,
+      "lines": 59016,
+      "gzip_bytes": null,
+      "cutId": "8a2957a57f3034e866c8771e2336cabeab2e37b9c54c1430de9c6a12c34469cd",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

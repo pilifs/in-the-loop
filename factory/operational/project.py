@@ -9,7 +9,7 @@ import time
 from datetime import datetime
 
 from factory.base.refs import encoded, key, OID
-from . import database, source
+from factory.operational import database, source
 
 JOB = r"[A-Za-z0-9][A-Za-z0-9._-]{0,255}"
 SHA = r"[a-f0-9]{64}"
@@ -170,7 +170,7 @@ def _fold(db, at, action):
 
 def apply(db, instance, saved, at, event, started):
     """Parse the changes before taking SQLite's write lock. One admission can change many files."""
-    from . import admissions, catalog
+    from factory.operational import admissions, catalog
 
     action = prepared = None
     if isinstance(event, admissions.Delta):
@@ -218,7 +218,7 @@ def apply(db, instance, saved, at, event, started):
 
 def catch_up(db, root, repo, *, check=lambda: None, target=None):
     """One pin, streamed through the reducer. Revalidate from the last safe row after an interruption."""
-    from . import catalog
+    from factory.operational import catalog
 
     instance = database.instance(db)
     saved = get(db, "positions", repo)

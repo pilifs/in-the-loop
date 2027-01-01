@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import subprocess
 
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
@@ -55,6 +56,23 @@ def programs(here: Path, there: Path, paths: dict[str, str]) -> list[str]:
             and not (os.access(there / path, os.X_OK) and (there / path).read_bytes().startswith(b"#!"))]
 
 
+def borrowed(root: Path, tests: dict[str, str]) -> dict[str, str]:
+    """The files in ROOT that name one of the moved TESTS, old place to new, with the text that they need. A test file leaves no old name behind,
+    but other tests load its helpers."""
+    found = {}
+    for path in subprocess.check_output(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "--", "*.py"], text=True).splitlines() if tests else ():
+        if not (root / path).is_file():
+            continue
+        text = before = (root / path).read_text()
+        for old, new in ((old, new) for old, new in tests.items() if Path(old).stem in before):
+            (here, name), (there, _) = (place.removesuffix(".py").replace("/", ".").rsplit(".", 1) for place in (old, new))
+            text = re.sub(rf"(?<![\w./]){re.escape(old)}", new, re.sub(rf"(?<![\w.]){re.escape(here)}\.{name}\b", f"{there}.{name}", text))
+            text = re.sub(rf"\bfrom {re.escape(here)} import (?={name}\b)", f"from {there} import ", text)
+        if text != before:
+            found[path] = text
+    return found
+
+
 LISTED = """
 from factory.base import own_code
 from factory.briefs import brief_queue
@@ -82,6 +100,15 @@ snapshot_inventory.readers_digest()
 read = {os.path.normpath("llm-dlc/tools/" + path) for path in seen}
 say = [f"the viewer's snapshot reads {old} and not {new}" for old, new in asked.items() if old in read and new not in read]
 """
+LOADS = """
+import importlib
+say = []
+for name in asked:
+    try:
+        importlib.import_module(name)
+    except ImportError as no:
+        say.append(f"{name}: {no}")
+"""
 KEEP = """
 from factory import ROOT
 from factory.clients import harness_decision
@@ -95,8 +122,8 @@ if harness_decision.freeze("codex", "claude-opus-5-6", "high", root=ROOT)["plan"
 """
 
 
-def checks(ask, before, after, moved: dict[str, str], names: dict[str, str]) -> dict:
-    """MOVED has every file, also those that leave no old name behind. NAMES has the old names and their code."""
+def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], borrowers=()) -> dict:
+    """MOVED has every file, also those that leave no old name behind. NAMES has the old names and their code. BORROWERS load a moved test."""
     def said(question, asked=None, judge=lambda found: found):
         try:
             return judge(ask(after, after, question, asked)) or True
@@ -109,6 +136,7 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str]) -> 
     return {
         "every running program still watches the files it watched": said(LISTED, moved),
         "a module that can be started still starts under its old name": silent or True,
+        "the tests that load a moved test still load": said(LOADS, [path.removesuffix(".py").replace("/", ".") for path in borrowers]),
         "the recording check finds the same tools": said(RECORDS, judge=lambda found: sorted(set(found) - set(lacking))),
         "the viewer's snapshot reads the code and not its old name": said(SNAPSHOT, moved),
         "a plan kept before the move can be worked out again, and a new one is the same": said(KEPT, ask(before, before, KEEP)),

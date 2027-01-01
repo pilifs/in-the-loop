@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from factory.base.refs import OID, encoded, key
-from . import catalog, database, project
+from factory.operational import catalog, database, project
 
 # The inputs to a decision live in several places. A new observation replaces the whole cut.
 # Store only fields with a known vocabulary or a checked shape, even for diagnostic rows.
@@ -38,7 +38,7 @@ def _valid(name, value):
     if name in ("job", "closed_by", "by", "supersedes"):
         return project._match(project.JOB, value)
     if name == "reason":
-        from .observe import REASONS
+        from factory.operational.observe import REASONS
         return value in REASONS
     if name == "target":
         return project._match(project.JOB, value)

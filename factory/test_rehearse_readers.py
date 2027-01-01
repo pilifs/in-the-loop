@@ -77,8 +77,22 @@ class Forward(unittest.TestCase):
         self.assertTrue(plain.startswith(f'"""Moved to {NEW}.'))
         self.assertTrue(readers.forward(OLD, NEW, CODE).startswith(f'"""Moved to {NEW}.'))
 
+    @cost("tool")
+    def test_the_tests_that_load_a_moved_test_follow_it(self):
+        # the tests of the Pairs board load helpers from test files in another folder, and a test leaves no old name behind
+        tests = {f"factory/old/test_{name}.py": f"build/new/test_{name}.py" for name in ("wire", "wires")}
+        uses = {"factory/test_one.py": ("from factory.old.test_wire import show\n", "from build.new.test_wire import show\n"),
+                "factory/test_two.py": ("from factory.old import test_wire as a, test_wires as b\n", "from build.new import test_wire as a, test_wires as b\n"),
+                "build/three.py": ('READ = ("factory/old/test_wires.py", "x/factory/old/test_wires.py")\n', 'READ = ("build/new/test_wires.py", "x/factory/old/test_wires.py")\n'),
+                "factory/four.py": ("from factory.old import wire\nfrom factory.old.test_wired import show\n", None)}
+        subprocess.run(["git", "init", "-q", self.root], check=True)
+        for path, (text, _) in uses.items():
+            (self.root / path).write_text(text)
+        self.assertEqual(readers.borrowed(self.root, tests), {path: after for path, (_, after) in uses.items() if after})
+        self.assertEqual(readers.borrowed(self.root, {}), {})
+
     def test_the_rehearsal_names_what_an_import_does_not_show(self):
-        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
+        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
 
         def ask(code, there, question, asked=None):
             if question == readers.RECORDS:
@@ -87,7 +101,7 @@ class Forward(unittest.TestCase):
 
         (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
         said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
-        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], ["clients"], True, answers[readers.KEPT]])
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"], True, answers[readers.KEPT]])
         (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
         self.assertIs(list(readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW}).values())[1], True)
 

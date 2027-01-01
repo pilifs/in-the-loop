@@ -7,10 +7,10 @@ from pathlib import Path
 import re
 import stat
 
-from .session_inventory import (BINDINGS, CAPTURES, DIGEST, EVENTS, IDENTITY, capture, inventory,
+from factory.landing.session_inventory import (BINDINGS, CAPTURES, DIGEST, EVENTS, IDENTITY, capture, inventory,
                                 label, natural, require)
-from .session_stores import check_store
-from .session_work import STORES, measure
+from factory.landing.session_stores import check_store
+from factory.landing.session_work import STORES, measure
 
 SCHEMA = "session-parity/v1"
 LIMIT = 64 << 20

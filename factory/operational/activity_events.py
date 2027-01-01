@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 from factory.base.refs import OID, encoded, key
-from . import database, project, source
+from factory.operational import database, project, source
 
 BRIEF = "ApproveBriefGeneration"
 CONTINUE, FINISH = "ContinueRun", "FinishRun"

@@ -14,8 +14,8 @@ import uuid
 import held_results
 from factory.base import person
 from factory.base.refs import BASE, encoded, full_sha, key
-from . import database, pairs_wire as wire
-from .pairs_board import ALIASES
+from factory.operational import database, pairs_wire as wire
+from factory.operational.pairs_board import ALIASES
 
 
 class Denied(Exception):
@@ -181,7 +181,7 @@ def _restrictions(root, cfg, mode):
 
 def configure(root, cfg, action, *, scope=None, audience=None, kept="strict"):
     """A deliberate operator action. A denial needs neither a working source nor a readable database."""
-    from . import source
+    from factory.operational import source
 
     path = cfg.path.parent / "pairs-access.json"
     if action == "deny":
