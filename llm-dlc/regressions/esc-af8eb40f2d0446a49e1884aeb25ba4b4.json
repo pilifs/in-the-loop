@@ -1,0 +1,44 @@
+{
+  "id": "esc-af8eb40f2d0446a49e1884aeb25ba4b4",
+  "date": "2027-01-01",
+  "head": "848a71a3f0e6d777c867b051656e2bb94510e975",
+  "firstFailure": "03df0176f9a0c52d066bd9180e5c13d2c79cd6df",
+  "owner": "Core orchestration maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "strategy": "cycle-stop",
+  "originalRun": "7f6951dd2e364f50b9d261d534d6f19a",
+  "detectingRun": "lc-2-q272 independent review",
+  "paths": [
+    "core/orchestration/cycle_decision.py",
+    "factory/briefs/cycle_decision.py"
+  ],
+  "component": "Host cycle_decision.decide compatibility",
+  "evidence": "core/orchestration/README.md#distribution-and-compatibility",
+  "symptom": "Passing limit=0 (as FEATURE_LOOP_UNWATCHED=0 from feature-loop.sh) into decide() raised ValueError before checking exhausted or watcher responses instead of obeying the watcher or stopping after a committed silence.",
+  "expected": "decide() preserves legacy host behavior for nonpositive integer limits on nonnegative streaks while policy() and validate_policy() keep limit >= 1 strict.",
+  "cause": "decide() forwarded limit directly into strict policy(limit=limit) without preserving the legacy host mapping for nonpositive integer limits.",
+  "invariant": "Host compatibility entrypoint decide() agrees with pre-C2 factory/briefs/cycle_decision.py for all valid host integer limits including 0.",
+  "miss": "missing scenario",
+  "whyMissed": "Saved cycle replays and unit tests only exercised positive limits >= 1, never FEATURE_LOOP_UNWATCHED=0.",
+  "lesson": "Check zero and boundary values passed verbatim by shell callers when extracting a rule behind a stricter public policy schema.",
+  "next": "Clamp nonpositive integer limits to 1 inside decide() while keeping policy() strict and guard both behaviors.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/orchestration/README.md#distribution-and-compatibility",
+    "failure": "At 848a71a3f0e6d777c867b051656e2bb94510e975, decide(committed=True, exhausted=False, stop_requested=False, response='none', unwatched=4, limit=0) raised ValueError instead of returning disposition='end'.",
+    "fixed": "decide() clamps nonpositive integer limits to 1 for nonnegative streaks so all legacy limit<=0 branches match pre-C2 host behavior while policy(limit=0) still raises ValueError."
+  },
+  "guards": [
+    {
+      "selector": "core/orchestration/test_cycle_decision.py::CycleDecisionRule.test_legacy_host_decide_accepts_nonpositive_limit_while_policy_stays_strict",
+      "strategy": "unit",
+      "claim": "decide() handles limit=0 and negative integer limits identically to pre-C2 host behavior across exhausted, watcher, idle, and committed silence branches.",
+      "control": "policy(limit=0), validate_policy({'limit': 0}), and decide(..., limit=True) still raise ValueError.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/orchestration/README.md#distribution-and-compatibility"
+      }
+    }
+  ]
+}

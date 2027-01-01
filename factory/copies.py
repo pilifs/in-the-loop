@@ -5,6 +5,20 @@ import shutil
 from .base import area_map, layout
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNTIME_FILES = ("core/orchestration/cycle_decision.py",)
+
+
+def runtime_sources(root):
+    """Runtime files outside factory/ that copied tools or scripts load directly."""
+    sources = []
+    for rel in RUNTIME_FILES:
+        path = root / rel
+        if not path.exists() and not path.is_symlink():
+            continue
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"missing or indirect runtime source: {rel}")
+        sources.append(path)
+    return sources
 
 
 def base_sources(root):
@@ -33,7 +47,7 @@ def base_sources(root):
 
 def bring(root) -> None:
     """Copy this package into ROOT, and what lets the older folders there import it."""
-    sources = base_sources(ROOT)
+    sources = [*base_sources(ROOT), *runtime_sources(ROOT)]
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))

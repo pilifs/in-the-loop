@@ -13,27 +13,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T19:13:21Z",
-  "duration_seconds": 471769,
+  "ended": "2027-01-01T19:32:14Z",
+  "duration_seconds": 472902,
   "stats": {
     "turns": 5,
-    "api_calls": 1308,
-    "tool_calls": 1925,
-    "tool_errors": 188,
+    "api_calls": 1359,
+    "tool_calls": 1991,
+    "tool_errors": 202,
     "compactions": 11,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 11472345,
-      "output_tokens": 2057190,
-      "cache_read_input_tokens": 332402708,
+      "input_tokens": 11660780,
+      "output_tokens": 2117042,
+      "cache_read_input_tokens": 345669551,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 802,
-    "Read": 703,
-    "Edit": 188,
-    "Write": 93,
+    "Bash": 836,
+    "Read": 724,
+    "Edit": 192,
+    "Write": 100,
     "update_steps": 83,
     "manage_task": 55,
     "schedule": 1
@@ -48,6 +48,7 @@
     "core/engine/work/ledger_load.py",
     "core/orchestration/README.md",
     "core/orchestration/__init__.py",
+    "core/orchestration/bundle.py",
     "core/orchestration/cycle-decision.toml",
     "core/orchestration/cycle_cases.py",
     "core/orchestration/cycle_decision.py",
@@ -57,6 +58,7 @@
     "factory/briefs/queue_keeping.py",
     "factory/briefs/upcoming_work.py",
     "factory/commands/open_jobs.py",
+    "factory/copies.py",
     "factory/operational/observe.py",
     "factory/operational/test_open_jobs.py",
     "jobs/README.md",
@@ -67,7 +69,10 @@
     "lib/tests/paired_loops.rs",
     "lib/tests/replay_arrays.rs",
     "lib/tools/replay.py",
+    "llm-dlc/regressions/esc-3219484c636640be89d49a4a99e50560.json",
     "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
+    "llm-dlc/regressions/esc-aaedd5d977c647929c92eec26885439d.json",
+    "llm-dlc/regressions/esc-af8eb40f2d0446a49e1884aeb25ba4b4.json",
     "llm-dlc/regressions/strategies/cycle-stop.json",
     "llm-dlc/regressions/strategies/priority-hold.json",
     "llm-dlc/tools/feature-loop.sh",
@@ -127,7 +132,8 @@
     "~/.cache/in-the-loop/reports/lc-2-q205-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
-    "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md"
+    "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md",
+    "~/.cache/in-the-loop/reports/lc-2-q272-L-C-2.md"
   ],
   "context_windows": [
     {
@@ -287,24 +293,24 @@
     {
       "index": 11,
       "started": "2027-01-01T19:01:03Z",
-      "ended": "2027-01-01T19:13:21Z",
+      "ended": "2027-01-01T19:32:14Z",
       "turns": 0,
-      "api_calls": 60,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 261377,
-        "output_tokens": 49584,
-        "cache_read_input_tokens": 7799321,
+        "input_tokens": 449812,
+        "output_tokens": 109436,
+        "cache_read_input_tokens": 21066164,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 204779
+      "peak_context_tokens": 326418
     }
   ],
   "log": {
-    "sha256": "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d",
-    "bytes": 14725892,
-    "lines": 3492,
+    "sha256": "8eb5d1a73c07dd14bd46d477c998e29fe865ed1b71e18be689cc1d03dc03afa3",
+    "bytes": 15038745,
+    "lines": 3614,
     "gzip_bytes": null,
-    "cutId": "4c6899e5d01a89c16b12b801985d7f418dc88273a647f5955ff508bdd0110da9",
+    "cutId": "01269a4fc7866c6b70991392db7abe9f95af1d83e429e59ea8fc9ec7545c8da1",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -517,6 +523,14 @@
       "summary": "Fix action parity paths, historical cycle replay, and namespace packaging",
       "body": "Restore exact single-entry syntax on the cycle_decision row and update five pre-C1.5 engine/cli/src paths in factory/actions.md so every action resolves to its declared function. Add core/orchestration to replay.py code_of and fall back to factory/briefs/cycle_decision.py in replays/cycles/component.py on pre-C2 revisions so replay.py run cycles --code works before and after C2; resolve default code=ROOT dynamically in replay.components and replay.run. Remove the empty core/orchestration/__init__.py to match core/ and projects/ namespace packages. Verified with parity scan (311/311 rows), replay cycles on current tree and base 5a6bb5b17f3c, Ruff/docs/retired/costs lint, and focused quick-only run fc2c6e32a1124174b9342a9f64cb43d8.",
       "log_sha256": "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d"
+    },
+    {
+      "change_id": "rnktloxzxvzrqsvpotylvypkvzlwnysr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix C2 minimal copy, legacy zero-limit decide, and external bundle export",
+      "body": "Record post-handoff escapes esc-3219484c636640be89d49a4a99e50560, esc-af8eb40f2d0446a49e1884aeb25ba4b4, and esc-aaedd5d977c647929c92eec26885439d from lc-r-2 review on 848a71a3f0e6. Copy core/orchestration/cycle_decision.py in factory/copies.py::bring without test helpers so feature-loop.sh CYCLE_RULE and the host wrapper load in minimal test checkouts. Clamp nonpositive integer limits to 1 inside core/orchestration/cycle_decision.py::decide while keeping policy() strict (limit >= 1) so FEATURE_LOOP_UNWATCHED=0 matches pre-C2 host behavior across all 512+ combinations. Add reproducible core/orchestration/bundle.py exporting contracts/cycle-decision.toml, providers/component.toml, providers/cycle_decision.py, separate cases/cycle_cases.py, and bundle.json digests beside itl python --plugins, and update test_cycle_decision.py to load and tamper-check the exact pinned providers/cycle_decision.py file. Verified with lc-r-2 reproducer, real minimal CLI + bundle.py external check, Ruff/docs/retired/costs/escapes lint, and focused quick-only run 1882602e68b147faac7c7c5ebc883d46.",
+      "log_sha256": "8eb5d1a73c07dd14bd46d477c998e29fe865ed1b71e18be689cc1d03dc03afa3"
     }
   ],
   "logs": {
@@ -742,6 +756,15 @@
       "lines": 3492,
       "gzip_bytes": null,
       "cutId": "4c6899e5d01a89c16b12b801985d7f418dc88273a647f5955ff508bdd0110da9",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "8eb5d1a73c07dd14bd46d477c998e29fe865ed1b71e18be689cc1d03dc03afa3": {
+      "url": null,
+      "bytes": 15038745,
+      "lines": 3614,
+      "gzip_bytes": null,
+      "cutId": "01269a4fc7866c6b70991392db7abe9f95af1d83e429e59ea8fc9ec7545c8da1",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

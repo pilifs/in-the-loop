@@ -166,9 +166,14 @@ def replay(cycles, *, rules: dict, unwatched: int = 0) -> list[dict]:
 def decide(*, committed: bool, exhausted: bool, stop_requested: bool, response: str, unwatched: int, limit: int) -> dict:
     """Host-policy end-of-cycle decision. 'none' means timeout, empty means unavailable.
 
+    Preserves legacy host compatibility for nonpositive integer limits (such as
+    FEATURE_LOOP_UNWATCHED=0) by clamping them to 1 for nonnegative streaks,
+    while keeping `policy()` / `validate_policy()` strict (`limit >= 1`).
     Commands can change the remaining count during compaction. A count
     or command stop leaves that final check to the loop.
     """
+    if type(limit) is not int:
+        raise ValueError("limit must be an integer")
     row = evaluate(
         observation(
             committed=committed,
@@ -177,7 +182,7 @@ def decide(*, committed: bool, exhausted: bool, stop_requested: bool, response: 
             response=response,
             unwatched=unwatched,
         ),
-        policy(limit=limit),
+        policy(limit=limit if limit >= 1 else 1),
     )
     return {
         "decision": row["decision"],
