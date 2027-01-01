@@ -32,5 +32,6 @@
   ],
   "invariant": "A concurrent claim ends the second offer without sending, even when the first transport times out.",
   "lesson": "Hold two pending tickets, then make the second reservation check wait until the first send. A pending command with an unexplained attempt must still fail.",
-  "cause": "The attempt marker was read after the command without reconciling a stale pending ticket."
+  "cause": "The attempt marker was read after the command without reconciling a stale pending ticket.",
+  "fix": "c1477388d5f9dd2e34384a643a528204974bd45e"
 }

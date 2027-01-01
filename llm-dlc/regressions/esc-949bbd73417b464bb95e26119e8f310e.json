@@ -14,13 +14,17 @@
   "symptom": "One hundred recorded decisions differed in a workspace without the runner attempt files. The first nineteen compared in the main checkout agreed.",
   "expected": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
   "evidence": "replays/starts/component.py",
-  "next": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
+  "next": "Check starts against the primary attempts directory at the next authorized integrated history run.",
   "guards": [
     {
       "selector": "build/checks/test_replay.py::HistoryInputs.test_job_starts_need_the_shared_runner_history",
       "claim": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
       "control": "Give only the private workspace an attempts folder before supplying the actual shared input.",
-      "strategy": "unit"
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "replays/starts/component.py"
+      }
     }
   ],
   "invariant": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
@@ -28,5 +32,15 @@
   "cause": "The workspace shared the decision journal but searched its own local directory for attempts.",
   "miss": "missing scenario",
   "strategy": "replay-history",
-  "whyMissed": "Saved cases start after history has been read and cannot exercise the record reader."
+  "whyMissed": "Saved cases start after history has been read and cannot exercise the record reader.",
+  "fix": "c1477388d5f9dd2e34384a643a528204974bd45e",
+  "differential": {
+    "kind": "historical",
+    "evidence": "replays/starts/component.py",
+    "failure": "The previous reader combined shared decisions with an absent private attempts directory, giving 100 differences.",
+    "fixed": "The fixture requires the primary attempts directory. Separately, all 100 audited decisions matched the recorded ITL answers. A fresh end-to-end history probe timed out at 300 seconds."
+  },
+  "owner": "Job queue replay maintainers",
+  "gap": "The five-minute local history probe timed out. The comparison against recorded ITL answers cannot establish current replay completion.",
+  "settledBy": "A completed current starts history result with all 100 decisions accounted for."
 }

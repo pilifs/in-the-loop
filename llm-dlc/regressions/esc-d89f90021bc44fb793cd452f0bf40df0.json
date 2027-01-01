@@ -1,0 +1,50 @@
+{
+  "id": "esc-d89f90021bc44fb793cd452f0bf40df0",
+  "paths": [
+    "factory/test_turn_recording.py"
+  ],
+  "component": "Turn recording test fixture",
+  "date": "2027-01-01",
+  "head": "e056b83221d326e792e04c482f4ffe70c2ab20a7",
+  "firstFailure": "e056b83221d326e792e04c482f4ffe70c2ab20a7",
+  "stage": "automated checks",
+  "classification": "pre-existing",
+  "originalRun": "unknown",
+  "detectingRun": "b170e2a70a2942909938f6f2fd12f2a7",
+  "symptom": "The journal failure at binding returned a partial confirmed attempt on first execution and a complete attempt on retry.",
+  "expected": "A test of missing journal writes reopens just the two attempts of the scenario under test.",
+  "evidence": "factory/test_turn_recording.py",
+  "next": "Isolate the attempts and session binding together.",
+  "sightings": [
+    {
+      "run": "d876877814e34c069bbf631158fa6c23",
+      "stage": "automated checks",
+      "evidence": "factory/test_turn_recording.py",
+      "symptom": "Same failure at binding. The retry passed."
+    }
+  ],
+  "guards": [
+    {
+      "selector": "factory/test_turn_recording.py::Launcher.test_a_journal_that_fails_changes_no_turn_and_the_next_one_fills_the_gap",
+      "claim": "A test of missing journal writes reopens just the two attempts of the scenario under test.",
+      "control": "Give each simulated journal failure an independent pair of attempts. Keep attempts from older cases out of its recovery scan.",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/test_turn_recording.py"
+      }
+    }
+  ],
+  "invariant": "A test of missing journal writes reopens just the two attempts of the scenario under test.",
+  "lesson": "Give each simulated journal failure an independent pair of attempts. Keep attempts from older cases out of its recovery scan.",
+  "cause": "Resetting only the binding reused attempt numbers. A different second in the filename made the previous second attempt look like an intervening turn.",
+  "miss": "shared fixture",
+  "strategy": "agent-turn-events",
+  "whyMissed": "When both second attempts got the same filename the older one was hidden by the new one.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/test_turn_recording.py",
+    "failure": "Two first attempts passed only on retry. With another file numbered 002 at a different timestamp, the recovery check does not treat 001 as the latest.",
+    "fixed": "In an isolated attempts directory, 001 is the latest before the new 002. All simulated failure points retain their original checks."
+  }
+}

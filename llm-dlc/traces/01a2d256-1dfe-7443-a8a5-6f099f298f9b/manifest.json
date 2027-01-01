@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T20:00:45.986Z",
-  "duration_seconds": 8347,
+  "ended": "2027-01-01T20:05:20.396Z",
+  "duration_seconds": 8622,
   "stats": {
     "turns": 4,
-    "api_calls": 231,
-    "tool_calls": 446,
-    "tool_errors": 5,
+    "api_calls": 260,
+    "tool_calls": 503,
+    "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 383150,
+    "peak_context_tokens": 416280,
     "usage": {
-      "input_tokens": 376811,
-      "output_tokens": 71544,
-      "cache_read_input_tokens": 57119468,
+      "input_tokens": 409661,
+      "output_tokens": 81141,
+      "cache_read_input_tokens": 68779176,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 229,
-    "Bash": 215,
+    "exec": 258,
+    "Bash": 243,
     "apply_patch": 2
   },
   "files_touched": [
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2027-01-01T17:41:38.503Z",
-      "ended": "2027-01-01T20:00:45.986Z",
+      "ended": "2027-01-01T20:05:20.396Z",
       "turns": 4,
-      "api_calls": 231,
+      "api_calls": 260,
       "usage": {
-        "input_tokens": 376811,
-        "output_tokens": 71544,
-        "cache_read_input_tokens": 57119468,
+        "input_tokens": 409661,
+        "output_tokens": 81141,
+        "cache_read_input_tokens": 68779176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 383150
+      "peak_context_tokens": 416280
     }
   ],
   "log": {
-    "sha256": "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369",
-    "bytes": 3553703,
-    "lines": 1823,
+    "sha256": "76e31d4fd9bf66e9e2aed2bc2dc59b4f6e1ada64a2a220ec3c36d9c3e7ffd061",
+    "bytes": 3849844,
+    "lines": 2056,
     "gzip_bytes": null,
-    "cutId": "966828c915012bf2611ab3e16c128201829b1573cd4ce9b3324736aef6bc4538",
+    "cutId": "894bf28600a6e9415abac91781aec107380a91facf2afbc7535e6d974513e987",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -113,6 +113,14 @@
       "summary": "Repair the slower audit fixtures and replay readers",
       "body": "Use real runner defaults and services, assert that the selected input pins survive export, and decouple move rehearsal from an incidental literal. Retain nested output coverage in the existing projection check and remove the obsolete script reader expectation. Check all seven moved action references. When two couriers race, reconcile a stale ticket before any send and keep rejecting unexplained reservations.",
       "log_sha256": "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369"
+    },
+    {
+      "change_id": "unvxtwwtpmuxosuonumruzllkovyznyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate journal recovery cases and verify the audit repairs",
+      "body": "Two attempts numbered 002 in different seconds made the recorder correctly mark the earlier attempt partial. Give each simulated outage its own state directory. Keep the live launcher unchanged. Preserve timing order and ensure a failed method with damaged timing evidence still stops quick selection.\n\nRecord the fixes and the outstanding history check. All 100 job starts from the audit matched independent recorded decisions. A fresh history probe reached the five-minute limit. The other three affected histories had no unexplained differences.\n\nRun df64cfe121f44a1080e8b45013be681d from 7cecbfa4de59 passed 432 targets with 4814 tests, 56 skips, no retries and 288 matching replays. All 16 guards for the 14 new records passed. Four older guards were filtered for time. The full slower suite has not run.",
+      "log_sha256": "76e31d4fd9bf66e9e2aed2bc2dc59b4f6e1ada64a2a220ec3c36d9c3e7ffd061"
     }
   ],
   "logs": {
@@ -167,6 +175,15 @@
       "lines": 1823,
       "gzip_bytes": null,
       "cutId": "966828c915012bf2611ab3e16c128201829b1573cd4ce9b3324736aef6bc4538",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "76e31d4fd9bf66e9e2aed2bc2dc59b4f6e1ada64a2a220ec3c36d9c3e7ffd061": {
+      "url": null,
+      "bytes": 3849844,
+      "lines": 2056,
+      "gzip_bytes": null,
+      "cutId": "894bf28600a6e9415abac91781aec107380a91facf2afbc7535e6d974513e987",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }
