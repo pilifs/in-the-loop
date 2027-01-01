@@ -212,7 +212,7 @@ from the generated template. The same 12 turns match their own prior prop.
 
 [Start from your own inventory](../core/engine/cli/README.md#start-with-an-inventory)
 or run `python3 -I -S -B .itl/tests/verify_dialogue.py` in a trusted
-full checkout to regenerate the [rehearsal](../loops/discovery/README.md)
+full checkout to regenerate the [rehearsal](../projects/discovery/README.md)
 and check every comparison independently of the recorded links.
 
 ## Which questions refer to this record?

@@ -556,6 +556,13 @@ with the moved code. The loader has to copy the package whole, an edit or a miss
 bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
 cover the same readers on small trees.
 
+#### Rehearse the moves to projects
+
+Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --rev REV`, or the same with `loops/discovery`. The
+[rehearsal](services/rehearse_projects.py) tries the move on a revision before it, and compares the moving commit with its parent or
+`--before BASE`. It imports the old folder in both orders, compares commands, scripted decisions and source pins, and lets each layout
+read a report that the other one saved. It calls no model and starts no test.
+
 #### Rehearse the checks move
 
 Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the

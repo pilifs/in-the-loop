@@ -1,6 +1,6 @@
 # Project review
 
-[Review a run](../loops/README.md#review-a-run) or [add a review adapter](../loops/README.md#add-a-review-adapter).
+[Review a run](../loops/README.md#review-a-run), [follow two investigations](discovery/README.md) or [add a review adapter](../loops/README.md#add-a-review-adapter).
 
 ## Interface and dependencies
 

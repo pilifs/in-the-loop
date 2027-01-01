@@ -160,7 +160,7 @@ def rehearse(repo, folder, rev, before_rev=None):
         if not moved:
             move(after, folder)
         was, now, there = _files(before / folder), _files(after / folder), _files(after / new)
-        guides = {"README.md"}    # a guide says where things are, so it may change
+        guides = {"README.md", "live-view.md"}    # a guide says where things are, so it may change
         checks = {
             "unchanged bytes": [name for name in MOVES[folder] if there.get(name) != was[name]] or True,
             "everything else stays": [name for name in was if name not in MOVES[folder] and name not in guides and now.get(name) != was[name]] or True,
@@ -172,4 +172,4 @@ def rehearse(repo, folder, rev, before_rev=None):
         checks.update((_pelican if folder == PELICAN else _discovery)(before, after, out, new))
     return dict(folder=folder, place=new, rev=selected.sha, base=base.sha, candidate=moved, files=len(MOVES[folder]),
                 names=sum(n.endswith(".py") and not n.startswith("test_") for n in MOVES[folder]), checks=checks,
-                ok=all(answer is True for answer in checks.values()), byHand=["loops/check.sh", "loops/README.md", f"{folder}/README.md"])
+                ok=all(answer is True for answer in checks.values()), byHand=["loops/check.sh", f"{folder}/README.md", f"{new}/README.md"])

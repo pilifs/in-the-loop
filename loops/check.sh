@@ -24,7 +24,7 @@ python3 "$active/test_art.py"
 python3 "$active/test_meter.py"
 python3 "$active/test_dialogue.py"
 python3 core/engine/python/test_inference.py
-python3 loops/discovery/test_discovery.py
+python3 projects/discovery/test_discovery.py
 python3 "$active/test_production.py"
 python3 "$active/test_press_history.py"
 python3 "$active/test_serial_review.py"
