@@ -232,6 +232,10 @@ class Deliveries:
         if result == "attempting":
             name = "dispatch/attempt/" + ident
             prior, generation = self.work.value(name)
+            if prior is not None and self.work.show(ident)["command"]["state"] != ticket.state:
+                # Another courier claimed it after ticket(). Recheck the command and
+                # permissions in begin(), before any transport call can take place.
+                raise itl.Refused("stateMoved", "another courier claimed this delivery")
             require(prior is None, "already attempted")
             if generation:
                 receipt = key(["receipt", ident, result, generation])

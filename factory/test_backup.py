@@ -401,12 +401,14 @@ class Copies(unittest.TestCase):
         (self.tmp / "away").rename(self.itl / ONE)
         self.assertEqual(self.save(3), [])
 
+    # guards: esc-48d98205c4184aaf856110086b6be5b4
     def test_the_journals_are_copied_whatever_happens_to_the_rest(self):
         self.assertEqual(self.save(0), [])
         (self.places[0] / named(0)).write_bytes(b"damaged since")
         with mock.patch.object(backup, "writer", side_effect=sqlite3.DatabaseError("malformed")):
             said = self.save(1)
-        self.assertEqual([line.partition(":")[0] for line in said], ["the old writer's store", "the copy could not be tried"])
+        self.assertCountEqual([line.partition(":")[0] for line in said],
+                              ["the old writer's store", "the writer's ledger", "the copy could not be tried"])
         for place in self.places:
             with tarfile.open(place / named(1, ".problem")) as tar:
                 self.assertEqual(tar.extractfile(f"itl/{ONE}/events").read(), b"first.")

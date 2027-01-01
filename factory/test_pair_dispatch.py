@@ -476,18 +476,31 @@ class Batch(unittest.TestCase):
                 call.assert_called_once()
             self.assertEqual(desk.status(batch)[0]["state"], "accepted")
 
+    # guards: esc-470ebd01260a4fc8a7fe03f3abab7745
     @cost("tool")
     def test_crash_and_duplicate_couriers_cannot_repeat_an_attempt(self):
         from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier, Event
+        from unittest.mock import patch
         lab, desk, batch, m = self.approved()
         one, _, two = [t["delivery"] for t in m["recipients"]]
         calls = []
 
+        pending, sent = Barrier(2, timeout=5), Event()
+        transition = desk.transition
+
+        def contend(ticket, result, *args, **kwargs):
+            # Both couriers have pending tickets. The loser sees the winner's marker.
+            if result == "attempting" and pending.wait() == 0:
+                self.assertTrue(sent.wait(5))
+            return transition(ticket, result, *args, **kwargs)
+
         def lost(notice):
             calls.append(notice.delivery)
+            sent.set()
             raise TimeoutError()
 
-        with ThreadPoolExecutor(2) as pool:
+        with patch.object(desk, "transition", contend), ThreadPoolExecutor(2) as pool:
             list(pool.map(lambda _: desk.queue(one, lost), range(2)))
         self.assertEqual(calls, [one])
         self.assertTrue(desk.begin(two, "queue"))

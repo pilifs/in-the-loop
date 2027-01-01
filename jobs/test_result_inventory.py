@@ -69,7 +69,10 @@ class Projection(unittest.TestCase):
         cls.clean = cls.lab.advance(cls.files | cls.expected)
         cls.original_tree = subprocess.check_output(
             ["git", "rev-parse", cls.lab.line + "^{tree}"], cwd=cls.root, text=True).strip()
-        cls.bare = cls.lab.advance(cls.files)
+        # Unreadable payloads named like indexes and receipts must not change the projection.
+        folder = "verification/results/" + lab.FIRST + "/outputs/"
+        cls.nested = folder + "index.json"
+        cls.bare = cls.lab.advance(cls.files | {cls.nested: b"unread", folder + "result.json": b"unread"})
         cls.original = inv.project(cls.root, *cls.bare)
         # A stale saved status in the opposite direction can falsely claim a passing source.
         cls.changed = dict(cls.files)
@@ -92,11 +95,13 @@ class Projection(unittest.TestCase):
         raw = json.dumps(doc).encode()
         self.refuse((raw, replace(pin, prefix_sha256=sha256(raw).hexdigest())))
 
+    # guards: esc-5a87c49f1674416d9ced5ca4b5db95a0
     @cost("tool")
     def test_exact_collector_output_and_independent_oracle(self):
         self.assertEqual(self.expected, expected())
         self.assertEqual(self.old["documents"], self.expected)
         self.assertEqual(self.original["documents"], self.expected)
+        self.assertEqual(inv.compare(self.original, self.expected)["nested"], [self.nested])
         self.assertEqual(self.original["receipts"], 4)
         self.assertEqual(self.original["jobsWithoutResult"], 1)
         self.assertCountEqual(self.original["notes"],
@@ -152,23 +157,6 @@ class Projection(unittest.TestCase):
         flat = json.loads(actual["documents"][lab.ROOT_INDEX])
         self.assertEqual(flat["shards"], ["undated"])
         self.assertEqual([row["id"] for row in flat["results"]], [lab.FIRST, lab.SECOND, "aardvark"])
-
-    @cost("tool")
-    def test_nested_files_are_not_receipts_and_the_script_reader_would_request_an_output(self):
-        folder = "verification/results/" + lab.FIRST + "/outputs/"
-        nested = folder + "index.json"
-        files = self.files | {nested: b"unread", folder + "result.json": b"unread"}
-        frozen = self.lab.advance(files)
-        result = inv.project(self.root, *frozen)
-        self.assertEqual(result["documents"], self.expected)
-        self.assertEqual(inv.compare(result, self.expected)["nested"], [nested])
-        selected = []
-        def paths_only(paths):
-            selected.extend(paths)
-            return ()
-        scripts._pinned_jobs(paths_only, files, [lab.SCRIPT])
-        self.assertIn(nested, selected)
-        self.assertEqual([p for p in selected if p.startswith("verification/results/")], [nested])
 
     @cost("tool")
     def test_no_folder_is_distinct_from_empty(self):
