@@ -2002,6 +2002,9 @@ python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slo
 
 ### How changed tests are selected
 
+Only passing methods add timing samples. A failure or skip keeps the method's previous samples.
+A complete file run drops methods absent from its roster. A partial run or retry keeps the others.
+
 A test moved from `engine/` to `core/engine/` keeps its earlier Python timing history.
 The selector uses measurements at the new path when available and checks the previous
 location for methods without samples. When only the old path exists in a parent,

@@ -176,9 +176,14 @@ def save(rows, path=None):
         for row in rows:
             old = known.get(row["target"], {})
             took = {test: [*old.get(test, []), new][-TRIES:] for test, new in seconds(row).items()}
-            known[row["target"]] = {**old, **took} if row["leftOut"] else took  # a whole run also tells what is gone
             if not row["leftOut"]:
-                problems.invalid.pop(row["target"], None)
+                # The complete roster tells us what disappeared. Only a pass replaces a sample.
+                present = {name(case["name"]) for case in row["cases"]}
+                old = {test: old[test] for test in present & old.keys()}
+                rejected = problems.invalid.pop(row["target"], None)
+                if rejected:
+                    problems.invalid[row["target"]] = {test: rejected[test] for test in present & rejected.keys()}
+            known[row["target"]] = {**old, **took}
         # Saving a different file must not turn damage into ordinary discovery.
         for file, rejected in problems.invalid.items():
             if rejected is None:

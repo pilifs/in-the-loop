@@ -113,7 +113,7 @@ class QuickTests(unittest.TestCase):
         (self.root / "tools/test_it.py").write_text("class T:\n    def test_same(self:")
         self.assertEqual(self.only(slow, ["tools/test_it.py"])[0]["tools/test_it.py"], [])  # it fails, and says so
 
-    # guards: esc-c31b58c80e764430acb5762472fd30e8
+    # guards: esc-c31b58c80e764430acb5762472fd30e8 esc-c77c2d0b1b3e4f6cb4faff97544f59c1
     def test_the_last_three_times_are_kept_with_a_share_of_the_set_up_and_a_whole_run_forgets_what_is_gone(self):
         (self.root / "test_made_up.py").write_text(textwrap.dedent("""
             import __main__, unittest
@@ -151,6 +151,15 @@ class QuickTests(unittest.TestCase):
         known = quick_tests.times(times)["test_made_up.py"]
         self.assertEqual({test: len(took) for test, took in known.items()}, {"T.test_a": 2, "T.test_b": 1})  # a failure says nothing of its time
         self.assertEqual(known, {"T.test_a": [0.03, 0.03], "T.test_b": [0.03]})  # a third of 0.09, also when alone, and nothing of the import
+        # A full attempt and a failed-only retry keep the previous times, including a skip.
+        row = {"target": "test_made_up.py", "leftOut": False, "setup": {}, "cases": [
+            {"name": "m.T.test_a", "status": "failed"}, {"name": "m.T.test_b", "status": "skipped"}]}
+        retry = dict(row, leftOut=True, cases=[{"name": "m.T.test_a", "status": "error"}])
+        quick_tests.save([row, retry], times)
+        self.assertEqual(quick_tests.times(times)[row["target"]], known)
+        retry["cases"][0].update(status="passed", seconds=0.5)
+        quick_tests.save([retry], times)
+        self.assertEqual(quick_tests.times(times)[row["target"]], {**known, "T.test_a": [0.03, 0.03, 0.5]})
         for number in range(4):
             quick_tests.save([{"target": "test_made_up.py", "leftOut": False, "setup": {}, "cases": [{"name": "m.T.test_a", "status": "passed", "seconds": number}]}], times)
         self.assertEqual(quick_tests.times(times)["test_made_up.py"], {"T.test_a": [1, 2, 3]})

@@ -1,0 +1,42 @@
+{
+  "id": "esc-c77c2d0b1b3e4f6cb4faff97544f59c1",
+  "paths": [
+    "lib/tools/quick_tests.py"
+  ],
+  "component": "Python test timings",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "Fourteen failing methods lost their prior timings. A later quick selection refused an empty file history.",
+  "expected": "Retain previous samples for failures and skips, append only passing times and forget removed methods on complete file runs.",
+  "evidence": "lib/tools/quick_tests.py",
+  "next": "Retain previous samples for failures and skips, append only passing times and forget removed methods on complete file runs.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_tests.py::QuickTests.test_the_last_three_times_are_kept_with_a_share_of_the_set_up_and_a_whole_run_forgets_what_is_gone",
+      "claim": "Retain previous samples for failures and skips, append only passing times and forget removed methods on complete file runs.",
+      "control": "Seed a previous pass, then fail, skip, retry and delete distinct methods.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "lib/tools/quick_tests.py"
+      }
+    }
+  ],
+  "invariant": "Retain previous samples for failures and skips, append only passing times and forget removed methods on complete file runs.",
+  "lesson": "Seed a previous pass, then fail, skip, retry and delete distinct methods.",
+  "cause": "The full-file writer treated the passing subset as the list of existing methods.",
+  "miss": "missing scenario",
+  "strategy": "quick-history",
+  "whyMissed": "The failing method in the original control had no prior sample to lose.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/tools/quick_tests.py",
+    "failure": "A full save with one failed and one skipped method emptied the seeded file.",
+    "fixed": "The same save keeps both histories and removes only the deleted third method."
+  }
+}

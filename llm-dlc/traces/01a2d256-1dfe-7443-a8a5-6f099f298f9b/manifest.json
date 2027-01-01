@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T17:46:18.238Z",
-  "duration_seconds": 280,
+  "ended": "2027-01-01T19:41:37.754Z",
+  "duration_seconds": 7199,
   "stats": {
-    "turns": 1,
-    "api_calls": 34,
-    "tool_calls": 62,
-    "tool_errors": 0,
+    "turns": 4,
+    "api_calls": 101,
+    "tool_calls": 194,
+    "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 111623,
+    "peak_context_tokens": 248336,
     "usage": {
-      "input_tokens": 102486,
-      "output_tokens": 7864,
-      "cache_read_input_tokens": 2853378,
+      "input_tokens": 240524,
+      "output_tokens": 34786,
+      "cache_read_input_tokens": 15396277,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 33,
-    "Bash": 27,
+    "exec": 99,
+    "Bash": 93,
     "apply_patch": 2
   },
   "files_touched": [
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2027-01-01T17:41:38.503Z",
-      "ended": "2027-01-01T17:46:18.238Z",
-      "turns": 1,
-      "api_calls": 34,
+      "ended": "2027-01-01T19:41:37.754Z",
+      "turns": 4,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 102486,
-        "output_tokens": 7864,
-        "cache_read_input_tokens": 2853378,
+        "input_tokens": 240524,
+        "output_tokens": 34786,
+        "cache_read_input_tokens": 15396277,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 111623
+      "peak_context_tokens": 248336
     }
   ],
   "log": {
-    "sha256": "4a2c740903e08620e38ce6818fb08a0b64fc365da6d5b4602a5197567f204ecf",
-    "bytes": 844410,
-    "lines": 259,
+    "sha256": "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d",
+    "bytes": 2164705,
+    "lines": 789,
     "gzip_bytes": null,
-    "cutId": "5d858f8202dcd19e259613adfdf2d445bad7c8456a638c00dd4d860fd90d2475",
+    "cutId": "16bf2fb37caf55585c12e2f075b61c50488d0726b99ed6978301c38853d17bf0",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -81,6 +81,14 @@
       "summary": "Say how bundled rounds change over and land",
       "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4a2c740903e08620e38ce6818fb08a0b64fc365da6d5b4602a5197567f204ecf"
+    },
+    {
+      "change_id": "swmtozvxqzpzryrrmunlrlokwrmkltvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve test timing samples across failures and skips",
+      "body": "A complete test file reports all methods, but only passing attempts measure them. Prune history by the roster and append only successful samples. This preserves quick selection after a failed attempt without inventing history for a new test. A disposable timing file reproduced the loss and preserved the old times after the fix. Run b170e2a70a2942909938f6f2fd12f2a7 passed all 343 selected targets, with one retry in test_turn_recording, and 288 saved replays matched. The timing regression passed first time.",
+      "log_sha256": "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d"
     }
   ],
   "logs": {
@@ -99,6 +107,15 @@
       "lines": 259,
       "gzip_bytes": null,
       "cutId": "5d858f8202dcd19e259613adfdf2d445bad7c8456a638c00dd4d860fd90d2475",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d": {
+      "url": null,
+      "bytes": 2164705,
+      "lines": 789,
+      "gzip_bytes": null,
+      "cutId": "16bf2fb37caf55585c12e2f075b61c50488d0726b99ed6978301c38853d17bf0",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }
