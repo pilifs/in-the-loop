@@ -58,6 +58,8 @@ def claude(session_id: str, rows: Iterable[dict]) -> Snapshot:
             continue
         role, msg = row.get("type"), row.get("message")
         if role in ("progress", "system", "ai-title"):
+            if row.get("sessionId") not in (None, session_id):
+                gaps.append((number, "different-session"))
             continue
         if role not in ("assistant", "user"):
             gaps.append((number, "unknown-record"))
@@ -65,7 +67,8 @@ def claude(session_id: str, rows: Iterable[dict]) -> Snapshot:
         if row.get("sessionId") != session_id:
             gaps.append((number, "different-session"))
             continue
-        if row.get("isSidechain") or row.get("agentId"):
+        if ((row.get("isSidechain") is not None and row.get("isSidechain") is not False)
+                or row.get("agentId") is not None or row.get("parent_tool_use_id") is not None):
             gaps.append((number, "uncertain-history"))
             continue
         if not isinstance(msg, dict) or msg.get("role", role) != role:
@@ -79,7 +82,10 @@ def claude(session_id: str, rows: Iterable[dict]) -> Snapshot:
             continue
         turn = _handle("turn", session, row.get("promptId"))
         for index, block in enumerate(content, 1):
-            kind = block.get("type") if isinstance(block, dict) else None
+            if not isinstance(block, dict):
+                gaps.append((number, "invalid-record"))
+                continue
+            kind = block.get("type")
             if kind in ("text", "thinking", "redacted_thinking", "image"):
                 continue
             opening = kind == "tool_use" and role == "assistant"
@@ -131,20 +137,28 @@ def codex(session_id: str, rows: Iterable[dict]) -> Snapshot:
     seen, gaps = [], []
     number = 0
     for number, row in enumerate(rows, 1):
-        payload = row.get("payload") if isinstance(row, dict) else None
-        kind = row.get("type") if isinstance(row, dict) else None
+        if not isinstance(row, dict):
+            gaps.append((number, "uncertain-history" if number == 1 else "invalid-record"))
+            continue
+        payload, kind = row.get("payload"), row.get("type")
+        if "subagent_history_start_ordinal" in row or row.get("forked_from_id") is not None:
+            gaps.append((number, "uncertain-history"))
+            continue
         if not isinstance(payload, dict):
             gaps.append((number, "uncertain-history" if number == 1 or kind == "session_meta" else "invalid-record"))
             continue
         # This reader cannot establish which records predate the fork. This applies to the whole
         # snapshot even when the evidence of inherited history comes after a completed command.
         source = payload.get("source")
-        if ("subagent_history_start_ordinal" in row or "subagent_history_start_ordinal" in payload
-                or payload.get("forked_from_id") is not None or isinstance(source, dict) and "subagent" in source):
+        if ("subagent_history_start_ordinal" in payload or payload.get("forked_from_id") is not None
+                or payload.get("parent_thread_id") is not None
+                or source == "subagent" or isinstance(source, dict) and "subagent" in source
+                or payload.get("session_id") not in (None, session_id)):
             gaps.append((number, "uncertain-history"))
             continue
         if number == 1 or kind == "session_meta":
-            if number != 1 or kind != "session_meta" or payload.get("id") != session_id:
+            if (number != 1 or kind != "session_meta" or payload.get("id") != session_id
+                    or payload.get("thread_id", session_id) != session_id):
                 gaps.append((number, "different-session"))
             continue
         if payload.get("thread_id", session_id) != session_id:
@@ -157,9 +171,12 @@ def codex(session_id: str, rows: Iterable[dict]) -> Snapshot:
             continue
         if payload.get("type") in ("task_started", "task_complete", "turn_aborted", "token_count"):
             continue
-        item = payload.get("item")
-        if payload.get("type") != "item_completed" or not isinstance(item, dict):
+        if payload.get("type") != "item_completed":
             gaps.append((number, "unknown-record"))
+            continue
+        item = payload.get("item")
+        if not isinstance(item, dict):
+            gaps.append((number, "invalid-record"))
             continue
         if item.get("type") in ("UserMessage", "AgentMessage", "Reasoning"):
             continue

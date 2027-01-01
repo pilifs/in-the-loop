@@ -1,0 +1,93 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "205d2f91-8fe0-47b7-8d6a-22d5b4043858",
+  "status": "open",
+  "title": null,
+  "first_prompt": "main:4 is building the foundation of work to restructure how we handle session logging, in the `session-foundation` workspace. I'd like you to review this work -- make any no regrets / high confidence",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2027-01-01T15:32:35Z",
+  "ended": "2027-01-01T15:48:17Z",
+  "duration_seconds": 942,
+  "stats": {
+    "turns": 1,
+    "api_calls": 46,
+    "tool_calls": 115,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 396525,
+    "usage": {
+      "input_tokens": 424253,
+      "output_tokens": 92610,
+      "cache_read_input_tokens": 12031580,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 56,
+    "Bash": 49,
+    "update_steps": 4,
+    "Edit": 3,
+    "manage_task": 3
+  },
+  "files_touched": [
+    "engine/python/itl_sessions.py",
+    "factory/clients/session_tools.py",
+    "factory/test_session_tools.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2027-01-01T15:32:35Z",
+      "ended": "2027-01-01T15:48:17Z",
+      "turns": 1,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 424253,
+        "output_tokens": 92610,
+        "cache_read_input_tokens": 12031580,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 396525
+    }
+  ],
+  "log": {
+    "sha256": "413d97895840392ad74c16cce72b1d6e76e2c877cd7f8a1764eb1ca9641a31dc",
+    "bytes": 1071266,
+    "lines": 172,
+    "gzip_bytes": null,
+    "cutId": "5c856c1802727e31f88ff63f4bbd8775b367c2b1dfc1b0760c57a047c97cf44f",
+    "generation": 1,
+    "stream": "205d2f91-8fe0-47b7-8d6a-22d5b4043858"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "oyllruyvoyutzuyovonwsxsqmrtrwomk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tighten session tool comparison conflicts, withholding and validation",
+      "body": "Fix comparison and withholding gaps found reviewing 744ebb842133:\n\n- engine/python/itl_sessions.py: check native exit code against hook status even when native status is None (so a preserved nonzero exit code conflicting with a completed hook reports conflict instead of partial); keep single-call inconsistent-hook-ends attached to the implicated native call and mark all implicated calls conflicted across single- and cross-call mismatches so a second half-hook cannot mask a conflict as partial or split one call into conflict + native-only; enforce tuple/order invariants in Snapshot and validate capture_failure handles, repeated invocation IDs, and boolean subagent flags in _hooks.\n- factory/clients/session_tools.py: withhold Codex helper rollouts carrying string source='subagent', mismatched session_id, parent_thread_id, mismatched thread_id on session_meta, or top-level fork markers without a dict payload; classify non-dict item_completed payloads as invalid-record; in claude(), reject empty-string agentId, parent_tool_use_id, and non-bool isSidechain as uncertain-history, flag foreign sessionId on skipped metadata rows, and classify non-dict content blocks as invalid-record.\n- factory/test_session_tools.py: add regression tests covering each case.\n\nVerified with test_costs.py run --changed (run ae37a345d42940d1892a5f7b23123004 against 744ebb842133): 32 targets (8 Python test files, 24 engine Rust binaries), 568 tests executed, 0 skipped, 9 of 9 default-tier groups passed, all 283 replays of 62 components agreed (2 default-tier Python tests over 0.2 s omitted; the slower suite did not run). Ruff (3/3 clean), test_costs.py lint, doc_links.py --changed, retired.py check, and change_log.validate all passed.\n\n- Escapes none",
+      "log_sha256": "413d97895840392ad74c16cce72b1d6e76e2c877cd7f8a1764eb1ca9641a31dc"
+    }
+  ],
+  "logs": {
+    "413d97895840392ad74c16cce72b1d6e76e2c877cd7f8a1764eb1ca9641a31dc": {
+      "url": null,
+      "bytes": 1071266,
+      "lines": 172,
+      "gzip_bytes": null,
+      "cutId": "5c856c1802727e31f88ff63f4bbd8775b367c2b1dfc1b0760c57a047c97cf44f",
+      "stream": "205d2f91-8fe0-47b7-8d6a-22d5b4043858",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-session-foundation-review"
+}

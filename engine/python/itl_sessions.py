@@ -69,10 +69,13 @@ class Snapshot:
     def __post_init__(self):
         if (not isinstance(self.client, str) or not re.fullmatch("[a-z][a-z0-9-]{0,31}", self.client)
                 or not _handle(self.session) or type(self.rows) is not int or self.rows < 0
-                or not isinstance(self.observations, tuple) or not isinstance(self.gaps, tuple)
+                or type(self.observations) is not tuple or type(self.gaps) is not tuple
                 or any(type(item) is not Observation or item.row > self.rows for item in self.observations)
-                or any(type(row) is not int or not 1 <= row <= self.rows or why not in NATIVE_GAPS
-                       for row, why in self.gaps)):
+                or any(a.row > b.row or (a.row == b.row and a.block is not None and b.block is not None
+                                         and a.block > b.block)
+                       for a, b in zip(self.observations, self.observations[1:]))
+                or any(type(gap) is not tuple or len(gap) != 2 or type(gap[0]) is not int
+                       or not 1 <= gap[0] <= self.rows or gap[1] not in NATIVE_GAPS for gap in self.gaps)):
             raise ValueError("invalid native tool snapshot")
 
 
@@ -80,15 +83,20 @@ def _hooks(report, source, gaps):
     """Select only the hook projection. A declaration using a hook's source string cannot stand in for it."""
     if not isinstance(report.get("invocations"), list):
         raise ValueError("missing invocations")
-    used = set()
+    steps, used = set(), set()
     for step in report["invocations"]:
+        failure = step.get("capture_failure") if isinstance(step, dict) else None
         if (not isinstance(step, dict) or not _handle(step.get("id")) or type(step.get("gap")) is not bool
-                or not isinstance(step.get("turns"), list)):
+                or (failure is not None and not _handle(failure)) or not isinstance(step.get("turns"), list)):
             raise ValueError("invalid invocation")
-        if step["gap"] or step.get("capture_failure") is not None:
+        if step["id"] in steps:
+            raise ValueError("repeated invocation")
+        steps.add(step["id"])
+        if step["gap"] or failure is not None:
             gaps.append({"invocation": step["id"], "why": "capture-gap"})
         for turn in step["turns"]:
-            if not isinstance(turn, dict) or not isinstance(turn.get("basis"), str):
+            if (not isinstance(turn, dict) or not isinstance(turn.get("basis"), str)
+                    or ("subagent" in turn and type(turn["subagent"]) is not bool)):
                 raise ValueError("invalid turn")
             if turn["basis"] in ("declared", "client", "stdout"):
                 continue
@@ -110,10 +118,10 @@ def _hooks(report, source, gaps):
                 yield dict(invocation=step["id"], tool=item["tool"], start=start, finish=finish, status=status)
 
 
-def _state(native, hooks):
+def _state(native, hooks, *, conflicted=False):
     """Absence of an outcome differs from a known failure, even with both ends on record."""
     phases = [o.phase for o in native]
-    if len(hooks) > 1 or phases not in (["start"], ["finish"], ["start", "finish"], ["effect"]):
+    if conflicted or len(hooks) > 1 or phases not in (["start"], ["finish"], ["start", "finish"], ["effect"]):
         return "conflict"
     for field in ("tool", "turn", "response"):
         if len({getattr(o, field) for o in native if getattr(o, field) is not None}) > 1:
@@ -123,7 +131,10 @@ def _state(native, hooks):
     hook, = hooks
     if any(o.tool and o.tool != hook["tool"] for o in native):
         return "conflict"
-    if hook["status"] and native[-1].status and hook["status"] != native[-1].status:
+    outcome = native[-1].status or (
+        None if native[-1].exit is None else "completed" if native[-1].exit == 0 else "failed"
+    )
+    if hook["status"] and outcome and hook["status"] != outcome:
         return "conflict"
     if (not hook["start"] or not hook["finish"] or not hook["status"] or not native[-1].status
             or phases == ["finish"]):
@@ -149,7 +160,7 @@ def compare(snapshot: Snapshot, report: dict | None = None) -> dict:
             raise ValueError("expected a pinned tool report for this session")
         head = report["head"]
 
-    native, hooks = defaultdict(list), defaultdict(list)
+    native, hooks, conflicted = defaultdict(list), defaultdict(list), set()
     for observation in snapshot.observations:
         native[observation.call].append(observation)
     # A hook can have either end alone. When both exist both must belong to the same operation.
@@ -165,8 +176,13 @@ def compare(snapshot: Snapshot, report: dict | None = None) -> dict:
                 hooks[next(iter(known))].append(item)
             else:
                 gaps.append(dict(invocation=item["invocation"], why="inconsistent-hook-ends"))
-                tools.append(dict(state="conflict", native=[], hooks=[item]))
+                conflicted.update(known)
+                if len(known) == 1:
+                    hooks[next(iter(known))].append(item)
+                else:
+                    tools.append(dict(state="conflict", native=[], hooks=[item]))
     for call, seen in native.items():
-        tools.append(dict(state=_state(seen, hooks[call]), native=[asdict(o) for o in seen], hooks=hooks[call]))
+        tools.append(dict(state=_state(seen, hooks[call], conflicted=call in conflicted),
+                          native=[asdict(o) for o in seen], hooks=hooks[call]))
     return dict(schema=SCHEMA, session=snapshot.session, client=snapshot.client, rows=snapshot.rows, head=head,
                 tools=tools, counts=dict(Counter(tool["state"] for tool in tools)), gaps=gaps)

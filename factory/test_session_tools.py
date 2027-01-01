@@ -6,7 +6,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from engine.python.itl_sessions import compare
+from engine.python.itl_events import identity
+from engine.python.itl_sessions import Observation, Snapshot, compare
 from factory.clients.session_tools import claude, codex
 
 # These IDs came from itl show --tools --json with disposable Claude hooks, independently of the reader.
@@ -14,13 +15,17 @@ SESSION = "trial-session"
 CALL = "trial-call"
 START = "30e7896e93440700cfd1bd650dd5a440"
 FINISH = "3075c9737c47b9b45740031000e49e6a"
+CODEX_SESSION = "8775a70aaa849c89673ba03e67fc083d"
+CODEX_START = "d3b67c6f0e24e9eca51e6ca0de0dcf44"
+CODEX_FINISH = "502fe0741e506116073089f937615303"
 PRIVATE = "content that must stay private"
 
 
-def report(*tools, gap=False, basis="hooks"):
-    turn = dict(source="hook/claude", basis=basis, tools=list(tools))
-    step = dict(id="2" * 32, gap=gap, capture_failure=None, turns=[turn])
-    return dict(schema="itl-tools/v1", head="1" * 64, session="de889154f070a386525c4085377c0ab4", invocations=[step])
+def report(*tools, gap=False, basis="hooks", source="hook/claude", session="de889154f070a386525c4085377c0ab4",
+           capture_failure=None, **turn_fields):
+    turn = dict(source=source, basis=basis, tools=list(tools), **turn_fields)
+    step = dict(id="2" * 32, gap=gap, capture_failure=capture_failure, turns=[turn])
+    return dict(schema="itl-tools/v1", head="1" * 64, session=session, invocations=[step])
 
 
 def hook(**changes):
@@ -79,8 +84,11 @@ class NativeReaders(unittest.TestCase):
 
     def test_a_fork_or_a_different_rollout_withholds_the_whole_prefix(self):
         for rows in ([meta(subagent_history_start_ordinal=0), effect()], [meta(source={"subagent": {}}), effect()],
+                     [meta(source="subagent"), effect()], [meta(session_id="parent"), effect()],
+                     [meta(parent_thread_id="parent"), effect()], [meta(thread_id="other"), effect()],
                      [meta(forked_from_id="old"), effect()], [effect()], [None, effect()], [meta(), effect(), meta()],
-                     [meta(), effect(), dict(type="turn_context", payload=dict(subagent_history_start_ordinal=4))]):
+                     [meta(), effect(), dict(type="turn_context", payload=dict(subagent_history_start_ordinal=4))],
+                     [meta(), effect(), dict(type="turn_context", subagent_history_start_ordinal=4)]):
             with self.subTest(rows=rows):
                 native = codex(SESSION, rows)
                 self.assertTrue(native.gaps)
@@ -100,20 +108,36 @@ class NativeReaders(unittest.TestCase):
             self.assertEqual(compare(native, report(hook()))["counts"], {"partial": 1})
 
     def test_private_values_and_unreadable_records_stay_out_of_both_views(self):
-        rows = [None, {"type": PRIVATE}, message("assistant", start(PRIVATE, PRIVATE), start(None)),
-                message("user", finish(PRIVATE), isSidechain=True), message("assistant", start("unrelated"))]
+        rows = [None, {"type": PRIVATE}, message("assistant", start(PRIVATE, PRIVATE), start(None), None),
+                message("user", finish(PRIVATE), isSidechain=True), message("assistant", start("unrelated")),
+                {"type": "system", "sessionId": PRIVATE}, message("assistant", start("sub"), agentId=""),
+                message("assistant", start("nested"), parent_tool_use_id="parent"),
+                message("assistant", start("badflag"), isSidechain=0)]
         rows[2]["message"]["id"] = PRIVATE
         rows[4]["sessionId"] = PRIVATE
         native = claude(SESSION, rows)
-        self.assertEqual([i for i, _ in native.gaps], [1, 2, 3, 4, 5])
+        self.assertEqual(native.gaps, (
+            (1, "invalid-record"), (2, "unknown-record"), (3, "missing-id"), (3, "invalid-record"),
+            (4, "uncertain-history"), (5, "different-session"), (6, "different-session"),
+            (7, "uncertain-history"), (8, "uncertain-history"), (9, "uncertain-history"),
+        ))
         self.assertEqual(len(native.observations), 1)
-        for snapshot in (native, codex(SESSION, [meta(), effect(PRIVATE, command=PRIVATE), {}, effect(None)])):
+        bad_codex = codex(SESSION, [meta(), effect(PRIVATE, command=PRIVATE), {}, effect(None),
+                                    dict(type="event_msg", payload=dict(type="item_completed", item=None))])
+        self.assertEqual(bad_codex.gaps, ((3, "invalid-record"), (4, "missing-id"), (5, "invalid-record")))
+        for snapshot in (native, bad_codex):
             self.assertNotIn(PRIVATE, repr(snapshot))
             self.assertNotIn(PRIVATE, json.dumps(compare(snapshot)))
         with self.assertRaises(ValueError):
             replace(native.observations[0], tool=PRIVATE)
-        with self.assertRaises(ValueError):
-            replace(native, gaps=((2, PRIVATE),))
+        for bad_gaps in (((2, PRIVATE),), (None,), ([1, "invalid-record"],)):
+            with self.assertRaises(ValueError):
+                replace(native, gaps=bad_gaps)
+        first, second = claude_pair().observations
+        for ordered in ((second, first), (Observation(1, first.call, "start", "tool", block=2),
+                                          Observation(1, second.call, "finish", block=1))):
+            with self.assertRaises(ValueError):
+                Snapshot("claude", native.session, 2, ordered, ())
 
 
 class Comparison(unittest.TestCase):
@@ -134,25 +158,48 @@ class Comparison(unittest.TestCase):
     def test_both_hook_ends_must_agree_even_if_one_alone_would_match(self):
         for item in (hook(start=None), hook(finish=None, status=None)):
             self.assertEqual(compare(claude_pair(), report(item))["counts"], {"partial": 1})
-        for item in (hook(finish="3" * 32), hook(start=FINISH, finish=START)):
+        for item in (hook(finish="3" * 32), hook(start=FINISH, finish=START), hook(start=FINISH, finish=None, status=None)):
             found = compare(claude_pair(), report(item))
             self.assertEqual(found["gaps"][0]["why"], "inconsistent-hook-ends")
-            self.assertNotIn("agree", found["counts"])
+            self.assertEqual(found["counts"], {"conflict": 1})
+            self.assertEqual(len(found["tools"][0]["native"]), 2)
+            self.assertEqual(len(found["tools"][0]["hooks"]), 1)
+        masked = compare(claude_pair(), report(hook(finish="3" * 32), hook(start=None, finish=FINISH)))
+        self.assertEqual(masked["counts"], {"conflict": 1})
+        self.assertEqual(len(masked["tools"][0]["hooks"]), 2)
+        pair = claude(SESSION, [message("assistant", start(), start("other")),
+                                message("user", finish(is_error=False), finish("other", is_error=False))])
+        other_finish = identity("hook/claude", f"{pair.observations[1].call}/finish")
+        crossed = compare(pair, report(hook(finish=other_finish), hook(start=None, finish=FINISH)))
+        self.assertEqual(crossed["counts"], {"conflict": 3})
+        self.assertEqual(crossed["gaps"][0]["why"], "inconsistent-hook-ends")
 
     def test_disagreements_and_duplicate_identities_never_give_two_successes(self):
         for item in (hook(tool="file_change"), hook(status="failed")):
             self.assertEqual(compare(claude_pair(), report(item))["counts"], {"conflict": 1})
         duplicate = claude(SESSION, [message("assistant", start(), start()), message("user", finish(is_error=False))])
         self.assertEqual(compare(duplicate, report(hook()))["counts"], {"conflict": 1})
+        codex_bad_status = codex(SESSION, [meta(), effect(exit_code=7, status="completed")])
+        codex_hook = lambda status: report(hook(start=CODEX_START, finish=CODEX_FINISH, status=status),
+                                           source="hook/codex", session=CODEX_SESSION)
+        self.assertEqual(compare(codex_bad_status, codex_hook("completed"))["counts"], {"conflict": 1})
+        self.assertEqual(compare(codex_bad_status, codex_hook("failed"))["counts"], {"partial": 1})
+        self.assertEqual(compare(codex_bad_status, codex_hook(None))["counts"], {"partial": 1})
+        codex_zero_bad = codex(SESSION, [meta(), effect(exit_code=0, status="failed")])
+        self.assertEqual(compare(codex_zero_bad, codex_hook("failed"))["counts"], {"conflict": 1})
         with self.assertRaises(ValueError):
             compare(claude_pair(), report(hook(), hook()))
 
     def test_unrelated_or_malformed_reports_are_refused_without_repeating_values(self):
         wrong = report(hook())
         wrong["invocations"][0]["turns"][0]["source"] = "hook/codex"
-        for bad in (wrong, report(hook(), basis=PRIVATE), report(hook(tool=PRIVATE)), report(hook(status=PRIVATE)), report(hook(start=PRIVATE)),
-                    report(hook(start=None, finish=None)), dict(report(), session="0" * 32),
-                    dict(report(), head=None), dict(report(), schema="itl-tools/v2"), dict(report(), invocations=[None])):
+        repeated_step = report(hook())
+        repeated_step["invocations"].append(dict(id="2" * 32, gap=False, capture_failure=None, turns=[]))
+        for bad in (wrong, repeated_step, report(hook(), basis=PRIVATE), report(hook(), subagent=PRIVATE),
+                    report(hook(), capture_failure=PRIVATE), report(hook(tool=PRIVATE)), report(hook(status=PRIVATE)),
+                    report(hook(start=PRIVATE)), report(hook(start=None, finish=None)),
+                    dict(report(), session="0" * 32), dict(report(), head=None),
+                    dict(report(), schema="itl-tools/v2"), dict(report(), invocations=[None])):
             with self.assertRaises(ValueError) as stopped:
                 compare(claude_pair(), bad)
             self.assertNotIn(PRIVATE, str(stopped.exception))
