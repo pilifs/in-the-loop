@@ -34,8 +34,9 @@ class Settings(unittest.TestCase):
                        ("effort", None), ("model", "medium")]:
             with self.subTest(change=change), self.assertRaises(Problem):
                 command("claude", change)
-        with self.assertRaisesRegex(Problem, "under 1B"):
-            command("claude", ("autocompact", "1000M"))
+        for size in ("1000M", "1000000000"):
+            with self.assertRaisesRegex(Problem, "under 1B"):
+                command("claude", ("autocompact", size))
         for client in ("codex", "agy"):
             with self.assertRaises(Problem):
                 command(client, ("autocompact", "100k"))
@@ -55,17 +56,37 @@ class Settings(unittest.TestCase):
             ask = connection.return_value.request
             for state, dry in (("active", False), ("idle", True), ("idle", False)):
                 ask.reset_mock()
-                ask.side_effect = [{}, {"thread": dict(id=thread, status=dict(type=state))}, {}]
+                ask.side_effect = [{}, {"thread": dict(id=thread, status=dict(type=state), model="test-model", reasoningEffort="medium")}, {"data": []}, {}]
                 if state == "active":
                     with self.assertRaises(Problem):
                         codex.submit(thread, Mock(), dry, ("effort", "high"))
                 else:
-                    codex.submit(thread, Mock(), dry, ("effort", "high"))
+                    output = codex.submit(thread, Mock(), dry, ("effort", "high"))
+                    if dry:
+                        self.assertIn("reasoningEffort medium", output)
                 self.assertEqual(ask.call_args_list[0].kwargs["capabilities"], {"experimentalApi": True})
                 if dry or state == "active":
-                    self.assertEqual(ask.call_count, 2)
+                    self.assertEqual(ask.call_count, 2 if state == "active" else 3)
                 else:
-                    ask.assert_called_with(3, "thread/settings/update", threadId=thread, effort="high")
+                    ask.assert_called_with(4, "thread/settings/update", threadId=thread, effort="high")
+
+    def test_wait_refuses_a_changed_target_draft_or_timeout(self):
+        actor = dict(client="claude", id="reader")
+        d = Mock(programs=Mock(), verifier=Mock(rehearsal=False))
+        change = ("effort", "medium")
+        with patch.object(pane, "locate", return_value="other"), patch.object(pane, "send") as send:
+            with self.assertRaisesRegex(Problem, "changed between settings"):
+                messages.route(d, actor, Mock(), change, False, after="original")
+            send.assert_not_called()
+        target = Mock(client="claude")
+        with patch.object(pane, "verify"), patch.object(pane, "address", return_value=None) as address, \
+                patch.object(pane, "send") as send:
+            with patch.object(pane, "SETTLE_SECONDS", 0), self.assertRaisesRegex(Problem, "did not return"):
+                pane.submit(target, actor, Mock(), False, change, settle=True)
+            address.return_value = "1"
+            with patch.object(pane, "tmux", return_value="❯ draft"), self.assertRaisesRegex(Problem, "empty prompt"):
+                pane.submit(target, actor, Mock(), False, change, settle=True)
+            send.assert_not_called()
 
     @cost("tool")
     def test_exact_commands_in_dedicated_terminals(self):
@@ -119,6 +140,9 @@ class Messages(unittest.TestCase):
             skipped = self.cli("draft", seat, "--autocompact", "500k")
             self.assertEqual(skipped.returncode, 0, skipped.stderr)
             self.assertIn("skipped", skipped.stdout)
+            invalid = self.cli("draft", seat, "--autocompact", "wrong", "--effort", "high")
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn("token count", invalid.stderr)
         self.assertEqual(list(self.d.work.events(kind="DispatchDraft")), [])
         drafted = self.cli("draft", "Birch-W", "--autocompact", "500k", "--effort", "high")
         self.assertEqual(drafted.returncode, 0, drafted.stderr)
@@ -130,6 +154,49 @@ class Messages(unittest.TestCase):
         self.assertIn("only a person", refused.stderr)
         self.assertNotEqual(self.cli("approve", ref).returncode, 0)
 
+    # guards: esc-2512f6e78af349a6b2e53271fce6770f
+    @cost("tool")
+    def test_delayed_claude_redraw_between_settings(self):
+        lab = self.lab()
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(chdir(root))
+        self.enterContext(patch.object(pane, "TMUX", ("/usr/bin/tmux", "-S", "server", "-f", "/dev/null")))
+        self.enterContext(patch.object(pane, "home", return_value=root))
+        self.addCleanup(pane.tmux, "kill-server")
+        exe = root / "claude"
+        exe.symlink_to(sys.executable)
+        client = CLIENT.replace('"reader"', repr(lab.actors["Birch-R"]["id"]))
+        # Hold the redraw until the dispatcher has actually seen a hidden cursor.
+        client = client.replace("        os.write(1, data)", r'''        os.write(1, data)
+        if b"\r" in data:
+            import time
+            os.write(1, b"\x1b[?25l")
+            while not (root / "redraw").exists():
+                time.sleep(.01)
+            os.write(1, ("\r\n" + prompt + "\x1b[?25h").encode())''')
+        subprocess.run([*pane.TMUX, "new-session", "-d", "-x", "120", str(exe), "-c", client, str(root)],
+                       check=True, capture_output=True, timeout=2)
+        until((root / "claude.ready").exists, seconds=1)
+        ref = messages.draft(self.d, self.author, "Birch-R", dict(autocompact="500k", effort="high"), 500)
+        transport = Mock(programs=Mock(), verifier=Mock(rehearsal=False))
+        real_route, address = messages.route, pane.address
+        def route(d, *args, **kwargs):
+            return real_route(transport, *args, **kwargs)
+        def observe(*args, **kwargs):
+            row = address(*args, **kwargs)
+            if row is None:
+                self.assertEqual((root / "claude.input").read_bytes(), b"/autocompact 500000\r")
+                (root / "redraw").touch()
+            return row
+        with patch.object(messages, "route", route), patch.object(pane, "address", observe):
+            messages.review(self.d, ref, dry_run=False)
+        self.assertTrue((root / "redraw").exists())
+        received = root / "claude.input"
+        until(lambda: received.read_bytes().count(b"\r") == 2, seconds=1)
+        self.assertEqual(received.read_bytes(), b"/autocompact 500000\r/effort high\r")
+        self.assertIn("Submitted", messages.status(self.d, ref, self.author))
+
+    # guards: esc-3d534bba629c4de4b6767eb077ec021c
     @cost("tool")
     def test_review_sign_and_deliver_once_with_no_ordinary_notice(self):
         lab = self.lab()
@@ -150,7 +217,10 @@ class Messages(unittest.TestCase):
             self.assertEqual([c.args[3] for c in route.call_args_list if not c.args[4]],
                              [("autocompact", "400000"), ("effort", "high")])
         self.assertIn("Submitted", self.cli("status", ref).stdout)
-        self.assertEqual(list(self.d.work.events(kind="DispatchDelivery")), [])
+        for kind in ("DispatchDelivery", "DispatchDraft", "DispatchApproval"):
+            self.assertEqual(list(self.d.work.events(kind=kind)), [])
+        with self.assertRaisesRegex(Problem, "unknown DispatchDraft"):
+            self.d.proposal(ref)
 
     @cost("tool")
     def test_change_during_signing_and_uncertain_second_setting(self):
@@ -165,6 +235,14 @@ class Messages(unittest.TestCase):
             d.work.apply(itl.put(CONTROL, None, 1))
             return lab.sign(raw)
         with patch.object(messages, "route", return_value="preview") as route:
+            apply = self.d.work.apply
+            def advance(*changes, **kwargs):
+                apply(itl.put("dispatch/test-head", True, 0))
+                return apply(*changes, **kwargs)
+            with patch.object(self.d.work, "apply", advance), self.assertRaises(itl.Refused):
+                messages.review(self.d, ref, dry_run=False)
+            self.assertEqual(self.d.work.value(messages.slot(ref)), ("pending", 1))
+            self.assertTrue(route.call_args.args[-1])
             self.sign.side_effect = change
             with self.assertRaisesRegex(Problem, "changed"):
                 messages.review(self.d, ref, dry_run=False)
@@ -199,7 +277,7 @@ class Messages(unittest.TestCase):
             messages.review(self.d, ref, dry_run=False)
             self.assertEqual([c.args[3] for c in route.call_args_list if not c.args[4]], [("effort", "high")])
         self.assertIn("Submitted", messages.status(self.d, ref, itl.PERSON))
-        approvals = list(self.d.work.events(kind="DispatchApproval"))
+        approvals = list(self.d.work.events(kind="DispatchSettingsApproval"))
         self.assertEqual(len(approvals), 1)
         self.assertEqual(approvals[0]["event"]["data"]["channel"], "rehearsal")
         err = io.StringIO()

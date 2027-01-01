@@ -14,7 +14,7 @@ def settings(client, values):
                 f"{client} needs a relaunch to change autocompact. No settings were submitted.")
         window = values["autocompact"]
         if window != "auto":
-            match = isinstance(window, str) and re.fullmatch(r"([1-9][0-9]{0,8})([kKmM]?)", window)
+            match = isinstance(window, str) and re.fullmatch(r"([1-9][0-9]{0,15})([kKmM]?)", window)
             require(match, "Use auto, a token count, or a size such as 500k or 1M.")
             size = int(match[1]) * {"": 1, "k": 1000, "m": 1000000}[match[2].lower()]
             if not match[2] and 100 <= size <= 1000:

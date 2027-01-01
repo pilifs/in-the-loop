@@ -5,6 +5,7 @@ import base64
 import hashlib
 import http.client
 import os
+import re
 import socket
 import struct
 import time
@@ -52,19 +53,28 @@ class Connection:
 
     def request(self, number, method, **params):
         self.send(canonical(dict(id=number, method=method, params=params)))
+        fragments = None
         while True:
-            opcode, size = self.read(2)
-            require(opcode in (0x81, 0x89, 0x8a) and size < 128, "Unexpected Codex frame.")
-            require(opcode == 0x81 or size <= 125, "Unexpected Codex control frame.")
+            header, size = self.read(2)
+            opcode = header & 0x0f
+            require(not header & 0x70 and size < 128, "Unexpected Codex frame.")
+            if opcode in (9, 10):
+                require(header & 0x80 and size <= 125, "Unexpected Codex control frame.")
+                data = self.read(size)
+                if opcode == 9:
+                    self.send(data, 10)
+                continue
+            require(opcode == (1 if fragments is None else 0), "Unexpected Codex text frame.")
+            if fragments is None:
+                fragments = bytearray()
             if size >= 126:
                 size = int.from_bytes(self.read(2 if size == 126 else 8), "big")
-            require(size <= 2**20, "Oversize Codex response.")
-            data = self.read(size)
-            if opcode == 0x89:
-                self.send(data, 10)
-            if opcode != 0x81:
+            require(len(fragments) + size <= 2**20, "Oversize Codex response.")
+            fragments.extend(self.read(size))
+            if not header & 0x80:
                 continue
-            reply = decode(data)
+            reply = decode(fragments)
+            fragments = None
             require(isinstance(reply, dict), "Invalid Codex response.")
             if "id" not in reply:
                 continue
@@ -100,9 +110,8 @@ def submit(thread, check, dry_run, change):
             raise Problem("Cannot reach the running Codex daemon.") from None
         with client.response:
             try:
-                options = dict(clientInfo=dict(name="itl_pairs", title="Pairs", version="1"))
-                if change is not None:
-                    options["capabilities"] = {"experimentalApi": True}
+                options = dict(clientInfo=dict(name="itl_pairs", title="Pairs", version="1"),
+                               capabilities={"experimentalApi": True})
                 client.request(1, "initialize", **options)
                 client.send(canonical(dict(method="initialized")))
                 check()
@@ -111,11 +120,24 @@ def submit(thread, check, dry_run, change):
                 raise Problem("Cannot check the running Codex daemon.") from None
             require(isinstance(info, dict) and info.get("id") == thread and info.get("status") == {"type": "idle"},
                     "Expected the exact idle thread on the running Codex daemon.")
-            if dry_run:
-                return f"idle on Codex daemon · no {action} sent"
-            check()
+            # A thread can be idle with a queued Pairs notice. Never print queued content.
             try:
-                require(client.request(3, method, threadId=thread, **params) == {}, "Unexpected Codex reply.")
+                queue = client.request(3, "thread/queue/list", threadId=thread, limit=1)
+            except (Problem, OSError, http.client.HTTPException, ValueError):
+                raise Problem("Cannot check the Codex queue. Nothing was sent.") from None
+            require(isinstance(queue, dict) and queue.get("data") == [] and queue.get("nextCursor") is None,
+                    "Expected an empty Codex queue. Check pending work.")
+            check()
+            if dry_run:
+                details = ""
+                if change is not None:
+                    for field in ("model", "reasoningEffort"):
+                        value = info.get(field)
+                        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", value):
+                            details += f" · {field} {value}"
+                return f"idle on Codex daemon · queue empty{details} · no {action} sent"
+            try:
+                require(client.request(4, method, threadId=thread, **params) == {}, "Unexpected Codex reply.")
             except (Problem, OSError, http.client.HTTPException, LookupError, ValueError):
                 raise Problem("Request unconfirmed. Inspect the Codex thread before any further request.") from None
     return f"Codex daemon accepted {action} · check the result in the client"

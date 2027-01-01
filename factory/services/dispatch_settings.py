@@ -41,17 +41,18 @@ def bindings(d, name, author):
     for seat, _, actor in entries:
         if d.programs:
             d.programs.check(d, seat["name"], actor)
-    return entries[0][2], dict(seats=[seat for seat, _, _ in entries], checks=guards(snapshot))
+    return entries[0][2], dict(seats=[seat for seat, _, _ in entries], checks=guards(snapshot)), snapshot["head"]
 
 
 def draft(d, author, name, values, expires):
     if author == itl.PERSON:
         terminal.foreground()
     d.expiry(expires)
-    _, bound = bindings(d, name, author)
+    _, bound, head = bindings(d, name, author)
     target = bound["seats"][0]
     skipped = "autocompact" in values and target["client"] != "claude"
     if skipped:
+        settings("claude", {"autocompact": values["autocompact"]})
         values = {k: v for k, v in values.items() if k != "autocompact"}
         if not values:
             return None
@@ -61,13 +62,13 @@ def draft(d, author, name, values, expires):
     ref = d.vault.save(canonical(message))
     facts = dict(document=ref, scope=d.scope, author=key(author))
     marker = latest(target)
-    d.work.apply(*bound["checks"], event(author, "DispatchDraft", ref, facts),
-                 itl.put(marker, ref, d.work.value(marker)[1]), itl.put(slot(ref), "pending", 0))
+    d.work.apply(*bound["checks"], event(author, "DispatchSettingsDraft", ref, facts),
+                 itl.put(marker, ref, d.work.value(marker)[1]), itl.put(slot(ref), "pending", 0), expect=head)
     return ref
 
 
 def read(d, ref):
-    record = pairing.event(d.work, identity(ref), "DispatchDraft")
+    record = pairing.event(d.work, identity(ref), "DispatchSettingsDraft")
     author = record["actor"]
     require(record["data"] == dict(document=ref, scope=d.scope, author=key(author)),
             "Expected a settings message from this activation.")
@@ -99,22 +100,25 @@ def describe(message):
 
 
 def current(d, message, author):
-    actor, bound = bindings(d, message["seats"][0]["name"], author)
+    actor, bound, head = bindings(d, message["seats"][0]["name"], author)
     require(all(message[k] == v for k, v in bound.items()), "Seat or dispatch changed. Draft again.")
     mark = latest(message["seats"][0])
     value, generation = d.work.value(mark)
     require(value == key(message), "A later settings draft replaced this one.")
     d.expiry(message["expires"])
-    return actor, itl.check(name=mark, generation=generation)
+    return actor, itl.check(name=mark, generation=generation), head
 
 
-def route(d, actor, check, change, dry_run):
+def route(d, actor, check, change, dry_run, *, after=None):
     require(d.programs is not None and not d.verifier.rehearsal, "Settings need the installed dispatcher.")
     pane = dispatch_pane.locate(actor)
+    if after is not None:
+        require(pane == after and actor["client"] == "claude", "Client changed between settings. Check the first setting.")
     if pane is not None:
-        return dispatch_pane.submit(pane, actor, check, dry_run, change)
+        print(dispatch_pane.submit(pane, actor, check, dry_run, change, settle=after is not None), flush=True)
+        return pane
     require(actor["client"] == "codex", "No dedicated tmux client for this conversation.")
-    return dispatch_codex.submit(actor["id"], check, dry_run, change)
+    print(dispatch_codex.submit(actor["id"], check, dry_run, change), flush=True)
 
 
 def review(d, ref, *, dry_run):
@@ -123,14 +127,14 @@ def review(d, ref, *, dry_run):
     describe(message)
     with exclusive(d, message["seats"][0]["owner"]):
         require(d.work.value(slot(ref)) == ("pending", 1), "Already attempted. Use settings status and check the client.")
-        actor, _ = current(d, message, author)
+        actor, _, _ = current(d, message, author)
 
         def check():
             terminal.foreground()
             current(d, message, author)
 
         changes = list(message["changes"].items())
-        print(route(d, actor, check, changes[0], True), flush=True)
+        route(d, actor, check, changes[0], True)
         if dry_run:
             return
         terminal.display("The key password approves these settings now. Ctrl-C cancels.")
@@ -142,16 +146,17 @@ def review(d, ref, *, dry_run):
         require(d.verifier.verify(payload, signature) == message, "Wrong settings approval.")
         proof = d.vault.save(signature)
         terminal.foreground()
-        actor, fresh = current(d, message, author)
+        actor, fresh, head = current(d, message, author)
         approver = itl.service("dispatch-rehearsal") if d.verifier.rehearsal else itl.PERSON
         channel = "rehearsal" if d.verifier.rehearsal else "terminal"
         facts = dict(draft=ref, manifest=ref, proof=proof, channel=channel)
         # The occurrence is spent before any input. Even a lost answer cannot replay it.
         result = d.work.apply(*message["checks"], fresh, itl.put(slot(ref), "attempting", 1),
-                              event(approver, "DispatchApproval", key([FORMAT, ref]), facts, ref))
+                              event(approver, "DispatchSettingsApproval", key([FORMAT, ref]), facts, ref), expect=head)
         require(not result["repeated"], "Already attempted. Check the client.")
+        previous = None
         for index, change in enumerate(changes):
-            print(route(d, actor, check, change, False))
+            previous = route(d, actor, check, change, False, after=previous)
             state = "submitted" if index + 1 == len(changes) else "autocompact-submitted"
             d.work.apply(itl.put(slot(ref), state, index + 2))
 

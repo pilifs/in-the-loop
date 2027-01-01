@@ -129,11 +129,14 @@ class Daemon(unittest.TestCase):
             self.assertIn(b"Upgrade: websocket", right.recv(1024))
             result = {"thread": {"id": "a" * 150}}
             body = json.dumps(dict(id=2, result=result)).encode()
-            right.sendall(b'\x81\x02{}\x81\x7e' + len(body).to_bytes(2) + body)
+            # A ping may be interleaved with a fragmented text message.
+            right.sendall(b'\x81\x02{}\x01\x04' + body[:4] + b'\x89\x00\x80\x7e' + (len(body) - 4).to_bytes(2) + body[4:])
             params = dict(threadId="b" * 100, includeTurns=False)
             self.assertEqual(client.request(2, "thread/read", **params), result)
             frame = right.recv(1024)
             self.assertEqual(frame[:2], b"\x81\xfe")
+            # Only the first frame is the call. A masked pong may follow it.
+            frame = frame[:8 + int.from_bytes(frame[2:4], "big")]
             mask = frame[4:8]
             raw = bytes(b ^ mask[n % 4] for n, b in enumerate(frame[8:]))
             self.assertEqual(json.loads(raw), dict(id=2, method="thread/read", params=params))
@@ -156,17 +159,33 @@ class Daemon(unittest.TestCase):
                 ask.reset_mock()
             for dry, lost in ((True, False), (False, False), (False, True)):
                 ask.reset_mock()
-                ask.side_effect = [{}, {"thread": dict(id=thread, status=dict(type="idle"))}, OSError() if lost else {}]
+                ask.side_effect = [{}, {"thread": dict(id=thread, status=dict(type="idle"))}, {"data": []}, OSError() if lost else {}]
                 if lost:
                     with self.assertRaisesRegex(Problem, "unconfirmed"):
                         codex.compact(thread, Mock(), dry)
                 else:
                     codex.compact(thread, Mock(), dry)
                 methods = [call.args[1] for call in ask.call_args_list]
-                self.assertEqual(methods, ["initialize", "thread/read"] + ([] if dry else ["thread/compact/start"]))
+                self.assertEqual(methods, ["initialize", "thread/read", "thread/queue/list"] + ([] if dry else ["thread/compact/start"]))
                 self.assertEqual(ask.call_args_list[1].kwargs, dict(threadId=thread, includeTurns=False))
                 if not dry:
                     self.assertEqual(ask.call_args.kwargs, dict(threadId=thread))
+
+    # guards: esc-2de58b5018fc40bca1c56f0ea275fb8d
+    def test_queued_or_unavailable_work_blocks_both_controls(self):
+        thread = "11111111-1111-4111-8111-111111111111"
+        with patch.object(codex, "home", return_value=Path("/fiction")), patch.object(codex.socket, "socket") as sock, \
+                patch.object(codex, "Connection") as connection:
+            sock.return_value.__enter__.return_value.getsockopt.return_value = codex.struct.pack("3i", 1, os.getuid(), 1)
+            ask = connection.return_value.request
+            for change in (None, ("effort", "high")):
+                for queue in ({"data": [{}]}, {"data": [], "nextCursor": "more"}, {}, Problem("unavailable"), OSError()):
+                    ask.reset_mock()
+                    ask.side_effect = [{}, {"thread": dict(id=thread, status=dict(type="idle"))}, queue]
+                    with self.assertRaisesRegex(Problem, "queue"):
+                        codex.submit(thread, Mock(), False, change)
+                    ask.assert_called_with(3, "thread/queue/list", threadId=thread, limit=1)
+                    self.assertEqual(ask.call_count, 3)
 
     def test_presend_errors_and_invalid_thread_are_not_unconfirmed(self):
         with self.assertRaisesRegex(Problem, "registered Codex thread"):
@@ -204,8 +223,8 @@ if client == "claude":
     began = Path("/proc/self/stat").read_text().rpartition(")")[2].split()[19]
     (folder / f"{pid}.json").write_text(json.dumps(dict(pid=pid, procStart=began, sessionId="reader")))
 else:
-    folder = root / ("thread-writer-locks" if client == "codex" else "presence")
-    folder.mkdir()
+    folder = root / (".codex/thread-writer-locks" if client == "codex" else ".gemini/antigravity-cli/presence")
+    folder.mkdir(parents=True)
     lock = (folder / "reader.lock").open("w")
 tty.setraw(0)
 prompt = dict(claude="❯\xa0", codex="› ", agy="> ")[client]
@@ -220,6 +239,7 @@ with (root / (client + ".input")).open("wb", buffering=0) as out:
 
 
 class Terminal(unittest.TestCase):
+    # guards: esc-c4ff8e4d8c9a4d3db2118120b86cafa6
     def test_drafts_are_never_hints(self):
         for client, prefix in pane.PROMPT.items():
             for hint in ("\033[2mTry this\033[0m", "\033[2;3mTry this\033[0m", "\033[2;38;5;244mTry this\033[0m",
@@ -236,6 +256,14 @@ class Terminal(unittest.TestCase):
         with patch.object(pane, "tmux", return_value="10 %3 23 /dev/pts/1\n"):
             with self.assertRaisesRegex(Problem, "Unexpected tmux address"):
                 pane.locate(dict(client="claude", id="reader"))
+
+    def test_foreign_lock_paths_cannot_identify_a_terminal(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for client, folder in (("codex", "thread-writer-locks"), ("agy", "presence")):
+            other = root / "other" / folder
+            other.mkdir(parents=True)
+            with (other / "reader.lock").open("w"), self.assertRaises(ValueError):
+                pane.processes.conversations(client, os.getpid(), root, standard_home=True)
 
     @cost("tool")
     def test_three_dedicated_clients_only_receive_the_native_command(self):
@@ -262,6 +290,7 @@ class Terminal(unittest.TestCase):
             until(lambda: received.read_bytes().endswith(b"\r"), seconds=1)
             self.assertEqual(received.read_bytes(), b"/compact\r")
 
+    # guards: esc-f4240cf5a69a4d2e9b842ac62e019aaf esc-2d0761221493476ea13802207c3a6f96
     @cost("tool")
     def test_synchronized_narrow_and_scrollback_panes(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
@@ -322,3 +351,21 @@ class Terminal(unittest.TestCase):
             with self.assertRaises(Problem):
                 pane.send(draft_target, "2", submit=True)
         self.assertEqual((draft_root / "claude.input").read_bytes(), b"")
+        # Dismissals can consume Enter and inline suggestions can alter a command.
+        for n, screen in enumerate((r'"Esc to dismiss\r\n" + prompt',
+                                    r'prompt + "/compact\x1b[2m hint\x1b[0m\x1b[5D"')):
+            client_root = root / str(n)
+            client_root.mkdir()
+            script = CLIENT.replace(r'"\r\n" + prompt', screen)
+            subprocess.run([*pane.TMUX, "new-window", "-d", str(exe), "-c", script, str(client_root)],
+                           check=True, capture_output=True, timeout=2)
+            until((client_root / "claude.ready").exists, seconds=1)
+            with patch.object(pane, "home", return_value=client_root):
+                target = pane.locate(actor)
+                self.assertIsNotNone(target)
+                with self.assertRaises(Problem):
+                    if n == 0:
+                        pane.compact(target, actor, Mock(), False)
+                    else:
+                        pane.send(target, pane.address(target, 10), submit=True)
+            self.assertEqual((client_root / "claude.input").read_bytes(), b"")

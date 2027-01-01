@@ -326,6 +326,12 @@ list of seats, clients and session IDs. The ordinary build includes no such list
 always identifies its own signer. Neither the source tree nor a configured rehearsal directory
 selects the installation.
 
+Settings use the [dispatch declarations](../.itl/events/pair-dispatch.toml)
+`DispatchSettingsDraft` and `DispatchSettingsApproval`. Include both in the
+[operator's journal check](#enable-the-shared-journal) before deploying the
+updated dispatcher. Ordinary approvals cannot recover or deliver a settings
+message. Prepare fresh settings after upgrading a trial.
+
 ### Compact an idle conversation
 
 From your own foreground terminal, use the installed dispatcher and the exact
@@ -349,10 +355,14 @@ the check invalidates the request.
   It checks the cursor row for an empty prompt, types only `/compact` and
   checks for that exact command before sending Enter. It keeps no screen
   text. An unfamiliar prompt, multiple open conversations in one terminal
-  or an ambiguous match can prevent delivery.
+  or an ambiguous match can prevent delivery. Synchronized panes and narrow
+  windows are refused. Dedicated Codex and Antigravity terminals must hold
+  the conversation lock in the client's standard directory under your home.
 * For a Codex thread without a dedicated match, dispatch asks the running
-  local Codex daemon for that thread's status. Only an exact idle match can
-  receive `thread/compact/start`. Dispatch never resumes or launches a client.
+  local Codex daemon for that thread's status and queue. It needs both an
+  exact idle match and an empty `thread/queue/list` result before either
+  compaction or settings. An older daemon without this API cannot proceed.
+  Dispatch never resumes or launches a client.
 
 A successful submission still needs a completion check in the client.
 If interrupted or unconfirmed, inspect the conversation and any partial
@@ -375,7 +385,8 @@ Only the operator can review and approve in a foreground terminal. Copy
 the printed lines with the exact message ID. Compare the proposal with the
 current values in the client. Close any open settings dialog before the
 route check. Review shows the proposed changes and checks the destination
-without entering text. It does not read back the effective values.
+without entering text. A shared Codex daemon can also report the thread's
+model and current effort. Always check the effective values after submission.
 
 ```sh
 /usr/local/lib/itl-pairs/dispatch settings review ID
@@ -392,8 +403,10 @@ without entering text. It does not read back the effective values.
 Claude Code can save [window changes](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)
 for later sessions and sync them to the account. Effort may also persist.
 Client or model overrides can limit what takes effect. A skipped window
-leaves any effort request intact. A request with nothing left creates no
-message. No setting schedules an immediate compact or starts work.
+leaves any effort request intact. The dispatcher checks the window syntax
+even for clients that skip it. A request with nothing left creates no
+message. Antigravity's interactive [effort levels](https://antigravity.google/docs/cli/commands/effort/)
+depend on the model. Pairs leaves out the launch option `none`. No setting schedules an immediate compact or starts work.
 
 The default deadline is 24 hours. Use `--expires YYYY-MM-DDTHH:MM:SSZ` on
 the draft for an earlier deadline. A newer settings draft for that owner
@@ -405,10 +418,34 @@ client has an empty prompt and no pending work. Check the displayed seat,
 round, proposed values and deadline before signing with the operator key.
 The dispatcher sends the native command directly to that CLI. A shared
 Codex daemon must support thread settings updates. On Claude the window
-goes first, then effort. Either step can stop. The operator or drafting
+goes first. The dispatcher waits up to five seconds for the same prompt to
+return before submitting effort. If the prompt stays busy, the client changes
+or a draft appears, inspect the first setting and leave the second for a new
+request. The operator or drafting
 advisor can use `status` to check submission. Verify the result in the
 client before beginning work. Inspect partial input after an interruption.
 The same signed message cannot send again.
+
+### Check a client version before first use
+
+Use an attended disposable seat with no pending work and check its exact
+assignment. Never test with someone else's conversation. Record the client
+version and the starting values. Do not copy screen text into reports.
+
+1. Check `compact SEAT --dry-run` and verify the displayed route. An empty
+   prompt should place the cursor in column two counting from zero.
+   A visible interruption, cancellation or dismissal hint blocks the check.
+   Even a mention of the hint in visible output can stop it.
+2. On the disposable seat, try a single approved setting. Expect
+   `/effort LEVEL` on Claude or Antigravity and `/model --reasoning=LEVEL`
+   on dedicated Codex. Test Claude's `/autocompact TOKENS` with effort together
+   only after confirming the impact on saved settings. Restore those settings
+   after the trial.
+3. Try `compact SEAT --idle` only when the test conversation can be summarized.
+   For each command, verify the native result in the same conversation.
+   A menu can consume Enter. An inline hint on a typed command can prevent
+   submission. If a menu or partial command remains, stop and inspect it.
+   Never send a second Enter automatically.
 
 ### Submit a final draft
 

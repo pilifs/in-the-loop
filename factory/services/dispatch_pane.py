@@ -16,7 +16,10 @@ from .dispatch_installation import home
 
 TMUX = ("/usr/bin/tmux",)
 PROMPT = {"claude": "❯", "codex": "›", "agy": ">"}
-BUSY = "#{C/ri:esc to (interrupt|cancel|stop)}"
+# A modal dismissal can also consume Enter. An ambiguous mention in visible output
+# deliberately refuses the operation rather than risking submission into a dialog.
+BUSY = "#{C/ri:esc to (interrupt|cancel|stop|dismiss)}"
+SETTLE_SECONDS = 5
 IDENTITY = "#{pid} #{pane_id} #{pane_pid} #{pane_tty} #{pane_current_command}"
 FIELDS = (IDENTITY + " #{pane_dead} #{pane_in_mode} #{pane_input_off} #{pane_synchronized}"
           " #{cursor_flag} #{cursor_x} #{cursor_y} " + BUSY)
@@ -67,7 +70,7 @@ def locate(actor):
             tty = os.readlink(path / "fd/0")
             if tty not in terminals:
                 continue
-            opened = processes.conversations(client, pid, home())
+            opened = processes.conversations(client, pid, home(), standard_home=True)
             if actor["id"] not in opened:
                 continue
             require(opened == {actor["id"]}, "This terminal has several conversations. Check it directly.")
@@ -85,18 +88,22 @@ def verify(pane, actor):
               and int(fields[4]) == os.stat(pane.tty).st_rdev
               and os.readlink(f"/proc/{pane.pid}/fd/0") == pane.tty
               and processes.name_of(pane.pid) == pane.client
-              and processes.conversations(pane.client, pane.pid, home()) == {actor["id"]})
+              and processes.conversations(pane.client, pane.pid, home(), standard_home=True) == {actor["id"]})
     except (OSError, ValueError, KeyError, IndexError):
         ok = False
     require(ok, "Foreground client or conversation changed.")
 
 
-def address(pane, column, *, min_width=0):
-    expected = [pane.server, pane.target, pane.leader, pane.tty, pane.client, "0", "0", "0", "0", "1", str(column)]
+def address(pane, column, *, min_width=0, redrawing=False):
+    expected = [pane.server, pane.target, pane.leader, pane.tty, pane.client, "0", "0", "0", "0"]
     fields = tmux("display-message", "-p", "-t", pane.target, FIELDS + " #{pane_width}").split()
-    require(len(fields) == 14 and fields[:11] == expected and fields[11].isdecimal() and fields[12] == "0"
+    require(len(fields) == 14 and fields[:9] == expected and fields[9] in ("0", "1")
+            and fields[10].isdecimal() and fields[11].isdecimal() and fields[12] == "0"
             and fields[13].isdecimal() and int(fields[13]) > min_width,
             "Client busy, prompt unavailable or tmux target changed.")
+    if fields[9:11] != ["1", str(column)]:
+        require(redrawing, "Prompt cursor unavailable. Check the client.")
+        return None
     return fields[11]
 
 
@@ -138,7 +145,8 @@ def send(pane, row, *, submit, change=None):
     column, keys = (2 + len(literal), "Enter") if submit else (2, f"-l '{literal}'")
     # Repeat the tmux checks inside the same server command that sends the keys.
     expected = f"{pane.server} {pane.target} {pane.leader} {pane.tty} {pane.client} 0 0 0 0 1 {column} {row} 0"
-    condition = "#{==:" + FIELDS + "," + expected + "}"
+    width = "#{e|>|:#{pane_width}," + str(2 + len(literal)) + "}"
+    condition = "#{&&:" + width + ",#{==:" + FIELDS + "," + expected + "}}"
     if submit:
         # Check the exact cursor row. C/r returns the first match in the pane, so an
         # earlier identical command in scrollback would otherwise block Enter after typing.
@@ -161,15 +169,27 @@ def compact(pane, actor, check, dry_run):
     return submit(pane, actor, check, dry_run, None)
 
 
-def submit(pane, actor, check, dry_run, change):
+def empty_row(pane, actor, check, column, settle):
+    """Wait only for the first Claude command to release the same prompt. Never repeat input."""
+    end = time.monotonic() + SETTLE_SECONDS
+    while True:
+        check()
+        verify(pane, actor)
+        row = address(pane, 2, min_width=column, redrawing=settle)
+        if settle:
+            require(time.monotonic() < end, "Claude prompt did not return. Check the window before setting effort.")
+        if row is not None:
+            # Never retain, report or include the prompt in an exception.
+            line = tmux("capture-pane", "-p", "-e", "-t", pane.target, "-S", row, "-E", row)
+            require(prompt(line, pane.client), "No empty prompt. Check the client.")
+            return row
+        time.sleep(.08)
+
+
+def submit(pane, actor, check, dry_run, change, *, settle=False):
     literal = command(pane.client, change)
     column = 2 + len(literal)
-    check()
-    verify(pane, actor)
-    row = address(pane, 2, min_width=column)
-    # Never retain, report or include the prompt in an exception.
-    line = tmux("capture-pane", "-p", "-e", "-t", pane.target, "-S", row, "-E", row)
-    require(prompt(line, pane.client), "No empty prompt. Check the client.")
+    row = empty_row(pane, actor, check, column, settle)
     if dry_run:
         return f"tmux {pane.target} · no input sent"
     try:
