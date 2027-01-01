@@ -8,10 +8,10 @@ from factory.base.refs import key
 from factory.rules import campaign_dispatch as rules
 from factory.rules.pair_dispatch import canonical
 from factory.rules.campaigns import DISPATCHER
-from . import campaign_fixture as lab, dispatch_lab
-from .dispatch_files import Vault
-from .dispatch_campaign import Permissions
-from .pair_dispatch import Dispatch
+from factory.services import campaign_fixture as lab, dispatch_lab
+from factory.services.dispatch_files import Vault
+from factory.services.dispatch_campaign import Permissions
+from factory.services.pair_dispatch import Dispatch
 
 
 @dataclass
@@ -32,7 +32,7 @@ class Trial:
         proposal = lab.proposal(self.d.work, teams, campaign=campaign, parent=parent)
         if specs:
             from factory.rules.campaign_queue import commission
-            from .campaign_queue import CampaignQueue
+            from factory.services.campaign_queue import CampaignQueue
             required = {s["task"]: s["check"] for s in specs}
             proposal["frozen"] = commission(proposal, required)
         initial = service.admit(DISPATCHER, proposal)
@@ -93,7 +93,7 @@ def _spec(campaign, name):
 
 
 def _queued(trial, campaign, team, task, round_name, *, source=None):
-    from .campaign_queue import CampaignQueue
+    from factory.services.campaign_queue import CampaignQueue
     manager, queue = lab.agent(campaign), CampaignQueue(trial.d.work)
     if source:
         queue.change(manager, queue.inspect(campaign), "discover", source, source=campaign+"/task/index",
@@ -105,9 +105,9 @@ def _queued(trial, campaign, team, task, round_name, *, source=None):
 
 def comparison(*, use_queue=False):
     """Exercise a stopped seat, its active partner, a second campaign and ordinary delivery together."""
-    from .dispatch_campaign import CampaignDispatch
-    from .dispatch_delivery import Deliveries
-    from .dispatch_campaign_evidence import WRITER
+    from factory.services.dispatch_campaign import CampaignDispatch
+    from factory.services.dispatch_delivery import Deliveries
+    from factory.services.dispatch_campaign_evidence import WRITER
     from factory.rules.pair_dispatch import require
 
     with rehearsal() as x:

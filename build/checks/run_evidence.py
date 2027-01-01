@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import hashlib
 import fcntl
+import functools
 import json
 import math
 import os
@@ -31,6 +32,89 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
          *((f"factory/briefs/{name}.py/", f"planning/intake/{name}.py/") for name in ("brief_inbox", "brief_intake", "intake_delivery")),
          ("jobs/", "build/jobs/"),    # the runner. Its tests, schemas and guides are still at the old place, which a reader finds too
          *((f"verification/{name}.py/", f"build/jobs/{name}.py/") for name in ("capture", "layout")),    # these two don't come from jobs/
+         # The split folders factory/briefs, rules, services and older, and the files beside them, file by file as in the table.
+         *((f"factory/{name}.py/", f"build/landing/service/{name}.py/") for name in (
+             "watcher_checkpoint_fixture", "watcher_exception_fixture", "watcher_runner_fixture")),
+         *((f"factory/{name}.py/", f"build/observability/{name}.py/") for name in (
+             "script_dark_example", "script_observations_example", "script_sample_example")),
+         *((f"factory/{name}.py/", f"build/publication/sessions/{name}.py/") for name in (
+             "session_archive_bursts", "session_archive_fixture", "session_archive_work", "session_commit_fixture", "session_cutover_inventory",
+             "session_cutover_owner", "session_cutover_release", "session_cutover_retirement", "session_cutover_trial", "session_effects_cases",
+             "session_effects_example", "session_effects_lab", "session_occurrence_fixture", "session_owner_fixture", "session_pages_fixture",
+             "session_parity_fixture", "session_preflight_example", "session_r2_fixture", "session_release_fixture", "session_release_scale_example",
+             "session_store_fixture", "session_stream_repair_example", "session_stream_repair_lab")),
+         *((f"factory/{name}/", f"build/publication/sessions/{name}/") for name in (
+             "session_release_stage.mjs", "session_release_worker.mjs")),
+         *((f"factory/briefs/{name}.py/", f"build/checks/{name}.py/") for name in (
+             "regression_record",)),
+         *((f"factory/briefs/{name}.py/", f"build/orchestration/queue/{name}.py/") for name in (
+             "brief_queue", "dead_letter", "earlier_work", "early_dispatch", "early_setup", "handover_policy", "keeper_receipts", "machine_budget",
+             "planned_hold", "preparation_upgrade", "preparation_withheld", "project_register", "queue_dispatch", "queue_history", "queue_keeping",
+             "queue_order", "queue_settings", "queue_state", "upcoming_work", "writer_attention", "writer_polls", "writer_upcoming")),
+         *((f"factory/briefs/{name}/", f"build/orchestration/queue/{name}/") for name in (
+             "queue.schema.json", "viewer-queue-regressions.json")),
+         *((f"factory/briefs/{name}.py/", f"build/orchestration/runs/{name}.py/") for name in (
+             "brief_records", "compaction_watch", "conductor", "cycle_decision", "final_review", "launch_look", "phase_rules", "run_record",
+             "scratch_copy", "scratch_newer", "session_costs", "session_record", "single_run", "tool_time", "writer_runs")),
+         *((f"factory/older/{name}.py/", f"build/checks/{name}.py/") for name in (
+             "doc_links", "retired")),
+         *((f"factory/older/{name}.py/", f"build/commands/{name}.py/") for name in (
+             "case_material", "event_demo", "evidence_demo", "sync")),
+         *((f"factory/rules/{name}.py/", f"build/landing/rules/{name}.py/") for name in (
+             "files", "findings", "landings", "watcher_gate_holds", "watcher_gates")),
+         *((f"factory/rules/{name}.py/", f"build/orchestration/campaigns/rules/{name}.py/") for name in (
+             "campaign_admission", "campaign_branches", "campaign_dispatch", "campaign_integration", "campaign_preview", "campaign_queue",
+             "campaign_receipts", "campaign_restore", "campaign_roster", "campaigns")),
+         *((f"factory/rules/{name}.py/", f"build/orchestration/pairs/rules/{name}.py/") for name in (
+             "blanket", "desk_changes", "desk_snapshot", "dispatch_settings", "pair_briefing", "pair_briefing_script", "pair_briefing_sources",
+             "pair_dispatch", "pair_inbox", "pair_mailbox", "pair_receive", "pair_updates", "pair_verdicts", "pair_watch", "pairs",
+             "planning_dispatch", "planning_selection", "queue_scope", "review_continuity", "standing", "watcher_collector")),
+         *((f"factory/services/{name}.py/", f"build/checks/{name}.py/") for name in (
+             "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_engine", "rehearse_engine_host", "rehearse_move",
+             "rehearse_planning", "rehearse_projects", "rehearse_readers", "rehearse_review", "rehearse_rules", "rehearse_workloads")),
+         *((f"factory/services/{name}.py/", f"build/landing/service/{name}.py/") for name in (
+             "checkpoint_scripts", "claim_review", "watcher_checkpoint", "watcher_gate_fixture", "watcher_gate_git", "watcher_gate_lab",
+             "watcher_gate_paths", "watcher_gates", "watcher_repair", "watcher_runner", "watcher_runner_checks", "watcher_runner_evidence",
+             "watcher_runner_lab", "writer_backlog", "writer_gc", "writer_migration", "writer_recovery", "writer_service")),
+         *((f"factory/services/{name}.py/", f"build/observability/{name}.py/") for name in (
+             "backup", "dark_box", "dark_jobs", "dark_queue", "dark_run", "effects", "inventory_snapshot", "inventory_snapshot_lab", "script_dark",
+             "script_dark_fixture", "script_dark_render", "script_observation_lab", "script_observations", "script_sample", "script_windows")),
+         *((f"factory/services/{name}/", f"build/observability/{name}/") for name in (
+             "dark-jobs.toml", "dark-run.toml", "inventory-snapshot.toml", "itl-backup.service", "itl-backup.timer", "itl-dark-run.service", "itl-dark-run.timer", "itl-operational-store.service")),
+         *((f"factory/services/{name}.py/", f"build/orchestration/campaigns/{name}.py/") for name in (
+             "campaign_admission", "campaign_fixture", "campaign_integration", "campaign_preview", "campaign_queue", "campaign_receipts",
+             "campaign_rehearsal_lab", "campaign_rehearsal_runs", "campaign_restore", "campaign_restore_lab", "campaign_restore_read",
+             "campaign_retention", "campaign_return_card", "campaign_return_example", "campaign_return_lab", "campaign_roster", "campaign_trials",
+             "campaign_workspaces", "campaigns", "dispatch_campaign", "dispatch_campaign_evidence", "dispatch_campaign_lab")),
+         *((f"factory/services/{name}/", f"build/orchestration/campaigns/{name}/") for name in (
+             "campaign-dispatch-events.toml", "campaign-events.toml", "campaign-integration-events.toml", "campaign-queue-events.toml")),
+         *((f"factory/services/{name}.py/", f"build/orchestration/clients/{name}.py/") for name in (
+             "python_limit", "python_limit_measure", "python_limit_start", "rehearse_python_limit")),
+         *((f"factory/services/{name}.py/", f"build/orchestration/pairs/{name}.py/") for name in (
+             "desk_changes", "dispatch_approval", "dispatch_blanket", "dispatch_blanket_audit", "dispatch_blanket_limits", "dispatch_clients",
+             "dispatch_close", "dispatch_codex", "dispatch_compact", "dispatch_decisions", "dispatch_delivery", "dispatch_entry", "dispatch_files",
+             "dispatch_groups", "dispatch_history", "dispatch_impact", "dispatch_installation", "dispatch_lab", "dispatch_line", "dispatch_list",
+             "dispatch_pages", "dispatch_pane", "dispatch_permission", "dispatch_prompt", "dispatch_queue", "dispatch_ready", "dispatch_recipient",
+             "dispatch_routes", "dispatch_settings", "dispatch_signing", "dispatch_sources", "dispatch_standing", "dispatch_terminal",
+             "dispatch_trial_signer", "dispatch_wait", "dispatch_walkthrough", "dispatch_window", "pair_briefing", "pair_briefing_auth",
+             "pair_briefing_journal", "pair_briefing_provider", "pair_briefing_rehearsal", "pair_briefing_requests", "pair_briefing_source",
+             "pair_briefing_store", "pair_dispatch", "pair_evidence", "pair_finish", "pair_inbox", "pair_merges", "pair_moves", "pair_receive",
+             "pair_review", "pair_updates", "pair_verdicts", "pairs", "pairs_provider", "pairs_unit", "planning_dispatch", "planning_dispatch_lab",
+             "planning_selection", "queue_authority", "queue_example", "queue_installation", "queue_trial", "rehearse_collector", "selection_fixture",
+             "selection_ledger", "selection_review", "selection_sources", "watcher_collector", "watcher_collector_fixture")),
+         *((f"factory/services/{name}/", f"build/orchestration/pairs/{name}/") for name in (
+             "itl-pairs@.service", "pair-briefing-events.toml", "pair-verdicts.toml", "selection-events.toml")),
+         *((f"factory/services/{name}.py/", f"build/orchestration/queue/{name}.py/") for name in (
+             "rehearse_keeper",)),
+         *((f"factory/services/{name}.py/", f"build/publication/sessions/{name}.py/") for name in (
+             "reviewer_fallback_lab", "session_archive", "session_archive_r2", "session_archive_source", "session_archive_store", "session_capture",
+             "session_commits", "session_comparison", "session_cutover", "session_effects", "session_events", "session_history", "session_journal",
+             "session_occurrences", "session_other_stores", "session_owner", "session_page_index", "session_pages", "session_parts",
+             "session_preflight", "session_preflight_checks", "session_records", "session_redaction", "session_release", "session_release_custody",
+             "session_release_delivery", "session_release_git", "session_release_scale", "session_scale", "session_scale_index", "session_segments",
+             "session_sources", "session_store_parity", "session_store_plan", "session_stream_repair", "session_views")),
+         *((f"factory/services/{name}/", f"build/publication/sessions/{name}/") for name in (
+             "session-events.toml", "session-parts.toml")),
          # The Java side of jobs/ (layout.JAVA_JOBS). Two of them are still at the old place, which a reader finds too.
          *((f"jobs/{name}.py/", f"projects/java-proof-workflow/workloads/{name.rpartition('/')[2]}.py/") for name in (
              "case_task", "catalog_inputs", "classpath", "jdk", "lean", "project_inputs", "rebuild", "setup", "setup_prepare", "template", "workloads/verification")))
@@ -41,6 +125,7 @@ def engine_prefix(path):
     return next((prefix for prefix in ENGINE_PREFIXES if path.startswith(prefix)), "")
 
 
+@functools.cache
 def move_of(file):
     """The longest place that holds FILE, and the two places of its move. build/checks/deprecations/ lies in the folder that lib/tools/ gets."""
     at = file + "/"

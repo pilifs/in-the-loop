@@ -7,8 +7,8 @@ from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules import blanket as policy, standing
 from factory.rules.pair_dispatch import PACKET, decode, digest, identity, require
-from . import dispatch_line as line, dispatch_list as lists, dispatch_history as history
-from .dispatch_files import read_file
+from factory.services import dispatch_line as line, dispatch_list as lists, dispatch_history as history
+from factory.services.dispatch_files import read_file
 
 
 def tip(d):
@@ -70,7 +70,7 @@ def report(d, row):
     if d.verifier.rehearsal:
         state = d.vault.folder.parent / "state"
     else:
-        from .dispatch_installation import home
+        from factory.services.dispatch_installation import home
         state = home() / ".local/state"
     path = state / "in-the-loop/pairs" / key(str(common)) / ref
     require(path.resolve() == path, "indirect pair report")
@@ -94,7 +94,7 @@ def reviewed(d, ref):
 
 def started(d, members, grant):
     """A structured, signed start must precede both joins. Prose cannot prove a round."""
-    from .dispatch_delivery import Deliveries
+    from factory.services.dispatch_delivery import Deliveries
     worker = members["worker"]["event"]
     team, number = (worker["data"][k] for k in ("team", "round"))
     by_name = {r["event"]["data"]["seat"]: r for r in members.values()}
@@ -200,7 +200,7 @@ def evidence(d, req, info, seats, grant, ref, save):
         number = req.get("list") or (grant or {}).get("list")
         require(number, "no queue list named at opening")
         if number.startswith("A"):
-            from .queue_authority import addition
+            from factory.services.queue_authority import addition
             info["selection"] = number[1:]
             pages.append(addition(d, grant, ref, info))
             info["title"] = "Selected ordinary work " + value
@@ -218,7 +218,7 @@ def evidence(d, req, info, seats, grant, ref, save):
         if info.get("issued"):
             require(d.work.value(history.taken(value))[0] == info["issued"], "queue entry was reassigned")
         else:
-            from .dispatch_standing import reservation
+            from factory.services.dispatch_standing import reservation
             reservation(d, d.work.value(lists.GRANT)[0], history.taken(value), None)
         info["list"] = number
     elif cat in ("defect", "finding"):
@@ -235,7 +235,7 @@ def evidence(d, req, info, seats, grant, ref, save):
             info["authorizedBy"] = started(d, members, ref)
         pages.append(("Review " + value["reviewer"], report(d, review)))
     elif cat == "close":
-        from . import dispatch_close as closing
+        from factory.services import dispatch_close as closing
         state = closing.inspect(d, seats, batch=info.get("issued"), landed=not save)
         if not state.remaining:
             raise closing.Finished(state.describe())
@@ -339,7 +339,7 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
 
 
 def freeze(d, doc, grant, ref):
-    from .pair_dispatch import intake
+    from factory.services.pair_dispatch import intake
     if gate := intake(d):
         gate.validate(doc, "group")
         return dict(sections=check(d, doc, grant, ref, save=True))

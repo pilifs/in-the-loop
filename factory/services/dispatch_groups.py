@@ -12,10 +12,10 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, require
-from .dispatch_files import read_file
-from .dispatch_pages import freeze_pages, locations, reference
-from .dispatch_terminal import availability, quoted
-from .pair_dispatch import event, guards, intake, roster, slot
+from factory.services.dispatch_files import read_file
+from factory.services.dispatch_pages import freeze_pages, locations, reference
+from factory.services.dispatch_terminal import availability, quoted
+from factory.services.pair_dispatch import event, guards, intake, roster, slot
 
 COUNTER = "dispatch/group-counter"
 MAX_MESSAGES = 32
@@ -84,7 +84,7 @@ def required_fields(packets):
 
 
 def submit(d, actor, file, *, single=False, fallback=None):
-    from . import dispatch_blanket as blanket, dispatch_sources as sources
+    from factory.services import dispatch_blanket as blanket, dispatch_sources as sources
     from factory.rules import blanket as policy
     path = Path(file).absolute()
     data = dict(messages=[fallback.packet], windows={}) if fallback else decode(read_file(path))
@@ -130,7 +130,7 @@ def submit(d, actor, file, *, single=False, fallback=None):
             require(not gate, "unsupported action in a sourced group")
             manual.append(", ".join(packet["seats"]) + " · " + "\n".join(text for text, _ in locations(packet)))
             continue
-        from .dispatch_line import finalize
+        from factory.services.dispatch_line import finalize
         names = rules.validate_packet(packet)["seats"]
         raw = canonical(finalize(d, packet))
         d.expiry(rules.deadline(packet))
@@ -183,7 +183,7 @@ def frozen(d, number):
 
 
 def group_guard(d, group):
-    from .dispatch_blanket import keep
+    from factory.services.dispatch_blanket import keep
     name = latest(group["origin"]["name"])
     replacement, generation = d.work.value(name)
     if (replacement or 0) > group["number"]:
@@ -200,7 +200,7 @@ def label(doc):
 
 def personal_rounds(d, doc, checks=None):
     """For retained drafts only, pin today's assignments before spending a personal approval."""
-    from .dispatch_blanket import keep
+    from factory.services.dispatch_blanket import keep
     marker = keep(doc["group"]["number"])
     ref, generation = d.work.value(marker)
     if not ref:
@@ -243,8 +243,8 @@ def personal_status(d, doc):
 
 
 def describe(d, doc, *, personal=None):
-    from .dispatch_blanket import review_reason
-    from .dispatch_line import review
+    from factory.services.dispatch_blanket import review_reason
+    from factory.services.dispatch_line import review
     info, packet = doc["group"], doc["packet"]
     if (gate := intake(d)) and d.work.value(slot(doc["draft"]))[0] == "open":
         gate.validate(doc, "group")
@@ -265,8 +265,8 @@ def describe(d, doc, *, personal=None):
                 lines.append("Frozen source · " + page["name"] + " · " + page["digest"])
                 lines.append(quoted(text) if len(text) <= 16000 else "Verified copy · " + str(d.vault.folder / page["digest"]))
     if rules.deadline(packet) <= d.clock() and d.work.value(slot(doc["draft"]))[0] == "open":
-        from .dispatch_blanket import deferred
-        from .dispatch_permission import utc
+        from factory.services.dispatch_blanket import deferred
+        from factory.services.dispatch_permission import utc
         until = deferred(d, doc)
         if until > d.clock():
             lines.append("Expired unsigned draft. Personal approval now sets the deadline to " + utc(until))
@@ -297,8 +297,8 @@ def needs_start_fields(doc):
 
 
 def listing(d, number, *, drafting=False):
-    from .dispatch_approval import executable
-    from . import dispatch_blanket as blanket
+    from factory.services.dispatch_approval import executable
+    from factory.services import dispatch_blanket as blanket
     from factory.rules.blanket import APPROVAL
     group, docs = frozen(d, number)
     gate = intake(d)
@@ -306,7 +306,7 @@ def listing(d, number, *, drafting=False):
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
     if "queue" in group:
-        from .dispatch_history import taken, assignment
+        from factory.services.dispatch_history import taken, assignment
         old = d.work.value(taken(group["queue"]))[0]
         if old:
             lines.append(f"Earlier assignment of {group['queue']} · " + assignment(d, old))
@@ -374,8 +374,8 @@ class Skipped:
 
 
 def prepare(d, selector, *, checks=None):
-    from . import dispatch_close as closing
-    from .dispatch_blanket import deferred
+    from factory.services import dispatch_close as closing
+    from factory.services.dispatch_blanket import deferred
     number, indices = parse(selector)
     group, docs = frozen(d, number)
     require(all(i <= len(docs) for i in indices), "no such message in this group")
@@ -434,7 +434,7 @@ def prepare(d, selector, *, checks=None):
 
 def release(d, selector, payload, signature):
     """Validate again after signing. Publish every command and its selector guard in one apply."""
-    from . import dispatch_permission as permission
+    from factory.services import dispatch_permission as permission
     envelope = permission.verify(d, payload, signature)
     actor, checks = None, []
     docs, _, rebuilt = prepare(d, selector, checks=checks)
@@ -456,9 +456,9 @@ def release(d, selector, payload, signature):
         changes.extend([*guards(snapshot), *issuance])
         batches.append((label(doc), batch))
     if "queue" in group:
-        from .dispatch_history import taken
-        from .dispatch_list import GRANT
-        from .dispatch_standing import reservation
+        from factory.services.dispatch_history import taken
+        from factory.services.dispatch_list import GRANT
+        from factory.services.dispatch_standing import reservation
         ref, generation = d.work.value(GRANT)
         changes.extend([itl.check(name=GRANT, generation=generation),
                         reservation(d, ref, taken(group["queue"]), batches[0][1])])
@@ -474,14 +474,14 @@ def release(d, selector, payload, signature):
 def verify(d, payload, proof):
     """The per-message manifest must occur verbatim in the one signed selection."""
     meta = decode(proof)
-    from . import dispatch_permission as permission
+    from factory.services import dispatch_permission as permission
     envelope = permission.verify(d, d.vault.read(meta["envelope"]), d.vault.read(meta["signature"]))
     number, indices = parse(envelope["selection"])
     group, docs = frozen(d, number)
     manifest = decode(payload)
     info = manifest["group"]
     if "currentRounds" in manifest:
-        from .dispatch_blanket import keep
+        from factory.services.dispatch_blanket import keep
         require(d.work.value(keep(number))[0], "only a retained message can follow a later round")
     require(envelope["group"] == key(group) and envelope["scope"] == d.scope
             and envelope["authority"] == rules.SCOPE and info["number"] == number
@@ -493,7 +493,7 @@ def verify(d, payload, proof):
 
 def receipts(desk, batches, *, concise=False, include_pastes=True):
     """A client acceptance and a relay handoff are different from a confirmed read."""
-    from .dispatch_delivery import Notice
+    from factory.services.dispatch_delivery import Notice
     lines, pastes = [], []
     reasons = {
         "withdrawn": "section withdrawn",
@@ -564,7 +564,7 @@ def receipts(desk, batches, *, concise=False, include_pastes=True):
 
 def recover(desk, prior, *, chat_only=False):
     """Only attempt previously untouched offers, never an unknown client result."""
-    from .dispatch_routes import offer
+    from factory.services.dispatch_routes import offer
     for _, batch in prior:
         if not isinstance(batch, (Cancelled, Skipped)) and batch not in ("withdrawn", "cancelled", "expired"):
             if chat_only and "chat" not in desk.manifest(batch):
@@ -573,8 +573,8 @@ def recover(desk, prior, *, chat_only=False):
 
 
 def approve(desk, selector):
-    from . import dispatch_approval as terminal
-    from .dispatch_routes import offer
+    from factory.services import dispatch_approval as terminal
+    from factory.services.dispatch_routes import offer
     terminal.foreground()
     d = desk.d
     docs, prior, payload = prepare(d, selector)
@@ -603,7 +603,7 @@ def approve(desk, selector):
 
 def wait_group(desk, actor, number, seconds):
     from time import monotonic, sleep
-    from .dispatch_approval import executable
+    from factory.services.dispatch_approval import executable
     require(type(seconds) is int and 0 <= seconds <= 28800, "wait at most eight hours")
     d = desk.d
     group, docs = frozen(d, number)
@@ -612,7 +612,7 @@ def wait_group(desk, actor, number, seconds):
     # Most approvals in a partial group need no further relay. Poll the cheap
     # slots for new decisions and revisit old batches only once a minute.
     checked = {}
-    from .dispatch_wait import needs_watch, reachable, watch_line
+    from factory.services.dispatch_wait import needs_watch, reachable, watch_line
     while True:
         pending, lines, watch = False, [], False
         for doc in docs:

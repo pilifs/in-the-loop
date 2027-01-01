@@ -4,6 +4,7 @@
   python3 factory/services/rehearse_move.py factory/commands [--rev REV] [--json]
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py planning/briefs|planning/intake [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py FOLDER:PLACE [--rev REV] [--json]
   python3 factory/services/rehearse_move.py briefs [--rev REV] [--json]
   python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
   python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark[/runs] --rev REV [--before BASE] [--json]
@@ -17,6 +18,7 @@ including a Pelican call from before the adapter move. No live queue is needed.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling. Then ask the host's
 Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
+FOLDER:PLACE takes the files that one place of a split folder gets, as factory/rules:build/landing/rules.
 For planning/briefs and planning/intake, move only the files of factory/briefs that the table sends there.
 For briefs, move no file. Try the cutover of the inbox and of new definitions, and the way back, on a made-up checkout.
 For factory/deprecations, compare policy bytes and decisions on the same caller changes.
@@ -37,6 +39,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
@@ -45,20 +48,25 @@ ROOT = Path(__file__).resolve().parents[2]
 if __name__ == "__main__":
     sys.path[:0] = [str(ROOT), str(ROOT / "llm-dlc/tools")]
 
-from factory import dispatch_bundle
+from factory import copies, dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
-from factory.services import rehearse_checks, rehearse_commands, rehearse_rules
+from factory.services import rehearse_checks, rehearse_commands, rehearse_readers, rehearse_rules
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
 COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
-          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "build/jobs", "planning/briefs", "planning/intake",
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "build/jobs", *copies.PARTS, "core/engine/work", "engine/work",
+          "llm-dlc/site/policy.json", "planning/briefs", "planning/intake",
           "projects/java-proof-workflow/workloads")
 RULES = rehearse_rules.OLD
-FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
+CATALOG = ".itl/plugins.toml"
+# A file that only the commit that moves the folder brings to its new place. A part of a split folder has its rows for that.
+MARKERS = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py", rehearse_commands.OLD: "catalog.py", RULES: "doc-links-short-name.json",
+           "factory/clients": "agent_client.py", "factory/landing": "commit_writer.py", "factory/operational": "revision.py"}
+FORWARD = rehearse_readers.FORWARD
 
 # Each question runs in a process of its own, with the code of one copy and a checkout to look at.
 LISTS = """
@@ -106,6 +114,7 @@ for old, new in asked:
 START = """
 import importlib, sys
 from pathlib import Path
+import re
 root, entry, other = map(Path, sys.argv[1:])
 sys.path[:0] = [str(entry), str(other)]
 if entry == root / 'lib/tools':
@@ -179,8 +188,9 @@ def by_hand(root: Path, folder: str, part: list[str] | None = None) -> list[str]
     names = f"({'|'.join(Path(path).name.replace('.', '[.]') for path in part)})" if part else ""
     found = subprocess.run(["git", "-C", str(root), "grep", "-cE", f"""["']{folder}/{names}""", "--", "*.py", ":!*/test_*"], capture_output=True, text=True)
     todo = [f"{path} ({count})" for path, _, count in (line.rpartition(":") for line in found.stdout.splitlines()) if path != "factory/base/layout.py"]
-    if folder in layout.PLANNED and folder.count("/") != layout.PLANNED[folder].count("/"):    # a module that finds the checkout by counting folders finds another one
-        deeper = subprocess.run(["git", "-C", str(root), "grep", "-lE", r"parents\[[0-9]+\]", "--", folder], capture_output=True, text=True)
+    if deeper := [path for path in part or git(root, "ls-files", folder).splitlines() if (layout.planned(path) or path).count("/") != path.count("/")]:
+        # A module that finds the checkout by counting folders finds another one. `move` does the plain case, where it counts to the root.
+        deeper = subprocess.run(["git", "-C", str(root), "grep", "-lE", r"parents\[[0-9]+\]", "--", *deeper], capture_output=True, text=True)
         todo += [f"{path} (it counts the folders above it)" for path in deeper.stdout.splitlines()]
     return todo
 
@@ -207,6 +217,11 @@ def chosen(root: Path, folder: str, place: str) -> list[str]:
     return [path for path in git(root, "ls-files", folder).splitlines() if (layout.planned(path) or "").startswith(place + "/")]
 
 
+def declared(root: Path, folder: str, catalog: str) -> list[str]:
+    """The files of FOLDER that the catalog of plugins names and that are at their planned place in ROOT."""
+    return sorted({path for path in re.findall(r'"([^"]+)"', catalog) if path.startswith(folder + "/") and (at := layout.planned(path)) and (root / at).is_file()})
+
+
 def move(root: Path, folder: str, place: str) -> dict[str, str]:
     """Return each old name left behind with its new file. Only edit the disposable tree."""
     names, dotted, inner = {}, (folder.replace("/", "."), place.replace("/", ".")), closed(root)
@@ -221,6 +236,8 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
             raise ValueError(f"already occupied: {new.relative_to(root)}")
         new.parent.mkdir(parents=True, exist_ok=True)
         (root / path).rename(new)
+        if path.endswith(".py") and (deeper := layout.planned(path).count("/") - path.count("/")):    # it finds the checkout by counting folders
+            new.write_text(rehearse_readers.recounted(new.read_text(), path.count("/"), deeper))
         inside = Path(path).relative_to(folder)
         if folder == rehearse_checks.OLD:
             if text := rehearse_checks.left(path, new.read_text() if path.endswith(".py") else ""):
@@ -232,10 +249,20 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
             if inside.name == "__init__.py":    # the package stays a package, or its modules would load twice
                 (root / path).write_text(f'"""The old names of {place}."""\n')
             else:
-                (root / path).write_text(FORWARD.format(path=layout.planned(path), package=package, name=inside.stem))
+                rehearse_readers.leave(root, path, layout.planned(path))
                 names[path] = layout.planned(path)
+    catalog = root / CATALOG
+    if catalog.is_file():    # it names the declarations of the providers by path, and a declaration leaves no old name behind
+        text = catalog.read_text()
+        for path in declared(root, folder, text):
+            text = text.replace(f'"{path}"', f'"{layout.planned(path)}"')
+        catalog.write_text(text)
     if place.startswith("planning/"):    # a part of a package gets its own. The root folder holds data and needs none
         (root / place / "__init__.py").write_text(f'"""Moved here from {folder}, which keeps the old names (restructure.md#planning)."""\n')
+    if place.startswith("build/") and place not in area_map.BARE:    # an import runs the initializer of every package on the way
+        for package in [root / place, *(root / place).parents][:place.count("/")]:
+            if not (package / "__init__.py").exists():
+                (package / "__init__.py").write_text(f'"""{package.relative_to(root).as_posix()} (restructure.md#build)."""\n')
     if place.startswith("build/"):    # it comes with the first package there, and every later one relies on it
         init = root / "build/__init__.py"
         if init.is_symlink():
@@ -314,14 +341,17 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     place = layout.PLANNED.get(folder)
     if folder in ("planning/briefs", "planning/intake"):
         folder, place = "factory/briefs", folder
+    if ":" in folder:    # one place of a folder that is split
+        folder, _, place = folder.partition(":")
+        if not any(old.rpartition("/")[0] == folder and new.rpartition("/")[0] == place for old, new in layout.PLANNED.items()):
+            raise ValueError(f"no file of {folder} is planned for {place}")
     if not place or folder.endswith(".py") or folder != "lib/tools" and not folder.startswith("factory/"):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
         rev = git(ROOT, "rev-parse", "--verify", rev + "^{commit}")
-        marker = {"build/libs": "deprecation.py", rehearse_checks.NEW: "test_costs.py",
-                  rehearse_commands.NEW: "catalog.py", rehearse_rules.NEW: "doc-links-short-name.json",
-                  "planning/briefs": "durable_brief.py", "planning/intake": "brief_intake.py"}.get(place)
+        marker = MARKERS.get(folder) or next((new.rpartition("/")[2] for old, new in layout.PLANNED.items()
+                                              if (old.rpartition("/")[0], new.rpartition("/")[0]) == (folder, place) and new.endswith(".py")), None)
         candidate = bool(marker and git(ROOT, "ls-tree", rev, "--", f"{place}/{marker}"))
         prior = git(ROOT, "rev-parse", rev + "^") if candidate else rev
         if candidate and git(ROOT, "ls-tree", prior, "--", f"{place}/{marker}"):
@@ -433,23 +463,30 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             todo += ["factory/__init__.py", "build/__init__.py", "factory/deprecations (retarget rules in place)"]
         new_name = {name_of(old): name_of(new) for old, new in names.items()}
         renamed = sum(new_name.get(name, name) != name for link in was["known"] for name in link)
+        if named := declared(after, folder, (before / CATALOG).read_text()) if (before / CATALOG).is_file() else []:
+            todo.append(f"{CATALOG} ({len(named)} declarations)")
         if renamed:
             todo.append(f"factory/borders.py ({renamed} old names in KNOWN)")
         said = {"folder": folder, "place": place, "rev": rev, "base": prior, "candidate": candidate,
                 "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
-        if folder in layout.SPLIT:
+        if place.startswith("build/") and folder.startswith("factory/"):
+            checks.update(rehearse_readers.checks(ask, before, after, {path: layout.planned(path) for path in held}, names))
+            said["ok"] = all(v is True for v in checks.values())
+        if folder in layout.SPLIT or folder.startswith("factory/"):
             small = Path(tmp) / "small"
             for part in ("jobs", "llm-dlc/tools"):
                 (small / part).mkdir(parents=True)
             ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")
-            checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or True
+            checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or (
+                rehearse_readers.programs(after, small, {path: new for old, new in names.items() for path in (old, new)}) or True)
             # A flat old name finds the checkout by itself. Nothing else put it on the path.
             flat = [name for name in (Path(path).stem for path in names) if (after / f"llm-dlc/tools/{name}.py").is_file()]
             checks["the flat old names load from their own folder"] = [name for name in flat if subprocess.run(
                 [sys.executable, "-IB", "-c", "import sys; sys.path.insert(0, sys.argv[1]); __import__(sys.argv[2])",
                  str(after / "llm-dlc/tools"), name], capture_output=True).returncode] or True
             said["ok"] = all(v is True for v in checks.values())
+        if folder in layout.SPLIT:
             said["uses"] = ask(before, before, USES, [sorted(was["areas"]), [name_of(path) for path in held],
                                                       [name_of(old) for old, new in layout.PLANNED.items() if new.startswith("planning/")]])
         return said

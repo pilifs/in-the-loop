@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 from factory.rules.pair_dispatch import require
-from .dispatch_delivery import Deliveries
-from . import dispatch_signing
-from .dispatch_lab import ADVISOR, rehearsal
-from .dispatch_routes import offer, relay_offers
-from .dispatch_terminal import progress, review
+from factory.services.dispatch_delivery import Deliveries
+from factory.services import dispatch_signing
+from factory.services.dispatch_lab import ADVISOR, rehearsal
+from factory.services.dispatch_routes import offer, relay_offers
+from factory.services.dispatch_terminal import progress, review
 
 
 def walkthrough(*, interactive=False, test_key=None, packet_path=None):

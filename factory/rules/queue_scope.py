@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import re
 
-from . import blanket
-from .pair_dispatch import label, prose, require
+from factory.rules import blanket
+from factory.rules.pair_dispatch import label, prose, require
 
 REFERENCE = "- Read-only reference — `.itl/events/landings.toml`"
 TITLE = re.compile(r"# ([A-Za-z0-9][A-Za-z0-9 -]{0,140}) without a collection hook")

@@ -27,7 +27,8 @@ TRIED = "ITL_MAINTENANCE_TRIED"
 FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py", *layout.BUILD_ENTRIES,
            "build/jobs", "build/landing", "build/libs", "build/observability", "build/orchestration", "build/publication",
            "build/commands", "planning/briefs", "planning/intake",
-           "projects/java-proof-workflow/workflow", "projects/java-proof-workflow/workloads")
+           "projects/java-proof-workflow/workflow", "projects/java-proof-workflow/workloads",
+           *(layout.planned(path) for path in layout.CHECKS))    # the other checks are no code of this service
 SCHEMA = "maintenance-health/v1"
 REQUIRED = {"jobs/pipeline.py", "factory/older/sync.py", "factory/older/sync_commands/writer.py", "factory/services/writer_service.py",
             "factory/briefs/writer_upcoming.py", "factory/briefs/queue_keeping.py",

@@ -5,10 +5,10 @@ from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import decode, label, require
-from . import dispatch_blanket as window, dispatch_blanket_limits as limits, dispatch_line as line
-from . import dispatch_groups as groups, dispatch_permission as permission, dispatch_sources as sources
-from .dispatch_terminal import quoted
-from .pair_dispatch import CONTROL, Dispatch, slot
+from factory.services import dispatch_blanket as window, dispatch_blanket_limits as limits, dispatch_line as line
+from factory.services import dispatch_groups as groups, dispatch_permission as permission, dispatch_sources as sources
+from factory.services.dispatch_terminal import quoted
+from factory.services.pair_dispatch import CONTROL, Dispatch, slot
 
 LIFT = "pairs.dispatch.lift/1"
 
@@ -29,7 +29,7 @@ def held(d, batch, grant, team, number):
 
 def archive(desk, grant):
     """Verify old signatures with the original scope. This reader has no transport."""
-    from .dispatch_delivery import Deliveries
+    from factory.services.dispatch_delivery import Deliveries
     d = desk.d
     if grant["scope"] == d.scope:
         return desk
@@ -121,7 +121,7 @@ def held_rounds(desk, grant, ref):
 
 
 def lift(desk, name, team, number):
-    from . import dispatch_approval as terminal
+    from factory.services import dispatch_approval as terminal
     terminal.foreground()
     d = desk.d
     grant, _ = d.work.value(window.window(name))
@@ -140,7 +140,7 @@ def lift(desk, name, team, number):
 
 def access(d, actor):
     if actor.get("kind") == "person":
-        from .dispatch_signing import terminal
+        from factory.services.dispatch_signing import terminal
         terminal()
     else:
         _, caller, _ = permission.origin(d)
@@ -217,12 +217,12 @@ def updates(d, actor, *, pairs=None):
         lines.append(status + " · check dispatch show blanket")
         changes.append(itl.put(marker, current, version))
     if running:
-        from .dispatch_decisions import notifications
+        from factory.services.dispatch_decisions import notifications
         extra, writes = notifications(d, grant, ref)
         lines.extend(extra)
         changes.extend(writes)
         if pairs is not None:
-            from .dispatch_close import window_pairs
+            from factory.services.dispatch_close import window_pairs
             pairs.extend(window_pairs(grant))
         notices = {limits.lock(ref, ["notice", token]): line for token, line in milestones(d, grant, ref)}
         seen = limits.snapshot(d.work, [{"value": k} for k in notices])
@@ -288,7 +288,7 @@ def excerpt(d, part, page):
 def accounting(d, grant, ref, *, events=False):
     """Count the decision once per message, then the individual command outcomes."""
     from collections import Counter
-    from . import dispatch_history as history
+    from factory.services import dispatch_history as history
     decisions = list(limits.approvals(d, ref))
     rounds, sources_used, results = Counter(), Counter(), Counter()
     queries, targets, ledger = [], [], []
@@ -335,7 +335,7 @@ def accounting(d, grant, ref, *, events=False):
 
 
 def report(desk, actor, name="blanket"):
-    from .dispatch_close import COMPLETE, half_closed, window_pairs
+    from factory.services.dispatch_close import COMPLETE, half_closed, window_pairs
     d = desk.d
     access(d, actor)
     ref = d.work.value(window.LAST if name == "blanket" else window.window(name))[0]
@@ -431,7 +431,7 @@ def report(desk, actor, name="blanket"):
                 for page in part["pages"]:
                     log.append(excerpt(d, part, page))
     remaining = [text for _, text, _ in half_closed(d, window_pairs(grant))] if running else []
-    from . import dispatch_ready as ready, dispatch_decisions as decisions
+    from factory.services import dispatch_ready as ready, dispatch_decisions as decisions
     entries = accounting(d, grant, ref, events=True)
     return [f"Blanket {grant['number']} · {status}", *decisions.mode(d, grant, ref, running),
             f"Check replacement consequences without message text · dispatch show {grant['number']} --impact",

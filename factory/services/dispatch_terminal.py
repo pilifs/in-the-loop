@@ -9,8 +9,8 @@ import unicodedata
 
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import MESSAGE, canonical, identity, mentions_direct_channel, require
-from . import dispatch_signing
-from .dispatch_files import read_file
+from factory.services import dispatch_signing
+from factory.services.dispatch_files import read_file
 
 def quoted(text):
     """Indent every line, including a trailing blank one. Do not let the body impersonate the prompt."""
@@ -48,7 +48,7 @@ def audience(doc):
 
 
 def preview(doc, manifest, sender, *, dispatch=None):
-    from .pair_dispatch import intake
+    from factory.services.pair_dispatch import intake
     gate = intake(dispatch)
     expires = datetime.fromtimestamp(manifest["expires"], timezone.utc).isoformat()
     keep = {s["name"] for s in manifest["recipients"]}
@@ -69,7 +69,7 @@ def preview(doc, manifest, sender, *, dispatch=None):
         suffix = " · partial group" if full != members else ""
         lines.append(" / ".join(members) + suffix)
         if "after" in group:
-            from .dispatch_line import review as conditions
+            from factory.services.dispatch_line import review as conditions
             require(dispatch is not None, "landing information unavailable")
             lines.extend(conditions(dispatch, group))
         lines.append(quoted(group["text"]))
@@ -98,7 +98,7 @@ def review(dispatch, draft, sign, *, ask=input, show=print):
     if not dispatch.verifier.rehearsal:
         dispatch_signing.terminal()
     doc = dispatch.proposal(identity(draft))
-    from .pair_dispatch import intake
+    from factory.services.pair_dispatch import intake
     if gate := intake(dispatch):
         gate.validate(doc, "draft")
     show("\n".join(audience(doc)))
@@ -155,8 +155,8 @@ def main(argv=None):
     import argparse
     import sys
     from engine.python import itl_work as itl
-    from .dispatch_lab import connect
-    from .dispatch_walkthrough import walkthrough
+    from factory.services.dispatch_lab import connect
+    from factory.services.dispatch_walkthrough import walkthrough
 
     cli = argparse.ArgumentParser(description="Operator terminal. Live dispatch is off.")
     commands = cli.add_subparsers(dest="action", required=True)
@@ -172,7 +172,7 @@ def main(argv=None):
         if args.action == "rehearse":
             walkthrough(interactive=True, test_key=args.test_key, packet_path=args.packet)
             return 0
-        from .dispatch_delivery import Deliveries
+        from factory.services.dispatch_delivery import Deliveries
         desk = Deliveries(connect())
         if args.action == "cancel":
             desk.d.close(desk.manifest(args.batch)["draft"])

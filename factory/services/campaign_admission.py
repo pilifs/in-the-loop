@@ -17,9 +17,9 @@ from factory.rules import campaign_admission as rules
 from factory.rules.campaign_integration import SETTLED
 from factory.rules.campaigns import DISPATCHER, TERMINAL, require
 from factory.rules.pair_dispatch import decode
-from . import campaign_trials as trials, campaigns, pair_evidence, pair_moves
-from .campaign_integration import Integration, WRITER, _last
-from .dispatch_campaign import execution
+from factory.services import campaign_trials as trials, campaigns, pair_evidence, pair_moves
+from factory.services.campaign_integration import Integration, WRITER, _last
+from factory.services.dispatch_campaign import execution
 
 
 class Returning:

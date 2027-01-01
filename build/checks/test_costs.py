@@ -59,7 +59,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import cost_observations
-from factory.base import person
+from factory.base import area_map, person
 import quick_tests
 import run_evidence
 import rust_test_run
@@ -1345,6 +1345,11 @@ def _names(c, own, text):
     return c in text or distinctive and name in text
 
 
+def _old_name(source):
+    """Whether a file only leads to the place its module moved to. What the module names is then one import further."""
+    return area_map.MOVED.search(source[:300]) is not None
+
+
 # The closed Pairs contract includes an inventory. Even a new file has to select
 # the reader, producer and transport checks, before any test knows its name.
 PAIRS_INPUT = re.compile(
@@ -1480,6 +1485,7 @@ def changed_selection(root, doc, changed):
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
             direct = [test] + [m for m in _direct(test, modules, cache, real) if m.name not in SHARED]
+            direct += [m for old in direct[1:] if _facts(cache).of(old, "old name", _old_name) for m in _direct(old, modules, cache, real)]
             own = _strings(test, cache)
             samples = (_facts(cache).of(test, "briefing examples", _briefing_examples)
                        if briefing_input and rel == "factory/test_pair_briefing_provider.py" else ())

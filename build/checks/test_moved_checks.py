@@ -62,6 +62,22 @@ class Places(unittest.TestCase):
                 found += [(path.name, use) for use in re.findall(r"\b[a-z_]+\.HERE\b", path.read_text())]
         self.assertEqual(found, [])    # a module moves, and a file that it opens can stay
 
+    def test_no_moved_module_imports_a_planned_root_folder_by_its_bare_name(self):
+        """Once such a module is loaded, Python finds nothing below that folder. factory/test_layout.py asks the same of the older folders."""
+        root, roots = Path(__file__).resolve().parents[2], "|".join(layout.ROOTS)
+        taken = re.compile(rf"^[ \t]*(?:import (?:{roots})[ \t]*(?:,|$|#|as\b)|from (?:{roots}) import)", re.M)
+        self.assertTrue(taken.search("x = 1\n    import build  # late"))
+        self.assertIsNone(taken.search("from build.jobs import storage"))
+        files = [path for folder in ("build/jobs", "projects/java-proof-workflow/workloads") for path in (root / folder).rglob("*.py")]
+        self.assertGreater(len(files), 60)
+        self.assertEqual([path.name for path in files if taken.search(path.read_text())], [])
+
+    def test_the_check_of_the_script_list_reads_the_file_that_holds_its_code(self):
+        sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+        from factory.services import inventory_snapshot
+        import script_inventory
+        self.assertEqual(Path(script_inventory.__file__).resolve(), Path(__file__).resolve().parents[2] / inventory_snapshot.RENDERER)
+
 
 class Recorded(unittest.TestCase):
     """The times and the inventory of a test from before its move."""

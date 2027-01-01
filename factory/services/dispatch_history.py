@@ -7,8 +7,8 @@ from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, decode, require
 from factory.rules.standing import LIMITS, idle_seconds, stop_reason
-from .dispatch_list import GRANT
-from .pair_dispatch import slot
+from factory.services.dispatch_list import GRANT
+from factory.services.pair_dispatch import slot
 
 APPROVAL = "DispatchStandingApproval"
 SERIAL = GRANT + "/sequence"
@@ -21,7 +21,7 @@ def taken(queue):
 
 def assignment(d, batch):
     """Describe a prior claim without exposing its contents or fabricating a confirmation."""
-    from .dispatch_permission import utc
+    from factory.services.dispatch_permission import utc
     row = d.work.show(batch)
     require(row, "missing assignment record")
     message = decode(d.vault.read(row["event"]["data"]["manifest"]))
@@ -54,7 +54,7 @@ def stamps(work, member):
 
 def observations(d, current, *, today=False):
     """Read one view of the command states. Never interpret an ordinary approval as standing."""
-    from .dispatch_close import replaced, retired
+    from factory.services.dispatch_close import replaced, retired
     if not d.work.value(SERIAL)[1]:
         return []
     now = d.clock()
@@ -209,8 +209,8 @@ def mark(d, ticket, result):
 
 
 def today(d, actor):
-    from . import dispatch_list as lists, dispatch_permission as permission
-    from .dispatch_close import half_closed
+    from factory.services import dispatch_list as lists, dispatch_permission as permission
+    from factory.services.dispatch_close import half_closed
     if actor.get("kind") != "person":
         name = permission.advisor(d)
         seat = pairing.member(d.work, name)
@@ -253,7 +253,7 @@ def today(d, actor):
 
 def relay_reminders(d, rows):
     """Claim each reminder like a cursor update. Never change the delivery itself."""
-    from .dispatch_approval import executable
+    from factory.services.dispatch_approval import executable
     now = d.clock()
     lines, changes = [], []
     for row in rows:
@@ -278,7 +278,7 @@ def relay_reminders(d, rows):
 
 def updates(d, actor, *, pairs=None):
     """Read first. A wait advances its cursor after preparing the offers, immediately before returning."""
-    from . import dispatch_list as lists
+    from factory.services import dispatch_list as lists
     ref, _ = d.work.value(GRANT)
     if not ref:
         return [], False, []
@@ -287,7 +287,7 @@ def updates(d, actor, *, pairs=None):
     except Problem:
         # A retired activation has no standing work for this reader. Never
         # reinterpret an invalid current signature as an idle permission.
-        from .dispatch_blanket import read_signed
+        from factory.services.dispatch_blanket import read_signed
         old = read_signed(d, ref)
         if old.get("format") == lists.FORMAT and old["scope"] != d.scope:
             return [], False, []

@@ -224,7 +224,7 @@ def assignment(view, item, read, *, queue=None, asking=False):
 
 
 def question(work, seat, text):
-    from .standing import shape
+    from factory.rules.standing import shape
     shape(dict(kind="ask", list="campaign", team=work["team"], round=work["round"], seat=seat, question=text))
     blanket.check_text(text)
     return text

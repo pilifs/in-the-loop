@@ -291,6 +291,23 @@ class Borders(unittest.TestCase):
             self.assertEqual(found, {"factory.unknown.deeper.reader": None, "build.orchestration.unknown.reader": None,
                                      "nested.reader": "tests"})
 
+    # guards: esc-624f258cef7f4aff80564f911fc2495d
+    def test_a_folder_below_a_planned_one_needs_an_owner_of_its_own(self):
+        planned = ("orchestration", "orchestration/pairs", "orchestration/pairs/rules", "orchestration/campaigns", "orchestration/campaigns/rules", "landing/rules",
+                   "landing/service", "observability/recording", "publication/archive", "publication/sessions", "publication/viewer")
+        with tempfile.TemporaryDirectory() as tmp:
+            for folder in planned:
+                for name in ("reader.py", "unknown/reader.py", "unknown/deeper/reader.py"):
+                    path = Path(tmp) / "build" / folder / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.touch()
+            found = {name: area for name, (area, _) in borders.modules(Path(tmp)).items()}
+        for folder in planned:
+            with self.subTest(folder):
+                name = f"build.{folder.replace('/', '.')}"
+                self.assertIsNotNone(found[f"{name}.reader"])    # the planned files have one
+                self.assertEqual([found[f"{name}.unknown.reader"], found[f"{name}.unknown.deeper.reader"]], [None, None])
+
     # guards: esc-3c2579c4651f487ba1d3c613820b9cb2
     def test_metadata_process_failure_does_not_hide_the_other_workspace(self):
         failed = subprocess.CompletedProcess(["cargo"], 1, stderr="independent failure")

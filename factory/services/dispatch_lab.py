@@ -16,9 +16,9 @@ from factory import ROOT
 from factory.base import pairing
 from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical, require
-from .dispatch_files import Vault, read_file
-from .dispatch_signing import Verifier
-from .pair_dispatch import Dispatch
+from factory.services.dispatch_files import Vault, read_file
+from factory.services.dispatch_signing import Verifier
+from factory.services.pair_dispatch import Dispatch
 
 TEAMS = ("Birch", "Cedar", "Elm", "Fir", "Juniper", "Oak", "Pine", "Willow",
          "Ash", "Aspen", "Beech", "Lime", "Maple", "Pear", "Plum", "Rose")

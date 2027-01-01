@@ -7,10 +7,10 @@ from factory.base.problem import Problem
 from factory.base.refs import full_sha, key
 from factory.rules import campaign_dispatch as dispatch, campaign_receipts as rules
 from factory.rules.campaigns import DISPATCHER, owner, require
-from .campaign_queue import CampaignQueue, RECORDER
-from .campaign_integration import Integration
-from .campaigns import PREFIX
-from . import dispatch_campaign as sending
+from factory.services.campaign_queue import CampaignQueue, RECORDER
+from factory.services.campaign_integration import Integration
+from factory.services.campaigns import PREFIX
+from factory.services import dispatch_campaign as sending
 
 CONNECTION = "CampaignReceiptConnection"
 

@@ -470,6 +470,9 @@ def show(job, *more):
 
 Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
 
+The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`,
+which wait for the moves of the split folders. There a new folder is reported until it has an entry of its own.
+
 | Area | Answers for |
 |---|---|
 | base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
@@ -583,6 +586,27 @@ For every folder under `factory/` the rehearsal also asks the [readers around th
 with the moved code. The loader has to copy the package whole, an edit or a missing part has to restart the follower, the dispatcher
 bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
 cover the same readers on small trees.
+
+#### Rehearse one place of a split folder
+
+Run `python3 factory/services/rehearse_move.py factory/rules:build/landing/rules --rev REV` for the files that one place of a split
+folder gets. The [table](../build/libs/layout.py) names them one by one. For a folder that moves whole give just its name.
+Use the parent to try the move, or the moving commit to compare it with its parent.
+
+An old name that forwards helps an import only. So for every folder under `factory/` the rehearsal also asks
+[what an import doesn't show](services/rehearse_readers.py):
+
+- whether the queue, the job runner, the writer service and the Pairs follower still watch the files they watched
+- whether `python3 -m OLD.NAME` and a start by the old path still start the module. A plain forward does nothing there and exits zero.
+  A program that is started by its path alone also keeps its first line and its mode
+- whether the recording check, the viewer's snapshot and a kept client plan find the code and the declarations
+- whether the small checkouts of the tests get the moved code, and its programs as programs
+
+It doesn't read shell scripts, guides that copy a file by its old path, or programs installed outside the checkout.
+
+It doesn't run the programs that use the moved files either. So run the quick tests of every tool in two disposable clones, one before
+and one after the trial move, and compare them file by file. A test that reads a moved file as text by its old name can still pass,
+because it finds the forward. Look for those separately.
 
 #### Rehearse the moves to projects
 

@@ -10,11 +10,11 @@ from factory.base.refs import encoded, full_sha, key
 from factory.rules import campaign_branches as branches, campaign_integration as rules
 from factory.rules.campaigns import DISPATCHER, digest, owner, require
 from factory.rules.pair_dispatch import decode
-from . import campaign_trials as trials, campaigns, pair_moves, pairs
-from .campaign_queue import CampaignQueue, OBSERVER
-from .campaign_workspaces import Branches
-from .dispatch_campaign import execution
-from .dispatch_files import Vault
+from factory.services import campaign_trials as trials, campaigns, pair_moves, pairs
+from factory.services.campaign_queue import CampaignQueue, OBSERVER
+from factory.services.campaign_workspaces import Branches
+from factory.services.dispatch_campaign import execution
+from factory.services.dispatch_files import Vault
 
 WRITER = itl.service("campaign-return-fixture")
 KIND = "CampaignIntegration"

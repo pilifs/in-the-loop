@@ -105,7 +105,7 @@ class Pairs:
 
     def join(self, name, role, team, round_, replace=None, *, campaign=None):
         """CAMPAIGN names the one that reserved this participant. Only a rehearsal journal has any."""
-        from . import pair_moves
+        from factory.services import pair_moves
         if campaign and (replace or not isinstance(self.work, seats.ReservationJournal)):
             raise Problem("no campaign rounds here, or not for a replaced session")
         if role not in seats.ROLES:
@@ -196,10 +196,10 @@ class Pairs:
             expected = "reviewer" if state == "reviewed" else "worker"
             if me.role != expected or not (revision and base and report):
                 raise Problem(f"{state} needs the {expected}, exact --base and --rev and a --report")
-            from .pair_moves import verify_scope
+            from factory.services.pair_moves import verify_scope
             verify_scope(self.root, full_sha(base), full_sha(revision))
         if revision and isinstance(self.work, seats.ReservationJournal):
-            from .pair_moves import home
+            from factory.services.pair_moves import home
             home(self, me.name, me.id).report(full_sha(revision))
         data = dict(member=me.id, state=state, phase=seats.word(phase))
         if revision:
@@ -210,13 +210,13 @@ class Pairs:
             data.update(self.notes.keep(report, "report"))
         identity = uuid.uuid4().hex
         if clear:
-            from .pair_merges import clearance
+            from factory.services.pair_merges import clearance
             guards.extend(clearance(self, me, data, identity))
         self.work.apply(*guards, self.record("PairHandoff", identity, data, [me.id]))
         return identity
 
     def close(self, *, finish=None):
-        from . import pair_moves
+        from factory.services import pair_moves
         me, guards = self.current()
         if finish and (me.id != finish.assignment or not me.data.get("workspace")):
             raise Problem("finish requires the original editor assignment")

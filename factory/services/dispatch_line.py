@@ -14,7 +14,7 @@ from factory.rules.pair_dispatch import HIDDEN, decode, landed, require
 def repository(d):
     if d.verifier.rehearsal:
         return d.vault.folder.parent / "git"
-    from .dispatch_installation import home
+    from factory.services.dispatch_installation import home
     return home() / "code/in-the-loop"
 
 
@@ -102,7 +102,7 @@ def check(d, revisions):
 def review(d, section):
     revisions = landed(section)
     waiting = missing(d, revisions)
-    from .dispatch_terminal import quoted
+    from factory.services.dispatch_terminal import quoted
     return [f"  {rev[:12]} · " + ("waiting for landing" if rev in waiting else "on the line")
             + "\n" + quoted(title(d, rev)) for rev in revisions]
 
@@ -130,7 +130,7 @@ def withdrawal(delivery):
 
 
 def sender(d, manifest, actor=None):
-    from .pair_dispatch import roster, still_current
+    from factory.services.pair_dispatch import roster, still_current
     origin = d.proposal(manifest["draft"])["origin"]
     entries, snapshot = roster(d.work, [manifest["author"]])
     by, _, who = entries[0]
@@ -141,7 +141,7 @@ def sender(d, manifest, actor=None):
 
 
 def gate(d, manifest, seat, pending):
-    from .pair_dispatch import guards
+    from factory.services.pair_dispatch import guards
     from engine.python import itl_work as itl
     _, section = section_for(manifest, seat["name"])
     revisions = landed(section)
@@ -159,10 +159,10 @@ def gate(d, manifest, seat, pending):
 def withdraw(desk, batch, index, actor):
     """Race the initial attempt, never revoke an attempt the client may have seen."""
     from engine.python import itl_work as itl
-    from .pair_dispatch import guards, slot
+    from factory.services.pair_dispatch import guards, slot
     draft = None
     if "-" in batch:
-        from .dispatch_groups import parse, frozen
+        from factory.services.dispatch_groups import parse, frozen
         group, numbers = parse(batch)
         _, docs = frozen(desk.d, group)
         require(len(numbers) == 1 and numbers[0] <= len(docs), "choose one numbered message")
@@ -231,7 +231,7 @@ def introduction(d, revision):
 
 
 def confirmation(d, revisions):
-    from .dispatch_permission import utc
+    from factory.services.dispatch_permission import utc
     lines = []
     for revision in revisions:
         head = tip(d)

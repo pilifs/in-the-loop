@@ -101,8 +101,9 @@ class Code(unittest.TestCase):
     def test_each_row_names_a_file_and_the_rest_of_the_folder_stays_split(self):
         rows = {old: new for old, new in layout.PLANNED.items() if new.startswith("planning/")}
         self.assertEqual({path.rpartition("/")[0] for path in rows.values()}, {"planning/briefs", "planning/intake"})
-        self.assertEqual([old for old, new in rows.items() if not any((ROOT / path).is_file() for path in (old, new))], [])
-        self.assertIsNone(layout.planned("factory/briefs/brief_queue.py"))
+        rows = {old: new for old, new in layout.PLANNED.items() if old.startswith("factory/")}
+        self.assertEqual([old for old, new in rows.items() if not any((ROOT / path).exists() for path in (old, new))], [])
+        self.assertIsNone(layout.planned("factory/briefs/without_a_row.py"))
 
     @cost("tool")
     def test_a_part_of_a_folder_moves_and_leaves_the_rest(self):

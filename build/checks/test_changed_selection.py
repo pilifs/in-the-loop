@@ -217,6 +217,17 @@ class DirectNames(unittest.TestCase):
         self.assertEqual(self.chosen("tools/script.py"), {"tools/test_script.py", "tools/test_made_up_checkout.py"})
         self.assertEqual(self.chosen("data/record.json"), {"tools/test_made_up_checkout.py"})
 
+    def test_a_file_that_a_moved_helper_names_is_found_behind_its_old_name(self):
+        old = '"""Moved to build/made/reading.py. This file keeps the old name working."""\nfrom build.made import reading\n'
+        for rel, text in {"build/__init__.py": "", "build/made/__init__.py": "", "build/made/reading.py": 'SCHEMA = "data/made-up-schema.json"\n',
+                          "tools/reading.py": old, "tools/test_reading.py": "import reading\n"}.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text)
+        self.doc["python"].append({"file": "tools/test_reading.py", "name": "T.test", "tier": "unit"})
+        self.assertEqual(self.chosen("data/made-up-schema.json"), {"tools/test_reading.py"})
+        (self.root / "tools/reading.py").write_text(old.replace("Moved to", "Uses"))    # an ordinary helper, whose imports' strings don't count
+        self.assertEqual(self.chosen("data/made-up-schema.json"), set())
+
     def test_the_power_cut_guard_is_chosen_for_its_simulator_with_an_empty_and_a_filled_cache(self):
         """Only a program in a string imports the simulator there, so the guard has to name the file."""
         guard = tc.run_evidence.recorded_path(tc.ROOT, "engine/tools/test_power_cut.py")

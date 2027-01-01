@@ -12,10 +12,10 @@ from factory.base.places import scratch
 from factory.base.refs import LINE, encoded, key
 from factory.landing.campaign_line import ref
 from factory.rules import campaign_queue as queue, campaign_integration as integration, campaigns
-from . import campaign_fixture as lab, campaign_queue as entries, pairs
-from .campaign_integration import Integration, KIND
-from .campaigns import PREFIX, _commission
-from .session_journal import _environment
+from factory.services import campaign_fixture as lab, campaign_queue as entries, pairs
+from factory.services.campaign_integration import Integration, KIND
+from factory.services.campaigns import PREFIX, _commission
+from factory.services.session_journal import _environment
 
 NAME = "atlas"
 MANAGER = lab.agent(NAME)
@@ -248,7 +248,7 @@ def source():
 
 def rehearse():
     """Only the sealed bytes and separately retained digest cross the lifetime of the workshop."""
-    from . import campaign_restore as cold
+    from factory.services import campaign_restore as cold
 
     with scratch("campaign-copy-") as folder:
         path = Path(folder) / "campaign.json"

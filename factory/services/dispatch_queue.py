@@ -15,10 +15,10 @@ from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import canonical, deadline, identity, landed, select
 from factory.rules.planning_dispatch import need
 from factory.rules.planning_selection import reference
-from . import dispatch_blanket as blanket, dispatch_blanket_limits as limits, dispatch_groups as groups
-from . import dispatch_line as line, dispatch_permission as permission, queue_authority as authority
-from .dispatch_delivery import Deliveries, recipient_actor
-from .pair_dispatch import guards
+from factory.services import dispatch_blanket as blanket, dispatch_blanket_limits as limits, dispatch_groups as groups
+from factory.services import dispatch_line as line, dispatch_permission as permission, queue_authority as authority
+from factory.services.dispatch_delivery import Deliveries, recipient_actor
+from factory.services.pair_dispatch import guards
 
 
 def _lines(words):
@@ -34,7 +34,7 @@ def _lines(words):
 
 
 def submit(words, connect):
-    from . import dispatch_approval as terminal
+    from factory.services import dispatch_approval as terminal
     parser = argparse.ArgumentParser(prog="dispatch queue", allow_abbrev=False,
         description="Foreground operator only. Select exact ordinary editions and allow one start per accepted member.")
     mode = parser.add_mutually_exclusive_group()
@@ -217,7 +217,7 @@ def overview(d, grant=None, pin=None):
     state, _ = gate.verifier.log.read()
     result = []
     if grant and grant["list"]:
-        from .dispatch_list import frozen
+        from factory.services.dispatch_list import frozen
         book = frozen(d, grant["list"])
         need(key(book) == grant["book"], "opening list changed")
         result.append(f"Original list {grant['list']} · " + ", ".join(
@@ -324,7 +324,7 @@ def _issue(gate, actor, row, terms, after):
 
 def assign(d, actor, receipt, *, teams=None, holds=(), matches=None, after=(), inbox=True):
     """Main:18 schedules one verified selection. A committed start is recovered without another offer."""
-    from .dispatch_routes import offer
+    from factory.services.dispatch_routes import offer
     gate = authority.enrolled(d)
     need(permission.origin(d)[1] == actor, "only the enrolled actions advisor assigns")
     state, _ = gate.verifier.log.read()
@@ -394,7 +394,7 @@ def mailbox(d, actor):
 
 
 def desk_command(words):
-    from .dispatch_installation import connect
+    from factory.services.dispatch_installation import connect
     action, *words = words
     parser = argparse.ArgumentParser(prog="dispatch " + action, allow_abbrev=False,
                                      description="Check signed selections and recover the same Qs and deliveries.")

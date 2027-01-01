@@ -64,7 +64,7 @@ def load(path, name: str | None = None):
     except BaseException:
         sys.modules.pop(unique, None)
         raise
-    return module
+    return sys.modules.get(unique, module)    # a file that moved leaves its old name, which puts the moved module there
 
 
 def _modules(top: Path, pruned: frozenset) -> dict[str, list[Path]]:

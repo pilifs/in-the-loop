@@ -6,7 +6,7 @@ from factory.base.refs import key
 from factory.rules import campaigns as rules
 from factory.rules.campaigns import require
 from engine.python import itl_work as itl
-from .campaign_roster import observe, rounds  # noqa: F401 (the workspaces ask for the rounds here)
+from factory.services.campaign_roster import observe, rounds  # noqa: F401 (the workspaces ask for the rounds here)
 
 PREFIX = "campaign/v1/"
 
@@ -56,7 +56,7 @@ def _fold(work, campaign):
 class Campaigns:
     """Use the inspected head and generation for writes. Successful retries return only the original receipt."""
     def __init__(self, journal):
-        from .campaign_fixture import Journal
+        from factory.services.campaign_fixture import Journal
         require(type(journal) is Journal, "campaigns require the isolated fixture")
         self.work = journal
 
@@ -175,10 +175,10 @@ class Campaigns:
                         gate.campaign_open(campaign)
                 require(self._ready(after, control), "dispatch, workspace and writer protections required")
                 if data["action"] in ("resume", "open", "consolidate"):
-                    from .dispatch_campaign import execution
+                    from factory.services.dispatch_campaign import execution
                     execution(self.work, dict(after, protected=True, control=control))
             if data["action"] == "close" and self.work.value(PREFIX + state["campaign"] + "/integration")[0]:
-                from .campaign_integration import Integration, _last
+                from factory.services.campaign_integration import Integration, _last
                 reply = _last(Integration(self.work, state["campaign"]).history(), "writer")
                 require(reply and reply["result"] == "accepted", "close follows the accepted combined return")
             if data["action"] == "release":

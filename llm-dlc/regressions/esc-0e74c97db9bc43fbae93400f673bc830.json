@@ -1,0 +1,43 @@
+{
+  "id": "esc-0e74c97db9bc43fbae93400f673bc830",
+  "date": "2027-01-01",
+  "head": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "firstFailure": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Agent clients",
+  "component": "Kept client plans",
+  "paths": [
+    "factory/clients/harness_decision.py"
+  ],
+  "evidence": "factory/clients/README.md#keep-a-plan",
+  "symptom": "Recovering a kept plan with a damaged code row ended in a KeyError or TypeError and exit code 1. Before, it was refused as incomplete with exit code 2.",
+  "expected": "A damaged plan is refused with a reason.",
+  "invariant": "Recorded data is read only after it was checked.",
+  "cause": "The change for moved files read the path of the first code row before the replay had checked the saved selection.",
+  "miss": "missing scenario",
+  "whyMissed": "I tested a whole plan before and after the move, and no damaged one.",
+  "lesson": "When a reader learns a second place, give it a damaged record as well.",
+  "next": "Nothing is left to observe. The guard covers the damaged rows.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#keep-a-plan",
+    "failure": "A code row without a path ended in KeyError, and one that is text in TypeError.",
+    "fixed": "Both are refused with the reason that the saved answer is incomplete."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_harness_decision.py::Changed.test_a_saved_decision_without_a_readable_rule_is_refused_and_not_a_crash",
+      "strategy": "deterministic test",
+      "claim": "A plan whose code rows can't be read is refused.",
+      "control": "A whole plan from before a move is worked out again.",
+      "reason": "The saved data is made up and no client is involved.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#keep-a-plan"
+      }
+    }
+  ]
+}

@@ -103,7 +103,7 @@ def incorporated(root, revision, tip, *, replay=True):
     if landing.is_ancestor(root, revision, tip):
         return True
     if replay:
-        from .pair_evidence import LocalAuthority
+        from factory.services.pair_evidence import LocalAuthority
         return bool(pair_replay.resolve(LocalAuthority(root), revision, tip))
     return False
 

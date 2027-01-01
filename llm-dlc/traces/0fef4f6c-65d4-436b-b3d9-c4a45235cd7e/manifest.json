@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T22:07:43.816Z",
-  "duration_seconds": 828658,
+  "ended": "2027-01-01T22:21:34.923Z",
+  "duration_seconds": 829489,
   "stats": {
     "turns": 167,
-    "api_calls": 3249,
-    "tool_calls": 4164,
-    "tool_errors": 56,
+    "api_calls": 3268,
+    "tool_calls": 4186,
+    "tool_errors": 57,
     "compactions": 35,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6942,
-      "output_tokens": 5261968,
-      "cache_read_input_tokens": 1053107410,
-      "cache_creation_input_tokens": 18462864
+      "input_tokens": 6986,
+      "output_tokens": 5286960,
+      "cache_read_input_tokens": 1060788971,
+      "cache_creation_input_tokens": 18559867
     }
   },
   "tools": {
-    "Bash": 4079,
+    "Bash": 4100,
     "TaskStop": 29,
     "ToolSearch": 23,
-    "SendMessage": 14,
+    "SendMessage": 15,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -542,24 +542,24 @@
     {
       "index": 35,
       "started": "2027-01-01T21:06:09.503Z",
-      "ended": "2027-01-01T22:07:43.816Z",
+      "ended": "2027-01-01T22:21:34.923Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 65315,
-        "cache_read_input_tokens": 12032318,
-        "cache_creation_input_tokens": 325887
+        "input_tokens": 160,
+        "output_tokens": 90307,
+        "cache_read_input_tokens": 19713879,
+        "cache_creation_input_tokens": 422890
       },
-      "peak_context_tokens": 347946
+      "peak_context_tokens": 444949
     }
   ],
   "log": {
-    "sha256": "62e351ea82f6d0f91399c2877f80c1d0172b7e31bb46f66f99116704590dbb46",
-    "bytes": 40061839,
-    "lines": 33393,
+    "sha256": "4d7cab291caaf37fa98e3cd17126abab1b13c4f3cc37b329279c8847cc636b6b",
+    "bytes": 40344593,
+    "lines": 33573,
     "gzip_bytes": null,
-    "cutId": "279f62f76205bb4286c401eafcb7da9848dbe4d2895d574f36724e695032c049",
+    "cutId": "b453bdf12628c33da969a8a4f02840a18ff1befeb2f18abbbdabfa292ee0c1e2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2844,6 +2844,14 @@
       "summary": "Show a job the folder of its repository door",
       "body": "A job behind a prepared door ended with an error before its first step. The runner still showed its sandbox the folder of the readiness module, which has moved, while the door stayed in jobs/. It was the only place that used this folder from outside the module.\n\nThe rehearsal now has jobs with prepared setup. One runs across the landing, with a step that starts behind its door after the files have changed. One is prepared and run on the new code, and one runs after the way back. It stops on the version before this commit, and on the one where the door had moved. A quick check refuses a file that is named by another module's folder. The escape is recorded.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "62e351ea82f6d0f91399c2877f80c1d0172b7e31bb46f66f99116704590dbb46"
+    },
+    {
+      "change_id": "ryzxwwukonrkpnkmnrouxrtovuvtuwqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the folder table and its checks, and read moved runner files",
+      "body": "The line now holds the prepared moves of the split folders and the repair of the trial move. All six lists keep both sides.\n\nChecks that read a moved file met only its old name. The snapshot of the script list compared the code with the old name's bytes, and would have refused every history. A case script that loads a runner module by its path, as the guide asks, got an empty module. The choice of tests for a changed schema lost seven of 49 tests, because what a moved module names is one import further now. All three look behind the old name. Quick checks cover them, also the rule that no moved module imports a planned root folder by its bare name.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4d7cab291caaf37fa98e3cd17126abab1b13c4f3cc37b329279c8847cc636b6b"
     }
   ],
   "logs": {
@@ -5067,6 +5075,15 @@
       "lines": 33393,
       "gzip_bytes": null,
       "cutId": "279f62f76205bb4286c401eafcb7da9848dbe4d2895d574f36724e695032c049",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "4d7cab291caaf37fa98e3cd17126abab1b13c4f3cc37b329279c8847cc636b6b": {
+      "url": null,
+      "bytes": 40344593,
+      "lines": 33573,
+      "gzip_bytes": null,
+      "cutId": "b453bdf12628c33da969a8a4f02840a18ff1befeb2f18abbbdabfa292ee0c1e2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

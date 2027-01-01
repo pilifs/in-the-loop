@@ -11,11 +11,11 @@ from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
 from factory.rules.standing import LIMITS
 from factory.rules.pair_dispatch import canonical, decode, require
-from . import dispatch_permission as permission
-from .dispatch_files import read_file
-from .dispatch_pages import PAGE, snapshot
-from .dispatch_terminal import quoted
-from .pair_dispatch import CONTROL, guards, intake, roster, still_current
+from factory.services import dispatch_permission as permission
+from factory.services.dispatch_files import read_file
+from factory.services.dispatch_pages import PAGE, snapshot
+from factory.services.dispatch_terminal import quoted
+from factory.services.pair_dispatch import CONTROL, guards, intake, roster, still_current
 
 GRANT = "dispatch/standing"
 COUNT = GRANT + "/list-counter"
@@ -66,7 +66,7 @@ def pair(d, names):
 def directory(d):
     if d.verifier.rehearsal:
         return d.vault.folder.parent.resolve()
-    from .dispatch_installation import home
+    from factory.services.dispatch_installation import home
     return (home() / ".cache/in-the-loop/reports").resolve()
 
 
@@ -183,7 +183,7 @@ def describe(d, book, *, full=True):
             references = sorted(set(PAGE.findall(text)) - {p["path"] for p in entry["pages"]})
             if references:
                 lines.append("Other references, no extra authority · " + ", ".join(references))
-        from .dispatch_history import taken, assignment
+        from factory.services.dispatch_history import taken, assignment
         if not full and (old := d.work.value(taken(number))[0]):
             lines.append("Previously assigned · " + assignment(d, old))
     return lines
@@ -224,7 +224,7 @@ def check_book(d, book):
 
 
 def opening(d, book, who, start, end):
-    from .dispatch_history import observations, problem
+    from factory.services.dispatch_history import observations, problem
     old = d.work.value(GRANT)[0]
     warnings = []
     if old:
@@ -248,10 +248,10 @@ def opening(d, book, who, start, end):
 
 
 def authorize(d, number, hours):
-    from . import dispatch_approval as terminal
+    from factory.services import dispatch_approval as terminal
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 72, "open standing work for 1 to 72 hours")
-    from .dispatch_history import APPROVAL
+    from factory.services.dispatch_history import APPROVAL
     try:
         next(d.work.events(kind=APPROVAL, limit=1, data=False), None)
     except itl.Refused as exc:

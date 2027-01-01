@@ -12,9 +12,9 @@ from factory.rules import blanket as policy, planning_dispatch as rule
 from factory.rules.pair_dispatch import canonical, decode, digest, identity
 from factory.rules.planning_dispatch import IntakeError, need
 from factory.rules.planning_selection import reference
-from . import dispatch_list as lists, dispatch_sources as sources
-from .pair_dispatch import CONTROL, guards, roster, slot, still_current
-from .selection_ledger import STREAM
+from factory.services import dispatch_list as lists, dispatch_sources as sources
+from factory.services.pair_dispatch import CONTROL, guards, roster, slot, still_current
+from factory.services.selection_ledger import STREAM
 
 PREFIX = "planning/dispatch/v1/"
 
@@ -42,10 +42,10 @@ class Gate:
     queue_enabled = False
 
     def __init__(self, d, verifier, records, charters):
-        from .queue_installation import QueueJournal
+        from factory.services.queue_installation import QueueJournal
         assembled = type(d.work) is QueueJournal
         if not assembled:
-            from .campaign_fixture import Journal
+            from factory.services.campaign_fixture import Journal
             need(type(d.work) is Journal)
         need(d.verifier.rehearsal and d.work is verifier.log.work)
         self.d, self.work, self.verifier = d, d.work, verifier
@@ -94,7 +94,7 @@ class Gate:
                 need(member["assignment"] == team and ref["coverage"][part] == queue)
                 body.append(dict(name=ref["id"], part=part, digest=ref["sha256"], ref=ref))
             if "selection" in spec:
-                from . import queue_authority
+                from factory.services import queue_authority
                 terms = queue_authority.check(self, result, spec["selection"], use)
                 need(spec["list"] is None and len(targets) == 1 and spec["part"] == "whole",
                      "queue authority is for one whole member")
@@ -254,7 +254,7 @@ class Gate:
             packet, requests = policy.split(item)
             stamps.append(self.preflight(packet, requests))
             if any(requests):
-                from .dispatch_blanket import current
+                from factory.services.dispatch_blanket import current
                 grant, ref = current(self.d)
                 if any(r and r.get("category") != "close" for r in requests):
                     need(grant and ref, "no current permission for recorded sources")
@@ -285,7 +285,7 @@ class Gate:
     def validate(self, doc, use, member=None, *, checks=None, batch=None):
         if "standing" in doc:
             from factory.rules import standing
-            from .dispatch_history import DAY
+            from factory.services.dispatch_history import DAY
             info = doc["standing"]
             request = info["request"]
             book = lists.frozen(self.d, request["list"])
@@ -306,7 +306,7 @@ class Gate:
                     names = doc["packet"]["sections"][index]["members"]
                     if member and member not in names:
                         continue
-                    from . import dispatch_close as closing
+                    from factory.services import dispatch_close as closing
                     proof = group["checked"]["sections"][index]
                     seats = [s for s in doc["recipients"] if s["name"] in names]
                     state = closing.inspect(self.d, seats, batch=batch, revision=proof["revision"], review=proof["review"])
@@ -318,7 +318,7 @@ class Gate:
 
     @checked
     def issue(self, doc, manifest, batch):
-        from .dispatch_standing import reservation
+        from factory.services.dispatch_standing import reservation
         checks = self.guards()
         stamp = self.validate(doc, "issue", checks=checks)
         need(manifest["proposal"] == key(doc) and manifest["sections"] == doc["packet"]["sections"]
@@ -336,7 +336,7 @@ class Gate:
             if unit["kind"] in rule.INFORMATION:
                 continue
             if self.queue_enabled and unit.get("queue"):
-                from . import queue_authority
+                from factory.services import queue_authority
                 checks.extend(queue_authority.issue(self, unit, manifest, batch))
             if unit["kind"] in policy.WORK and unit["kind"] != "queue":
                 need("blanket" in manifest, "recorded follow-up requires its evidence-checked grant")
@@ -365,13 +365,13 @@ class Gate:
         still_current(sender[0][0], doc["origin"])
         checks.extend(guards(snapshot))
         if "chat" in manifest:
-            from .dispatch_permission import active
+            from factory.services.dispatch_permission import active
             checks.extend(active(self.d, manifest["chat"])[1])
         if "standing" in manifest:
             ref = manifest["standing"]["grant"]
             checks.extend(lists.active(self.d, ref, lists.verify(self.d, ref)[0])[1])
         if "blanket" in manifest:
-            from .dispatch_blanket import active, check_sections, verify
+            from factory.services.dispatch_blanket import active, check_sections, verify
             ref = manifest["blanket"]["grant"]
             grant = verify(self.d, ref)
             checks.extend(active(self.d, ref, grant)[1])
@@ -384,7 +384,7 @@ class Gate:
             if seat["name"] not in unit["members"] or unit["kind"] in rule.INFORMATION:
                 continue
             if self.queue_enabled and unit.get("queue"):
-                from . import queue_authority
+                from factory.services import queue_authority
                 checks.extend(queue_authority.delivery(self, unit, manifest, batch, use))
             for marker in self._markers(unit):
                 value, check = pairing.selected(self.work, marker)
@@ -394,7 +394,7 @@ class Gate:
 
     def contents(self, doc, name):
         """Only committed copies or independently recorded scope. No path discovery on read or reread."""
-        from .dispatch_terminal import quoted
+        from factory.services.dispatch_terminal import quoted
         lines = []
         for handle in doc["intake"]["units"]:
             unit = self.unit(handle)
@@ -433,7 +433,7 @@ class Gate:
 
     @checked
     def campaign_open(self, campaign):
-        from .dispatch_campaign import Permissions, permission_slot
+        from factory.services.dispatch_campaign import Permissions, permission_slot
         ref = self.work.value(permission_slot(campaign))[0]
         need(ref, "a campaign task needs its own active execution grant")
         Permissions(self.d).current(campaign, ref)
@@ -441,11 +441,11 @@ class Gate:
     @checked
     def join(self, actor, data, campaign=None):
         """Return the journal cut and issue evidence for the actual PairAssigned write."""
-        from .dispatch_delivery import Deliveries
+        from factory.services.dispatch_delivery import Deliveries
         cut = self.work.ask({"status": {}})["head"]
         team, number = data["team"], data["round"]
         if campaign:
-            from . import dispatch_campaign as messaging
+            from factory.services import dispatch_campaign as messaging
             from factory.rules.campaign_dispatch import recipients
             desk = messaging.CampaignDispatch(self.d)
             grant = self.work.value(messaging.permission_slot(campaign))[0]
@@ -476,7 +476,7 @@ class Gate:
                 ticket = desk.ticket(seat["delivery"])
                 need(ticket.state in ("read", "completed"), "both participants need their own read")
             if self.queue_enabled and unit.get("queue"):
-                from . import dispatch_line
+                from factory.services import dispatch_line
                 dispatch_line.gate(self.d, m, people[data["seat"]], pending=False)
             # Both tickets prove their readers. Recheck the shared section once at this join's cut.
             self.delivery(doc, m, batch, people[data["seat"]], "start")
@@ -485,7 +485,7 @@ class Gate:
     @checked
     def inventory(self):
         """The bounded transition cut covers opaque identifiers and digests. Its contents cannot grant work."""
-        from . import dispatch_blanket as blanket, dispatch_permission as chat
+        from factory.services import dispatch_blanket as blanket, dispatch_permission as chat
         cut = self.work.ask({"status": {}})
         rows = []
         for row in self.work.events():
@@ -524,7 +524,7 @@ class Gate:
     @checked
     def reconcile(self, receipt):
         """Report only facts linked to this selection, with actual per-seat receipts and the observed start."""
-        from .dispatch_delivery import Deliveries
+        from factory.services.dispatch_delivery import Deliveries
         state, cut = self.verifier.log.read()
         need(receipt in state.receipts, "unknown receipt")
         desk, audit = Deliveries(self.d), []

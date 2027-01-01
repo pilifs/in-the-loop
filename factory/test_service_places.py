@@ -71,7 +71,9 @@ class Lists(unittest.TestCase):
         self.assertLessEqual(set(layout.BUILD_ENTRIES), set(listed))
         # No edit elsewhere restarts it.
         self.assertEqual({path for path in listed if path.startswith(("build/", "core/"))} - {place for path in listed for place in layout.places(path)[1:]},
-                         {*layout.BUILD_ENTRIES, *(f"build/{name}/__init__.py" for name in ("commands", "jobs", "landing", "libs"))})
+                         {*layout.BUILD_ENTRIES, *(f"build/{name}/__init__.py" for name in ("commands", "jobs", "landing", "libs", "orchestration",
+                                                                                      "orchestration/pairs", "orchestration/pairs/rules",
+                                                                                      "orchestration/queue", "orchestration/runs"))})
 
     @cost("tool")
     def test_every_old_name_in_this_checkout_leads_to_code_that_its_reader_has(self):
@@ -135,6 +137,45 @@ class Follower(Tree):
         for name, good in (("libs/refs", True), ("elsewhere/refs", False), ("libs/decided", False)):    # no list, or another file's place
             self.put("factory/base/refs.py", f'"""Moved to build/{name}.py. This file keeps the old name working."""\n')
             self.assertEqual(ready(self.land(name)), good)
+
+
+class Beside(Tree):
+    @cost("tool")
+    def test_a_listed_folder_is_its_own_python_files_in_git_as_on_disk(self):
+        for name in ("factory/__init__.py", "factory/operational/pairs.py", "factory/operational/kinds.toml", "factory/operational/recording/tool.py"):
+            self.put(name)
+        files = revision.both(("factory/__init__.py", "factory/rules/pairs.py", "factory/operational"))
+        self.put("factory/rules/pairs.py")
+        tip = self.land()
+        self.assertEqual(set(revision._code(self.root, tip, files)), {"factory/__init__.py", "factory/rules/pairs.py", "factory/operational/pairs.py"})
+        self.put("factory/operational/pairs.py", "edited")
+        self.assertRaises(revision.database.Error, revision._code, self.root, tip, files)
+
+
+class Nested(Tree):
+    """A package two levels down, and a schema, which leaves no old name behind."""
+    def test_each_package_on_the_way_counts_and_a_schema_is_read_where_it_is(self):
+        old, new = "factory/briefs/queue_state.py", "build/orchestration/queue/queue_state.py"
+        schema, place = "factory/briefs/queue.schema.json", "build/orchestration/queue/queue.schema.json"
+        packages = ["build/orchestration/__init__.py", "build/orchestration/queue/__init__.py"]
+        for name in ("factory/briefs/__init__.py", old, schema, *revision.BUILD, *packages):
+            self.put(name)
+
+        def read():
+            return [path.relative_to(self.root).as_posix() for path in revision.present(self.root, revision.both((old, schema)))]
+
+        self.assertEqual(read(), sorted((old, schema, *revision.BUILD, *packages)))
+        (self.root / schema).rename(self.root / place)
+        self.put(new)
+        self.put(old, f'"""Moved to {new}. This file keeps the old name working."""\n')
+        self.assertEqual(read(), sorted((old, new, place, *revision.BUILD, *packages)))
+        for name in (*packages, new):
+            with self.subTest(name):
+                (self.root / name).rename(self.root / "aside")
+                self.assertIn(name, read())    # so reading it fails
+                (self.root / "aside").rename(self.root / name)
+        (self.root / place).unlink()
+        self.assertIn(schema, read())
 
 
 class Rehearsed(Tree):

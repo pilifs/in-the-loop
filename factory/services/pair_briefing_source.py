@@ -9,7 +9,7 @@ from factory.base.refs import key
 from factory.contracts.pairs_briefing_v1 import check as wire
 from factory.operational import database
 from factory.rules import pair_briefing as rules
-from . import pair_briefing_store as store
+from factory.services import pair_briefing_store as store
 
 NAME = "request-rehearsal"
 TTL = 3 * 3600_000
