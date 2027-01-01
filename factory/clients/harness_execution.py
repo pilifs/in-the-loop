@@ -401,7 +401,8 @@ class Rehearsal:
                 if intent := ledger.open():
                     if turn_ledger.evidence(self.state, session, intent)["mark"] == turn_ledger.UNNAMED:
                         raise HarnessError(f"the host of turn {intent['turn']} died while it started the client, and nobody knows "
-                                           "if that one runs. Look for it, and go on in a new session")
+                                           "if that one runs. Look for it. Once you know that none does, use the launcher's "
+                                           "`reconcile --no-client-runs` and settle again")
                     ledger.add("reconcile", intent["id"])
                 ran = self._ask("reconcile", "--client", self.client, "--session", session)
                 if ran.returncode:

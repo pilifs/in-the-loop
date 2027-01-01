@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+  "status": "open",
+  "title": "Agent_client launcher kill gap",
+  "first_prompt": "<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.357"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2027-01-01T16:14:18.673Z",
+  "ended": "2027-01-01T16:30:03.762Z",
+  "duration_seconds": 945,
+  "stats": {
+    "turns": 2,
+    "api_calls": 33,
+    "tool_calls": 58,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 294624,
+    "usage": {
+      "input_tokens": 66,
+      "output_tokens": 59846,
+      "cache_read_input_tokens": 6188470,
+      "cache_creation_input_tokens": 273073
+    }
+  },
+  "tools": {
+    "Bash": 58
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2027-01-01T16:14:18.673Z",
+      "ended": "2027-01-01T16:30:03.762Z",
+      "turns": 2,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 59846,
+        "cache_read_input_tokens": 6188470,
+        "cache_creation_input_tokens": 273073
+      },
+      "peak_context_tokens": 294624
+    }
+  ],
+  "log": {
+    "sha256": "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351",
+    "bytes": 717330,
+    "lines": 412,
+    "gzip_bytes": null,
+    "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+    "generation": 1,
+    "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lkkvpyrzsznrvmnvxkqkxzpwolwwyosm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a session whose client was started and never noted",
+      "body": "The launcher of Codex and Antigravity marks a turn as open, starts the client and then notes its process. If it was killed in between, the mark named no client. The next turn and reconcile took that client for ended, and with stand-ins a second one answered while the first still ran, on a first turn and on a later one.\n\nThe mark now says \"starting\" until the process is noted. Such a session is held for run, compact, exists and reconcile. Only a restart of the machine since then counts as evidence that no client is left. Otherwise a person looks and uses reconcile --no-client-runs, which is refused while the host, a noted client or a recognizable process of the attempt is there. An old mark without a client is treated the same way. A text that the system can't pass on, such as one with a null byte, now leaves no mark, like any other client that can't be started. An older checkout reads the new mark as damaged and holds the session too.\n\nThe rehearsal and the launcher ask one rule. The rehearsal kills the launcher at two points for both clients, and unit tests cover two more. Row P4.3 is prepared. P4.4 is new: a compaction leaves no mark at all.\n\nVerified with quick run b0bfe9d4bc194d4d9b23bb86d4f041b2 on the four test files and with all cases of python3 -m factory.clients.harness_rehearsal. The quick tests of the whole change follow on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351"
+    }
+  ],
+  "logs": {
+    "f24094f983f51372a90082b96eabf9ddaf4e24d9edcb502d491b89a24ffd1351": {
+      "url": null,
+      "bytes": 717330,
+      "lines": 412,
+      "gzip_bytes": null,
+      "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-monitor-fixes"
+}

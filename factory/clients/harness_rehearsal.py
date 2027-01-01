@@ -29,12 +29,29 @@ CLIENTS = tuple(client for client in agent_client.ADAPTERS if "start" in executi
 # Where the host dies, in the next turn of a conversation or in its first one.
 CASES = {
     "before send, first turn": ("before-send", True), "before send": ("before-send", False),
+    "about to start the client, first turn": ("marked", True), "about to start the client": ("marked", False),
+    "client not noted, first turn": ("started", True), "client not noted": ("started", False),
     "delivered, no conversation named": ("delivered", True), "delivered": ("delivered", False),
     "the host alone dies": ("working", False),
     "settled, not acknowledged, first turn": ("settled", True), "settled, not acknowledged": ("settled", False),
     "settled, known to the worker alone": ("unreceipted", False),
     "settled, cut off after its tool": ("tool-passed-on", False), "settled, cut off after its words": ("words-passed-on", False),
 }
+# The launcher itself, killed between its mark of an open turn and the note of the client's process. Its first two arguments
+# are the checkout and the step: just before it starts the client, or just after.
+KILLED = """import os, signal, sys
+root, step = sys.argv.pop(1), sys.argv.pop(1)
+sys.path.insert(0, root)
+from factory.clients import agent_client
+known, start = agent_client.processes.identity, agent_client.subprocess.Popen
+def identity(pid=None):
+    return os.kill(os.getpid(), signal.SIGKILL) if pid and step == "started" else known(pid)
+def popen(argv, *rest, **more):
+    if step == "marked" and str(argv[0]).endswith("_standin.py"):
+        os.kill(os.getpid(), signal.SIGKILL)
+    return start(argv, *rest, **more)
+agent_client.processes.identity, agent_client.subprocess.Popen = identity, popen
+sys.exit(agent_client.main())"""
 PASSED_ON = {"unreceipted": 0, "tool-passed-on": 1, "words-passed-on": 2}  # how many of the worker's last three rows were written
 # Turns that end badly while their host looks on: the stand-in's script, whether it is a first turn, and the outcome.
 ENDINGS = {
@@ -45,12 +62,14 @@ ENDINGS = {
 OFFLINE = agent_client.OFFLINE_CLIENTS
 # The other clients have no such script, or no worker that keeps a record of its own.
 ONLY = {"is not signed in": ("codex",), **dict.fromkeys(tuple(CASES)[-3:], OFFLINE),
+        **{name: CLIENTS[:2] for name, (point, _) in CASES.items() if point in ("marked", "started")},
         **{name: CLIENTS[:2] for name in ("fails", "stream breaks off", "another conversation", "is stopped before a name")}}
 # What one turn of a stand-in counts, and for how many turns each case has to come to. Codex counts by turns begun, so its
 # next count holds a lost turn as well. agy adds nothing for a turn that it didn't finish.
 UNIT = {"codex": dict(input=400, cache_read=600, cache_write=0, output=40, reasoning=7), "agy": dict(input=1200, cache_read=800, output=40, reasoning=10),
         **dict.fromkeys(OFFLINE, dict(input=4003, cache_read=0, cache_write=0, output=203, reasoning=0))}
-TURNS = {"before send, first turn": (1, 1, 1), "before send": (2, 2, 2), "delivered, no conversation named": (1, 1, 0), "delivered": (3, 2, 1),
+TURNS = {"before send, first turn": (1, 1, 1), "before send": (2, 2, 2), "about to start the client, first turn": (1, 1),
+         "about to start the client": (2, 2), "client not noted, first turn": (1, 1), "client not noted": (2, 2), "delivered, no conversation named": (1, 1, 0), "delivered": (3, 2, 1),
          "the host alone dies": (3, 2, 2), "settled, not acknowledged, first turn": (2, 2, 2), "settled, not acknowledged": (3, 3, 3),
          **dict.fromkeys(tuple(CASES)[-3:], (None, None, 3)), "fails": (3, 2), "stream breaks off": (3, 2), "another conversation": (2, 2),
          "is stopped": (3, 2, 2), "is stopped before a name": (1, 1), "is not signed in": (1,)}
@@ -82,16 +101,19 @@ def die(client, base, session, thread, script, point):
         lambda: rehearsal.start(session, "A made-up task.", *request(client)))
     if point == "before-send":
         execution.Attempt = lambda *args: os._exit(9)
+    if point in ("marked", "started"):
+        attempt = execution.Attempt
+        execution.Attempt = lambda argv, *rest: attempt([argv[0], "-c", KILLED, str(execution.ROOT), point, *argv[2:]], *rest)
     before = rehearsal.launches()
     turn = ask()
     launcher, binding, kept = processes.identity(turn.process.pid), rehearsal.state / f"{session}.json", None
     if point == "unreceipted":
         reached(turn, lambda event: event.get("subtype") == "init")
         kept = binding.read_bytes()
-    if point == "settled" or point in PASSED_ON:
+    if point == "marked" or point == "settled" or point in PASSED_ON:
         turn.process.wait()
         turn._reader.join()
-    elif script == "silent":
+    elif script == "silent" or point == "started":
         until(lambda: rehearsal.launches() > before)
     else:
         reached(turn, lambda event: event.get("type") == "assistant" if client in OFFLINE else event.get("subtype") == "init")
@@ -120,6 +142,26 @@ def end_all(rehearsal, session, launcher):
     marks = [json.loads(path.read_text()).get("pending") for path in paths if path.exists()]
     os.killpg(launcher["pid"], signal.SIGKILL)
     until(lambda: processes.gone(launcher) and all(processes.gone(mark["client"]) for mark in marks if mark and mark.get("client")))
+
+
+def look(rehearsal, session, attempt):
+    """What a person does about a client that nobody noted: look, end it and say so. Until then the launcher itself refuses
+    the next turn and the settling. Gives whether a client was in sight and whether all of that came out."""
+    who, (model, effort), before = ("--client", rehearsal.client, "--session", session), request(rehearsal.client), rehearsal.launches()
+    refused = [rehearsal._ask("run", *who, "--model", model, "--effort", effort, "Made-up, once more."), rehearsal._ask("reconcile", *who)]
+    found = agent_client.in_sight(attempt)
+    if found:
+        refused.append(rehearsal._ask("reconcile", *who, "--no-client-runs"))
+        end_seen(attempt)
+    settled = rehearsal._ask("reconcile", *who, "--no-client-runs")
+    return bool(found), all(one.returncode == 2 for one in refused) and settled.returncode == 0 and rehearsal.launches() == before
+
+
+def end_seen(attempt):
+    """The stand-in of ATTEMPT, whose launcher is gone."""
+    if found := agent_client.in_sight(attempt):
+        os.kill(found, signal.SIGKILL)
+        until(lambda: agent_client.in_sight(attempt) is None)
 
 
 def stop(launcher, number):
@@ -187,7 +229,7 @@ def _rehearse(client, name):
         if not first:
             thread = rehearsal.start(session, "A made-up task.", *ask).finish()["thread"]
         good = rehearsal.endings()
-        script = ("cancel" if offline else "silent" if first else "hang") if point in ("delivered", "working") else "ok"
+        script = "silent" if point == "started" else ("cancel" if offline else "silent" if first else "hang") if point in ("delivered", "working") else "ok"
         # The stand-ins of Codex and agy count their calls, and take the entry of that call.
         plan = script if offline or first else f"ok,{script}"
         host = subprocess.run([sys.executable, "-m", "factory.clients.harness_rehearsal", "--die", json.dumps([client, folder, session, thread, plan, point])],
@@ -212,6 +254,9 @@ def _rehearse(client, name):
         blocked = refused(lambda: again("Something else."))  # nothing follows before somebody has looked
         intent = rehearsal.ledger(session).open()
         facts = turn_ledger.evidence(rehearsal.state, session, intent)
+        attempt = str(rehearsal.state / "attempts" / session / facts["attempt"]) if facts["attempt"] else None
+        if point == "started":
+            cleanup.callback(end_seen, attempt)
         found = rehearsal.settle(session)
         steps.append(found["state"])
         if found["state"] == "running":  # the launcher and its client work on. Stop them as their host would have
@@ -243,6 +288,10 @@ def _rehearse(client, name):
                     thread = status["thread"]
                 except execution.HarnessError:
                     steps.append("held")
+                    if point in ("marked", "started"):
+                        seen, good_look = look(rehearsal, session, attempt)
+                        blocked = blocked and good_look and seen == (point == "started")
+                        steps.append("given up" if rehearsal.settle(session)["state"] == "missed" else "still held")
             elif found["completion"]:
                 thread = found["completion"]["thread"] or thread
             ended = None if steps[-1] == "held" else again("Another made-up task.").finish()
@@ -268,6 +317,10 @@ def expected(client, name):
     if point == "before-send":
         return dict(common, steps=["unsent", "sent again"], launched=before, launches=before + 1, turns=before + 1,
                     outcomes=[*good, "not-started", "answered"])
+    if point in ("marked", "started"):
+        launched = before + (point == "started")
+        return dict(common, complete=not first, steps=["uncertain", "held", "given up"], launched=launched, launches=launched + 1, turns=before + 2,
+                    outcomes=[*good, "unknown", "answered"])
     if point == "settled" or point in PASSED_ON:
         return dict(common, endings=2 if point == "settled" else 1, steps=["settled"], launched=before + 1, launches=before + 2, turns=before + 2, outcomes=[*good, "answered", "answered"])
     if point == "working":

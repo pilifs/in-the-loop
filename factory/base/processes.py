@@ -33,6 +33,13 @@ def identity(pid=None):
     return {"pid": pid, "started": (_stat(pid) or (None, 0, None))[2], **_here()}
 
 
+def restarted(who):
+    """Whether this machine was started again since WHO was noted. That ended every process of then, also one that nobody noted."""
+    here = _here()
+    return (isinstance(who, dict) and who.get("host") == here["host"] and isinstance(who.get("boot"), str) and bool(who["boot"])
+            and who["boot"] != here["boot"])
+
+
 def gone(who):
     """Whether the process has certainly ended. False also means that it cannot be known from here, as on another host."""
     if not isinstance(who, dict):

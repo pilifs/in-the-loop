@@ -102,9 +102,9 @@ A missing file never proves that a turn wasn't sent, because it can be lost. So 
 never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
 
 An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. The launcher
-of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` refuses,
-since that client may be running. Today's loops don't see this case
-([P4.3](../../restructure.md#p4-rehearse-execution-separately)).
+of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` and the
+launcher's own `reconcile` both refuse, since that client may be running. [A person settles
+it](#when-nobody-knows-if-a-client-runs), and `settle` then finds the turn `missed`.
 
 Before and after a change of the launcher, interrupt the stand-ins at each of these points and count. It takes about ten
 seconds and exits 1 if a case goes another way.
@@ -142,7 +142,8 @@ loops as well as for the rehearsal.
   it is. The feature loop stops before its first turn. Until 2026-12-31 the next turn started a new conversation.
   A dead link counts as damaged, and so does a mark of an open turn that names no process.
 - **A turn is marked as open before its client starts.** The mark names both processes by number, start time and boot.
-  It goes when the end is recorded, whether the turn answered, failed or was stopped.
+  Until the client's process is noted, `starting` stands in its place. The mark goes when the end is recorded, whether the
+  turn answered, failed or was stopped. A client that can't be started leaves none.
 - **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it
   beside the first. A process on another host counts as running, since nobody can see from here that it has ended.
 - **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and
@@ -160,6 +161,27 @@ record as `*.missed.json`. Look at the attempt it names first, because the next 
 ```sh
 python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session"
 ```
+
+### When nobody knows if a client runs
+
+Say the launcher is killed just after it started the client and before it noted the process. The mark still says
+`starting`, so a client may be at work that nobody can name. Then `run`, `compact` and `reconcile` refuse, for a first turn
+and for a later one. Until 2027-01-01 they took that client for ended and could start a second one beside it. A mark from
+before then that names no client is held in the same way.
+
+- **Only a restart of the machine counts as evidence** that the client has ended. After one, the session goes on as after any
+  other killed host. That no such process can be found is no evidence, since a client can hide its files from others.
+- **Otherwise a person looks.** The message names the attempt, and a process if one can be recognized by its error output or
+  its arguments. Look for others with the time of the attempt in mind, and wait for the client or end it.
+
+```sh
+fuser -v "${attempt%.jsonl}.stderr"
+ps -eo pid,lstart,args | grep -E "codex|agy"
+python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session" --no-client-runs
+```
+
+`--no-client-runs` is your word that none runs, so leave it out of scripts. It is refused while the host, a noted client or a
+recognized process is there. It records the end as missed like any other `reconcile`.
 
 ## Check the instruction sources
 
