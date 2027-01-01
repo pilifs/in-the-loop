@@ -373,6 +373,11 @@ def check_sections(d, doc, g, ref, *, batch=None, name=None, use=None):
     now = sources.check(d, doc, g, ref, issued=batch, member=name)
     prior = [part for part, section in zip(frozen["sections"], doc["packet"]["sections"], strict=True)
              if not name or name in section["members"]]
+    if (policy.unattended(g) and len(prior) == len(now)
+            and any(p.get("category") == "direction" and p.get("reports") != n.get("reports")
+                    and {k: v for k, v in p.items() if k != "reports"} == {k: v for k, v in n.items() if k != "reports"}
+                    for p, n in zip(prior, now))):
+        raise Problem("report changed since this direction was frozen")
     require(prior == now and now, "source changed since freezing")
     return now
 
@@ -476,8 +481,9 @@ def release(desk, actor, selector):
     if policy.unattended(g):
         from .dispatch_unattended import defer
         require(group.get("unattended") == ref, "group from another window")
-        for i, _ in enumerate(group["yours"], 1):
-            lines.append(defer(d, actor, g, ref, f"{number}-direct-{i}", "direct channel only"))
+        if not indices:
+            for i, _ in enumerate(group["yours"], 1):
+                lines.append(defer(d, actor, g, ref, f"{number}-direct-{i}", "direct channel only"))
     for i, doc in enumerate(docs, 1):
         if indices and i not in indices:
             continue
@@ -499,7 +505,7 @@ def release(desk, actor, selector):
             if why.startswith("waiting for the landing"):
                 lines.append(f"{name} · not now, try again after the landing · {why}")
                 continue
-            if isinstance(exc, itl.Refused) or any(word in why for word in (
+            if isinstance(exc, itl.WorkError) or any(word in why for word in (
                     "moved", "moving", "unconfirmed message", "changed during lookup")):
                 lines.append(f"{name} · not now, try again · {why}")
                 continue

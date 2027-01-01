@@ -84,6 +84,10 @@ def inspect(d, g, ref, *, latch=False):
                 continue
             if state not in ("read", "completed", "unknown") and closing.retired(d.work, m, seat):
                 continue
+            if state in ("pending", "accepted", "offered") and m.get("group", {}).get("unattended"):
+                from . import dispatch_unattended as unattended
+                if unattended.retired(d, m, seat):
+                    continue
             if state != "completed" and m["expires"] > now:
                 outstanding[seat["name"]] = batch
             if state in ("accepted", "read", "completed") and when is not None:

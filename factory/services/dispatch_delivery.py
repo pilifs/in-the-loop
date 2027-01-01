@@ -501,6 +501,10 @@ class Deliveries:
             elif (valid == "open" and m.get("group", {}).get("unattended")
                   and state not in ("read", "completed") and seat["name"] in blocked):
                 valid = blocked[seat["name"]]
+                if valid == "source changed" and state in ("pending", "accepted", "offered"):
+                    from . import dispatch_unattended as unattended
+                    if unattended.retired(self.d, m, seat):
+                        valid = "superseded"
             elif valid == "open" and state in AWAITING_DELIVERY:
                 if seat["name"] in blocked:
                     valid = blocked[seat["name"]]

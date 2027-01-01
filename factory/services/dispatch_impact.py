@@ -225,8 +225,12 @@ def _message(d, reader, result, ref, grant, batch, now, owners, conditions, gene
             hold = ""
             try:
                 if audit.held(reader.d, batch, ref, part["team"], part["round"]):
-                    if any(states[n] not in ("pending", "withdrawn") for n in section["members"]):
+                    unattended = policy.unattended(grant)
+                    harmless = ("pending", "withdrawn", "accepted", "offered") if unattended else ("pending", "withdrawn")
+                    if any(states[n] not in harmless for n in section["members"]):
                         hold = "landing hold survives"
+                    elif unattended and any(states[n] in ("accepted", "offered") for n in section["members"]):
+                        hold = "no verified read · no continuing hold after replacement"
                     else:
                         hold = "no prior offer · no continuing hold after replacement"
             except ERRORS:

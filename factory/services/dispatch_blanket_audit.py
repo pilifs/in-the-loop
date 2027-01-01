@@ -43,13 +43,15 @@ def unstarted(d, batch, m, part):
     now = d.clock()
     selected, grant, *rows = d.work.ask({"value": slot(m["draft"])}, {"value": window.GRANT},
                                          *({"show": s["delivery"]} for s in seats))["answers"]
-    if not all(row["command"]["state"] in ("pending", "withdrawn") for row in rows):
-        return False
-    return (all(row["command"]["state"] == "withdrawn" for row in rows)
-            or d.programs is None or m.get("scope", d.scope) != d.scope
-            or (selected["value"], selected["generation"]) != (batch, 2)
-            or grant["value"] != ref
-            or now >= min(m["expires"], m["blanket"]["until"]))
+    states = [row["command"]["state"] for row in rows]
+    ended = (m.get("scope", d.scope) != d.scope
+             or (selected["value"], selected["generation"]) != (batch, 2)
+             or grant["value"] != ref
+             or now >= min(m["expires"], m["blanket"]["until"]))
+    if all(s in ("pending", "withdrawn") for s in states):
+        return all(s == "withdrawn" for s in states) or d.programs is None or ended
+    return (bool(m.get("group", {}).get("unattended")) and ended
+            and all(s in ("pending", "withdrawn", "accepted", "offered") for s in states))
 
 
 def hold_entries(desk, event, *, verified=None):

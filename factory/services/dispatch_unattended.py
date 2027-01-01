@@ -1,4 +1,5 @@
 """Ordinary decisions within the operator's signed list, attributed to the actions advisor."""
+from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, require
@@ -73,17 +74,55 @@ def available(d, grant, ref, doc, parts):
             require(part["source"].split()[1] not in recorded, "question parked for the person")
 
 
+def retired(d, m, seat):
+    """An unread unattended answer or direction ends once its round or pinned report has moved on."""
+    if not m.get("group", {}).get("unattended"):
+        return False
+    from . import dispatch_line as line
+    index, _ = line.section_for(m, seat["name"])
+    part = m["group"]["checked"]["sections"][index - 1]
+    category = part["category"]
+    if category not in ("answer", "direction"):
+        return False
+    try:
+        members = sources.assignment(d, part["team"], part["round"])
+        for row in members.values():
+            member = row["event"]
+            if d.work.value(pairing.active(member["data"]["seat"]))[0] != member["id"]:
+                return True
+        if category == "answer":
+            question_id = part["source"].split()[1]
+            question = d.work.show(question_id)
+            if not question or question["event"]["kind"] != "PairHandoff":
+                return False
+            member = next((r for r in members.values()
+                           if r["event"]["id"] == question["event"]["data"]["member"]), None)
+            if not member:
+                return False
+            return sources.latest(d, member)["event"]["id"] != question_id
+        by_name = {r["event"]["data"]["seat"]: r for r in members.values()}
+        for name, report_id in part.get("reports", {}).items():
+            if name not in by_name:
+                return False
+            if sources.latest(d, by_name[name])["event"]["id"] != report_id:
+                return True
+    except (Problem, itl.WorkError, KeyError, TypeError, ValueError):
+        return False
+    return False
+
+
 def defer(d, actor, grant, ref, source, why):
     """Use the existing durable question history, including direct items with no draft."""
     from . import dispatch_decisions as decisions
     from .dispatch_delivery import reconcile
-    if source in decisions.latest(d, grant, ref):
-        return f"{source} · already parked · dispatch decisions {grant['number']}"
-    note = dict(source=source, reason=" ".join(why.split()).encode()[:512].decode(errors="ignore"),
-                decision="Does this need separate review or a change of scope?",
-                resume="Check dispatch show " + source.split("-")[0] + " and the original evidence.")
     try:
+        if source in decisions.latest(d, grant, ref):
+            return f"{source} · already parked · dispatch decisions {grant['number']}"
+        note = dict(source=source, reason=" ".join(why.split()).encode()[:512].decode(errors="ignore"),
+                    decision="Does this need separate review or a change of scope?",
+                    resume="Check dispatch show " + source.split("-")[0] + " and the original evidence.")
         result = reconcile(decisions.record)(d, actor, grant, ref, decisions.parse(canonical(note)))
-    except Problem as exc:
-        return f"{source} · {why} · could not record ({exc}) · check dispatch window and park separately"
+    except (Problem, itl.WorkError, OSError, KeyError, ValueError, TypeError) as exc:
+        detail = str(exc) if isinstance(exc, Problem) else "journal or evidence unavailable"
+        return f"{source} · {why} · could not record ({detail}) · check dispatch window and park separately"
     return f"{result} · {why}"

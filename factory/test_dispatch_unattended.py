@@ -46,9 +46,13 @@ class Shift(unittest.TestCase):
         self.book = lists.freeze(self.d, self.author, lab.packet)
         self.members = {s: self.work.value(pairing.active(s))[0] for s in self.seats}
 
-    def open(self, unattended=True):
+    def open(self, unattended=True, *, hold=False, hold_queue=("Q2",)):
         options = ["--unattended"] if unattended else []
-        self.assertEqual(terminal.operator(["open", "--blanket", "--hours", "1", "--list", self.book, "--hold-queue", "Q2", *options]), 0)
+        if hold:
+            options.append("--hold-landings")
+        if hold_queue:
+            options.extend(["--hold-queue", *hold_queue])
+        self.assertEqual(terminal.operator(["open", "--blanket", "--hours", "1", "--list", self.book, *options]), 0)
         self.grant, self.ref = window.current(self.d)
         self.assertEqual(policy.unattended(self.grant), unattended)
         # A separately packaged reader must also recognize the signed format after the window ends.
@@ -247,6 +251,139 @@ class Shift(unittest.TestCase):
             self.assertIn("close this round", self.collect(message)[0])
         self.assertEqual(self.sign.call_count, 1)
 
+    @cost("tool")
+    def test_superseded_answer_or_direction_does_not_block_the_seat_or_poison_its_mailbox(self):
+        from factory.services import dispatch_blanket_limits as limits, dispatch_line as line
+        from factory.services import dispatch_recipient as recipient, dispatch_window as view
+        self.start()
+        worker = self.lab.actors["Birch-W"]
+        question = self.report("Birch-W", "waiting", "Choose a color.")
+        answer = self.released(self.send(self.packet("answer", dict(question=question, queue="Q1"),
+                                                     None, "Choose green.", ["Birch-W"])))
+        answer_batch = self.work.show(answer["recipients"][0]["delivery"])["event"]["data"]["batch"]
+        self.report("Birch-W", "working")
+        with self.assertRaisesRegex(Problem, "no longer waiting"):
+            self.collect(answer)
+        page = recipient.mailbox(self.desk, worker)
+        self.assertTrue(page["empty"] and not page["gap"], page)
+        self.assertEqual(self.desk.status(answer_batch)[0]["availability"], "superseded")
+        # Advancing past the 30-minute idle threshold must not count the superseded answer as a miss.
+        self.d.clock = lambda: 100 + policy.LIMITS["idle"] + 60
+        _, stopped, outstanding, _ = limits.inspect(self.d, self.grant, self.ref)
+        self.assertFalse(stopped)
+        self.assertNotIn("Birch-W", outstanding)
+        self.assertNotIn("Unconfirmed deliveries", "\n".join(view.summary(self.desk, self.author)))
+        # Follow-on direction succeeds; once Birch-W posts testing, the unread direction also retires cleanly.
+        direction = self.released(self.send(self.packet("direction", "Q1", None, "Adjust the legend.", ["Birch-W"])))
+        self.report("Birch-W", "testing")
+        with self.assertRaisesRegex(Problem, "report changed since this direction was frozen"):
+            self.collect(direction)
+        page = recipient.mailbox(self.desk, worker)
+        self.assertTrue(page["empty"] and not page["gap"], page)
+        self.report("Birch-W", "handoff", "Index checked.")
+        self.report("Birch-R", "reviewed", "Layout matches.")
+        close_packet = self.packet("close", dict(team="Birch", round="Birch-q1"), None, "Check the landing and close.")
+        with patch.object(line, "missing", return_value=[]), patch.object(line, "confirmation", return_value="Landed."):
+            closed = self.released(self.send(close_packet))
+            self.assertIn("close this round", self.collect(closed)[0])
+        # A modified signed page on disk must still fail closed as a mailbox gap.
+        self.close()
+        again = self.released(self.send(self.packet("followup", "Q1", "second", "Review again.")))
+        original = self.page.read_bytes()
+        try:
+            self.page.write_text("Tampered work.")
+            with self.assertRaisesRegex(Problem, "page changed"):
+                self.collect(again)
+            self.assertTrue(recipient.mailbox(self.desk, worker)["gap"])
+        finally:
+            self.page.write_bytes(original)
+
+    @cost("tool")
+    def test_replacing_an_unattended_window_frees_unread_starts_closes_holds_and_window_view(self):
+        from factory.services import dispatch_blanket_audit as audit, dispatch_impact
+        from factory.services import dispatch_line as line, dispatch_window as view
+        self.close()
+        self.open(hold=True)
+        unread = self.released(self.send(self.packet()))
+        impact = dispatch_impact.inspect(self.d, self.ref)
+        self.assertFalse(impact.gaps)
+        self.assertTrue(any("no verified read · no continuing hold after replacement" in r.hold
+                            for r in impact.deliveries))
+        # Replace B1 with unattended B2 (without landing holds); unread B1 start cannot block B2 or keep a hold.
+        self.open(hold=False)
+        with self.assertRaisesRegex(Problem, "replaced"):
+            self.collect(unread)
+        self.assertEqual(audit.holds(self.desk), [])
+        summary = "\n".join(view.summary(self.desk, self.author))
+        self.assertNotIn("Unconfirmed deliveries", summary)
+        self.assertIn("Q1 for Birch", summary)
+        restarted = self.released(self.send(self.packet()))
+        self.assertIn("Start round Birch-q1", self.collect(restarted)[0])
+        self.join("Birch-q1")
+        # Replacing a window after an unread accepted close also allows a fresh close in the replacement window.
+        self.report("Birch-W", "handoff", "Index checked.")
+        self.report("Birch-R", "reviewed", "Layout matches.")
+        close_packet = self.packet("close", dict(team="Birch", round="Birch-q1"), None, "Check the landing and close.")
+        with patch.object(line, "missing", return_value=[]), patch.object(line, "confirmation", return_value="Landed."):
+            old_close = self.released(self.send(close_packet))
+            self.open(hold=False)
+            with self.assertRaisesRegex(Problem, "replaced"):
+                self.collect(old_close)
+            self.assertEqual(len(self.send(close_packet).data["batches"]), 0)  # Birch-q1 started in B2, not B3.
+            # Personal approval can still finish the pair once B2 ended before first read.
+            self.open(unattended=False)
+            fresh_group = self.send(close_packet).data["group"]
+            docs, _, _ = groups.prepare(self.d, f"{fresh_group}-1")
+            self.assertEqual(len(docs), 1)
+        # An uncertain delivery in an unattended window with a hold must still keep its hold and block reuse.
+        self.close()
+        self.open(hold=True, hold_queue=())
+        self.d.programs.queue.return_value = False
+        self.released(self.send(self.packet("queue", "Q2", "Birch-q2")))
+        self.assertIn("landing hold survives", "\n".join(dispatch_impact.inspect(self.d, self.ref).lines()))
+        self.open(hold=False, hold_queue=())
+        self.assertEqual(len(audit.holds(self.desk)), 1)
+        self.d.programs.queue.return_value = True
+        self.assertEqual(self.send(self.packet("queue", "Q2", "Birch-q2")).data["batches"], [])
+
+    @cost("tool")
+    def test_partial_release_defer_failure_and_active_pair_window_prompt(self):
+        from factory.services import dispatch_window as view
+        self.open()
+        held = self.packet("queue", "Q2", "Birch-q2")
+        result = self.send(self.packet(), held, yours=["Need a scope choice?"])
+        self.assertFalse(result.data["batches"])
+        self.assertIn("retry release after both close", "\n".join(result.lines))
+        self.assertEqual(set(notes.latest(self.d, self.grant, self.ref)), {"1-2", "1-direct-1"})
+        # Do not prompt dispatch park for temporary "pair still active" waits (parking would block retry).
+        summary = "\n".join(view.summary(self.desk, self.author))
+        self.assertNotIn("not recorded yet", summary)
+        self.close()
+        # Retrying a single message selector must not re-walk unrelated direct items.
+        lines, batches = window.release(self.desk, self.author, "1-1")
+        self.assertEqual(len(batches), 1)
+        self.assertFalse(any("1-direct-1" in line for line in lines), lines)
+        self.collect(self.desk.manifest(batches[0][1]))
+        self.join("Birch-q1")
+        # A journal outage while parking one refusal must not block releasing a valid sibling message.
+        bad = self.packet("direction", "Q3", None)
+        good = self.packet("direction", "Q1", None, "Keep the legend compact.")
+        with patch.object(notes, "record", side_effect=itl.Unavailable("journal busy")):
+            sibling = self.send(bad, good)
+        self.assertEqual(len(sibling.data["batches"]), 1)
+        self.assertTrue(any("could not record (journal or evidence unavailable)" in line for line in sibling.lines))
+        # A transient journal outage during release_one must not permanently park the draft.
+        self.collect(self.desk.manifest(sibling.data["batches"][0][1]))
+        self.close()
+        follow = self.packet("followup", "Q1", "second", "Double-check the colors.")
+        with patch.object(window, "release_one", side_effect=itl.Unavailable("journal busy")):
+            retry = self.send(follow)
+        self.assertFalse(retry.data["batches"])
+        self.assertTrue(any("not now, try again" in line for line in retry.lines))
+        self.assertNotIn(f"{retry.data['group']}-1", notes.latest(self.d, self.grant, self.ref))
+        _, released = window.release(self.desk, self.author, f"{retry.data['group']}-1")
+        self.assertEqual(len(released), 1)
+
 
 class Terms(unittest.TestCase):
     def test_delegation_needs_a_list_and_an_explicit_window(self):
@@ -290,3 +427,16 @@ class Terms(unittest.TestCase):
         extra = dict(category="followup", reference="Q13", sensitive="no", round="another")
         with self.assertRaisesRegex(Problem, "pair round limit"):
             policy.budget(policy.LIMITS, shift, [policy.describe(extra, seats, delegated=True)])
+
+    def test_unattended_refusals_and_defer_errors_stay_bounded(self):
+        from factory.services import dispatch_recipient as recipient, dispatch_unattended as unattended
+        for why in ("the member is no longer waiting", "the commissioned pair is no longer active",
+                    "use an answer with the exact waiting report", "report changed since this direction was frozen",
+                    "queue entry was reassigned", "start outside this window or cancelled"):
+            self.assertEqual(recipient._refusal(Mock(), {}, Problem(why)), "ended", why)
+        for why in ("page changed", "source changed since freezing"):
+            self.assertEqual(recipient._refusal(Mock(), {}, Problem(why)), "gap", why)
+        with patch.object(notes, "latest", side_effect=itl.Unavailable("secret internal detail")):
+            line = unattended.defer(Mock(), Mock(), {"number": "B1"}, "ref", "1-1", "held queue item")
+        self.assertIn("journal or evidence unavailable", line)
+        self.assertNotIn("secret internal detail", line)
