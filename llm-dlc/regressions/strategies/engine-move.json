@@ -1,0 +1,50 @@
+{
+  "id": "engine-move",
+  "behavior": "Which boundaries survive an intact move of the engine?",
+  "paths": [
+    "factory/services/rehearse_move.py",
+    "factory/services/rehearse_engine.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Find literal Rust includes that no longer reach their tracked input.",
+      "rule": "factory/services/rehearse_engine.py::missing_includes",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/engine"
+      ],
+      "expected": "The workspace keeps its own files, but the unchanged include goes up one level too few. The old sparse install instructions and fixture still select the first path."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Report stale sparse and release page routes.",
+      "rule": "factory/services/rehearse_engine.py::release_paths",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/engine"
+      ],
+      "expected": "The workspace keeps its own files, but the unchanged include goes up one level too few. The old sparse install instructions and fixture still select the first path."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Look at the four install routes independently and keep external inputs at the root.",
+      "tests": [
+        "factory/test_rehearse_engine.py::RehearseEngine.test_release_inputs_are_read_as_data_and_all_four_routes_matter",
+        "factory/test_rehearse_engine.py::RehearseEngine.test_an_external_input_stays_at_the_repository_root"
+      ],
+      "reason": "The combined replay changes all four routes together. Single omissions distinguish which route the reader actually checks.",
+      "alternative": "replay:build-boundaries:made-up/engine"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Check old, proposed and ambiguous pinned trees using Cargo and Git, with ignored files at the old location.",
+      "tests": [
+        "factory/test_rehearse_engine.py::RehearseEngine.test_unedited_and_proposed_moves_use_the_pinned_files_and_actual_cargo"
+      ],
+      "reason": "The replay assumes the file lists and omits metadata and the downstream dependency resolver.",
+      "alternative": "replay:build-boundaries:made-up/engine",
+      "shrink": "Two empty local crates in a temporary repository. Run offline metadata and no compiler, release scripts or live services."
+    }
+  ]
+}

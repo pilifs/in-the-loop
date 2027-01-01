@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-31T23:51:53.265Z",
-  "duration_seconds": 702057,
+  "ended": "2027-01-01T00:13:52.973Z",
+  "duration_seconds": 703376,
   "stats": {
-    "turns": 71,
-    "api_calls": 5943,
-    "tool_calls": 10994,
-    "tool_errors": 141,
+    "turns": 73,
+    "api_calls": 6038,
+    "tool_calls": 11187,
+    "tool_errors": 145,
     "compactions": 14,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 9101700,
-      "output_tokens": 1834437,
-      "cache_read_input_tokens": 1672498910,
+      "input_tokens": 9464284,
+      "output_tokens": 1861496,
+      "cache_read_input_tokens": 1692919502,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5280,
-    "Bash": 5026,
-    "apply_patch": 376,
+    "exec": 5373,
+    "Bash": 5118,
+    "apply_patch": 384,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -177,6 +177,8 @@
     "~/code/in-the-loop-factory-views/factory/services/queue_authority.py",
     "~/code/in-the-loop-factory-views/factory/services/queue_example.py",
     "~/code/in-the-loop-factory-views/factory/services/queue_installation.py",
+    "~/code/in-the-loop-factory-views/factory/services/rehearse_engine.py",
+    "~/code/in-the-loop-factory-views/factory/services/rehearse_move.py",
     "~/code/in-the-loop-factory-views/factory/services/reviewer_fallback_lab.py",
     "~/code/in-the-loop-factory-views/factory/services/selection-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/selection_review.py",
@@ -203,6 +205,7 @@
     "~/code/in-the-loop-factory-views/factory/test_queue_assignment.py",
     "~/code/in-the-loop-factory-views/factory/test_queue_scope.py",
     "~/code/in-the-loop-factory-views/factory/test_queue_window.py",
+    "~/code/in-the-loop-factory-views/factory/test_rehearse_engine.py",
     "~/code/in-the-loop-factory-views/factory/test_reviewer_fallback.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
@@ -497,24 +500,24 @@
     {
       "index": 14,
       "started": "2026-12-31T23:25:42.673Z",
-      "ended": "2026-12-31T23:51:53.265Z",
-      "turns": 1,
-      "api_calls": 92,
+      "ended": "2027-01-01T00:13:52.973Z",
+      "turns": 3,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 146657,
-        "output_tokens": 21769,
-        "cache_read_input_tokens": 10109886,
+        "input_tokens": 509241,
+        "output_tokens": 48828,
+        "cache_read_input_tokens": 30530478,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155446
+      "peak_context_tokens": 265710
     }
   ],
   "log": {
-    "sha256": "247b58e01db8154ce9c7e4d93fd74c2b3d6c385e3272d54d6023cc3ea34ad982",
-    "bytes": 57703335,
-    "lines": 47432,
+    "sha256": "1b2d3df40396af663d1b22d23b5009ce49340c2b9772ffd13ab75033548c0633",
+    "bytes": 58718862,
+    "lines": 48148,
     "gzip_bytes": null,
-    "cutId": "cf95a4e5cc3a43e2165b2f96b0da800fecd42284704d6018db67514672b13388",
+    "cutId": "d4610e76564dc32e1ee0c3dbbe79018906e3046e289f6ccc38c82b4e8f9308dc",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1799,6 +1802,22 @@
       "summary": "Check direct callers of writer commit and intake delivery",
       "body": "The import order alone lets a second function in an allowed area call a consequential operation. Require the named production definitions through both layouts and forwarding chains. Report uncertain paths separately and keep disposable exercises from satisfying production ownership. Leave runtime authority and admission unchanged.\n\nQ262 covers M1.6. The border tests and a synthetic replay distinguish a missing owner, a same-area caller and a dynamic use. Record the separate plain commit and submission routes as M3. Verified the quick series from 44cb24646fc0 with run ac970c233b3a4cddabc28126a6af3145. The slower suite was not run.",
       "log_sha256": "247b58e01db8154ce9c7e4d93fd74c2b3d6c385e3272d54d6023cc3ea34ad982"
+    },
+    {
+      "change_id": "qqwqoxvlvtrswtkwwyuvywspprsoxutv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse the engine move against pinned source trees",
+      "body": "The Python rehearsal refused engine. Compare its current tree with a disposable move or a proposed moving revision with its first parent. Inspect Cargo metadata, test discovery, dependency boundaries, includes and release inputs. Preserve ignored files at the old path. No installed program or workspace layout changes here.\n\nQ268 starts with C1.1. Moving 341 files unchanged loses all nine crates from discovery, breaks a Rust include and leaves stale release paths. Split C1 so both layouts work for readers and services before the move. An offline scratch CLI exported all eight clients and a minimal downstream consumer compiled. Run 93b86417b7d4451795a7bc8fce217066 passed 27 quick targets with 266 matching replays. The slow suite and live release test were not run.",
+      "log_sha256": "cc51b4e3e4220067bdebe3f96c12745512ddf4f633c96c0078db18c239d31948"
+    },
+    {
+      "change_id": "wnporlmltpzluuwmsltomztpkzqysoyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise failed engine moves against the rehearsal",
+      "body": "Independent review found that several removed checks would not fail the fixture. Exercise lost and hidden files, old links, missing byte inputs, changes to metadata, default features, duplicate identities and lost ignored output. Test the old discovery behavior independently of future upgrades. The rehearsal itself is unchanged.\n\nQuick series 859a0d3cdbdc4b25b77b461ec459c95c passed 27 targets with 266 matching saved cases from d71458cdc176. No slow tests.",
+      "log_sha256": "1b2d3df40396af663d1b22d23b5009ce49340c2b9772ffd13ab75033548c0633"
     }
   ],
   "logs": {
@@ -3113,6 +3132,24 @@
       "lines": 47432,
       "gzip_bytes": null,
       "cutId": "cf95a4e5cc3a43e2165b2f96b0da800fecd42284704d6018db67514672b13388",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "cc51b4e3e4220067bdebe3f96c12745512ddf4f633c96c0078db18c239d31948": {
+      "url": null,
+      "bytes": 58570124,
+      "lines": 47994,
+      "gzip_bytes": null,
+      "cutId": "7a3ecb2df24f77ab52a24affecfd0b1730c55f0f248d81dfeb6956f2c2d228cd",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "1b2d3df40396af663d1b22d23b5009ce49340c2b9772ffd13ab75033548c0633": {
+      "url": null,
+      "bytes": 58718862,
+      "lines": 48148,
+      "gzip_bytes": null,
+      "cutId": "d4610e76564dc32e1ee0c3dbbe79018906e3046e289f6ccc38c82b4e8f9308dc",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

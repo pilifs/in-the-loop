@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T00:21:10.051Z",
-  "duration_seconds": 750264,
+  "ended": "2027-01-01T00:22:20.508Z",
+  "duration_seconds": 750334,
   "stats": {
     "turns": 128,
-    "api_calls": 2549,
-    "tool_calls": 3339,
+    "api_calls": 2551,
+    "tool_calls": 3341,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5384,
-      "output_tokens": 4272554,
-      "cache_read_input_tokens": 817699113,
-      "cache_creation_input_tokens": 14989952
+      "input_tokens": 5388,
+      "output_tokens": 4274721,
+      "cache_read_input_tokens": 818215809,
+      "cache_creation_input_tokens": 15001761
     }
   },
   "tools": {
-    "Bash": 3277,
+    "Bash": 3279,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,24 +444,24 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T00:21:10.051Z",
+      "ended": "2027-01-01T00:22:20.508Z",
       "turns": 0,
-      "api_calls": 21,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 67925,
-        "cache_read_input_tokens": 4299845,
-        "cache_creation_input_tokens": 234954
+        "input_tokens": 46,
+        "output_tokens": 70092,
+        "cache_read_input_tokens": 4816541,
+        "cache_creation_input_tokens": 246763
       },
-      "peak_context_tokens": 256505
+      "peak_context_tokens": 268314
     }
   ],
   "log": {
-    "sha256": "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de",
-    "bytes": 31776212,
-    "lines": 26658,
+    "sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99",
+    "bytes": 31801943,
+    "lines": 26675,
     "gzip_bytes": null,
-    "cutId": "d553fcad5350a1456ca731ed13c1c5cabefcc205429b2496a5bd863d96303f5b",
+    "cutId": "81afb526f1dfda51bcafa955e9d5a09141e448ea59d9c96aeb589a07432da946",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2338,6 +2338,14 @@
       "summary": "Call a sum of agent turns complete only after a confirmed end",
       "body": "The review of the first version found sums that looked complete although the last attempt was still open, or was reserved and nobody knew if it had been launched. An attempt without a named conversation lost its own count, an empty report gave the cost the wrong shape, and a gap didn't say which client it was about. The decoder took a step or result as its own although its two conversation IDs differed.\n\nThe reader now treats only an attempt that is known not to have started as unused. The decoder compares every conversation ID in an event, and an ID around a result binds nothing by itself, as in the launcher.\n\nVerified with 30 quick tests and with broken versions of the rules, each of which a test notices. The quick series follows on the final revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de"
+    },
+    {
+      "change_id": "uuyxrsoyloxowmrlxmuzmonzxxywnvvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the agent turn events",
+      "body": "The line brought the rehearsal of the engine move. No conflict and no edit by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99"
     }
   ],
   "logs": {
@@ -4120,6 +4128,15 @@
       "lines": 26658,
       "gzip_bytes": null,
       "cutId": "d553fcad5350a1456ca731ed13c1c5cabefcc205429b2496a5bd863d96303f5b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99": {
+      "url": null,
+      "bytes": 31801943,
+      "lines": 26675,
+      "gzip_bytes": null,
+      "cutId": "81afb526f1dfda51bcafa955e9d5a09141e448ea59d9c96aeb589a07432da946",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

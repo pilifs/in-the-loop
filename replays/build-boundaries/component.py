@@ -1,8 +1,9 @@
 """Replay ownership and Cargo decisions without reading a checkout or invoking Cargo."""
 from factory import borders, rust_borders
 from factory.base import area_map, operation_callers
+from factory.services import rehearse_engine
 
-WATCH = [area_map, borders, rust_borders, operation_callers]
+WATCH = [area_map, borders, rust_borders, operation_callers, rehearse_engine]
 
 
 def history():
@@ -10,6 +11,11 @@ def history():
 
 
 def answer(given):
+    if "engineMove" in given:
+        return {folder: {
+            "missing": rehearse_engine.missing_includes(folder, given["rust"], files),
+            "release": rehearse_engine.release_paths(folder, given["fixture"], given["instructions"]),
+        } for folder, files in given["engineMove"].items()}
     if "sources" in given:
         return operation_callers.check(((path, source.encode()) for path, source in given["sources"].items()),
                                        given["aliases"])
