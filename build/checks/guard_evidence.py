@@ -221,7 +221,7 @@ def _mixed_retry(doc, link, first, retry):
         if (len(filters) % 2 or any(flag != "-k" for flag in filters[::2])
                 or not {unittest_evidence.name(n) for n in failed}.issubset(filters[1::2])):
             return False
-    elif filters:
+    elif filters and not (doc.get("scope") == "fixture-selection" and filters == ["--exact"]):
         return False
     # Check the writer's account against the observations, never the reverse.
     recovered = sorted(c["name"] for c in retry["cases"] if c["status"] == "passed")

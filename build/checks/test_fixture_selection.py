@@ -11,16 +11,16 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import claim_strategy
-import guard_evidence
-import guard_links
-import quick_tests
-import run_evidence
-import test_costs
-from build.checks import fixture_selection
-from build.commands import tests
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
+import claim_strategy  # noqa: E402
 from cost_tier import cost  # noqa: E402
+import guard_evidence  # noqa: E402
+import guard_links  # noqa: E402
+import quick_tests  # noqa: E402
+import run_evidence  # noqa: E402
+import test_costs  # noqa: E402
+from build.checks import fixture_selection  # noqa: E402
+from build.commands import tests  # noqa: E402
 
 FILE = "test_read.py"
 FAST = "Reader.test_offline"
@@ -141,11 +141,32 @@ class Fixtures(unittest.TestCase):
             with self.assertRaises(tests.Refused):
                 tests.run_tests(case=CASE, mode="both", slow=True)
         problems = quick_tests.TimingProblems()
+        self.times[FILE][OTHER] = ["corrupt"]
+        quick_tests.timing_path().write_text(json.dumps(self.times))
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as gap:
+            # Damaged timing on an unselected sibling must not block a valid fixture check.
+            self.assertEqual(test_costs.run_tier("default", self.path, self.root, focus=(CASE, None, "fixture"),
+                                                 dry_run=True, quick_only=True), 0)
+            self.times[FILE][FAST] = ["corrupt"]
+            quick_tests.timing_path().write_text(json.dumps(self.times))
+            self.assertEqual(test_costs.run_tier("default", self.path, self.root, focus=(CASE, None, "fixture"),
+                                                 dry_run=True, quick_only=True), 1)
+            self.assertIn(FAST, gap.getvalue())
+            self.assertNotIn(OTHER, gap.getvalue())
+        self.times[FILE][OTHER] = [1] * 3
         self.times[FILE][FAST] = [0.201] * 3
         plan = fixture_selection.plan(self.root, self.inventory, (None, "read", "both"), self.times, problems)
         self.assertTrue(plan["cases"][0]["members"][0]["repair"])
         self.assertTrue(fixture_selection.limits(self.root, [], [], plan, self.times, problems,
                                                 agent=True, preview=False, quick_only=False))
+        missing = quick_tests.TimingProblems(reason="missing")
+        unavailable = fixture_selection.plan(self.root, self.inventory, (None, "read", "both"), {}, missing)
+        self.assertIn("Timing history is unavailable",
+                      fixture_selection.limits(self.root, [], [], unavailable, {}, missing,
+                                               agent=True, preview=False, quick_only=False) or "")
+        single = fixture_selection.plan(self.root, self.inventory, (CASE, None, "real"), {}, missing)
+        self.assertIsNone(fixture_selection.limits(self.root, [], [], single, {}, missing,
+                                                   agent=True, preview=False, quick_only=False))
 
     def invoke(self, mode, code=0):
         # Keep the inner runner, its clock samples and all attempts in this disposable repository.
@@ -200,6 +221,29 @@ with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
         self.assertEqual(retry["planned"], [real["name"]])
         self.assertEqual(first["cases"][1]["exception"], "FileNotFoundError")
         self.assertEqual(doc["result"], "failed/incomplete")
+        # A focused mixed retry must still credit a recovered member without hiding the persistent failure.
+        flaky = """    def test_offline(self):
+        p = Path('flaky-once')
+        if not p.exists():
+            p.touch()
+            raise AssertionError('transient')
+"""
+        self.source.write_text(SOURCE.replace("    def test_offline(self):\n        self.assertEqual('2031-12-02'[:4], '2031')\n", flaky))
+        folder, doc, (fast, real) = self.invoke("both", 1)
+        self.assertEqual([a["status"] for a in fast["attempts"]], ["failed", "passed"])
+        self.assertEqual([a["status"] for a in real["attempts"]], ["error", "error"])
+        self.assertEqual(guard_evidence.assess(folder, doc, fast, doc["tree"], self.root), "retry-only")
+        self.assertEqual(guard_evidence.assess(folder, doc, real, doc["tree"], self.root), "mismatch")
+        summary = json.dumps({"run": doc["id"], "outcome": doc["result"], "fixtureSelection": doc["fixtureSelection"]})
+        raw = "\n".join(["FAIL test_read.py: failed", *("traceback line" for _ in range(20)),
+                         *fixture_selection.describe(doc["fixtureSelection"]),
+                         "default tier: 0 of 1 passed; failed: test_read.py",
+                         run_evidence.PREFIX + summary])
+        with patch.object(tests, "tool", return_value=tests.Said(1, raw, self.root / "fail.log")):
+            answer = tests.run_tests(case=CASE, mode="both")
+        self.assertIn(doc["id"], answer.lines[0])
+        self.assertTrue(any(CASE in line for line in answer.lines[:6]))
+        self.assertTrue(any("traceback line" in line for line in answer.details))
 
     @cost("tool")
     def test_skips_empty_discovery_and_duplicate_methods_cannot_pass(self):

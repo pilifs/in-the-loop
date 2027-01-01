@@ -215,7 +215,7 @@ def fixture_outcomes(plan, rows):
                 hits = [c for c in row["cases"] if c["name"] == name]
                 status = hits[0]["status"] if len(hits) == 1 else "missing"
                 attempts.append(dict(number=row["number"], status=status, fileSeconds=row["seconds"],
-                                     bodySeconds=hits[0].get("seconds") if hits else None,
+                                     bodySeconds=hits[0].get("seconds") if len(hits) == 1 else None,
                                      setupShare=row.get("setup", {}).get(name.rpartition(".")[0])))
             member["status"] = attempts[-1]["status"] if attempts else "missing"
 

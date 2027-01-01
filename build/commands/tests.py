@@ -735,11 +735,24 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     done = tool(RUNNER, "run", *which, *flags, *(["--dry-run"] if dry_run else []), slow=not dry_run)
     report = account(done.text)
     details = keep_refusal(done, report)
-    if dry_run or focused:
+    if focused and "run" in report and report.get("fixtureSelection"):
+        raw = done.text.splitlines()
+        lines = list(load("build.checks.fixture_selection").describe(report["fixtureSelection"]))
+        if tail := [row for row in raw if row.startswith("default tier: ")]:
+            lines.append(tail[-1])
+        if done.code:
+            lines.extend(row for row in raw if row.startswith(("FAIL ", "FLAKY ")))
+            kept = set(lines)
+            details = (*details, *(row for row in raw
+                                   if not row.startswith(("ITL test evidence ", "ITL test run ", "ITL fixture selection ", "ok   "))
+                                   and row not in kept))
+        lines.insert(0, f"{report.get('outcome') or 'failed'} · {done.log}")
+    elif dry_run or focused:
         lines = []
         for row in done.text.splitlines():
-            if row.startswith("ITL fixture selection ") and "run" not in report:
-                report["fixtureSelection"] = json.loads(row.removeprefix("ITL fixture selection "))
+            if row.startswith("ITL fixture selection "):
+                if "run" not in report:
+                    report["fixtureSelection"] = json.loads(row.removeprefix("ITL fixture selection "))
             elif not row.startswith(("ITL test evidence ", "ITL test run ", "ok   ")):
                 lines.append(row)
         status = report.get("outcome") or ("Refused" if done.code else "Preview")
@@ -751,7 +764,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     else:
         lines = said(done, time.monotonic() - began, failures_first=True)
     requested_limits(lines, report, python_jobs, only)
-    if not done.code and (run := saved_run(done.text, report)):
+    if (not done.code or focused) and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
     return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)
 

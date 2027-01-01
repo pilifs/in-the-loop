@@ -1831,8 +1831,9 @@ def run_tier(
             if stop:
                 print(stop, file=sys.stderr)
             return int(bool(stop))
-        if person.in_agent_session() and any(m["timing"] == "slow" for m in fixture_selection.selected(focused)):
-            retry = False  # A named slower check is allowed once.
+        if person.in_agent_session() and any(m["timing"] in ("slow", "timing unavailable")
+                                             for m in fixture_selection.selected(focused)):
+            retry = False  # A named slower or unverified-timing check is allowed once.
     elif tier == "default" and part and not slow:
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.

@@ -100,7 +100,10 @@ def limits(root, runs, registered, plan, known, problems, *, quick_only, agent, 
             for member in members:
                 member["status"] = "filtered" if member in slow else "deferred"
             return stop
-    if agent and not preview and len(slow) > 1:
+    uncertain = [m for m in members if m["timing"] in ("slow", "timing unavailable")]
+    if agent and not preview and len(uncertain) > 1:
         for member in members:
             member["status"] = "deferred"
-        return "An agent may run only one named slower method once. Choose a single eligible case."
+        if len(slow) > 1:
+            return "An agent may run only one named slower method once. Choose a single eligible case."
+        return "Timing history is unavailable, so an agent may run at most one focused method once."
