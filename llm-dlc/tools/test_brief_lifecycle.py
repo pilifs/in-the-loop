@@ -90,7 +90,8 @@ class Lifecycle(unittest.TestCase):
         self.queue.write_text(json.dumps(dict(entries=[self.entry])))
         self.assertFalse(readers.read_queue_bundle(None, self.root)["available"])
         for path in ["briefs/inbox/a.md", "briefs/artifacts/case-a/README.md", "briefs/accepted/a/../b.md",
-                     "/private/notes.md", "briefs/accepted/old.intake.md"]:
+                     "/private/notes.md", "briefs/accepted/old.intake.md", "planning/inbox/manual/a.md",
+                     "planning/artifacts/case-a/README.md", "planning/accepted/old.intake.md"]:
             self.assertIsNone(readers.public_brief_path(path))
         path = readers.public_brief_path(self.entry["copy"])
         self.assertEqual(path, self.entry["copy"])
@@ -108,6 +109,21 @@ class Lifecycle(unittest.TestCase):
         excerpt = readers.parse_brief("case-c", path, partial)
         self.assertIn("Discusses", str(excerpt["lead"]))
         self.assertNotIn("private", json.dumps(excerpt))
+
+    def test_a_pinned_brief_is_shown_from_its_own_place_or_not_at_all(self):
+        old, new = "briefs/accepted/case-a.md", "planning/accepted/case-a.md"
+
+        def read(texts, *paths):
+            git = SimpleNamespace(sha="a" * 40, list_paths=lambda folder: [],
+                                  read_many=lambda wanted: {p: texts[p] for p in wanted if p in texts})
+            rows, coverage, notes = readers.read_briefs(git, [("case-a", dict(name="case-a", brief=p)) for p in paths])
+            return [data["path"] for _, data in rows], coverage, len(notes)
+
+        for pinned, other in ((old, new), (new, old)):
+            self.assertEqual(read({pinned: b"# One", other: b"# Two"}, pinned), ([pinned], "complete", 0))
+            self.assertEqual(read({other: b"# Two"}, pinned), ([], "unavailable", 1))
+        with self.assertRaises(wire.CollisionError):
+            read({old: b"# One", new: b"# Two"}, old, new)
 
     def test_only_changed_evidence_reopens_and_dry_runs_do_not_consume_it(self):
         index = life.History(self.root)

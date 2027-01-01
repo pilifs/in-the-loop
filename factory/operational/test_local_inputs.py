@@ -148,6 +148,18 @@ class Inputs(unittest.TestCase):
             self.assertIsNone(fallback.fd)
 
     @cost("tool")
+    def test_an_accepted_brief_at_either_place_is_an_input_and_a_private_note_is_none(self):
+        with inputs.Tracker(self.root) as tracker:
+            seen = [tracker.probe().stamp]
+            for folder in ("briefs", "planning"):
+                for name, counts in (("accepted/a.md", True), ("inbox/manual/a.md", False)):
+                    path = self.root / folder / name
+                    path.parent.mkdir(parents=True)
+                    path.write_text("new")
+                    seen.append(tracker.probe().stamp)
+                    self.assertEqual(seen[-1] != seen[-2], counts, path)
+
+    @cost("tool")
     def test_transient_state_remote_spool_and_liveness_are_checked_at_each_probe(self):
         other = self.top / "other"
         state = other / "verification/.state"

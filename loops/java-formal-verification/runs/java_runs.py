@@ -12,6 +12,7 @@ import sweeps
 LOOP = "java-formal-verification"
 BASE = "llm-dlc/loops"
 LINKS = f"loops/{LOOP}/runs/links.json"
+ACCEPTED = "briefs/accepted", "planning/accepted"    # as in factory/base/brief_paths.py. This reader needs no Factory code
 SHA = re.compile("[0-9a-f]{64}")
 
 
@@ -101,9 +102,10 @@ def _candidates(root, stem, flat):
             item = read(root, f"{BASE}/{name}.md", "candidate brief")
             if item:
                 yield item[0]
-    item = read(root, f"briefs/accepted/{stem}.md", "candidate brief")
-    if item:
-        yield item[0]
+    for folder in ACCEPTED:
+        item = read(root, f"{folder}/{stem}.md", "candidate brief")
+        if item:
+            yield item[0]
 
 
 def catalog(root: Path, *, queue=None) -> Catalog:

@@ -3,7 +3,7 @@
 from collections import defaultdict
 import re
 
-from factory.base import brief_record
+from factory.base import brief_paths, brief_record
 
 
 def recorded(text, name):
@@ -25,12 +25,19 @@ def recorded(text, name):
 
 
 def first_source(git, head, submitted, names, job_paths):
-    """Use the first qualifying tree on this head's first-parent history, including merges."""
-    paths = [f"briefs/accepted/{name}.md" for name in names]
+    """Use the first qualifying tree on this head's first-parent history, including merges.
+    Each commit says where its own copy lies. One that holds a brief in both folders qualifies for nothing."""
+    paths = [path for name in names for path in brief_paths.copies(name)]
 
     def results(commit):
+        listed = git("ls-tree", "--name-only", commit, "--", *paths, check=False)
+        present = listed.stdout.splitlines() if listed.returncode == 0 else ()
         landed = []
-        for path, name in zip(paths, names):
+        for name in names:
+            try:
+                path = brief_paths.select(name, present)
+            except ValueError:
+                return None
             page = git("show", f"{commit}:{path}", check=False)
             revision = recorded(page.stdout, name) if page.returncode == 0 else None
             if not revision:

@@ -498,7 +498,7 @@ class ReviewCases(unittest.TestCase):
         self.assertIsInstance(coverage(p, data)[1], dict)
         helpers(data)
         for path in ("verification/findings.md", "llm-dlc/loops/queue.jsonl",
-                     "briefs/accepted/part.md", "llm-dlc/loops/part.md"):
+                     "briefs/accepted/part.md", "planning/accepted/part.md", "llm-dlc/loops/part.md"):
             with self.subTest(path=path), patch.dict(data, shared=[path]), self.assertRaisesRegex(rules.Refusal, "helper"):
                 helpers(data)
             with patch.dict(data, shared=[path]):

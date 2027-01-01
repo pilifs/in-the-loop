@@ -65,8 +65,8 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | MAT · Q269 · preparation only · keep the watched inbox and every approved record in place |
 | B1.1 | Prepared | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · [intake rehearsal](llm-dlc/tools/test_brief_intake.py), [Git checks](factory/test_brief_paths.py) and [replay](replays/brief-paths/made-up-move.json) · verify admission |
-| B1.2 | Waiting | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | Unassigned · preserve old records, approval and publication rules · no switch |
-| B1.3 | Waiting | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | Unassigned · split by folder before moving · retain public entry points and every committed input at its recorded path |
+| B1.2 | Prepared | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | SPY and sp-r, spy-q305 · B1.1 landed as `a5eaebdd766c` · [what each reader does](#planning) · [job source](jobs/brief_source.py), [watcher check](factory/services/watcher_gate_git.py), [viewer](llm-dlc/tools/viewer_export/readers.py) and [follower](factory/operational/local_inputs.py) · [replay](replays/brief-paths/made-up-readers.json) and [Git checks](factory/test_brief_paths.py) · old records, approval and publication rules unchanged · no switch · next verify admission |
+| B1.3 | Waiting | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | Unassigned · split by folder before moving · retain public entry points and every committed input at its recorded path · change `ruff.toml`, the intake guide and the skills with the data, see [what stays for the cutover](#planning) |
 | A1 | Active | M1, P2.1, P2.2 | Move Pelican and shared review support [one folder at a time](#projects). Keep project IDs and reproduce a saved comparison at each step. | MAT and ma-r, mat-q270 · close after A1.1 to A1.5. Records stay in place throughout. |
 | A1.1 | Prepared | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r, mat-q270 · `01460373fc94` and [comparison fix](llm-dlc/regressions/esc-5d6b0e548f094f768a0948c019df1dcd.json) `4aade267f3f8` · [rehearsal](factory/services/rehearse_review.py) 15 checks · [pin checks](loops/test_plugin_review.py) and [offline case](replays/pelican-review/) in `94779e34978f4dd0808acfd01124ad70` · verify admission |
 | A1.2 | Waiting | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | Unassigned · preserve the Java launcher and queue boundary |
@@ -394,11 +394,25 @@ per revision. The tests substitute the publisher and verify the bytes in tempora
 The [path rules](factory/base/brief_paths.py) distinguish an exact pin from a name lookup.
 Two branches changing one name under different roots require reconciliation.
 
-Before cutover, check [jobs after a brief](jobs/brief_source.py), [local inventories](factory/operational/local_inputs.py),
-[viewer invalidation](llm-dlc/tools/viewer_invalidations.py), [viewer paths](llm-dlc/tools/viewer_export/readers.py)
-and [watcher checks](factory/services/watcher_gate_git.py). Include the [linter's records](lib/tools/source_lint.py),
-the [event demo](factory/older/event_demo.py), isolated copies, guide and skill
-callers, and historical jobs. The [move rehearsal](factory/services/rehearse_move.py) currently handles
+**B1.2 · Readers at both places.** Each asks the [path rules](factory/base/brief_paths.py), and none searches for a namesake
+of a pinned copy.
+
+| Reader | One copy at either place | Missing pin | Two copies |
+| --- | --- | --- | --- |
+| [Jobs after a brief](jobs/brief_source.py) | Each commit is read at its own place, so a move keeps an earlier source | The job waits | That commit supplies nothing, and the job waits while the head has two |
+| [Viewer paths](llm-dlc/tools/viewer_export/readers.py) | The pinned copy is shown. Notes, attachments and guides are not | A note and partial coverage | The pinned one. Two pins of one name are refused |
+| [Viewer refresh](llm-dlc/tools/viewer_invalidations.py) and the [follower](factory/operational/local_inputs.py) | A change is noticed | The removal is noticed | Both are noticed |
+| [Watcher check](factory/services/watcher_gate_git.py) | An overlap needs judgment | Needs judgment | Any touched copy is outside the paths of the pilot |
+| [Java reports](loops/java-formal-verification/runs/java_runs.py) | Named as a hint | No hint | Both are hints |
+
+The follower's [restart list](factory/operational/revision.py), the viewer's reader digest, the [linter's records](lib/tools/source_lint.py)
+and the [guide scan](factory/older/doc_links.py) know both places too. The [event demo](factory/older/event_demo.py) submits to
+the one watched inbox and compares the admission with its receipt. Historical jobs and saved checks keep the paths and revisions
+they name. [Isolated copies](factory/copies.py) take code and no briefs.
+
+**What stays for the cutover.** Lint refuses a setting for a folder that doesn't exist, so the exclusions of
+`briefs/artifacts` and `briefs/inbox` in [ruff.toml](ruff.toml) change with the data. The [intake guide](briefs/README.md) and the
+skills describe where new admissions go today. The [move rehearsal](factory/services/rehearse_move.py) currently handles
 whole Python tool folders and the Rust workspace. It cannot split `factory/briefs` or relocate
 the watched inbox. Keep authoring and intake separate from execution prompts, and keep the old
 inbox authoritative until all readers agree.

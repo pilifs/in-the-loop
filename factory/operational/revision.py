@@ -20,7 +20,8 @@ LOCAL_FILES = tuple(f"jobs/{name}.py" for name in (
     "scheduling", "job_report", "setup_permits", "job_events", "storage", "job_times", "job_attention",
     "claim_owner", "staged_workspaces", "project_inputs", "admission_history", "result_inputs", "immutable",
     "assembly_records", "storage_copy"
-)) + ("engine/python/itl_events.py", "factory/base/own_code.py", "factory/base/brief_record.py")
+)) + ("engine/python/itl_events.py", "factory/base/own_code.py", "factory/base/brief_record.py",
+       "factory/base/brief_paths.py", "factory/base/layout.py", "factory/base/problem.py")
 BRIEFING_FILES = tuple(f"factory/briefs/{name}.py" for name in (
     "queue_state", "queue_settings", "brief_queue", "single_run", "run_record",
     "session_costs", "dead_letter", "queue_order", "early_setup"

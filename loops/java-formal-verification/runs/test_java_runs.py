@@ -143,6 +143,16 @@ class JavaHistory(unittest.TestCase):
         self.assertFalse(any(c.phases for c in cards.values()))
         self.assertEqual(app.catalog(self.root, queue=queue_reader.history).inventory["visibleFiles"], 5)
 
+    def test_a_report_names_every_accepted_copy_of_its_brief_as_a_hint(self):
+        from factory.base import brief_paths
+        self.assertEqual(app.ACCEPTED, brief_paths.ACCEPTED)
+        found = []
+        for path in brief_paths.copies("report"):
+            (self.root / path).parent.mkdir(parents=True)
+            (self.root / path).write_text("# Same name")
+            found.append(path)
+            self.assertEqual([s.path for s in self.cards()["report:report"].sources if s.role == "candidate brief"], found)
+
     def test_duplicate_admission_or_conflicting_run_never_merges_histories(self):
         self.log.write_bytes(self.add + self.start + self.add)
         self.assertNotIn("first", self.cards())

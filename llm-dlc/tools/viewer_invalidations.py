@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
+from factory.base import brief_paths
+
 
 def session_changes(before, after):
     """Offline metrics scheduling by the selected inputs, even at a stationary Git tip."""
@@ -50,7 +52,7 @@ def classify_changed_paths(paths: Sequence[str], *, issue_inputs: Sequence[str] 
             cats.add("trace-archive")
         elif p.startswith("llm-dlc/loops/rounds/") and "/members/" in p and p.endswith(".json"):
             cats.add("family")
-        elif p.startswith(("llm-dlc/loops/", "briefs/accepted/")) and p.endswith(".md"):
+        elif brief_paths.accepted(p) or p.startswith("llm-dlc/loops/") and p.endswith(".md"):
             cats.add("brief")
         elif p.startswith("verification/jobs/") or p.startswith("verification/results/"):
             cats.add("job")

@@ -9,6 +9,7 @@ import re
 import subprocess
 import tomllib
 
+from factory.base import brief_paths
 import toolchains
 
 LANGUAGES = ("python", "toml", "rust")
@@ -16,7 +17,8 @@ LANGUAGES = ("python", "toml", "rust")
 # never an invitation to execute an arbitrary build script.
 WORKSPACES = ("engine", "lib")
 CLIPPY = "clippy-lint.toml"
-RECORDS = ("llm-dlc/traces/", "llm-dlc/decisions/", "verification/jobs/", "verification/results/", "briefs/inbox/")
+RECORDS = ("llm-dlc/traces/", "llm-dlc/decisions/", "verification/jobs/", "verification/results/",
+           *(folder + "/" for folder in brief_paths.INBOXES))
 
 
 def listing(root, *argv):

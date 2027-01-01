@@ -239,7 +239,9 @@ recorded. The runner verifies that the landing commits belong to the selected hi
 
 `view ID` shows a waiting job with an empty source until the condition is met. The runner then uses the
 first commit on the queue head's first-parent history containing the job and all those completed results.
-Later edits to the checker leave that source unchanged. The verification workload builds or reuses
+Later edits to the checker leave that source unchanged. Each commit is read at the place where it keeps the brief,
+`briefs/accepted/` or `planning/accepted/`. A commit with a copy in both supplies nothing, so the job waits while the
+head has two. The verification workload builds or reuses
 `jvmcontract` from the selected commit's `lib` tree. Ordinary priorities and the runner's minimum still apply.
 Job format 13 keeps an earlier runner from admitting the job. A batch retry keeps the condition.
 The [offline checker build comparison](../verification/experiments/checker-builds/README.md) examines

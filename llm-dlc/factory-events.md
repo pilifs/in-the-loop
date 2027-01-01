@@ -1203,7 +1203,7 @@ in_demo_worktree python3 -I "$factory" --itl "$itl" briefs maintenance-operation
 The first commit shows the decision. The second also shows domain, review and final starts.
 The historical journal does not supply the confirmation receipt. The report leaves that field empty.
 Use `briefs --json` to see the starts in each cut and the settings actually recorded at launch.
-`--rev` reads `briefs/accepted/NAME.md` and the per-file journal in a local Git commit.
+`--rev` reads `briefs/accepted/NAME.md` or `planning/accepted/NAME.md` and the per-file journal in a local Git commit.
 A trusted `--receipt` supplies its own copy path. Both use the checkout containing the script
 unless you supply `--root`. Neither reads live queue state or starts a run.
 

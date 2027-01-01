@@ -141,9 +141,9 @@ def guides(root):
     operational = root / "factory/operational"
     if not operational.parent.is_symlink() and not operational.is_symlink():
         pages.update(p for p in operational.glob("*.md") if not p.is_symlink())
-    for glob in ("docs/*.md", "briefs/*.md", ".agents/agents/*.md", ".itl/README.md",
+    for glob in ("docs/*.md", "briefs/*.md", "planning/*.md", ".agents/agents/*.md", ".itl/README.md",
                  ".itl/examples/*/*.md", ".itl/projects/*/*.md", "engine/*.md", "engine/*/*.md",
-                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md",
+                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md", "planning/templates/*.md",
                  "factory/base/README.md", "projects/*/runs/README.md",
                  "examples/tools/*/README.md", "examples/setup/README.md", "examples/apps/*/README.md",
                  "examples/apps/*/spec/README.md", "lib/models/**/README.md", "lib/solvers/**/README.md",

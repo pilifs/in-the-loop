@@ -313,7 +313,7 @@ class Kept(unittest.TestCase):
             "\n```\n<!-- durable-brief:delivery:end -->")
 
         def git(command, *args, **kwargs):
-            output = {"show": page, "log": A, "merge-base": "", "--literal-pathspecs": b""}
+            output = {"show": page, "log": A, "merge-base": "", "--literal-pathspecs": b"", "ls-tree": "planning/accepted/demo.md"}
             return SimpleNamespace(returncode=0, stdout=output[command])
 
         def read(p):

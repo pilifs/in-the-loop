@@ -3,15 +3,23 @@
   "behavior": "Keep reviewed definitions and attachments at their approved locations across the planning move.",
   "paths": [
     "factory/base/brief_paths.py",
-    "factory/briefs/brief_authoring.py",
     "factory/briefs/brief_artifacts.py",
+    "factory/briefs/brief_authoring.py",
     "factory/briefs/brief_intake.py",
     "factory/briefs/brief_queue.py",
     "factory/briefs/brief_read.py",
     "factory/briefs/intake_delivery.py",
     "factory/landing/writer_workspace.py",
     "factory/older/doc_links.py",
-    "llm-dlc/tools/intake_events.py"
+    "factory/operational/local_inputs.py",
+    "factory/operational/revision.py",
+    "factory/services/watcher_gate_git.py",
+    "jobs/brief_source.py",
+    "lib/tools/source_lint.py",
+    "llm-dlc/tools/intake_events.py",
+    "llm-dlc/tools/viewer_export/readers.py",
+    "llm-dlc/tools/viewer_invalidations.py",
+    "loops/java-formal-verification/runs/java_runs.py"
   ],
   "claims": [
     {
@@ -69,6 +77,48 @@
       "reason": "A path replay assumes the pinned listing, staged files, journal, merges and receipt checks.",
       "alternative": "replay:brief-paths:made-up/move",
       "shrink": "Temporary Git objects and an isolated queue. Substitute the publisher, verify its committed bytes, compare reconstructed decisions and never start a run."
+    },
+    {
+      "strategy": "replay",
+      "rule": "jobs/brief_source.py::first_source",
+      "claim": "Give a job after a brief one source across the move.",
+      "expected": "Each commit is read at its own place. The first one with a single delivered copy is the source. Two copies, no copy or an undelivered remaining copy at the head keep the job waiting.",
+      "origin": "synthetic",
+      "tests": [
+        "replay:brief-paths:made-up/readers"
+      ]
+    },
+    {
+      "strategy": "replay",
+      "rule": "factory/base/brief_paths.py::accepted",
+      "claim": "The viewer, its refresh, the watcher's check and lint treat both places alike.",
+      "expected": "An accepted brief is shown, refreshed and judged at either place. Private notes and attachments are shown at neither.",
+      "origin": "synthetic",
+      "tests": [
+        "replay:brief-paths:made-up/readers"
+      ]
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_brief_paths.py::Paths.test_the_lists_beside_the_readers_name_both_places",
+        "llm-dlc/tools/test_brief_lifecycle.py::Lifecycle.test_a_pinned_brief_is_shown_from_its_own_place_or_not_at_all",
+        "loops/java-formal-verification/runs/test_java_runs.py::JavaHistory.test_a_report_names_every_accepted_copy_of_its_brief_as_a_hint"
+      ],
+      "claim": "Never show a namesake for a missing pin. Keep the restart list and the guides complete.",
+      "reason": "The replay classifies paths. It reads no brief, no guide and no restart list.",
+      "alternative": "replay:brief-paths:made-up/readers"
+    },
+    {
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_brief_paths.py::Paths.test_a_job_finds_its_source_from_heads_before_and_after_the_move",
+        "factory/operational/test_local_inputs.py::Inputs.test_an_accepted_brief_at_either_place_is_an_input_and_a_private_note_is_none"
+      ],
+      "claim": "Read real Git trees and notice a brief file at a folder that did not exist before.",
+      "reason": "The replay invents Git's answers and never watches a folder.",
+      "alternative": "replay:brief-paths:made-up/readers",
+      "shrink": "One temporary repository each, a few commits and no queue, runner or service."
     }
   ]
 }
