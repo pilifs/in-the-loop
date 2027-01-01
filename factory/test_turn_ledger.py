@@ -109,7 +109,7 @@ class TheLedger(Disposable):
 
     def test_the_launcher_keeps_the_claim_after_its_host_has_gone(self):
         ledger = Ledger(self.base, "s")
-        with ledger.claim() as claim:
+        with ledger.claim(passed_on=True) as claim:
             with self.assertRaisesRegex(LedgerError, "is in use"), ledger.claim():
                 pass
             launcher = execution.Attempt(["/usr/bin/sleep", "30"], self.base, {}, claim)
@@ -117,6 +117,14 @@ class TheLedger(Disposable):
             pass
         os.killpg(launcher.process.pid, signal.SIGKILL)
         launcher.finish()
+        with ledger.claim():
+            pass
+
+    # guards: esc-1980461bca434515a03dd9b577f6b42c
+    def test_a_copy_of_the_lock_in_another_process_holds_nothing_once_it_is_given_up(self):
+        ledger = Ledger(self.base, "s")
+        with ledger.claim() as claim:
+            self.addCleanup(os.close, os.dup(claim))  # as a process that another thread is starting has it for a moment
         with ledger.claim():
             pass
 
@@ -419,6 +427,18 @@ class TheNextHost(Disposable):
             self.refused(lambda: rehearsal.start(self.session, "Do it.", *self.request), "is in use")
 
 
+class TheMoment(Disposable):
+    # guards: esc-d9b0f9a1cfa84c6584523629b0011d3b
+    def test_a_host_dies_only_after_its_launcher_has_noted_the_client(self):
+        rehearsal, kept = SimpleNamespace(state=self.base), self.base / "attempts/s/first-turn.json"
+        kept.parent.mkdir(parents=True)
+        seen = [harness_rehearsal.noted(rehearsal, "s")]
+        for client in ("starting", processes.identity()):
+            kept.write_text(json.dumps(dict(pending=dict(host=ENDED, client=client))))
+            seen.append(harness_rehearsal.noted(rehearsal, "s"))
+        self.assertEqual(seen, [False, False, True])
+
+
 class TheCommand(unittest.TestCase):
     def test_it_exits_by_what_the_cases_did(self):
         cases = []
@@ -428,7 +448,7 @@ class TheCommand(unittest.TestCase):
         for bad, code in ((None, 0), ("fails", 1)):
             with patch.object(harness_rehearsal, "rehearse", side_effect=rehearse), patch("builtins.print"):
                 self.assertEqual(harness_rehearsal.main([]), code)
-        self.assertEqual(len(cases), 2 * (4 * 7 + 2 * 4 + 3 * 2 + 6 + 5 + 2 + 3))
+        self.assertEqual(len(cases), 2 * (4 * 7 + 2 * 4 + 3 * 2 + 6 + 5 + 2 + 3 + 6))
         with patch.object(harness_rehearsal, "_rehearse", side_effect=execution.HarnessError("made up")):
             self.assertFalse(harness_rehearsal.rehearse("codex", "before send")["good"])
 

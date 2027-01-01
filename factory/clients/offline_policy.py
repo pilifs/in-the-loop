@@ -19,7 +19,7 @@ APPROVED = {
 ROOT = Path("/skills")
 CHECK = "python3 -I /src/factory/harness_fixture.py --inspect"
 CONTEXT_WINDOW = 32768  # declared by the offline fixture only
-OUTCOME = {"ok": "completed", "fail": "failed", "cancel": "cancelled"}
+OUTCOME = {"ok": "completed", "fail": "failed", "cancel": "cancelled", "hold": "cancelled"}  # `hold` works on until the turn is stopped
 MODES = {"auto": "read-only", "read-only": "read-only", "workspace-write": "workspace-write"}
 # The managed adapter never needs the job submitter, writer or user-facing factory commands.
 SOURCES = (
@@ -154,7 +154,7 @@ def inspections(commands, *, stock=False):
     groups = [group.split("+") for group in commands]
     allowed = ("ok", "fail") if stock else OUTCOME
     require(all(outcome in allowed for group in groups for outcome in group),
-            "expected ok or fail (also cancel in scripted clients) separated by + or , for --offline-commands")
+            "expected ok or fail (also cancel or hold in scripted clients) separated by + or , for --offline-commands")
     return groups
 
 

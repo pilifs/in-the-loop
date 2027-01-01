@@ -1,0 +1,43 @@
+{
+  "id": "esc-d18fa8e07f2142d9850329c91e4aa832",
+  "date": "2027-01-01",
+  "head": "033b9bbe00e53f0ff18376010ad953e1fc905a1b",
+  "firstFailure": "033b9bbe00e53f0ff18376010ad953e1fc905a1b",
+  "paths": [
+    "factory/clients/harness_rehearsal.py",
+    "factory/harness_fixture.py",
+    "factory/clients/offline_policy.py"
+  ],
+  "stage": "integration",
+  "classification": "escape",
+  "component": "Rehearsal of interrupted turns",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#rehearse-a-turn",
+  "symptom": "On a busy machine the rehearsal of OpenCode sometimes called the case 'the host alone dies' wrong, with an answered turn where a stopped one was expected.",
+  "next": "Nothing is left to observe. The guard looks at the turn after a second.",
+  "expected": "A turn that the rehearsal wants to stop works until the stop arrives.",
+  "invariant": "A rehearsed interruption doesn't depend on how fast the machine is.",
+  "cause": "The scripted command 'cancel' ends by itself, and the turn then answers after about 0.4 seconds. A stop that came later met a finished turn.",
+  "miss": "missing scenario",
+  "whyMissed": "The case ran on a quiet machine, where the stop came in time.",
+  "lesson": "A stand-in that is to be interrupted has to wait for the interruption. Delay the stop once to see that it does.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#rehearse-a-turn",
+    "failure": "8 of 120 tries were wrong with the old script under load.",
+    "fixed": "0 of 120 were wrong with a command that waits, at the same time on the same machine."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_harness_execution.py::Turns.test_a_held_turn_of_an_offline_stand_in_works_until_it_is_stopped",
+      "strategy": "tool",
+      "claim": "A held turn of Pi and OpenCode still works a second after its tool call. A stop then cancels Pi's. OpenCode's is killed, because its worker misses some stops (VF-NEW-lost-stop-of-an-offline-worker).",
+      "control": "The turn before it in the same conversation ends by itself.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#rehearse-a-turn"
+      }
+    }
+  ]
+}
