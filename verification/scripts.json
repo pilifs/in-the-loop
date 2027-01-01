@@ -889,15 +889,16 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "llm-dlc/tools/test_vm_inventory.py"
+    "by": "factory/test_service_places.py"
    },
    "tests": [
+    "factory/test_service_places.py",
     "llm-dlc/tools/test_vm_inventory.py",
     "verification/test_capture.py",
     "verification/test_pipeline.py"
    ],
    "code": [
-    "factory/base/layout.py",
+    "build/libs/layout.py",
     "factory/briefs/brief_queue.py",
     "factory/services/pairs_unit.py",
     "factory/services/rehearse_move.py",
@@ -1430,9 +1431,10 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "examples/tools/targets/test_packets.py"
+    "by": "build/checks/test_engine_paths.py"
    },
    "tests": [
+    "build/checks/test_engine_paths.py",
     "examples/tools/targets/test_packets.py",
     "examples/tools/targets/test_runtime.py",
     "examples/tools/targets/test_runtime_upstream.py",
@@ -1440,7 +1442,7 @@
     "examples/tools/targets/test_workflow.py"
    ],
    "code": [
-    "engine/work/ledger_oracle.py",
+    "core/engine/work/ledger_oracle.py",
     "examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/controls/oracle.py",
     "examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/controls/oracle.py",
     "examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/controls/oracle.py",
@@ -1615,9 +1617,10 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "examples/tools/targets/test_packets.py"
+    "by": "build/checks/test_engine_paths.py"
    },
    "tests": [
+    "build/checks/test_engine_paths.py",
     "examples/tools/targets/test_packets.py",
     "examples/tools/targets/test_runtime.py",
     "examples/tools/targets/test_runtime_upstream.py",
@@ -1625,7 +1628,7 @@
     "examples/tools/targets/test_workflow.py"
    ],
    "code": [
-    "engine/work/ledger_oracle.py",
+    "core/engine/work/ledger_oracle.py",
     "examples/286-spring-framework-cve-2022-22968-case-sensitive-disallowed-fields/controls/oracle.py",
     "examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/controls/oracle.py",
     "examples/289-spring-security-cve-2022-22978-regex-request-matcher-bypass/controls/oracle.py",
@@ -2555,6 +2558,7 @@
     "llm-dlc/tools/test_rehearsal.py"
    ],
    "code": [
+    "factory/services/rehearse_checks.py",
     "jobs/workloads/release_rehearsal.py"
    ],
    "pages": [
@@ -4182,10 +4186,11 @@
    "pages": [
     "briefs/accepted/proof-backlog-stages-2-3.md",
     "lib/README.md",
+    "llm-dlc/regressions/esc-e5226e6019984f4fa5a5ba5333837ca2.json",
     "verification/experiments/jvmcontract-18/controls.manifest.json",
     "verification/experiments/jvmcontract-20/z3.manifest.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/20-strict-native-pr-verifier-expansion-results.md"
    ],
@@ -5444,9 +5449,9 @@
     "llm-dlc/regressions/esc-54f6257861de4aa69fc057253bd26ef3.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
-    "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json"
+    "llm-dlc/regressions/esc-e5226e6019984f4fa5a5ba5333837ca2.json"
    ],
-   "pagesCount": 15,
+   "pagesCount": 16,
    "records": [
     "llm-dlc/loops/recheck-experiments-results.md",
     "verification/findings.md"
@@ -5496,9 +5501,9 @@
     "llm-dlc/regressions/esc-54f6257861de4aa69fc057253bd26ef3.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
-    "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json"
+    "llm-dlc/regressions/esc-e5226e6019984f4fa5a5ba5333837ca2.json"
    ],
-   "pagesCount": 9,
+   "pagesCount": 10,
    "records": [],
    "recordsCount": 0
   },
@@ -8412,22 +8417,25 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "factory/test_base.py"
+    "by": "build/checks/test_replay.py"
    },
    "tests": [
+    "build/checks/test_replay.py",
     "factory/test_base.py",
     "factory/test_layout.py",
+    "factory/test_service_places.py",
     "factory/test_watcher_gates.py",
     "jobs/test_script_inventory.py",
     "lib/benchmark/organic-java/test_run.py",
-    "lib/tools/test_replay.py",
     "verification/test_layout.py",
     "verification/test_pipeline.py"
    ],
    "code": [
+    "build/checks/cost_inventory.py",
+    "build/checks/run_evidence.py",
+    "build/libs/area_map.py",
+    "build/libs/layout.py",
     "examples/tools/accept.py",
-    "factory/base/area_map.py",
-    "factory/base/layout.py",
     "factory/briefs/brief_queue.py",
     "factory/briefs/queue_keeping.py",
     "factory/clients/managed_worker.py",
@@ -8444,7 +8452,6 @@
     "lib/benchmark/organic-java/run.py",
     "lib/benchmark/receiver-discovery/recovery_results.py",
     "lib/benchmark/trusted-kernel/recovery_table.py",
-    "lib/tools/cost_inventory.py",
     "llm-dlc/tools/backlog_projects.py",
     "llm-dlc/tools/held_results.py",
     "llm-dlc/tools/promotion_records.py",
@@ -9490,9 +9497,12 @@
    "lastWorkedAt": null,
    "replayCheck": {
     "kind": "test",
-    "by": "examples/tools/targets/test_workflow.py"
+    "by": "build/checks/test_changed_selection.py"
    },
    "tests": [
+    "build/checks/test_changed_selection.py",
+    "build/checks/test_costs.py",
+    "build/checks/test_replay.py",
     "examples/tools/targets/test_workflow.py",
     "examples/tools/test_build.py",
     "factory/operational/test_briefing.py",
@@ -9521,9 +9531,6 @@
     "jobs/test_step_tools.py",
     "jobs/test_view.py",
     "jobs/test_workloads.py",
-    "lib/tools/test_changed_selection.py",
-    "lib/tools/test_costs.py",
-    "lib/tools/test_replay.py",
     "llm-dlc/tools/test_agy.py",
     "llm-dlc/tools/test_checker_source.py",
     "llm-dlc/tools/test_commit_only.py",
@@ -9548,11 +9555,12 @@
     "verification/test_pipeline.py"
    ],
    "code": [
-    "engine/timeout_oracle.py",
+    "build/checks/toolchains.py",
+    "build/libs/dependencies.py",
+    "core/engine/timeout_oracle.py",
     "examples/tools/accept.py",
     "examples/tools/example_build.py",
     "examples/tools/targets/workflow_handoff.py",
-    "factory/base/dependencies.py",
     "factory/borders.py",
     "factory/briefs/brief_queue.py",
     "factory/briefs/machine_budget.py",
@@ -9581,6 +9589,7 @@
     "jobs/lean.py",
     "jobs/pipeline.py",
     "jobs/readiness.py",
+    "jobs/scheduling.py",
     "jobs/script_inventory.py",
     "jobs/setup.py",
     "jobs/setup_prepare.py",
@@ -9594,7 +9603,6 @@
     "lib/benchmark/external-upgrades/operator/isolation.py",
     "lib/benchmark/external-upgrades/pin.py",
     "lib/benchmark/run.py",
-    "lib/tools/toolchains.py",
     "llm-dlc/tools/feature-loop.sh",
     "llm-dlc/tools/managed_recording.py",
     "llm-dlc/tools/run_common.py",
@@ -9629,7 +9637,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 61,
+   "pagesCount": 62,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -10354,26 +10362,28 @@
    "lastWorkedAt": "43cbb2e6f3d2752fbc03d30ca94aba94b04e71c1",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_changed_selection.py"
+    "by": "build/checks/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py",
+    "build/checks/test_changed_selection.py",
     "loops/test_plugin_review.py",
     "loops/test_review_contract.py"
    ],
    "code": [
     "factory/rules/review_inputs.py",
-    "loops/plugin_review.py"
+    "factory/services/rehearse_projects.py",
+    "factory/services/rehearse_review.py",
+    "projects/plugin_review.py"
    ],
    "pages": [
     "loops/README.md",
-    "loops/loop-review.toml",
+    "projects/README.md",
+    "projects/loop-review.toml",
     "restructure.md",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
-    "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json",
-    "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/receipt.json"
+    "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json"
    ],
-   "pagesCount": 12,
+   "pagesCount": 13,
    "records": [],
    "recordsCount": 0
   },
@@ -10416,26 +10426,28 @@
    "lastWorkedAt": "180a34d170fdead034e067a6ba83fc68978329e2",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_changed_selection.py"
+    "by": "build/checks/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py",
+    "build/checks/test_changed_selection.py",
     "loops/test_plugin_review.py",
     "loops/test_review_contract.py"
    ],
    "code": [
     "factory/rules/review_inputs.py",
-    "loops/plugin_review.py"
+    "factory/services/rehearse_projects.py",
+    "factory/services/rehearse_review.py",
+    "projects/plugin_review.py"
    ],
    "pages": [
     "loops/README.md",
-    "loops/loop-review.toml",
+    "projects/README.md",
+    "projects/loop-review.toml",
     "restructure.md",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
-    "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json",
-    "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/receipt.json"
+    "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json"
    ],
-   "pagesCount": 12,
+   "pagesCount": 13,
    "records": [],
    "recordsCount": 0
   },
@@ -10450,10 +10462,10 @@
    "lastWorkedAt": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_costs.py"
+    "by": "build/checks/test_costs.py"
    },
    "tests": [
-    "lib/tools/test_costs.py"
+    "build/checks/test_costs.py"
    ],
    "code": [
     "examples/374-spring-formatter-binding/companions/registration.py",
@@ -11323,11 +11335,11 @@
    "lastWorkedAt": "aefdd5ae4a2f6f8137d9aad46012f475da818d9b",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_changed_selection.py"
+    "by": "build/checks/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py",
-    "lib/tools/test_costs.py",
+    "build/checks/test_changed_selection.py",
+    "build/checks/test_costs.py",
     "llm-dlc/tools/test_case_helpers.py",
     "llm-dlc/tools/test_project_reuse.py"
    ],
@@ -11846,11 +11858,11 @@
    "lastWorkedAt": "0d0e2cadc1f34e09fa308e96342b20ba227e1309",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_changed_selection.py"
+    "by": "build/checks/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py",
-    "lib/tools/test_costs.py",
+    "build/checks/test_changed_selection.py",
+    "build/checks/test_costs.py",
     "llm-dlc/tools/test_case_helpers.py",
     "llm-dlc/tools/test_project_reuse.py"
    ],
@@ -12053,10 +12065,10 @@
    "lastWorkedAt": "66a6e0ec7fb1245cbc264f23e8fa8f0f434114ae",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_costs.py"
+    "by": "build/checks/test_costs.py"
    },
    "tests": [
-    "lib/tools/test_costs.py"
+    "build/checks/test_costs.py"
    ],
    "code": [
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py"
@@ -12170,11 +12182,11 @@
    "lastWorkedAt": "2945d02b83124430321607e3d02ae8a6913d671d",
    "replayCheck": {
     "kind": "test",
-    "by": "lib/tools/test_changed_selection.py"
+    "by": "build/checks/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py",
-    "lib/tools/test_costs.py",
+    "build/checks/test_changed_selection.py",
+    "build/checks/test_costs.py",
     "llm-dlc/tools/test_case_helpers.py",
     "llm-dlc/tools/test_project_reuse.py"
    ],
@@ -12348,9 +12360,10 @@
    "pages": [
     "itl/changes/2026/12/first-change-review-results-5d36f18166de0cd5.md",
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
+    "llm-dlc/regressions/esc-e0f27b57563c43909e91d4a97559a65c.json",
     "verification/replay/README.md"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [
     "llm-dlc/loops/getintheloop-north-star-2-results.md"
    ],
@@ -13946,17 +13959,17 @@
     "by": "verification/test_pipeline.py"
    },
    "tests": [
+    "build/checks/test_test_costs.py",
     "factory/test_dark_jobs.py",
     "factory/test_layout.py",
     "jobs/test_formats.py",
     "jobs/test_release_rehearsal.py",
     "jobs/test_view.py",
-    "lib/tools/test_test_costs.py",
     "loops/java-formal-verification/test_job_packet.py",
     "verification/test_capture.py"
    ],
    "code": [
-    "engine/timeout_oracle.py",
+    "core/engine/timeout_oracle.py",
     "jobs/pipeline.py",
     "verification/storage/current-drive/exercise.py"
    ],
@@ -13968,7 +13981,7 @@
     "itl/changes/2026/12/pipeline-fixture-base-ad7970033d13b727.md",
     "itl/changes/2026/12/recover-interrupted-jobs-c65d9e1b1256e9d9.md"
    ],
-   "pagesCount": 23,
+   "pagesCount": 24,
    "records": [
     "llm-dlc/loops/build-orchestration.md",
     "llm-dlc/loops/example-targets.md",
@@ -13993,12 +14006,12 @@
     "by": "verification/test_workflow_replay.py"
    },
    "tests": [
-    "lib/tools/test_quick_history.py",
-    "lib/tools/test_quick_only.py"
+    "build/checks/test_quick_history.py",
+    "build/checks/test_quick_only.py"
    ],
    "code": [
-    "factory/rules/pair_dispatch.py",
-    "lib/tools/quick_tests.py"
+    "build/checks/quick_tests.py",
+    "factory/rules/pair_dispatch.py"
    ],
    "pages": [
     "briefs/accepted/boot-u16-u20-logging.md",
@@ -14008,7 +14021,7 @@
     "lib/tests/costs.json",
     "llm-dlc/operating-notes.md"
    ],
-   "pagesCount": 7,
+   "pagesCount": 8,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
