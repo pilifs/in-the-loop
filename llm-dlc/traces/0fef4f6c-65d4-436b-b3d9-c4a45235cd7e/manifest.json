@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:38:24.943Z",
-  "duration_seconds": 823299,
+  "ended": "2027-01-01T20:42:46.949Z",
+  "duration_seconds": 823561,
   "stats": {
     "turns": 166,
-    "api_calls": 3173,
-    "tool_calls": 4075,
-    "tool_errors": 54,
+    "api_calls": 3177,
+    "tool_calls": 4079,
+    "tool_errors": 55,
     "compactions": 34,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6770,
-      "output_tokens": 5160267,
-      "cache_read_input_tokens": 1027432999,
-      "cache_creation_input_tokens": 18065307
+      "input_tokens": 6778,
+      "output_tokens": 5164290,
+      "cache_read_input_tokens": 1029424509,
+      "cache_creation_input_tokens": 18072485
     }
   },
   "tools": {
-    "Bash": 3995,
+    "Bash": 3999,
     "TaskStop": 29,
     "ToolSearch": 22,
     "SendMessage": 10,
@@ -528,24 +528,24 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:38:24.943Z",
+      "ended": "2027-01-01T20:42:46.949Z",
       "turns": 0,
-      "api_calls": 91,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 112438,
-        "cache_read_input_tokens": 28078842,
-        "cache_creation_input_tokens": 473534
+        "input_tokens": 200,
+        "output_tokens": 116461,
+        "cache_read_input_tokens": 30070352,
+        "cache_creation_input_tokens": 480712
       },
-      "peak_context_tokens": 495085
+      "peak_context_tokens": 502263
     }
   ],
   "log": {
-    "sha256": "24b3574e07715a7fd918457f6fdf0fd1148bfbc2b12b4be91dc82b5d117ef5bb",
-    "bytes": 39230645,
-    "lines": 32630,
+    "sha256": "7c31dad42138f6c8a98ae6f9ba53e8b3048e1c0f87db32aaee6d4c905ce6aa0d",
+    "bytes": 39259619,
+    "lines": 32661,
     "gzip_bytes": null,
-    "cutId": "00b25e67e9192e0ab6c4b4331fa05ceffcdd51de4183f32111bc137de65db0ef",
+    "cutId": "db6cadc120ddfb0e231e3808c96f9d24c3135cd01a4fa1a4e7a90d07e0c450eb",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2750,6 +2750,14 @@
       "summary": "Merge the planning moves and the slower run's repairs",
       "body": "The line now holds the brief code in planning/, the plan brought up to date and the repairs of the slower run. The three programs that copy parts of a checkout take both the planning folders and the moved Java tools along.\n\nThe plan keeps the line's rows and adds A2.2 to A2.4. The plan of the Java project now says that its side of the job tools has moved, and what stayed in jobs/. The record of the last escape names its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "24b3574e07715a7fd918457f6fdf0fd1148bfbc2b12b4be91dc82b5d117ef5bb"
+    },
+    {
+      "change_id": "lzusmvwopkxyworznoxtyzvrkqlqkwrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy the planning folders in the Java tools' rehearsal too",
+      "body": "The new comparison of copied folders with old names failed on the merge: this rehearsal copied factory/ without planning/, where seven of its old names lead now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7c31dad42138f6c8a98ae6f9ba53e8b3048e1c0f87db32aaee6d4c905ce6aa0d"
     }
   ],
   "logs": {
@@ -4883,6 +4891,15 @@
       "lines": 32630,
       "gzip_bytes": null,
       "cutId": "00b25e67e9192e0ab6c4b4331fa05ceffcdd51de4183f32111bc137de65db0ef",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7c31dad42138f6c8a98ae6f9ba53e8b3048e1c0f87db32aaee6d4c905ce6aa0d": {
+      "url": null,
+      "bytes": 39259619,
+      "lines": 32661,
+      "gzip_bytes": null,
+      "cutId": "db6cadc120ddfb0e231e3808c96f9d24c3135cd01a4fa1a4e7a90d07e0c450eb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -20,7 +20,7 @@ MODULES = ("case_task", "catalog_inputs", "classpath", "jdk", "rebuild", "setup"
 STEPS = ("case_task", "jdk", "rebuild")
 # Their bytes at this path are in the work keys of registered proofs. They stay until a move of their own.
 KEYED = ("jobs/lean.py", "jobs/project_inputs.py")
-COPIED = ("jobs", "projects", "factory", "build", "core/engine/python", "engine/python", "llm-dlc/tools", "lib/tools", "lib/python", "verification/layout.py",
+COPIED = ("jobs", "projects", "factory", "build", "planning/briefs", "planning/intake", "core/engine/python", "engine/python", "llm-dlc/tools", "lib/tools", "lib/python", "verification/layout.py",
           "verification/capture.py", "verification/pipeline.toml", "verification/schema", "verification/setups", "verification/readiness", ".itl")
 CASES = (":(glob)verification/projects/**/*.json", ":(glob)llm-dlc/loops/*.routing.json")    # the comparisons, plans and routes that the setups name
 
