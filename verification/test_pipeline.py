@@ -53,6 +53,8 @@ class Repo:
             n for n in names if n.startswith("test_") or n in ("fixtures", "__pycache__", "README.md")])
         # The entry points import shared helpers through jobs/factory in this checkout.
         shutil.copytree(HERE.parent / "factory/base", self.dir / "factory/base", ignore=shutil.ignore_patterns("__pycache__"))
+        project = "projects/java-proof-workflow/workloads"    # the adapter of the first format, and where old names of jobs/ lead
+        shutil.copytree(HERE.parent / project, self.dir / project, ignore=shutil.ignore_patterns("__pycache__"))
         settings = {"isolation": "none", "workers": 2, "cpus": 4, "memory": "2G", "job_memory_max": "1G", "link": [],
                     "after_collect": [], "keep_workdirs": "never",
                     # The machine's store of prepared bundles is not a test's: one of its own (jobs/readiness.py).

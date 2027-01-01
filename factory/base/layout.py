@@ -10,6 +10,7 @@ from __future__ import annotations
 JAVA = "projects/java-proof-workflow"
 # What of the flat folder jobs/ belongs to the Java project: how a case is set up and built, its class paths and its theorems.
 # Every other module there is the runner's and goes to build/jobs. The runner works without these (jobs/test_runner_alone.py).
+# lean and project_inputs are still in jobs/: their bytes at that path are in the work keys of registered proofs.
 JAVA_JOBS = ("case_task", "catalog_inputs", "classpath", "jdk", "lean", "project_inputs", "rebuild", "setup", "setup_prepare", "template",
              "workloads/verification")
 BUILD_ENTRIES = ("build/__init__.py", "build/__main__.py")

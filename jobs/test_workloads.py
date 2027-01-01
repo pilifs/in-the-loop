@@ -133,7 +133,7 @@ class WhichWorkload(unittest.TestCase):
                     pipeline.load_workloads()
                     self.assertEqual({name for name, adapter in pipeline._WORKLOADS.items() if adapter is None}, broken)
                     self.assertEqual(set(pipeline._WORKLOADS), {"generic", "release_rehearsal", "resolution", "verification"})
-        self.assertEqual(said.getvalue().splitlines(), [f"jobs/workloads/{name}.py can't be loaded, and its jobs wait: SyntaxError: half a file"
+        self.assertEqual(said.getvalue().splitlines(), [f"{pipeline.workload_place(name)} can't be loaded, and its jobs wait: SyntaxError: half a file"
                                                        for name in ("verification", "release_rehearsal")], "each is told once")
         broken = {"generic"}
         with mock.patch.object(pipeline.records, "load", load), mock.patch.object(pipeline, "_WORKLOADS", {}), self.assertRaises(SyntaxError):
@@ -143,7 +143,7 @@ class WhichWorkload(unittest.TestCase):
 class WhatAWorkloadGets(unittest.TestCase):
     """The two contracts of workload_services.py are all of the runner that reaches a job type (restructure.md, A2.1)."""
 
-    FILES = sorted((HERE / "workloads").glob("*.py"))
+    FILES = list(pipeline.workload_files().values())
     CONTRACTS = {"services": workload_services.Services, "host": workload_services.JobServices}
 
     def test_an_adapter_uses_what_the_contracts_name_and_they_name_nothing_that_none_uses(self):

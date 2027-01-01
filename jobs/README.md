@@ -13,7 +13,7 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | File | What it is |
 |---|---|
 | [`pipeline.py`](pipeline.py) | the one implementation of admission, claiming, execution, collection and reporting, and every command. It was `verification/pipeline.py` until 2026-11-27, and that path is still an entry point that runs this file, so every command a job, a hook or a note names keeps working |
-| [`workloads/`](workloads) | what a kind of work means: [`generic.py`](workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
+| [`workloads/`](workloads) | what a kind of work means: [`generic.py`](workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](../projects/java-proof-workflow/workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
 | [`schema/job.schema.json`](schema/job.schema.json), [`schema/result.schema.json`](schema/result.schema.json) | the second job format, `itl-job/v2` (a purpose, a workload, labels, prerequisites, a permitted environment, required outputs, what a step promises), and its result, `itl-job-result/v2` |
 | [`schema/job-format.json`](schema/job-format.json) | the levels of the job format (`itl-job-format/v1`): the level this checkout's code reads, and the level each word added since the first came with ([below](#the-job-format-has-levels-and-the-runner-records-its-code)); [`test_view.py`](test_view.py) holds every word of both job schemas to it |
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
@@ -27,10 +27,10 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | [`test_formats.py`](test_formats.py) | the second format end to end, through `jobs/pipeline.py`, in throwaway repositories: a non-Java job on a PATH with no checker, real tests counted, a missing required output, a refuted claim, a step with no network |
 | [`sandbox.py`](sandbox.py) | runs a command where the network is demonstrably off, and records how that was shown |
 | [`door.py`](door.py) | a repository door: the one address a build tool is given in place of its repositories, open in a resolution's fetch run and closed in the offline run and in a job's steps; [`test_door.py`](test_door.py) tests it and the fetch run on stand-in tools, and [`test_door_vouching.py`](test_door_vouching.py) what vouches for a staged file, an Ivy repository's paths and a prepared tree that answers alone |
-| [`setup.py`](setup.py), [`schema/input-lock.schema.json`](schema/input-lock.schema.json) | setup as a tool, behind the `/run-setup` skill: a request, the manifests of its pin job and of its tasks' jobs, the input lock composed from what the pin job wrote, and the setup record in five fixed sections; [`test_setup.py`](test_setup.py) tests the request, the pins and signatures on a made-up git repository, released inputs by blob id, and one request through the pipeline with a mid-proof ask |
-| [`template.py`](template.py), [`case_task.py`](case_task.py), [`profiles/`](profiles/README.md) | the task template of a merged pull request's two pins: what `setup.py expand` writes for a case from the mirror, the repository's build profile and this machine's JDKs, and the step that checks a pin out, builds it and runs the landed test classes, deciding the parent side, the agent preload and the profile's settings itself; the ladder for a SNAPSHOT parent that has gone. [`test_template.py`](test_template.py), [`test_case_task.py`](test_case_task.py) |
-| [`rebuild.py`](rebuild.py) | the step of the task `rebuilt-inputs`: an input a pin takes from its project's own unreleased builds, built from its own repository at the revision the pin job chose by one rule, and left as a tree in Maven's layout that the case's other tasks read at their door. [`test_rebuild.py`](test_rebuild.py) |
-| [`classpath.py`](classpath.py) | a caller's runtime class path taken from a readiness receipt's resolved runtime scope, with every jar beside that scope a declared exception, and each entry laid and held to the receipt; [`test_classpath.py`](test_classpath.py) |
+| [`setup.py`](../projects/java-proof-workflow/workloads/setup.py), [`schema/input-lock.schema.json`](schema/input-lock.schema.json) | setup as a tool, behind the `/run-setup` skill: a request, the manifests of its pin job and of its tasks' jobs, the input lock composed from what the pin job wrote, and the setup record in five fixed sections; [`test_setup.py`](test_setup.py) tests the request, the pins and signatures on a made-up git repository, released inputs by blob id, and one request through the pipeline with a mid-proof ask |
+| [`template.py`](../projects/java-proof-workflow/workloads/template.py), [`case_task.py`](../projects/java-proof-workflow/workloads/case_task.py), [`profiles/`](profiles/README.md) | the task template of a merged pull request's two pins: what `setup.py expand` writes for a case from the mirror, the repository's build profile and this machine's JDKs, and the step that checks a pin out, builds it and runs the landed test classes, deciding the parent side, the agent preload and the profile's settings itself; the ladder for a SNAPSHOT parent that has gone. [`test_template.py`](test_template.py), [`test_case_task.py`](test_case_task.py) |
+| [`rebuild.py`](../projects/java-proof-workflow/workloads/rebuild.py) | the step of the task `rebuilt-inputs`: an input a pin takes from its project's own unreleased builds, built from its own repository at the revision the pin job chose by one rule, and left as a tree in Maven's layout that the case's other tasks read at their door. [`test_rebuild.py`](test_rebuild.py) |
+| [`classpath.py`](../projects/java-proof-workflow/workloads/classpath.py) | a caller's runtime class path taken from a readiness receipt's resolved runtime scope, with every jar beside that scope a declared exception, and each entry laid and held to the receipt; [`test_classpath.py`](test_classpath.py) |
 | [`records.py`](records.py) | reads the committed records by id, from a git revision or from a working copy; computes the result indexes from the receipts, for `collect` to write and for the audit to compare |
 | [`audit.py`](audit.py) | the reconciliation: a read-only join of specifications, receipts, indexes and the runner's state |
 | [`test_audit.py`](test_audit.py) | tests both, on a made-up corpus with one fault at a time and on the corpus of the pinned revision |
@@ -987,11 +987,11 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 ## Setup as a tool
 
 Use [`/run-setup`](../.claude/skills/run-setup/SKILL.md) for a new batch or a missing task.
-The [setup command](setup.py) writes manifests and records. Only jobs fetch, clone, build and run tests.
+The [setup command](../projects/java-proof-workflow/workloads/setup.py) writes manifests and records. Only jobs fetch, clone, build and run tests.
 On the S batch, 41 of 49 first jobs failed for setup reasons under the old free-form process (VF-070, VF-072).
 
 - For a new batch, [write one request](#prepare-a-request) and run `python3 jobs/setup.py prepare REQUEST --into PAGE`
-  ([`setup_prepare.py`](setup_prepare.py)). It takes the request through every step to its record, commits what it
+  ([`setup_prepare.py`](../projects/java-proof-workflow/workloads/setup_prepare.py)). It takes the request through every step to its record, commits what it
   submits and lists what still needs a decision (`exceptions`). Where a template case is withheld for a JDK that its
   reason names, or for a SNAPSHOT parent that has gone, it asks for the case once more by itself, with a judgment call.
   It also lists what earlier setups proposed for the build profile and nobody took over (`openProfileProposals`). A
@@ -1107,7 +1107,7 @@ Check the request with `python3 jobs/setup.py check REQUEST`. For cases using a 
 
 **The request** (`itl-setup-request/v1`) is one committed file, in `verification/setups/BATCH/` unless its
 `folder` names the batch's own (a folder under `verification/`, and none of the pipeline's). The table says what
-a request is for; every key it may carry is listed at the top of [`setup.py`](setup.py), and `setup.py check`
+a request is for; every key it may carry is listed at the top of [`setup.py`](../projects/java-proof-workflow/workloads/setup.py), and `setup.py check`
 says everything that is wrong with one before anything is written:
 
 | It says | With | |
@@ -1223,7 +1223,7 @@ submitting it. To reproduce the historical steps, use [the original source revis
 says `"template": "landed-tests"`, and `setup.py expand` writes the task, the case's tools and its spec
 (`FOLDER/cases/CASE.json`) from what is known. Until 2026-12-03 every setup of such cases wrote a `case_task.sh`
 and a `make_request.py` of its own and found the same things out from withheld logs (VF-097 items 5 and 9 to
-13). [`template.py`](template.py) reads three things and fetches nothing:
+13). [`template.py`](../projects/java-proof-workflow/workloads/template.py) reads three things and fetches nothing:
 - **the mirror, at the pins:** the build tool, the Gradle distribution each pin's wrapper names, and the JDKs the
   build's toolchain names (a Maven `jdkToolchain`, Gradle's daemon JVM criteria, and the toolchain of the
   build's own logic: the build script of `buildSrc` or of a build the settings include);
@@ -1239,7 +1239,7 @@ and a `make_request.py` of its own and found the same things out from withheld l
   offered to a build as another version, unless the case names the alias with a judgment call on record that says
   a domain agent may not rely on the build's toolchain (`aliases`); the task and the record then carry it.
 
-The task's step is [`case_task.py`](case_task.py) (`python3 jobs/case_task.py SPEC STEP OUT`), and what it
+The task's step is [`case_task.py`](../projects/java-proof-workflow/workloads/case_task.py) (`python3 jobs/case_task.py SPEC STEP OUT`), and what it
 decides it writes into `tests-STEP.json` under `decisions`, which the setup record repeats under what was made
 ready and what may be relied on:
 - **the checkout.** A pin is fetched by its id from the bare mirror into a repository of the step's own, at depth
@@ -1398,7 +1398,7 @@ version, a nightly distribution) and no repository serves it for long:
   The lock records the choice as a revision of the case (`as`: `rebuild:SOURCE`, with `chosen`: the rule, the
   branch and where it stood, the time, and how many commits that state another version were passed over), with
   its tree and its signature like any pin. `expand` writes the task `rebuilt-inputs`
-  ([`rebuild.py`](rebuild.py)): each input built with `mvn install` or Gradle `publishToMavenLocal` behind its door, and what the builds
+  ([`rebuild.py`](../projects/java-proof-workflow/workloads/rebuild.py)): each input built with `mvn install` or Gradle `publishToMavenLocal` behind its door, and what the builds
   installed, and nothing they downloaded, left as one tree in Maven's layout with an inventory of it
   (`rebuilt.json`). A resolution that ends ready keeps the tree by its digest in the runner's store
   (`produced/DIGEST`, an output declared `{"path", "tree": true}`), and its receipt says where. `setup.py tasks`

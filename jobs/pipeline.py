@@ -651,8 +651,14 @@ PROJECT_WORKLOADS = ("verification",)
 def workload_files():
     """The file of each job type by its name: the runner's own, and those of a project at the place that the table of folders gives them."""
     files = {path.stem: path for path in (Path(__file__).resolve().parent / "workloads").glob("*.py") if re.fullmatch(r"[a-z][a-z0-9_]*", path.stem)}
-    there = {name: CODE / folders.planned(f"jobs/workloads/{name}.py") for name in PROJECT_WORKLOADS}
+    there = {name: CODE / workload_place(name) for name in PROJECT_WORKLOADS}
     return files | {name: path for name, path in there.items() if path.is_file()}
+
+
+def workload_place(name):
+    """Where the adapter of that name belongs, for the sentence that says it's missing."""
+    own = f"jobs/workloads/{name}.py"
+    return folders.planned(own) if name in PROJECT_WORKLOADS else own
 
 
 def workload_names():
@@ -687,7 +693,7 @@ def example_job_parts(example_id, task=None):
     """The parts of a job that runs a numbered example (`submit --example`): the verification workload's."""
     adapter = workload(FIRST_FORMAT_WORKLOAD)
     if adapter is None:
-        sys.exit(f"example {example_id}: this checkout lacks jobs/workloads/{FIRST_FORMAT_WORKLOAD}.py, which knows what a numbered "
+        sys.exit(f"example {example_id}: this checkout lacks {workload_place(FIRST_FORMAT_WORKLOAD)}, which knows what a numbered "
                  "example runs")
     return adapter.example_job_parts(example_id, task)
 
@@ -1786,7 +1792,7 @@ def plan(job, config):
     if fetches(job) and not runner["fetch_allow"] and workload_name(job) != "resolution":
         reasons.append("a step of it fetches, and this runner is authorised to fetch from nowhere (its fetch_allow is empty)")
     if workload_of(job) is None:
-        reasons.append(f"its workload {workload_name(job)!r} has no adapter in this checkout (jobs/workloads/{workload_name(job)}.py)")
+        reasons.append(f"its workload {workload_name(job)!r} has no adapter in this checkout ({workload_place(workload_name(job))})")
     if any(step_network(job, s) == "none" for s in job.get("steps") or []) and not offline()["enforced"]:
         reasons.append(f"a step of it is to run with no network, and this machine cannot take the network away ({offline().get('why')})")
     return {"cpus": cpus, "memoryEstimate": estimate, "memoryLimit": limit, "durationEstimate": duration,

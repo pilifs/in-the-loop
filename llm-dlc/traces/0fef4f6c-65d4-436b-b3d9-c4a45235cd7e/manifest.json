@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T18:02:50.862Z",
-  "duration_seconds": 813965,
+  "ended": "2027-01-01T18:08:34.210Z",
+  "duration_seconds": 814308,
   "stats": {
     "turns": 164,
-    "api_calls": 3040,
-    "tool_calls": 3907,
+    "api_calls": 3054,
+    "tool_calls": 3925,
     "tool_errors": 53,
     "compactions": 33,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6482,
-      "output_tokens": 4998740,
-      "cache_read_input_tokens": 987730955,
-      "cache_creation_input_tokens": 17423214
+      "input_tokens": 6510,
+      "output_tokens": 5023299,
+      "cache_read_input_tokens": 990819796,
+      "cache_creation_input_tokens": 17506940
     }
   },
   "tools": {
-    "Bash": 3837,
+    "Bash": 3855,
     "TaskStop": 26,
     "ToolSearch": 21,
     "Write": 7,
@@ -514,24 +514,24 @@
     {
       "index": 33,
       "started": "2027-01-01T18:00:46.953Z",
-      "ended": "2027-01-01T18:02:50.862Z",
+      "ended": "2027-01-01T18:08:34.210Z",
       "turns": 0,
-      "api_calls": 6,
+      "api_calls": 20,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 9192,
-        "cache_read_input_tokens": 828824,
-        "cache_creation_input_tokens": 150966
+        "input_tokens": 40,
+        "output_tokens": 33751,
+        "cache_read_input_tokens": 3917665,
+        "cache_creation_input_tokens": 234692
       },
-      "peak_context_tokens": 172517
+      "peak_context_tokens": 256243
     }
   ],
   "log": {
-    "sha256": "d1a4ff5448ba9eb6a7ccd9d7539d69502344cb34f32ec7f14bbe48d2076370c7",
-    "bytes": 37511191,
-    "lines": 31296,
+    "sha256": "cff702a1554cecac94ee7ae876e306ee7027959f1ee0ca3f275f821fca94152c",
+    "bytes": 37739687,
+    "lines": 31435,
     "gzip_bytes": null,
-    "cutId": "55acbd8d55610d62d0e9ce048fe5dbd201ff0028c85482e7e6b0832758036836",
+    "cutId": "5f1b8444af5982f6a71080b5b064e0e0697ea3790fb49456f0e3fdd2fb892475",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2640,6 +2640,14 @@
       "summary": "Let the job runner work without the Java project",
       "body": "Row A2.2. The table of folders names the eleven modules of jobs/ that belong to the Java project. The runner reads files back from a result's diff with a module of its own, looks for the project's adapter at either place, and asks the adapters for the commands to run after a collect. A job that names registered project inputs waits where their reader is missing.\n\nA new test runs the real commands in a checkout without those modules and without a JDK: a generic job is submitted, run, collected, named for its commit and reported, a proof waits with its reason, and a receipt of the first format is found by ID. The tests of the adapters, both formats, the setup tool, the views, the table and the services that list these files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d1a4ff5448ba9eb6a7ccd9d7539d69502344cb34f32ec7f14bbe48d2076370c7"
+    },
+    {
+      "change_id": "tnsonspnkzsrvqtnqpkzpuzzvwkrkpqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the Java side of the job tools to its project",
+      "body": "Row A2.3. Eight modules of jobs/ and the verification adapter go to projects/java-proof-workflow/workloads. Each module leaves its old name, and the old commands stay the public ones, because the key of a prepared task covers them and the code behind them. The code of the steps moves with unchanged bytes. lean and project_inputs stay, as their bytes are in the work keys of registered proofs, and so do the profiles.\n\nThe rehearsal compares this commit with its parent: the keys of every task of the committed setups, one module for each file, the adapters and the commands. The quick tests of the setup tools, the adapters, the runner and the project tools pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cff702a1554cecac94ee7ae876e306ee7027959f1ee0ca3f275f821fca94152c"
     }
   ],
   "logs": {
@@ -4665,6 +4673,15 @@
       "lines": 31296,
       "gzip_bytes": null,
       "cutId": "55acbd8d55610d62d0e9ce048fe5dbd201ff0028c85482e7e6b0832758036836",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cff702a1554cecac94ee7ae876e306ee7027959f1ee0ca3f275f821fca94152c": {
+      "url": null,
+      "bytes": 37739687,
+      "lines": 31435,
+      "gzip_bytes": null,
+      "cutId": "5f1b8444af5982f6a71080b5b064e0e0697ea3790fb49456f0e3fdd2fb892475",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
