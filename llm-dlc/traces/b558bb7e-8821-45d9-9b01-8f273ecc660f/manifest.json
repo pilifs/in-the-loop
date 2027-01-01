@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T18:17:23.390Z",
-  "duration_seconds": 7385,
+  "ended": "2027-01-01T18:18:10.640Z",
+  "duration_seconds": 7432,
   "stats": {
     "turns": 15,
-    "api_calls": 140,
-    "tool_calls": 175,
+    "api_calls": 142,
+    "tool_calls": 177,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 565576,
     "usage": {
-      "input_tokens": 310,
-      "output_tokens": 195812,
-      "cache_read_input_tokens": 47440791,
-      "cache_creation_input_tokens": 723397
+      "input_tokens": 314,
+      "output_tokens": 197828,
+      "cache_read_input_tokens": 47849419,
+      "cache_creation_input_tokens": 728219
     }
   },
   "tools": {
-    "Bash": 173,
+    "Bash": 175,
     "Write": 2
   },
   "files_touched": [
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T18:17:23.390Z",
+      "ended": "2027-01-01T18:18:10.640Z",
       "turns": 0,
-      "api_calls": 14,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 27891,
-        "cache_read_input_tokens": 2195794,
-        "cache_creation_input_tokens": 181079
+        "input_tokens": 32,
+        "output_tokens": 29907,
+        "cache_read_input_tokens": 2604422,
+        "cache_creation_input_tokens": 185901
       },
-      "peak_context_tokens": 202630
+      "peak_context_tokens": 207452
     }
   ],
   "log": {
-    "sha256": "6735d364716ccf05af4f191530053735c37eaf999d1c332c79115eb9375c5cc2",
-    "bytes": 1835200,
-    "lines": 1427,
+    "sha256": "38ea3090367c2174ccbfb069390661a1800898a480fc47c9e7b7dff69ed08330",
+    "bytes": 1850236,
+    "lines": 1442,
     "gzip_bytes": null,
-    "cutId": "44079fbb9d47a2629d127192a435bc7417186396ff6411ceb46d444fb8df0853",
+    "cutId": "6fb4d5fadd36a5c8e52e616001c0d25431fa0409874ed8248b813e4d8f1ab3e8",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -140,6 +140,14 @@
       "summary": "Let a rehearsed turn wait until it is stopped",
       "body": "The rehearsal of OpenCode was sometimes wrong on a busy machine. The case stops a worker in the middle of a turn, but the scripted command didn't wait for that. The turn answered by itself after about 0.4 seconds, so a later stop met a finished turn. The launcher was right each time.\n\nScripted clients now know a command that works until the turn is stopped, and the rehearsal and two tests use it. Real clients still refuse it. Under the same load 8 of 120 tries were wrong before and none of 120 after. A new test stops the turn a second late. Three test files pass in quick run 40a424fd718946479b327840f407b478.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6735d364716ccf05af4f191530053735c37eaf999d1c332c79115eb9375c5cc2"
+    },
+    {
+      "change_id": "uuyqzqqprpxoypszxmmosrwxlryksotz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let one of two simultaneous commands take a conversation",
+      "body": "A later turn and a compaction looked at the binding of a session and then marked it, in two steps. Two commands that started in the same moment could both pass the look and start two clients on one conversation. Shown with two launchers that wait for each other after the look: both started a client before.\n\nEach command now takes the session under a lock, and only if nothing has changed since its look. The other one exits 2, starts nothing and says so. This holds for turns of Codex and Antigravity, compactions, first turns and reconcile. The offline workers already held a lock for the whole turn.\n\nA compaction that ends now writes its time and the end of its mark at once, so that the next command isn't overtaken by it.\n\nThe plan marks P2.1, P2.2, P3.2, P4.0, P4.2 and P4.4 as done, after checking that each is on the line and its tests pass. Live switches stay with the user.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "38ea3090367c2174ccbfb069390661a1800898a480fc47c9e7b7dff69ed08330"
     }
   ],
   "logs": {
@@ -212,6 +220,15 @@
       "lines": 1427,
       "gzip_bytes": null,
       "cutId": "44079fbb9d47a2629d127192a435bc7417186396ff6411ceb46d444fb8df0853",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "38ea3090367c2174ccbfb069390661a1800898a480fc47c9e7b7dff69ed08330": {
+      "url": null,
+      "bytes": 1850236,
+      "lines": 1442,
+      "gzip_bytes": null,
+      "cutId": "6fb4d5fadd36a5c8e52e616001c0d25431fa0409874ed8248b813e4d8f1ab3e8",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

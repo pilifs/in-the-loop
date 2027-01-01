@@ -428,7 +428,7 @@ class TheCommand(unittest.TestCase):
         for bad, code in ((None, 0), ("fails", 1)):
             with patch.object(harness_rehearsal, "rehearse", side_effect=rehearse), patch("builtins.print"):
                 self.assertEqual(harness_rehearsal.main([]), code)
-        self.assertEqual(len(cases), 2 * (4 * 7 + 2 * 4 + 3 * 2 + 6 + 5 + 2 + 3))
+        self.assertEqual(len(cases), 2 * (4 * 7 + 2 * 4 + 3 * 2 + 6 + 5 + 2 + 3 + 6))
         with patch.object(harness_rehearsal, "_rehearse", side_effect=execution.HarnessError("made up")):
             self.assertFalse(harness_rehearsal.rehearse("codex", "before send")["good"])
 

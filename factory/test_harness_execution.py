@@ -432,6 +432,19 @@ class Turns(unittest.TestCase):
         self.assertEqual((self.start().finish()["outcome"], self.inspect(self.session)["status"]), ("answered", "ready"))
 
     @cost("tool")
+    def test_of_two_commands_in_the_same_moment_one_starts_its_client(self):
+        """Both launchers have looked at the session before either one takes it."""
+        cases = [(client, name) for name in harness_rehearsal.AT_ONCE for client in harness_rehearsal.ONLY[name]]
+        self.assertEqual(len(cases), 6)
+        with ThreadPoolExecutor(6) as pool:
+            for row in pool.map(lambda case: harness_rehearsal.rehearse(*case), cases):
+                with self.subTest(client=row["client"], case=row["case"]):
+                    self.assertTrue(row["good"], row)
+        self.rehearse("codex")  # and one after the other, both are let through
+        thread = self.start().finish()["thread"]
+        self.assertEqual([self.resume(thread).finish()["outcome"] for _ in range(2)], ["answered"] * 2)
+
+    @cost("tool")
     def test_a_compaction_holds_the_conversation_if_its_launcher_is_killed_and_not_if_it_is_stopped(self):
         with ThreadPoolExecutor(3) as pool:
             for row in pool.map(lambda name: harness_rehearsal.rehearse("codex", name), harness_rehearsal.COMPACTIONS):
