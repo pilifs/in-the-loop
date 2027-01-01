@@ -1,0 +1,95 @@
+{
+ "id": "made-up/codex",
+ "why": "The Codex hook recorded both ends of trial-call and no outcome. The completed command in the rollout exited 7. Its failure remains visible and the comparison stays partial.",
+ "input": {
+  "client": "codex",
+  "session": "trial-session",
+  "records": [
+   {
+    "type": "session_meta",
+    "payload": {
+     "id": "trial-session"
+    }
+   },
+   {
+    "type": "event_msg",
+    "payload": {
+     "type": "item_completed",
+     "turn_id": "trial-turn",
+     "item": {
+      "type": "CommandExecution",
+      "id": "trial-call",
+      "status": "failed",
+      "exit_code": 7
+     }
+    }
+   }
+  ],
+  "report": {
+   "schema": "itl-tools/v1",
+   "head": "1111111111111111111111111111111111111111111111111111111111111111",
+   "session": "8775a70aaa849c89673ba03e67fc083d",
+   "invocations": [
+    {
+     "id": "22222222222222222222222222222222",
+     "gap": false,
+     "capture_failure": null,
+     "turns": [
+      {
+       "basis": "hooks",
+       "source": "hook/codex",
+       "tools": [
+        {
+         "tool": "command_execution",
+         "start": "d3b67c6f0e24e9eca51e6ca0de0dcf44",
+         "finish": "502fe0741e506116073089f937615303",
+         "finish_offset": 5,
+         "status": null,
+         "exit": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "answer": {
+  "schema": "itl-session-tools/v1",
+  "session": "8775a70aaa849c89673ba03e67fc083d",
+  "client": "codex",
+  "rows": 2,
+  "head": "1111111111111111111111111111111111111111111111111111111111111111",
+  "tools": [
+   {
+    "state": "partial",
+    "native": [
+     {
+      "row": 2,
+      "call": "47f0d740ceeea284b92144501ec81541",
+      "phase": "effect",
+      "tool": "command_execution",
+      "status": "failed",
+      "exit": 7,
+      "block": null,
+      "turn": "0c4ea98f174b389942aba4455611113f",
+      "response": null
+     }
+    ],
+    "hooks": [
+     {
+      "invocation": "22222222222222222222222222222222",
+      "tool": "command_execution",
+      "start": "d3b67c6f0e24e9eca51e6ca0de0dcf44",
+      "finish": "502fe0741e506116073089f937615303",
+      "status": null
+     }
+    ]
+   }
+  ],
+  "counts": {
+   "partial": 1
+  },
+  "gaps": []
+ }
+}

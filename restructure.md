@@ -762,6 +762,9 @@ attempt and avoid double counting after resume. Keep the original client identit
 P4.1 has the [definitions, the reader and traces of two clients](engine/python/turns.md) in core and the
 [decoding](factory/clients/turn_events.py) in the host. It starts from kept streams. Recording from a launch is P4.2.
 
+For [session history](session-restructure.md#work-log), compare named operations in native records
+and hook reports alongside P4.2. Only the launcher can attest to reservation and settlement.
+
 ### P4 Rehearse execution separately
 
 Split the stateful operations from planning. Exercise instruction verification, fresh launch, resume,

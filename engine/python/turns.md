@@ -90,3 +90,7 @@ Events().append([
 [`KINDS`](itl_turns.py) lists every kind with its facts. All of them are version 1, and a reader reports another version
 as a gap. The [decoder of this repository](../../factory/clients/README.md#explain-a-kept-stream) makes them from the
 streams of Codex and Antigravity.
+
+For an offline [comparison of native tool records with hooks](../../session-restructure.md#try-the-first-comparison),
+use [`itl_sessions.compare`](itl_sessions.py) from the checkout. It preserves each source's outcome
+and leaves the reservation and end of the attempt to this turn reader.

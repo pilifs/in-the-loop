@@ -133,6 +133,14 @@ print(itl_turns.describe(itl_turns.explain(rows)))
 - **A lost turn's tokens** are in the next count of its conversation. The launcher gives them to the next turn alone,
   and the reader names both.
 
+## Compare session tools offline
+
+Use [`session_tools.claude` or `session_tools.codex`](session_tools.py) on supplied root records.
+Pass the snapshot and a saved ITL tool report to [`compare`](../../engine/python/itl_sessions.py).
+The [worked example](../../session-restructure.md#try-the-first-comparison) shows a failed command
+whose hook saw only that it ended. [Scope and gaps](../../session-restructure.md#what-the-comparison-proves)
+explain when the readers withhold results. No launcher or live capture uses this comparison.
+
 ## After a killed host or a damaged binding
 
 `agent_client.py` keeps what a session is bound to in `agent-sessions/SESSION.json`. These rules hold for the turns of the
