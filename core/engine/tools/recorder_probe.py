@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the Linux recorder in a disposable worktree. Print one JSON report.
 
-    python3 engine/tools/recorder_probe.py --binary engine/target/release/itl
+    python3 core/engine/tools/recorder_probe.py --binary core/engine/target/release/itl
 
 Each cold review starts a new process. OS file caches are left alone. An
 independent contender times acquisition of the same directory flock with the

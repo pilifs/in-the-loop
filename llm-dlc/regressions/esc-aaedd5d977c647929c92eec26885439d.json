@@ -1,0 +1,46 @@
+{
+  "id": "esc-aaedd5d977c647929c92eec26885439d",
+  "date": "2027-01-01",
+  "head": "848a71a3f0e6d777c867b051656e2bb94510e975",
+  "firstFailure": "03df0176f9a0c52d066bd9180e5c13d2c79cd6df",
+  "fix": "5c7956a2091b23266c4b0ad601ec64c1a1e8da1c",
+  "owner": "Core orchestration maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "strategy": "cycle-stop",
+  "originalRun": "7f6951dd2e364f50b9d261d534d6f19a",
+  "detectingRun": "lc-2-q272 independent review",
+  "paths": [
+    "core/orchestration/bundle.py",
+    "core/orchestration/test_cycle_decision.py",
+    "core/orchestration/README.md"
+  ],
+  "component": "External distribution bundle and exact replay binding",
+  "evidence": "core/orchestration/README.md#distribution-and-compatibility",
+  "symptom": "External consumers had no reproducible distribution step for the C2 contract, implementation, and separate cases beside itl python --plugins, and test_cycle_decision.py pinned tools/provider.py while actually executing dist/cycle_decision.py.",
+  "expected": "A reproducible bundle export writes the real C2 contract, component manifest, runtime implementation, and separate cases outside the checkout, and exact replay pins and loads that exact provider file.",
+  "cause": "test_cycle_decision.py copied files manually and closed over a pre-imported cycle_decision module instead of loading the pinned provider path.",
+  "invariant": "External C2 distribution exports the real contract, provider, and separate cases reproducibly, and exact replay pins the exact provider file that loads and executes.",
+  "miss": "weak assertion",
+  "whyMissed": "The test checked provider removal via itl_plugins.inspect but never verified that the loaded evaluate callable came from the pinned provider path or refused a content edit to it.",
+  "lesson": "Load the provider directly from the pinned implementation path and verify both tamper detection and removal before calling the loader.",
+  "next": "Export C2 files through core/orchestration/bundle.py and exercise exact loaded-provider replay in core/orchestration/test_cycle_decision.py.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/orchestration/README.md#distribution-and-compatibility",
+    "failure": "At 848a71a3f0e6d777c867b051656e2bb94510e975, no C2 bundle export existed and EXTERNAL_CHECK imported cycle_decision from dist rather than loading the pinned tools/provider.py file.",
+    "fixed": "core/orchestration/bundle.py exports the real C2 files with bundle.json digests, and the isolated external check loads providers/cycle_decision.py directly and verifies a tamper edit raises Gaps without loading."
+  },
+  "guards": [
+    {
+      "selector": "core/orchestration/test_cycle_decision.py::StandaloneAndDistribution.test_standalone_cli_and_external_distribution_without_checkout",
+      "strategy": "deterministic test",
+      "claim": "core/orchestration/bundle.py exports the real C2 contract, manifest, runtime provider, and separate cases; an isolated external root lists, explains, attaches, runs cases, and replays the exact loaded provider file.",
+      "control": "Modifying or removing the pinned providers/cycle_decision.py or manifest causes itl_plugins.replay to raise Gaps without invoking the loader, and cycle_cases stays outside runtime imports.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/orchestration/README.md#distribution-and-compatibility"
+      }
+    }
+  ]
+}

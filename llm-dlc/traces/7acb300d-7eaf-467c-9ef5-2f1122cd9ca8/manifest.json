@@ -13,32 +13,33 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T20:27:12Z",
-  "duration_seconds": 476200,
+  "ended": "2027-01-01T22:17:39Z",
+  "duration_seconds": 482827,
   "stats": {
     "turns": 5,
-    "api_calls": 1401,
-    "tool_calls": 2039,
-    "tool_errors": 220,
-    "compactions": 11,
-    "peak_context_tokens": 511660,
+    "api_calls": 1626,
+    "tool_calls": 2406,
+    "tool_errors": 285,
+    "compactions": 13,
+    "peak_context_tokens": 512213,
     "usage": {
-      "input_tokens": 12128315,
-      "output_tokens": 2139700,
-      "cache_read_input_tokens": 359844463,
+      "input_tokens": 13357083,
+      "output_tokens": 2427915,
+      "cache_read_input_tokens": 425948318,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 872,
-    "Read": 729,
-    "Edit": 197,
-    "Write": 101,
-    "update_steps": 83,
-    "manage_task": 56,
+    "Bash": 1058,
+    "Read": 852,
+    "Edit": 212,
+    "Write": 109,
+    "update_steps": 94,
+    "manage_task": 80,
     "schedule": 1
   },
   "files_touched": [
+    "build/checks/replay.py",
     "core/engine/cli/tests/adoption.rs",
     "core/engine/examples/timeout.rs",
     "core/engine/tools/crowd.py",
@@ -133,7 +134,10 @@
     "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md",
-    "~/.cache/in-the-loop/reports/lc-2-q272-L-C-2.md"
+    "~/.cache/in-the-loop/reports/lc-2-q272-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q272/merge-review-ack.txt",
+    "~/.cache/in-the-loop/reports/lc-2-q272/r1-search-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q272/r1-search-note.txt"
   ],
   "context_windows": [
     {
@@ -293,24 +297,52 @@
     {
       "index": 11,
       "started": "2027-01-01T19:01:03Z",
-      "ended": "2027-01-01T20:27:12Z",
+      "ended": "2027-01-01T20:46:33Z",
       "turns": 0,
-      "api_calls": 153,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 917347,
-        "output_tokens": 132094,
-        "cache_read_input_tokens": 35241076,
+        "input_tokens": 1063901,
+        "output_tokens": 165633,
+        "cache_read_input_tokens": 45624587,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 373875
+      "peak_context_tokens": 512213
+    },
+    {
+      "index": 12,
+      "started": "2027-01-01T20:46:33Z",
+      "ended": "2027-01-01T21:40:47Z",
+      "turns": 0,
+      "api_calls": 85,
+      "usage": {
+        "input_tokens": 575055,
+        "output_tokens": 166707,
+        "cache_read_input_tokens": 26548901,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510523
+    },
+    {
+      "index": 13,
+      "started": "2027-01-01T21:40:47Z",
+      "ended": "2027-01-01T22:17:39Z",
+      "turns": 0,
+      "api_calls": 117,
+      "usage": {
+        "input_tokens": 507159,
+        "output_tokens": 87969,
+        "cache_read_input_tokens": 29171443,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 399238
     }
   ],
   "log": {
-    "sha256": "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e",
-    "bytes": 15171718,
-    "lines": 3711,
+    "sha256": "8925e6b874c6dc82f56a94467bf3b7e8f059f10b1cc995cb6c2a6f6e4ddf6879",
+    "bytes": 18111468,
+    "lines": 4336,
     "gzip_bytes": null,
-    "cutId": "2e64e42375474bdcfb935b50ba74c8c5ea766a5c7bb8737d564a40ce96e31a32",
+    "cutId": "9043debfaed2e16848034fe15de98c7ab2a9d10e09c8c2258859888acb13f1db",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -501,12 +533,76 @@
       "log_sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf"
     },
     {
+      "change_id": "osqzwppmxvzvlwywyloytlouuqotpouu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update core/engine usage paths in engine tools and timeout example",
+      "body": "Correct the old engine/Cargo.toml, engine/target, and engine/ script usage lines in crowd.py, power_cut.py, recorder_probe.py, work_probe.py, ledger_load.py, and examples/timeout.rs after the C1.5 move to core/engine/.",
+      "log_sha256": "575e4584ba8ccadbba7eca2369e1ecef406ee8dbf3f08c6d59b49536b63f57a9"
+    },
+    {
+      "change_id": "swnwkxlxuuyuvmurqxtvlovkwyltvypk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Extract reusable cycle decision into core/orchestration and add minimal distribution check",
+      "body": "Implement restructure row C2: extract pure versioned cycle decision rule (core/orchestration/cycle_decision.py), contract (cycle-decision.toml), separate contract cases (cycle_cases.py), guide, and tests; wire factory/briefs/cycle_decision.py, llm-dlc/tools/feature-loop.sh, replays/cycles/component.py, cycle-stop strategy, and factory/actions.md to it; add minimal external distribution test in core/engine/cli/tests/adoption.rs; mark C2 Prepared in restructure.md.",
+      "log_sha256": "318b270f1334f96dc266eee602aae5894cdd75e657d942c862ea3f5f513d211a"
+    },
+    {
+      "change_id": "mymmkwpmlolslpqmsnxovowtzryooypz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix action parity paths, historical cycle replay, and namespace packaging",
+      "body": "Restore exact single-entry syntax on the cycle_decision row and update five pre-C1.5 engine/cli/src paths in factory/actions.md so every action resolves to its declared function. Add core/orchestration to replay.py code_of and fall back to factory/briefs/cycle_decision.py in replays/cycles/component.py on pre-C2 revisions so replay.py run cycles --code works before and after C2; resolve default code=ROOT dynamically in replay.components and replay.run. Remove the empty core/orchestration/__init__.py to match core/ and projects/ namespace packages. Verified with parity scan (311/311 rows), replay cycles on current tree and base 5a6bb5b17f3c, Ruff/docs/retired/costs lint, and focused quick-only run fc2c6e32a1124174b9342a9f64cb43d8.",
+      "log_sha256": "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d"
+    },
+    {
+      "change_id": "rnktloxzxvzrqsvpotylvypkvzlwnysr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix C2 minimal copy, legacy zero-limit decide, and external bundle export",
+      "body": "Record post-handoff escapes esc-3219484c636640be89d49a4a99e50560, esc-af8eb40f2d0446a49e1884aeb25ba4b4, and esc-aaedd5d977c647929c92eec26885439d from lc-r-2 review on 848a71a3f0e6. Copy core/orchestration/cycle_decision.py in factory/copies.py::bring without test helpers so feature-loop.sh CYCLE_RULE and the host wrapper load in minimal test checkouts. Clamp nonpositive integer limits to 1 inside core/orchestration/cycle_decision.py::decide while keeping policy() strict (limit >= 1) so FEATURE_LOOP_UNWATCHED=0 matches pre-C2 host behavior across all 512+ combinations. Add reproducible core/orchestration/bundle.py exporting contracts/cycle-decision.toml, providers/component.toml, providers/cycle_decision.py, separate cases/cycle_cases.py, and bundle.json digests beside itl python --plugins, and update test_cycle_decision.py to load and tamper-check the exact pinned providers/cycle_decision.py file. Verified with lc-r-2 reproducer, real minimal CLI + bundle.py external check, Ruff/docs/retired/costs/escapes lint, and focused quick-only run 1882602e68b147faac7c7c5ebc883d46.",
+      "log_sha256": "8eb5d1a73c07dd14bd46d477c998e29fe865ed1b71e18be689cc1d03dc03afa3"
+    },
+    {
+      "change_id": "lwrmpyyyzyxptotqwxwzswtqozrwuprt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record fix revision for C2 review escapes",
+      "body": "Record fix commit 5c7956a2091b23266c4b0ad601ec64c1a1e8da1c in llm-dlc/regressions/esc-3219484c636640be89d49a4a99e50560.json, esc-af8eb40f2d0446a49e1884aeb25ba4b4.json, and esc-aaedd5d977c647929c92eec26885439d.json.",
+      "log_sha256": "b4a25823bba9bb6d5473395b224fdd16e74e12a2fc0d3e562a87d6c601486771"
+    },
+    {
+      "change_id": "xsmvpnzmqqlklltqmxwnuwrtsnpwtsqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link C2 escape guards in cycle-stop strategy",
+      "body": "Add the three deterministic guard claims for esc-3219484c636640be89d49a4a99e50560, esc-af8eb40f2d0446a49e1884aeb25ba4b4, and esc-aaedd5d977c647929c92eec26885439d to llm-dlc/regressions/strategies/cycle-stop.json so guard metadata checks pass.",
+      "log_sha256": "a901e93ca0954bc3cf8a2efeb1a5aa0b9d9d6a1bdcbc0df14eb88e53c522fc63"
+    },
+    {
       "change_id": "kqmolkrqzrspxltsqkswvoqrpsqqxxor",
       "commit_id": null,
       "immutable": false,
       "summary": "Number the findings the landing brought",
       "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): citations of ids numbered before were brought up to their numbers. The ids were rewritten in 4 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
       "log_sha256": "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e"
+    },
+    {
+      "change_id": "pkltxltozlrmrvptqruorrxzwuysxquk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge writer line 678417d5 into C2 (cycle decision)",
+      "body": "Merge refs/itl/writer/v1/line (678417d58e76, including MAT e1c12b8624cd folder moves, A2.3 and B1.3.4) into reviewed C2 tip be929cf59b8f. Preserved all line forwards at old paths (restored lib/tools/replay.py to the line stub) and placed C2 edits in the moved locations (build/checks/replay.py components/run dynamic ROOT default and core/orchestration export in code_of; core/orchestration/test_cycle_decision.py build/checks import; factory/copies.py keeping line PLANNING/commands/deprecations alongside C2 RUNTIME_FILES; core/engine/cli/tests/adoption.rs keeping both C2 minimal distribution and line session-export tests; lib/tests/costs.json refreshed by build/checks/test_costs.py estimate; restructure.md updating only Row C2 and the core/orchestration row). Verified with quick-only series ad23032a8a62474f958adcc40116a59f on tree 58d13c9161d8 (438/441 passed including core/engine adoption 63/63, lib/Cargo.toml 24 binaries, core/orchestration 6/6, 294/294 replays, guides/retired/lint/clippy/test-register/deprecations all clean; only 3 unrelated SQLite tests hit unsafe-path from world-writable q272-merge-tmp mode 0777, then passed on the same tree at mode 0700 in quick-only runs 3f20453b3bca, 6450c2e9e785, 8c3a5ca67033), plus itl-engine --no-default-features (1/1), replay.py run cycles across @, be929cf59b8f and 678417d58e76 (6/6 each), and live feature-loop.sh CYCLE_RULE evaluation.",
+      "log_sha256": "888543e777c5ec68998607e243bd10db878b319b2c39dafa0835e22d15108659"
+    },
+    {
+      "change_id": "qwsvpoptkqlzsktmyqvrkuryxxqoklto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge writer line 4b85f21c into C2 (copies.py and restructure.md)",
+      "body": "Merge refs/itl/writer/v1/line (4b85f21c4f60) into 066a1170bb23 with exact conflict resolution per c2-second-merge.md and no other changes: in factory/copies.py kept both sides at both hunks (PARTS first, then RUNTIME_FILES and runtime_sources; in bring(), PARTS loop and runtime_sources(ROOT) call); in restructure.md kept row C2 from 066a1170bb23 and row B1 (Done) from 4b85f21c4f60; regenerated llm-dlc/README.md, llm-dlc/index.json and trace pages via merge_resolution.py resolve. Verified with quick-only file run e38174e4f4a74832a4ef0101bdb4ea52 (7/7 passed in 3s: core/orchestration/test_cycle_decision.py, factory/test_build_bootstrap.py, llm-dlc/tools/test_single_run.py, test_feature_loop.py, test_agy.py, test_sign_in.py, test_turn_split.py; 55 timing-filtered), replay.py run cycles (6/6), doc_links (273 guides, 0 errors), test_costs lint, factory lint (Ruff/TOML/Clippy clean), and factory.borders.",
+      "log_sha256": "8925e6b874c6dc82f56a94467bf3b7e8f059f10b1cc995cb6c2a6f6e4ddf6879"
     }
   ],
   "logs": {
@@ -543,6 +639,33 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "c4d64f46eeb99c2c1b68f8fd6ace35a416fe1637d30dfe504ad20418a2040e06",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "318b270f1334f96dc266eee602aae5894cdd75e657d942c862ea3f5f513d211a": {
+      "bytes": 14104634,
+      "lines": 3321,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0acda707f8fb1f1090903d57a520bb023188aee0fbead5cce36ed568ca27f89c",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e": {
+      "bytes": 15171718,
+      "lines": 3711,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2e64e42375474bdcfb935b50ba74c8c5ea766a5c7bb8737d564a40ce96e31a32",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "575e4584ba8ccadbba7eca2369e1ecef406ee8dbf3f08c6d59b49536b63f57a9": {
+      "bytes": 13997586,
+      "lines": 3268,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "51a80d4849d5fc38baa832916fd60b1eb4177b81af461ab3a02ad8f17198b5ba",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
@@ -600,6 +723,15 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
+    "8eb5d1a73c07dd14bd46d477c998e29fe865ed1b71e18be689cc1d03dc03afa3": {
+      "bytes": 15038745,
+      "lines": 3614,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "01269a4fc7866c6b70991392db7abe9f95af1d83e429e59ea8fc9ec7545c8da1",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
     "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265": {
       "bytes": 3213984,
       "lines": 898,
@@ -636,12 +768,39 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
+    "a901e93ca0954bc3cf8a2efeb1a5aa0b9d9d6a1bdcbc0df14eb88e53c522fc63": {
+      "bytes": 15069564,
+      "lines": 3636,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ee9226f691ee5d0e9526e596aa02ed1a6b248ea184ab41b0d2851ee3807b02af",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "b4a25823bba9bb6d5473395b224fdd16e74e12a2fc0d3e562a87d6c601486771": {
+      "bytes": 15045702,
+      "lines": 3622,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a88975e3edfd035652509bd7b31c7c9e822a97a161ec00b75a45d6cd43c0323a",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
     "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141": {
       "bytes": 13184139,
       "lines": 3001,
       "gzip_bytes": null,
       "url": null,
       "cutId": "803ba3a7e87cb7ece2d9505040d315aa08966c0cb468d7c1d6ac7f62edd8ec08",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d": {
+      "bytes": 14725892,
+      "lines": 3492,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4c6899e5d01a89c16b12b801985d7f418dc88273a647f5955ff508bdd0110da9",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
@@ -690,6 +849,15 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
+    "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf": {
+      "bytes": 13415244,
+      "lines": 3097,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
     "fe84f6b79c1572778746aef2e0c7641cf1ee8ba5a0a35c2369140cce4dc27923": {
       "bytes": 2412746,
       "lines": 669,
@@ -699,21 +867,21 @@
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
-    "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf": {
+    "888543e777c5ec68998607e243bd10db878b319b2c39dafa0835e22d15108659": {
       "url": null,
-      "bytes": 13415244,
-      "lines": 3097,
+      "bytes": 17628812,
+      "lines": 4159,
       "gzip_bytes": null,
-      "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
+      "cutId": "8b8bf1a3cc3c02e77cefd0c0f0c6075a54aa29dd258ba3922b1aab62e34f17a4",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     },
-    "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e": {
+    "8925e6b874c6dc82f56a94467bf3b7e8f059f10b1cc995cb6c2a6f6e4ddf6879": {
       "url": null,
-      "bytes": 15171718,
-      "lines": 3711,
+      "bytes": 18111468,
+      "lines": 4336,
       "gzip_bytes": null,
-      "cutId": "2e64e42375474bdcfb935b50ba74c8c5ea766a5c7bb8737d564a40ce96e31a32",
+      "cutId": "9043debfaed2e16848034fe15de98c7ab2a9d10e09c8c2258859888acb13f1db",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

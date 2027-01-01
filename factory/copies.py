@@ -8,6 +8,20 @@ from .base import area_map, layout
 ROOT = Path(__file__).resolve().parents[1]
 PLANNING = ("planning/briefs", "planning/intake")    # code of factory/briefs that the old names there lead to
 PARTS = ("build/orchestration", "build/landing", "build/observability", "build/publication")    # with the schemas and event kinds beside the code
+RUNTIME_FILES = ("core/orchestration/cycle_decision.py",)
+
+
+def runtime_sources(root):
+    """Runtime files outside factory/ that copied tools or scripts load directly."""
+    sources = []
+    for rel in RUNTIME_FILES:
+        path = root / rel
+        if not path.exists() and not path.is_symlink():
+            continue
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"missing or indirect runtime source: {rel}")
+        sources.append(path)
+    return sources
 
 
 def base_sources(root):
@@ -65,6 +79,7 @@ def bring(root) -> None:
         sources.append(rule)
     sources.extend(p for place in PLANNING for p in (ROOT / place).glob("*.py") if not p.name.startswith("test_"))
     sources.extend(p for part in PARTS for p in sorted((ROOT / part).rglob("*")) if p.suffix in (".py", ".json", ".toml") and not p.name.startswith("test_"))
+    sources.extend(runtime_sources(ROOT))
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))

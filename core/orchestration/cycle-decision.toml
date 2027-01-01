@@ -1,0 +1,22 @@
+# Public contract for reusable end-of-cycle decisions. Returns data only; host dispatches effects.
+schema = "itl-interface/v1"
+id = "cycle-decision/v1"
+summary = "Decide what follows a completed cycle from explicit observations and policy settings. Returns data only."
+operations = ["evaluate"]
+
+[settings.limit]
+type = "integer"
+summary = "Consecutive unanswered cycles permitted before stopping."
+default = 3
+minimum = 1
+
+[settings.idle_unwatched]
+type = "string"
+summary = "Disposition when an idle cycle receives no watcher verdict."
+default = "attention"
+choices = ["attention", "end", "continue"]
+
+[settings.stop_on_unavailable]
+type = "boolean"
+summary = "Whether an unavailable watcher stops immediately for attention even after a commit."
+default = false
