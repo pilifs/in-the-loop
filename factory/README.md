@@ -599,6 +599,14 @@ loads first in turn. Both launchers must keep the original help order, exit stat
 A stand-in supplies the same quick selection and replay result. A streaming command receives
 an interrupt and, on a separate start, a kill signal. The standalone dispatcher keeps its own table.
 
+#### Rehearse the rule move
+
+Run `python3 factory/services/rehearse_move.py factory/deprecations --rev REV --json` with
+the parent or the moving commit. The [comparison](services/rehearse_rules.py) checks that
+[one rules folder](../build/checks/deprecations/) holds the same files and decisions. It uses
+identical caller edits to compare findings, gaps and the number of callers checked. A second
+copy must stop admission. Test the next public repair with both isolated checkers.
+
 #### Rehearse the checks move
 
 Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the

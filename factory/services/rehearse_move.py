@@ -1,5 +1,6 @@
 """Rehearse the move of one folder to its planned place, in a disposable copy (restructure.md#before-a-move).
 
+  python3 factory/services/rehearse_move.py factory/deprecations [--rev REV] [--json]
   python3 factory/services/rehearse_move.py factory/commands [--rev REV] [--json]
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py planning/briefs|planning/intake [--rev REV] [--json]
@@ -18,6 +19,7 @@ Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For planning/briefs and planning/intake, move only the files of factory/briefs that the table sends there.
 For briefs, move no file. Try the cutover of the inbox and of new definitions, and the way back, on a made-up checkout.
+For factory/deprecations, compare policy bytes and decisions on the same caller changes.
 For factory/commands, compare registrations, launchers, a stand-in selection and interrupted calls.
 For lib/tools, try the launchers in scratch or check the actual moving commit.
 Start a made-up test, its child and the help of every launcher.
@@ -47,14 +49,14 @@ from factory import dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
-from factory.services import rehearse_checks, rehearse_commands
+from factory.services import rehearse_checks, rehearse_commands, rehearse_rules
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
 COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
           *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake")
-RULES = "factory/deprecations"
+RULES = rehearse_rules.OLD
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 
 # Each question runs in a process of its own, with the code of one copy and a checkout to look at.
@@ -163,7 +165,10 @@ def commit(root: Path, message: str) -> str:
 
 def closed(root: Path) -> set[str]:
     """Modules that a rule keeps inside their folder. An old name for one, left outside the new folder, would open it again."""
-    rules = [json.loads((root / path).read_text()) for path in git(root, "ls-files", RULES).splitlines()]
+    homes = [p for p in layout.places(RULES) if (root / p).is_dir()]
+    if len(homes) > 1:
+        raise ValueError("two rule folders")
+    rules = [json.loads((root / path).read_text()) for home in homes for path in git(root, "ls-files", home).splitlines()]
     return {path for rule in rules if rule["mode"] == "visibility" for path in rule["targets"].get("files", ())}
 
 
@@ -302,13 +307,13 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     place = layout.PLANNED.get(folder)
     if folder in ("planning/briefs", "planning/intake"):
         folder, place = "factory/briefs", folder
-    if not place or folder.endswith(".py") or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
+    if not place or folder.endswith(".py") or folder != "lib/tools" and not folder.startswith("factory/"):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
         rev = git(ROOT, "rev-parse", "--verify", rev + "^{commit}")
         marker = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py",
-                  rehearse_commands.OLD: "catalog.py"}.get(folder)
+                  rehearse_commands.OLD: "catalog.py", RULES: "doc-links-short-name.json"}.get(folder)
         candidate = bool(marker and git(ROOT, "ls-tree", rev, "--", f"{place}/{marker}"))
         prior = git(ROOT, "rev-parse", rev + "^") if candidate else rev
         if candidate and git(ROOT, "ls-tree", prior, "--", f"{place}/{marker}"):
@@ -381,6 +386,8 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             checks["the catalogue is tracked"] = f"{place}/catalog.py" in tracked
             checks.update(rehearse_commands.checks(ask, before, after, sorted(Path(path).stem for path in names)))
             todo += ["factory/__main__.py", "build/__main__.py", "build/commands/catalog.py"]
+        if folder == RULES:
+            checks.update(rehearse_rules.checks(before, after, base, moved))
         if folder.startswith("factory/"):
             from factory.operational import revision
             from factory.services import rehearse_engine_host as host

@@ -46,6 +46,12 @@ def bring(root) -> None:
         if entry.resolve() != entry or not entry.is_file():
             raise ValueError("missing or indirect build entry point")
         sources.append(entry)
+    # The decisions used to come along with the factory tree. Copy only their records.
+    rules = ROOT / layout.planned("factory/deprecations")
+    for rule in sorted(rules.glob("*.json")):
+        if rule.resolve() != rule or not rule.is_file():
+            raise ValueError(f"missing or indirect rule: {rule.relative_to(ROOT)}")
+        sources.append(rule)
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))

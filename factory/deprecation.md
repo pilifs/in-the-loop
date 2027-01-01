@@ -15,12 +15,12 @@ Use `--full` for all lines or `--json` for the revision, rules, caller locations
 
 **For Factory commands, use `load("factory.older.doc_links").anchors`.** The short Python name is closed
 to new uses in those commands. The script `python3 llm-dlc/tools/doc_links.py` remains supported.
-The [queue launcher](deprecations/queue-operations.json) is under observation. Its `next`, `hold` and
+The [queue launcher](../build/checks/deprecations/queue-operations.json) is under observation. Its `next`, `hold` and
 `resume` calls can stay. Adding an operation produces advice. Changing a reason on `hold` is fine.
 For the checker itself, import `build.libs.deprecation` and use `explain`, `callers`, `local` or `check`.
-The [implementation modules](deprecations/deprecation-internals.json) are private.
+The [implementation modules](../build/checks/deprecations/deprecation-internals.json) are private.
 
-The [short-name rule](deprecations/doc-links-short-name.json) and the queue warning cover both
+The [short-name rule](../build/checks/deprecations/doc-links-short-name.json) and the queue warning cover both
 `factory/commands/` and `build/commands/`, including nested adapters. The loader can move independently
 of its callers. A command in either folder may use either helper package during the migration.
 Changing the helper import alone leaves the count unchanged for the same call in the same definition.
@@ -28,9 +28,9 @@ Moving a call to a new file still creates a new use.
 
 ## Record one decision
 
-Add one JSON file in [deprecations](deprecations/) through normal review. Start with `warn`, inspect actual
+Add one JSON file in [deprecations](../build/checks/deprecations/) through normal review. Start with `warn`, inspect actual
 callers and run the replacement and compatibility tests. Change to `no-new-uses` once the detector can
-distinguish what should stay. The [short-name rule](deprecations/doc-links-short-name.json) is a working example.
+distinguish what should stay. The [short-name rule](../build/checks/deprecations/doc-links-short-name.json) is a working example.
 
 | Field | Meaning |
 | --- | --- |

@@ -83,7 +83,7 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](build/libs/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | A3.1 | Done | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | `4c627249e2c9` and `b399862724ca` · on the line via `231fde77ea6c` · run `ef4fa983bf894920aede258b18ffed6b` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged |
-| H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · [shared helpers](build/libs/README.md) first |
+| H1 | Done | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · [shared helpers](build/libs/README.md), checks and commands moved · Factory remains the default · H1.3.6 is separate |
 | H1.1 | Done | M1 | [Adopt two existing Python checks](#build) as named script targets. Compare their plans and results with the current commands. Keep the five required preflight checks unchanged. | `4dfe072e8bf1` · Pair LAB and la-r, `lab-q267` · [`guides` and `retired`](factory/scripts.md#two-checks-of-the-files-here) · one [definition](lib/tools/script_targets.py) for both routes, and a [runner](factory/services/file_checks.py) that can't publish · [tests](factory/test_scripts.py) · [replay](replays/checkpoint-scripts/made-up-file-checks.json) |
 | H1.2 | Done | M1, N1 | Choose the checkout root, command loader and check imports. Rehearse both import orders in [disposable copies](#one-name-for-each-build-module). Move nothing. | MAT · Q273 landed as `cfe6e0366a1e` · trial on `a8788af60a2a` compared 39 check modules and 133 command entries |
 | H1.3 | Done | H1.2 | [Prepare readers](#readers-before-the-first-build-move) for both layouts. Rehearse the actual forwards, isolated copies, service handover and admission. Move nothing. | H1.3.1 to H1.3.5 done on the line (`16adf3b73d09`, `12c2ea26a87c`, `b8e6cb1581eb`, `6223c73e17fe`, `3d609942ae`); H1.3.6 remains Ready; keep startup independent of the new paths until H1.4 |
@@ -98,7 +98,7 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | H1.6 | Done | H1.5, H1.1, H1.3.5 | Move only [lib/tools](lib/tools/) to `build/checks/`. Keep script entry points and [one module per check](#one-name-for-each-build-module). | MAT and ma-r · Q275 · `246300e1ac21` · [checks](build/checks/) and [rehearsal](factory/README.md#rehearse-the-checks-move) · [judging tools](llm-dlc/tools/promotion.py) include both paths |
 | H1.7 | Done | H1.6 | Prepare command support in `build/commands/`. Give the [runner](build/commands/run.py), [loader](build/commands/areas.py), [words](build/commands/words.py) and [call recorder](build/commands/calls.py) one implementation each and retain their old imports. Keep the adapters in place. | MAT and ma-r · Q301 · `ae732c6bc16b` · one table, one call record and unchanged help through Factory |
 | H1.8 | Done | H1.7 | Move only [factory/commands](factory/commands/) into the prepared `build/commands/`. Compare [both entry points](#one-name-for-each-build-module) before a default changes. | MAT and ma-r · Q276 · [rehearsal](factory/README.md#rehearse-the-command-move) · retained `python3 factory` and the standalone dispatcher |
-| H1.9 | Ready | H1.8 | Move only [factory/deprecations](factory/deprecations/) to `build/checks/deprecations/`. Compare policy digests, findings and coverage on both sides of the move. | MAT and ma-r · Q302 · require exactly one rules folder and verify the next admission before closing H1 |
+| H1.9 | Done | H1.8 | Move only `factory/deprecations` to `build/checks/deprecations/`. Compare policy digests, findings and coverage on both sides of the move. | MAT and ma-r · Q302 · [one rules folder](build/checks/deprecations/) · [next admission](factory/README.md#rehearse-the-rule-move) |
 | H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
 | R1 | Waiting | A3, H2, M2, H1.1 | Account for remaining callers. Retire obsolete paths individually. Verify [historical references](#paths-with-continuing-obligations) after removing a forwarder and record any permanent compatibility routes. | Unassigned |
 
@@ -312,7 +312,7 @@ default on any difference.
 #### Readers before the first build move
 
 **H1.5.** The 19 public modules in `factory/base` forward to [the shared helpers](build/libs/README.md).
-The three private modules have no old imports. The [visibility rule](factory/deprecations/deprecation-internals.json)
+The three private modules have no old imports. The [visibility rule](build/checks/deprecations/deprecation-internals.json)
 still lives with the other rules. Both orders of import must produce one module per file.
 Factory re-exports the checkout root defined in [the path initializer](build/__init__.py).
 To undo the move, restore the package, visibility paths and root definition together.
@@ -992,7 +992,7 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
 - **Teach readers first.** Land dual-layout support in the [writer](factory/landing/writer_checks.py),
   [resolver](build/libs/dependencies.py), [area map](build/libs/area_map.py), import checks, tests,
   guide readers and service restart lists before relocating their inputs. The admitted writer materializes
-  `factory/base/` in isolation and reads `factory/deprecations/`. Exercise a permitted repair, a new prohibited
+  `build/libs/` in isolation and reads `build/checks/deprecations/`. Exercise a permitted repair, a new prohibited
   use, a partial commit, a stale merge and the next admission after the move. Check restart after changing
   just a manifest as well as after changing code.
 - **Rehearse.** Run `python3 factory/services/rehearse_move.py FOLDER` for a Python folder that moves whole. Leave no old name for a
