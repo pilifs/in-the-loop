@@ -9,8 +9,8 @@ import json
 from factory.base.refs import encoded, OID
 from git_objects import git_blob_id
 from records import layout, spec_digest
-from . import database, source
-from .project import JOB, SHA, _match, _when
+from factory.operational import database, source
+from factory.operational.project import JOB, SHA, _match, _when
 
 VERSION = {"jobs": "job_versions", "results": "result_versions"}
 KINDS = {"jobs": "jobs", "results": "results", "job_versions": "jobs", "result_versions": "results"}

@@ -8,7 +8,7 @@ import sys
 import time
 
 from factory import ROOT
-from . import database, pairs, pairs_checkpoint, pairs_policy as policy, pairs_wire
+from factory.operational import database, pairs, pairs_checkpoint, pairs_policy as policy, pairs_wire
 
 PERIOD = 15
 BUDGET = 10

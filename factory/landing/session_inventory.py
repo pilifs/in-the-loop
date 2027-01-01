@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 import re
 
-from .session_work import CLIENTS
+from factory.landing.session_work import CLIENTS
 
 LAYOUTS = ("traces", "changes-traces", "llm-dlc-traces")
 BINDINGS = ("trailers", "commits", "jobs")

@@ -6,7 +6,7 @@ import hashlib
 from itertools import zip_longest
 import sqlite3
 
-from . import activity_events, admissions, catalog, database, disclosure, project, source
+from factory.operational import activity_events, admissions, catalog, database, disclosure, project, source
 
 TABLES = tuple(table for table in database.TABLES if table != "metadata")
 

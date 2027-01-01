@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from . import attempt_history, database, disclosure, local, local_views as views, project, query, source
+from factory.operational import attempt_history, database, disclosure, local, local_views as views, project, query, source
 
 MAX_NEEDS = 100
 

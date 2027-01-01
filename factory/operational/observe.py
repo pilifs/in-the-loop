@@ -15,7 +15,7 @@ import uuid
 
 from factory import ROOT
 from factory.base.refs import OID
-from . import database
+from factory.operational import database
 
 REASONS = frozenset("""
     uncommitted invalid unschedulable blocked held waiting deferred queued running finished
@@ -44,7 +44,7 @@ def pipeline(root: Path):
 @contextmanager
 def _attempts(state):
     """Read only checked local metadata, retaining the ordinary Attempt.state() liveness test."""
-    from . import attempt_history as history
+    from factory.operational import attempt_history as history
 
     with history._base(state) as (base, path):
         def read(_state, job):
@@ -62,7 +62,7 @@ def _view(root, heads, at, sides, last, *, briefing, order=None):
         jobs = pipeline(root)
         reference = briefing and sides is None
         if order is not None and not reference:
-            from . import job_order
+            from factory.operational import job_order
             if not job_order.available(jobs):
                 order = None
         if briefing:

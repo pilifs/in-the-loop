@@ -4,7 +4,7 @@ import os
 
 from factory.base.refs import OID, encoded
 from git_objects import git_blob_id
-from . import database, project
+from factory.operational import database, project
 
 
 class Order:

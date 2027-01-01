@@ -10,7 +10,7 @@ from factory.base.refs import key
 from factory.rules import watcher_gates as rules
 from factory.rules import watcher_gate_holds as holds
 from factory.rules.watcher_gates import Refusal, require
-from . import watcher_gate_git as git, watcher_gate_paths as paths
+from factory.services import watcher_gate_git as git, watcher_gate_paths as paths
 
 
 class Evidence(Protocol):

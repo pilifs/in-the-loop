@@ -80,7 +80,7 @@ def example():
 
 def pin(x, objects):
     """Invent matching facts for one immutable test graph, before changing one condition."""
-    from .watcher_gate_git import coverage
+    from factory.services.watcher_gate_git import coverage
     p, facts = x.proposal, x.facts
     added, touched = coverage(p, objects)
     for name in ("members", "verdict"):

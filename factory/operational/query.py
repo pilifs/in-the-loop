@@ -6,7 +6,7 @@ import re
 import time
 
 from factory.base.refs import key
-from . import catalog, database, disclosure, project, revision, source
+from factory.operational import catalog, database, disclosure, project, revision, source
 
 MAX_PAGE = 100
 TOTAL_LIMIT = 512  # Bound policy work even if the underlying inventory grows.
@@ -150,10 +150,10 @@ def _snapshot(db, repo, policy, result, question, after, job, open_only, limit, 
             result["catalog"] = "available" if stats else "unread"
         if question == "status":
             if database.has_local(db):
-                from . import local
+                from factory.operational import local
                 result["local"] = local.summary(db, root, repo, cfg)
             if database.has_briefing(db):
-                from . import briefing
+                from factory.operational import briefing
                 result["briefing"] = briefing.summary(db, repo, root, policy.restricted)
             result["writer_version"] = version
             result["catalog_counts"] = ({k: stats[k] for k in ("jobs", "results", "dependencies", "conflicts",

@@ -199,7 +199,7 @@ def transitions(root: Path, saved: dict | None, head: dict, *, canonical=False, 
                     selected.append((_position(repo, base, journal, line, row), event if row.kind in selected_kinds else None))
             deltas = {}
             if descriptors:
-                from . import admissions
+                from factory.operational import admissions
 
                 if journal != head["journal"] and not authority.ancestor(journal, head["journal"]):
                     raise Gap("journal-diverged")
