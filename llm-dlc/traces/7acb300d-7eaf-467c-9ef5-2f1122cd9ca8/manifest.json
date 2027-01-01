@@ -13,26 +13,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T17:47:36Z",
-  "duration_seconds": 466624,
+  "ended": "2027-01-01T17:48:33Z",
+  "duration_seconds": 466681,
   "stats": {
     "turns": 5,
-    "api_calls": 1132,
-    "tool_calls": 1632,
-    "tool_errors": 138,
+    "api_calls": 1135,
+    "tool_calls": 1635,
+    "tool_errors": 139,
     "compactions": 10,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 10747371,
-      "output_tokens": 1893010,
-      "cache_read_input_tokens": 287256071,
+      "input_tokens": 10755860,
+      "output_tokens": 1896183,
+      "cache_read_input_tokens": 287770684,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 681,
+    "Bash": 683,
     "Read": 582,
-    "Edit": 166,
+    "Edit": 167,
     "Write": 84,
     "update_steps": 68,
     "manage_task": 50,
@@ -254,24 +254,24 @@
     {
       "index": 10,
       "started": "2027-01-01T17:31:39Z",
-      "ended": "2027-01-01T17:47:36Z",
+      "ended": "2027-01-01T17:48:33Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 195184,
-        "output_tokens": 37793,
-        "cache_read_input_tokens": 3498709,
+        "input_tokens": 203673,
+        "output_tokens": 40966,
+        "cache_read_input_tokens": 4013322,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 171740
+      "peak_context_tokens": 175622
     }
   ],
   "log": {
-    "sha256": "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141",
-    "bytes": 13184139,
-    "lines": 3001,
+    "sha256": "a18193570524d2545f4e195d85d55021b75570bbadc1657956f0ad6942c029ef",
+    "bytes": 13191762,
+    "lines": 3007,
     "gzip_bytes": null,
-    "cutId": "803ba3a7e87cb7ece2d9505040d315aa08966c0cb468d7c1d6ac7f62edd8ec08",
+    "cutId": "d9a3ca2c3a5789657b28545ac4d67082d2d8accea50440470665da9283eee5cb",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -428,6 +428,14 @@
       "summary": "Fix held-replacement resolve gate, replace slow test, and sync restructure.md",
       "body": "Record post-handoff escape esc-8fc2d2d0e92549399ce53c6307338abf and priority-hold strategy, fix jobs/pipeline.py::cmd_resolve to check priority holds across all original requesters before removing superseded entries, replace the 14.6 s subprocess test in jobs/test_view.py with in-process unit PriorityHoldDecisions and @cost(\"tool\") PriorityHoldCli, and reconcile restructure.md with develop c4064e83888b.",
       "log_sha256": "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141"
+    },
+    {
+      "change_id": "ypwkrvlzzwpprunwnkpxzzkruyutykzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record fix revision for esc-8fc2d2d0e92549399ce53c6307338abf",
+      "body": "Record fix commit 4e9870bc7991bf2a7b8b7cc27de9a98cf53cb9b7 in llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json.",
+      "log_sha256": "a18193570524d2545f4e195d85d55021b75570bbadc1657956f0ad6942c029ef"
     }
   ],
   "logs": {
@@ -590,6 +598,15 @@
       "lines": 3001,
       "gzip_bytes": null,
       "cutId": "803ba3a7e87cb7ece2d9505040d315aa08966c0cb468d7c1d6ac7f62edd8ec08",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "a18193570524d2545f4e195d85d55021b75570bbadc1657956f0ad6942c029ef": {
+      "url": null,
+      "bytes": 13191762,
+      "lines": 3007,
+      "gzip_bytes": null,
+      "cutId": "d9a3ca2c3a5789657b28545ac4d67082d2d8accea50440470665da9283eee5cb",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
