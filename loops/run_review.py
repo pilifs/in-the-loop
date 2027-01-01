@@ -1,4 +1,4 @@
-"""Compatibility entry for projects/run_review.py."""
+"""Moved to projects/run_review.py. This file keeps the old name working."""
 from importlib import import_module
 from pathlib import Path
 import sys

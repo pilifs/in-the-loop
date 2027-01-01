@@ -17,6 +17,14 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "A known launcher use remains visible with no verb or only flags. A computed operation stays advisory.",
+      "tests": ["replay:deprecations:made-up/engine-tool"],
+      "rule": "build/libs/deprecation.py::compare",
+      "origin": "synthetic",
+      "expected": "The target is literal in every call. Only a variable in the first operation position prevents determining whether it names a new operation."
+    },
+    {
+      "strategy": "replay",
       "claim": "A command and its loader may move independently without losing the short-name restriction.",
       "tests": ["replay:deprecations:made-up/build-loaders"],
       "rule": "factory/base/deprecation.py::compare",

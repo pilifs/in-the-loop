@@ -1,4 +1,4 @@
-"""Keep the original import and its module identity while run records stay here."""
+"""Moved to projects/pelican-swarm-benchmark/runs/pelican_runs.py. This file keeps the old name working."""
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import sys

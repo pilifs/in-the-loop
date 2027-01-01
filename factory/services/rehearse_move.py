@@ -53,7 +53,9 @@ from factory.services import rehearse_checks, rehearse_commands, rehearse_rules
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
-COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
+COPIED = (".gitignore", ".itl", "engine/README.md", "engine/python", "core/engine/README.md", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
+          "loops/plugin_review.py", "loops/review_cases.py", "loops/run_html.py", "loops/run_review.py",
+          "projects/README.md", "projects/plugin_review.py", "projects/review_cases.py", "projects/run_html.py", "projects/run_review.py",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
           *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake",
           "projects/java-proof-workflow/workloads")

@@ -38,6 +38,7 @@ elif __name__ == "plugin_review" and Path(__file__).parent.name == "projects":
 
 
 INTERFACE = "loop-review/v1"
+__all__ = ["ADAPTERS", "INTERFACE", "MOVED", "OWN", "Adapter", "answer", "compare", "implementations", "main", "replay", "saved_call"]
 # This application, which every request goes through. The engine counts at its place before the move and after it.
 OWN = {"loops/plugin_review.py", "projects/plugin_review.py", "projects/__init__.py",
        "engine/python/itl_plugins.py", "core/engine/python/itl_plugins.py"}

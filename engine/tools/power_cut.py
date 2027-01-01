@@ -1,4 +1,4 @@
-"""Compatibility route for core/engine/tools/power_cut.py."""
+"""Moved to core/engine/tools/power_cut.py. This file keeps the old name working."""
 from pathlib import Path
 import runpy
 import sys

@@ -10,6 +10,19 @@ The records it reads and writes are where they have always been, under [`verific
 
 For a missing dependency, start with [readiness](#setup-a-running-case-asks-for).
 
+## Interface and dependencies
+
+The [pipeline](pipeline.py) owns [scheduling](scheduling.py), [sandboxed execution](sandbox.py),
+[receipt collection](records.py) and [job status](lifecycle.py). Job files and receipts stay under
+`verification/jobs/` and `verification/results/`. [Workload services](workload_services.py) expose
+`Services` and `JobServices` to [generic jobs](workloads/generic.py) and the
+[Java workflow](../projects/java-proof-workflow/workloads/verification.py).
+The runner retains resource limits, fetch permissions and receipt approval.
+Generic jobs use Python 3.11 or later, Git and the configured isolation tools.
+See [format tests](test_formats.py) and [workload checks](test_workloads.py).
+
+## Pipeline files
+
 | File | What it is |
 |---|---|
 | [`pipeline.py`](pipeline.py) | the one implementation of admission, claiming, execution, collection and reporting, and every command. It was `verification/pipeline.py` until 2026-11-27, and that path is still an entry point that runs this file, so every command a job, a hook or a note names keeps working |

@@ -1,4 +1,4 @@
-"""Compatibility route for core/engine/work/ledger_oracle.py."""
+"""Moved to core/engine/work/ledger_oracle.py. This file keeps the old name working."""
 from pathlib import Path
 import runpy
 import sys

@@ -18,6 +18,15 @@ A rule turns an explicit input and one history's state into a decision and zero 
 The same rule runs when the history is replayed or forked.
 The Python factory remains authoritative.
 
+## Interface and dependencies
+
+`core/engine/` owns the [Cargo workspace](Cargo.toml), the [installed CLI](cli/README.md) and the exported
+[Python clients](python/README.md). The minimal `itl-engine` and `itl-sha` crates stay independent of host policy,
+planning, projects and external dependencies beyond the optional `serde` features declared in [rust_borders.py](../../factory/rust_borders.py).
+Runtime Git, `jj`, filesystem and provider hooks live in the optional adapter and CLI crates. Build and test with
+Rust 1.89 or later using `cargo test --manifest-path core/engine/Cargo.toml --locked`.
+See [guide.md](guide.md) to pick an entry point.
+
 ## Try it
 
 For a small Rust example [check the dependency graph](#check-the-graph-example).

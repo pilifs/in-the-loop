@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 from .base import operation_callers
-from .base.area_map import AREAS, BARE, FOLDERS, FORWARDS, MOVED, PACKAGES, PREFIXES, RECURSIVE, module, owner
+from .base.area_map import AREAS, BARE, FOLDERS, FORWARDS, MOVED, PACKAGES, PREFIXES, RECURSIVE, host_destination, module, owner
 from .base.area_map import FLAT as FLAT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +53,7 @@ def _forwards(root: Path, sources=None) -> dict[Path, str]:
             header = source.readline()
             if header.startswith("#!"):
                 header = source.readline()
-        if target := MOVED.match(header):
+        if (target := MOVED.match(header)) and host_destination(target[1]):
             found[path] = _named(target[1])
     return found
 

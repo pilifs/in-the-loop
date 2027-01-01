@@ -1,4 +1,4 @@
-"""Compatibility route for core/engine/tools/inbox_lab/pipeline.py."""
+"""Moved to core/engine/tools/inbox_lab/pipeline.py. This file keeps the old name working."""
 from pathlib import Path
 import runpy
 import sys

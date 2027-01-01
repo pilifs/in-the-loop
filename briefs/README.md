@@ -11,6 +11,16 @@ Write a Markdown brief. Drop it in `planning/inbox/manual/` in the **default wat
 | `/run-status sample` | See the phase, execution legs, job waits and next decision |
 | `/briefs completed` | Look up earlier work, including archived entries |
 
+## Interface and dependencies
+
+Existing definitions and reviewed attachments live in `briefs/accepted/` and `briefs/artifacts/`.
+Use [the path rules](../build/libs/brief_paths.py) for new definitions and the local
+`planning/inbox/manual/` and `planning/inbox/auto/` folders.
+[Authoring](../planning/briefs/brief_authoring.py) and [parsing](../planning/briefs/durable_brief.py)
+prepare the text for [intake](../planning/intake/brief_intake.py) and [delivery](../planning/intake/intake_delivery.py).
+A preview leaves the checkout alone. Admission commits the reviewed bytes and attachment paths under
+queue ownership. See [the path checks](../factory/test_brief_paths.py).
+
 ## Plan a product change
 
 To plan one bounded product outcome, start with the [planner’s handoff](../llm-dlc/loops/product-planning-handoff-v2.md).

@@ -17,6 +17,16 @@ To [explain what agents did](turns.md) under different clients, run `itl python 
 
 To [read approved Claude Code or Codex records without hooks](sessions.md), run `itl python --sessions .`.
 
+## Interface and dependencies
+
+The installed `itl python` command exports [the analysis client](itl.py), [events](events.md),
+[inference](inference.md), [plugins](../cli/README.md#see-which-plugins-a-repository-exposes),
+[turns](turns.md), [sessions](sessions.md) and [work](../work/README.md).
+The clients use Python 3.11 or later and the standard library. Commands that invoke the CLI need
+`itl` on `PATH`. The plugin, turn and inference readers also work offline.
+See [the plugin tests](test_plugins.py) and [the CLI adoption suite](../cli/tests/adoption.rs).
+Existing callers can still use the compatibility modules in `engine/python/`.
+
 ## Try a review without a project or provider
 
 ```python

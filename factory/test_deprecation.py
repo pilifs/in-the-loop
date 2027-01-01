@@ -201,6 +201,53 @@ class Decisions(unittest.TestCase):
         for cold in (False, True):
             self.assertFalse(d.compare(old, new, {"scripts/two"}, cold=cold)["ok"])
 
+    def test_core_and_projects_forwarders_are_recognized_and_checked(self):
+        root = Path(__file__).resolve().parents[1]
+        folder = "build/checks/deprecations"
+        base = {
+            "engine/python/itl.py": '"""Moved to core/engine/python/itl.py."""\n',
+            "core/engine/python/itl.py": "",
+            "jobs/jdk.py": '"""Moved to projects/java-proof-workflow/workloads/jdk.py."""\n',
+            "projects/java-proof-workflow/workloads/jdk.py": "",
+            "core/engine/README.md": "",
+            "core/engine/python/README.md": "",
+            "loops/run_review.py": '"""Moved to projects/run_review.py."""\n',
+            "projects/run_review.py": "",
+            "projects/README.md": "",
+            "loops/pelican-swarm-benchmark/art.py": '"""Moved to projects/pelican-swarm-benchmark/art.py."""\n',
+            "projects/pelican-swarm-benchmark/art.py": "",
+            "build/libs/area_map.py": (root / "build/libs/area_map.py").read_text(),
+        }
+        # Exercise the shipped rules, including their caller scopes and real target lists.
+        for name in ("engine-legacy-tree", "engine-python-old-imports", "loops-shared-review-old-paths",
+                     "llm-dlc-tools-moved-forwarders"):
+            path = f"{folder}/{name}.json"
+            base[path] = (root / path).read_text()
+            for target in json.loads(base[path])["targets"].get("files", []):
+                base.setdefault(target, "")
+        snap = d.snapshot("moved", base)
+        self.assertEqual(snap.moves["engine/python/itl.py"], "core/engine/python/itl.py")
+        self.assertEqual(snap.moves["loops/run_review.py"], "projects/run_review.py")
+        launcher = d.lookup(snap, "jobs/jdk.py")
+        self.assertEqual((launcher["area"], launcher["forwarding"]),
+                         ("base", "projects/java-proof-workflow/workloads/jdk.py"))
+        self.assertEqual(d.lookup(snap, "loops/pelican-swarm-benchmark/art.py")["forwarding"],
+                         "projects/pelican-swarm-benchmark/art.py")
+        self.assertFalse(d.replay(base, base | {"engine/extra.py": ""})["ok"])
+        warning = d.replay(base, base | {CALLER: "from engine.python import itl\n"})
+        self.assertTrue(warning["ok"])
+        self.assertEqual([r["rule"] for r in warning["findings"]], ["engine-python-old-imports"])
+        for text, rule in (("from loops import run_review", "loops-shared-review-old-paths"),
+                           ("import case_material", "llm-dlc-tools-moved-forwarders"),
+                           ('from build.commands.areas import tool\ntool("engine/python/itl.py")', "engine-legacy-tree")):
+            with self.subTest(text=text):
+                after = base | {"build/commands/client.py": text}
+                result = d.replay(base, after)
+                self.assertEqual([r["rule"] for r in result["findings"] if r["stop"]], [rule])
+                self.assertTrue(d.replay(after, after | {"build/commands/client.py": text + "\n"})["ok"])
+        self.assertTrue(d.replay(base, base | {CALLER: "from projects import run_review"})["ok"])
+        self.assertTrue(d.replay(base, base | {"factory/commands/test_compat.py": "from loops import run_review"})["ok"])
+
 
 class Pins(unittest.TestCase):
     @cost("tool")

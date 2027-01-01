@@ -52,13 +52,22 @@ AREAS = {
 }
 
 
-MOVED = re.compile(r'"""Moved to ((?:build|factory|planning)/[\w/]+)\.py\.')
-FORWARDS = ("llm-dlc/tools/", "factory/", "jobs/", "lib/tools/")    # a file that moved can leave its old name behind here
+MOVED = re.compile(r'"""Moved to ((?:build|core|factory|planning|projects)/[\w/-]+)\.py\.')
+FORWARDS = ("engine/", "factory/", "jobs/", "lib/tools/", "llm-dlc/tools/", "loops/")    # a file that moved can leave its old name behind here
 BARE = (FLAT, "jobs", "build/jobs", "lib/tools", "build/checks")
 PACKAGES = ("factory", "build", "planning")
 # Walk source roots only. In particular, verification/ also holds project records and job outputs.
 RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jobs", "lib/tools")
 PREFIXES = tuple(root + "/" for root in RECURSIVE)
+
+
+def host_destination(path):
+    """Only a move within the host replaces the old module in its dependency graph.
+
+    A launcher into a project (for instance jobs/jdk.py) still belongs to the host.
+    The deprecation reader also follows the destination beyond that boundary.
+    """
+    return path.partition("/")[0] in PACKAGES
 
 
 def owner(folder, folders):

@@ -77,7 +77,8 @@ def uses(tree, rule, selected, callers, gaps):
                 if not why or not tree.names.get(ref.spelling, set()).intersection(selected):
                     continue
             verb = policy.operation(rule, ref.operation)
-            if why or (ref.kind == "tool" and not verb and rule.get("interfaces")):
+            # A command with no verb (including flags only) is a known use of the launcher.
+            if why or (ref.dynamic_operation and rule.get("interfaces")):
                 gaps.append(dict(rule=rule["id"], path=path, line=ref.line, revision=tree.revision,
                                  reason=why or "unknown operation", spelling=ref.spelling,
                                  stop=rule["mode"] != "warn" and why in ("missing or non-regular destination", "circular module forwarding")))

@@ -6,6 +6,39 @@ import shlex
 from .. import run
 from ..base import area_map, layout
 
+__all__ = ["declarations", "describe", "documentation", "exports", "lines", "selections"]
+
+# Non-host areas outside area_map.FOLDERS whose interfaces are still discoverable from declarations.
+PRODUCT_OWNERS = (
+    ("core/engine", "engine"),
+    ("core/orchestration", "orchestration"),
+    ("projects/pelican-swarm-benchmark", "pelican"),
+    ("projects/discovery", "discovery"),
+    ("projects/java-proof-workflow", "java"),
+    ("projects", "projects"),
+    ("planning", "planning"),
+)
+LEGACY_PYTHON_ROOTS = ("engine", "loops")
+
+
+def _owner(folder):
+    mapped = area_map.owner(folder, area_map.FOLDERS)
+    if mapped:
+        return mapped, True
+    for prefix, name in PRODUCT_OWNERS:
+        if folder == prefix or folder.startswith(prefix + "/"):
+            return name, False
+    return None, False
+
+
+def _module_name(parent, stem, mapped):
+    if mapped or parent == area_map.FLAT:
+        return area_map.module(parent, stem)
+    parts = parent.split("/")
+    if all(part.isidentifier() for part in parts):
+        return ".".join(part for part in (*parts, "" if stem == "__init__" else stem) if part)
+    return "" if stem == "__init__" else stem
+
 
 def declarations(source):
     """Read the module's own introduction and explicit exports in a single parse."""
@@ -113,11 +146,14 @@ def describe(root, subject, scripts):
         return dict(data, kind="script", owner="Factory", path=path, plans=plans,
                     **documentation(root, [root / "factory/scripts.md"]))
     folder = file if file.is_dir() else file.parent
+    folder_rel = folder.relative_to(root).as_posix()
     pages = [parent / "README.md" for parent in (folder, *folder.parents) if root in parent.parents]
     if relative.parts[:2] == ("build", "commands"):
         pages.append(root / "factory/README.md")
-    data.update(path=path, owner=area_map.owner(folder.relative_to(root).as_posix(), area_map.FOLDERS),
-                **documentation(root, pages))
+    elif relative.parts[:2] in (("planning", "briefs"), ("planning", "intake")):
+        pages.append(root / "briefs/README.md")
+    owner, mapped = _owner(folder_rel)
+    data.update(path=path, owner=owner, **documentation(root, pages))
     if file.is_file() and (file.name == "component.toml" or file.suffix == ".py" and (folder / "component.toml").is_file()):
         choices = list(selections(root, relative))
         if choices:
@@ -138,13 +174,17 @@ def describe(root, subject, scripts):
     if file.is_dir():
         file /= "__init__.py"
     parent = file.parent.relative_to(root).as_posix()
-    if ((data["owner"] or parent == area_map.FLAT) and file.suffix == ".py" and file.is_file()
+    legacy = parent == area_map.FLAT or any(parent == top or parent.startswith(top + "/") for top in LEGACY_PYTHON_ROOTS)
+    if ((data["owner"] or legacy) and file.suffix == ".py" and file.is_file()
             and file.resolve() == file and file.stat().st_size <= 1_000_000):
         data.update(declarations(file.read_text(encoding="utf-8")))
         if parent == area_map.FLAT:
             data["owner"] = next((key for key, names in area_map.AREAS.items() if file.stem in names.split()), None)
+            mapped = bool(data["owner"])
         if data["owner"]:
-            data["module"] = area_map.module(parent, file.stem)
+            module = _module_name(parent, file.stem, mapped)
+            if module:
+                data["module"] = module
     return dict(data, kind="module" if data.get("module") else "path")
 
 

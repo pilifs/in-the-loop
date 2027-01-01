@@ -112,7 +112,7 @@ class Tree:
         area = area_map.owner(folder, self.folders)
         if area is None and folder != area_map.FLAT:
             return None
-        if path == "verification/pipeline.py" or path in self.moves:
+        if path == "verification/pipeline.py" or (path in self.moves and area_map.host_destination(self.moves[path])):
             return None
         name = area_map.module(folder, file[:-3])
         return self.flat.get(name, area) if name else None

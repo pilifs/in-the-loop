@@ -1,0 +1,62 @@
+{
+  "schema": "factory-deprecation/v1",
+  "id": "llm-dlc-tools-moved-forwarders",
+  "owner": "commands",
+  "targets": {
+    "files": [
+      "llm-dlc/tools/agent_client.py",
+      "llm-dlc/tools/brief_records.py",
+      "llm-dlc/tools/case_material.py",
+      "llm-dlc/tools/change_log.py",
+      "llm-dlc/tools/changes.py",
+      "llm-dlc/tools/conductor.py",
+      "llm-dlc/tools/dead_letter.py",
+      "llm-dlc/tools/durable_brief.py",
+      "llm-dlc/tools/earlier_work.py",
+      "llm-dlc/tools/event_demo.py",
+      "llm-dlc/tools/evidence_demo.py",
+      "llm-dlc/tools/finding_numbers.py",
+      "llm-dlc/tools/landing_timing.py",
+      "llm-dlc/tools/merge_resolution.py",
+      "llm-dlc/tools/projection_history.py",
+      "llm-dlc/tools/prune_workspaces.py",
+      "llm-dlc/tools/queue_history.py",
+      "llm-dlc/tools/queue_keeping.py",
+      "llm-dlc/tools/queue_state.py",
+      "llm-dlc/tools/rehearsal.py",
+      "llm-dlc/tools/rehearse_keeper.py",
+      "llm-dlc/tools/retired.py",
+      "llm-dlc/tools/session_costs.py",
+      "llm-dlc/tools/sync_commands/writer.py",
+      "llm-dlc/tools/tool_time.py",
+      "llm-dlc/tools/writer_attention.py",
+      "llm-dlc/tools/writer_effects.py",
+      "llm-dlc/tools/writer_ledger.py",
+      "llm-dlc/tools/writer_maintenance.py",
+      "llm-dlc/tools/writer_outputs.py",
+      "llm-dlc/tools/writer_runs.py",
+      "llm-dlc/tools/writer_service.py",
+      "llm-dlc/tools/writer_upcoming.py"
+    ]
+  },
+  "callers": {
+    "areas": [
+      "base",
+      "publish",
+      "clients",
+      "landing",
+      "jobs",
+      "proof",
+      "briefs",
+      "tests",
+      "viewer",
+      "recording",
+      "commands"
+    ]
+  },
+  "replacement": {
+    "procedure": "Import from the target package named in the file's Moved to header instead of the llm-dlc/tools/ compatibility forwarder."
+  },
+  "reason": "These modules moved out of llm-dlc/tools/ and have no detected direct production callers under their old names. Keep the forwarders for tests and historical commands until R1, and add no new production uses.",
+  "mode": "no-new-uses"
+}
