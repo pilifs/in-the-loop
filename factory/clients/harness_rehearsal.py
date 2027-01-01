@@ -367,7 +367,7 @@ def _rehearse(client, name):
             cleanup.callback(end_seen, attempt)
         found = rehearsal.settle(session)
         steps.append(found["state"])
-        if found["state"] == "running":  # the launcher and its client work on. Stop them as their host would have
+        if found["state"] == "running" and launcher:  # the launcher and its client work on. Stop them as their host would have
             blocked = blocked and refused(lambda: rehearsal.recover(session))
             os.kill(launcher["pid"], signal.SIGTERM)
             until(lambda: not in_use(rehearsal, session))

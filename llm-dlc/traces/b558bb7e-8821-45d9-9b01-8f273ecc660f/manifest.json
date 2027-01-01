@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T18:18:40.250Z",
-  "duration_seconds": 7462,
+  "ended": "2027-01-01T18:24:02.735Z",
+  "duration_seconds": 7784,
   "stats": {
     "turns": 15,
-    "api_calls": 143,
-    "tool_calls": 178,
+    "api_calls": 151,
+    "tool_calls": 187,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 565576,
     "usage": {
-      "input_tokens": 316,
-      "output_tokens": 198408,
-      "cache_read_input_tokens": 48056869,
-      "cache_creation_input_tokens": 730778
+      "input_tokens": 332,
+      "output_tokens": 211036,
+      "cache_read_input_tokens": 49822205,
+      "cache_creation_input_tokens": 753619
     }
   },
   "tools": {
-    "Bash": 176,
+    "Bash": 185,
     "Write": 2
   },
   "files_touched": [
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T18:18:40.250Z",
+      "ended": "2027-01-01T18:24:02.735Z",
       "turns": 0,
-      "api_calls": 17,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 30487,
-        "cache_read_input_tokens": 2811872,
-        "cache_creation_input_tokens": 188460
+        "input_tokens": 50,
+        "output_tokens": 43115,
+        "cache_read_input_tokens": 4577208,
+        "cache_creation_input_tokens": 211301
       },
-      "peak_context_tokens": 210011
+      "peak_context_tokens": 232852
     }
   ],
   "log": {
-    "sha256": "c4174794932254d9e61d7f7db340365c383c16e2f36de753e8e3fd1b9a35e8ee",
-    "bytes": 1856873,
-    "lines": 1449,
+    "sha256": "74a4b96bf90b21faf25d795c59ca32163cfab35147cc782351d9f4540a75cfdb",
+    "bytes": 1931041,
+    "lines": 1523,
     "gzip_bytes": null,
-    "cutId": "0ae431cb069b58227a0c311239bc3fea2a14c46b1d9c43ef92e5155e6c2bcded",
+    "cutId": "0b46e4b7ea41fa9f006e3954426e2a0e4d0648bf499d2fdb35154437045b91a0",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -156,6 +156,14 @@
       "summary": "Merge the line with the repaired launcher test",
       "body": "It has the repair of the test that runs the launcher with a made-up recording, and the move of two projects. No file needed a choice. The launcher's tests pass on the merged version in quick run a70b9b53b43243bbb9f7f99d7ca37c81.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c4174794932254d9e61d7f7db340365c383c16e2f36de753e8e3fd1b9a35e8ee"
+    },
+    {
+      "change_id": "lwwmvlzouulyyrwuqzoswxywuztvplnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give a rehearsed session's lock up outright",
+      "body": "The rehearsal had a second rare error. It runs several cases in threads, and a process that one thread starts has a copy of every open lock for a moment. So a session could count as in use although nobody was left. That only ever refused something, and the rehearsal alone uses this lock. No live launcher does.\n\nThe ledger now unlocks instead of only closing the file. If a launcher was given the lock, that happens once it has ended. In an experiment a free session counted as in use in most tries before, and never after. Over every case of Codex under load, 1 of 240 went wrong before and none of 480 after.\n\nA new test holds a copy of the lock and fails without the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "74a4b96bf90b21faf25d795c59ca32163cfab35147cc782351d9f4540a75cfdb"
     }
   ],
   "logs": {
@@ -246,6 +254,15 @@
       "lines": 1449,
       "gzip_bytes": null,
       "cutId": "0ae431cb069b58227a0c311239bc3fea2a14c46b1d9c43ef92e5155e6c2bcded",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "74a4b96bf90b21faf25d795c59ca32163cfab35147cc782351d9f4540a75cfdb": {
+      "url": null,
+      "bytes": 1931041,
+      "lines": 1523,
+      "gzip_bytes": null,
+      "cutId": "0b46e4b7ea41fa9f006e3954426e2a0e4d0648bf499d2fdb35154437045b91a0",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

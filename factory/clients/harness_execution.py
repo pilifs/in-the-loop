@@ -24,6 +24,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from contextlib import ExitStack
 from dataclasses import dataclass, field
+import fcntl
 from functools import wraps
 import json
 import os
@@ -291,7 +292,8 @@ class Rehearsal:
         ledger = self.ledger(session)
         with ExitStack() as held:
             try:
-                claim = held.enter_context(ledger.claim())
+                claim = held.enter_context(ledger.claim(passed_on=True))
+                held.callback(fcntl.flock, claim, fcntl.LOCK_UN)  # runs if no launcher was started, or once it has ended (Attempt.finish)
                 self._expect(session, thread)
                 intent = ledger.reserve(client=self.client, operation="resume" if thread else "fresh", thread=thread, prompt=prompt,
                                         decision=decision, state=self.state, turn=turn)

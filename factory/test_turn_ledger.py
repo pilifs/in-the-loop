@@ -109,7 +109,7 @@ class TheLedger(Disposable):
 
     def test_the_launcher_keeps_the_claim_after_its_host_has_gone(self):
         ledger = Ledger(self.base, "s")
-        with ledger.claim() as claim:
+        with ledger.claim(passed_on=True) as claim:
             with self.assertRaisesRegex(LedgerError, "is in use"), ledger.claim():
                 pass
             launcher = execution.Attempt(["/usr/bin/sleep", "30"], self.base, {}, claim)
@@ -117,6 +117,14 @@ class TheLedger(Disposable):
             pass
         os.killpg(launcher.process.pid, signal.SIGKILL)
         launcher.finish()
+        with ledger.claim():
+            pass
+
+    # guards: esc-1980461bca434515a03dd9b577f6b42c
+    def test_a_copy_of_the_lock_in_another_process_holds_nothing_once_it_is_given_up(self):
+        ledger = Ledger(self.base, "s")
+        with ledger.claim() as claim:
+            self.addCleanup(os.close, os.dup(claim))  # as a process that another thread is starting has it for a moment
         with ledger.claim():
             pass
 
