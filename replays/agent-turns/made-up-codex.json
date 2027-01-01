@@ -1,0 +1,313 @@
+{
+ "id": "made-up/codex",
+ "why": "Three attempts in one conversation. The second one lost its host in the middle of a command, and the third goes on. The clients count for the whole conversation, so what the lost attempt used is in the rise that the third one reports. Its own share and its cost stay unknown.",
+ "input": {
+  "client": "codex",
+  "attempts": [
+   {
+    "about": {
+     "session": "made-up-session",
+     "number": 1,
+     "attempt": "codex-attempt-1",
+     "turn": "made-up-turn-1",
+     "given": {
+      "prompt": {
+       "sha256": "80ee168a4cba4f0878a2c671384b9c4b1c55d947b188873e65646348b8f648d1"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": null,
+      "started": "2027-01-01T08:10:00Z"
+     }
+    },
+    "lines": [
+     "{\"type\": \"thread.started\", \"thread_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"turn.started\"}",
+     "{\"type\": \"item.started\", \"item\": {\"id\": \"item_0\", \"type\": \"command_execution\", \"command\": \"make page\", \"aggregated_output\": \"\", \"exit_code\": null, \"status\": \"in_progress\"}}",
+     "{\"type\": \"item.completed\", \"item\": {\"id\": \"item_0\", \"type\": \"command_execution\", \"command\": \"make page\", \"aggregated_output\": \"made-up output\", \"exit_code\": 0, \"status\": \"completed\"}}",
+     "{\"type\": \"item.started\", \"item\": {\"id\": \"item_1\", \"type\": \"command_execution\", \"command\": \"make check\", \"aggregated_output\": \"\", \"exit_code\": null, \"status\": \"in_progress\"}}",
+     "{\"type\": \"item.completed\", \"item\": {\"id\": \"item_1\", \"type\": \"command_execution\", \"command\": \"make check\", \"aggregated_output\": \"made-up output\", \"exit_code\": 2, \"status\": \"failed\"}}",
+     "{\"type\": \"item.completed\", \"item\": {\"id\": \"item_2\", \"type\": \"agent_message\", \"text\": \"The check fails.\"}}",
+     "{\"type\": \"turn.completed\", \"usage\": {\"input_tokens\": 1600, \"cached_input_tokens\": 600, \"cache_write_input_tokens\": 0, \"output_tokens\": 40, \"reasoning_output_tokens\": 10}}"
+    ],
+    "end": [
+     0,
+     "success"
+    ],
+    "usd": 0.012
+   },
+   {
+    "about": {
+     "session": "made-up-session",
+     "number": 2,
+     "attempt": "codex-attempt-2",
+     "turn": "made-up-turn-2",
+     "given": {
+      "prompt": {
+       "sha256": "b55cc2b8d87c34cc0b8c6ec32fea0c70475c03b12967922ab0e6ef98b6d6c3bc"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": "11111111-2222-4333-8444-555555555555",
+      "started": "2027-01-01T08:20:00Z"
+     }
+    },
+    "lines": [
+     "{\"type\": \"thread.started\", \"thread_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"turn.started\"}",
+     "{\"type\": \"item.completed\", \"item\": {\"id\": \"item_0\", \"type\": \"agent_message\", \"text\": \"I look at it again.\"}}",
+     "{\"type\": \"item.started\", \"item\": {\"id\": \"item_1\", \"type\": \"command_execution\", \"command\": \"make check\", \"aggregated_output\": \"\", \"exit_code\": null, \"status\": \"in_progress\"}}",
+     "{\"type\":\"item.comp"
+    ],
+    "end": null,
+    "usd": null
+   },
+   {
+    "about": {
+     "session": "made-up-session",
+     "number": 3,
+     "attempt": "codex-attempt-3",
+     "turn": "made-up-turn-2",
+     "given": {
+      "prompt": {
+       "sha256": "b55cc2b8d87c34cc0b8c6ec32fea0c70475c03b12967922ab0e6ef98b6d6c3bc"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": "11111111-2222-4333-8444-555555555555",
+      "started": "2027-01-01T08:30:00Z"
+     }
+    },
+    "lines": [
+     "{\"type\": \"thread.started\", \"thread_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"turn.started\"}",
+     "{\"type\": \"item.started\", \"item\": {\"id\": \"item_0\", \"type\": \"command_execution\", \"command\": \"make check\", \"aggregated_output\": \"\", \"exit_code\": null, \"status\": \"in_progress\"}}",
+     "{\"type\": \"item.completed\", \"item\": {\"id\": \"item_0\", \"type\": \"command_execution\", \"command\": \"make check\", \"aggregated_output\": \"made-up output\", \"exit_code\": 0, \"status\": \"completed\"}}",
+     "{\"type\": \"item.completed\", \"item\": {\"id\": \"item_1\", \"type\": \"agent_message\", \"text\": \"The check passes.\"}}",
+     "{\"type\": \"turn.completed\", \"usage\": {\"input_tokens\": 6100, \"cached_input_tokens\": 2600, \"cache_write_input_tokens\": 0, \"output_tokens\": 140, \"reasoning_output_tokens\": 30}}"
+    ],
+    "end": [
+     0,
+     "success"
+    ],
+    "usd": 0.02
+   }
+  ]
+ },
+ "answer": {
+  "schema": "itl-agent-turns/v1",
+  "attempts": [
+   {
+    "attempt": "codex-attempt-1",
+    "turn": "made-up-turn-1",
+    "client": "codex",
+    "session": "made-up-session",
+    "number": 1,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": null,
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": false,
+    "messages": 1,
+    "compactions": null,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "completed",
+      "exit": 0
+     },
+     {
+      "call": "2",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "failed",
+      "exit": 2
+     }
+    ],
+    "used": {
+     "tokens": {
+      "input": 1000,
+      "cache_read": 600,
+      "cache_write": 0,
+      "output": 40,
+      "reasoning": 10
+     },
+     "missing": [],
+     "covers": [
+      "codex-attempt-1"
+     ]
+    },
+    "cost": {
+     "usd": "0.012",
+     "basis": "estimate",
+     "covers": [
+      "codex-attempt-1"
+     ]
+    },
+    "cancelRequested": false,
+    "end": "confirmed",
+    "outcome": "answered",
+    "basis": "client",
+    "exit": 0,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [
+     "compaction"
+    ],
+    "partial": false,
+    "evidence": [],
+    "next": 11
+   },
+   {
+    "attempt": "codex-attempt-2",
+    "turn": "made-up-turn-2",
+    "client": "codex",
+    "session": "made-up-session",
+    "number": 2,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": "11111111-2222-4333-8444-555555555555",
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": true,
+    "messages": 1,
+    "compactions": null,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": null,
+      "exit": null
+     }
+    ],
+    "used": null,
+    "cost": null,
+    "cancelRequested": false,
+    "end": "interrupted",
+    "outcome": null,
+    "basis": null,
+    "exit": null,
+    "last": {
+     "kind": "ToolStarted",
+     "at": null
+    },
+    "notObserved": [
+     "compaction"
+    ],
+    "partial": false,
+    "evidence": [],
+    "next": 5
+   },
+   {
+    "attempt": "codex-attempt-3",
+    "turn": "made-up-turn-2",
+    "client": "codex",
+    "session": "made-up-session",
+    "number": 3,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": "11111111-2222-4333-8444-555555555555",
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": true,
+    "messages": 1,
+    "compactions": null,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "completed",
+      "exit": 0
+     }
+    ],
+    "used": {
+     "tokens": {
+      "input": 2500,
+      "cache_read": 2000,
+      "cache_write": 0,
+      "output": 100,
+      "reasoning": 20
+     },
+     "missing": [],
+     "covers": [
+      "codex-attempt-2",
+      "codex-attempt-3"
+     ]
+    },
+    "cost": {
+     "usd": "0.02",
+     "basis": "estimate",
+     "covers": [
+      "codex-attempt-3"
+     ]
+    },
+    "cancelRequested": false,
+    "end": "confirmed",
+    "outcome": "answered",
+    "basis": "client",
+    "exit": 0,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [
+     "compaction"
+    ],
+    "partial": false,
+    "evidence": [],
+    "next": 9
+   }
+  ],
+  "conversations": [
+   {
+    "client": "codex",
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "attempts": [
+     "codex-attempt-1",
+     "codex-attempt-2",
+     "codex-attempt-3"
+    ],
+    "used": {
+     "tokens": {
+      "input": 3500,
+      "cache_read": 2600,
+      "cache_write": 0,
+      "output": 140,
+      "reasoning": 30
+     },
+     "missing": [],
+     "complete": true
+    },
+    "cost": {
+     "usd": "0.032",
+     "basis": "estimate",
+     "complete": false
+    }
+   }
+  ],
+  "used": {
+   "tokens": {
+    "input": 3500,
+    "cache_read": 2600,
+    "cache_write": 0,
+    "output": 140,
+    "reasoning": 30
+   },
+   "missing": [],
+   "complete": true
+  },
+  "cost": {
+   "usd": "0.032",
+   "basis": "estimate",
+   "complete": false
+  },
+  "gaps": []
+ }
+}

@@ -37,9 +37,9 @@ class Declared(unittest.TestCase):
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
     def test_a_missing_ability_is_refused_and_nothing_stands_in_for_it(self):
-        lacking = dict(claude=("start", "resume", "inspect", "compact", "recover"), codex=(), agy=("compact",), opencode=(), pi=())
+        lacking = dict(claude=("start", "resume", "inspect", "settle", "compact", "recover"), codex=(), agy=("compact",), opencode=(), pi=())
         self.assertEqual(set(lacking), set(agent_client.ADAPTERS))
-        given = dict(verify=(), start=("s", "Do it.", "m", "high"), resume=("s", "t", "Go on.", "m", "high"), inspect=("s",), compact=("s", "t"), recover=("s",))
+        given = dict(verify=(), start=("s", "Do it.", "m", "high"), resume=("s", "t", "Go on.", "m", "high"), inspect=("s",), settle=("s",), compact=("s", "t"), recover=("s",))
         for client, missing in lacking.items():
             rehearsal = execution.Rehearsal(client, self.base / client)
             self.assertEqual(execution.ABILITIES[client], set(given) - set(missing))

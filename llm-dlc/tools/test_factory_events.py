@@ -2274,6 +2274,7 @@ class Integration(unittest.TestCase):
         inputs = {decided.relative_to(events.ROOT).as_posix(): decided.read_bytes(),
                   queue_state.journal_name(1800000000000000, raw): raw}
         tree = Mock()
+        tree.regular_paths.return_value = {source}
         tree.list_paths.return_value = list(inputs)
         tree.read_many.side_effect = [{source: (events.ROOT / source).read_bytes()}, inputs]
         with self.assertRaisesRegex(ValueError, "start does not match"):

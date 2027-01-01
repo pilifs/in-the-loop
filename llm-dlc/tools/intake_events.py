@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 
+from factory.base import brief_paths
 from factory.briefs import durable_brief
 from factory.briefs import queue_settings
 from factory.briefs import queue_state
@@ -83,16 +84,17 @@ def observe(group, tree, name, *, receipt=None, paths=None, inputs=()):
     """A pinned decision, its exact starts, and only a separately attested confirmation."""
     if not re.fullmatch("[a-z0-9][a-z0-9-]*", name):
         raise ValueError("invalid queue name")
-    copy = f"briefs/accepted/{name}.md"
-    if receipt is not None:
+    if receipt is None:
+        copy = brief_paths.select(name, tree.regular_paths(brief_paths.copies(name)))
+    else:
         # Amendments of pre-existing durable entries keep their original copy path.
         copy = receipt["copy"]
         if (not isinstance(copy, str) or not copy.endswith(".md") or Path(copy).is_absolute()
                 or any(part in ("", ".", "..") for part in copy.split("/"))
                 or any(c in copy for c in "\\\r\n\0") or receipt.get("commit") != tree.sha):
             raise ValueError("receipt does not select this committed brief")
-    if not tree.regular_paths([copy]):
-        raise ValueError("no accepted durable brief at this revision")
+        if not tree.regular_paths([copy]):
+            raise ValueError("no accepted durable brief at this revision")
     raw = tree.read_many([copy])[copy]
     doc = durable_brief.parse(raw.decode())
     pin = doc["definitionSha256"]

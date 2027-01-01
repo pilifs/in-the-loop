@@ -169,7 +169,8 @@ def explain(entry: Command) -> list[str]:
         out += ["", f"A person types: {entry.person}"]
     if entry.replaces:
         out += ["", "Answers for: " + ", ".join(entry.replaces)]
-    return [*out, "", "Every command takes --full (all lines) and --json (all data)."]
+    return [*out, "", f"Interface  {CALL} guide '{entry.name}' --interface",
+            "Every command takes --full (all lines) and --json (all data)."]
 
 
 def _answer(entry: Command, words: list[str]) -> Answer | Iterator[Answer]:

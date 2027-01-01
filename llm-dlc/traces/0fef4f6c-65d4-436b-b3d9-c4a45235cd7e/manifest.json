@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T16:30:45.234Z",
-  "duration_seconds": 376439,
+  "ended": "2027-01-01T01:25:27.792Z",
+  "duration_seconds": 754121,
   "stats": {
-    "turns": 119,
-    "api_calls": 2433,
-    "tool_calls": 3172,
-    "tool_errors": 48,
-    "compactions": 26,
+    "turns": 137,
+    "api_calls": 2686,
+    "tool_calls": 3495,
+    "tool_errors": 49,
+    "compactions": 29,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5132,
-      "output_tokens": 4052615,
-      "cache_read_input_tokens": 778139863,
-      "cache_creation_input_tokens": 14207981
+      "input_tokens": 5686,
+      "output_tokens": 4506123,
+      "cache_read_input_tokens": 862443773,
+      "cache_creation_input_tokens": 15620719
     }
   },
   "tools": {
-    "Bash": 3113,
-    "TaskStop": 23,
-    "ToolSearch": 15,
+    "Bash": 3433,
+    "TaskStop": 24,
+    "ToolSearch": 17,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -416,24 +416,66 @@
     {
       "index": 26,
       "started": "2026-12-27T15:39:11.442Z",
-      "ended": "2026-12-27T16:30:45.234Z",
-      "turns": 3,
-      "api_calls": 85,
+      "ended": "2026-12-27T16:34:51.395Z",
+      "turns": 6,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 153456,
-        "cache_read_input_tokens": 26224858,
-        "cache_creation_input_tokens": 451373
+        "input_tokens": 214,
+        "output_tokens": 160778,
+        "cache_read_input_tokens": 33928440,
+        "cache_creation_input_tokens": 467701
       },
-      "peak_context_tokens": 472924
+      "peak_context_tokens": 489252
+    },
+    {
+      "index": 27,
+      "started": "2026-12-31T23:25:37.762Z",
+      "ended": "2027-01-01T00:10:48.564Z",
+      "turns": 6,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 172,
+        "output_tokens": 144692,
+        "cache_read_input_tokens": 27555823,
+        "cache_creation_input_tokens": 530689
+      },
+      "peak_context_tokens": 552240
+    },
+    {
+      "index": 28,
+      "started": "2027-01-01T00:10:49.590Z",
+      "ended": "2027-01-01T01:04:08.343Z",
+      "turns": 4,
+      "api_calls": 102,
+      "usage": {
+        "input_tokens": 220,
+        "output_tokens": 229096,
+        "cache_read_input_tokens": 35685218,
+        "cache_creation_input_tokens": 544615
+      },
+      "peak_context_tokens": 566166
+    },
+    {
+      "index": 29,
+      "started": "2027-01-01T01:04:09.699Z",
+      "ended": "2027-01-01T01:25:27.792Z",
+      "turns": 5,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 124,
+        "output_tokens": 72398,
+        "cache_read_input_tokens": 13359287,
+        "cache_creation_input_tokens": 321106
+      },
+      "peak_context_tokens": 342657
     }
   ],
   "log": {
-    "sha256": "a55ae9c8610d28a1f62c1ba017dbc8bdace46a19e517b15e999c56abffb607c4",
-    "bytes": 29914065,
-    "lines": 25344,
+    "sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce",
+    "bytes": 33331880,
+    "lines": 27931,
     "gzip_bytes": null,
-    "cutId": "012811b18c53c538bc1f56d58de172d049ca5090ffd455ef0da91b0e56cca679",
+    "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2262,6 +2304,142 @@
       "summary": "Say what the campaign comparison counts",
       "body": "The results page gave nine actions of the dispatcher and named the connection of the queue among them. la-r counted ten records in the same run. The nine is a count of the judge's facts, which takes the admission twice and leaves out the start of the integration and the connection. Both rows now count records and say so, for the manager too. The page also names two limits of the reader: it checks no signature, and it doesn't compare the landing record of ordinary work.\n\nOnly the results page changed. Checked with the quick series 56f011c5a0ac4dfcaccc3ec5b3a6c3ff, 54 targets and 580 tests, clean. No slow test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a55ae9c8610d28a1f62c1ba017dbc8bdace46a19e517b15e999c56abffb607c4"
+    },
+    {
+      "change_id": "zntqsqptmtylvmkvnxzzzklwovyompnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give job types a small set of runner functions",
+      "body": "Every job type (jobs/workloads/) got the whole pipeline module and the whole runner. Without the verification adapter, commit-paths failed for every job, also for one that has nothing to do with proofs. This is A2.1 of restructure.md.\n\nAn adapter now sees two contracts in jobs/workload_services.py: eight readers that are set when it is loaded, and a few functions for the job at hand. The permission to fetch, the limits of a build before the steps and the host checks of a release rehearsal are the runner's own. A test compares the contracts with what the adapters use, and all four work with stand-ins where there is no pipeline.\n\nA generic job reaches commit-paths with the adapter absent. A job of the first format and submit --example say what is missing. An adapter states what its hook after a collect writes, and commit-paths selects the hooks as the collect did. So it no longer names the examples table when no result waits for its commit. A hook that no adapter knows is reported.\n\nA runner loads all adapters when it starts, because a landing could put a newer one beside its older code. A broken adapter stops its own jobs only.\n\nVerified: the new tests failed on the code before. Old and new code gave the same 2,086 answers for made-up environments, reservations, builds, logs, conclusions and hooks. Four edited tests that took over 0.2 seconds were rewritten in process with their assertions. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e"
+    },
+    {
+      "change_id": "ryszomnooonyyzxkuznlqywnosqpmlvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Walk the generic job's route in one process",
+      "body": "The three tests that walked a generic job without the verification adapter through the command line took 1.4 to 4.9 seconds. A quick series over this change would stop at them, because an edited method that slow has no exception. They passed once in that form on this code.\n\nThey now call the same commands in one process on a small repository, in 0.11 to 0.19 seconds. One of them also reads a receipt of the verification workload while its adapter is absent.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "496197ab329a470baed15f822cec63cb8664ff8c9ec7501cb20f501ae9fd47a1"
+    },
+    {
+      "change_id": "vomxnsnuxmtnzwomkxnopyxkxrzoorqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the job type services",
+      "body": "The line brought the stricter Python and Rust border checks. No conflict and no edit by hand. The quick series runs on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dbca30134cabdc3618107cdeb3d8fba7a66f563f66ec178bed04f26513f41819"
+    },
+    {
+      "change_id": "zolqzqonqmwpxppzqsktkxlzyktknlko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a broken job type stop only its own jobs everywhere",
+      "body": "la-r found that an adapter that can't be loaded still broke commit-paths and collect where a hook is configured, as it is here. Only the start of a runner handled it.\n\nThe common loader handles it now: it says so once on stderr, and the job type counts as absent. A broken generic adapter still raises, because the others fall back on it. A test asks for the hook's files with a broken adapter before and in the place of the one that knows it. la-r's reproduction passes in its five cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450"
+    },
+    {
+      "change_id": "zzousyuywtqrslvyozzqmyxtyqmwsnou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Define agent turn events and one reader for any client",
+      "body": "A program that reads only ITL could not say which attempt of an agent ran, what it used and what nobody saw, because usage, compaction and a missed end had no event and each client has a stream of its own. engine/python/itl_turns.py now defines versioned events from the reservation of an attempt to its settlement, and explains them with Python alone. It counts a conversation once after a resume, names every attempt that shares a count, keeps missing apart from zero and the last sign apart from a confirmed end, and turns unusable or missing events into gaps.\n\nitl python --turns exports the file. factory/clients/turn_events.py makes the events from kept streams of Codex and Antigravity. The launcher doesn't use it, and its output and records are unchanged. Recording from a launch is the new plan row P4.2.\n\nVerified with 26 quick tests, 2 replays, the export test against a debug build, 26 broken versions of the rules that the tests notice, a throwaway journal and the two stand-ins. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274"
+    },
+    {
+      "change_id": "qlxymnnrpnltqmqytolrsqqrqpvrxtkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call a sum of agent turns complete only after a confirmed end",
+      "body": "The review of the first version found sums that looked complete although the last attempt was still open, or was reserved and nobody knew if it had been launched. An attempt without a named conversation lost its own count, an empty report gave the cost the wrong shape, and a gap didn't say which client it was about. The decoder took a step or result as its own although its two conversation IDs differed.\n\nThe reader now treats only an attempt that is known not to have started as unused. The decoder compares every conversation ID in an event, and an ID around a result binds nothing by itself, as in the launcher.\n\nVerified with 30 quick tests and with broken versions of the rules, each of which a test notices. The quick series follows on the final revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de"
+    },
+    {
+      "change_id": "uuyxrsoyloxowmrlxmuzmonzxxywnvvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the agent turn events",
+      "body": "The line brought the rehearsal of the engine move. No conflict and no edit by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99"
+    },
+    {
+      "change_id": "vxlmokswxwkusnuorkkxqsurkknzwsyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Import the turn reader like the other core modules",
+      "body": "The decoder found the reader through a folder on the search path. It now imports engine.python.itl_turns, as the plugin modules do, so that the border checks and the rehearsal of the engine move can see the dependency. The decoder tests, the replays and lint pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99"
+    },
+    {
+      "change_id": "rvqoyuzznkpuluvolstrzlyltuyntpts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that a journal needs the event client as well",
+      "body": "The guide to agent turns exported only the reader, but its examples also import the event client. Found by la-r in the review. Both commands are named now, and a saved file still needs the reader alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd"
+    },
+    {
+      "change_id": "zmplosnoxyqtlyuktzxskzmxxywrtskq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave agent turn sums open where a count can't be placed",
+      "body": "The review found three totals that looked complete and weren't. A running count without a named conversation was added although a later count could hold it already. A count that fell went unnoticed if the report between lacked it. And a conflicting event, a cut line or an attempt without its reservation left the total complete. Each of them now leaves the sum open and gives its reason.\n\nThe quick series also refused the decoder's dependency on client_events, which is a layer above the clients. The names of the clients' tools and agy_step moved to factory/clients/tool_steps.py. client_events imports them from there and records what it did before.\n\nVerified with 33 quick tests, the border tests, all saved replays and 40 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96"
+    },
+    {
+      "change_id": "rlnvprtsptprmozsvollkrmwmouvxzno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a model plan with the policy it was made from",
+      "body": "After a change of a model mapping nobody could say what an earlier request was planned with, or why, because a plan named its result and not the tables behind it. harness_decision freezes the selected provider, the request with its required capabilities, the plan with its reasons, the whole policy and the host's own answer. It recovers the original without looking at today's tables, and compares it with today. A changed rule or declaration, or a program that still runs an older rule, is a named gap, and a damaged record is refused.\n\nThe rule itself is now harness_rule.decide, which works from a policy given as data and imports nothing of this repository. It is the one to keep. agent_client and managed_worker still decide every turn by their own copy, and the command line of the plan prints what it did before. Removing the copies is the new plan row P3.2 and needs an approved switch for live clients. P4.1 and A2.1 are closed in the plan, since their revisions are on the line.\n\nVerified with 22 quick tests, among them every client, model and effort against today's launcher, four replays and 30 broken versions of the code, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7"
+    },
+    {
+      "change_id": "ylutlkzkvmkukyntwxtlykvmpmkyyqzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prove what may follow an interrupted turn of a stand-in",
+      "body": "A host that died left no word of what it had meant to send. The next one could only see what the launcher had recorded, so it could not tell a turn that was never sent from one that had arrived, and a finished turn's answer was lost with its host.\n\nIn the rehearsal every turn now goes into a ledger with its frozen plan before it is handed over, and its launcher inherits the session's lock. turn_ledger.judge reads from the launcher's files whether the turn was never sent, has ended, still runs or is uncertain, for Codex and Antigravity as well as for the offline workers. Only a proven unsent turn may be sent again, as the same request in the same place. A finished one keeps its answer, and an uncertain one holds the session. turn_events decodes the offline workers' stream too, so each token is counted once for all four.\n\npython3 -m factory.clients.harness_rehearsal interrupts the four stand-ins at each point with hosts that really die, and compares launches, endings, tokens and answers with what has to come out. The live launchers are unchanged. One gap of today's launcher is the new plan row P4.3.\n\nVerified with 34 quick tests, 51 rehearsed cases four times in a row, the border tests, all saved replays and 42 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be"
+    },
+    {
+      "change_id": "pplxulslqxryuqoqtzqvkwwpwuqptspx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a turn whose records are lost instead of calling it unsent",
+      "body": "The review removed one record after the other. A finished first turn without its stream, an offline worker without its binding and a worker's store without a request record all read as never sent, which would have allowed a second launch. A first turn that had lost its binding read as failed, and a session could go on in another conversation than its ledger names.\n\nEach of these now holds the session and names the missing record. The ledger keeps the last end from before a turn, so a start that failed is still told from a turn that ended. The launcher's request record has to match the whole request and not its text alone.\n\nVerified with 29 quick tests, both of la-r's scripts, 51 rehearsed cases twice, all saved replays and 51 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2de5bfc36a58b219236354abc5cb11e813047be4e5afe7bf1c086dcfd2a4cb13"
+    },
+    {
+      "change_id": "mukszmqoououzypvwpznmppwouyoqzks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the turn recovery",
+      "body": "No conflict and no edit by hand. The quick series runs on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3fb6d9a84dbd68a084c12f1b43ef70e41ffa121753859549a5b40c305c824673"
+    },
+    {
+      "change_id": "mprwmyunsxvxtnwlstlzkmymnxvnnqpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never take a missing file as proof that a turn was not sent",
+      "body": "Two turns that end the same way in the same second leave the same record of an end. If the later one then lost its stream, it read as a start that had failed, and the turn could have been sent twice. la-r found this in the review.\n\nA file that is missing can always be a file that was lost. So once the launcher has marked a turn it is never called unsent, whatever else is there. A client that could not be started now holds its session as well. The ledger no longer keeps the last end from before a turn, because nothing rests on it any more.\n\nVerified with 29 quick tests, la-r's three scripts, 51 rehearsed cases, a compaction between two turns on three stand-ins, all saved replays and 52 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07"
+    },
+    {
+      "change_id": "rmyksnuupuuopkszqwsoznqmqpposokk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete a half passed-on answer instead of repeating it",
+      "body": "The launcher of an offline worker passes on the tool results, the closing words and the result in three writes. If it died between them, the recovery added all three again, so a tool call and a message were counted twice. la-r found this after the handoff. It is recorded as esc-763b9ffacdee4b62a254295ef9d6bbb4.\n\nThe recovery now adds only what the kept stream lacks. For a turn that failed it adds the result alone, as the launcher does. The rehearsal cuts after each of these writes and compares tools and messages too. The version before this one fails exactly the four new cases.\n\nThe earlier messages of this series speak of 51 rehearsed cases. That count was wrong: there were 43, and now there are 47.\n\nVerified with 30 quick tests, la-r's four scripts, all 47 rehearsed cases, all saved replays and 57 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6"
+    },
+    {
+      "change_id": "qkywrowoslyoutnlpvnqrzvwxmtsuqro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Offer two checks of change check as script targets",
+      "body": "The links of changed guides and the retired names could only be asked through change check, which also runs the tests, or by the path of an older tool.\n\nscripts run guides and scripts run retired now ask exactly that. The target reader holds the commands, and change check reads them from there too, so the two routes can't drift apart. The reader keeps the five actions that preflight requires apart from these checks of files. Neither kind can stand in for the other or share a group with it, and the new runner has no way to publish. Options that such a target would ignore are refused, also for a dry run.\n\nIn the plan H1.1 is prepared. P3.1 and P4 are done, as their revisions are on the line, and P3.2 is ready with that. Switching a live client stays the user's decision.\n\nVerified with the 12 tests of the targets, a comparison of the old and the new route on clean files and on made-up faults (same text, findings and exit codes in 8 of 8 cases), all saved replays and 23 broken versions, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce"
     }
   ],
   "logs": {
@@ -3990,6 +4168,150 @@
       "lines": 25344,
       "gzip_bytes": null,
       "cutId": "012811b18c53c538bc1f56d58de172d049ca5090ffd455ef0da91b0e56cca679",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e": {
+      "url": null,
+      "bytes": 30847567,
+      "lines": 25968,
+      "gzip_bytes": null,
+      "cutId": "e298a344e8458eae9bce30acdba8e5e12b2d028faffe03eb0ead863ed9f1b583",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "496197ab329a470baed15f822cec63cb8664ff8c9ec7501cb20f501ae9fd47a1": {
+      "url": null,
+      "bytes": 30944458,
+      "lines": 26064,
+      "gzip_bytes": null,
+      "cutId": "610e4bb34922c5daee6f7898a30a4abc2868a5d1b0e2dbfbb102e964589a55f2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "dbca30134cabdc3618107cdeb3d8fba7a66f563f66ec178bed04f26513f41819": {
+      "url": null,
+      "bytes": 30951451,
+      "lines": 26071,
+      "gzip_bytes": null,
+      "cutId": "412ddcb7fa021694186863044cb1d63dc7c6594ee35e36d88d4ce5afdebdd7a7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450": {
+      "url": null,
+      "bytes": 31005212,
+      "lines": 26132,
+      "gzip_bytes": null,
+      "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274": {
+      "url": null,
+      "bytes": 31717946,
+      "lines": 26606,
+      "gzip_bytes": null,
+      "cutId": "b406cb11537aa1be16ca2be73d3f17e6ca4e449795770c6a468fa8ce840111e3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de": {
+      "url": null,
+      "bytes": 31776212,
+      "lines": 26658,
+      "gzip_bytes": null,
+      "cutId": "d553fcad5350a1456ca731ed13c1c5cabefcc205429b2496a5bd863d96303f5b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99": {
+      "url": null,
+      "bytes": 31801943,
+      "lines": 26675,
+      "gzip_bytes": null,
+      "cutId": "81afb526f1dfda51bcafa955e9d5a09141e448ea59d9c96aeb589a07432da946",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd": {
+      "url": null,
+      "bytes": 31812372,
+      "lines": 26684,
+      "gzip_bytes": null,
+      "cutId": "c9a9ab267e1c5f7bda831ff2069622a2cdbe4ed1229bdc226fca02f29bd9a399",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96": {
+      "url": null,
+      "bytes": 31901352,
+      "lines": 26778,
+      "gzip_bytes": null,
+      "cutId": "dc3c18fe988577e77f2e9d9ae56294d058693f1230db9dbbb306e5db628c6034",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6a616eba70fa6c0d9adc18c2512f87ed6f1f58c6045b9ab7abc08a015b4359f7": {
+      "url": null,
+      "bytes": 32189524,
+      "lines": 27032,
+      "gzip_bytes": null,
+      "cutId": "ee69d3cd6e865e177b3dca690e698d6a0e85a1564a7898ba54028a6fcc8816c1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6d3017d64c3d0a7304d160c320b0e37fd01257322988c2cb258fc4d416a806be": {
+      "url": null,
+      "bytes": 32632866,
+      "lines": 27326,
+      "gzip_bytes": null,
+      "cutId": "6c2fedf670da4baa15870c17f25ea0ecef1bb7979e8f5db1c522ea272cb0d2a0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2de5bfc36a58b219236354abc5cb11e813047be4e5afe7bf1c086dcfd2a4cb13": {
+      "url": null,
+      "bytes": 32677026,
+      "lines": 27366,
+      "gzip_bytes": null,
+      "cutId": "8216984a1690e028660df3e27b92bb4cb4793bce7b9f40944a857ec7a9c95f11",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3fb6d9a84dbd68a084c12f1b43ef70e41ffa121753859549a5b40c305c824673": {
+      "url": null,
+      "bytes": 32683554,
+      "lines": 27373,
+      "gzip_bytes": null,
+      "cutId": "f7594fc1954e7abf5f517fdb7ede155f00a9159394544f4874e870284985e773",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07": {
+      "url": null,
+      "bytes": 32829105,
+      "lines": 27506,
+      "gzip_bytes": null,
+      "cutId": "e9ead159155393a20bc71c2bf1fd625bfc3a253dca60454b33666acc8bcc0f9c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1c2abc17c52d501d3e4200cc3fe75c929db72eea0be74283b66568da99b4e8c6": {
+      "url": null,
+      "bytes": 32961893,
+      "lines": 27617,
+      "gzip_bytes": null,
+      "cutId": "e67de9b26159c6f93580a53c5064662c26109bc89531bbaca5b73881fe1add49",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce": {
+      "url": null,
+      "bytes": 33331880,
+      "lines": 27931,
+      "gzip_bytes": null,
+      "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

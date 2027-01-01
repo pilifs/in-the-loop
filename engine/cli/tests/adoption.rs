@@ -4325,3 +4325,27 @@ fn offline_opencode_and_pi_streams_match_after_restart_and_reject_substitutions(
         assert_eq!(offline, answer);
     }
 }
+
+#[test]
+fn an_exported_reader_explains_the_turns_of_two_clients_and_a_cut_trace_without_a_project() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = TempDir::new().unwrap();
+    good(itl(tmp.path(), &["python", "--turns", "."]).output().unwrap());
+    let traces = Path::new(env!("CARGO_MANIFEST_DIR")).join("../python/turns");
+    let explain = |name: &str| -> serde_json::Value {
+        fs::copy(traces.join(name), tmp.path().join(name)).unwrap();
+        let mut reader = command(tmp.path(), "/usr/bin/python3");
+        serde_json::from_str(&good(reader.args(["-I", "-S", "-B", "itl_turns.py", name, "--json"]).output().unwrap())).unwrap()
+    };
+    for client in ["codex", "agy"] {
+        let report = explain(&format!("{client}.jsonl"));
+        let ends: Vec<_> = report["attempts"].as_array().unwrap().iter().map(|a| a["end"].as_str().unwrap()).collect();
+        assert_eq!(ends, ["confirmed", "interrupted", "confirmed"]);
+        assert_eq!(report["attempts"][1]["client"], client);
+        assert_eq!(report["used"]["tokens"]["input"], 3500);
+        assert_eq!(report["gaps"].as_array().unwrap().len(), 0);
+    }
+    let cut = explain("cut.jsonl");
+    assert_eq!(cut["attempts"][1]["end"], "open");
+    assert_eq!(cut["used"]["complete"], false);
+}

@@ -12,6 +12,7 @@ import os
 import sys
 from pathlib import Path
 
+from factory.base import brief_paths
 from factory.briefs import brief_artifacts as artifacts
 from factory.briefs import brief_inbox as inbox
 from factory.briefs import durable_brief as db
@@ -265,6 +266,7 @@ def _finish(api, root, name):
         return {"name": name, "alreadyAdmitted": True, "revision": marker["commit"]}, []
     path = root / entry["copy"]
     inbox.safe_dir(root, path)
+    brief_paths.check_destination(root, entry["copy"])
     payload = inbox.read(stored(root, marker["request"]))
     if db.sha256_bytes(payload) != marker["documentSha256"]:
         raise Problem("the saved intake definition changed")

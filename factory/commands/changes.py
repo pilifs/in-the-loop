@@ -1,5 +1,6 @@
 """Commits, and what became of them."""
 import json
+import shlex
 import subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -90,11 +91,15 @@ def show(revision="HEAD"):
 def explain(path):
     """Show the rules and replacements for a current or proposed repository path.
 
-    Includes inherited directory and area rules. Use change callers PATH to plan a migration."""
+    Includes inherited directory and area rules. Use change callers PATH to plan a migration.
+    Use guide PATH --interface for supported calls, declarations and examples."""
     from ..base import deprecation
 
     report = deprecation.explain(ROOT, path)
-    return Answer(deprecation.lines(report), report, code=0 if report["ok"] else NO)
+    lines = deprecation.lines(report)
+    if report["ok"] and report.get("tracked"):
+        lines.append(f"python3 factory guide {shlex.quote(path)} --interface")
+    return Answer(lines, report, code=0 if report["ok"] else NO)
 
 
 @command("change callers")
@@ -108,7 +113,7 @@ def callers(path):
     return Answer(deprecation.lines(report), report, code=0 if report["ok"] else NO)
 
 
-RUNNER, GUIDES, RETIRED = tests.RUNNER, "llm-dlc/tools/doc_links.py", "llm-dlc/tools/retired.py"
+RUNNER = tests.RUNNER
 
 
 def changed() -> list[str]:
@@ -120,16 +125,28 @@ def changed() -> list[str]:
     return asked.stdout.splitlines()
 
 
+def changed_since(since: str | None) -> list[str]:
+    """The runner's own list. A revision that it can't read is refused in its words."""
+    try:
+        return load("test_costs").changed_paths(ROOT, since)
+    except (SystemExit, OSError, UnicodeError) as no:
+        raise Refused(str(no)[:300]) from None
+
+
 def checks(files: list[str], since: str | None, only: str | None = None) -> dict[str, tuple]:
     """What to ask before a commit. The register of the tests takes a while, and only a changed test can break it.
     Ruff reads only the changed Python files. Clippy builds the workspace of a changed Rust source, unless the tests
-    were asked for Python alone. Which files those are is the linter's own rule."""
+    were asked for Python alone. Which files those are is the linter's own rule. The links and the retired names are
+    asked for like the script targets `guides` and `retired`."""
+    import script_targets
+
     lint = load("source_lint")
     from_ = ("--from", since) if since else ()
     about_tests = any(tests.can_hold_tests(f) or "/tests/" in f for f in files)
     python = any(f.endswith((".py", ".pyi")) or f == "ruff.toml" for f in files)
     rust = only != "python" and any(f == lint.CLIPPY or lint.workspace_of(f) for f in files)
-    return {"tests": (RUNNER, "run", "--changed", *from_), "guides": (GUIDES, *(from_ or ("--changed",))), "retired names": (RETIRED, "check"),
+    return {"tests": (RUNNER, "run", "--changed", *from_), "guides": script_targets.words("guide-links", since),
+            "retired names": script_targets.words("retired-names"),
             **({"lint": ("factory", "lint", *(from_ or ("--changed",)), "--only", "python")} if python else {}),
             **({"clippy": ("factory", "lint", *(from_ or ("--changed",)), "--only", "rust")} if rust else {}),
             **({"test register": (RUNNER, "lint")} if about_tests else {})}
@@ -174,10 +191,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False,
     # A clean merge can have no resolutions and still bring in tests from both parents.
     # Use the runner's selection, which also includes both sides of a rename.
     flags = tests.quick_flags(quick_only, no_slow_exceptions, python_jobs, only)
-    try:
-        files = load("test_costs").changed_paths(ROOT, from_)
-    except (SystemExit, OSError, UnicodeError) as no:
-        raise Refused(str(no)[:300]) from None
+    files = changed_since(from_)
     if not files:
         raise Refused("nothing has changed")
     asked = checks(files, from_, only)

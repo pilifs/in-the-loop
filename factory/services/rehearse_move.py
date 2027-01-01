@@ -1,8 +1,15 @@
 """Rehearse the move of one folder to its planned place, in a disposable copy (restructure.md#before-a-move).
 
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--before BASE] [--json]
 
-It copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
+For the Pelican reader, use the pre-move revision to try today's host on relocated sources,
+or the moving commit to check both launchers. For a series supply its unmoved base with --before.
+Use only trusted local revisions.
+For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling.
+Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
+For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
 before the move and the code after it. It ends with what the moving commit has to edit by hand. Nothing outside the copy
 changes, and the copy is deleted at the end.
 """
@@ -156,7 +163,15 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
     return names
 
 
-def rehearse(folder: str, rev: str) -> dict:
+def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
+    if folder == "loops/pelican-swarm-benchmark/runs":
+        from factory.services import rehearse_review
+        return rehearse_review.rehearse(ROOT, rev, before_rev)
+    if before_rev:
+        raise ValueError("--before is only for the Pelican review move")
+    if folder == "engine":
+        from factory.services import rehearse_engine
+        return rehearse_engine.rehearse(ROOT, rev)
     place = layout.PLANNED.get(folder)
     if not place or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
@@ -217,14 +232,15 @@ def rehearse(folder: str, rev: str) -> dict:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("folder", help="a folder of today's layout that moves whole (factory/base/layout.py)")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", help="a whole tool folder, engine or loops/pelican-swarm-benchmark/runs")
     parser.add_argument("--rev", default="HEAD")
+    parser.add_argument("--before", help="unmoved revision for a series moving the Pelican reader")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        said = rehearse(args.folder.rstrip("/"), args.rev)
-    except (ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        said = rehearse(args.folder.rstrip("/"), args.rev, args.before)
+    except (ValueError, RuntimeError, OSError, SyntaxError, subprocess.SubprocessError) as exc:
         print(f"the rehearsal could not be made: {exc}", file=sys.stderr)
         return 2
     if args.json:

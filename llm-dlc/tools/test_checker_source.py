@@ -1,4 +1,6 @@
 """Where a commit keeps the checker's source: the rule, the builder and the review that grades its evidence."""
+import dataclasses
+import functools
 import os
 from pathlib import Path
 import subprocess
@@ -29,9 +31,9 @@ class Places(unittest.TestCase):
         import pipeline
         with mock.patch.dict(sys.modules, {"checker_source": None}):    # an import of it raises
             adapter = pipeline.records.load("workload_without_the_rule", ROOT / "jobs/workloads/verification.py")
-            runner = types.SimpleNamespace(runner={"build_memory": 9})
-            self.assertEqual(adapter.reservation(runner, {"requires": ["java"]}, {"memoryLimit": 1}, "HEAD"), 1)
-            adapter.prepare(runner, {"requires": ["java"]}, "HEAD", None, {}, {})
+            host = types.SimpleNamespace(build_memory=9)
+            self.assertEqual(adapter.reservation(host, {"requires": ["java"]}, {"memoryLimit": 1}, "HEAD"), 1)
+            adapter.prepare(host, {"requires": ["java"]}, "HEAD", None, {})
 
 
 @cost("tool")
@@ -113,24 +115,22 @@ class Commits(unittest.TestCase):
         self.assertIsNone(checker_source.find(self.git, "0" * 40))
 
     @cost("tool")
-    def test_the_builder_uses_the_place_and_the_cache_of_the_jobs_own_commit(self):
+    def test_the_builder_takes_the_place_and_the_cache_from_the_jobs_own_commit(self):
         import pipeline
+        import workload_services
         adapter = pipeline.workload("verification")
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pipeline, "ROOT", self.root):
+        services = dataclasses.replace(pipeline.SERVICES, read_git=functools.cache(self.git))    # a commit never changes: ask once
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(adapter, "services", services):
             state, ran = Path(folder), []
 
-            class Step:
-                def __init__(self, *_): pass
+            def cargo(name, command, env, timeout):
+                ran.append(command)
+                built = state / "cargo-target/release/jvmcontract"
+                built.parent.mkdir(parents=True, exist_ok=True)
+                built.write_text(command)
+                return {"exitCode": 0}
 
-                def run(self, command, *_):
-                    ran.append(command)
-                    built = state / "cargo-target/release/jvmcontract"
-                    built.parent.mkdir(parents=True, exist_ok=True)
-                    built.write_text(command)
-                    return {"exitCode": 0, "oomKills": 0}
-
-            runner = types.SimpleNamespace(state=state, isolation="none", wrapper=[], step_record=lambda step, *_: dict(step),
-                                           runner={"build_memory": 1, "stall_window": 1, "max_timeout": 1, "job_oom_score_adj": 0})
+            host = workload_services.JobServices(state=state, build_memory=1, run_first=cargo)
             (state / "tools").mkdir()
 
             def build(name):
@@ -138,23 +138,21 @@ class Commits(unittest.TestCase):
                 for place in checker_source.PLACES:
                     (work / place).mkdir(parents=True)
                 result = {"id": name, "steps": [], "attention": []}
-                entry = {"attempt": types.SimpleNamespace(run_dir=work), "cpus": 1, "memory": 1, "steps": []}
-                adapter.build_jvmcontract(runner, self.commits[name], work, result, entry)
+                adapter.build_jvmcontract(host, self.commits[name], work, result)
                 return result["jvmcontract"]
 
-            cached = lambda name: adapter.jvmcontract_cached(runner, self.commits[name])
-            with mock.patch.object(pipeline, "Step", Step):
-                self.assertFalse(cached("before"))
-                self.assertEqual((build("before")["built"], build("after")["built"]), (True, False))
-                self.assertTrue(cached("after"))
-                self.assertFalse(cached("changed"), "a kept build of other bytes")
-                said = build("changed")
-                self.assertEqual((said["built"], said["libTree"]), (True, self.tree("changed", NEW)))
-                self.assertEqual([command.rpartition(" ")[2] for command in ran], [f"{OLD}/Cargo.toml", f"{NEW}/Cargo.toml"])
-                for name, why in (("two", "both hold"), ("none", "no source of jvmcontract")):
-                    self.assertFalse(cached(name), "the scheduler asks this for every job, so it never raises")
-                    with self.assertRaisesRegex(RuntimeError, why):
-                        build(name)
+            cached = lambda name: adapter.jvmcontract_cached(host, self.commits[name])
+            self.assertFalse(cached("before"))
+            self.assertEqual((build("before")["built"], build("after")["built"]), (True, False))
+            self.assertTrue(cached("after"))
+            self.assertFalse(cached("changed"), "a kept build of other bytes")
+            said = build("changed")
+            self.assertEqual((said["built"], said["libTree"]), (True, self.tree("changed", NEW)))
+            self.assertEqual([command.rpartition(" ")[2] for command in ran], [f"{OLD}/Cargo.toml", f"{NEW}/Cargo.toml"])
+            for name, why in (("two", "both hold"), ("none", "no source of jvmcontract")):
+                self.assertFalse(cached(name), "the scheduler asks this for every job, so it never raises")
+                with self.assertRaisesRegex(RuntimeError, why):
+                    build(name)
             self.assertEqual(len(ran), 2)
 
     @cost("tool")

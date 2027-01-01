@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import quick_tests as quick
 import run_evidence
+import script_targets
 import test_costs as runner
 import test_quick_draw
 import test_quick_history
@@ -329,7 +330,7 @@ class Refusal(test_quick_history.QuickFixture):
             if path == tests.RUNNER and args[0] == "run":
                 commands.append(args)
                 return self.invoke(*args[1:])
-            return tests.Said(int(path==changes.GUIDES), "independent guide result", self.root/"other")
+            return tests.Said(int(path==script_targets.GUIDES), "independent guide result", self.root/"other")
         with patch.object(tests, "tool", tool), patch.object(changes, "tool", tool), patch.object(tests, "handoff", return_value=([], {})):
             for words, target in ((["test","run",fixed], fixed), (["test","run","--from","base"], self.file),
                                   (["change","check","--from","base"], self.file)):

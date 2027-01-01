@@ -56,9 +56,10 @@ def missing(job, entry, adapter, sandbox):
     required = set(names)
     rust = required & {"cargo", "rustc"}
     java = required & {"java", "javac"}
-    tlc = "tlc" in required and adapter.NAME == "verification"
+    tla2tools = getattr(adapter, "tla2tools", None)     # only a workload that knows TLC has its jar
+    tlc = "tlc" in required and tla2tools is not None
     if tlc:
-        java.add("java")  # The verification workload runs the jar with this runtime.
+        java.add("java")  # Its workload runs the jar with this runtime.
     if (not (rust or java) or not entry.get("storageLease")
             or any("readiness" in need for need in job.get("needs") or []) or job.get("purpose") == "resolve"):
         return adapter.missing(names)
@@ -73,7 +74,7 @@ def missing(job, entry, adapter, sandbox):
             tools.variables["JAVA_HOME"] = "/run/itl-jdk"
             tools.bins.append("/run/itl-jdk/bin")
         if tlc:
-            jar = adapter.tla2tools()
+            jar = tla2tools()
             if not jar or not jar.is_file():
                 raise ValueError("the declared TLC jar is unavailable")
             tools.mounts.append((jar.resolve(), "/run/itl-tools/tla2tools.jar"))

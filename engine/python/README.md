@@ -13,6 +13,8 @@ For session inputs, transformations and competing interpretations, [investigate 
 
 To [select a repository's plugins](../cli/README.md#see-which-plugins-a-repository-exposes) from your own program, run `itl python --plugins .`.
 
+To [explain what agents did](turns.md) under different clients, run `itl python --turns .`.
+
 ## Try a review without a project or provider
 
 ```python

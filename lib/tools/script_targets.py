@@ -1,7 +1,26 @@
 """Closed actions and declarative parallel groups in toolchains.toml."""
 import re
 
-CHECKS = {"changed-tests", "claim-review", "held-results", "redaction-impact", "checkpoint-dry-run"}
+# The five that a checkpoint needs. They look at one revision, and all of them have to pass in the same invocation.
+REQUIRED = {"changed-tests", "claim-review", "held-results", "redaction-impact", "checkpoint-dry-run"}
+# Checks of the files in this checkout. They say nothing about a revision, so they clear no checkpoint.
+GUIDES, RETIRED = "llm-dlc/tools/doc_links.py", "llm-dlc/tools/retired.py"
+FILES = {"guide-links": GUIDES, "retired-names": RETIRED}
+
+
+def words(action, since=None):
+    """The command of a check of files, for these targets and for `factory change check`. Without SINCE the changed
+    guides are compared with each parent. The retired names are always looked for in the whole checkout."""
+    if action == "guide-links":
+        return GUIDES, *(("--from", since) if since else ("--changed",))
+    if action == "retired-names":
+        return RETIRED, "check"
+    raise ValueError(f"{action} is no check of files")
+
+
+def about_files(plan):
+    """Validated groups never mix the two kinds."""
+    return all(row["action"] in FILES for row in plan["checks"])
 
 
 def validate(scripts, tools):
@@ -21,7 +40,7 @@ def validate(scripts, tools):
                     and len(set(members)) == len(members), f"invalid parallel members for {name}")
             continue
         action = spec.get("action")
-        require(isinstance(action, str) and action in CHECKS | {"checkpoint"}, f"unknown action for {name}")
+        require(isinstance(action, str) and action in REQUIRED | FILES.keys() | {"checkpoint"}, f"unknown action for {name}")
         expected = {"summary", "tools", "action"}
         if action == "checkpoint":
             expected.add("requires")
@@ -34,9 +53,10 @@ def validate(scripts, tools):
     for name, spec in scripts.items():
         if "parallel" in spec:
             actions = [scripts[m].get("action") for m in spec["parallel"]]
-            require(set(actions) <= CHECKS and len(set(actions)) == len(actions), f"{name} must group distinct checks")
+            kinds = [set(actions) <= REQUIRED, set(actions) <= FILES.keys()]
+            require(any(kinds) and len(set(actions)) == len(actions), f"{name} must group distinct checks of a revision or of files")
         if name == "preflight":
-            require("parallel" in spec and {scripts[m]["action"] for m in spec["parallel"]} == CHECKS,
+            require("parallel" in spec and {scripts[m]["action"] for m in spec["parallel"]} == REQUIRED,
                     "preflight must contain all five checks")
         if name == "checkpoint":
             require(spec.get("action") == "checkpoint" and "preflight" in scripts, "checkpoint requires preflight")
@@ -55,4 +75,4 @@ def plan(scripts, name):
 
 def passed(results):
     """No partial result, duplicate, skipped or failed check can authorize the final step."""
-    return len(results) == len(CHECKS) and {row["action"] for row in results if row.get("ok") is True} == CHECKS
+    return len(results) == len(REQUIRED) and {row["action"] for row in results if row.get("ok") is True} == REQUIRED

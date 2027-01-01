@@ -10,11 +10,105 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT, commands, run  # noqa: E402,F401
-from factory.services import checkpoint_scripts as runner, claim_review  # noqa: E402
+from factory.areas import Said  # noqa: E402
+from factory.commands import changes, scripts  # noqa: E402
+from factory.services import checkpoint_scripts as runner, claim_review, file_checks  # noqa: E402
 import script_targets  # noqa: E402
 import toolchains  # noqa: E402
 
 BASE, TIP = "a" * 40, "b" * 40
+
+
+class Files(unittest.TestCase):
+    """The checks of the files here. `change check` asks them too, and a checkpoint never rests on them."""
+
+    def setUp(self):
+        self.entries = toolchains.read(ROOT)["scripts"]
+        self.asked, self.code, self.text = [], 0, "a finding\na summary\n"
+        self.enterContext(patch.object(file_checks, "tool", side_effect=self.tool))
+        self.enterContext(patch.object(runner, "execute", side_effect=AssertionError("the checkpoint's runner")))
+
+    def tool(self, *words):
+        self.asked.append(words)
+        return Said(self.code, self.text, Path("/made-up.log"))
+
+    def ask(self, *words):
+        out, err = [], []
+        return run.run(["scripts", "run", *words], out=out.append, err=err.append), "\n".join(out), "\n".join(err)
+
+    def test_both_routes_ask_the_same_commands(self):
+        for base in (None, "abc"):
+            old = changes.checks(["notes.md"], base)
+            with patch.object(changes, "changed_since", return_value=["notes.md"]):
+                self.assertEqual(self.ask("guides", *(("--from", base) if base else ()))[0], 0)
+            plan = json.loads(self.ask("guides", "--dry-run", "--json", *(("--from", base) if base else ()))[1])
+            self.assertEqual(self.asked, [old["guides"]])
+            self.assertEqual(plan["checks"][0]["command"], ["python3", *old["guides"]])
+            self.asked.clear()
+            self.assertEqual(self.ask("retired")[0], 0)
+            self.assertEqual(self.asked, [old["retired names"]])
+            self.asked.clear()
+        # Both routes read one definition, so what it has to say is written out here.
+        guides, retired = "llm-dlc/tools/doc_links.py", "llm-dlc/tools/retired.py"
+        self.assertEqual([script_targets.words("guide-links", base) for base in (None, "abc")], [(guides, "--changed"), (guides, "--from", "abc")])
+        self.assertEqual(script_targets.words("retired-names", "abc"), (retired, "check"))
+        with self.assertRaises(ValueError):
+            script_targets.words("changed-tests")
+
+    def test_each_exit_code_and_its_findings_are_kept(self):
+        for target in ("guides", "retired"):
+            for self.code in (0, 1, 2):
+                code, said, _ = self.ask(target)
+                row, = json.loads(self.ask(target, "--json")[1])["results"]
+                self.assertEqual((code, row["exit"], row["ok"], row["log"]), (int(self.code > 0), self.code, not self.code, "/made-up.log"))
+                self.assertIn("a summary", said)
+                self.assertEqual("  a finding" in said and "/made-up.log" in said, self.code > 0)
+        self.code, self.text = 1, ""
+        self.assertEqual(self.ask("guides")[0], 1)
+
+    def test_what_does_not_apply_is_refused_before_anything_runs(self):
+        self.assertIn("only checkpoint", self.ask("guides", "--publish")[2])
+        for words, why in ((["retired", "--rev", "HEAD"], "files here"), (["guides", "--workspace", "/w"], "files here"),
+                           (["retired", "--from", "abc"], "--from applies")):
+            for more in ([], ["--dry-run"]):  # a plan is refused like the run that it describes
+                with self.subTest(words, more=more):
+                    got, _, said = self.ask(*words, *more)
+                    self.assertEqual(got, 2)
+                    self.assertIn(why, said)
+        with patch.object(changes, "load") as load:
+            load.return_value.changed_paths.side_effect = SystemExit("no such revision")
+            got, _, said = self.ask("guides", "--from", "abc")
+        self.assertEqual((got, "no such revision" in said, self.asked), (1, True, []))
+
+    def test_they_never_stand_in_for_a_required_check_or_publish(self):
+        tools, both = toolchains.read(ROOT)["tools"], dict(parallel=["guides", "retired"], summary="Both")
+        script_targets.validate({**self.entries, "files": both}, tools)
+        for target, spec in (("preflight", dict(self.entries["preflight"], parallel=["quick", "security", "answers", "holds", "guides"])),
+                             ("preflight", dict(self.entries["preflight"], parallel=[*self.entries["preflight"]["parallel"], "guides"])),
+                             *(("preflight", dict(self.entries["preflight"], parallel=[n for n in self.entries["preflight"]["parallel"] if n != left]))
+                               for left in self.entries["preflight"]["parallel"]), ("guides", dict(self.entries["guides"], action="lint")),
+                             ("preflight", dict(self.entries["preflight"], parallel=["guides", "retired"])), ("preflight", self.entries["guides"]),
+                             *((name, dict(self.entries[name], action="guide-links")) for name in self.entries["preflight"]["parallel"]),
+                             ("checkpoint", self.entries["guides"]), ("checkpoint", dict(self.entries["checkpoint"], requires="guides")),
+                             ("guides", dict(self.entries["guides"], requires="preflight")), ("files", dict(both, parallel=["quick", "guides"])),
+                             ("guides", dict(self.entries["guides"], run="arbitrary"))):
+            with self.subTest(target, spec=spec), self.assertRaises(ValueError):
+                script_targets.validate({**self.entries, target: spec}, tools)
+        self.assertFalse(script_targets.REQUIRED & script_targets.FILES.keys())
+        plan = script_targets.plan({**self.entries, "files": both}, "files")
+        self.assertEqual((plan["publishes"], script_targets.about_files(plan)), (False, True))
+        self.assertFalse(script_targets.about_files(script_targets.plan(self.entries, "checkpoint")))
+        lines, data = file_checks.execute(plan, "abc")
+        self.assertEqual((len(lines), data["ok"], data["published"], len(self.asked)), (2, True, False, 2))
+        self.assertFalse(script_targets.passed(data["results"]))
+        five = [dict(action=action, ok=True) for action in script_targets.REQUIRED]
+        self.assertTrue(script_targets.passed(five))
+        for more in (five[:1], data["results"][:1]):  # one that is there twice, and one that is no part of them
+            self.assertFalse(script_targets.passed([*five, *more]))
+        backwards = dict(both, parallel=["retired", "guides"])
+        with patch.object(scripts, "catalog", return_value={**self.entries, "files": backwards}), \
+             patch.object(changes, "changed_since", return_value=[]):
+            self.assertIn("compared with abc", self.ask("files", "--from", "abc")[1])
 
 
 class Scripts(unittest.TestCase):
@@ -36,7 +130,7 @@ class Scripts(unittest.TestCase):
                 self.assertNotEqual(run.run(["scripts", "run", *args], err=lambda _: None), 0)
             lines = []
             self.assertEqual(run.run(["scripts", "run", "checkpoint", "--dry-run", "--json"], out=lines.append), 0)
-            self.assertEqual({row["action"] for row in json.loads(lines[0])["checks"]}, script_targets.CHECKS)
+            self.assertEqual({row["action"] for row in json.loads(lines[0])["checks"]}, script_targets.REQUIRED)
 
     def standins(self):
         self.enterContext(patch.object(Path, "home", return_value=self.root))
@@ -73,7 +167,7 @@ class Scripts(unittest.TestCase):
     def test_failed_checks_movement_and_stop_file_prevent_publication(self):
         self.standins()
         plan = script_targets.plan(self.entries, "checkpoint")
-        for failed in script_targets.CHECKS:
+        for failed in script_targets.REQUIRED:
             def check(span, action, bad=failed):
                 if action == bad:
                     raise ValueError("private detail")

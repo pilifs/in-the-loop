@@ -10,6 +10,7 @@ python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change explain PATH  # where new work belongs
 python3 factory change callers PATH  # who still uses an entry point
+python3 factory guide PATH --interface  # supported calls and their owning guide
 python3 factory scripts              # named checks and parallel groups
 python3 factory scripts run quick    # tests and replays since local origin/develop
 python3 factory tools lint           # check lint tools for drift
@@ -396,6 +397,40 @@ What a job's output replaced is in the job's own result, under `collected.before
   rules, and once as itl does it, which finds the queue itself (`factory/services/dark_jobs.py`). It fails when the runner looks at something
   new that the row lacks.
 
+## Interface and dependencies
+
+Factory owns [the command table](run.py). Give a command name and the inputs in its help.
+Use `python3 factory change explain factory/base/headings.py` for the area's rules, or see [the command tests](test_run.py).
+Python's standard library reads the declarations. Answers are text or `--json` with an exit code.
+Check the command's kind and help before acting. Factory keeps [a record of the call](calls.py).
+
+### Find a supported call
+
+Use a checkout path or quote the command name. Start with any command's `--help`, `change explain PATH`
+or `scripts TARGET`. Each points to the same lookup. These examples only read declarations.
+
+```sh
+python3 factory guide 'change explain' --interface
+python3 factory guide factory/base/headings.py --interface
+python3 factory guide llm-dlc/tools/doc_links.py --interface
+python3 factory guide 'scripts guides' --interface
+python3 factory guide projects/pelican-swarm-benchmark/runs/pelican_runs.py --interface --json
+```
+
+The [lookup](services/interfaces.py) uses command help, [script plans](scripts.md), the nearest maintained
+README with an **Interface and dependencies** section, and literal Python `__all__` declarations in mapped
+areas. For Python modules up to 1 MB in those areas and the older `llm-dlc/tools/` folder, **About** quotes
+the first line of the module's docstring. An old entry point such as `llm-dlc/tools/sync.py` names the
+current file there. Ask about that path next. A computed export list stays unknown. Discovery never imports the subject.
+Use the command name without arguments. For a named check use `scripts NAME` or `scripts run NAME`.
+Direct file checks can also be found through the path in their [action](../lib/tools/script_targets.py).
+
+Only a [registered](../.itl/plugins.toml) component manifest or a Python module beside it named in its
+public calls gets provider details. Project bindings come from the catalog. Availability and permission stay
+unknown. No provider loads and no tool is probed. Use `--full` for longer answers and `--json` for declarations.
+This describes the working files. Keep using `change explain PATH` for restrictions and
+`change callers PATH` for observed uses and gaps. A name or an example in a guide grants no access.
+
 ## Add a command
 
 A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
@@ -499,6 +534,33 @@ the same command without `--dry-run`.
 
 Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
 without starting Cargo.
+
+#### Rehearse the engine move
+
+Run `python3 factory/services/rehearse_move.py engine --rev REV --json` from the
+checkout containing the readers you want to exercise. Give it the pre-move revision
+to try an unedited move or the moving commit itself to compare it with its first
+parent. The [engine rehearsal](services/rehearse_engine.py) reads committed files.
+It keeps ignored build and Python cache files at the old location in scratch.
+It requires regular files for compatibility routes. A directory link cannot
+replace a directory containing those outputs.
+
+The result names the input revisions, the checks on each side and edits to inspect
+by hand under the two engine paths. Exit 1 means at least one check failed.
+Exit 2 means the rehearsal could not be completed. Compare the two Cargo workspace
+descriptions after removing the location difference. Check the current test
+runner's crate list against Cargo, the crate boundaries, lockfile, Python client
+sources, paths visible to Git, literal Rust includes and sparse installation routes.
+The downstream consumer uses offline Cargo metadata with default features disabled.
+Its only dependencies should be `itl-engine` and `itl-sha`.
+
+This is a source rehearsal. It neither compiles the selected code nor runs the release
+fixture. It recognizes ordinary quoted includes in Rust source, checked against
+the workspace and repository event declarations, and the current literal release
+commands. Review generated paths, dynamic imports, service copies, public links and
+the contents of any forwarders separately. [C1](../restructure.md#core) also needs
+a scratch CLI build, a comparison with installed exports and a compiled downstream
+consumer. Keep the installed programs in place.
 
 #### Rechecking Cargo workspace selection
 

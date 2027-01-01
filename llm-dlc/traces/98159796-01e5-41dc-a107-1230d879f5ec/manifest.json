@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T00:08:22.843Z",
-  "duration_seconds": 876519,
+  "ended": "2027-01-01T14:02:06.581Z",
+  "duration_seconds": 926543,
   "stats": {
     "turns": 146,
-    "api_calls": 4419,
-    "tool_calls": 6723,
+    "api_calls": 4430,
+    "tool_calls": 6737,
     "tool_errors": 83,
-    "compactions": 58,
+    "compactions": 59,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9150,
-      "output_tokens": 9735235,
-      "cache_read_input_tokens": 1503149397,
-      "cache_creation_input_tokens": 30236758
+      "input_tokens": 9172,
+      "output_tokens": 9744568,
+      "cache_read_input_tokens": 1504418309,
+      "cache_creation_input_tokens": 30334658
     }
   },
   "tools": {
-    "Bash": 6541,
+    "Bash": 6555,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 27,
@@ -908,24 +908,38 @@
     {
       "index": 58,
       "started": "2026-12-31T23:28:17.357Z",
-      "ended": "2027-01-01T00:08:22.843Z",
+      "ended": "2027-01-01T00:09:24.446Z",
       "turns": 2,
-      "api_calls": 24,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 50,
-        "output_tokens": 40113,
-        "cache_read_input_tokens": 3736852,
-        "cache_creation_input_tokens": 209677
+        "input_tokens": 54,
+        "output_tokens": 43583,
+        "cache_read_input_tokens": 4201273,
+        "cache_creation_input_tokens": 214744
       },
-      "peak_context_tokens": 231228
+      "peak_context_tokens": 236295
+    },
+    {
+      "index": 59,
+      "started": "2027-01-01T01:05:27.742Z",
+      "ended": "2027-01-01T14:02:06.581Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 5863,
+        "cache_read_input_tokens": 804491,
+        "cache_creation_input_tokens": 92833
+      },
+      "peak_context_tokens": 114384
     }
   ],
   "log": {
-    "sha256": "ab000b5655cf2d036a9a319fd0075a7e2d8a4710c3e2231adf2a5729a850d8ac",
-    "bytes": 62368354,
-    "lines": 52051,
+    "sha256": "882531834f0a2723eb247975135da4969e58106bb99762b493acc9fdd59ec29a",
+    "bytes": 62514013,
+    "lines": 52202,
     "gzip_bytes": null,
-    "cutId": "cd1509795d7b06ecab8d6596d435578390cc14bf68257252eb0e97cfe7d21194",
+    "cutId": "0f70b784d84ab20d67facb0b5c13209fcd268dfa566e365feaac0de30fe0fb83",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3684,6 +3698,14 @@
       "summary": "Remove an unused name from the caller test",
       "body": "Ruff reported it in the new test for the plain commit hook and submission. Nothing else changes. The border tests and the slower suite have not run on this series.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ab000b5655cf2d036a9a319fd0075a7e2d8a4710c3e2231adf2a5729a850d8ac"
+    },
+    {
+      "change_id": "ryoqmpqvqopoytoxtqkzorqrpourswlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the caller check",
+      "body": "Bring the check of the plain commit hook and writer submission onto the current writer line. The only conflict was the test register. It keeps the line's rows and the one new row of the border test, written by the register's own tool.\n\nRow M3 of the restructure plan now names the landing of M1.6 that it waited for and stays prepared until its own admission. The real tree gives no errors or gaps, the six saved boundary cases agree, and lint and links are clean. The border tests and the quick series have not run yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "882531834f0a2723eb247975135da4969e58106bb99762b493acc9fdd59ec29a"
     }
   ],
   "logs": {
@@ -5880,6 +5902,15 @@
       "lines": 52051,
       "gzip_bytes": null,
       "cutId": "cd1509795d7b06ecab8d6596d435578390cc14bf68257252eb0e97cfe7d21194",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "882531834f0a2723eb247975135da4969e58106bb99762b493acc9fdd59ec29a": {
+      "url": null,
+      "bytes": 62514013,
+      "lines": 52202,
+      "gzip_bytes": null,
+      "cutId": "0f70b784d84ab20d67facb0b5c13209fcd268dfa566e365feaac0de30fe0fb83",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

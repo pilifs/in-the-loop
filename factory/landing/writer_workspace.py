@@ -7,6 +7,7 @@ from contextvars import ContextVar
 import json
 from pathlib import PurePosixPath, Path
 
+from factory.base import brief_paths
 from factory.landing.commit_writer import Authority, BASE, ChecksRefused, LINE, PREFIX, WriterError
 import run_common
 
@@ -249,6 +250,19 @@ def _check_render(folder, updates):
             raise WriterError("renderer changed a source file: " + path)
 
 
+def _shared_briefs(authority, base, expected, incoming):
+    """Keep competing definitions at different paths out of the ordinary text merge."""
+    def changed(rev):
+        names = authority.call("diff", "--name-only", "--no-renames", "-z", base, rev, "--",
+                               *(folder + "/*.md" for folder in brief_paths.ACCEPTED), "llm-dlc/loops/*.md")
+        return set(filter(None, names.decode().split("\0")))
+
+    left, right = changed(expected), changed(incoming)
+    if conflicts := brief_paths.conflicts(left, right):
+        raise WriterError(f"competing edits across accepted folders for {conflicts[0]}", reason="conflict")
+    return left & right
+
+
 def merge_candidate(root, expected, incoming, message):
     """Resolve the pinned parents in disposable scratch, never in a producer checkout."""
     from factory.briefs import durable_brief
@@ -266,12 +280,7 @@ def merge_candidate(root, expected, incoming, message):
     }
     # jj can merge different lines of a single authored entry without flagging a conflict.
     base = authority.call("merge-base", *parents).decode().strip()
-    def briefs(rev):
-        names = authority.call("diff", "--name-only", "--no-renames", "-z", base, rev, "--",
-                               "briefs/accepted/*.md", "llm-dlc/loops/*.md")
-        return set(filter(None, names.decode().split("\0")))
-
-    shared = briefs(expected) & briefs(incoming)
+    shared = _shared_briefs(authority, base, expected, incoming)
     for path in (resolver.FINDINGS, resolver.queue_state.JOURNAL, *sorted(shared)):
         def read(rev):
             member = RevisionPath(authority, rev) / path

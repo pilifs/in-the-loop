@@ -45,6 +45,11 @@ briefs/
 
 The inbox is ignored locally. Keep your original. Supply a companion note as `NAME.intake.md` when there is context about commissioning the work. The note itself stays out of the durable brief, journal and viewer. Session conversations are published under the usual trace policy. Leave sensitive information out of instructions and notes.
 
+Only `briefs/inbox/` is watched. Keep using it for both modes. New admissions still write
+`briefs/accepted/` and `briefs/artifacts/`. During the [planning migration](../restructure.md#planning),
+resume a pending decision by queue name. The queue keeps its original copy, staged bytes and
+attachment paths. Moving an attachment changes a reviewed part of the brief.
+
 A bounded brief states what someone can check under `## Stopping point`. An example in a code block doesn't count. An open-ended brief declares `queue.ending: open` and describes its direction below. Intake presents the objective, the stopping point or **Ending: open (runs until held)**, and a table of proposed phases, models, efforts, sessions, ownership, prompts, limits and queue placement. It flags deviations from [intake preferences](preferences.md) or the [queue defaults](../llm-dlc/loops/brief-kinds.json). Ask to expand any section or try a different setting. Inspecting a plan starts nothing. Only confirmation admits the final plan. A changed source, note, enabled file, effective setting or affected position requires another preview.
 
 For unattended intake, finish the note and supporting files first. Move the finished Markdown into `inbox/auto/` last. This explicitly delegates assessment and admission to the active watcher. It can still ask for help. The queue and single-run waits check for changes at their regular polls, including when the queue is empty. A watcher needs to be running and waiting to notice arrivals. If it is away, the files wait. An auto drop that nobody has handled is named again every 15 minutes, a manual draft once. If the local list of earlier notices is damaged, it is rebuilt and a draft can be named once more. No background process starts a model.
@@ -162,6 +167,12 @@ The reader verifies the definition against the accepted copy. A retained file al
 its digest filename. The [writer](../llm-dlc/tools/writer_runs.py) omits changing delivery history
 from the retained bytes. Leave them untouched. If the brief or report changed,
 [recover the earlier edition](#recover-an-earlier-edition).
+
+The reader also accepts `planning/accepted/NAME.md` in a checkout or a selected commit.
+An explicit path must exist there. With a retained input or a change note that names just
+the brief, the reader requires a single accepted copy across both folders. If both exist,
+check the original handoff revision before reconciling them. A file at the other path
+cannot replace a missing pinned input.
 
 If you already have the path, `python3 llm-dlc/tools/doc_links.py --read llm-dlc/loops/NAME-results.md`
 also works for older reports. Check the reported revision against the handoff. A report name can span

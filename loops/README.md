@@ -66,6 +66,12 @@ python3 loops/plugin_review.py --replay saved.json     # the same answer, or exi
 python3 loops/plugin_review.py --compare saved.json    # today's adapter and settings on the same inputs
 ```
 
+Pelican's [launcher](../projects/pelican-swarm-benchmark/runs/review.py) and the original command above
+use the same [reader](../projects/pelican-swarm-benchmark/runs/pelican_runs.py). The records remain in
+[`loops/`](pelican-swarm-benchmark/runs/README.md). For older calls the host translates just the reader
+and manifest paths. Exact replay still checks their bytes and the original input identities before loading.
+See the [offline move rehearsal](../restructure.md#projects) to check a saved pair of covers.
+
 A Java `list` also runs the queue's own readers, about fifty files. A change to any of them ends the exact replay of a
 saved list. `compare` reads three files and uses none of the queue's code.
 

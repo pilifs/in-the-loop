@@ -1,0 +1,38 @@
+{
+ "id": "made-up/engine",
+ "why": "The workspace keeps its own files, but the unchanged include goes up one level too few. The old sparse install instructions and fixture still select the first path.",
+ "input": {
+  "engineMove": {
+   "engine": [
+    "engine/cli/guide.md",
+    ".itl/events/a.toml"
+   ],
+   "core/engine": [
+    "core/engine/cli/guide.md",
+    ".itl/events/a.toml"
+   ]
+  },
+  "rust": {
+   "cli/tests/a.rs": "include_str!(\"../../../.itl/events/a.toml\"); include_bytes!(\"../guide.md\");"
+  },
+  "fixture": "PAGE = \"engine/install.md\"\ncheckout = [\"sparse-checkout\", \"set\", \"engine\"]\n",
+  "instructions": "git sparse-checkout set engine\ncargo install --locked --path engine/cli\n"
+ },
+ "answer": {
+  "engine": {
+   "missing": [],
+   "release": []
+  },
+  "core/engine": {
+   "missing": [
+    "cli/tests/a.rs needs core/.itl/events/a.toml"
+   ],
+   "release": [
+    "release page must resolve to core/engine/install.md",
+    "release checkout must include core/engine",
+    "install page needs git sparse-checkout set core/engine",
+    "install page needs cargo install --locked --path core/engine/cli"
+   ]
+  }
+ }
+}

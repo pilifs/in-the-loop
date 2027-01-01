@@ -19,9 +19,31 @@ The JSON answer keeps the requested and the effective values, a reason for every
 which stays the same through another CLI. A refusal gives its reasons and exits 1. `registered`, `capable`, `available`
 and `authorized` are separate answers, and the last two stay `unknown`: no tool is looked for and no permission is given.
 
-`agent_client.py` still decides every turn. The [plan](harness_plan.py) states the same rules a second time, and
+`agent_client.py` still decides every turn. The [rule of the plan](harness_rule.py) says the same a second time, and
 [its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
-the reviewer and a run's start. If you change a rule in one, change the other.
+the reviewer and a run's start. If you change a rule in one, change the other. A new name for a model or another highest
+effort is no rule. Change only the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`, which both read.
+
+### Keep a plan
+
+Say a brief asks for `claude-opus-5-6` and Codex runs `gpt-6.2-sol` for it. Next month the operator maps that name to
+another model. To be able to say later what ran and why, keep the decision.
+
+```sh
+python3 -m factory.clients.harness_decision freeze --client codex --model claude-opus-5-6 --effort high > decision.json
+python3 -m factory.clients.harness_decision recover decision.json
+python3 -m factory.clients.harness_decision compare decision.json
+```
+
+- **`freeze`** keeps the request, the plan with its reasons, all tables behind it, the digests of the provider's
+  declarations and of the rule, and what `agent_client.py` decided for the same request. A refusal is kept as well.
+- **`recover`** gives the original request and its basis and never looks at today's tables. `exact` means that the same
+  rule gave the same answer again. If the rule or a declaration has changed since, it runs nothing, gives the plan as it
+  was written down, names each difference under `gaps` and exits 2.
+- **`compare`** lists what changed and gives three plans: the kept one, today's rule with the kept tables, and today's
+  rule with today's tables.
+- **Nothing keeps a decision by itself yet**, and a kept one is no permission to start anything. Its digest shows damage.
+  It is no signature.
 
 ## Rehearse a turn
 
@@ -33,7 +55,7 @@ for a live client. No loop uses it.
 |---|---|---|---|---|
 | `verify` | sources | rendered | sources | sources |
 | `start` `resume` `cancel` | no | yes | yes | yes |
-| `inspect` | no | yes | yes | yes |
+| `inspect` `settle` | no | yes | yes | yes |
 | `compact` | no | yes | no | yes |
 | `recover` | no | records the miss | records the miss | yes |
 
@@ -50,8 +72,66 @@ second = home.resume(session, first["thread"], "Go on.", "claude-opus-5-6", "hig
 - **`resume` needs the thread that the host recorded.** With a missing, damaged or other binding it starts nothing.
 - **`summarize` reads the stream of any client.** A turn is settled by one result at the end of its stream.
   A cut stream is `incomplete`, a second result `ambiguous`.
+- **Every turn is in a [ledger](turn_ledger.py) first**, with the plan and what it rests on. Nothing follows a turn until it
+  is closed there. See [what an interrupted turn proves](#what-an-interrupted-turn-proves).
 - **`recover` starts no client.** An offline worker's records say how a turn ended without its host, and one that was cut
   off stays blocked. For Codex and Antigravity it [records the miss](#after-a-killed-host-or-a-damaged-binding).
+
+### What an interrupted turn proves
+
+Say the host dies in the middle of the night. The next host finds a session with an open turn and asks `settle`, which
+reads the launcher's records and starts nothing.
+
+| State | What is known | What may follow |
+|---|---|---|
+| `unsent` | No client was started for it, or the worker has proof that it sent nothing | The same turn once more, with `turn=found["turn"]` |
+| `settled` | Its end is on record. `completion` has the answer, the thread, the tools and the tokens | The next turn. Asking again gives the same answer |
+| `running` | Its launcher or client may still be at work | Nothing. Wait, or stop it |
+| `uncertain` | It may have arrived, and no end is known | Nothing until `recover`. That gives up on it, and it is never sent again |
+| `missed` | Somebody gave up on it | The next turn |
+| `damaged` | A record is lost, can't be read or belongs to another request | Nothing. Go on in a new session |
+
+```python
+found = home.settle(session)
+if found["state"] == "unsent":
+    home.start(session, "Do it.", "claude-opus-5-6", "high", turn=found["turn"]).finish()
+print(itl_turns.describe(home.history(session)))  # every attempt, and each token once
+```
+
+A missing file never proves that a turn wasn't sent, because it can be lost. So once the launcher has marked a turn, it is
+never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
+
+An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. The launcher
+of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` refuses,
+since that client may be running. Today's loops don't see this case
+([P4.3](../../restructure.md#p4-rehearse-execution-separately)).
+
+Before and after a change of the launcher, interrupt the stand-ins at each of these points and count. It takes about ten
+seconds and exits 1 if a case goes another way.
+
+```sh
+python3 -m factory.clients.harness_rehearsal
+```
+
+## Explain a kept stream
+
+`agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Codex,
+Antigravity or an offline worker into [agent turn events](../../engine/python/turns.md), which say the same for every client.
+
+```python
+from factory.clients.turn_events import decode, itl_turns
+
+rows = decode("codex", stream.splitlines(), session="s", number=1, attempt="a1", given=given, end=(0, "success"))
+print(itl_turns.describe(itl_turns.explain(rows)))
+```
+
+- **`given`** is the record beside the stream (`.given.json`). **`end`** is the exit status and the `subtype` of the
+  launcher's result, `MISSED` if the miss was recorded, or nothing if no end is known.
+- **It reads and writes nothing else.** Only the rehearsal uses it, and the launcher records and prints what it did before.
+- **Codex doesn't stream a compaction**, so its attempts say that none was looked for. Antigravity's count of
+  what it wrote into a cache is left out, because nobody has confirmed what it covers.
+- **A lost turn's tokens** are in the next count of its conversation. The launcher gives them to the next turn alone,
+  and the reader names both.
 
 ## After a killed host or a damaged binding
 

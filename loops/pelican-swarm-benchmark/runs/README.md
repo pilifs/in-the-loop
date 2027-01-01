@@ -31,7 +31,8 @@ To save a [private snapshot](../../README.md#browse-privately), use
 `python3 "$pelican_runs" browse "$HOME/pelican-runs.html"`.
 
 The alternate cover reopens assembly. A different title also reopens the opening and closing spreads.
-The [reader](pelican_runs.py) compares spread IDs in the order requested. Reverse the pair to see which spreads become usable again.
+The [reader](../../../projects/pelican-swarm-benchmark/runs/pelican_runs.py) compares spread IDs in the order requested.
+Reverse the pair to see which spreads become usable again.
 
 ## Keep a rehearsal
 

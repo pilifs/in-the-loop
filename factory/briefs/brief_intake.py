@@ -7,8 +7,9 @@ from pathlib import Path
 import re
 import sqlite3
 
+from factory.base import brief_paths
 from factory.base.headings import headings, prose, section
-from factory.briefs import brief_artifacts
+from factory.briefs import brief_artifacts, brief_authoring
 from factory.briefs import brief_inbox as inbox
 from factory.briefs import durable_brief as db
 from factory.briefs import early_setup
@@ -16,6 +17,10 @@ from factory.briefs import queue_state as state
 from factory.briefs import queue_order
 from factory.briefs import queue_settings as settings
 from factory.briefs.queue_settings import Problem
+
+
+# The only destination for new definitions until cutover. There is no second inbox.
+ACCEPTED = brief_paths.ACCEPTED[0]
 
 
 def parser(sub):
@@ -141,30 +146,13 @@ def placement(data, entry):
 
 
 def authored(api, text):
-    """Consume queue directives only. Preserve unrelated front matter."""
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    if db.is_durable_text(text):
-        raise Problem("this is a durable record. Queue it with `brief_queue.py add FILE`, which keeps its identity")
-    over = api.front_matter(text)
-    if re.match(r"---[ \t]*\n", text):
-        front = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
-        if not front:
-            raise Problem("incomplete front matter")
-        kept, keys = [], []
-        for line in front[1].splitlines():
-            if not line.lstrip().startswith("queue."):
-                kept.append(line)
-                continue
-            key, _, value = (part.strip() for part in line.strip()[6:].partition(":"))
-            if (key, value) == settings.NO_GENERATION:
-                continue
-            if key not in over or key in keys:
-                raise Problem(f"duplicate or malformed setting {key}")
-            keys.append(key)
-        text = ("---\n" + "\n".join(kept) + "\n---\n" if any(l.strip() for l in kept) else "") + text[front.end():]
-    if not text.strip() or "\0" in text:
-        raise Problem("provide nonempty Markdown instructions without null bytes")
-    return text, over
+    return brief_authoring.parse(text, api.front_matter)
+
+
+def destination(name, entry=None):
+    if entry and entry.get("durableBrief"):
+        return entry["copy"]
+    return f"{ACCEPTED}/{name}.md"
 
 
 def new_document(api, root, data, args, source, name, raw, placement_info, overrides):
@@ -178,25 +166,9 @@ def new_document(api, root, data, args, source, name, raw, placement_info, overr
     enabled = attach in ("yes", "true")
     if args.artifact_note and not enabled:
         raise Problem("artifact guidance needs --artifacts yes")
-    artifacts = brief_artifacts.plan(source, name, enabled, text)
-    own.update(overrides)
-    guess = "pull-requests" if api.pull_requests(body) else "product"
-    settings.checked(own, root=root, source=source.name)
-    seed = {"name": name, "kind": guess, "settingsBy": "kind", "settings": own}
-    flat, origins = settings.resolved(data, seed)
-    for key in own:
-        label = "review override" if key in overrides else "front matter"
-        if origins.get(key) == "entry":
-            origins[key] = label
-        elif origins.get(key) == "opposing family (entry)":
-            origins[key] = f"opposing family ({label})"
-    if own.get("kind", "auto") == "auto":
-        origins["kind"] = "inferred from content"
-    review = {name: ("auto" if origins[k].startswith("opposing family") else flat[k])
-              for name, k in (("model", "review"), ("client", "reviewClient"), ("effort", "reviewEffort"))}
-    return db.build(brief_id=name, body=body, flat_settings=flat, origins=origins, root=root,
-                    raw_review=review, placement=placement_info, artifacts=artifacts,
-                    actor=api.who(), reason=args.reason or "Interactive intake")
+    artifacts = brief_artifacts.plan(source, name, enabled, text, base=brief_paths.artifact_base(destination(name)))
+    return brief_authoring.build(root, data, name, body, own, overrides, placement_info, artifacts,
+                                 source=source.name, pull_requests=api.pull_requests, actor=api.who(), reason=args.reason)
 
 
 def check_sessions(root, data, doc):
@@ -270,18 +242,26 @@ def amend(api, root, data, args, entry, position, overrides):
         meta = {"enabled": False}
     if args.artifacts == "yes" and not meta["enabled"]:
         source = attachment_source(root, entry)
-        committed_dir = root / brief_artifacts.BASE / entry["name"]
+        prior = entry.get("intake") or {}
+        base = brief_paths.artifact_base(destination(entry["name"], entry))
+        if "artifactRouter" in prior:
+            base = prior["artifactRouter"].rsplit("/", 2)[0]
+            if base not in brief_paths.ARTIFACTS or prior["artifactRouter"] != f"{base}/{entry['name']}/README.md":
+                raise Problem("cannot reassign the recorded artifact router. Use a successor submission")
+        committed_dir = root / base / entry["name"]
+        if prior.get("artifactPinsSha256") and not committed_dir.is_dir():
+            raise Problem("the pinned artifact folder is missing. Restore it at its recorded location")
         inbox_dir = source.with_suffix(".artifacts")
         if committed_dir.exists() and not inbox_dir.exists():
-            meta = brief_artifacts.reuse_existing(root, entry["name"])
+            meta = brief_artifacts.reuse_existing(root, entry["name"], base=base)
         else:
-            meta = brief_artifacts.plan(source, entry["name"], True)
+            meta = brief_artifacts.plan(source, entry["name"], True, base=base)
             if committed_dir.exists():
                 try:
                     brief_artifacts.check(root, meta)
                 except Problem:
                     raise Problem(
-                        f"{brief_artifacts.BASE}/{entry['name']} is already committed with different files; "
+                        f"{base}/{entry['name']} is already committed with different files; "
                         "a different file set needs a successor submission"
                     ) from None
     if args.artifact_note is not None:
@@ -464,6 +444,7 @@ def prepare(api, root, data, args, *, confirming=False):
     updating = args.operation == "update"
     before = None
     approved_pins = None
+    pinned_router = None
     where, other = api.position(args)
     position = {"position": where or "end", "other": other}
     changes = settings.settings(args.set)
@@ -496,15 +477,17 @@ def prepare(api, root, data, args, *, confirming=False):
         # Inclusion may change. The same brief must keep its original files,
         # even when an intervening revision omitted the entire router.
         approved_pins = prior.get("artifactPinsSha256")
+        pinned_router = prior.get("artifactRouter")
         previous_files = (entry.get("durableBrief") or {}).get("artifacts") or {}
         if previous_files.get("enabled"):
             approved_pins = state.digest(previous_files["pins"])
+            pinned_router = previous_files["router"]
         doc, raw = amend(api, root, data, args, entry, position if where else None, changes)
         source, mode = root / entry["copy"], "manual"
         if where:
             state.remove_entry(data, entry)
             settings.placed(data["entries"], entry, where, other)
-        dest = entry["copy"] if entry.get("durableBrief") else f"briefs/accepted/{name}.md"
+        dest = destination(name, entry)
         meta = db.queue_metadata(doc, copy_path=dest)
         state.update_entry(entry, copy=dest, source=api.shown(root / dest), settingsBy="durable",
                            durableBrief=meta, settings=meta["pinnedSettings"], kind=meta["pinnedSettings"]["kind"])
@@ -533,10 +516,11 @@ def prepare(api, root, data, args, *, confirming=False):
             if meta.get("file") == source.name:
                 raise Problem(f"submission file {source.name} already belongs to {existing['name']}. Rename it for a new submission or use intake update {existing['name']}")
         doc = new_document(api, root, data, args, source, name, raw, position, changes)
-        dest, previous, prior = f"briefs/accepted/{name}.md", None, {}
+        dest, previous, prior = destination(name), None, {}
         inbox.safe_dir(root, root / dest)
         entry = api.make_entry(root, data, root / dest, name, where, other, reviewed_text=doc["raw"])
     inbox.safe_dir(root, root / dest)
+    brief_paths.check_destination(root, dest)
     if (root / dest) != source and (root / dest).exists():
         raise Problem(f"{dest} already exists")
     from checkpoint import MAX_BLOB
@@ -549,8 +533,11 @@ def prepare(api, root, data, args, *, confirming=False):
     attachments = view["artifacts"]
     if attachments["enabled"]:
         pins = state.digest(attachments["pins"])
-        if approved_pins and pins != approved_pins:
+        if (approved_pins and pins != approved_pins) or (pinned_router and attachments["router"] != pinned_router):
             raise Problem("attachments differ from the approved files. A different file set needs a successor submission")
+        pinned_router = attachments["router"]
+        if approved_pins and not (root / attachments["router"]).parent.is_dir():
+            raise Problem("the pinned artifact folder is missing. Restore it at its recorded location")
         if (root / attachments["router"]).parent.exists():
             brief_artifacts.check(root, attachments)
             if updating and not approved_pins:
@@ -596,6 +583,9 @@ def prepare(api, root, data, args, *, confirming=False):
         intake["domainRestart"] = restart or prior["domainRestart"]
     if approved_pins:
         intake["artifactPinsSha256"] = approved_pins
+        if pinned_router and pinned_router != f"{brief_paths.artifact_base(dest)}/{name}/README.md":
+            # Imported definitions may pin another location. Keep it when attachments are disabled.
+            intake["artifactRouter"] = pinned_router
     if not updating or prior.get("received"):
         intake["received"] = prior.get("received", received)
     state.update_entry(entry, intake=intake)

@@ -106,6 +106,17 @@ action = "checkpoint-dry-run"
 tools = ["python", "git", "jj"]
 summary = "Rehearse the exact checkpoint without publishing"
 
+# These two check the files here, as python3 factory change check does. They are no part of preflight.
+[scripts.guides]
+action = "guide-links"
+tools = ["python", "jj"]
+summary = "Links of the changed guides, and links into them"
+
+[scripts.retired]
+action = "retired-names"
+tools = ["python"]
+summary = "Live files that still use a retired name"
+
 [scripts.preflight]
 parallel = ["quick", "security", "answers", "holds", "rehearse"]
 summary = "Run the five develop checks together on one revision"

@@ -5,16 +5,20 @@
     "factory/commands/scripts.py",
     "factory/services/checkpoint_scripts.py",
     "factory/services/claim_review.py",
+    "factory/services/file_checks.py",
     "lib/tools/script_targets.py"
   ],
   "claims": [
     {
       "strategy": "replay",
       "claim": "Require exactly one pass for each of the five independent actions.",
-      "tests": ["replay:checkpoint-scripts:made-up/gates"],
+      "tests": [
+        "replay:checkpoint-scripts:made-up/gates",
+        "replay:checkpoint-scripts:made-up/file-checks"
+      ],
       "rule": "lib/tools/script_targets.py::passed",
       "origin": "synthetic",
-      "expected": "Only the complete set succeeds. An empty, incomplete, duplicated or failing set cannot clear a checkpoint."
+      "expected": "Only the complete set succeeds. An empty, incomplete, duplicated or failing set cannot clear a checkpoint, and neither can a check of files in place of one of the five."
     },
     {
       "strategy": "deterministic test",
@@ -31,6 +35,18 @@
       ],
       "reason": "The replay starts after the observations. A barrier and stand-in commands check sequence, immutable selection, refusals, evidence and exact arguments without contacting a remote or reading private reviews.",
       "alternative": "replay:checkpoint-scripts:made-up/gates"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The targets for guide links and retired names ask what change check asks, keep each exit code and never join a checkpoint.",
+      "tests": [
+        "factory/test_scripts.py::Files.test_both_routes_ask_the_same_commands",
+        "factory/test_scripts.py::Files.test_each_exit_code_and_its_findings_are_kept",
+        "factory/test_scripts.py::Files.test_what_does_not_apply_is_refused_before_anything_runs",
+        "factory/test_scripts.py::Files.test_they_never_stand_in_for_a_required_check_or_publish"
+      ],
+      "reason": "Both routes read one definition, so the test writes the commands out. A stand-in tool gives each exit code without reading the checkout.",
+      "alternative": "replay:checkpoint-scripts:made-up/file-checks"
     }
   ]
 }

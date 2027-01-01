@@ -1,0 +1,20 @@
+{
+ "id": "made-up/cover",
+ "why": "Equal answers can both be partial. Moving a reader must not move the observations it used.",
+ "input": {
+  "reply": {
+   "schema": "loop-review/v1", "command": "compare", "loop": "pelican-swarm-benchmark",
+   "left": "cover-only", "right": "cover-and-title", "comparison": {"complete": true}
+  },
+  "inputs": {
+   "folders:loops/pelican-swarm-benchmark/runs": "folder",
+   "file:loops/pelican-swarm-benchmark/runs/cover-only/run.json": "first",
+   "file:loops/pelican-swarm-benchmark/runs/cover-only/results.md": "first-report",
+   "file:loops/pelican-swarm-benchmark/runs/cover-only/rehearsal.json": "first-decision",
+   "file:loops/pelican-swarm-benchmark/runs/cover-and-title/run.json": "second",
+   "file:loops/pelican-swarm-benchmark/runs/cover-and-title/results.md": "second-report",
+   "file:loops/pelican-swarm-benchmark/runs/cover-and-title/rehearsal.json": "second-decision"
+  }
+ },
+ "answer": {"pair": true, "partial": false, "reversed": false, "missing": false, "moved": false}
+}

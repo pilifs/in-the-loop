@@ -1,0 +1,308 @@
+{
+ "id": "made-up/agy",
+ "why": "Three attempts in one conversation. The second one lost its host in the middle of a command, and the third goes on. The clients count for the whole conversation, so what the lost attempt used is in the rise that the third one reports. Its own share and its cost stay unknown.",
+ "input": {
+  "client": "agy",
+  "attempts": [
+   {
+    "about": {
+     "session": "made-up-session",
+     "number": 1,
+     "attempt": "agy-attempt-1",
+     "turn": "made-up-turn-1",
+     "given": {
+      "prompt": {
+       "sha256": "80ee168a4cba4f0878a2c671384b9c4b1c55d947b188873e65646348b8f648d1"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": null,
+      "started": "2027-01-01T08:10:00Z"
+     }
+    },
+    "lines": [
+     "{\"event\": \"init\", \"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"init\": {\"model\": \"made-up-model\"}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 1, \"state\": \"ACTIVE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make page\"}}}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 1, \"state\": \"DONE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make page\"}, \"output\": \"Command exited with code 0.\\n\\nCommand output:\\nok\\n\"}}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 2, \"state\": \"ACTIVE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make check\"}}}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 2, \"state\": \"DONE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make check\"}, \"output\": \"Command exited with code 2.\\n\\nCommand output:\\nno\\n\"}}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 3, \"state\": \"DONE\", \"step_type\": \"agent_response\", \"text_delta\": \"The check fails.\"}}",
+     "{\"event\": \"result\", \"result\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"status\": \"SUCCESS\", \"response\": \"Done.\", \"usage\": {\"input_tokens\": 1000, \"cache_read_tokens\": 600, \"output_tokens\": 40, \"thinking_tokens\": 10, \"total_tokens\": 1040}}}"
+    ],
+    "end": [
+     0,
+     "success"
+    ],
+    "usd": 0.012
+   },
+   {
+    "about": {
+     "session": "made-up-session",
+     "number": 2,
+     "attempt": "agy-attempt-2",
+     "turn": "made-up-turn-2",
+     "given": {
+      "prompt": {
+       "sha256": "b55cc2b8d87c34cc0b8c6ec32fea0c70475c03b12967922ab0e6ef98b6d6c3bc"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": "11111111-2222-4333-8444-555555555555",
+      "started": "2027-01-01T08:20:00Z"
+     }
+    },
+    "lines": [
+     "{\"event\": \"init\", \"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"init\": {\"model\": \"made-up-model\"}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 1, \"state\": \"DONE\", \"step_type\": \"agent_response\", \"text_delta\": \"I look at it again.\"}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 2, \"state\": \"ACTIVE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make check\"}}}}",
+     "{\"event\":\"step_up"
+    ],
+    "end": null,
+    "usd": null
+   },
+   {
+    "about": {
+     "session": "made-up-session",
+     "number": 3,
+     "attempt": "agy-attempt-3",
+     "turn": "made-up-turn-2",
+     "given": {
+      "prompt": {
+       "sha256": "b55cc2b8d87c34cc0b8c6ec32fea0c70475c03b12967922ab0e6ef98b6d6c3bc"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": "11111111-2222-4333-8444-555555555555",
+      "started": "2027-01-01T08:30:00Z"
+     }
+    },
+    "lines": [
+     "{\"event\": \"init\", \"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"init\": {\"model\": \"made-up-model\"}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 1, \"state\": \"ACTIVE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make check\"}}}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 1, \"state\": \"DONE\", \"step_type\": \"tool\", \"tool_name\": \"run_command\", \"tool_info\": {\"name\": \"run_command\", \"parameters\": {\"CommandLine\": \"make check\"}, \"output\": \"Command exited with code 0.\\n\\nCommand output:\\nok\\n\"}}}",
+     "{\"event\": \"step_update\", \"step_update\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"step_index\": 2, \"state\": \"DONE\", \"step_type\": \"agent_response\", \"text_delta\": \"The check passes.\"}}",
+     "{\"event\": \"result\", \"result\": {\"conversation_id\": \"11111111-2222-4333-8444-555555555555\", \"status\": \"SUCCESS\", \"response\": \"Done.\", \"usage\": {\"input_tokens\": 3500, \"cache_read_tokens\": 2600, \"output_tokens\": 140, \"thinking_tokens\": 30, \"total_tokens\": 3640}}}"
+    ],
+    "end": [
+     0,
+     "success"
+    ],
+    "usd": 0.02
+   }
+  ]
+ },
+ "answer": {
+  "schema": "itl-agent-turns/v1",
+  "attempts": [
+   {
+    "attempt": "agy-attempt-1",
+    "turn": "made-up-turn-1",
+    "client": "agy",
+    "session": "made-up-session",
+    "number": 1,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": null,
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": false,
+    "messages": 1,
+    "compactions": 0,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "completed",
+      "exit": null
+     },
+     {
+      "call": "2",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "failed",
+      "exit": null
+     }
+    ],
+    "used": {
+     "tokens": {
+      "input": 1000,
+      "cache_read": 600,
+      "output": 40,
+      "reasoning": 10
+     },
+     "missing": [
+      "cache_write"
+     ],
+     "covers": [
+      "agy-attempt-1"
+     ]
+    },
+    "cost": {
+     "usd": "0.012",
+     "basis": "estimate",
+     "covers": [
+      "agy-attempt-1"
+     ]
+    },
+    "cancelRequested": false,
+    "end": "confirmed",
+    "outcome": "answered",
+    "basis": "client",
+    "exit": 0,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [],
+    "partial": false,
+    "evidence": [],
+    "next": 11
+   },
+   {
+    "attempt": "agy-attempt-2",
+    "turn": "made-up-turn-2",
+    "client": "agy",
+    "session": "made-up-session",
+    "number": 2,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": "11111111-2222-4333-8444-555555555555",
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": true,
+    "messages": 1,
+    "compactions": 0,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": null,
+      "exit": null
+     }
+    ],
+    "used": null,
+    "cost": null,
+    "cancelRequested": false,
+    "end": "interrupted",
+    "outcome": null,
+    "basis": null,
+    "exit": null,
+    "last": {
+     "kind": "ToolStarted",
+     "at": null
+    },
+    "notObserved": [],
+    "partial": false,
+    "evidence": [],
+    "next": 5
+   },
+   {
+    "attempt": "agy-attempt-3",
+    "turn": "made-up-turn-2",
+    "client": "agy",
+    "session": "made-up-session",
+    "number": 3,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": "11111111-2222-4333-8444-555555555555",
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": true,
+    "messages": 1,
+    "compactions": 0,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "completed",
+      "exit": null
+     }
+    ],
+    "used": {
+     "tokens": {
+      "input": 2500,
+      "cache_read": 2000,
+      "output": 100,
+      "reasoning": 20
+     },
+     "missing": [
+      "cache_write"
+     ],
+     "covers": [
+      "agy-attempt-2",
+      "agy-attempt-3"
+     ]
+    },
+    "cost": {
+     "usd": "0.02",
+     "basis": "estimate",
+     "covers": [
+      "agy-attempt-3"
+     ]
+    },
+    "cancelRequested": false,
+    "end": "confirmed",
+    "outcome": "answered",
+    "basis": "client",
+    "exit": 0,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [],
+    "partial": false,
+    "evidence": [],
+    "next": 9
+   }
+  ],
+  "conversations": [
+   {
+    "client": "agy",
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "attempts": [
+     "agy-attempt-1",
+     "agy-attempt-2",
+     "agy-attempt-3"
+    ],
+    "used": {
+     "tokens": {
+      "input": 3500,
+      "cache_read": 2600,
+      "output": 140,
+      "reasoning": 30
+     },
+     "missing": [
+      "cache_write"
+     ],
+     "complete": true
+    },
+    "cost": {
+     "usd": "0.032",
+     "basis": "estimate",
+     "complete": false
+    }
+   }
+  ],
+  "used": {
+   "tokens": {
+    "input": 3500,
+    "cache_read": 2600,
+    "output": 140,
+    "reasoning": 30
+   },
+   "missing": [
+    "cache_write"
+   ],
+   "complete": true
+  },
+  "cost": {
+   "usd": "0.032",
+   "basis": "estimate",
+   "complete": false
+  },
+  "gaps": []
+ }
+}

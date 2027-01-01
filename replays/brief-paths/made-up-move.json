@@ -1,0 +1,59 @@
+{
+ "id": "made-up/move",
+ "why": "An explicit copy cannot change roots. Name-only lookups require exactly one location. Two branches editing the same name across roots conflict even with no common path.",
+ "input": {
+  "draft": "---\nqueue.cycles: 2\ntitle: Draft\n---\nBody.\n",
+  "lookups": [
+   [
+    [
+     "briefs/accepted/sample.md"
+    ],
+    "briefs/accepted/sample.md"
+   ],
+   [
+    [
+     "planning/accepted/sample.md"
+    ],
+    null
+   ],
+   [
+    [
+     "planning/accepted/sample.md"
+    ],
+    "briefs/accepted/sample.md"
+   ],
+   [
+    [
+     "briefs/accepted/sample.md",
+     "planning/accepted/sample.md"
+    ],
+    null
+   ]
+  ],
+  "left": [
+   "briefs/accepted/sample.md",
+   "briefs/accepted/alone.md"
+  ],
+  "right": [
+   "planning/accepted/sample.md",
+   "planning/accepted/other.md"
+  ]
+ },
+ "answer": {
+  "authored": [
+   "---\ntitle: Draft\n---\nBody.\n",
+   {
+    "cycles": "2"
+   }
+  ],
+  "selected": [
+   "briefs/accepted/sample.md",
+   "planning/accepted/sample.md",
+   "missing accepted brief briefs/accepted/sample.md",
+   "brief exists in both accepted folders"
+  ],
+  "conflicts": [
+   "sample.md"
+  ]
+ }
+}
