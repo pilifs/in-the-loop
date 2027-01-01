@@ -611,6 +611,167 @@ class Named(unittest.TestCase):
         self.assertEqual(self.shown.data["tests"][0]["selection"]["state"], "drawn")
         self.assertIsNone(handoff()["selectedForRemeasurement"])
 
+    def place(self, file, packages=()):
+        """The checkout and its commit with the one guarded file at FILE. It gives the two selectors."""
+        body = (self.root / FLOW).read_text()
+        for path in (FLOW, SAME):
+            (self.root / path).unlink()
+        self.write(file, body)
+        for folder in packages:
+            self.write(folder + "/__init__.py", "")
+        self.write("lib/tests/costs.json", json.dumps(dict(rust=[], python=[
+            dict(file=file, name="Flow.test_" + name, tier=tier) for name, tier in (("reads", "unit"), ("baseline", "tool"))])))
+        names = [f"{file}::Flow.test_{name}" for name in ("reads", "baseline")]
+        record = json.loads((self.root / f"llm-dlc/regressions/{KEY}.json").read_bytes())
+        self.write(f"llm-dlc/regressions/{KEY}.json", json.dumps({**record, "guards": [dict(selector=names[0])]}))
+        self.commit()
+        return names
+
+    def move(self, old, new, packages=()):
+        """Only the checkout moves. The commit stays as it was."""
+        (self.root / new).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / old).rename(self.root / new)
+        for folder in packages:
+            self.write(folder + "/__init__.py", "")
+        inventory = self.root / "lib/tests/costs.json"
+        inventory.write_text(inventory.read_text().replace(old, new))
+
+    def answer(self, run, names):
+        """What every reader of RUN says, without the spelling that was asked for."""
+        rows = [{k: v for k, v in row.items() if k not in ("selector", "file", "identity")}
+                for row in tests.named(*names, run=run, rev=self.rev).data["tests"]]
+        guard = tests.guards(run=run, rev=self.rev, escape=KEY)
+        compared, = tests.compare(KEY, run=run, rev=self.rev).data["records"]
+        handoff, = tests.test_handoff(run, rev=self.rev, test=names, escape=[KEY]).data["runs"]
+        return dict(rows=rows, guards=[g["execution"] for g in guard.data["guards"]], code=guard.code, compared=[g["execution"] for g in compared["guards"]],
+                    handoff=[(t["evidence"], t["selection"], t["attempts"]) for t in handoff["tests"]],
+                    rest={k: handoff[k] for k in ("selectedForRemeasurement", "quickOmissions", "filterGap")}, gap=handoff["invocation"].get("drawGap"))
+
+    def stays_the_same(self, old, new, before, after, module):
+        names = self.place(old, before)
+        runs = {words: self.ran((old, dict(zip(("reads", "baseline"), words)))) for words in (
+            ("passed", "passed"), ("failed passed", "passed"), ("error failed", "passed"), ("skipped", "passed"), ("", "passed"))}
+        both, high = dict(reads="passed", baseline="passed"), {old: {"Flow.test_reads": [0.35] * 3, "Flow.test_baseline": [0.1] * 3}}
+        runs["filtered"] = self.ran((old, both), timings=high)
+        with (patch.object(test_costs, "ROOT", self.root), patch.object(test_costs, "linked_guards", return_value=None),
+              patch.object(quick_tests, "quick_once", return_value={old: {"Flow.test_reads"}}), patch.object(quick_tests.random, "random", return_value=0)):
+            runs["drawn"], runs["conflict"] = (self.ran((old, both), timings=high) for _ in range(2))
+        path = self.root / "runs" / runs["conflict"] / "run.json"
+        doc = json.loads(path.read_bytes())
+        doc["quickSelection"]["draw"] = names[1:]
+        path.write_text(json.dumps(doc))
+        was = {word: self.answer(run, names) for word, run in runs.items()}
+        self.assertEqual(was["passed", "passed"]["rows"][0]["name"], module + ".Flow.test_reads")
+        self.assertEqual([was[word]["guards"] for word in runs], [[x] for x in (
+            "matched", "retry-only", "mismatch", "skipped", "left out", "left out", "matched", "matched")])
+        self.assertEqual([was[word]["rows"][0]["selection"]["state"] for word in ("filtered", "drawn", "conflict")], ["filtered", "drawn", "unknown"])
+        self.move(old, new, after)
+        for word, run in runs.items():
+            self.assertEqual(self.answer(run, names), was[word], word)
+        new_names = [name.replace(old, new) for name in names]
+        for word in ("drawn", "conflict"):
+            self.assertEqual(self.answer(runs[word], new_names), was[word], word)
+
+    def test_a_run_from_before_a_move_keeps_its_answers(self):
+        self.stays_the_same("lib/tools/test_flow.py", "build/checks/test_flow.py", (), ("build",), "test_flow")
+
+    def test_a_run_from_before_a_package_moved_keeps_its_answers(self):
+        self.stays_the_same("factory/landing/test_flow.py", "build/landing/test_flow.py", ("factory", "factory/landing"), ("build", "build/landing"),
+                            "factory.landing.test_flow")
+
+    def test_a_moved_test_is_refused_for_everything_that_refuses_one_that_stayed(self):
+        old, new = "factory/landing/part/test_flow.py", "build/landing/part/test_flow.py"
+        names = self.place(old, ("factory", "factory/landing", "factory/landing/part"))
+        run = self.ran((old, dict(reads="passed", baseline="passed")))
+        self.move(old, new, ("build", "build/landing", "build/landing/part"))
+        kept, now, body = dict(self.saved), new.replace("test_flow", "{}"), self.saved[old]
+
+        def ask(**saved):
+            """The evidence and the reasons, with the commit changed by SAVED."""
+            self.saved = {path: data for path, data in {**kept, **saved.get("files", {})}.items() if data is not None}
+            shown = tests.named(*names, run=run, rev=self.rev).data["tests"]
+            code = tests.guards(run=run, rev=self.rev, escape=KEY).code
+            self.assertEqual(code, 0 if shown[0]["evidence"] == "first pass" else 1)
+            return [row["evidence"] for row in shown], " ".join(row["problem"] for row in shown if "problem" in row)
+
+        self.assertEqual(ask(), (["first pass"] * 2, ""))
+        inventory = kept["lib/tests/costs.json"]
+        rows = json.loads(inventory)["python"]
+        both = json.dumps(dict(rust=[], python=rows + [dict(row, file=new) for row in rows])).encode()
+        for files, why in (
+            ({old: body + b"\n"}, "definition differs"), ({old: None}, "definition differs"),
+            # Today's place wins if the commit has it, also over an earlier one that would fit.
+            ({new: body + b"\n"}, "definition differs"),
+            ({"factory/landing/part/__init__.py": None}, "packages"), ({"factory/landing/__init__.py": None}, "packages"),
+            ({"lib/tests/costs.json": inventory.replace(b'"unit"', b'"proof"').replace(b'"tool"', b'"proof"')}, "tier differs"),
+            ({"lib/tests/costs.json": inventory.replace(old.encode(), new.encode())}, "tier differs"),
+            ({"lib/tests/costs.json": both}, "tier differs"),
+        ):
+            with self.subTest(files=files):
+                evidence, problem = ask(files=files)
+                self.assertNotIn("first pass", evidence)
+                self.assertIn(why, problem)
+        # The packages above the folder that moved give the test another name than the one in the run.
+        self.assertEqual(ask(files={"factory/__init__.py": None})[0], ["case absent"] * 2)
+        for marker in (now.format("__init__"), "build/landing/__init__.py"):
+            (self.root / marker).unlink()
+            self.assertEqual(ask()[0], ["unknown"] * 2)
+            self.write(marker, "")
+            self.assertEqual(ask()[0], ["first pass"] * 2)
+        # A checkout from before the move doesn't look ahead.
+        self.move(new, old)
+        evidence, problem = ask(files={old: None, new: body, "lib/tests/costs.json": inventory.replace(old.encode(), new.encode())})
+        self.assertEqual(evidence, ["unknown"] * 2)
+        self.assertIn("definition differs", problem)
+
+    def test_one_batch_holds_moved_and_unmoved_tests(self):
+        old, new = "lib/tools/test_flow.py", "build/checks/test_flow.py"
+        other = (self.root / SAME).read_text()
+        moved = self.place(old)
+        self.write(SAME, other)
+        inventory = json.loads((self.root / "lib/tests/costs.json").read_bytes())
+        inventory["python"].append(dict(file=SAME, name="Flow.test_baseline", tier="tool"))
+        self.write("lib/tests/costs.json", json.dumps(inventory))
+        self.commit()
+        run = self.ran((old, dict(reads="passed", baseline="failed passed")), (SAME, dict(baseline="passed")))
+        self.move(old, new)
+        self.assertEqual(self.ask(run, *moved, ALIKE), ["unknown", "passed on retry", "first pass"])
+        # lib/tools is no package, so build/checks can't be one either.
+        self.write("build/checks/__init__.py", "")
+        self.assertEqual(self.ask(run, *moved, ALIKE), ["unknown", "unknown", "first pass"])
+        self.assertIn("packages", self.shown.data["tests"][0]["problem"])
+        (self.root / "build/checks/__init__.py").unlink()
+        self.write(SAME, other + "\n")
+        self.assertEqual(self.ask(run, *moved, ALIKE), ["unknown", "passed on retry", "unknown"])
+        self.assertIn("definition differs", self.shown.data["tests"][2]["problem"])
+        self.assertEqual(self.seen(1), ["failed", "passed"])
+
+    def test_another_test_registered_at_the_old_place_leaves_only_the_selection_open(self):
+        old, new = "lib/tools/test_flow.py", "build/checks/test_flow.py"
+        names = self.place(old)
+        run = self.ran((old, dict(reads="passed", baseline="passed")), timings={old: {"Flow.test_reads": [0.05] * 3}})
+        self.move(old, new)
+        inventory = json.loads((self.root / "lib/tests/costs.json").read_bytes())
+        inventory["python"].append(dict(file=old, name="Other.test_late", tier="unit"))
+        self.write("lib/tests/costs.json", json.dumps(inventory))
+        self.assertEqual(self.ask(run, *names), ["first pass"] * 2)
+        self.assertEqual({row["selection"]["state"] for row in self.shown.data["tests"]}, {"unknown"})
+
+    def test_a_moved_rust_test_keeps_its_target_of_that_time(self):
+        old, new, name = "engine/cli/tests/read.rs", "core/engine/cli/tests/read.rs", "reads"
+        self.write(new, "#[test]\nfn reads() {}\n")
+        row = dict(name=name, tier="unit")
+        self.saved.update({old: (self.root / new).read_bytes(), "lib/tests/costs.json": json.dumps(dict(python=[], rust=[dict(row, file=old)])).encode()})
+        link = dict(kind="rust", file=new, target=new, selector=f"{new}::{name}", pending=False, **row)
+        now = dict(link)
+        self.assertEqual(guard_evidence.revision(self.root, self.rev, [now]), (self.rev, self.tree))
+        self.assertEqual(now, dict(link, target=old))
+        self.saved[old] += b"// edited"
+        now = dict(link)
+        with self.assertRaisesRegex(ValueError, "definition differs"):
+            guard_evidence.revision(self.root, self.rev, [now])
+        self.assertEqual(now, link)    # a refusal leaves the link alone
+
     def test_private_slots_stay_out_of_the_two_comparison_answers(self):
         first = self.ran((FLOW, dict(reads="failed passed")))
         second = self.ran((FLOW, dict(reads="passed")))

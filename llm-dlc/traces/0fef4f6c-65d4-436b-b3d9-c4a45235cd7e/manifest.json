@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T16:40:21.706Z",
-  "duration_seconds": 809015,
+  "ended": "2027-01-01T17:20:30.228Z",
+  "duration_seconds": 811424,
   "stats": {
-    "turns": 154,
-    "api_calls": 2919,
-    "tool_calls": 3767,
+    "turns": 157,
+    "api_calls": 2954,
+    "tool_calls": 3805,
     "tool_errors": 53,
-    "compactions": 31,
+    "compactions": 32,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6196,
-      "output_tokens": 4843429,
-      "cache_read_input_tokens": 943047415,
-      "cache_creation_input_tokens": 16698482
+      "input_tokens": 6276,
+      "output_tokens": 4892220,
+      "cache_read_input_tokens": 956821621,
+      "cache_creation_input_tokens": 16966020
     }
   },
   "tools": {
-    "Bash": 3703,
+    "Bash": 3741,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -486,24 +486,38 @@
     {
       "index": 31,
       "started": "2027-01-01T15:40:44.433Z",
-      "ended": "2027-01-01T16:40:21.706Z",
-      "turns": 6,
-      "api_calls": 87,
+      "ended": "2027-01-01T17:12:19.281Z",
+      "turns": 9,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 190,
-        "output_tokens": 129737,
-        "cache_read_input_tokens": 28863963,
-        "cache_creation_input_tokens": 511797
+        "input_tokens": 238,
+        "output_tokens": 143884,
+        "cache_read_input_tokens": 39305968,
+        "cache_creation_input_tokens": 542094
       },
-      "peak_context_tokens": 533348
+      "peak_context_tokens": 563645
+    },
+    {
+      "index": 32,
+      "started": "2027-01-01T17:12:20.310Z",
+      "ended": "2027-01-01T17:20:30.228Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 34644,
+        "cache_read_input_tokens": 3332201,
+        "cache_creation_input_tokens": 237241
+      },
+      "peak_context_tokens": 258792
     }
   ],
   "log": {
-    "sha256": "d36b25be9c9d9e902de2043f7af026f90102e36741f58544d8dcaa9a681e01d3",
-    "bytes": 36059502,
-    "lines": 30108,
+    "sha256": "efb367794bd82cb83d16e9a78d851cc29c19fdaa2b66914cad2e8635f6530586",
+    "bytes": 36498909,
+    "lines": 30448,
     "gzip_bytes": null,
-    "cutId": "0c538afc8c19a1044c6830ca3d77764bdd31725c9bc6d632f1a8d96b15f86531",
+    "cutId": "26f23f1f51b139905d12f4e915fe6bef858c030f83c116b2e7064b142a70cb3b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2564,6 +2578,14 @@
       "summary": "Keep the runner's old name in admission, Rust selection and the shell",
       "body": "Found by la-r in the first candidate. A change of the two tools that the Rust lint reads selected no Rust test at their new place. Two of the checks can be started by themselves, and the trial launchers had lost that. The trial of the recorder would have passed without any recording.\n\nThe admission checker skipped every old name that starts with test_, and so the launcher of test_costs.py. A rule about the moved runner would have missed callers of its bare name. It counts that one file now, as it already does elsewhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d36b25be9c9d9e902de2043f7af026f90102e36741f58544d8dcaa9a681e01d3"
+    },
+    {
+      "change_id": "vsvpostlxpuvmkskqzsntyxvnvsyvxlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a test run from before a move of its test",
+      "body": "Row H1.3.5 of restructure.md. Nothing moves yet. After a move, the guard check and the named tests looked for a test only at its new place, so every run from before the move was refused.\n\nThey now read it at its earlier place in the named commit, and look for it in the run by the path and the full name that it had there. Its bytes, its tier and its packages up to the folder that moved have to be the same, and that commit has to register it once. A commit that holds today's place is read there as before. A checkout from before a move doesn't look ahead. The recorded quick selection and its draw are matched the same way, so a conflict in them stays visible.\n\nla-r found two gaps in the draft: a package marker in the moved folder itself, and a registration at both places. Both are refused.\n\nChecked with the same made-up runs before and after a move of only the checkout, and with real runs in a disposable repository in which lib/tools and factory/operational moved. Comparing two runs across a move gets its own row, H1.3.6.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "efb367794bd82cb83d16e9a78d851cc29c19fdaa2b66914cad2e8635f6530586"
     }
   ],
   "logs": {
@@ -4535,6 +4557,15 @@
       "lines": 30108,
       "gzip_bytes": null,
       "cutId": "0c538afc8c19a1044c6830ca3d77764bdd31725c9bc6d632f1a8d96b15f86531",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "efb367794bd82cb83d16e9a78d851cc29c19fdaa2b66914cad2e8635f6530586": {
+      "url": null,
+      "bytes": 36498909,
+      "lines": 30448,
+      "gzip_bytes": null,
+      "cutId": "26f23f1f51b139905d12f4e915fe6bef858c030f83c116b2e7064b142a70cb3b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

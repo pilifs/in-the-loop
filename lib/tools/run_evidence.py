@@ -33,14 +33,24 @@ def engine_prefix(path):
     return next((prefix for prefix in ENGINE_PREFIXES if path.startswith(prefix)), "")
 
 
+def move_of(file):
+    """The longest place that holds FILE, and the two places of its move. build/checks/deprecations/ lies in the folder that lib/tools/ gets."""
+    at = file + "/"
+    return max(((prefix, pair) for pair in MOVES for prefix in pair if at.startswith(prefix)), key=lambda found: len(found[0]), default=("", ()))
+
+
 def recorded_places(path):
     """A path or selector at each place it can have, as it is spelled first. One that doesn't move stays alone.
     A record keeps the spelling of its time, so a reader that looks for a path asks for all of them."""
     file, separator, name = path.partition("::")
-    at = file + "/"
-    # The longest place decides. build/checks/deprecations/ lies in the folder that lib/tools/ gets.
-    _, prefix, pair = max(((len(p), p, pair) for pair in MOVES for p in pair if at.startswith(p)), default=(0, "", ()))
-    return (path, *((other + at[len(prefix):])[:-1] + separator + name for other in pair if other != prefix))
+    prefix, pair = move_of(file)
+    return (path, *((other + (file + "/")[len(prefix):])[:-1] + separator + name for other in pair if other != prefix))
+
+
+def earlier_place(path):
+    """Where the content of a path or selector lay before the move that brought it there, or None."""
+    prefix, pair = move_of(path.partition("::")[0])
+    return recorded_places(path)[1] if pair and prefix == pair[1] else None
 
 
 def recorded_path(root, path):

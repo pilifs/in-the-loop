@@ -58,6 +58,20 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A run from before a move answers the same from a checkout after it, and everything that refuses a test that stayed refuses one that moved.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_a_run_from_before_a_move_keeps_its_answers",
+        "lib/tools/test_named_tests.py::Named.test_a_run_from_before_a_package_moved_keeps_its_answers",
+        "lib/tools/test_named_tests.py::Named.test_a_moved_test_is_refused_for_everything_that_refuses_one_that_stayed",
+        "lib/tools/test_named_tests.py::Named.test_one_batch_holds_moved_and_unmoved_tests",
+        "lib/tools/test_named_tests.py::Named.test_another_test_registered_at_the_old_place_leaves_only_the_selection_open",
+        "lib/tools/test_named_tests.py::Named.test_a_moved_rust_test_keeps_its_target_of_that_time"
+      ],
+      "reason": "No folder has moved yet, so no real run can show it. The same made-up runs are read before and after only the checkout moves.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_a_limit_of_one_test_leaves_the_others_their_results"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Only the receipt of the run and the attempts at the named files are opened.",
       "tests": [
         "lib/tools/test_named_tests.py::Named.test_it_opens_only_the_receipt_and_the_attempts_of_the_named_files"

@@ -271,6 +271,8 @@ Give the exact `esc-` IDs. The [comparison](../llm-dlc/regressions/README.md#rec
 current obligations beside each guard's past demonstration and result in this run. It never closes a record.
 To ask one run about Python tests that no record links, name them:
 `python3 factory test named FILE.py::Class.test ... --run RUN_ID --rev COMMIT`. The test files here have to be those of the commit.
+A test whose folder has [moved](../restructure.md#folder-map) since then is read at its earlier place. Give it either path. Its bytes, its tier and its
+packages up to the folder that moved have to be the same, and it has to be registered once in that commit. `test guards` and `test handoff` do the same.
 It uses the same checks as `test guards` and tells a first pass, a pass on retry, a failure, a skip and an absent case or
 file apart. Anything else is `unknown` with what is missing, and only a first pass of every test returns 0. A test that passed
 in an attempt in which another test of its file failed is `unknown` too. It is the evidence of somebody else's run and replaces no review.

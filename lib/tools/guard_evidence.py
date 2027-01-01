@@ -24,13 +24,28 @@ def _packages(file, present):
     return list(takewhile(present, (str(folder / "__init__.py") for folder in Path(file).parents)))
 
 
+def _moved(root, file, earlier, saved):
+    """The module of a Python test at the EARLIER place of FILE, by the packages that SAVED, the content of one commit, has there.
+    From the test up to the folder that moved, that one too, each folder has to be a package now as then. Those above are others."""
+    moved = len(Path(file).parts) - len(Path(run_evidence.move_of(file)[0]).parts)
+    before = _packages(earlier, lambda p: saved(p) is not None)
+    if len(before[:moved]) != len(_packages(file, lambda p: (root / p).exists())[:moved]):
+        raise ValueError("the packages around the selected test differ from that revision")
+    return ".".join([*(Path(p).parent.name for p in reversed(before)), Path(earlier).stem])
+
+
 def revision(root, rev, links):
-    """Read the named revision or the last jj snapshot without snapshotting the working copy."""
+    """Read the named revision or the last jj snapshot without snapshotting the working copy.
+
+    A test that moved since REV is read at its earlier place. Its link then has the target and the name of that time, by
+    which a run knows it. Everything that is compared for a test that stayed is compared for it too."""
     import git_objects
 
+    tests = [g for g in links if g["kind"] != "replay"]
+    own = {g["file"] for g in tests}
     files = {*(g["file"] for g in links), *(f"{escapes.FOLDER}/{g['escape']}.json" for g in links if "escape" in g),
              *(f"replays/{g['target']}/component.py" for g in links if g["kind"] == "replay")}
-    tests = [g for g in links if g["kind"] != "replay"]
+    earlier = {f: place for f in own if (place := run_evidence.earlier_place(f))}
     inventory = "lib/tests/costs.json"
     python = {g["file"] for g in links if g["kind"] == "python"}
 
@@ -46,21 +61,33 @@ def revision(root, rev, links):
         if not re.fullmatch("[0-9a-f]{40,64}", commit):
             raise ValueError("revision unavailable")
         tree = git_objects.git(root, "rev-parse", "--verify", commit + "^{tree}").stdout.decode().strip()
-        wanted = [(commit, f) for f in (*files, *(p for f in python for p in _packages(f, lambda _: True)))]
+        wanted = [(commit, f) for f in (*files, *earlier.values(), *(p for f in python for at in (f, earlier.get(f)) if at
+                                                                    for p in _packages(at, lambda _: True)))]
         if tests:
             wanted.append((commit, inventory))
         saved = git_objects.tree_files(root, jj, wanted)
-        if any(saved[commit, f] != (root / f).read_bytes() for f in files):
+        # A commit that has today's place is read there, whatever else it holds.
+        places = {f: at for f, at in earlier.items() if saved[commit, f] is None and saved[commit, at] is not None}
+        if any(saved[commit, places.get(f, f)] != (root / f).read_bytes() for f in files):
             raise ValueError("the selected definition differs from that revision")
-        if any(_packages(f, lambda p: (root / p).exists()) != _packages(f, lambda p: saved[commit, p] is not None) for f in python):
+        if any(_packages(f, lambda p: (root / p).exists()) != _packages(f, lambda p: saved[commit, p] is not None)
+               for f in python - places.keys()):
             raise ValueError("the packages around the selected test differ from that revision")
+        modules = {f: _moved(root, f, places[f], lambda p: saved[commit, p]) for f in python & places.keys()}
         if tests:
             old = json.loads(saved[commit, inventory] or b"{}")
             for g in tests:
                 name = g["selector"].partition("::")[2]
-                entries = [r for r in old.get(g["kind"], []) if (r["file"], r["name"]) == (g["file"], name)]
-                if len(entries) != 1 or (entries[0]["tier"], entries[0].get("retier") == "pending") != (g["tier"], g["pending"]):
+                at = places.get(g["file"], g["file"])
+                # Registered at both places, a test that moved is ambiguous there, as it is in today's register.
+                entries = [r for r in old.get(g["kind"], []) if r["file"] in (at, g["file"]) and r["name"] == name]
+                if len(entries) != 1 or entries[0]["file"] != at or (entries[0]["tier"], entries[0].get("retier") == "pending") != (g["tier"], g["pending"]):
                     raise ValueError("the selected test tier differs from that revision")
+        for g in tests:    # only once nothing was refused
+            if g["file"] in places:
+                name = g["selector"].partition("::")[2]
+                g.update(target=run_evidence.earlier_place(g["target"]) or g["target"],
+                         **(dict(name=f"{modules[g['file']]}.{name}") if g["kind"] == "python" else {}))
     return commit, tree
 
 
