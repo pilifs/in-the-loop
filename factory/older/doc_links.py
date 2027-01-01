@@ -145,7 +145,7 @@ def guides(root):
     for glob in ("docs/*.md", "briefs/*.md", "planning/*.md", ".agents/agents/*.md", ".itl/README.md",
                  ".itl/examples/*/*.md", ".itl/projects/*/*.md",
                  "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md", "planning/templates/*.md",
-                 *layout.places("factory/base/README.md"), *layout.places("factory/clients/README.md"), "projects/*/README.md", "projects/*/runs/README.md",
+                 *layout.places("factory/base/README.md"), "build/orchestration/clients/README.md", "projects/*/README.md", "projects/*/runs/README.md",
                  "examples/tools/*/README.md", "examples/setup/README.md", "examples/apps/*/README.md",
                  "examples/apps/*/spec/README.md", "lib/models/**/README.md", "lib/solvers/**/README.md",
                  "verification/replay/README.md",

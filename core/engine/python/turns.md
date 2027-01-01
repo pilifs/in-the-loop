@@ -88,7 +88,7 @@ Events().append([
   material with `evidence=[{"what": "stream", "sha256": ...}]`.
 
 [`KINDS`](itl_turns.py) lists every kind with its facts. All of them are version 1, and a reader reports another version
-as a gap. The [decoder of this repository](../../../factory/clients/README.md#explain-a-kept-stream) makes them from the
+as a gap. The [decoder of this repository](../../../build/orchestration/clients/README.md#explain-a-kept-stream) makes them from the
 streams of Claude Code, Codex and Antigravity.
 
 For an offline [comparison of native tool records with hooks](../../../session-restructure.md#try-the-first-comparison),

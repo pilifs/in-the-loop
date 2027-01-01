@@ -20,7 +20,7 @@ Two kinds of work have pages of their own and don't belong here:
 | D4 | Deferred | Remove `raw_logs_until_itl.py`. | It is temporary. It can go once `itl` records every agent and has a check of its own that names logs without a complete copy (VF-147). |
 | D5 | Open gap | Install Nextest in isolation and check it with real archives. | Filip dropped this check in the restructure. Its job is held, and row T3 of the [status](restructure.md#migration-status) records the gap. Cargo stays the fallback. |
 | D6 | Open finding | Repair the offline OpenCode worker that sometimes misses a stop. | VF-219 in the [findings](verification/findings.md). Seen only with offline workers and scripted clients, in round `ink-q323`. |
-| D7 | Filip's decision | Switch on the recording of agent turns for live clients. | It is built and off ([how to turn it on](factory/clients/README.md#record-the-turns-of-a-launch)). This was left open in P4.2. |
+| D7 | Filip's decision | Switch on the recording of agent turns for live clients. | It is built and off ([how to turn it on](build/orchestration/clients/README.md#record-the-turns-of-a-launch)). This was left open in P4.2. |
 | D8 | Deferred | Show why a job failed inside the runner. | The watcher saw a summary in A2.4 that said only `error: ;`. The reason is in the job's `pipeline-error.json`. The runner leaves the exception's text out on purpose, because it can contain a job's data. So Filip decides first what may be shown, for example only the kind of error and the place in the code. |
 
 ### The files of D1

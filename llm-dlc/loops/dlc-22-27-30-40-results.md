@@ -59,6 +59,6 @@ usable size. The watcher and intake read the same section of a brief. An expired
 
 Left as it is:
 
-- `turn_sign_in` in [`agent_client.py`](../../factory/clients/agent_client.py) splits a client's text at U+2028.
+- `turn_sign_in` in [`agent_client.py`](../../build/orchestration/clients/agent_client.py) splits a client's text at U+2028.
 - Two callers of `unhang` can still select and signal the same wait.
 - The loop's display takes every compaction in a stream for the session's own. Whether a client prints a child's isn't known.

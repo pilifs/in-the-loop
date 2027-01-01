@@ -476,7 +476,7 @@ journals. In a job report, `coverage.submitter` summarizes the verified
 and physical submission attempt. A reuse identifies the later request.
 It gives no credit for creating or executing the earlier job.
 
-An [offline worker](../../../factory/clients/README.md#import-worker-history-into-itl)
+An [offline worker](../../../build/orchestration/clients/README.md#import-worker-history-into-itl)
 needs one `itl run --events` invocation per prompt. The host records an
 attempt, delivery, binding, tool start and matching finish, then confirms
 the exact running and terminal checkpoints. Its confirmation covers the
@@ -824,7 +824,7 @@ stdout observation keeps its basis. The relay passes through private text.
 Use import when only metadata should reach the terminal. Neither path
 installs a recorder or enables live dispatch.
 
-For [verified offline worker checkpoints](../../../factory/clients/README.md#import-worker-history-into-itl),
+For [verified offline worker checkpoints](../../../build/orchestration/clients/README.md#import-worker-history-into-itl),
 use `--checkpoints` after the invocation ID and supply the output of
 `agent_client.py transcript --stream`. This mode checks the client,
 payload digest, turn count and tool pairs before appending. One recording

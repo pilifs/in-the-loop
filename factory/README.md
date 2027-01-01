@@ -498,7 +498,7 @@ It can't see a path put together at run time, or a caller outside the sources it
 |---|---|
 | base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
 | publish | Session logs, redaction, the archive, releases |
-| clients | Claude Code, Codex and Antigravity, plus [OpenCode and Pi offline workers and trials](clients/README.md) |
+| clients | Claude Code, Codex and Antigravity, plus [OpenCode and Pi offline workers and trials](../build/orchestration/clients/README.md) |
 | landing | Commits and the line |
 | jobs | Jobs, setup and the storage for proof data |
 | proof | Plans, evidence, reviews and findings |
@@ -508,14 +508,14 @@ It can't see a path put together at run time, or a caller outside the sources it
 | recording | What is recorded for ITL |
 | commands | These commands, the older ones and the maintenance service |
 
-- **A folder here is an area:** `clients/`, `landing/` and `briefs/`. The older command lines are in `older/`, which shrinks as
+- **A folder here is an area:** `landing/` and `briefs/`. The clients are in [build/orchestration/clients](../build/orchestration/clients/README.md). The older command lines are in `older/`, which shrinks as
   `commands/` takes over, and the maintenance service, the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) and the [dark run](#the-dark-run) are in `services/`. Jobs are in `jobs/` and tests in `lib/tools/`.
 - **`rules/` says what follows from what happened,** one file for each area. A rule is asked about an event with a reader for the
   files of a revision, and answers. It writes nothing. So the code that acts and the replays ask the same rule.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
   The [area map](../build/libs/area_map.py) says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
-  file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
+  file under that name starts or imports the moved one. New code uses the new place: `from build.orchestration.clients import agent_client`.
   That works from the root of the checkout without any setup: the package itself knows where the older tools lie.
 - **The tests are still in `llm-dlc/tools`,** as `test_NAME.py`. Many of them cover several areas.
 - **A new link the wrong way fails `test_borders.py`.** Pass in what you need, or move a small helper to `build/libs/`. The links that were there before are listed at the end of `borders.py`. That list only gets shorter.

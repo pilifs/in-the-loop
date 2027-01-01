@@ -172,10 +172,10 @@ class Interfaces(unittest.TestCase):
             self.assertEqual(intake["guide"], "briefs/README.md#interface-and-dependencies")
             self.assertEqual((intake["owner"], intake["module"]), ("briefs", "planning.intake.brief_intake"))
 
-            ledger = self.ask("factory/clients/turn_ledger.py")
+            ledger = self.ask("build/orchestration/clients/turn_ledger.py")
             self.assertEqual((ledger["kind"], ledger["owner"]), ("module", "clients"))
             self.assertIn("Ledger", ledger["exports"])
-            self.assertEqual(ledger["guide"], "factory/clients/README.md#interface-and-dependencies")
+            self.assertEqual(ledger["guide"], "build/orchestration/clients/README.md#interface-and-dependencies")
 
         for old_path, expected in (("engine/python/itl.py", "Moved to core/engine/python/itl.py."),
                                    ("loops/run_review.py", "Moved to projects/run_review.py.")):

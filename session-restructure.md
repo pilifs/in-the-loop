@@ -87,7 +87,7 @@ must resume to the same byte boundary, digest and complete snapshot as a single 
 records use [the interrupted command](replays/session-tools/made-up-resume.json).
 
 **Coverage limit.** [Capture normalization](llm-dlc/tools/trace_cut.py) happens before the cut
-is sealed. The [Codex cut reader](factory/clients/session_tools.py) uses surviving command and
+is sealed. The [Codex cut reader](build/orchestration/clients/session_tools.py) uses surviving command and
 patch IDs. A failure flag survives, but exit codes, original fork markers and some calls do not.
 A false error flag alone cannot prove success. Compare native decoding with the synthetic cases
 too. These checks do not replace S7's independent inventory at a common cutoff.
@@ -320,7 +320,7 @@ fixed values. No production journal, transcript or provider is needed.
 | Owner | Contract today | Intended home and limits |
 | --- | --- | --- |
 | Core ITL | [`Observation`, `Snapshot`](core/engine/python/itl_session_types.py), [`compare`](core/engine/python/itl_sessions.py), [`read_jsonl`](core/engine/python/itl_jsonl.py) and [event identity](core/engine/python/itl_events.py) | [Export](core/engine/python/sessions.md) with Python 3.11+ and the standard library. [C1](restructure.md#core) moved the engine at `c2bb08d70954`. The in-memory reading is private, disposable state. |
-| Harness maintainers | [`claude(session_id, rows)`](core/engine/python/itl_claude.py) and [`codex(session_id, rows)`](core/engine/python/itl_codex.py) accept decoded records from one supplied root snapshot | Core uses the [hook ID convention](core/engine/cli/src/events/hooks.rs) without file search, subprocesses or home access. [Factory](factory/clients/session_tools.py) keeps its import route and its normalized Codex cut reader. Launchers follow the clients to `build/orchestration/clients/`. |
+| Harness maintainers | [`claude(session_id, rows)`](core/engine/python/itl_claude.py) and [`codex(session_id, rows)`](core/engine/python/itl_codex.py) accept decoded records from one supplied root snapshot | Core uses the [hook ID convention](core/engine/cli/src/events/hooks.rs) without file search, subprocesses or home access. [Factory](build/orchestration/clients/session_tools.py) keeps its import route and its normalized Codex cut reader. Launchers follow the clients to `build/orchestration/clients/`. |
 | Hook and launcher owners | [`itl-tools/v1`](core/engine/cli/README.md#read-recorded-tools-in-a-program) and [launcher turn events](core/engine/python/turns.md) | Preserve the journal's [hook attribution](core/engine/cli/src/events.rs) and explicit attempt IDs. Hooks still signal lifecycle, enforce existing guards and observe some nested calls missing from logs. |
 | Factory custody and publication | [Cuts](factory/session-events.md), [commit binding](factory/session-commits.md), [redaction](factory/session-redaction.md) and [release](factory/session-release.md) | Keep the existing owners through the [separate decisions](#production-decisions). The offline comparison has no writer or permission interface. |
 

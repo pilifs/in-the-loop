@@ -69,5 +69,5 @@ Found next to it and not changed:
 
 - `turn_closed` in [`feature-loop.sh`](../tools/feature-loop.sh) takes a marked error message of Claude Code for the agent's
   closing message. A turn that failed right after a tool's answer then counts as finished, and the watcher is asked.
-- `turn_sign_in` in [`agent_client.py`](../../factory/clients/agent_client.py) still splits the same file at U+2028.
+- `turn_sign_in` in [`agent_client.py`](../../build/orchestration/clients/agent_client.py) still splits the same file at U+2028.
 - `single_run.py list` shows a run whose state can't be read as one that isn't running and has no session.

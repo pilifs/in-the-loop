@@ -604,7 +604,7 @@ Codex and agy record that the argument was supplied to the process. Model use re
 A submission in the child inherits the selection ID. This lets the job refer to the exact attempt
 even when it arrives before the parent records the binding.
 
-The [offline OpenCode and Pi workers](../factory/clients/README.md#run-an-isolated-worker)
+The [offline OpenCode and Pi workers](../build/orchestration/clients/README.md#run-an-isolated-worker)
 record supply when the adapter reports the digest of the prompt sent over HTTP or RPC.
 The Python turn reader checks both the transport and its match to the selected digest.
 The host records the public thread handle and tool outcome. The isolated process receives
