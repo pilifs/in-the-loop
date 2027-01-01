@@ -471,6 +471,8 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 - **The [profiles](jobs/profiles/README.md) stay too.** Requests, records and proposals name them by path, and the queue reads them there.
 - The tests of the moved modules stay beside the runner's tests, whose fixtures they share. They move with A2.4.
 - The adapter left no old name. The runner finds it, and nothing else loaded it by its path.
+- **A copy that takes `jobs/` needs the project's folder too.** Three copies lacked it: the metrics pages, the workflow replay and the rehearsals
+  of the folders still to move. [A test](factory/test_service_places.py) compares four such lists with the old names.
 
 #### A2.4: what the runner's own move needs
 

@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:09:48.511Z",
-  "duration_seconds": 821582,
+  "ended": "2027-01-01T20:21:27.443Z",
+  "duration_seconds": 822281,
   "stats": {
     "turns": 166,
-    "api_calls": 3120,
-    "tool_calls": 4008,
+    "api_calls": 3149,
+    "tool_calls": 4047,
     "tool_errors": 54,
     "compactions": 34,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6656,
-      "output_tokens": 5085472,
-      "cache_read_input_tokens": 1006458815,
-      "cache_creation_input_tokens": 17850067
+      "input_tokens": 6718,
+      "output_tokens": 5128445,
+      "cache_read_input_tokens": 1016536254,
+      "cache_creation_input_tokens": 17985727
     }
   },
   "tools": {
-    "Bash": 3933,
-    "TaskStop": 27,
+    "Bash": 3969,
+    "TaskStop": 28,
     "ToolSearch": 22,
-    "SendMessage": 7,
+    "SendMessage": 9,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -528,24 +528,24 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:09:48.511Z",
+      "ended": "2027-01-01T20:21:27.443Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 37643,
-        "cache_read_input_tokens": 7104658,
-        "cache_creation_input_tokens": 258294
+        "input_tokens": 140,
+        "output_tokens": 80616,
+        "cache_read_input_tokens": 17182097,
+        "cache_creation_input_tokens": 393954
       },
-      "peak_context_tokens": 279845
+      "peak_context_tokens": 415505
     }
   ],
   "log": {
-    "sha256": "9498482029098abee55af5921fbdb22f091cf8fab7976e79a422f0befc03707d",
-    "bytes": 38586697,
-    "lines": 32112,
+    "sha256": "b8532bdc0d9124f6ebb11d68c087e94f55ddbdf97dbf37485b9a1fda297a873e",
+    "bytes": 38972154,
+    "lines": 32403,
     "gzip_bytes": null,
-    "cutId": "85d5d538ad51b61d13555373e8d174fa4155dc893777adc3b15e05e9cb50d808",
+    "cutId": "d040c16665e36c2c9fb644a22d16b61b8a291f1ae8d65e713a50846fba74dab4",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2734,6 +2734,14 @@
       "summary": "Name the rule of the first pin where it lives now",
       "body": "The saved strategy named it in jobs/setup.py, which is a forward since A2.3. The landing preview runs the line's tools, which don't know that move yet, and reported the strategy. The new place is right for both.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9498482029098abee55af5921fbdb22f091cf8fab7976e79a422f0befc03707d"
+    },
+    {
+      "change_id": "nvvlrrowrspvxwrpusrxnvnywvyrsmkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the moved Java tools into the rehearsals of other folders",
+      "body": "The five rehearsals of the folders still to move stopped since A2.3. They copy jobs/, whose old names now lead to projects/java-proof-workflow/workloads, and that folder was not in their list. The watcher found it on the revision that was handed over.\n\nThe list now has the folder. A new test compares four lists of copied folders with the old names in them. Before the fix it names the eight modules. The escape is recorded with the move as the first failing revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b8532bdc0d9124f6ebb11d68c087e94f55ddbdf97dbf37485b9a1fda297a873e"
     }
   ],
   "logs": {
@@ -4849,6 +4857,15 @@
       "lines": 32112,
       "gzip_bytes": null,
       "cutId": "85d5d538ad51b61d13555373e8d174fa4155dc893777adc3b15e05e9cb50d808",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "b8532bdc0d9124f6ebb11d68c087e94f55ddbdf97dbf37485b9a1fda297a873e": {
+      "url": null,
+      "bytes": 38972154,
+      "lines": 32403,
+      "gzip_bytes": null,
+      "cutId": "d040c16665e36c2c9fb644a22d16b61b8a291f1ae8d65e713a50846fba74dab4",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

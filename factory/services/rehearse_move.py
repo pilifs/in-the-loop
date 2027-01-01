@@ -51,7 +51,8 @@ from factory.services import rehearse_checks
 # A path that a revision lacks is left out.
 COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
-          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake")
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake",
+          "projects/java-proof-workflow/workloads")
 RULES = "factory/deprecations"
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 
