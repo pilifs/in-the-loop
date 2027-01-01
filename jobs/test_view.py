@@ -386,6 +386,7 @@ class AJobsSubmissionTime(View):
         self.assertEqual(pipeline.submitted_note(today, None), "")
         self.assertEqual(pipeline.submitted_note(today, {"at": "2031-12-01T23:30:00-03:00"}), "submitted 2031-12-02 02:30Z")
 
+    @cost("tool")
     def test_is_beside_its_id_in_the_view_the_status_and_the_report(self):
         repo = self.repo()
         today = repo.submit2("Submitted when its id says", "build", "--run", "true")
@@ -393,12 +394,14 @@ class AJobsSubmissionTime(View):
         job = repo.job(reused)
         job["submitted"]["at"] = "2031-12-02T19:33:10+00:00"
         repo.job_path(reused).write_text(json.dumps(job, indent=2) + "\n")
-        repo.commit("jobs")
+        revision = repo.commit("jobs")
+        # Compare against the submitted revision, even if collection changes the working files.
+        original = subprocess.check_output(["git", "show", f"{revision}:{repo.job_rel(today)}"], cwd=repo.dir)
         view, _ = self.view(repo)
         status = repo.pipeline("status", "--rev", "HEAD").stdout
         repo.pipeline("run", "--rev", "HEAD")
         repo.pipeline("collect")
-        self.check_dates(today, reused, repo.job(today)["submitted"]["at"], view, status,
+        self.check_dates(today, reused, json.loads(original)["submitted"]["at"], view, status,
                          repo.pipeline("report").stdout, json.loads(repo.pipeline("report", "--format", "json").stdout))
 
 

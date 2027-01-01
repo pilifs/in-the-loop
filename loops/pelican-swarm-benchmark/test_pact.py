@@ -17,6 +17,19 @@ import pact
 class MockPact(unittest.TestCase):
     """One invented decision, independent of the cost of producing its parent studies."""
 
+    def test_mock_pact_source_must_match_its_parent(self):
+        import pact_review as view
+        parent = b"inquest sample"
+        raw = f"pact/v1,{pact.SEED},{view.pin(parent)}\n{view.HEADER}\n".encode()
+        # Stop at the boundary to the earlier study. A mismatch must never reach it.
+        with patch.object(view.prior, "reconstruct", side_effect=RuntimeError("opening parent")) as reopen:
+            with self.assertRaisesRegex(ValueError, "wrong Pact source"):
+                view.decode_rows(raw, parent + b" changed")
+            reopen.assert_not_called()
+            with self.assertRaisesRegex(RuntimeError, "opening parent"):
+                view.decode_rows(raw, parent)
+            reopen.assert_called_once_with(parent)
+
     def test_mock_spread_size(self):
         import pact_review as view
         size = 15 + len('{"scene":"café"}\n'.encode())
@@ -55,7 +68,13 @@ class MockPact(unittest.TestCase):
     def test_mock_page_escapes_private_text(self):
         import pact_review as view
         injection = "</script><script>unsafe()"
-        data = {"cases": [], "events": {"edit": {"reason": injection}}}
+        prior = {name: name for name in ("base", "ask", "defend", "terms", "edit")}
+        t = dict(prior=prior, audits={"plain": {"critic": ["opening"]}})
+        case = dict(id="story-0001", room=1, events=["opening"], pact=t)
+        events = {k: {} for k in [*prior, "opening"]}
+        events["edit"]["reason"] = injection
+        data = view.compact(dict(cases=[case], events=events, pact="example"))
+        self.assertEqual(data["events"]["edit"]["reason"], injection)
         path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "pact.html"
         view.write_page(path, data)
         html = path.read_text()

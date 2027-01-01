@@ -58,6 +58,15 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "The Pact decoder checks the parent digest before reopening an earlier study.",
+      "tests": [
+        "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_pact_source_must_match_its_parent"
+      ],
+      "reason": "Only a matching parent may reach reconstruction. The full study opens the generated parent and checks its evidence links.",
+      "alternative": "loops/pelican-swarm-benchmark/test_pact.py::Pact.test_authority_and_card"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A card adds exactly one compact UTF-8 line.",
       "tests": [
         "loops/pelican-swarm-benchmark/test_pact.py::MockPact.test_mock_spread_size"

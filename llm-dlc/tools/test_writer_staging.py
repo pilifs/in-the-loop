@@ -57,6 +57,11 @@ def collect(host, files):
 
 
 class PrivateResults(unittest.TestCase):
+    def check_outputs(self, folder, expected, origins, expected_origins):
+        self.assertEqual(origins, expected_origins)
+        self.assertEqual({p.relative_to(folder).as_posix(): p.read_bytes()
+                          for p in folder.rglob("*") if p.is_file()}, expected)
+
     def test_mock_collector_outputs(self):
         stage = Path(self.enterContext(tempfile.TemporaryDirectory()))
         directory = "verification/results/undated/fixture"
@@ -79,9 +84,9 @@ class PrivateResults(unittest.TestCase):
         def recover():
             return result_inputs.recover_outputs(stage, directory, raw, blobs.__getitem__, lambda rev, name: bases[rev, name])
 
-        self.assertEqual(recover(), {"retained": "retained", "empty": "empty", "copied": "applied",
-                                     "changed": "patch", "added": "patch"})
-        self.assertEqual({p.name: p.read_bytes() for p in outputs.iterdir()}, data)
+        self.check_outputs(outputs, data, recover(),
+                           {"retained": "retained", "empty": "empty", "copied": "applied",
+                            "changed": "patch", "added": "patch"})
         (outputs / "added").unlink()
         delta = kept / "changes.diff"
         patch_bytes = delta.read_bytes()
@@ -137,9 +142,8 @@ class PrivateResults(unittest.TestCase):
         work = export(host, spec, host.base, "downstream")
         summary = kernel.load(work / "verification/.state/result-inputs/fixture.json")
         self.assertEqual(summary["canonicalCommit"], tip)
-        self.assertEqual(summary["outputs"], {"sample/pin.json": "patch", "applied.txt": "applied", "retained.txt": "retained"})
-        for name, expected in data.items():
-            self.assertEqual((work / folder / "outputs" / name).read_bytes(), expected)
+        self.check_outputs(work / folder / "outputs", data, summary["outputs"],
+                           {"sample/pin.json": "patch", "applied.txt": "applied", "retained.txt": "retained"})
         self.assertEqual((work / "sample/pin.json").read_bytes(), b"unrelated")
         self.assertFalse((work / "applied.txt").exists())
         with self.assertRaisesRegex(ValueError, "collector digest"):
