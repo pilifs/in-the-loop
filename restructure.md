@@ -149,7 +149,10 @@ The host continues to own thresholds, operator choices and actual dispatch.
 
 **C1.2.1.** On `b8e6cb1581eb` the new readers found nine packages, 23 expected Cargo targets and
 473 Rust tests in each disposable tree. Removing only the workspace prefix for comparison gave the
-same binary and case names, source inventory and four tier plans. An edit to `core/engine/cli/src/main.rs`
+same binary and case names, source inventory and four tier plans. After the [registration](llm-dlc/regressions/esc-d10e7a8398374dc0b37dfe9723674a6e.json)
+and [native discovery](llm-dlc/regressions/esc-462a1f6ddf9243d5bd85b129f1beabe2.json) fixes in `72b64f092288`,
+the Rust walker and Python inventory agreed on all 230 engine source files in both trees.
+An edit to `core/engine/cli/src/main.rs`
 alone selected the relocated workspace. The [inventory reader](lib/README.md#check-the-inventory)
 keeps each path as recorded. The include and release checks below remain open.
 
