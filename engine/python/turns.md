@@ -27,7 +27,8 @@ reports up would have given 4,500. [The same work under another client](turns/ag
 
 ## Use it in your program
 
-Run `itl python --turns .` to get [`itl_turns.py`](itl_turns.py). It needs Python 3.11 and nothing else.
+Run `itl python --turns .` to get [`itl_turns.py`](itl_turns.py). It needs Python 3.11 and nothing else to read a saved
+file. To read or write a journal as below, get [the event client](events.md) as well with `itl python --events .`.
 
 ```python
 from itl_events import Events

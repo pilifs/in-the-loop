@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T00:22:20.508Z",
-  "duration_seconds": 750334,
+  "ended": "2027-01-01T00:23:09.450Z",
+  "duration_seconds": 750383,
   "stats": {
     "turns": 128,
-    "api_calls": 2551,
-    "tool_calls": 3341,
+    "api_calls": 2552,
+    "tool_calls": 3342,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5388,
-      "output_tokens": 4274721,
-      "cache_read_input_tokens": 818215809,
-      "cache_creation_input_tokens": 15001761
+      "input_tokens": 5390,
+      "output_tokens": 4275896,
+      "cache_read_input_tokens": 818484121,
+      "cache_creation_input_tokens": 15005246
     }
   },
   "tools": {
-    "Bash": 3279,
+    "Bash": 3280,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,24 +444,24 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T00:22:20.508Z",
+      "ended": "2027-01-01T00:23:09.450Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 70092,
-        "cache_read_input_tokens": 4816541,
-        "cache_creation_input_tokens": 246763
+        "input_tokens": 48,
+        "output_tokens": 71267,
+        "cache_read_input_tokens": 5084853,
+        "cache_creation_input_tokens": 250248
       },
-      "peak_context_tokens": 268314
+      "peak_context_tokens": 271799
     }
   ],
   "log": {
-    "sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99",
-    "bytes": 31801943,
-    "lines": 26675,
+    "sha256": "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd",
+    "bytes": 31812372,
+    "lines": 26684,
     "gzip_bytes": null,
-    "cutId": "81afb526f1dfda51bcafa955e9d5a09141e448ea59d9c96aeb589a07432da946",
+    "cutId": "c9a9ab267e1c5f7bda831ff2069622a2cdbe4ed1229bdc226fca02f29bd9a399",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2354,6 +2354,14 @@
       "summary": "Import the turn reader like the other core modules",
       "body": "The decoder found the reader through a folder on the search path. It now imports engine.python.itl_turns, as the plugin modules do, so that the border checks and the rehearsal of the engine move can see the dependency. The decoder tests, the replays and lint pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99"
+    },
+    {
+      "change_id": "rvqoyuzznkpuluvolstrzlyltuyntpts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that a journal needs the event client as well",
+      "body": "The guide to agent turns exported only the reader, but its examples also import the event client. Found by la-r in the review. Both commands are named now, and a saved file still needs the reader alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd"
     }
   ],
   "logs": {
@@ -4145,6 +4153,15 @@
       "lines": 26675,
       "gzip_bytes": null,
       "cutId": "81afb526f1dfda51bcafa955e9d5a09141e448ea59d9c96aeb589a07432da946",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd": {
+      "url": null,
+      "bytes": 31812372,
+      "lines": 26684,
+      "gzip_bytes": null,
+      "cutId": "c9a9ab267e1c5f7bda831ff2069622a2cdbe4ed1229bdc226fca02f29bd9a399",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
