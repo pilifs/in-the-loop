@@ -1,0 +1,40 @@
+{
+  "id": "esc-2512f6e78af349a6b2e53271fce6770f",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs client controls",
+  "paths": [
+    "factory/services/dispatch_settings.py"
+  ],
+  "head": "63f11a176dec46999652cc1e7fb6ec7885692c13",
+  "firstFailure": "63f11a176dec46999652cc1e7fb6ec7885692c13",
+  "submitted": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "originalRun": "6ced2cf1d3f04760a4f3dc75cb96671a",
+  "detectingRun": "Pairs compact review",
+  "expected": "Wait for a fresh empty prompt on the same client before the next setting.",
+  "symptom": "Only the first of two authorized Claude commands reached the client during a delayed redraw.",
+  "evidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks",
+  "invariant": "Wait for a fresh empty prompt on the same client before the next setting.",
+  "cause": "The second command required an empty prompt immediately after Enter.",
+  "miss": "missing scenario",
+  "whyMissed": "Two immediate mocked submissions hid the delay that a terminal needs to redraw.",
+  "lesson": "Wait for a fresh empty prompt on the same client before the next setting.",
+  "next": "Retain this check with the Pairs dispatcher.",
+  "strategy": "dispatch-settings",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_settings.py::Messages.test_delayed_claude_redraw_between_settings",
+      "strategy": "real boundary",
+      "claim": "Wait for a fresh empty prompt on the same client before the next setting.",
+      "control": "Two immediate mocked submissions hid the delay that a terminal needs to redraw.",
+      "reason": "The second command required an empty prompt immediately after Enter.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-controls-review.md#settings-and-queue-checks"
+      }
+    }
+  ]
+}

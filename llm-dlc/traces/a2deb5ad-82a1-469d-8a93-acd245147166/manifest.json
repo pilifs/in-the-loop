@@ -1,0 +1,97 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "a2deb5ad-82a1-469d-8a93-acd245147166",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review ongoing agent work in the `pairs-compact` workspace. Fix any high confidence / no regrets issues in a new workspace, otherwise save notes for further review afterwards",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2027-01-01T18:12:06Z",
+  "ended": "2027-01-01T18:38:06Z",
+  "duration_seconds": 1560,
+  "stats": {
+    "turns": 1,
+    "api_calls": 72,
+    "tool_calls": 154,
+    "tool_errors": 15,
+    "compactions": 0,
+    "peak_context_tokens": 435143,
+    "usage": {
+      "input_tokens": 499006,
+      "output_tokens": 119668,
+      "cache_read_input_tokens": 22580758,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 77,
+    "Read": 60,
+    "Edit": 10,
+    "update_steps": 5,
+    "manage_task": 2
+  },
+  "files_touched": [
+    "factory/rules/dispatch_settings.py",
+    "factory/services/dispatch_codex.py",
+    "factory/services/dispatch_compact.py",
+    "factory/services/dispatch_pane.py",
+    "factory/services/dispatch_settings.py",
+    "factory/test_dispatch_compact.py",
+    "factory/test_dispatch_settings.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2027-01-01T18:12:06Z",
+      "ended": "2027-01-01T18:38:06Z",
+      "turns": 1,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 499006,
+        "output_tokens": 119668,
+        "cache_read_input_tokens": 22580758,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 435143
+    }
+  ],
+  "log": {
+    "sha256": "1725bacbfb7c90807f23e16690bbf5a082c47a75b471b324aaa45f29c9f8cfed",
+    "bytes": 1240038,
+    "lines": 236,
+    "gzip_bytes": null,
+    "cutId": "d3ec562ef176cd1f8dc3cb1f4f1b4ace9e3304283623bb14fec669f955d1e500",
+    "generation": 1,
+    "stream": "a2deb5ad-82a1-469d-8a93-acd245147166"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qopyxpmnprwkkmkkvmuutllyykukowtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden Pairs compact and settings tmux and daemon guards",
+      "body": "Block tmux input when synchronize-panes is active or the pane is too narrow to echo the command without wrapping. Parse combined and colon-separated SGR sequences in prompt() so combined resets cannot hide non-dim draft text and combined dim attributes remain recognized. Verify the exact cursor row before sending Enter so an earlier identical command in scrollback does not block Enter after typing while still rejecting a same-length draft on the cursor row. Handle vanished processes and malformed list-panes rows as clean refusals.\n\nScope Codex daemon unconfirmed errors strictly to step-3 mutation requests so missing sockets, pre-send failures, invalid UUIDs, and dry runs fail clearly without reporting an unconfirmed submission, and close HTTPResponse on WebSocket handshake refusal. Keep Ctrl-C before signing, read-only actions, rehearsal approval metadata, and the 1B autocompact upper-bound message accurate.\n\nVerified in pairs-compact-review from 94b403eb833f. test_costs.py lint and retired.py check passed. Changed quick run e5e2411403a24052af6cb4a8a3af058b passed 9 of 9 Python targets (88 executed, 0 skipped; 1 drawn remeasurement of factory/test_engine_host.py::Lists.test_the_follower_restarts_over_the_move_and_over_an_edit_at_either_place; 6 default-tier slow tests left for --slow) and all 287 saved replays agreed. The slower suite has not run.\n\n- Escapes esc-28b79e63c7234543a775d22cad9ee664 (no linked guard; verified both new subprocess tests are registered in the tool tier).",
+      "log_sha256": "1725bacbfb7c90807f23e16690bbf5a082c47a75b471b324aaa45f29c9f8cfed"
+    }
+  ],
+  "logs": {
+    "1725bacbfb7c90807f23e16690bbf5a082c47a75b471b324aaa45f29c9f8cfed": {
+      "url": null,
+      "bytes": 1240038,
+      "lines": 236,
+      "gzip_bytes": null,
+      "cutId": "d3ec562ef176cd1f8dc3cb1f4f1b4ace9e3304283623bb14fec669f955d1e500",
+      "stream": "a2deb5ad-82a1-469d-8a93-acd245147166",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-pairs-compact-review"
+}

@@ -58,3 +58,15 @@ role = "decision"
 says = "The assigned actions conversation released a checked message under a separate signed time limit"
 facts = { draft = "event", manifest = "digest", proof = "digest", channel = ["terminal", "rehearsal"], grant = "digest" }
 keys = { grant = "grant" }
+
+[DispatchSettingsDraft]
+version = 1
+role = "input"
+says = "A Pairs operator or actions advisor proposed settings for one registered client"
+facts = { document = "digest", scope = "digest", author = "digest" }
+
+[DispatchSettingsApproval]
+version = 1
+role = "decision"
+says = "The operator signed the exact settings for one attempt at submission to the idle client"
+facts = { draft = "event", manifest = "digest", proof = "digest", channel = ["terminal", "rehearsal"] }
