@@ -336,7 +336,7 @@ When it goes, reuse the decision ID here and name the removed files.
   compaction, which agy takes as ordinary text. An environment variable ended a turn at a compaction without a verdict,
   and `brief_queue.py inbox` read briefs from a folder outside the repository.
 - **Replaced by:** `single_run.py wait`, `answer`, `cycles` and `stop`. `decisions.py record` takes the same fields. agy
-  compacts by itself during a turn. Briefs come in through `briefs/inbox/` or `brief_queue.py add FILE`.
+  compacts by itself during a turn. Briefs come in through `planning/inbox/` or `brief_queue.py add FILE`.
 - **What stays:** records written with the old commands are read as before, their two reasons for a stop included.
 - **Names:** `conductor.py wait`, `conductor.py events`, `conductor.py command`, `decisions.py depend`,
   `brief_queue.py inbox`, `BRIEF_QUEUE_INBOX`, `FEATURE_LOOP_STOP_ON_COMPACT`, `FEATURE_LOOP_AGY_COMPACT`, `queue_merge.py`

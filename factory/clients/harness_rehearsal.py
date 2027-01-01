@@ -53,6 +53,22 @@ def popen(argv, *rest, **more):
     return start(argv, *rest, **more)
 agent_client.processes.identity, agent_client.subprocess.Popen = identity, popen
 sys.exit(agent_client.main())"""
+# Two launchers that start in the same moment: each looks at the session, and goes on only when the other has looked as well.
+# The first two arguments are the checkout and the folder in which they tell each other.
+TOGETHER = """import os, pathlib, sys, time
+root, meeting = sys.argv.pop(1), pathlib.Path(sys.argv.pop(1))
+sys.path.insert(0, root)
+from factory.clients import agent_client
+look = agent_client.settled
+def settled(*args, **more):
+    found = look(*args, **more)
+    (meeting / str(os.getpid())).touch()
+    limit = time.monotonic() + 20
+    while len(list(meeting.iterdir())) < 2 and time.monotonic() < limit:
+        time.sleep(0.005)
+    return found
+agent_client.settled = settled
+sys.exit(agent_client.main())"""
 PASSED_ON = {"unreceipted": 0, "tool-passed-on": 1, "words-passed-on": 2}  # how many of the worker's last three rows were written
 # Turns that end badly while their host looks on: the stand-in's script, whether it is a first turn, and the outcome.
 ENDINGS = {
@@ -62,10 +78,14 @@ ENDINGS = {
 }
 # A compaction whose launcher dies: just before it starts the server, just after, or alone while the server works. Only Codex has one.
 COMPACTIONS = {"about to start a compaction": "marked", "compaction not noted": "started", "compaction goes on alone": "working"}
+# Two commands in the same moment, and whether the session is new. The offline workers hold a lock for the whole turn instead.
+AT_ONCE = {"two first turns at once": (("run", "run"), True), "two turns at once": (("run", "run"), False),
+           "a turn and a compaction at once": (("run", "compact"), False), "two compactions at once": (("compact", "compact"), False)}
 OFFLINE = agent_client.OFFLINE_CLIENTS
 # The other clients have no such script, or no worker that keeps a record of its own.
 ONLY = {"is not signed in": ("codex",), **dict.fromkeys(tuple(CASES)[-3:], OFFLINE),
         **dict.fromkeys(COMPACTIONS, ("codex",)),
+        **{name: ("codex",) if "compact" in commands else CLIENTS[:2] for name, (commands, _) in AT_ONCE.items()},
         **{name: CLIENTS[:2] for name, (point, _) in CASES.items() if point in ("marked", "started")},
         **{name: CLIENTS[:2] for name in ("fails", "stream breaks off", "another conversation", "is stopped before a name")}}
 # What one turn of a stand-in counts, and for how many turns each case has to come to. Codex counts by turns begun, so its
@@ -118,7 +138,7 @@ def die(client, base, session, thread, script, point):
         turn.process.wait()
         turn._reader.join()
     elif script == "silent" or point == "started":
-        until(lambda: rehearsal.launches() > before)
+        until(lambda: rehearsal.launches() > before and (point == "started" or noted(rehearsal, session)))
     else:
         reached(turn, lambda event: event.get("type") == "assistant" if client in OFFLINE else event.get("subtype") == "init")
     # As if the launcher had gone just before it took the worker's receipt, or while it passed the answer on after that.
@@ -140,12 +160,21 @@ def reached(turn, wanted):
         raise TimeoutError("the turn never came to this point")
 
 
+def marks_of(rehearsal, session):
+    paths = (rehearsal.state / f"{session}.json", rehearsal.state / "attempts" / session / "first-turn.json")
+    return [mark for path in paths if path.exists() and (mark := json.loads(path.read_text()).get("pending"))]
+
+
+def noted(rehearsal, session):
+    """Whether the launcher has written down its client's process. A client can be at work a moment before that."""
+    return any(isinstance(mark.get("client"), dict) for mark in marks_of(rehearsal, session))
+
+
 def end_all(rehearsal, session, launcher):
     """The launcher and its client, at once."""
-    paths = (rehearsal.state / f"{session}.json", rehearsal.state / "attempts" / session / "first-turn.json")
-    marks = [json.loads(path.read_text()).get("pending") for path in paths if path.exists()]
+    marks = marks_of(rehearsal, session)
     os.killpg(launcher["pid"], signal.SIGKILL)
-    until(lambda: processes.gone(launcher) and all(processes.gone(mark["client"]) for mark in marks if mark and mark.get("client")))
+    until(lambda: processes.gone(launcher) and all(processes.gone(mark["client"]) for mark in marks if mark.get("client")))
 
 
 def look(rehearsal, session, attempt):
@@ -178,7 +207,7 @@ def end_badly(client, name):
     """A turn that its own host sees end, and the next one after it."""
     script, first, outcome = ENDINGS[name]
     offline = client in OFFLINE
-    script = "cancel" if offline and script == "hang" else script
+    script = "hold" if offline and script == "hang" else script
     with tempfile.TemporaryDirectory() as folder, ExitStack() as cleanup:
         rehearsal, session, thread = execution.Rehearsal(client, Path(folder)), str(uuid.uuid4()), None
         (rehearsal.work / "CLAUDE.md").write_text("First line.\nLast line.\n")
@@ -190,7 +219,7 @@ def end_badly(client, name):
         turn = rehearsal.resume(session, thread, "Made-up, go on.", *ask) if thread else rehearsal.start(session, "A made-up task.", *ask)
         cleanup.callback(stop, processes.identity(turn.process.pid), signal.SIGKILL)
         if outcome == "cancelled":
-            until(lambda: rehearsal.launches() > before)
+            until(lambda: rehearsal.launches() > before and (offline or noted(rehearsal, session)))
             if not first:
                 turn.saw(lambda event: event.get("type") == "assistant" if offline else event.get("subtype") == "init")
             ended = turn.cancel()
@@ -249,6 +278,48 @@ def compact_alone(client, name):
         return dict(row, want=want, good=row == {**row, **want})
 
 
+def at_once(client, name):
+    """Two commands that start in the same moment in one session. One works, the other starts nothing and says so."""
+    commands, first = AT_ONCE[name]
+    with tempfile.TemporaryDirectory() as folder, ExitStack() as cleanup:
+        rehearsal, session, thread = execution.Rehearsal(client, Path(folder)), str(uuid.uuid4()), None
+        (rehearsal.work / "CLAUDE.md").write_text("First line.\nLast line.\n")
+        meeting, binding = rehearsal.base / "meeting", rehearsal.state / f"{session}.json"
+        meeting.mkdir()
+        model, effort = ask = request(client)
+        if not first:
+            thread = rehearsal.start(session, "A made-up task.", *ask).finish()["thread"]
+        rehearsal.script, launched = "hang,hang" if first else "ok,hang,hang", rehearsal.launches()
+        who, more = ("--client", client, "--session", session, "--cwd", str(rehearsal.work)), {"run": ("--model", model, "--effort", effort, "Made-up, go on."), "compact": ()}
+        both = [subprocess.Popen([sys.executable, "-c", TOGETHER, str(execution.ROOT), str(meeting), command, *who, *more[command]], cwd=rehearsal.work,
+                                 env=rehearsal.env | {"CODEX_STANDIN_COMPACT": "hang"}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.PIPE, text=True, start_new_session=True) for command in commands]
+        for launcher in both:
+            cleanup.push(launcher)  # waits for it and closes its pipe
+            cleanup.callback(launcher.kill)
+        try:
+            until(lambda: any(launcher.poll() is not None for launcher in both), GRACE)
+        except TimeoutError:
+            return dict(client=client, case=name, good=False, steps=[f"both went on, with {rehearsal.launches() - launched} clients"])
+        lost = next(i for i, launcher in enumerate(both) if launcher.poll() is not None)
+        said, won = both[lost].communicate()[1], both[1 - lost]
+        until(lambda: rehearsal.launches() > launched and json.loads(binding.read_text() if binding.exists() else "{}").get("pending", {}).get("client") != agent_client.STARTING
+              and binding.exists())  # its client works, and its conversation is known
+        told = both[lost].returncode == 2 and "Nothing was started" in said
+        mine = won.poll() is None and json.loads(binding.read_text())["pending"]["host"] == processes.identity(won.pid)
+        started = rehearsal.launches() - launched
+        won.terminate()
+        won.communicate(timeout=GRACE)
+        rehearsal.script, kept = "ok", json.loads(binding.read_text())
+        after = rehearsal.resume(session, kept["thread"], "Another made-up task.", *ask).finish()
+        row = dict(client=client, case=name, steps=["one refused" if told and mine else "not refused", after["outcome"]], launches=rehearsal.launches(),
+                   started=started, same=after["thread"] == (thread or kept["thread"]), left="pending" in kept,
+                   attempts=json.loads(binding.read_text())["attempts"])
+        turns = (not first) + (commands[1 - lost] == "run") + 1
+        want = dict(steps=["one refused", "answered"], launches=launched + 2, started=1, same=True, left=False, attempts=turns)
+        return dict(row, want=want, good=row == {**row, **want})
+
+
 def in_use(rehearsal, session):
     try:
         with rehearsal.ledger(session).claim():
@@ -259,7 +330,7 @@ def in_use(rehearsal, session):
 
 def rehearse(client, name):
     try:
-        return (_rehearse if name in CASES else compact_alone if name in COMPACTIONS else end_badly)(client, name)
+        return (_rehearse if name in CASES else compact_alone if name in COMPACTIONS else at_once if name in AT_ONCE else end_badly)(client, name)
     except (execution.HarnessError, OSError, ValueError, subprocess.SubprocessError) as exc:
         return dict(client=client, case=name, good=False, steps=[f"{type(exc).__name__}: {exc}"])
 
@@ -275,7 +346,7 @@ def _rehearse(client, name):
         if not first:
             thread = rehearsal.start(session, "A made-up task.", *ask).finish()["thread"]
         good = rehearsal.endings()
-        script = "silent" if point == "started" else ("cancel" if offline else "silent" if first else "hang") if point in ("delivered", "working") else "ok"
+        script = "silent" if point == "started" else ("hold" if offline else "silent" if first else "hang") if point in ("delivered", "working") else "ok"
         # The stand-ins of Codex and agy count their calls, and take the entry of that call.
         plan = script if offline or first else f"ok,{script}"
         host = subprocess.run([sys.executable, "-m", "factory.clients.harness_rehearsal", "--die", json.dumps([client, folder, session, thread, plan, point])],
@@ -305,7 +376,7 @@ def _rehearse(client, name):
             cleanup.callback(end_seen, attempt)
         found = rehearsal.settle(session)
         steps.append(found["state"])
-        if found["state"] == "running":  # the launcher and its client work on. Stop them as their host would have
+        if found["state"] == "running" and launcher:  # the launcher and its client work on. Stop them as their host would have
             blocked = blocked and refused(lambda: rehearsal.recover(session))
             os.kill(launcher["pid"], signal.SIGTERM)
             until(lambda: not in_use(rehearsal, session))
@@ -396,7 +467,7 @@ def main(argv=None) -> int:
     if a.die:
         die(*json.loads(a.die))
     chosen = a.client or CLIENTS
-    pairs = [(client, name) for client in chosen for name in (*CASES, *ENDINGS, *COMPACTIONS)
+    pairs = [(client, name) for client in chosen for name in (*CASES, *ENDINGS, *COMPACTIONS, *AT_ONCE)
              if client in ONLY.get(name, CLIENTS)]
     with ThreadPoolExecutor(4) as pool:
         rows = list(pool.map(lambda pair: rehearse(*pair), pairs))

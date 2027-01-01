@@ -1,0 +1,41 @@
+{
+  "id": "esc-c4ff8e4d8c9a4d3db2118120b86cafa6",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs client controls",
+  "paths": [
+    "factory/services/dispatch_pane.py"
+  ],
+  "head": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "firstFailure": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "submitted": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "originalRun": "6ced2cf1d3f04760a4f3dc75cb96671a",
+  "detectingRun": "Pairs compact review",
+  "expected": "Preserve visible text across combined style resets.",
+  "symptom": "An ordinary draft after a combined style reset was mistaken for a hint.",
+  "evidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks",
+  "invariant": "Preserve visible text across combined style resets.",
+  "cause": "The parser recognized only standalone resets.",
+  "miss": "missing scenario",
+  "whyMissed": "Plain resets did not cover combined SGR parameters.",
+  "lesson": "Preserve visible text across combined style resets.",
+  "next": "Retain this check with the Pairs dispatcher.",
+  "strategy": "dispatch-compact",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_compact.py::Terminal.test_drafts_are_never_hints",
+      "strategy": "deterministic test",
+      "claim": "Preserve visible text across combined style resets.",
+      "control": "Plain resets did not cover combined SGR parameters.",
+      "reason": "The parser recognized only standalone resets.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks"
+      }
+    }
+  ],
+  "fix": "63f11a176dec46999652cc1e7fb6ec7885692c13"
+}

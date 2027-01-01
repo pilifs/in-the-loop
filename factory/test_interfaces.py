@@ -30,8 +30,8 @@ class Interfaces(unittest.TestCase):
 
     def test_plain_exports_reach_their_example_and_test(self):
         with patch.object(itl_plugins, "load", side_effect=AssertionError("catalog")):
-            data = self.ask("factory/base/headings.py")
-        self.assertEqual((data["owner"], data["module"]), ("base", "factory.base.headings"))
+            data = self.ask("build/libs/headings.py")
+        self.assertEqual((data["owner"], data["module"]), ("base", "build.libs.headings"))
         self.assertIn("section", data["exports"])
         self.assertNotIn("selections", data)
         self.assertIn("test_base.py", data["documentation"])
@@ -103,7 +103,11 @@ class Interfaces(unittest.TestCase):
         entry = run.TABLE["scripts run"]
         self.assertIn("guide 'scripts run' --interface", "\n".join(run.explain(entry)))
         data = self.ask("python3 factory scripts run")
-        self.assertEqual(data["path"], "factory/commands/scripts.py")
+        self.assertEqual(data["path"], "build/commands/scripts.py")
+        self.assertEqual(self.ask("python3 build scripts run")["commands"], data["commands"])
+        old = self.ask("factory/commands/scripts.py")
+        self.assertIn("build/commands/scripts.py", old["about"])
+        self.assertEqual(old["commands"], self.ask(data["path"])["commands"])
         self.assertEqual(data["commands"], [dict(name=entry.name, usage="python3 factory " + entry.use,
                                                  effect=run.START, help=entry.text)])
         self.assertNotIn("selections", data)

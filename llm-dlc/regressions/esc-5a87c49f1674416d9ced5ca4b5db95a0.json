@@ -1,0 +1,43 @@
+{
+  "id": "esc-5a87c49f1674416d9ced5ca4b5db95a0",
+  "paths": [
+    "jobs/test_result_inventory.py"
+  ],
+  "component": "Result inventory fixture",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "The script reader no longer selects nested output indexes. An older projection test expected a nested output to be read.",
+  "expected": "Project only genuine receipts and report nested indexes separately.",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#test-fixtures",
+  "next": "Project only genuine receipts and report nested indexes separately.",
+  "integrated": "135ed5bdfe95a70aae2d7e25b3e58ab91e5010d9",
+  "guards": [
+    {
+      "selector": "jobs/test_result_inventory.py::Projection.test_exact_collector_output_and_independent_oracle",
+      "claim": "Project only genuine receipts and report nested indexes separately.",
+      "control": "Place unusable nested files beside a real receipt. Compare collector bytes and nested names.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/slow-audit-results.md#test-fixtures"
+      }
+    }
+  ],
+  "invariant": "Project only genuine receipts and report nested indexes separately.",
+  "lesson": "Place unusable nested files beside a real receipt. Compare collector bytes and nested names.",
+  "cause": "The old test also asserted a retired script-reader behaviour.",
+  "miss": "missing scenario",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/slow-audit-results.md#test-fixtures",
+    "failure": "The audit expected the script reader to read a nested output. It correctly ignored that file.",
+    "fixed": "The updated projection case reads the same kind of tree with two invalid payloads, finds the nested index and matches independent collector bytes. ResultInputs.test_other_index_names_are_never_read covers the script decision."
+  },
+  "whyMissed": "The quick selection can omit the slower method when a change reaches its file without editing that method.",
+  "fix": "c1477388d5f9dd2e34384a643a528204974bd45e"
+}

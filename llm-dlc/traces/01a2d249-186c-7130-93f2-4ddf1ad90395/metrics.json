@@ -1,55 +1,73 @@
 {
   "schema": "llm-trace-metrics/v2",
   "session_id": "01a2d249-186c-7130-93f2-4ddf1ad90395",
-  "source": {"log_sha256":"93d79b6150c7de850a53767c2abe83f0a4448444fc52c8d5b7e77a5b8a85c26f","log_lines":585,"redaction_policy":12},
+  "source": {"log_sha256":"57f523463eba1e5cf39e62a827c3d35ad96ad5b50ae5433616ea519dc21471d7","log_lines":1657,"redaction_policy":12},
   "pricing_as_of": "2026-11-15",
-  "totals": {"prompts":2,"commands":0,"commits":2,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":178549,"api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0},
+  "totals": {"prompts":6,"commands":0,"commits":6,"compactions":1,"subagents":0,"tool_errors":4,"peak_context_tokens":334709,"api_calls":218,"tool_calls":389,"input_tokens":424946,"output_tokens":81445,"thinking_tokens":15895,"cache_read_tokens":40131385,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":30.052152,"uncached_usd":456.28932,"unpriced_calls":0},
   "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
-  "time": {"elapsed_ms":837313,"agent_ms":831624,"model_ms":692463,"tool_ms":275109,"busy_ms":831624,"compaction_ms":0,"paused_ms":0},
+  "time": {"elapsed_ms":10848309,"agent_ms":6804177,"model_ms":6469885,"tool_ms":636029,"busy_ms":6804177,"compaction_ms":0,"paused_ms":7271062},
   "reported": null,
   "by_model": [
-    {"model":"gpt-6.3-astra","api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0}
+    {"model":"gpt-6.3-astra","api_calls":218,"tool_calls":389,"input_tokens":424946,"output_tokens":81445,"thinking_tokens":15895,"cache_read_tokens":40131385,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":30.052152,"uncached_usd":456.28932,"unpriced_calls":0}
   ],
   "by_effort": [
-    {"effort":"xhigh","api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0}
+    {"effort":"xhigh","api_calls":218,"tool_calls":389,"input_tokens":424946,"output_tokens":81445,"thinking_tokens":15895,"cache_read_tokens":40131385,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":30.052152,"uncached_usd":456.28932,"unpriced_calls":0}
   ],
   "by_tool": [
-    {"name":"exec","calls":75,"errors":0,"no_result":0,"total_ms":162808,"median_ms":993,"max_ms":11403,"result_chars":546341},
-    {"name":"Bash","calls":65,"errors":1,"no_result":0,"total_ms":257720,"median_ms":479,"max_ms":41759,"result_chars":573461}
+    {"name":"exec","calls":211,"errors":0,"no_result":0,"total_ms":384801,"median_ms":741,"max_ms":20010,"result_chars":1327732},
+    {"name":"Bash","calls":177,"errors":4,"no_result":0,"total_ms":592952,"median_ms":425,"max_ms":41759,"result_chars":1448778},
+    {"name":"request_user_input_async","calls":1,"errors":0,"no_result":0,"total_ms":48,"median_ms":48,"max_ms":48,"result_chars":17}
   ],
   "by_bash_family": [
-    {"family":"python3","calls":21,"errors":1,"no_result":0,"total_ms":142316,"median_ms":662,"max_ms":41759,"result_chars":112016},
-    {"family":"cat","calls":10,"errors":0,"no_result":0,"total_ms":21218,"median_ms":765,"max_ms":12406,"result_chars":152951},
-    {"family":"sed","calls":7,"errors":0,"no_result":0,"total_ms":45446,"median_ms":300,"max_ms":37255,"result_chars":58477},
-    {"family":"head","calls":5,"errors":0,"no_result":0,"total_ms":3047,"median_ms":632,"max_ms":1310,"result_chars":30989},
-    {"family":"rg","calls":5,"errors":0,"no_result":0,"total_ms":8405,"median_ms":1563,"max_ms":3960,"result_chars":63140},
-    {"family":"codex","calls":4,"errors":0,"no_result":0,"total_ms":675,"median_ms":195,"max_ms":479,"result_chars":42253},
-    {"family":"jj","calls":3,"errors":0,"no_result":0,"total_ms":24143,"median_ms":1847,"max_ms":22055,"result_chars":35733},
-    {"family":"mkdir","calls":3,"errors":0,"no_result":0,"total_ms":4437,"median_ms":0,"max_ms":4437,"result_chars":6857},
-    {"family":"zcat","calls":2,"errors":0,"no_result":0,"total_ms":2645,"median_ms":2645,"max_ms":2645,"result_chars":24885},
-    {"family":"agy","calls":1,"errors":0,"no_result":0,"total_ms":3051,"median_ms":3051,"max_ms":3051,"result_chars":27857},
-    {"family":"pwd","calls":1,"errors":0,"no_result":0,"total_ms":313,"median_ms":313,"max_ms":313,"result_chars":12284},
-    {"family":"tail","calls":1,"errors":0,"no_result":0,"total_ms":1959,"median_ms":1959,"max_ms":1959,"result_chars":1929},
-    {"family":"tmux","calls":1,"errors":0,"no_result":0,"total_ms":32,"median_ms":32,"max_ms":32,"result_chars":165},
-    {"family":"wc","calls":1,"errors":0,"no_result":0,"total_ms":33,"median_ms":33,"max_ms":33,"result_chars":3925}
+    {"family":"python3","calls":54,"errors":4,"no_result":0,"total_ms":332222,"median_ms":1034,"max_ms":41759,"result_chars":229425},
+    {"family":"cat","calls":26,"errors":0,"no_result":0,"total_ms":55039,"median_ms":618,"max_ms":19465,"result_chars":252156},
+    {"family":"sed","calls":25,"errors":0,"no_result":0,"total_ms":48897,"median_ms":28,"max_ms":37255,"result_chars":299002},
+    {"family":"rg","calls":17,"errors":0,"no_result":0,"total_ms":10351,"median_ms":1,"max_ms":3960,"result_chars":190090},
+    {"family":"jj","calls":15,"errors":0,"no_result":0,"total_ms":66946,"median_ms":1824,"max_ms":22065,"result_chars":143071},
+    {"family":"head","calls":10,"errors":0,"no_result":0,"total_ms":5564,"median_ms":425,"max_ms":1912,"result_chars":106235},
+    {"family":"codex","calls":5,"errors":0,"no_result":0,"total_ms":678,"median_ms":3,"max_ms":479,"result_chars":60141},
+    {"family":"mkdir","calls":5,"errors":0,"no_result":0,"total_ms":5524,"median_ms":351,"max_ms":4437,"result_chars":14542},
+    {"family":"date","calls":3,"errors":0,"no_result":0,"total_ms":19405,"median_ms":1219,"max_ms":18147,"result_chars":11783},
+    {"family":"shell","calls":3,"errors":0,"no_result":0,"total_ms":38369,"median_ms":16026,"max_ms":21136,"result_chars":26411},
+    {"family":"zcat","calls":3,"errors":0,"no_result":0,"total_ms":2909,"median_ms":264,"max_ms":2645,"result_chars":32366},
+    {"family":"git","calls":2,"errors":0,"no_result":0,"total_ms":1123,"median_ms":1085,"max_ms":1085,"result_chars":8570},
+    {"family":"pwd","calls":2,"errors":0,"no_result":0,"total_ms":513,"median_ms":313,"max_ms":313,"result_chars":22859},
+    {"family":"tail","calls":2,"errors":0,"no_result":0,"total_ms":1959,"median_ms":1959,"max_ms":1959,"result_chars":17380},
+    {"family":"tmux","calls":2,"errors":0,"no_result":0,"total_ms":368,"median_ms":336,"max_ms":336,"result_chars":1329},
+    {"family":"wc","calls":2,"errors":0,"no_result":0,"total_ms":34,"median_ms":33,"max_ms":33,"result_chars":5561},
+    {"family":"agy","calls":1,"errors":0,"no_result":0,"total_ms":3051,"median_ms":3051,"max_ms":3051,"result_chars":27857}
   ],
   "by_cache_cause": [],
   "by_day": [
-    {"date":"2027-01-01","api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0}
+    {"date":"2027-01-01","api_calls":218,"tool_calls":389,"input_tokens":424946,"output_tokens":81445,"thinking_tokens":15895,"cache_read_tokens":40131385,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":30.052152,"uncached_usd":456.28932,"unpriced_calls":0}
   ],
   "windows": [
-    {"index":0,"started":"2027-01-01T17:31:09.028Z","ended":"2027-01-01T17:45:00.652Z","prompts":2,"peak_context_tokens":178549,"api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0}
+    {"index":0,"started":"2027-01-01T17:31:09.028Z","ended":"2027-01-01T20:25:42.320Z","prompts":5,"peak_context_tokens":334709,"api_calls":186,"tool_calls":327,"input_tokens":320615,"output_tokens":70822,"thinking_tokens":14358,"cache_read_tokens":37929161,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":27.911692,"uncached_usd":437.41196,"unpriced_calls":0},
+    {"index":1,"started":"2027-01-01T20:26:34.641Z","ended":"2027-01-01T20:31:51.821Z","prompts":1,"peak_context_tokens":113553,"api_calls":32,"tool_calls":62,"input_tokens":104331,"output_tokens":10623,"thinking_tokens":1537,"cache_read_tokens":2202224,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.14046,"uncached_usd":18.87736,"unpriced_calls":0}
   ],
-  "compactions": [],
-  "pauses": [],
+  "compactions": [
+    {"ts":"2027-01-01T20:25:42.326Z","line":1422,"window":1,"trigger":null,"pre_tokens":337168,"post_tokens":null,"ms":null}
+  ],
+  "pauses": [
+    {"start":"2027-01-01T18:13:20.978Z","end":"2027-01-01T19:02:08.096Z","ms":2927118,"line":1004,"after_prompt":3},
+    {"start":"2027-01-01T19:12:24.657Z","end":"2027-01-01T20:24:48.601Z","ms":4343944,"line":1420,"after_prompt":4}
+  ],
   "commits": [
     {"index":0,"change_id":"oytrlyttpttorrtwuyxxvpmzowqqoosq","summary":"Bundle small Pairs assignments by stream as the design settles","log_sha256":"93d79b6150c7de850a53767c2abe83f0a4448444fc52c8d5b7e77a5b8a85c26f","log_lines":585,"log_bytes":1474632,"log_gzip_bytes":243380,"ts":"2027-01-01T17:45:01.045Z","api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0,"prompts":2,"agent_ms":831624,"tool_errors":1},
-    {"index":1,"change_id":"sqrtpkxlnolpttqosxpwsvkwwyumqook","summary":"Say how bundled rounds change over and land","log_sha256":"93d79b6150c7de850a53767c2abe83f0a4448444fc52c8d5b7e77a5b8a85c26f","log_lines":585,"log_bytes":1474632,"log_gzip_bytes":243380,"ts":"2027-01-01T17:45:01.045Z","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+    {"index":1,"change_id":"sqrtpkxlnolpttqosxpwsvkwwyumqook","summary":"Say how bundled rounds change over and land","log_sha256":"93d79b6150c7de850a53767c2abe83f0a4448444fc52c8d5b7e77a5b8a85c26f","log_lines":585,"log_bytes":1474632,"log_gzip_bytes":243380,"ts":"2027-01-01T17:45:01.045Z","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":2,"change_id":"pzkvlwlymwqslppwpsmquxnqvvnmwokp","summary":"Let a Pairs operator request native compaction by seat","log_sha256":"a24d21c7f371b7ef639f91a8bd7b3cc988ee2e2b1e1ddb15946d05eee07cb089","log_lines":562,"log_bytes":1459994,"log_gzip_bytes":241482,"ts":"2027-01-01T17:44:37.003Z","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":3,"change_id":"wwtnzsrpwmvmzwposwypvvtzwymxvtxp","summary":"Review and sign Pairs messages for effort and autocompact","log_sha256":"8da3cf5088e65eaf670ad16f061d17e62fd14607646a1ea339f83d8fb3ed7cd3","log_lines":986,"log_bytes":2257490,"log_gzip_bytes":366225,"ts":"2027-01-01T18:12:55.505Z","api_calls":54,"tool_calls":95,"input_tokens":86610,"output_tokens":21564,"thinking_tokens":5094,"cache_read_tokens":12125668,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":6.405703,"uncached_usd":98.560784,"unpriced_calls":0,"prompts":2,"agent_ms":641202,"tool_errors":2},
+    {"index":4,"change_id":"ktxxrzkslpqpkxqvytyvnsppzkxtzrnv","summary":"Recheck idle Pairs clients and separate settings from messages","log_sha256":"92471f7a3b8b1f4311bd074dbd47c2133032d5e29789142276aa10ed6f1eda85","log_lines":1384,"log_bytes":2890585,"log_gzip_bytes":461116,"ts":"2027-01-01T19:11:41.614Z","api_calls":51,"tool_calls":88,"input_tokens":69372,"output_tokens":20305,"thinking_tokens":4037,"cache_read_tokens":15613727,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":14.211697,"uncached_usd":241.425212,"unpriced_calls":0,"prompts":1,"agent_ms":5014171,"tool_errors":1},
+    {"index":5,"change_id":"kqmolkrqzrspxltsqkswvoqrpsqqxxor","summary":"Number the findings the landing brought","log_sha256":"57f523463eba1e5cf39e62a827c3d35ad96ad5b50ae5433616ea519dc21471d7","log_lines":1657,"log_bytes":3850935,"log_gzip_bytes":643996,"ts":"2027-01-01T20:31:52.041Z","api_calls":37,"tool_calls":66,"input_tokens":105946,"output_tokens":13744,"thinking_tokens":1578,"cache_read_tokens":3871888,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.689291,"uncached_usd":45.805084,"unpriced_calls":0,"prompts":1,"agent_ms":317180,"tool_errors":0}
   ],
   "prompts": [
     {"index":0,"kind":"human","ts":"2027-01-01T17:31:03.866Z","end":"2027-01-01T17:31:03.866Z","line":14,"window":0,"commit":0,"chars":581,"text":"I'd like you to implement one enhancement in a new workspace. Our current `pairs` execution and communication system does not allow for externally initiated compact commands. I'd like each CLI harnes…","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"tool_errors":0,"models":[],"agent_ms":0,"model_ms":0,"tool_ms":0,"busy_ms":0,"peak_context_tokens":0,"efforts":[],"by_model":[]},
-    {"index":1,"kind":"human","ts":"2027-01-01T17:31:09.028Z","end":"2027-01-01T17:45:00.652Z","line":23,"window":0,"commit":0,"chars":583,"text":"I'd like you to implement one enhancement in a new workspace. Our current `pairs` execution and communication system does not allow for externally initiated compact commands. I'd like each CLI harnes…","api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.3-astra"],"agent_ms":831624,"model_ms":692463,"tool_ms":275109,"busy_ms":831624,"peak_context_tokens":178549,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":76,"usd":5.745461}]}
+    {"index":1,"kind":"human","ts":"2027-01-01T17:31:09.028Z","end":"2027-01-01T17:45:00.652Z","line":23,"window":0,"commit":0,"chars":583,"text":"I'd like you to implement one enhancement in a new workspace. Our current `pairs` execution and communication system does not allow for externally initiated compact commands. I'd like each CLI harnes…","api_calls":76,"tool_calls":140,"input_tokens":163018,"output_tokens":25832,"thinking_tokens":5186,"cache_read_tokens":8520102,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.745461,"uncached_usd":70.49824,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.3-astra"],"agent_ms":831624,"model_ms":692463,"tool_ms":275109,"busy_ms":831624,"peak_context_tokens":178549,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":76,"usd":5.745461}]},
+    {"index":2,"kind":"human","ts":"2027-01-01T18:02:39.362Z","end":"2027-01-01T18:05:20.791Z","line":590,"window":0,"commit":3,"chars":92,"text":"Can we extend this to be able to modify autocompact and effort settings via a pairs message?","api_calls":18,"tool_calls":28,"input_tokens":36264,"output_tokens":5352,"thinking_tokens":1590,"cache_read_tokens":3555054,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.926212,"uncached_usd":28.944624,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":161429,"model_ms":147635,"tool_ms":33999,"busy_ms":161429,"peak_context_tokens":214730,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":18,"usd":1.926212}]},
+    {"index":3,"kind":"human","ts":"2027-01-01T18:05:20.961Z","end":"2027-01-01T18:13:20.734Z","line":712,"window":0,"commit":3,"chars":523,"text":"<send_user_message_question_reply> [{\"answer\":\"Just skip it. Those harnesses can manage on their own. For harneses with active management, I would like to review setting before major work streams sta…","api_calls":38,"tool_calls":69,"input_tokens":51865,"output_tokens":16670,"thinking_tokens":3526,"cache_read_tokens":9100900,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.722077,"uncached_usd":73.88892,"unpriced_calls":0,"tool_errors":2,"models":["gpt-6.3-astra"],"agent_ms":479773,"model_ms":418193,"tool_ms":107143,"busy_ms":479773,"peak_context_tokens":266321,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":38,"usd":4.722077}]},
+    {"index":4,"kind":"human","ts":"2027-01-01T19:02:08.149Z","end":"2027-01-01T20:25:42.320Z","line":1008,"window":0,"commit":4,"chars":3497,"text":"See reviewer work below. At your discretion, at its changes to your workspace, and address notes. -- Reviewed the work in pairs-compact (f59ec52799a4 native compaction and 94b403eb833f signed effort/…","api_calls":54,"tool_calls":90,"input_tokens":69468,"output_tokens":22968,"thinking_tokens":4056,"cache_read_tokens":16753105,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":15.517942,"uncached_usd":264.080176,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.3-astra"],"agent_ms":5014171,"model_ms":4914932,"tool_ms":185125,"busy_ms":5014171,"peak_context_tokens":334709,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":54,"usd":15.517942}]},
+    {"index":5,"kind":"human","ts":"2027-01-01T20:26:34.641Z","end":"2027-01-01T20:31:51.821Z","line":1433,"window":1,"commit":5,"chars":264,"text":"Observe main:18. Despite giving blanket permission for it to make decisions and dispatch commands, I am asked to do it. Can you look into why and make a suggestion for how we can address this? I'd li…","api_calls":32,"tool_calls":62,"input_tokens":104331,"output_tokens":10623,"thinking_tokens":1537,"cache_read_tokens":2202224,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.14046,"uncached_usd":18.87736,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":317180,"model_ms":296662,"tool_ms":34653,"busy_ms":317180,"peak_context_tokens":113553,"efforts":["xhigh"],"by_model":[{"model":"gpt-6.3-astra","api_calls":32,"usd":2.14046}]}
   ],
-  "events": {"schema":"llm-trace-metrics-events/v1","calls":76,"tools":140,"bytes":82960,"sha256":"fbdd66f237df054dacf695a989115c94176066c731b2b1d0b651fcae72ac0d3c"},
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":218,"tools":389,"bytes":235425,"sha256":"1d88fe3777e9efd62be18f0c9051c701dbea3352590816b2472d4fbc8be3a500"},
   "cache_events": []
 }

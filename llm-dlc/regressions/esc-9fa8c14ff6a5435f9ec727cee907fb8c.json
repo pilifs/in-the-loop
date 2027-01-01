@@ -1,0 +1,44 @@
+{
+  "id": "esc-9fa8c14ff6a5435f9ec727cee907fb8c",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "firstFailure": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "originalRun": "4724ae849e894d6f99836777cc24c4b4",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/cli/src/main.rs",
+    "core/engine/cli/tests/adoption.rs"
+  ],
+  "symptom": "A dangling itl_sessions.py symlink was treated as an unused name.",
+  "evidence": "session-restructure.md#rechecking-resume-and-export",
+  "next": "Exercise both dangling links and ordinary files at the alternate module name.",
+  "expected": "Refuse an occupied module name even when the link target is absent.",
+  "invariant": "Refuse an occupied module name even when the link target is absent.",
+  "cause": "The existence check followed the symlink.",
+  "miss": "missing scenario",
+  "whyMissed": "The original collision fixture had a regular file only.",
+  "lesson": "Exercise both dangling links and ordinary files at the alternate module name.",
+  "strategy": "session-tools",
+  "fix": "f288bed679bfdab68939607af0e8ea67f33375bc",
+  "guards": [
+    {
+      "selector": "core/engine/cli/tests/adoption.rs::exported_session_readers_work_without_a_checkout_hooks_or_a_provider",
+      "strategy": "tool",
+      "claim": "Refuse an occupied module name even when the link target is absent.",
+      "control": "Removing the old entry permits a clean export.",
+      "reason": "Only the CLI writing in a disposable directory exercises the filesystem boundary.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-resume-and-export"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-resume-and-export",
+    "failure": "A dangling itl_sessions.py symlink was treated as an unused name.",
+    "fixed": "Refuse an occupied module name even when the link target is absent."
+  }
+}

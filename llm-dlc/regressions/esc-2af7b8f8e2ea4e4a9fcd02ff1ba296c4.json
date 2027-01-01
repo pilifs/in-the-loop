@@ -1,0 +1,40 @@
+{
+  "id": "esc-2af7b8f8e2ea4e4a9fcd02ff1ba296c4",
+  "date": "2027-01-01",
+  "head": "c6300ce2e7b43d86e15d60a799574ecdf774a071",
+  "firstFailure": "c6300ce2e7b43d86e15d60a799574ecdf774a071",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Benchmark tooling maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "lib/benchmark/beyond-jbmc/blind/run_operator.py",
+    "lib/benchmark/beyond-jbmc/blind/evaluate_panel.py",
+    "lib/benchmark/beyond-jbmc/blind/rename_remeasurement.py",
+    "lib/benchmark/organic-java/run.py",
+    "lib/tools/process_usage.py"
+  ],
+  "component": "Benchmark source exports",
+  "evidence": "factory/README.md#rehearse-the-checks-move",
+  "symptom": "The operator and matched callers failed to import the process accounting helper in source-only copies. A new organic baseline would export the same forward without its implementation.",
+  "expected": "Guest tools keep the same import and old inventories retain their exact inputs.",
+  "invariant": "Pinned source exports include the code a launcher executes.",
+  "cause": "Only the old helper path was present after it became a forward.",
+  "miss": "missing scenario",
+  "whyMissed": "The launcher checks had access to the full build tree.",
+  "lesson": "Start guest imports with only the selected sources present.",
+  "gap": "No real benchmark was run. The export guard covers inventory changes only.",
+  "next": "Check the staged guest imports before the next benchmark.",
+  "settledBy": "The inventory guard passes and each isolated guest imports process_usage from its selected sources.",
+  "guards": [
+    {
+      "selector": "lib/benchmark/organic-java/test_run.py::Inventories.test_the_new_inventory_covers_the_extracted_modules_and_changes_when_only_one_of_them_does",
+      "strategy": "deterministic test",
+      "claim": "A new baseline binds the moved process helper.",
+      "control": "An edit to the moved helper leaves prior inventories unchanged.",
+      "reason": "A current Git export is different from a historical pin."
+    }
+  ],
+  "fix": "246300e1ac21f319da2088b6ffd958063497ec8b"
+}

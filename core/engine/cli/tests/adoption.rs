@@ -4349,7 +4349,6 @@ fn an_exported_reader_explains_the_turns_of_two_clients_and_a_cut_trace_without_
     assert_eq!(cut["attempts"][1]["end"], "open");
     assert_eq!(cut["used"]["complete"], false);
 }
-
 #[test]
 fn minimal_distribution_exercises_list_explain_selection_replay_and_missing_provider() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
@@ -4505,4 +4504,93 @@ else:
         .args([&dist_py, &repo, &saved_file])
         .output().unwrap());
     assert!(!tmp.path().join("state").exists());
+}
+
+// guards: esc-cd5613e600894d7ba14f1b24aa5d6eb3
+#[test]
+fn an_interrupted_session_export_never_exposes_a_partial_package() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    // Limit only the child. Try a returned write error and a signal that prevents cleanup.
+    let script = r#"
+import os, resource, signal, sys
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+resource.setrlimit(resource.RLIMIT_FSIZE, (64, 64))
+signal.signal(signal.SIGXFSZ, signal.SIG_IGN if sys.argv[2] == 'error' else signal.SIG_DFL)
+os.execv(sys.argv[1], [sys.argv[1], 'python', '--sessions', '.'])
+"#;
+    for mode in ["error", "signal"] {
+        let tmp = TempDir::new().unwrap();
+        let here = tmp.path();
+        let result = command(here, "/usr/bin/python3")
+            .args(["-ISB", "-c", script, env!("CARGO_BIN_EXE_itl"), mode]).output().unwrap();
+        if mode == "error" {
+            assert_eq!(result.status.code(), Some(2), "{result:?}");
+            assert!(snapshot(here).is_empty());
+        } else {
+            assert_eq!(result.status.signal(), Some(libc::SIGXFSZ), "{result:?}");
+        }
+        assert!(!here.join("itl_sessions").exists());
+        read(here, &["python", "--sessions", "."]);
+        assert!(here.join("itl_sessions/__init__.py").is_file());
+    }
+}
+
+// guards: esc-9fa8c14ff6a5435f9ec727cee907fb8c
+#[test]
+fn exported_session_readers_work_without_a_checkout_hooks_or_a_provider() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = TempDir::new().unwrap();
+    let here = tmp.path();
+    assert!(read(here, &["python", "--help"]).contains("--sessions"));
+    let export = ["python", "--sessions", "."];
+    assert!(!itl(here, &export[..2]).output().unwrap().status.success());
+    fs::write(here.join("itl_sessions.py"), "existing client").unwrap();
+    assert!(!itl(here, &export).output().unwrap().status.success());
+    assert!(!here.join("itl_sessions").exists());
+    fs::remove_file(here.join("itl_sessions.py")).unwrap();
+    for name in ["itl_sessions.py", "itl_sessions"] {
+        symlink("missing", here.join(name)).unwrap();
+        let blocked = itl(here, &export).output().unwrap();
+        assert!(!blocked.status.success());
+        assert!(String::from_utf8_lossy(&blocked.stderr).contains(&format!("{name} already exists")));
+        assert_eq!(fs::read_link(here.join(name)).unwrap(), Path::new("missing"));
+        fs::remove_file(here.join(name)).unwrap();
+        assert!(snapshot(here).is_empty());
+    }
+    fs::create_dir(here.join("itl_sessions")).unwrap();
+    assert!(!itl(here, &export).output().unwrap().status.success());
+    fs::remove_dir(here.join("itl_sessions")).unwrap();
+
+    read(here, &export);
+    let before = snapshot(here);
+    assert!(!itl(here, &export).output().unwrap().status.success());
+    let script = r#"
+import sys
+sys.path.insert(0, '.')
+from itl_sessions import claude, codex, compare, read_jsonl
+assert not any(n == 'factory' or n.startswith('factory.') for n in sys.modules)
+import json
+scope = dict(stream='worktree-a', generation=1, policy='trial')
+meta = dict(type='session_meta', payload=dict(id='trial-session'))
+item = dict(type='CommandExecution', id='trial-call', exit_code=7)
+effect = dict(type='event_msg', payload=dict(type='item_completed', item=item))
+lines = b''.join(json.dumps(row).encode() + b'\n' for row in [meta, effect])
+start = read_jsonl('codex', 'trial-session', lines[:-1], **scope)
+assert start.pending_bytes and not start.snapshot.observations
+end = read_jsonl('codex', 'trial-session', lines, previous=start, **scope)
+assert end.snapshot == codex('trial-session', [meta, effect])
+assert compare(end.snapshot)['counts'] == {'native-only': 1}
+hook = dict(tool='command_execution', start='d3b67c6f0e24e9eca51e6ca0de0dcf44',
+            finish='502fe0741e506116073089f937615303', status=None)
+turn = dict(basis='hooks', source='hook/codex', tools=[hook])
+report = dict(schema='itl-tools/v1', session='8775a70aaa849c89673ba03e67fc083d', head='1'*64,
+              invocations=[dict(id='2'*32, gap=False, turns=[turn])])
+tool, = compare(end.snapshot, report)['tools']
+assert tool['state'] == 'partial' and tool['native'][0]['exit'] == 7
+block = dict(type='tool_use', id='trial-call', name='Read')
+row = dict(type='assistant', sessionId='trial-session', message=dict(content=[block]))
+assert claude('trial-session', [row]).observations[0].tool == 'file_read'
+"#;
+    good(command(here, "/usr/bin/python3").args(["-ISB", "-c", script]).env("PATH", "").output().unwrap());
+    assert_eq!(snapshot(here), before);
 }

@@ -16,9 +16,10 @@ def readers_digest():
                  "viewer_export/disclosure.py", "viewer_export/coverage_policy.py", "../site/policy.json", "../../factory/briefs/viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
                  "viewer_invalidations.py", "../../factory/base/brief_paths.py", "../../factory/base/layout.py",
+                 "../../build/libs/brief_paths.py", "../../build/libs/layout.py",
                  "review_findings.py", "finding_confirmation.py", "finding_reports.py", "finding_decisions.py",
                  "viewer_export/finding_records.py",
-                 "brief_lifecycle.py", *(f"../../factory/briefs/{name}.py" for name in ("brief_artifacts", "queue_state", "queue_order", "queue_history")),
+                 "brief_lifecycle.py", "../../planning/briefs/brief_artifacts.py", *(f"../../factory/briefs/{name}.py" for name in ("queue_state", "queue_order", "queue_history")),
                  "review_candidates.py", "../../factory/landing/landing_timing.py",
                  "trace_publication.py", "promotion.py", "../../jobs/lifecycle.py", "../../verification/layout.py"))]
     return wire.logical_hash({str(p.relative_to(tools)): wire.sha256_hex(p.read_bytes()) for p in paths})

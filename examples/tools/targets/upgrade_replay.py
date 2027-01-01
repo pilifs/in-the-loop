@@ -289,10 +289,10 @@ def run_observation(run_dir, launch, subject_cp, sites, main, encoded, trace_exc
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(original.read_bytes())
     command = [*launch, str(run_dir), subject_cp, sites, main, trace_exception, *encoded]
-    with subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    with subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                           start_new_session=True) as child:
         try:
-            stdout, stderr = child.communicate(timeout=max(0.01, deadline-time.monotonic()))
+            _, stderr = child.communicate(timeout=max(0.01, deadline-time.monotonic()))
         except subprocess.TimeoutExpired:
             os.killpg(child.pid, signal.SIGKILL)
             child.communicate()
@@ -302,7 +302,8 @@ def run_observation(run_dir, launch, subject_cp, sites, main, encoded, trace_exc
     observation = run_dir / "observation.txt"
     if not observation.is_file():
         raise ValueError("the application stopped before producing its observation")
-    classes = stdout.decode(errors="replace") + "\n" + (run_dir / "child.stderr").read_text(errors="replace")
+    # Only VM class-load records establish origins. Application output can look identical.
+    classes = (run_dir / "loaded.log").read_text(errors="replace")
     return classes, stderr.decode(errors="replace").splitlines(), observation.read_text(encoding="utf-8")
 
 

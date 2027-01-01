@@ -1,0 +1,41 @@
+{
+  "id": "esc-1be34fe37fb94d728277ce976a8fdbe9",
+  "date": "2027-01-01",
+  "head": "4cf58bc915576a5dae14a53aee8dd76dd1646c10",
+  "firstFailure": "951e578abadc4f8f7f7c6a8dc48efc91a191eb56",
+  "fix": "4d5347e19d8d827a2c103cc0aa5849949984c916",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Job tooling maintainers",
+  "component": "Move rehearsals",
+  "paths": [
+    "factory/services/rehearse_move.py",
+    "projects/java-proof-workflow/workloads"
+  ],
+  "evidence": "restructure.md#a23-the-java-side-moves-and-its-keys-stay",
+  "symptom": "The rehearsals of the five folders still to move stopped. Their copies held the old names in jobs/ without the folder that these lead to.",
+  "expected": "A rehearsal of another folder gives the same answer before and after the Java side of jobs/ has moved.",
+  "invariant": "A copy that holds an old name also holds the code that the name leads to.",
+  "cause": "The list of copied folders names jobs/ and not the folder that eight of its modules moved to.",
+  "miss": "missing scenario",
+  "whyMissed": "After the same fault in three other copies I searched for copying calls. This list is a constant that is used far from the copy. I ran only the rehearsal of my own move.",
+  "lesson": "After a move, run the rehearsals of the folders still to move, and compare every list that names the old folder with the old names in it.",
+  "gap": "The guard reads four lists. Lists inside a function, such as the metrics copy and the workflow replay, have no such check.",
+  "next": "Run the rehearsals of the folders still to move on the integrated line.",
+  "settledBy": "All rehearsals of the folders still to move pass on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_service_places.py::Lists.test_a_copy_that_takes_an_old_name_takes_the_code_behind_it",
+      "strategy": "deterministic test",
+      "claim": "A copy that holds an old name also holds the code that the name leads to.",
+      "control": "On the version before the fix the test names eight old names in jobs/.",
+      "reason": "It compares the lists with the old names in this checkout. Whether the copied code then runs is for the rehearsals.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#a23-the-java-side-moves-and-its-keys-stay"
+      }
+    }
+  ]
+}

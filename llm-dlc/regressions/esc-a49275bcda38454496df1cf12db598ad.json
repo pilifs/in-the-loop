@@ -1,0 +1,42 @@
+{
+  "id": "esc-a49275bcda38454496df1cf12db598ad",
+  "date": "2027-01-01",
+  "head": "c6300ce2e7b43d86e15d60a799574ecdf774a071",
+  "firstFailure": "db896971bf745465a7952293466f8fcb53b1c2c6",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Pipeline test maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "verification/test_pipeline.py",
+    "jobs/test_view.py",
+    "factory/copies.py"
+  ],
+  "component": "Pipeline test checkout",
+  "evidence": "factory/README.md#rehearse-the-base-move",
+  "symptom": "PriorityHoldCli stopped on a missing build import from the copied base modules. It passed on the parent before the move.",
+  "expected": "The priority hold remains effective until cleared in a disposable checkout.",
+  "invariant": "A partial test checkout must carry the source behind every base forward it copies.",
+  "cause": "The shared job fixture copied factory/base without the implementation package.",
+  "miss": "missing scenario",
+  "whyMissed": "Small copy checks used the general helper but the job test used a separate checkout constructor.",
+  "lesson": "Exercise a CLI from the smallest working copy used by its tests.",
+  "gap": "The next integrated check must cover the CLI.",
+  "next": "Check the exact priority hold guard after integration.",
+  "settledBy": "The guard passes on the integrated tree.",
+  "guards": [
+    {
+      "selector": "jobs/test_view.py::PriorityHoldCli.test_priority_hold_cli_blocks_run_until_cleared",
+      "strategy": "deterministic test",
+      "claim": "The job CLI can enforce and release the hold using only the fixture sources.",
+      "control": "The held job stays idle and only starts after release.",
+      "reason": "The in-process policy omits Python startup in the partial checkout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-base-move"
+      }
+    }
+  ],
+  "fix": "7c95839eb85fe7bd9a24243057549678f299b4dd"
+}

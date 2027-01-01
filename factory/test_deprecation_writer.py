@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base import deprecation
 from factory.base.refs import LINE
 from factory.landing.writer_checks import Evidence
 from cost_tier import cost
@@ -27,7 +28,7 @@ class Writer(unittest.TestCase):
         self.f = test_commit_writer.Writer()
         self.f.setUp()
         self.addCleanup(self.f.doCleanups)
-        self.sources = {"factory/base/" + p.name: p for p in Path(__file__).with_name("base").glob("*.py")}
+        self.sources = {"factory/base/" + p.name: p for p in Path(deprecation.__file__).parent.glob("*.py")}
         self.sources.update({"llm-dlc/tools/doc_links.py": '"""Moved to factory/older/doc_links.py."""\n',
                              "factory/older/doc_links.py": "", "factory/commands/__init__.py": ""})
 

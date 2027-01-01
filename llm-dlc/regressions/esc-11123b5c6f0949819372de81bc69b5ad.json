@@ -1,0 +1,64 @@
+{
+  "id": "esc-11123b5c6f0949819372de81bc69b5ad",
+  "date": "2027-01-01",
+  "head": "00d7fa38974baf34bb60325145542ed7d3ad75c3",
+  "firstFailure": "00d7fa38974baf34bb60325145542ed7d3ad75c3",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build checks maintainers",
+  "component": "Test fixture imports",
+  "paths": [
+    "build/checks/test_quick_only.py",
+    "build/checks/test_handoff_evidence.py",
+    "build/checks/test_review_lessons.py"
+  ],
+  "evidence": "factory/README.md#rehearse-the-checks-move",
+  "symptom": "Three test files failed during import because the old folder no longer supplied the other tests by bare name.",
+  "expected": "The runner can load every moved test without putting the implementation folder on the search path.",
+  "invariant": "The runner can load every moved test without putting the implementation folder on the search path.",
+  "cause": "Test modules have no aliases under lib/tools.",
+  "miss": "missing scenario",
+  "whyMissed": "The launcher rehearsal omitted test imports and the quick-only preview refused before launch.",
+  "lesson": "Use the runner's module names and search path to try imports before handoff.",
+  "gap": "The integrated run is pending.",
+  "next": "Check the guard on the next integrated run.",
+  "settledBy": "The runner reports a first pass with the moved tools.",
+  "guards": [
+    {
+      "selector": "build/checks/test_quick_only.py::QuickOnly.test_same_number_drawn_can_change_a_clear_preview_into_a_refusal",
+      "strategy": "deterministic test",
+      "claim": "The runner can load every moved test without putting the implementation folder on the search path.",
+      "control": "The pre-move file passed with the same runner selection.",
+      "reason": "Import resolution and local source paths require the actual runner layout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-checks-move"
+      }
+    },
+    {
+      "selector": "build/checks/test_handoff_evidence.py::Handoff.test_same_command_and_json_for_repeated_runs_and_legacy_selection",
+      "strategy": "deterministic test",
+      "claim": "The runner can load every moved test without putting the implementation folder on the search path.",
+      "control": "The pre-move file passed with the same runner selection.",
+      "reason": "Import resolution and local source paths require the actual runner layout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-checks-move"
+      }
+    },
+    {
+      "selector": "build/checks/test_review_lessons.py::Lessons.test_paraphrased_terms_find_two_lessons_and_one_repeated_sighting",
+      "strategy": "deterministic test",
+      "claim": "The runner can load every moved test without putting the implementation folder on the search path.",
+      "control": "The pre-move file passed with the same runner selection.",
+      "reason": "Import resolution and local source paths require the actual runner layout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-checks-move"
+      }
+    }
+  ],
+  "fix": "246300e1ac21f319da2088b6ffd958063497ec8b"
+}

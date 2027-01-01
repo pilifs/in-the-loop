@@ -1,0 +1,10 @@
+{
+  "schema": "factory-deprecation/v1",
+  "id": "deprecation-internals",
+  "owner": "base",
+  "targets": {"files": ["build/libs/dependencies.py", "build/libs/deprecation_rules.py", "build/libs/references.py"]},
+  "visibleTo": {"trees": ["build/libs/"], "files": ["factory/test_references.py"]},
+  "replacement": {"pythonModule": "build.libs.deprecation"},
+  "reason": "Use the same revision and decision checks as the writer. The detector and resolution tables are internal.",
+  "mode": "visibility"
+}

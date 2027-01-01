@@ -11,10 +11,16 @@ import tempfile
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
-CODE=("examples/tools/targets/runtime_jar.py","lib/tools/process_usage.py","lib/python/jvmcontract_io.py",
+USAGE="build/checks/process_usage.py"
+CODE=("examples/tools/targets/runtime_jar.py",USAGE,"lib/python/jvmcontract_io.py",
       "lib/benchmark/beyond-jbmc/blind/auto_upgrade.py","lib/benchmark/beyond-jbmc/blind/ArtifactProbe.java")
 GUEST=Path("/tool/lib/benchmark/beyond-jbmc/blind")
 JDK=Path.home()/".sdkman/candidates/java/21.0.13.0+9-tem"
+
+
+def guest(name):
+    """The freeze hashes the actual source. Only its path inside the sandbox stays old."""
+    return "/tool/" + ("lib/tools/process_usage.py" if name == USAGE else name)
 
 
 def sha(path):
@@ -26,7 +32,7 @@ def launch(pair,dest,checker,policy=None,discover=False):
     if dest.exists(): raise ValueError("an operator work directory already exists")
     if policy:
         for name in CODE:
-            if sha(ROOT/name)!=policy["operatorFiles"][name]:raise ValueError("operator differs from freeze")
+            if sha(ROOT/name)!=policy["operatorFiles"].get(name):raise ValueError("operator differs from freeze")
         if sha(checker)!=policy["checkerSha256"] or sha(JDK/"lib/modules")!=policy["jdkModulesSha256"]:
             raise ValueError("frozen binary or JDK differs")
     dest.mkdir(parents=True)
@@ -53,7 +59,7 @@ def launch(pair,dest,checker,policy=None,discover=False):
          "--setenv","HOME","/scratch","--setenv","TMPDIR","/scratch","--setenv","JAVA_HOME","/opt/jdk",
          "--setenv","PATH","/opt/jdk/bin:/usr/bin:/bin","--setenv","TZ","UTC","--setenv","LANG","C.UTF-8",
          "--chdir","/scratch"]
-    for name in CODE:cmd+=["--ro-bind",str(ROOT/name),"/tool/"+name]
+    for name in CODE:cmd+=["--ro-bind",str(ROOT/name),guest(name)]
     cmd+=["/usr/bin/python3","-I","-B",str(GUEST/"auto_upgrade.py"),"/inputs","/output/first",
           "--jdk","/opt/jdk","--checker","/opt/checker"]
     if discover:cmd.append("--discover-only")

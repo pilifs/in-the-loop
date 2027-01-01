@@ -1,0 +1,41 @@
+{
+  "id": "esc-2d0761221493476ea13802207c3a6f96",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs client controls",
+  "paths": [
+    "factory/services/dispatch_pane.py"
+  ],
+  "head": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "firstFailure": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "submitted": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "originalRun": "6ced2cf1d3f04760a4f3dc75cb96671a",
+  "detectingRun": "Pairs compact review",
+  "expected": "Check the cursor row itself even when another line matches.",
+  "symptom": "A repeated visible command prevented Enter after typing.",
+  "evidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks",
+  "invariant": "Check the cursor row itself even when another line matches.",
+  "cause": "The first match came from earlier output.",
+  "miss": "missing scenario",
+  "whyMissed": "An empty screen lacks earlier matching text.",
+  "lesson": "Check the cursor row itself even when another line matches.",
+  "next": "Retain this check with the Pairs dispatcher.",
+  "strategy": "dispatch-compact",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_compact.py::Terminal.test_synchronized_narrow_and_scrollback_panes",
+      "strategy": "real boundary",
+      "claim": "Check the cursor row itself even when another line matches.",
+      "control": "An empty screen lacks earlier matching text.",
+      "reason": "The first match came from earlier output.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks"
+      }
+    }
+  ],
+  "fix": "63f11a176dec46999652cc1e7fb6ec7885692c13"
+}

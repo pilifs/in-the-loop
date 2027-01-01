@@ -542,11 +542,18 @@ public final class UpgradeTrace {
         LaunchingConnector connector = Bootstrap.virtualMachineManager().defaultConnector();
         Map<String, Connector.Argument> launch = connector.defaultArguments();
         launch.get("home").setValue(args[1]);
+        // launch() waits for the debugger connection. Startup class logs can fill the
+        // child's pipe before we have a Process to drain, even with suspend enabled.
+        String log = Paths.get(args[2], "loaded.log").toString();
+        String classLog = "1.8".equals(System.getProperty("java.specification.version"))
+                ? "-verbose:class -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:-DisplayVMOutput "
+                    + quote("-XX:LogFile=" + log)
+                : quote("-Xlog:class+load=info:file=" + log + "::filecount=0");
         launch.get("options").setValue("-Xmx384m -Duser.timezone=UTC -Duser.language=en -Duser.country=US "
                 + System.getProperty("upgrade.profile", "") + " "
                 + quote("-Djava.io.tmpdir=" + args[2]) + " " + quote("-Duser.home=" + args[2])
                 + " " + quote("-Dupgrade.observation.file=" + Paths.get(args[2], "observation.txt"))
-                + " -verbose:class -cp " + quote(args[3]));
+                + " " + classLog + " -cp " + quote(args[3]));
         StringBuilder main = new StringBuilder("UpgradeObservation ").append(quote(observer));
         for (String argument : Arrays.copyOfRange(args, 7, args.length)) main.append(' ').append(quote(argument));
         launch.get("main").setValue(main.toString());

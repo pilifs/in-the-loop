@@ -9,7 +9,7 @@
 //!
 //! It reads what can be read here without following a test into its helpers. `python3 lib/tools/test_costs.py lint`
 //! checks all of it, for Rust and Python, and also that what the inventory records of each test (what it calls, its
-//! tag) is current and that each test's `tool_tier!` call is the one its tier asks for; `lib/tools/test_tier_lint.py`
+//! tag) is current and that each test's `tool_tier!` call is the one its tier asks for; `build/checks/test_tier_lint.py`
 //! runs it in the Python default run. `lib/README.md`'s Tests section says what to do about each problem.
 
 use std::collections::BTreeMap;

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.base.references import scan  # noqa: E402
+from build.libs.references import scan  # noqa: E402
 
 
 def helpers(source):

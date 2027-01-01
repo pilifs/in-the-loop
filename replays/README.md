@@ -32,6 +32,14 @@ writer stops recognising work it has already landed. Two booleans are
 enough to expose the change on any checkout, even without the original
 writer ledger.
 
+## Reading history across workspaces
+
+The [job start replay](starts/component.py) needs the runner's attempt records beside the shared
+jj store. A private checkout has the same decisions but usually lacks the jobs' completion times.
+Missing history leaves this comparison open. The [movement replay](moves/component.py) checks the
+selected revision before a merge. For linear Pairs landings it verifies the writer's replay receipt
+against that revision and the original request. A single parent alone cannot establish this.
+
 ## What we keep
 
 Each folder covers one component. Its `component.py` separates reading

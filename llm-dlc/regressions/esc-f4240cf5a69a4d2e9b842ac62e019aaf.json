@@ -1,0 +1,41 @@
+{
+  "id": "esc-f4240cf5a69a4d2e9b842ac62e019aaf",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs client controls",
+  "paths": [
+    "factory/services/dispatch_pane.py"
+  ],
+  "head": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "firstFailure": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "submitted": "94b403eb833ffc35875ddf207804eb9a60552c28",
+  "originalRun": "6ced2cf1d3f04760a4f3dc75cb96671a",
+  "detectingRun": "Pairs compact review",
+  "expected": "Check synchronization before each send.",
+  "symptom": "A targeted send could reach a synchronized sibling.",
+  "evidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks",
+  "invariant": "Check synchronization before each send.",
+  "cause": "tmux forwards targeted input when panes synchronize.",
+  "miss": "missing scenario",
+  "whyMissed": "A single pane cannot reveal a second input recipient.",
+  "lesson": "Check synchronization before each send.",
+  "next": "Retain this check with the Pairs dispatcher.",
+  "strategy": "dispatch-compact",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_compact.py::Terminal.test_synchronized_narrow_and_scrollback_panes",
+      "strategy": "real boundary",
+      "claim": "Check synchronization before each send.",
+      "control": "A single pane cannot reveal a second input recipient.",
+      "reason": "tmux forwards targeted input when panes synchronize.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-controls-review.md#terminal-checks"
+      }
+    }
+  ],
+  "fix": "63f11a176dec46999652cc1e7fb6ec7885692c13"
+}

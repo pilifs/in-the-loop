@@ -1,0 +1,44 @@
+{
+  "id": "esc-a5ffa76db369454298dae18886518fcf",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "firstFailure": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "originalRun": "4724ae849e894d6f99836777cc24c4b4",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_jsonl.py",
+    "core/engine/python/test_sessions.py"
+  ],
+  "symptom": "A metadata row with a number that overflowed to infinity passed without an invalid-record gap.",
+  "evidence": "session-restructure.md#rechecking-resume-and-export",
+  "next": "Try both a non-finite constant and an overflowing exponent.",
+  "expected": "Treat every out-of-range floating-point value as a malformed physical line.",
+  "invariant": "Treat every out-of-range floating-point value as a malformed physical line.",
+  "cause": "Only literal non-finite constants were rejected during parsing.",
+  "miss": "missing scenario",
+  "whyMissed": "The malformed fixture used NaN but no large exponent.",
+  "lesson": "Try both a non-finite constant and an overflowing exponent.",
+  "strategy": "session-tools",
+  "fix": "f288bed679bfdab68939607af0e8ea67f33375bc",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_sessions.py::CatchUp.test_malformed_lines_keep_their_positions_without_disclosing_content",
+      "strategy": "unit",
+      "claim": "Treat every out-of-range floating-point value as a malformed physical line.",
+      "control": "A subsequent valid block retains its physical position.",
+      "reason": "Use small invented input and vary only the resume condition.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-resume-and-export"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-resume-and-export",
+    "failure": "A metadata row with a number that overflowed to infinity passed without an invalid-record gap.",
+    "fixed": "Treat every out-of-range floating-point value as a malformed physical line."
+  }
+}

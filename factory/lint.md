@@ -199,7 +199,7 @@ python3 factory tools testing
 Use a prepared Linux x86-64 release tarball. Preview shows the expected URL, digest and destination
 without fetching, reading the archive or starting the tool. Missing inputs follow the
 [readiness procedure](../jobs/README.md#setup-a-running-case-asks-for). The older
-[Cargo-wide installer](../lib/tools/install-nextest.sh) reads the same pin but downloads and replaces
+[Cargo-wide installer](../build/checks/install-nextest.sh) reads the same pin but downloads and replaces
 the binary in Cargo's bin directory. Factory never calls it.
 
 The [installer](../lib/tools/toolchains.py) checks the archive SHA-256, reads only the expected
@@ -301,7 +301,7 @@ A working check still reports its findings when another cannot run.
 | 3 | Incomplete selection or tool run. Resolve missing tools, compiler errors, unavailable offline inputs or incomplete output first. |
 
 Use [the replay cases](../replays/source-lint/) to check diagnostic interpretation without executing tools.
-The [development tests](../lib/tools/test_source_lint.py) also exercise a disposable installation and a
+The [development tests](../build/checks/test_source_lint.py) also exercise a disposable installation and a
 Git checkout. A stand-in checks invocation and digest handling. Real tool results require their own runs.
 
 ### Rust macro locations

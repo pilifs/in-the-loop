@@ -69,8 +69,8 @@ An action changes something: a file, a store, a process or something outside thi
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
-| Check development sources with configured linters | `lib/tools/source_lint.py` `run` | local diagnostics | missing |
-| Install a pinned development tool individually or during group sync | `lib/tools/toolchains.py` `publish` | user tool directory | missing |
+| Check development sources with configured linters | `build/checks/source_lint.py` `run` | local diagnostics | missing |
+| Install a pinned development tool individually or during group sync | `build/checks/toolchains.py` `publish` | user tool directory | missing |
 | Submit a job | `jobs/pipeline.py` `cmd_submit` | job file | in part |
 | Submit a batch, move or withdraw a row | `jobs/pipeline.py` `cmd_submit_manifest` | job file | itself |
 | Resubmit or supersede a job | `jobs/pipeline.py` `cmd_resubmit` | job file | itself |
@@ -139,12 +139,12 @@ An action changes something: a file, a store, a process or something outside thi
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
 | Add a brief | `factory/briefs/brief_queue.py` `queued` | queue log | copied |
-| Admit after preview | `factory/briefs/intake_delivery.py` `_apply` | intake receipt | in part |
-| Admit automatically | `factory/briefs/intake_delivery.py` `_apply` | intake receipt | in part |
-| Amend a brief | `factory/briefs/intake_delivery.py` `_apply` | intake receipt | in part |
-| Change the review of a stopped domain | `factory/briefs/intake_delivery.py` `_apply` | queue log | missing |
-| Restart an untouched domain | `factory/briefs/brief_intake.py` `restart_domain` | queue log | copied |
-| Finish an interrupted admission | `factory/briefs/intake_delivery.py` `finish` | intake receipt | in part |
+| Admit after preview | `planning/intake/intake_delivery.py` `_apply` | intake receipt | in part |
+| Admit automatically | `planning/intake/intake_delivery.py` `_apply` | intake receipt | in part |
+| Amend a brief | `planning/intake/intake_delivery.py` `_apply` | intake receipt | in part |
+| Change the review of a stopped domain | `planning/intake/intake_delivery.py` `_apply` | queue log | missing |
+| Restart an untouched domain | `planning/intake/brief_intake.py` `restart_domain` | queue log | copied |
+| Finish an interrupted admission | `planning/intake/intake_delivery.py` `finish` | intake receipt | in part |
 | Change an entry's settings | `factory/briefs/brief_queue.py` `cli_set` | queue log | missing |
 | Point an entry at another run | `factory/briefs/brief_queue.py` `cli_set` | queue log | copied |
 | Change the queue's defaults | `factory/briefs/brief_queue.py` `cli_defaults` | queue log | missing |

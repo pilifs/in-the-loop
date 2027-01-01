@@ -102,7 +102,8 @@ print(itl_turns.describe(home.history(session)))  # every attempt, and each toke
 A missing file never proves that a turn wasn't sent, because it can be lost. So once the launcher has marked a turn, it is
 never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
 
-An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. The launcher
+An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. That also happens
+if OpenCode's worker misses its stop, in about 1 of 100 late stops (VF-219). The launcher
 of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` and the
 launcher's own `reconcile` both refuse, since that client may be running. [A person settles
 it](#when-nobody-knows-if-a-client-runs), and `settle` then finds the turn `missed`.
@@ -166,6 +167,15 @@ the same name.
 
 [`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
 
+## Compare session tools offline
+
+Use [Core's Claude and Codex readers](../../core/engine/python/sessions.md) on supplied root records.
+[`session_tools`](session_tools.py) keeps both import names and reads Factory's normalized Codex cuts.
+Pass the snapshot and a saved ITL tool report to [`compare`](../../core/engine/python/itl_sessions.py).
+The [worked example](../../session-restructure.md#try-the-first-comparison) shows a failed command
+whose hook saw only that it ended. [Scope and gaps](../../session-restructure.md#what-the-comparison-proves)
+explain when the readers withhold results. No launcher or live capture uses this comparison.
+
 ## After a killed host or a damaged binding
 
 `agent_client.py` keeps what a session is bound to in `agent-sessions/SESSION.json`. These rules hold for the turns of the
@@ -179,6 +189,10 @@ loops as well as for the rehearsal.
   turn answered, failed or was stopped. A client that can't be started leaves none.
 - **A compaction of Codex is marked in the same way**, from just before its server starts until that one has ended. Until
   2027-01-01 a turn could start beside it. If its end was missed, the last turn keeps the end that it had.
+- **Of two commands that start in the same moment one wins.** Each looks at the session, and then takes it under the lock
+  `SESSION.lock` if nothing has changed since. Each use counts up `claims` in the binding, so one that has already ended is seen
+  as well. The other exits 2, starts nothing and says that another command was faster. Until
+  2027-01-01 a turn and a compaction, or two of either, could both start on a conversation that was already known.
 - **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it
   beside the first. A process on another host counts as running, since nobody can see from here that it has ended.
 - **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and
@@ -359,8 +373,8 @@ A comma starts another model step. A plus sign groups calls in one message.
 | `fail+ok,ok` | Ask for two inspections together, then a third after both results. |
 | `ok+cancel+fail` | Complete one, cancel one and fail one in the same message. |
 
-Only scripted clients support `cancel`. They simulate an interrupted command
-while the rest of the turn continues. Cancelling the whole turn requires
+Only scripted clients support `cancel` and `hold`. With `cancel` they simulate an interrupted command
+while the rest of the turn continues. With `hold` the command works until the turn is stopped. Cancelling the whole turn requires
 [confirmation from the client](#an-interrupted-attempt). The options cannot supply shell text. Each sibling has
 an adapter-assigned number and a separate one-use gate. The OpenCode profile
 allows only the exact inspection commands needed for the widest message.

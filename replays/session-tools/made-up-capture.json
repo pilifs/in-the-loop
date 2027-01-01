@@ -1,0 +1,74 @@
+{
+ "id": "made-up/capture",
+ "why": "The stored command and both known hook IDs coincide. Only the redacted cut reports failure. The comparison has one partial match and no numeric exit. The digests cover the entire comparison and the independently supplied hook report.",
+ "input": {
+  "client": "codex",
+  "session": "trial-session",
+  "records": [
+   {
+    "type": "codex",
+    "codexType": "session_meta"
+   },
+   {
+    "type": "assistant",
+    "message": {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "trial-call",
+       "name": "Bash",
+       "codexResult": {
+        "is_error": true
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "report": {
+   "schema": "itl-tools/v1",
+   "head": "1111111111111111111111111111111111111111111111111111111111111111",
+   "session": "8775a70aaa849c89673ba03e67fc083d",
+   "invocations": [
+    {
+     "id": "22222222222222222222222222222222",
+     "gap": false,
+     "capture_failure": null,
+     "turns": [
+      {
+       "basis": "hooks",
+       "source": "hook/codex",
+       "tools": [
+        {
+         "tool": "command_execution",
+         "start": "d3b67c6f0e24e9eca51e6ca0de0dcf44",
+         "finish": "502fe0741e506116073089f937615303",
+         "finish_offset": 5,
+         "status": null,
+         "exit": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "cut": true
+ },
+ "answer": {
+  "summary": {
+   "client": "codex",
+   "rows": 2,
+   "paired": 1,
+   "counts": {
+    "partial": 1
+   },
+   "gaps": {},
+   "helperTools": 0,
+   "reportedFailures": 1
+  },
+  "comparison": "df76f1986b93547f0315e9ce255916dd86d5094cfa99198d08c22d4b63e15843",
+  "report": "37ea665d8c3fa04beb069348ef9cabb5221d1f6a88fcd9c6c12c46022d7ef240"
+ }
+}

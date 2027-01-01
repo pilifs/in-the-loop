@@ -37,7 +37,8 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
 # The files of factory/briefs, rules and services, jobs and llm-dlc/tools go to several places. The change that moves one names it here.
 PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/libs/"), ("factory/commands/", "build/commands/"),
           ("factory/landing/", "build/landing/"), ("factory/operational", "build/observability"), ("factory/run.py", "build/commands/run.py"),
-          ("verification/layout.py", "build/jobs/layout.py"))
+          ("verification/layout.py", "build/jobs/layout.py"),
+          ("jobs/project_inputs.py", "projects/java-proof-workflow/workloads/project_inputs.py"))
 FOLDERS = ("factory/operational", "build/observability")
 BUILD = ("build/__init__.py", "build/__main__.py")
 MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
@@ -65,7 +66,7 @@ def present(root, files):
     def found(file):
         return (root / file).glob("*.py") if file in FOLDERS else (root / file,)
 
-    read = {path for file in files for path in found(file) if not file.startswith(("build/", "core/")) or os.path.lexists(path)}
+    read = {path for file in files for path in found(file) if not file.startswith(("build/", "core/", "projects/")) or os.path.lexists(path)}
     forwards = {path.relative_to(root).as_posix(): target for path in read if (target := forward(path))}
     packages = {file for file in forwards if (root / _package(file)).is_file()}
     return sorted(read | {root / file for file in behind(forwards, packages)})

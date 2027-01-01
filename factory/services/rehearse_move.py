@@ -1,5 +1,7 @@
 """Rehearse the move of one folder to its planned place, in a disposable copy (restructure.md#before-a-move).
 
+  python3 factory/services/rehearse_move.py factory/deprecations [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py factory/commands [--rev REV] [--json]
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py planning/briefs|planning/intake [--rev REV] [--json]
   python3 factory/services/rehearse_move.py briefs [--rev REV] [--json]
@@ -17,9 +19,12 @@ Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For planning/briefs and planning/intake, move only the files of factory/briefs that the table sends there.
 For briefs, move no file. Try the cutover of the inbox and of new definitions, and the way back, on a made-up checkout.
-For lib/tools, leave a launcher at each old name. Start a made-up test, its child and the help of every launcher.
-For factory/base, leave the rules at their old location and retarget them in the copy.
-Check startup from the tool folders, a small test copy, and both import orders.
+For factory/deprecations, compare policy bytes and decisions on the same caller changes.
+For factory/commands, compare registrations, launchers, a stand-in selection and interrupted calls.
+For lib/tools, try the launchers in scratch or check the actual moving commit.
+Start a made-up test, its child and the help of every launcher.
+For factory/base, try the move with the rules retargeted in place or compare the actual moving
+revision with its parent. Check startup, a small copy, both import orders and both checkers.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
 before the move and the code after it. It ends with what the moving commit has to edit by hand. Nothing outside the copy
 changes, and the copy is deleted at the end.
@@ -44,14 +49,15 @@ from factory import dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
-from factory.services import rehearse_checks
+from factory.services import rehearse_checks, rehearse_commands, rehearse_rules
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
 COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
-          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake")
-RULES = "factory/deprecations"
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake",
+          "projects/java-proof-workflow/workloads")
+RULES = rehearse_rules.OLD
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 
 # Each question runs in a process of its own, with the code of one copy and a checkout to look at.
@@ -160,7 +166,10 @@ def commit(root: Path, message: str) -> str:
 
 def closed(root: Path) -> set[str]:
     """Modules that a rule keeps inside their folder. An old name for one, left outside the new folder, would open it again."""
-    rules = [json.loads((root / path).read_text()) for path in git(root, "ls-files", RULES).splitlines()]
+    homes = [p for p in layout.places(RULES) if (root / p).is_dir()]
+    if len(homes) > 1:
+        raise ValueError("two rule folders")
+    rules = [json.loads((root / path).read_text()) for home in homes for path in git(root, "ls-files", home).splitlines()]
     return {path for rule in rules if rule["mode"] == "visibility" for path in rule["targets"].get("files", ())}
 
 
@@ -179,9 +188,12 @@ def by_hand(root: Path, folder: str, part: list[str] | None = None) -> list[str]
 def taken(root: Path, rev: str, name: str) -> list[str]:
     """Live tools that import another module by the bare name of the new root folder. Once one is loaded, Python finds
     nothing below that folder in the same process. Records and saved experiments are never run beside the moved code."""
-    found = subprocess.run(["git", "-C", str(root), "grep", "-lE", rf"^\s*(import {name}(\s|,|$)|from {name} import)", rev, "--", "*.py",
+    found = subprocess.run(["git", "-C", str(root), "grep", "-E", rf"^\s*(import {name}(\s|,|$)|from {name} import)", rev, "--", "*.py",
                             ":!verification", ":!lib/benchmark"], capture_output=True, text=True)
-    return [line.partition(":")[2] for line in found.stdout.splitlines()]
+    if found.returncode not in (0, 1):
+        raise ValueError(f"cannot check imports of {name} at {rev}")
+    return sorted({path for row in found.stdout.splitlines() for path, _, text in [row.partition(":")[2].partition(":")]
+                   if (path, text) != ("factory/__init__.py", "from build import ROOT")})
 
 
 def name_of(path: str) -> str:
@@ -201,6 +213,8 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
     if (root / place).resolve() != root / place:
         raise ValueError(f"indirect destination: {place}")
     (root / place).mkdir(parents=True, exist_ok=True)
+    if folder == rehearse_commands.OLD:
+        return rehearse_commands.move(root, sorted(chosen(root, folder, place)), FORWARD)
     for path in sorted(chosen(root, folder, place)):
         new = root / layout.planned(path)
         if new.resolve() != new or new.exists() or new.is_symlink():
@@ -256,6 +270,20 @@ def startup(after, scratch_root):
     return failures or True
 
 
+def base_trials(root, folder, tip):
+    """Two changes from the same admitted tree, using its checker and rules in isolation."""
+    module = folder.replace("/", ".")
+    caller = root / "factory/commands/rehearsed.py"
+    if caller.exists():
+        raise ValueError("rehearsal caller already exists")
+    caller.write_text(f"from {module} import dependencies\n")
+    bad = commit(root, "Use an internal module")
+    caller.write_text(f"from {module} import refs\n")
+    repaired = commit(root, "Use the public module instead")
+    git(root, "reset", "-q", "--hard", tip)
+    return bad, repaired
+
+
 def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     if folder == "loops":
         from factory.services import rehearse_review
@@ -266,6 +294,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     if folder in ("loops/pelican-swarm-benchmark", "loops/discovery"):
         from factory.services import rehearse_projects
         return rehearse_projects.rehearse(ROOT, folder, rev, before_rev)
+    if folder == "projects/java-proof-workflow/workloads":
+        from factory.services import rehearse_workloads
+        return rehearse_workloads.rehearse(ROOT, rev, before_rev)
     if before_rev:
         raise ValueError("--before is only for moves to projects/")
     if folder == "briefs":
@@ -280,29 +311,47 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     place = layout.PLANNED.get(folder)
     if folder in ("planning/briefs", "planning/intake"):
         folder, place = "factory/briefs", folder
-    if not place or folder.endswith(".py") or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
+    if not place or folder.endswith(".py") or folder != "lib/tools" and not folder.startswith("factory/"):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
-        export(ROOT, rev, before)
+        rev = git(ROOT, "rev-parse", "--verify", rev + "^{commit}")
+        marker = {"build/libs": "deprecation.py", rehearse_checks.NEW: "test_costs.py",
+                  rehearse_commands.NEW: "catalog.py", rehearse_rules.NEW: "doc-links-short-name.json",
+                  "planning/briefs": "durable_brief.py", "planning/intake": "brief_intake.py"}.get(place)
+        candidate = bool(marker and git(ROOT, "ls-tree", rev, "--", f"{place}/{marker}"))
+        prior = git(ROOT, "rev-parse", rev + "^") if candidate else rev
+        if candidate and git(ROOT, "ls-tree", prior, "--", f"{place}/{marker}"):
+            raise ValueError(f"select the commit that moves {folder}")
+        export(ROOT, prior, before)
         git(before, "init", "-q")
         base = commit(before, "Before")
-        subprocess.run(["git", "clone", "-q", str(before), str(after)], check=True, capture_output=True)
-        held = chosen(after, folder, place)
+        held = chosen(before, folder, place)
         if not held:
             raise ValueError(f"no tracked files in {folder} at {rev}")
         was = ask(before, before, BORDERS)
         todo = by_hand(before, folder, held if folder in layout.SPLIT else None)
-        names = move(after, folder, place)
+        git(before, "clone", "-q", *(["--no-checkout"] if candidate else []), str(before), str(after))
+        if candidate:
+            export(ROOT, rev, after)
+            if folder == rehearse_checks.OLD:
+                names = {path: layout.planned(path) for path in held if rehearse_checks.left(path)}
+            else:
+                private = closed(before)
+                names = {path: layout.planned(path) for path in held if path.endswith(".py") and path not in private
+                         and Path(path).name != "__init__.py" and not Path(path).name.startswith("test_")}
+        else:
+            names = move(after, folder, place)
         moved = commit(after, "Move")
         checker = "build.libs" if (after / "build/libs/dependencies.py").is_file() else "factory.base"
-        caller = after / "factory/commands/rehearsed.py"
         if folder == "factory/base":
-            caller.write_text(f"from {checker} import refs\n")
-            allowed = commit(after, "Use a public module")
-        caller.write_text(f"from {checker} import dependencies\n")
-        misuse = commit(after, "Use an internal module")
-        git(after, "reset", "-q", "--hard", moved)
+            old_misuse, old_repair = base_trials(before, folder, base)
+            misuse, allowed = base_trials(after, place, moved)
+        else:
+            caller = after / "factory/commands/rehearsed.py"
+            caller.write_text(f"from {checker} import dependencies\n")
+            misuse = commit(after, "Use an internal module")
+            git(after, "reset", "-q", "--hard", moved)
 
         def answered(question):
             """A moved tool that doesn't even start is an answer too, and the other questions still get theirs."""
@@ -338,6 +387,12 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         if folder == rehearse_checks.OLD:
             checks.update(rehearse_checks.checks(ask, before, after, [Path(path).stem for path in names]))
             todo = [*rehearse_checks.by_hand(ROOT, rev, held, names), "lib/tests/costs.json (the tests' new places, by estimate)"]
+        if folder == rehearse_commands.OLD:
+            checks["the catalogue is tracked"] = f"{place}/catalog.py" in tracked
+            checks.update(rehearse_commands.checks(ask, before, after, sorted(Path(path).stem for path in names)))
+            todo += ["factory/__main__.py", "build/__main__.py", "build/commands/catalog.py"]
+        if folder == RULES:
+            checks.update(rehearse_rules.checks(before, after, base, moved))
         if folder.startswith("factory/"):
             from factory.operational import revision
             from factory.services import rehearse_engine_host as host
@@ -364,16 +419,34 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             checks["rules stay in place"] = git(before, "ls-files", RULES) == git(after, "ls-files", RULES)
             private = {path for path in closed(before) if path.startswith(folder + "/")}
             checks["internal modules have no aliases"] = bool(private) and not any((after / path).exists() for path in private)
-            repair = answered((after, after, ADMIT, [moved, allowed]))
-            checks["the moved checker accepts a public call"] = check(repair, lambda said: not said["ok"] and said["why"])
+            forbidden = answered((before, before, ADMIT, [base, old_misuse]))
+            checks["the original checker refuses a closed module"] = check(
+                forbidden, lambda said: (said["ok"] or "dependencies" not in said["why"]) and said)
+            for side, tree, bad, repair in (("original", before, old_misuse, old_repair), ("moved", after, misuse, allowed)):
+                result = answered((tree, tree, ADMIT, [bad, repair]))
+                checks[f"the {side} checker accepts a public call"] = check(result, lambda said: not said["ok"] and said["why"])
+            following = answered((after, after, ADMIT, [moved, allowed]))
+            checks["the next admission accepts a public call"] = check(following, lambda said: not said["ok"] and said["why"])
             todo += ["factory/__init__.py", "build/__init__.py", "factory/deprecations (retarget rules in place)"]
         new_name = {name_of(old): name_of(new) for old, new in names.items()}
         renamed = sum(new_name.get(name, name) != name for link in was["known"] for name in link)
         if renamed:
             todo.append(f"factory/borders.py ({renamed} old names in KNOWN)")
-        said = {"folder": folder, "place": place, "rev": rev, "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
+        said = {"folder": folder, "place": place, "rev": rev, "base": prior, "candidate": candidate,
+                "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
         if folder in layout.SPLIT:
+            small = Path(tmp) / "small"
+            for part in ("jobs", "llm-dlc/tools"):
+                (small / part).mkdir(parents=True)
+            ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")
+            checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or True
+            # A flat old name finds the checkout by itself. Nothing else put it on the path.
+            flat = [name for name in (Path(path).stem for path in names) if (after / f"llm-dlc/tools/{name}.py").is_file()]
+            checks["the flat old names load from their own folder"] = [name for name in flat if subprocess.run(
+                [sys.executable, "-IB", "-c", "import sys; sys.path.insert(0, sys.argv[1]); __import__(sys.argv[2])",
+                 str(after / "llm-dlc/tools"), name], capture_output=True).returncode] or True
+            said["ok"] = all(v is True for v in checks.values())
             said["uses"] = ask(before, before, USES, [sorted(was["areas"]), [name_of(path) for path in held],
                                                       [name_of(old) for old, new in layout.PLANNED.items() if new.startswith("planning/")]])
         return said
@@ -381,7 +454,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only), loops/discovery, loops/pelican-swarm-benchmark (its active workflow) or its runs")
+    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only), loops/discovery, loops/pelican-swarm-benchmark (its active workflow) or its runs, projects/java-proof-workflow/workloads (the Java side of jobs)")
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--before", help="unmoved revision for a series moving review files")
     parser.add_argument("--json", action="store_true")

@@ -13,7 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.append(str(ROOT / "lib/tools"))
+sys.path.append(str(ROOT / "build/checks"))
 from cost_tier import cost  # noqa: E402
 from core.orchestration import bundle, cycle_cases, cycle_decision  # noqa: E402
 from factory import copies  # noqa: E402

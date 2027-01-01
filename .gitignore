@@ -73,14 +73,14 @@ verification/pipeline.local.toml
 # The feature loop's record of each run, for the person who ran it (llm-dlc/README.md#unattended-loops)
 llm-dlc/loop-summaries/
 
-# Only reviewed, durable copies and explicitly selected artifacts enter history.
+# Only reviewed, durable copies and explicitly selected artifacts enter history. Nobody watches this inbox, and a file left in it stays private.
 /briefs/inbox/**
 !/briefs/inbox/manual/
 !/briefs/inbox/auto/
 !/briefs/inbox/*/.gitkeep
 !/briefs/artifacts/**
 /briefs/artifacts/.pending-*/
-# The same rules where planning will keep them (restructure.md#planning). They come first, so no private note is tracked by a move.
+# The watched inbox, and the attachments of new definitions.
 /planning/inbox/**
 !/planning/inbox/manual/
 !/planning/inbox/auto/

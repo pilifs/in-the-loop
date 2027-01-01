@@ -1,0 +1,44 @@
+{
+  "id": "esc-7d8a216981d94134bd9c3fd40c6609bf",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "firstFailure": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "originalRun": "4724ae849e894d6f99836777cc24c4b4",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_jsonl.py",
+    "core/engine/python/test_sessions.py"
+  ],
+  "symptom": "A previous generation of true was accepted as the integer one.",
+  "evidence": "session-restructure.md#rechecking-resume-and-export",
+  "next": "Vary the saved generation type as well as the requested generation.",
+  "expected": "Both generations used for a resume must be integers and match exactly.",
+  "invariant": "Both generations used for a resume must be integers and match exactly.",
+  "cause": "Equality alone cannot distinguish a boolean from an integer in Python.",
+  "miss": "missing scenario",
+  "whyMissed": "Generation type tests changed only the new input.",
+  "lesson": "Vary the saved generation type as well as the requested generation.",
+  "strategy": "session-tools",
+  "fix": "f288bed679bfdab68939607af0e8ea67f33375bc",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_sessions.py::CatchUp.test_the_old_boundary_survives_rewrites_truncation_and_source_changes",
+      "strategy": "unit",
+      "claim": "Both generations used for a resume must be integers and match exactly.",
+      "control": "The original integer generation still resumes at the same boundary.",
+      "reason": "Use small invented input and vary only the resume condition.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-resume-and-export"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-resume-and-export",
+    "failure": "A previous generation of true was accepted as the integer one.",
+    "fixed": "Both generations used for a resume must be integers and match exactly."
+  }
+}

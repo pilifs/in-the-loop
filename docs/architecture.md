@@ -50,6 +50,27 @@ A new report can change the timing. It cannot add work. The sender checks the pe
 at delivery, and the reader reconstructs the approved fields. Otherwise changing a report
 or moving a seat could silently expand the operator's decision.
 
+A [Pairs compact request](../factory/pairs.md#compact-an-idle-conversation)
+controls a running client. Ordinary message authority covers text alone.
+The operator confirms an idle prompt and dispatch rechecks the session
+before acting. A window number can be reused and even an unchanged client
+can switch conversations. Sending Enter without checking the displayed
+command could submit someone else's draft. Submission gives no evidence
+of compaction completing or of a work boundary. A shared daemon can
+report an idle thread even while a queued notice waits. Both the
+thread and its input queue must be clear.
+
+A [Pairs settings message](../factory/pairs.md#review-client-settings-before-a-workstream)
+binds the proposed values to the operator's signature and the current
+seat. Free text cannot select a client command. Changing the model's
+auto-compact window may affect later conversations, so the review names
+that consequence. Dispatch spends the approval before sending input.
+A crash after a partial update leaves the result uncertain and cannot
+cause the first command to run again. Separate journal kinds keep a
+settings proposal out of ordinary message selection and delivery.
+The journal head checked at approval must still be current at the write,
+including after a pause during signing.
+
 A [watcher merge request](../factory/mailbox.md#watcher-merge-requests)
 is a view of two current editor reports. A completed review can still have
 blockers. Automatic admission requires explicit reviewer clearance for the

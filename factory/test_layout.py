@@ -70,8 +70,9 @@ class Places(unittest.TestCase):
         self.assertIsNone(layout.planned("factory/briefs/run_record.py"))
         self.assertEqual(layout.places("factory/briefs/run_record.py")[:2], ("factory/briefs/run_record.py", "build/orchestration/queue/run_record.py"))
         self.assertEqual(layout.places("verification/jobs/2026/a.json"), ("verification/jobs/2026/a.json",))
-        self.assertEqual(layout.places("jobs/workloads/verification.py")[1:],
-                         ("build/jobs/workloads/verification.py", "projects/java-proof-workflow/workloads/verification.py"))
+        self.assertEqual(layout.planned("jobs/workloads/verification.py"), "projects/java-proof-workflow/workloads/verification.py")
+        self.assertEqual(layout.places("jobs/workloads/generic.py")[1:],
+                         ("build/jobs/workloads/generic.py", "projects/java-proof-workflow/workloads/generic.py"))
         self.assertFalse(layout.PLANNED.keys() & layout.SPLIT.keys())
 
     # guards: esc-eecbcd1f7be54bd3acce972f8d720955 esc-780586c199b34e0ea63c9da1b6146da6
@@ -101,7 +102,7 @@ class Places(unittest.TestCase):
         words = {word: new for old, new, left in moved for word in {dotted(new), called(new), *([called(old)] if left else [])}}
         user = "factory/older/user.py"
         files[user] = "".join(f"import {word}\n" for word in words)
-        files[deprecation.MAP] = (ROOT / deprecation.MAP).read_text()
+        files[deprecation.MAP] = Path(area_map.__file__).read_text()
         tree = deprecation.snapshot("made up", files)
         (_, refs, problem), = tree.references([user])
         self.assertEqual((problem, len(refs)), ("", len(words)))
@@ -184,6 +185,8 @@ class LongRunning(unittest.TestCase):
 
 
 class Rehearsal(unittest.TestCase):
+    # guards: esc-6a28243015ad4b5c9b2d8ef41699a956
+    @cost("tool")
     def test_a_whole_folder_of_this_checkout_can_move(self):
         from factory.services import rehearse_move
         said = rehearse_move.rehearse("factory/operational", "HEAD")
@@ -191,7 +194,15 @@ class Rehearsal(unittest.TestCase):
         stops.pop("no other module is called build", None)    # that is about the last commit, and the next test asks the files here
         self.assertEqual(stops, {})
         self.assertGreater(said["names"], 20)
-        self.assertTrue(any(line.startswith("factory/operational/revision.py") for line in said["byHand"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", "--template="], cwd=root, check=True)
+            reader = root / "reader.py"
+            reader.write_text('SOURCE = "factory/operational/revision.py"\n')
+            subprocess.run(["git", "add", "reader.py"], cwd=root, check=True)
+            self.assertEqual(rehearse_move.by_hand(root, "factory/operational"), ["reader.py (1)"])
+            reader.write_text("from factory.operational import revision\n")
+            self.assertEqual(rehearse_move.by_hand(root, "factory/operational"), [])
         with self.assertRaisesRegex(ValueError, "no whole-folder move"):
             rehearse_move.rehearse("factory/briefs", "HEAD")
 
@@ -202,7 +213,14 @@ class Rehearsal(unittest.TestCase):
             self.assertEqual(bool(taken.search(text)), hit, text)
         live = [path for top in ("examples/tools", "factory", "jobs", "lib/tools", "llm-dlc/tools", "loops", "engine/python") for path in (ROOT / top).rglob("*.py")]
         self.assertGreater(len(live), 900)
-        self.assertEqual([path.relative_to(ROOT).as_posix() for path in live if taken.search(path.read_text())], [])
+        conflicts = []
+        for path in live:
+            text = path.read_text()
+            if path == ROOT / "factory/__init__.py":
+                text = text.replace("from build import ROOT\n", "")
+            if taken.search(text):
+                conflicts.append(path.relative_to(ROOT).as_posix())
+        self.assertEqual(conflicts, [])
 
 
 if __name__ == "__main__":

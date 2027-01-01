@@ -240,12 +240,16 @@ class Launcher(Base):
         self.turn(codex())
         self.assertEqual((self.notes(), len(self.journal.report()["attempts"])), ([note], 1))
 
+    # guards: esc-d89f90021bc44fb793cd452f0bf40df0
     def test_a_journal_that_fails_changes_no_turn_and_the_next_one_fills_the_gap(self):
         self.log()
         whole = self.turn(codex(item("started"), item("completed")))
-        (self.state / f"{SESSION}.json").unlink()
         for broken in (2, 3, 4):  # at the launch, at the binding and at the end
-            with self.subTest(broken):
+            # Reset the binding and the attempt files together. Otherwise a previous
+            # attempt 002 can look like a turn between this case's 001 and 002.
+            state = self.cwd / f"failure-{broken}"
+            with (self.subTest(broken), mock.patch.object(self, "state", state),
+                  mock.patch.dict(os.environ, AGENT_CLIENT_STATE=str(state))):
                 self.journal.rows, self.journal.calls, self.journal.fails = {}, 0, (broken,)
                 code, out, err = self.turn(codex(item("started"), item("completed")))
                 self.assertEqual((code, len(out.splitlines())), (0, len(whole[1].splitlines())))
@@ -256,7 +260,6 @@ class Launcher(Base):
                 self.assertEqual((first["end"], first["outcome"], first["partial"], [t["outcome"] for t in first["tools"]]),
                                  ("confirmed", "answered", False, ["completed"]))
                 self.assertEqual((second["used"]["tokens"]["input"], self.notes()), (100, []))
-                (self.state / f"{SESSION}.json").unlink()
 
     def test_what_cannot_be_found_again_is_marked_as_missing(self):
         def changed(path):

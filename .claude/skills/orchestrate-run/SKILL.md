@@ -213,8 +213,8 @@ again, until it returns `ended`. With several runs at once, keep one such task f
 - **`verification`**: jobs waited and no runner was at work, and one was started. Say so in a line, and go on.
   You keep the queue only when `start` said so (`verificationQueue: on`): not when another run's watcher keeps
   it, and not from a checkout that is not the default workspace.
-- **`intake`**: a new or updated submission appeared in `briefs/inbox/`. Surface manual drops to the user and assess
-  only explicit `briefs/inbox/auto/` drops per [`queue.md`](queue.md) and `/intake-brief`; handle due landings first.
+- **`intake`**: a new or updated submission appeared in `planning/inbox/`. Surface manual drops to the user and assess
+  only explicit `planning/inbox/auto/` drops per [`queue.md`](queue.md) and `/intake-brief`; handle due landings first.
 - **`stop-overdue`**: the turn still runs 30 minutes after a stop. Nothing ends it by itself. See what it is doing, and tell
   the user whether the agent was told. `stop NAME --now` only at their word.
 - **`ended`**: go to stage 3.

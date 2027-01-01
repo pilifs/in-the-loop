@@ -52,6 +52,8 @@ Until the client's process is noted, the mark says `starting` in its place. If t
 run that nobody can name. The session is held until the machine was started again or a person has looked for that client.
 A compaction of Codex is marked in the same way, with the file that it writes under `compaction`. If its end was missed, the
 last turn keeps the end that it had.
+Looking at a session and taking it is one step under a lock (`claim`). Of two commands that start in the same moment one wins,
+and the other starts nothing.
 
 The first turn of a session has no binding to mark until its client names the thread. It leaves `first-turn.json` in the
 session's folder of attempts instead. If its host is killed before the thread is bound, nobody knows whether the client
@@ -78,6 +80,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import fcntl
 import hashlib
 import json
 import os
@@ -260,6 +263,52 @@ def bind(session: str, cwd: Path, **fields) -> dict:
     return data
 
 
+@contextlib.contextmanager
+def alone(session: str, cwd: Path):
+    """One command at a time, for a look at a session's records and the write that rests on it. Held for a moment only."""
+    path = state_dir(cwd) / f"{session}.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:  # said outright, because a client that is being started elsewhere in this process may have a copy for a moment
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def overtaken(session: str) -> Problem:
+    return Problem(f"another command has used session {session} since this one looked at it. Nothing was started here")
+
+
+def claim(session: str, cwd: Path, seen: dict, *, look=binding, **fields) -> dict:
+    """Write FIELDS into a binding that is still as this command has SEEN it. Otherwise another one was faster. LOOK is the
+    function that it was seen with. `claims` counts up and is never taken back, so a session that was used in between looks
+    different even if the other command has finished in the same second."""
+    with alone(session, cwd):
+        if look(session, cwd) != seen:
+            raise overtaken(session)
+        return bind(session, cwd, claims=seen.get("claims", 0) + 1, **fields)
+
+
+def claim_first(session: str, cwd: Path, record: dict) -> None:
+    """Put the RECORD of a first turn there, unless another one is or was there since this command looked."""
+    first = first_turn(session, cwd)
+    draft = first.with_suffix(f".{os.getpid()}.draft")
+    draft.write_text(json.dumps(record, indent=1) + "\n")
+    try:
+        with alone(session, cwd):
+            if resume_binding(session, cwd):
+                raise overtaken(session)
+            os.link(draft, first)
+            if resume_binding(session, cwd):  # the other one has just named its conversation, and its own record went with that
+                first.unlink(missing_ok=True)
+                raise overtaken(session)
+    except FileExistsError:
+        raise Problem(f"another first turn of session {session} has just started. Nothing was started here") from None
+    finally:
+        draft.unlink()
+
+
 def first_turn(session: str, cwd: Path) -> Path:
     return state_dir(cwd) / "attempts" / session / "first-turn.json"
 
@@ -374,10 +423,10 @@ def settled(session: str, cwd: Path, bound: dict | None, *, no_client: bool = Fa
     if compaction := bound["pending"].get("compaction"):  # the last turn has its own end, and that one stays
         print(f"agent_client.py: the end of a compaction of session {session} was missed, because its host was killed. What it left "
               f"is in {compaction}", file=sys.stderr)
-        return bind(session, cwd, pending=None)
+        return claim(session, cwd, bound, pending=None)
     print(f"agent_client.py: the end of turn {bound.get('attempts')} of session {session} was missed, because its host was "
           f"killed. What it left is in {bound.get('attempt')}", file=sys.stderr)
-    return bind(session, cwd, pending=None, last={"ended": None, "exit": None, "result": None, "missed": bound.get("attempt")})
+    return claim(session, cwd, bound, pending=None, last={"ended": None, "exit": None, "result": None, "missed": bound.get("attempt")})
 
 
 def after_missed(before: dict | None) -> dict:
@@ -1263,25 +1312,19 @@ def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, 
     first = first_turn(turn.session, turn.cwd)
 
     def mark(**fields):
-        if before:
-            bind(turn.session, turn.cwd, **fields)
-        elif turn.pending["client"] != STARTING:
-            _write(first, record)
-        else:  # no other start can have made one since we looked
-            draft = first.with_suffix(f".{os.getpid()}.draft")
-            draft.write_text(json.dumps(record, indent=1) + "\n")
-            try:
-                os.link(draft, first)
-            except FileExistsError:
-                turn.tell("not_started")
-                raise Problem(f"another first turn of session {turn.session} has just started. Nothing was started here") from None
-            finally:
-                draft.unlink()
+        bind(turn.session, turn.cwd, **fields) if before else _write(first, record)
 
     turn.pending = {"host": processes.identity(), "client": STARTING}
     record = {"client": turn.client, "folder": str(turn.cwd), "workspace": str(root_of(turn.cwd)), **about, "attempts": n,
               "attempt": str(turn.attempt), "started": now(), "pending": turn.pending}
-    mark(attempts=n, attempt=str(turn.attempt), pending=turn.pending)
+    try:
+        if before:
+            claim(turn.session, turn.cwd, before, look=resume_binding, attempts=n, attempt=str(turn.attempt), pending=turn.pending)
+        else:
+            claim_first(turn.session, turn.cwd, record)
+    except Problem:
+        turn.tell("not_started")
+        raise
     try:
         child = subprocess.Popen(argv, cwd=turn.cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(turn.stderr, "w"), text=True)
@@ -1477,7 +1520,7 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     turn.thread = thread
     # Marked like a turn (launch): from just before the server starts until it has certainly ended.
     pending = {"host": processes.identity(), "client": STARTING, "compaction": str(turn.attempt)}
-    bind(session, cwd, pending=pending)
+    claim(session, cwd, bound, look=resume_binding, pending=pending)
     try:
         server = AppServer(cwd, turn.attempt, timeout)
     except Problem:
@@ -1490,6 +1533,7 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
         sys.exit(128 + signum)  # through the end below, so that neither the server nor its mark stays behind
 
     signal.signal(signal.SIGTERM, stop)
+    problem = "the compaction was interrupted"
     try:
         problem = server.connect()
         if not problem:
@@ -1500,14 +1544,13 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
             problem = server.compact(thread)
     finally:
         server.close()
-        if server.server.poll() is not None:
-            bind(session, cwd, pending=None)
+        # In one write, because the next command may start as soon as the mark has gone.
+        bind(session, cwd, **({} if problem else {"compacted": now()}), **({"pending": None} if server.server.poll() is not None else {}))
     emit({"type": "system", "subtype": "init", "session_id": session, "client": "codex", "thread_id": thread})
     if problem:
         emit(turn.result("error_during_execution", problem))
         print(f"agent_client.py: {problem} (see {turn.attempt})", file=sys.stderr)
         return 1
-    bind(session, cwd, compacted=now())
     emit({"type": "system", "subtype": "compact_boundary", "session_id": session, "compact_metadata": {"trigger": "manual"}})
     emit(turn.result("success", "compacted"))
     return 0
@@ -1520,11 +1563,14 @@ def cmd_reconcile(client: str, session: str, cwd: Path, *, no_client: bool = Fal
         ended(session, first, no_client=no_client)
         path, attempt = first_turn(session, cwd), first.get("attempt")
         thread = named(attempt, client) if attempt else None
-        if thread:
-            bind(session, cwd, **{**first, "thread": thread, "pending": None},
-                 last={"ended": None, "exit": None, "result": None, "missed": attempt})
-        else:
-            os.replace(path, path.with_name(f"{Path(attempt or 'unknown').stem}.missed.json"))
+        with alone(session, cwd):
+            if binding(session, cwd) or unnamed(session, cwd) != first:
+                raise overtaken(session)
+            if thread:
+                bind(session, cwd, **{**first, "thread": thread, "pending": None},
+                     last={"ended": None, "exit": None, "result": None, "missed": attempt})
+            else:
+                os.replace(path, path.with_name(f"{Path(attempt or 'unknown').stem}.missed.json"))
         print(f"agent_client.py: the end of the first turn of session {session} was missed, because its host was killed. "
               + (f"Its thread is {thread}" if thread else "Its client named no thread, so a new turn starts one")
               + f". What it left is in {attempt}", file=sys.stderr)
