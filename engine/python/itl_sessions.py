@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
+from itertools import pairwise
 import re
 
 if __package__:
@@ -20,11 +21,18 @@ TOOLS = ("command_execution", "file_read", "file_change", "file_search", "web_se
          "agent_call", "tool_search", "background_dispatch", "mcp_tool_call", "manage_task", "tool")
 OUTCOMES = ("completed", "failed", "cancelled", None)
 NATIVE_GAPS = ("invalid-record", "unknown-record", "missing-id", "different-session",
-               "uncertain-history", "invalid-result")
+               "uncertain-history", "invalid-result", "unmodeled-call")
 
 
 def _handle(value):
     return isinstance(value, str) and re.fullmatch("[0-9a-f]{32}", value) is not None
+
+
+def command_outcome(code: int, status: str | None) -> str:
+    """A nonzero exit is compatible with explicit cancellation. It cannot establish cancellation alone."""
+    if code == 0:
+        return "completed"
+    return "cancelled" if status == "cancelled" else "failed"
 
 
 @dataclass(frozen=True)
@@ -53,7 +61,7 @@ class Observation:
             raise ValueError("invalid native outcome")
         if self.exit is not None and (type(self.exit) is not int or not -(1 << 63) <= self.exit < 1 << 63
                                       or self.tool != "command_execution" or self.phase == "start"
-                                      or self.status not in (None, "completed" if self.exit == 0 else "failed")):
+                                      or self.status not in (None, command_outcome(self.exit, self.status))):
             raise ValueError("invalid command exit")
 
 
@@ -71,9 +79,7 @@ class Snapshot:
                 or not _handle(self.session) or type(self.rows) is not int or self.rows < 0
                 or type(self.observations) is not tuple or type(self.gaps) is not tuple
                 or any(type(item) is not Observation or item.row > self.rows for item in self.observations)
-                or any(a.row > b.row or (a.row == b.row and a.block is not None and b.block is not None
-                                         and a.block > b.block)
-                       for a, b in zip(self.observations, self.observations[1:]))
+                or any((a.row, a.block or 0) > (b.row, b.block or 0) for a, b in pairwise(self.observations))
                 or any(type(gap) is not tuple or len(gap) != 2 or type(gap[0]) is not int
                        or not 1 <= gap[0] <= self.rows or gap[1] not in NATIVE_GAPS for gap in self.gaps)):
             raise ValueError("invalid native tool snapshot")
@@ -102,6 +108,10 @@ def _hooks(report, source, gaps):
                 continue
             if turn["basis"] != "hooks" or turn.get("source") != source or not isinstance(turn.get("tools"), list):
                 raise ValueError("wrong hook source or invalid tools")
+            # The supplied snapshot covers only the root. Still validate all the event identities.
+            helper = turn.get("subagent", False)
+            if helper:
+                gaps.append(dict(invocation=step["id"], why="subagent-turn", tools=len(turn["tools"])))
             for item in turn["tools"]:
                 if not isinstance(item, dict):
                     raise ValueError("invalid hook tool")
@@ -115,7 +125,8 @@ def _hooks(report, source, gaps):
                         if event in used:
                             raise ValueError("repeated hook event")
                         used.add(event)
-                yield dict(invocation=step["id"], tool=item["tool"], start=start, finish=finish, status=status)
+                if not helper:
+                    yield dict(invocation=step["id"], tool=item["tool"], start=start, finish=finish, status=status)
 
 
 def _state(native, hooks, *, conflicted=False):
@@ -123,7 +134,8 @@ def _state(native, hooks, *, conflicted=False):
     phases = [o.phase for o in native]
     if conflicted or len(hooks) > 1 or phases not in (["start"], ["finish"], ["start", "finish"], ["effect"]):
         return "conflict"
-    for field in ("tool", "turn", "response"):
+    # The result of a named call can arrive in a later turn. Keep both positions and turn handles.
+    for field in ("tool", "response"):
         if len({getattr(o, field) for o in native if getattr(o, field) is not None}) > 1:
             return "conflict"
     if not hooks:
@@ -131,12 +143,13 @@ def _state(native, hooks, *, conflicted=False):
     hook, = hooks
     if any(o.tool and o.tool != hook["tool"] for o in native):
         return "conflict"
-    outcome = native[-1].status or (
-        None if native[-1].exit is None else "completed" if native[-1].exit == 0 else "failed"
-    )
+    end = native[-1]
+    outcome = end.status
+    if outcome is None and end.exit is not None:
+        outcome = command_outcome(end.exit, None)
     if hook["status"] and outcome and hook["status"] != outcome:
         return "conflict"
-    if (not hook["start"] or not hook["finish"] or not hook["status"] or not native[-1].status
+    if (not hook["start"] or not hook["finish"] or not hook["status"] or not end.status
             or phases == ["finish"]):
         return "partial"
     return "agree"
@@ -172,15 +185,15 @@ def compare(snapshot: Snapshot, report: dict | None = None) -> dict:
             known = {owner[0] for _, owner in ends if owner}
             if not known:
                 tools.append(dict(state="hook-only", native=[], hooks=[item]))
-            elif len(known) == 1 and all(owner and owner[1] == end for end, owner in ends):
-                hooks[next(iter(known))].append(item)
-            else:
+                continue
+            if len(known) > 1 or any(not owner or owner[1] != end for end, owner in ends):
                 gaps.append(dict(invocation=item["invocation"], why="inconsistent-hook-ends"))
                 conflicted.update(known)
-                if len(known) == 1:
-                    hooks[next(iter(known))].append(item)
-                else:
-                    tools.append(dict(state="conflict", native=[], hooks=[item]))
+            if len(known) == 1:
+                call, = known
+                hooks[call].append(item)
+            else:
+                tools.append(dict(state="conflict", native=[], hooks=[item]))
     for call, seen in native.items():
         tools.append(dict(state=_state(seen, hooks[call], conflicted=call in conflicted),
                           native=[asdict(o) for o in seen], hooks=hooks[call]))

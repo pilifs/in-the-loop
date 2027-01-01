@@ -12,6 +12,14 @@
       "expected": "Disposable ITL hooks independently supplied the session and both event IDs. Claude's false is_error agrees with completion. Codex's null hook status cannot corroborate exit 7."
     },
     {
+      "strategy": "replay",
+      "claim": "A helper belongs outside the root comparison. A late result can still belong to the same named call.",
+      "rule": "engine/python/itl_sessions.py::compare",
+      "origin": "synthetic",
+      "tests": ["replay:session-tools:made-up/helper", "replay:session-tools:made-up/cancelled"],
+      "expected": "The marked Codex turn contributes one excluded tool and no unmatched root call. The Claude result and its hook both explicitly report interruption despite the different prompt positions."
+    },
+    {
       "strategy": "deterministic test",
       "claim": "Separate named operations, locate their evidence and withhold uncertain outcomes, copied history and private content.",
       "tests": [
@@ -19,9 +27,12 @@
         "factory/test_session_tools.py::NativeReaders.test_codex_counts_effects_without_turning_the_outer_exec_into_another_command",
         "factory/test_session_tools.py::NativeReaders.test_a_fork_or_a_different_rollout_withholds_the_whole_prefix",
         "factory/test_session_tools.py::NativeReaders.test_unknowns_do_not_turn_into_success",
-        "factory/test_session_tools.py::NativeReaders.test_private_values_and_unreadable_records_stay_out_of_both_views"
+        "factory/test_session_tools.py::NativeReaders.test_private_values_and_unreadable_records_stay_out_of_both_views",
+        "factory/test_session_tools.py::NativeReaders.test_snapshot_checks_gap_shapes_and_source_order",
+        "factory/test_session_tools.py::NativeReaders.test_metadata_does_not_hide_unknown_records_or_unsupported_calls",
+        "factory/test_session_tools.py::NativeReaders.test_explicit_cancellation_is_distinct_from_an_exit_code"
       ],
-      "reason": "The saved cases have a single well-formed call each. Deliberately reverse results, vary types and add conflicting identity evidence late in the input.",
+      "reason": "Deliberately reverse parallel results, vary types, mix known and unknown metadata and add conflicting identity evidence late in the input. The replays lack these combinations.",
       "alternative": "replay:session-tools:made-up/codex"
     },
     {
@@ -32,7 +43,10 @@
         "factory/test_session_tools.py::Comparison.test_declarations_do_not_match_and_different_ids_do_not_pair_by_order",
         "factory/test_session_tools.py::Comparison.test_both_hook_ends_must_agree_even_if_one_alone_would_match",
         "factory/test_session_tools.py::Comparison.test_disagreements_and_duplicate_identities_never_give_two_successes",
-        "factory/test_session_tools.py::Comparison.test_unrelated_or_malformed_reports_are_refused_without_repeating_values"
+        "factory/test_session_tools.py::Comparison.test_unrelated_or_malformed_reports_are_refused_without_repeating_values",
+        "factory/test_session_tools.py::Comparison.test_flagged_helper_cannot_match_a_root_tool",
+        "factory/test_session_tools.py::Comparison.test_a_late_result_keeps_both_turns_and_checks_the_outcome",
+        "factory/test_session_tools.py::Comparison.test_intercepted_patch_does_not_turn_into_a_confirmed_command"
       ],
       "reason": "Alter one field of the known hook comparison and check that an incomplete or inconsistent answer is distinguishable from a match. This assumes an independently selected journal head.",
       "alternative": "replay:session-tools:made-up/claude"

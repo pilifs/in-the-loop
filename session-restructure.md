@@ -25,7 +25,7 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 
 | ID | State and owner | Depends on | Exit check |
 | --- | --- | --- | --- |
-| S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](factory/clients/session_tools.py), [common comparison](engine/python/itl_sessions.py) and [replays](replays/session-tools/). Ten [tests](factory/test_session_tools.py) passed in `af664482a9ed4881bff979bda9b0b582`. Verify admission next. |
+| S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](factory/clients/session_tools.py), [common comparison](engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up checks](#rechecking-the-first-comparison). Verify admission next. |
 | S2 · Thread lineage | Ready · open | S1 interface | Reconcile one parent, a helper and a fork with copied calls. Keep the original positions. Attribute each new action once, including after resume. Refuse an uncertain boundary. |
 | S3 · Antigravity | Ready · open | S1 interface | Read an invented, consistent database snapshot with stable tool IDs. Omit a middle step from its JSONL companion and reverse two results. Report the gap without pairing by order. |
 | S4 · Responses and usage | Waiting · open | S2, S3 | Count each Claude message once across blocks. Keep Codex running totals separate from per-response usage. Show a missing count, a real zero, an interrupted response and two effects of one call. Compare with [turn accounting](engine/python/turns.md). |
@@ -33,7 +33,7 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 | S6 · Rebuildable index | Waiting · open | S2–S5 | Try local SQLite on invented snapshots. Compare incremental and clean rebuilds after append, truncation, rewrite, late helper and interrupted write. Measure scratch, memory and latency. Discard the index and repeat. |
 | S7 · Historical comparison | Blocked · Filip and the data custodian | S6, [Q234 preflight](factory/session-preflight.md#later-export-and-invocation-for-filip) | Authorize a bounded immutable export and independent expected inventory at one cutoff. Reconcile [commit effects](factory/session-effects.md), retained versions, losses and all five store identities. Return approved conclusions and gaps only. |
 
-**Next parallel work.** S2 owns lineage and the Codex and Claude fixtures. S3 owns the Antigravity
+**Next parallel work.** S2 owns [lineage and the Codex and Claude fixtures](#provider-evidence-for-s2). S3 owns the Antigravity
 adapter and its fixtures. Agree on any change to the common observation shape before editing it.
 Use the [test strategy](llm-dlc/regressions/strategies/session-tools.json) to see which cases already
 exist. Keep ordinary examples synthetic. A passing fixture proves only the behavior it exercised.
@@ -85,7 +85,9 @@ the checkout, define the compatibility cases and register the interface and prov
   Codex command and file-change items. It records known turn and response handles, without guessing
   parent calls. It makes no claim about tokens, total work, who committed, or whether a turn settled.
 - `compare(snapshot, report)` uses the supplied session and pinned head from a saved ITL tool report.
-  Only turns with basis `hooks` count. It derives the expected start and finish event IDs from the
+  Only turns with basis `hooks` count. A turn marked `subagent: true` contributes a `subagent-turn`
+  gap with its invocation and tool count. Its events are validated and excluded from root matching.
+  The reader derives the expected start and finish event IDs from the
   scoped call handle. All supplied ends must match. A wrong session, unsupported report, repeated
   hook event or malformed tool raises `ValueError` without echoing the input. Omitting the report
   records a gap. No component here authenticates the supplied report or establishes a common cutoff.
@@ -93,13 +95,53 @@ the checkout, define the compatibility cases and register the interface and prov
   known outcomes agree. `partial` identifies incomplete evidence. `conflict` preserves contradictory
   claims. `native-only` and `hook-only` identify unmatched operations. Inspect `gaps` as well as
   `counts`. Counts describe comparisons within one input, never coverage of a whole history.
+  A pair spanning two different calls has its own conflict entry and marks both calls conflicted.
 - Native rows and blocks count from one in the supplied sequence. Pass a placeholder for an unreadable
-  record so later positions stay accurate. Unknown record kinds leave gaps. S1 excludes Claude side
+  record so later positions stay accurate. Known metadata is skipped. A Claude `call-started` without
+  a matching start and unsupported Codex response calls leave `unmodeled-call` gaps. Unknown record
+  kinds remain visible. S1 excludes Claude side
   chains and withholds a Codex snapshot with evidence of a fork or copied prefix. Verify the meaning
   of `subagent_history_start_ordinal` across versions before accepting any suffix.
 - Treat handles, positions and joins as private. They can link observations. They grant no access and
   cannot serve as the independent aliases required by the [cut contract](factory/session-events.md#what-a-producer-supplies).
   Keep content under the existing redaction path. Use the writer's explicit stamp for commit attribution.
+
+### Rechecking the first comparison
+
+The [tests](factory/test_session_tools.py) and [four synthetic cases](replays/session-tools/) exercise
+the following review findings. Repeating each small comparison with the original modules at
+`744ebb842133` reproduced all eight. The first six changed at `3bf33fb25b12` (run
+`ae37a345d42940d1892a5f7b23123004`). All sixteen focused tests passed after the follow-up in
+`2438b058f6c542498ad8736a3c80553b`.
+
+| Original observation | Check to retain |
+| --- | --- |
+| [Exit 7 and completed hook](llm-dlc/regressions/esc-e099ca54600f4d6690a34f8623988dc6.json) looked partial | A preserved exit can establish a contradiction. An unusable native status cannot establish agreement. |
+| [Mismatched hook ends](llm-dlc/regressions/esc-62bc85c9cb60497da6a9453436bd436a.json) counted a call twice | One implicated call carries the conflict even if a second hook supplies its missing end. |
+| [Reversed source positions](llm-dlc/regressions/esc-03a4133df72b48ef9d8b2ede4d93552d.json) passed validation | Check position order and immutable gap pairs. |
+| [Repeated invocation](llm-dlc/regressions/esc-20499b4b0e08440ca80e2fed315ce2e4.json) was accepted | Reject duplicate launches, malformed capture handles and ambiguous flags. |
+| [Codex helper](llm-dlc/regressions/esc-741f5d8f99ce4fa1b67ae76cbb53ca25.json) appeared as root work | Check both forms of the helper marker, parent IDs and late evidence of a copied prefix. |
+| [Claude parent tool ID](llm-dlc/regressions/esc-10bc117819a44175a327a9cf00cf00ab.json) was ignored | Exclude nested records and malformed sidechain flags. |
+| [Marked helper turn](llm-dlc/regressions/esc-ca9c94bd30e04c33a15cc1eec7f240e0.json) matched a root effect | Even the same event ID cannot supply a root match from a marked helper. |
+| [Cancelled command](llm-dlc/regressions/esc-b4f27d3ba0b6408b975de1352457b224.json) lost its outcome | Keep an explicit cancellation alongside exit 130. Exit 130 alone indicates failure. |
+
+### Provider evidence for S2
+
+These probes used disposable hooks and invented messages. Test actual provider formats only with
+approved, independently selected evidence. The live readers stay unchanged.
+
+- **Helpers.** ITL marked a Codex helper turn. [Claude helpers share root turns](engine/cli/src/events/turns.rs).
+  In the stand-in, [`Events.lookup`](engine/python/itl_events.py) at the tool report's exact head
+  returned `data.agent` on both Claude helper events. S2 should check those event IDs on the pinned
+  history before proposing a new report field. A missing handle leaves ownership open.
+- **Late results.** The hook reader paired a Claude result with its earlier start across prompt IDs.
+  S1 keeps both turn handles and compares the named operation. A single result with structured
+  `toolUseResult.interrupted` set to true reports cancellation. A row-level interruption spanning
+  several results leaves the outcomes uncertain. Verify delayed and interrupted provider rows.
+- **Intercepted patches.** [Codex hooks](engine/cli/src/events/hooks/codex.rs) closed the parent
+  command when the stand-in reported a successful inner patch. Check which ID appears on the
+  rollout's `FileChange`. With the parent ID S1 reports a category conflict. With the inner ID the
+  two observations remain unmatched. Preserve both until explicit evidence links them.
 
 ## Production decisions
 

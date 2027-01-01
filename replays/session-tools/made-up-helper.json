@@ -1,0 +1,61 @@
+{
+ "id": "made-up/helper",
+ "why": "The Codex hook report marks a helper turn with one command. Its tool lies outside the supplied root, leaving one gap and zero unmatched root operations.",
+ "input": {
+  "client": "codex",
+  "session": "trial-session",
+  "records": [
+   {
+    "type": "session_meta",
+    "payload": {
+     "id": "trial-session"
+    }
+   }
+  ],
+  "report": {
+   "schema": "itl-tools/v1",
+   "head": "1111111111111111111111111111111111111111111111111111111111111111",
+   "session": "8775a70aaa849c89673ba03e67fc083d",
+   "invocations": [
+    {
+     "id": "22222222222222222222222222222222",
+     "gap": false,
+     "capture_failure": null,
+     "turns": [
+      {
+       "basis": "hooks",
+       "source": "hook/codex",
+       "subagent": true,
+       "tools": [
+        {
+         "tool": "command_execution",
+         "start": "e5d5b996851455a1638a5652f16a3ae7",
+         "finish": "364cf5e57cd3e922728d450d249cad11",
+         "finish_offset": 5,
+         "status": null,
+         "exit": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "answer": {
+  "schema": "itl-session-tools/v1",
+  "session": "8775a70aaa849c89673ba03e67fc083d",
+  "client": "codex",
+  "rows": 1,
+  "head": "1111111111111111111111111111111111111111111111111111111111111111",
+  "tools": [],
+  "counts": {},
+  "gaps": [
+   {
+    "invocation": "22222222222222222222222222222222",
+    "why": "subagent-turn",
+    "tools": 1
+   }
+  ]
+ }
+}

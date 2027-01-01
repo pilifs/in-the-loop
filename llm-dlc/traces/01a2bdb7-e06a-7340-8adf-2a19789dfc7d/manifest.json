@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2027-01-01T15:33:23.537Z",
-  "duration_seconds": 338280,
+  "ended": "2027-01-01T15:59:32.324Z",
+  "duration_seconds": 339849,
   "stats": {
-    "turns": 26,
-    "api_calls": 894,
-    "tool_calls": 1578,
+    "turns": 27,
+    "api_calls": 940,
+    "tool_calls": 1664,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 549515,
     "usage": {
-      "input_tokens": 1604422,
-      "output_tokens": 342662,
-      "cache_read_input_tokens": 235179334,
+      "input_tokens": 1662162,
+      "output_tokens": 363635,
+      "cache_read_input_tokens": 247654135,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 832,
-    "Bash": 721,
+    "exec": 877,
+    "Bash": 756,
+    "apply_patch": 12,
     "send_message": 12,
-    "apply_patch": 6,
     "spawn_agent": 3,
     "followup_task": 2,
     "list_agents": 1,
@@ -45,6 +45,7 @@
     "~/code/in-the-loop-session-foundation/factory/clients/session_tools.py",
     "~/code/in-the-loop-session-foundation/factory/older/retired.py",
     "~/code/in-the-loop-session-foundation/factory/test_session_tools.py",
+    "~/code/in-the-loop-session-foundation/llm-dlc/regressions/strategies/session-tools.json",
     "~/code/in-the-loop-session-foundation/llm-dlc/tools/test_retired.py",
     "~/code/in-the-loop-session-foundation/restructure.md",
     "~/code/in-the-loop-session-foundation/session-restructure.md"
@@ -81,24 +82,24 @@
     {
       "index": 2,
       "started": "2026-12-31T23:25:09.300Z",
-      "ended": "2027-01-01T15:33:23.537Z",
-      "turns": 2,
-      "api_calls": 150,
+      "ended": "2027-01-01T15:59:32.324Z",
+      "turns": 3,
+      "api_calls": 196,
       "usage": {
-        "input_tokens": 297681,
-        "output_tokens": 47485,
-        "cache_read_input_tokens": 18621785,
+        "input_tokens": 355421,
+        "output_tokens": 68458,
+        "cache_read_input_tokens": 31096586,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236296
+      "peak_context_tokens": 293652
     }
   ],
   "log": {
-    "sha256": "8a8d778c5e984e483eb0fbfa069b2daed73ddcf79379f6c41451730b99557ab9",
-    "bytes": 11377934,
-    "lines": 6979,
+    "sha256": "9b05093816448e8dd0b0a472c3779f374d80ace4e0d3ccaff35e956394f5e836",
+    "bytes": 11859167,
+    "lines": 7360,
     "gzip_bytes": null,
-    "cutId": "c32644cd51203ec7841e775ffad6191eff13cbea05cdc102aff012f2f2f54daa",
+    "cutId": "5d686f2659a62951a90d3786c97bf0720974637f8d7daa911ecae12e738e5ff1",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -311,6 +312,14 @@
       "summary": "Compare native session tools with saved ITL hook reports",
       "body": "Match the exact hook event IDs of named Claude tools and Codex command and patch effects. Preserve positions, conflicting evidence and unknown outcomes. Withhold Codex histories with signs of inherited work until the reader can establish the boundary. Keep capture, publication, commit attribution and the launcher unchanged.\n\nTrack the observation work and six separate production decisions in session-restructure.md. Register the page with the guide and retirement checks. The two synthetic replays use identifiers from ITL with stand-in clients and isolated homes.\n\nChanged run dd2ac35ab82c41a29de2e8ee7d80def4 against 10b682f74888 passed 339 targets, 4067 tests executed, 13 skipped. All 283 replays agreed. All ten new tests passed on the first attempt. Ruff, cost inventory, retirement and guide checks passed. The slower suite did not run.\n\n- Escapes none",
       "log_sha256": "8a8d778c5e984e483eb0fbfa069b2daed73ddcf79379f6c41451730b99557ab9"
+    },
+    {
+      "change_id": "qzptmmkysqutknxqnrpnxmkkknxolukk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate helper tools and preserve interrupted session results",
+      "body": "Build on the review at 3bf33fb25b12. Keep marked helpers outside root comparisons, retain explicit cancellation with a nonzero exit, and accept a result linked across prompts by the same scoped ID. Suppress routine metadata while keeping unsupported calls and unmatched start hints visible.\n\nDisposable ITL hooks confirmed the agent handle lookup and the intercepted patch's parent command. The rollout ID still needs approved provider evidence. Keep the possible ID cases separate. Record the controls in session-restructure.md and preserve the original change note.\n\nChanged run fc1dc477aa234ddabfe9e41a67a760a7 from 10b682f74888 passed all 339 groups, 4083 tests executed, 13 skipped, 285 replays matched. All 16 session tests passed first try. Ruff, inventory, guides, retirement and the note chain passed. The slower suite did not run.\n\n- Escapes esc-e099ca54600f4d6690a34f8623988dc6 esc-62bc85c9cb60497da6a9453436bd436a esc-03a4133df72b48ef9d8b2ede4d93552d esc-20499b4b0e08440ca80e2fed315ce2e4 esc-741f5d8f99ce4fa1b67ae76cbb53ca25 esc-10bc117819a44175a327a9cf00cf00ab esc-ca9c94bd30e04c33a15cc1eec7f240e0 esc-b4f27d3ba0b6408b975de1352457b224 all eight matched in the combined run. Live provider history remains outside this offline check.",
+      "log_sha256": "9b05093816448e8dd0b0a472c3779f374d80ace4e0d3ccaff35e956394f5e836"
     }
   ],
   "logs": {
@@ -545,6 +554,15 @@
       "lines": 6979,
       "gzip_bytes": null,
       "cutId": "c32644cd51203ec7841e775ffad6191eff13cbea05cdc102aff012f2f2f54daa",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "9b05093816448e8dd0b0a472c3779f374d80ace4e0d3ccaff35e956394f5e836": {
+      "url": null,
+      "bytes": 11859167,
+      "lines": 7360,
+      "gzip_bytes": null,
+      "cutId": "5d686f2659a62951a90d3786c97bf0720974637f8d7daa911ecae12e738e5ff1",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

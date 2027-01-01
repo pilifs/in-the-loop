@@ -1,0 +1,119 @@
+{
+ "id": "made-up/cancelled",
+ "why": "An interrupted Claude tool ended in a later prompt. A named pair with one structured interruption and a cancelled hook result agrees across turns.",
+ "input": {
+  "client": "claude",
+  "session": "trial-session",
+  "records": [
+   {
+    "type": "assistant",
+    "sessionId": "trial-session",
+    "promptId": "trial-turn",
+    "message": {
+     "id": "trial-response",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "trial-call",
+       "name": "Bash"
+      }
+     ]
+    }
+   },
+   {
+    "type": "user",
+    "sessionId": "trial-session",
+    "promptId": "later",
+    "message": {
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "trial-call",
+       "is_error": false
+      }
+     ]
+    },
+    "toolUseResult": {
+     "interrupted": true
+    }
+   }
+  ],
+  "report": {
+   "schema": "itl-tools/v1",
+   "head": "1111111111111111111111111111111111111111111111111111111111111111",
+   "session": "de889154f070a386525c4085377c0ab4",
+   "invocations": [
+    {
+     "id": "22222222222222222222222222222222",
+     "gap": false,
+     "capture_failure": null,
+     "turns": [
+      {
+       "basis": "hooks",
+       "source": "hook/claude",
+       "tools": [
+        {
+         "tool": "command_execution",
+         "start": "30e7896e93440700cfd1bd650dd5a440",
+         "finish": "3075c9737c47b9b45740031000e49e6a",
+         "finish_offset": 8,
+         "status": "cancelled",
+         "exit": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "answer": {
+  "schema": "itl-session-tools/v1",
+  "session": "de889154f070a386525c4085377c0ab4",
+  "client": "claude",
+  "rows": 2,
+  "head": "1111111111111111111111111111111111111111111111111111111111111111",
+  "tools": [
+   {
+    "state": "agree",
+    "native": [
+     {
+      "row": 1,
+      "call": "12184aa4e914d2c7cb30ffeab434e926",
+      "phase": "start",
+      "tool": "command_execution",
+      "status": null,
+      "exit": null,
+      "block": 1,
+      "turn": "6c28ba8b69d6e4fe68c943561e93e070",
+      "response": "9a01f1382c3ed23ccdbb9406f27beb5b"
+     },
+     {
+      "row": 2,
+      "call": "12184aa4e914d2c7cb30ffeab434e926",
+      "phase": "finish",
+      "tool": null,
+      "status": "cancelled",
+      "exit": null,
+      "block": 1,
+      "turn": "6d6593802cce21687d1120e2c1875255",
+      "response": null
+     }
+    ],
+    "hooks": [
+     {
+      "invocation": "22222222222222222222222222222222",
+      "tool": "command_execution",
+      "start": "30e7896e93440700cfd1bd650dd5a440",
+      "finish": "3075c9737c47b9b45740031000e49e6a",
+      "status": "cancelled"
+     }
+    ]
+   }
+  ],
+  "counts": {
+   "agree": 1
+  },
+  "gaps": []
+ }
+}

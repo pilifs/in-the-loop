@@ -1,0 +1,43 @@
+{
+  "id": "esc-20499b4b0e08440ca80e2fed315ce2e4",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "firstFailure": "744ebb842133c0a93353b5db0d7198bcd8057026",
+  "component": "Session tool comparison",
+  "paths": [
+    "engine/python/itl_sessions.py",
+    "factory/test_session_tools.py"
+  ],
+  "symptom": "A repeated invocation or malformed capture field was accepted in a saved hook report.",
+  "evidence": "session-restructure.md#rechecking-the-first-comparison",
+  "next": "Require unique invocations and validate capture and helper metadata.",
+  "expected": "Require unique invocations and validate capture and helper metadata.",
+  "invariant": "Require unique invocations and validate capture and helper metadata.",
+  "cause": "The reader checked individual tool events only.",
+  "miss": "missing scenario",
+  "whyMissed": "All sample invocations had distinct IDs and valid metadata.",
+  "lesson": "Require unique invocations and validate capture and helper metadata.",
+  "strategy": "session-tools",
+  "fix": "3bf33fb25b12ac9a13e1e23513ef40428948392e",
+  "guards": [
+    {
+      "selector": "factory/test_session_tools.py::Comparison.test_unrelated_or_malformed_reports_are_refused_without_repeating_values",
+      "strategy": "unit",
+      "claim": "Require unique invocations and validate capture and helper metadata.",
+      "control": "A valid capture failure handle records a gap.",
+      "reason": "The basic two-source replays have one fully identified root operation each.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-the-first-comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-the-first-comparison",
+    "failure": "A repeated invocation or malformed capture field was accepted in a saved hook report.",
+    "fixed": "Require unique invocations and validate capture and helper metadata."
+  }
+}
