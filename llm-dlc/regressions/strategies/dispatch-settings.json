@@ -1,0 +1,49 @@
+{
+  "id": "dispatch-settings",
+  "behavior": "Which settings can one reviewed Pairs message submit to an idle client?",
+  "paths": [
+    "factory/dispatch_bundle.py",
+    "factory/rules/dispatch_settings.py",
+    "factory/services/dispatch_settings.py",
+    "factory/services/dispatch_pane.py",
+    "factory/services/dispatch_codex.py",
+    "factory/services/dispatch_entry.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_trial_signer.py"
+  ],
+  "blocker": "The Pairs journal omits client prompt contents, effective provider settings and pending terminal input. A replay cannot establish delivery at this boundary. Use a disposable signer, journal and terminal and check the provider's effective settings separately.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The dispatcher emits only the supported command forms and the shared daemon receives only an effort override for the selected idle thread.",
+      "tests": [
+        "factory/test_dispatch_settings.py::Settings.test_only_validated_values_reach_client_commands",
+        "factory/test_dispatch_settings.py::Settings.test_shared_codex_changes_only_idle_thread_effort"
+      ],
+      "reason": "Compare exact literals, rejected inputs, and the RPC name and fields for active and idle threads. These finite examples cannot show how a provider applies a model-specific override.",
+      "alternative": "factory/test_dispatch_settings.py::Settings.test_exact_commands_in_dedicated_terminals"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Review sends nothing and approval sends only each selected native command to the target terminal.",
+      "tests": [
+        "factory/test_dispatch_settings.py::Settings.test_exact_commands_in_dedicated_terminals"
+      ],
+      "reason": "Compare bytes at three stand-in clients. A subprocess mock cannot check the interpretation of quoting or the Enter guard.",
+      "alternative": "factory/test_dispatch_settings.py::Settings.test_only_validated_values_reach_client_commands",
+      "shrink": "Use one temporary tmux server with synthetic processes that echo the input without starting a model."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Unsupported thresholds are skipped, independent operator approval is required and an uncertain partial update cannot run twice.",
+      "tests": [
+        "factory/test_dispatch_settings.py::Messages.test_bundled_entry_skips_unmanaged_windows_and_refuses_agent_approval",
+        "factory/test_dispatch_settings.py::Messages.test_review_sign_and_deliver_once_with_no_ordinary_notice",
+        "factory/test_dispatch_settings.py::Messages.test_change_during_signing_and_uncertain_second_setting"
+      ],
+      "reason": "Use a disposable key and journal, replace a draft, change the dispatch generation and inspect the receipt in a fresh reader. A dictionary would assume the guard and state changes are durable.",
+      "alternative": "factory/test_dispatch_settings.py::Settings.test_only_validated_values_reach_client_commands",
+      "shrink": "Keep the final transport simulated. The dedicated terminal check covers the actual tmux call."
+    }
+  ]
+}

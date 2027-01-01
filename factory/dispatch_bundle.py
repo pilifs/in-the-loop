@@ -18,7 +18,7 @@ MODULES = (
     "factory/rules/blanket", "factory/services/dispatch_sources", "factory/services/dispatch_blanket",
     "factory/services/dispatch_blanket_limits", "factory/services/dispatch_blanket_audit", "factory/services/dispatch_impact",
     "factory/services/dispatch_compact", "factory/services/dispatch_pane", "factory/services/dispatch_codex",
-    "factory/services/python_limit_start",
+    "factory/services/python_limit_start", "factory/services/dispatch_settings", "factory/rules/dispatch_settings",
     "factory/services/dispatch_files", "factory/services/dispatch_lab",
     "factory/services/dispatch_routes", "factory/services/dispatch_signing", "factory/services/dispatch_terminal",
     "factory/services/dispatch_history", "factory/services/dispatch_standing", "factory/services/dispatch_close",

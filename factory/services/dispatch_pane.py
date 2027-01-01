@@ -1,4 +1,4 @@
-"""Send only the built-in /compact to one conversation in a dedicated tmux client."""
+"""Send a fixed native control to one conversation in a dedicated tmux client."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,6 +10,7 @@ import time
 
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import require
+from factory.rules.dispatch_settings import command
 from . import python_limit_start as processes
 from .dispatch_installation import home
 
@@ -107,14 +108,16 @@ def prompt(line, client):
     return "".join(visible).replace("\xa0", " ").rstrip() == PROMPT[client]
 
 
-def send(pane, row, *, submit):
-    column, keys = (10, "Enter") if submit else (2, "-l /compact")
+def send(pane, row, *, submit, change=None):
+    literal = command(pane.client, change)
+    column, keys = (2 + len(literal), "Enter") if submit else (2, f"-l '{literal}'")
     # Repeat the tmux checks inside the same server command that sends the keys.
     expected = f"{pane.server} {pane.target} {pane.leader} {pane.tty} {pane.client} 0 0 0 1 {column} {row} 0"
     condition = "#{==:" + FIELDS + "," + expected + "}"
     if submit:
         # Require the complete literal on the cursor row, including after a redraw.
-        pattern = "^" + PROMPT[pane.client] + "[ \xa0]/compact[ \xa0]*$"
+        space = "[ \xa0]"
+        pattern = "^" + PROMPT[pane.client] + space + literal.replace(" ", space) + space + "*$"
         condition = "#{&&:" + condition + ",#{==:#{C/r:" + pattern + "}," + str(int(row) + 1) + "}}"
     result = tmux("if-shell", "-F", "-t", pane.target, condition,
                   f"send-keys -t {pane.target} {keys}", "display-message -p refused")
@@ -122,6 +125,12 @@ def send(pane, row, *, submit):
 
 
 def compact(pane, actor, check, dry_run):
+    return submit(pane, actor, check, dry_run, None)
+
+
+def submit(pane, actor, check, dry_run, change):
+    literal = command(pane.client, change)
+    column = 2 + len(literal)
     check()
     verify(pane, actor)
     row = address(pane, 2)
@@ -131,19 +140,19 @@ def compact(pane, actor, check, dry_run):
     if dry_run:
         return f"tmux {pane.target} · no input sent"
     try:
-        send(pane, row, submit=False)
+        send(pane, row, submit=False, change=change)
         # A pasted newline can become part of a draft. Wait for the application's echo.
         end = time.monotonic() + 2
         while time.monotonic() < end:
             fields = tmux("display-message", "-p", "-t", pane.target, "#{cursor_x}").strip()
-            if fields == "10":
+            if fields == str(column):
                 break
             time.sleep(.04)
         else:
             raise Problem("No command echo.")
         check()
         verify(pane, actor)
-        send(pane, address(pane, 10), submit=True)
+        send(pane, address(pane, column), submit=True, change=change)
     except (Exception, KeyboardInterrupt):
-        raise Problem("Compact unconfirmed. Inspect the client for partial input before continuing.") from None
-    return f"tmux {pane.target} · /compact submitted · check completion in the client"
+        raise Problem("Submission unconfirmed. Inspect the client for partial input before continuing.") from None
+    return f"tmux {pane.target} · {literal} submitted · check completion in the client"

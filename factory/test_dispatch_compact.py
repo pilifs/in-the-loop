@@ -91,13 +91,13 @@ class Control(DispatchFixture, unittest.TestCase):
             with patch.dict(self.values), self.assertRaisesRegex(Problem, "partial input"):
                 send.side_effect = pause
                 self.request()
-            send.assert_called_once_with(target, "3", submit=False)
+            send.assert_called_once_with(target, "3", submit=False, change=None)
             send.reset_mock()
             send.side_effect = None
             verify.side_effect = [None, Problem("different client")]
             with self.assertRaisesRegex(Problem, "partial input"):
                 self.request()
-            send.assert_called_once_with(target, "3", submit=False)
+            send.assert_called_once_with(target, "3", submit=False, change=None)
 
     def test_concurrent_requests_do_not_queue(self):
         owner = self.desk.manifest(self.batch)["recipients"][0]["owner"]

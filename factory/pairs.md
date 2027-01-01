@@ -361,6 +361,55 @@ Compaction has no mailbox, assignment, approval or acknowledgment effect.
 Ordinary messages, standing work and blanket permission cannot invoke it.
 Follow the [usual return checks](mailbox.md#participant-procedure) after compaction.
 
+### Review client settings before a workstream
+
+The operator or the current Claude actions advisor can draft a settings
+message for one seat. Use the installed dispatcher. Choose either setting
+or both. Leave a setting out to keep it unchanged.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch settings draft Birch-R --effort high --autocompact 500k
+```
+
+Only the operator can review and approve in a foreground terminal. Copy
+the printed lines with the exact message ID. Compare the proposal with the
+current values in the client. Close any open settings dialog before the
+route check. Review shows the proposed changes and checks the destination
+without entering text. It does not read back the effective values.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch settings review ID
+/usr/local/lib/itl-pairs/dispatch settings approve ID --idle
+/usr/local/lib/itl-pairs/dispatch settings status ID
+```
+
+| Client | Effort | Autocompact |
+| --- | --- | --- |
+| Claude Code | Check `/effort status`. Choose `low`, `medium`, `high`, `xhigh`, `max` or `auto`. | Check `/autocompact`. Use `auto` or at least 100k tokens, for example `500000`, `500k` or `1M`. A bare 100 through 1000 means thousands. |
+| Codex | Check `/model`. Choose `low`, `medium`, `high`, `xhigh`, `max` or `ultra` if supported. | Skipped. Codex manages the window. |
+| Antigravity | Check `/effort`. Choose `low`, `medium`, `high`, `xhigh` or `max` if supported. | Skipped. Antigravity manages the window. |
+
+Claude Code can save [window changes](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)
+for later sessions and sync them to the account. Effort may also persist.
+Client or model overrides can limit what takes effect. A skipped window
+leaves any effort request intact. A request with nothing left creates no
+message. No setting schedules an immediate compact or starts work.
+
+The default deadline is 24 hours. Use `--expires YYYY-MM-DDTHH:MM:SSZ` on
+the draft for an earlier deadline. A newer settings draft for that owner
+replaces the previous pending one. Ordinary messages, chat approvals,
+standing lists and blanket permissions cannot apply settings.
+
+As with [compact](#compact-an-idle-conversation), `--idle` confirms the
+client has an empty prompt and no pending work. Check the displayed seat,
+round, proposed values and deadline before signing with the operator key.
+The dispatcher sends the native command directly to that CLI. A shared
+Codex daemon must support thread settings updates. On Claude the window
+goes first, then effort. Either step can stop. The operator or drafting
+advisor can use `status` to check submission. Verify the result in the
+client before beginning work. Inspect partial input after an interruption.
+The same signed message cannot send again.
+
 ### Submit a final draft
 
 The active Claude actions advisor can work from the integration checkout without an editor

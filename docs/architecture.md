@@ -58,6 +58,14 @@ can switch conversations. Sending Enter without checking the displayed
 command could submit someone else's draft. Submission gives no evidence
 of compaction completing or of a work boundary.
 
+A [Pairs settings message](../factory/pairs.md#review-client-settings-before-a-workstream)
+binds the proposed values to the operator's signature and the current
+seat. Free text cannot select a client command. Changing the model's
+auto-compact window may affect later conversations, so the review names
+that consequence. Dispatch spends the approval before sending input.
+A crash after a partial update leaves the result uncertain and cannot
+cause the first command to run again.
+
 A [watcher merge request](../factory/mailbox.md#watcher-merge-requests)
 is a view of two current editor reports. A completed review can still have
 blockers. Automatic admission requires explicit reviewer clearance for the

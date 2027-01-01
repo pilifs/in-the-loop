@@ -1,4 +1,4 @@
-"""Compact an idle thread on the existing shared Codex daemon. Never start or resume one."""
+"""Control an idle thread on the existing shared Codex daemon. Never start or resume one."""
 from __future__ import annotations
 
 import base64
@@ -12,6 +12,7 @@ import uuid
 
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, decode, require
+from factory.rules.dispatch_settings import settings
 from .dispatch_installation import home
 
 
@@ -69,6 +70,15 @@ class Connection:
 
 
 def compact(thread, check, dry_run):
+    return submit(thread, check, dry_run, None)
+
+
+def submit(thread, check, dry_run, change):
+    method, params, action = "thread/compact/start", {}, "compact"
+    if change is not None:
+        name, value = change
+        params = settings("codex", {name: value})
+        method, action = "thread/settings/update", "effort " + params["effort"]
     require(str(uuid.UUID(thread)) == thread, "Expected a registered Codex thread.")
     path = home() / ".codex/app-server-control/app-server-control.sock"
     with socket.socket(socket.AF_UNIX) as sock:
@@ -79,19 +89,22 @@ def compact(thread, check, dry_run):
             require(uid == os.getuid(), "Unexpected Codex server owner.")
             client = Connection(sock)
             with client.response:
-                client.request(1, "initialize", clientInfo=dict(name="itl_pairs", title="Pairs", version="1"))
+                options = dict(clientInfo=dict(name="itl_pairs", title="Pairs", version="1"))
+                if change is not None:
+                    options["capabilities"] = {"experimentalApi": True}
+                client.request(1, "initialize", **options)
                 client.send(canonical(dict(method="initialized")))
                 check()
                 info = client.request(2, "thread/read", threadId=thread, includeTurns=False)["thread"]
                 require(isinstance(info, dict) and info.get("id") == thread and info.get("status") == {"type": "idle"},
                         "Expected the exact idle thread on the running Codex daemon.")
                 if dry_run:
-                    return "idle on Codex daemon · no compact sent"
+                    return f"idle on Codex daemon · no {action} sent"
                 check()
                 try:
-                    require(client.request(3, "thread/compact/start", threadId=thread) == {}, "Unexpected Codex reply.")
+                    require(client.request(3, method, threadId=thread, **params) == {}, "Unexpected Codex reply.")
                 except Problem:
-                    raise Problem("Compact unconfirmed. Inspect the Codex thread before any further request.") from None
+                    raise Problem("Request unconfirmed. Inspect the Codex thread before any further request.") from None
         except (OSError, http.client.HTTPException, LookupError, ValueError):
-            raise Problem("Codex compact unconfirmed. Check the running client before continuing.") from None
-    return "Codex daemon accepted compact · check completion in the client"
+            raise Problem("Codex request unconfirmed. Check the running client before continuing.") from None
+    return f"Codex daemon accepted {action} · check the result in the client"
