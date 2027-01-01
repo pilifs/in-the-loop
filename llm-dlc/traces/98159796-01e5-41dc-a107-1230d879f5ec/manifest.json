@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T15:27:43.484Z",
-  "duration_seconds": 931680,
+  "ended": "2027-01-01T15:54:55.036Z",
+  "duration_seconds": 933312,
   "stats": {
-    "turns": 149,
-    "api_calls": 4496,
-    "tool_calls": 6815,
-    "tool_errors": 84,
-    "compactions": 59,
+    "turns": 151,
+    "api_calls": 4549,
+    "tool_calls": 6883,
+    "tool_errors": 85,
+    "compactions": 60,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9316,
-      "output_tokens": 9820901,
-      "cache_read_input_tokens": 1519992438,
-      "cache_creation_input_tokens": 30737265
+      "input_tokens": 9434,
+      "output_tokens": 9896771,
+      "cache_read_input_tokens": 1539067591,
+      "cache_creation_input_tokens": 31138121
     }
   },
   "tools": {
-    "Bash": 6632,
+    "Bash": 6700,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 28,
@@ -922,24 +922,38 @@
     {
       "index": 59,
       "started": "2027-01-01T01:05:27.742Z",
-      "ended": "2027-01-01T15:27:43.484Z",
-      "turns": 3,
-      "api_calls": 75,
+      "ended": "2027-01-01T15:49:12.718Z",
+      "turns": 5,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 82196,
-        "cache_read_input_tokens": 16378620,
-        "cache_creation_input_tokens": 495440
+        "input_tokens": 244,
+        "output_tokens": 126903,
+        "cache_read_input_tokens": 32104365,
+        "cache_creation_input_tokens": 683717
       },
-      "peak_context_tokens": 378054
+      "peak_context_tokens": 566331
+    },
+    {
+      "index": 60,
+      "started": "2027-01-01T15:49:14.068Z",
+      "ended": "2027-01-01T15:54:55.036Z",
+      "turns": 0,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 31163,
+        "cache_read_input_tokens": 3349408,
+        "cache_creation_input_tokens": 212579
+      },
+      "peak_context_tokens": 234130
     }
   ],
   "log": {
-    "sha256": "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025",
-    "bytes": 63341858,
-    "lines": 52811,
+    "sha256": "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b",
+    "bytes": 64152322,
+    "lines": 53371,
     "gzip_bytes": null,
-    "cutId": "2a6652552590c6064e2c7f117ecd2b398eb8fa7fe711d0ccf7a36f3e3fa452c6",
+    "cutId": "a76e66e002bfdd0982096ae70bc8ab13045a08ec3bad1d7d56be5857189c8439",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3738,6 +3752,14 @@
       "summary": "Keep the follower's test of accepted briefs within the quick limit",
       "body": "The new test took 0.19 to 0.21 seconds because it made five full probes. Above 0.2 seconds the quick runs would soon leave it out. It now asks the inventory directly, takes 0.06 seconds, and also checks which folders are watched before and after the first brief appears.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025"
+    },
+    {
+      "change_id": "uxnzykqsswtrkptyntsnsukrrvltmrqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the engine at both places in replays and records",
+      "body": "The plan moves engine/ to core/engine/. This prepares the remaining readers and moves no folder (row C1.2.3, Q310). Replay with --code takes the engine's Python clients from each place where the requested revision has them. A regression record or strategy keeps the path it was written with, and lookup, guard checks, strategies and run results find its test where the inventory has it now. Eleven Python tests and tools of the engine work out their checkout for both places and never take one further up.\n\nTwo defects in replay --code are recorded and repaired. It left out the brief path cases of every revision, because the viewer's policy file was not copied. Five adapters replaced the requested code with the working tree's, so an earlier revision always seemed to agree. The runner now refuses an adapter that does that.\n\nVerified on a disposable move: all 533 links of records to tests and 167 strategies resolve in both trees, all saved cases agree with the code of each, and one client call is recorded once. Faults planted in the changed readers were noticed by the new tests or the new saved case. Changed test files passed in quick run 5f6e502c9a294c108128b9c0eb6fa93a. No slow suite and no release test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b"
     }
   ],
   "logs": {
@@ -5979,6 +6001,15 @@
       "lines": 52811,
       "gzip_bytes": null,
       "cutId": "2a6652552590c6064e2c7f117ecd2b398eb8fa7fe711d0ccf7a36f3e3fa452c6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b": {
+      "url": null,
+      "bytes": 64152322,
+      "lines": 53371,
+      "gzip_bytes": null,
+      "cutId": "a76e66e002bfdd0982096ae70bc8ab13045a08ec3bad1d7d56be5857189c8439",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

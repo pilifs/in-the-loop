@@ -348,9 +348,9 @@ def planned(root, changed, inventory, reached, runs, replays):
     left = {label: env.get("ITL_TESTS_LEFT_OUT", "").split("\n") for label, _, env, _ in runs}
 
     def fate(link):
-        target, _, name = link["selector"].partition("::")
         if link["kind"] == "replay":
             return "planned" if replays else "file not reached"
+        target, name = link["target"], link["selector"].partition("::")[2]
         # A Cargo workspace is one target here. Its --test names say which files it takes.
         prefix = run_evidence.engine_prefix(target)
         label = target if link["kind"] == "python" else "cargo test (engine)" if prefix else "cargo test"
@@ -373,7 +373,8 @@ def selection(root, plan, run=None):
     """PLAN as rows for a reader. With RUN, a finished one, a planned guard has its result there. The same rules as in `verify` decide."""
     rows, planned = [], []
     for link, status in plan:
-        rows.append(dict(escape=link["escape"], selector=link["selector"], status=status))
+        # The quick filter and the timings know a moved test by its place today. A saved case has only its file.
+        rows.append(dict(escape=link["escape"], selector=link["selector" if link["kind"] == "replay" else "identity"], status=status))
         if run and status == "planned":
             planned.append((link, rows[-1]))
     if planned:

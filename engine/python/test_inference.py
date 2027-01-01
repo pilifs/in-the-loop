@@ -10,7 +10,10 @@ from unittest.mock import patch
 
 from itl_inference import HEADER, Ledger, decode, encode, main, pin, route_path, upstream_path
 
-CASES = Path(__file__).resolve().parents[2] / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
+CHECKOUT = Path(__file__).resolve().parents[2]
+if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
+CASES = CHECKOUT / "briefs/artifacts/getintheloop-discovery-north-star/cases.json"
 
 
 def fixture(data, *, withheld=False):

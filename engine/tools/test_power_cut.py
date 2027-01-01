@@ -5,7 +5,10 @@ import sys
 import tempfile
 import unittest
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+CHECKOUT = Path(__file__).resolve().parents[2]
+if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
+sys.path.append(str(CHECKOUT / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 SIMULATOR = Path(__file__).with_name("power_cut.py")  # Only the program below imports it. This name lets a change to it choose this test.

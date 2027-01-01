@@ -46,7 +46,7 @@ class Decoding(unittest.TestCase):
             rows = []
             for attempt in json.loads((ROOT / f"replays/agent-turns/made-up-{client}.json").read_text())["input"]["attempts"]:
                 rows += decode(client, attempt["lines"], end=attempt["end"], usd=attempt["usd"], **attempt["about"])
-            saved, gaps = itl_turns.load((ROOT / f"engine/python/turns/{client}.jsonl").read_text())
+            saved, gaps = itl_turns.load(Path(itl_turns.__file__).with_name("turns").joinpath(client + ".jsonl").read_text())
             self.assertEqual((rows, []), (saved, gaps))
 
     def test_nothing_that_the_agent_said_or_ran_is_kept(self):

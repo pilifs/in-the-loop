@@ -3,7 +3,10 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "jobs"))
+CHECKOUT = Path(__file__).resolve().parents[1]
+if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
+sys.path.insert(0, str(CHECKOUT / "jobs"))
 from pipeline import StepProgress  # noqa: E402
 
 

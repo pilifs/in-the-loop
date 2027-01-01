@@ -27,11 +27,14 @@ import tempfile
 import time
 import tomllib
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "python"), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")]
+CHECKOUT = Path(__file__).resolve().parents[2]
+if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "python"), str(CHECKOUT / "llm-dlc/tools")]
 from itl_work import UNKNOWN, Work, answer, claim, cover, issue, record, retry, service, settle, utc  # noqa: E402
 from writer_ledger import Ledger, encoded  # noqa: E402
 
-LANDINGS = Path(__file__).resolve().parents[2] / ".itl/events/landings.toml"
+LANDINGS = CHECKOUT / ".itl/events/landings.toml"
 OTHERS = Path(__file__).with_name("ledger_kinds.toml")
 BATCH, BYTES = 200, 4 << 20
 WRITER = service("maintenance", known="stated")

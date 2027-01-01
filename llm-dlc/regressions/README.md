@@ -3,7 +3,8 @@
 Before changing a component, look up its path with `python3 factory test escapes jobs/setup.py`.
 Use `--search "shallow mirror"` to check the symptom or invariant too. An exact guard selector,
 VF or record ID works in place of the path. `--changed` uses the working diff, or add `--from REV`
-for a series. `--patterns` groups independent escapes and counts additional sightings separately.
+for a series. A path or selector under `engine/` or `core/engine/` finds the records of both places.
+`--patterns` groups independent escapes and counts additional sightings separately.
 Use `--full` or `--json` for evidence and open work. Link health and past demonstrations are shown separately.
 The [VF-150 example](esc-9248288247824aef8feceefd20471776.json) also has a named check, `python3 factory test escapes VF-150`.
 

@@ -505,6 +505,44 @@ class HistoricalCode(unittest.TestCase):
             self.assertIn("import writer_review_inputs", (code / "factory/rules/reviews.py").read_text())
             self.assertEqual((code / "factory/rules/files.py").read_text(), "current")
 
+    # guards: esc-e8c1bcb159344a5a8c9cd2f7d1d328d7
+    def test_a_component_cannot_answer_from_a_checkout_that_it_was_not_given(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(replay, "REPLAYS", folder / "replays"))
+        self.enterContext(mock.patch.object(sys, "path", list(sys.path)))
+        for name, line in (("given", "code: Path"), ("own", "code = Path(__file__).resolve().parents[2]")):
+            (folder / "replays" / name).mkdir(parents=True)
+            (folder / "replays" / name / "component.py").write_text(f"from pathlib import Path\n{line}\n")
+        for code, broken in ((folder / "asked", {"own"}), (folder, set())):
+            self.assertEqual({c.name for c in replay.components(code=code) if c.broken}, broken)
+        self.assertFalse({c.name for c in replay.components(code=folder / "asked") if c.broken and "checkout" not in c.broken})
+
+    # guards: esc-64256e71b49d4f52858b5975488e3fc9
+    @cost("tool")
+    def test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(replay, "ROOT", root))
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+        def tree(files):
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            git("add", "-A")
+            return git("write-tree")
+
+        git("init", "-q")
+        client, moved, policy = "engine/python/itl_events.py", "core/engine/python/itl_events.py", "llm-dlc/site/policy.json"
+        shared = {f"{folder}/__init__.py": "" for folder in (*replay.CODE, "llm-dlc/tools/factory", "verification")}
+        before = tree({**shared, client: "the client", policy: "old"})
+        after = tree({client: "a forward", moved: "the client", policy: "new"})
+        for revision, expected in ((before, {client: "the client", policy: "old"}),
+                                   (after, {client: "a forward", moved: "the client", policy: "new"})):
+            with replay.code_of(revision) as code:
+                self.assertEqual({name: (code / name).read_text() for name in (client, moved, policy) if (code / name).exists()}, expected)
+
 
 class ManifestCases(unittest.TestCase):
     def test_a_missing_refused_landing_leaves_the_history_of_other_merges_intact(self):

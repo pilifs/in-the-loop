@@ -29,6 +29,20 @@ def engine_prefix(path):
     return next((prefix for prefix in ENGINE_PREFIXES if path.startswith(prefix)), "")
 
 
+def engine_places(path):
+    """An engine path or selector at each place it can have, as it is spelled first. Any other path alone.
+    A record keeps the spelling of its time, so a reader that looks for a path asks for all of them."""
+    prefix = engine_prefix(path + "/")
+    return (path, *(other + path[len(prefix):] if path.startswith(prefix) else other[:-1]
+                    for other in ENGINE_PREFIXES if prefix and other != prefix))
+
+
+def engine_path(root, path):
+    """Where the content of an engine path lies in ROOT. Once the new place has the file, the old one is a forward."""
+    places = sorted(engine_places(path), key=lambda place: place.startswith(ENGINE_PREFIXES[0]))
+    return next((place for place in places if (Path(root) / place).is_file()), path)
+
+
 PREFIX = "ITL test evidence "
 BEGIN = "ITL test run "
 CRITICAL = re.compile(

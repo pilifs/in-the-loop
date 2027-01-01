@@ -1,0 +1,43 @@
+{
+  "id": "esc-64256e71b49d4f52858b5975488e3fc9",
+  "date": "2027-01-01",
+  "head": "e03b710a78c6cf4ee8866aaca9432ef10c4916e9",
+  "firstFailure": "dacd12202c6e8d6e754131e65ce0e35760697ddf",
+  "owner": "Replay tool maintainers",
+  "stage": "use",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "lib/tools/replay.py",
+    "replays/brief-paths/component.py"
+  ],
+  "component": "Replay of an earlier revision",
+  "evidence": "lib/README.md#replays",
+  "symptom": "Asking the code of any revision left the brief path cases out. The viewer's reader found no llm-dlc/site/policy.json in the copy of that revision.",
+  "expected": "Every file that an adapter's imports read comes from the requested revision.",
+  "cause": "The adapter began to import the viewer's readers. The copy takes a fixed list of folders, and the policy lies outside them.",
+  "invariant": "A saved case can ask an earlier revision.",
+  "miss": "missing integration",
+  "whyMissed": "The round ran the saved cases on the working tree only.",
+  "lesson": "After a new import in a replay adapter, run the component once with --code and the current revision.",
+  "next": "Repeat the run with --code after a change to the copied folders.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/README.md#replays",
+    "failure": "With --code e03b710a78c6 the component was not run, for the missing policy file.",
+    "fixed": "The same command asks the component's cases."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_replay.py::HistoricalCode.test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision",
+      "strategy": "tool",
+      "claim": "The copy holds the policy and the engine at each place where the requested revision has them.",
+      "control": "The first of two made-up trees has no new engine place, and the copy has none either.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "lib/README.md#replays"
+      }
+    }
+  ]
+}

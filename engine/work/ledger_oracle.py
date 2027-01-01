@@ -12,7 +12,10 @@ from pathlib import Path
 import random
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
+CHECKOUT = Path(__file__).resolve().parents[2]
+if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
+sys.path.insert(0, str(CHECKOUT / "llm-dlc/tools"))
 from writer_ledger import Ledger, encoded  # noqa: E402
 
 FACTS, COMMANDS = ("AgentLegEnded", "ViewPublished", "Note"), ("ContinueRun", "PrepareReview")

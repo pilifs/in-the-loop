@@ -1,0 +1,47 @@
+{
+  "id": "esc-e8c1bcb159344a5a8c9cd2f7d1d328d7",
+  "date": "2027-01-01",
+  "head": "e03b710a78c6cf4ee8866aaca9432ef10c4916e9",
+  "firstFailure": "733d0bda6d39bca428d15c71ef533faa622749ec",
+  "owner": "Replay tool maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "lib/tools/replay.py",
+    "replays/agent-turns/component.py",
+    "replays/harness-decisions/component.py",
+    "replays/harness-plans/component.py",
+    "replays/harness-turns/component.py",
+    "replays/turn-recovery/component.py"
+  ],
+  "component": "Replay of an earlier revision",
+  "evidence": "lib/README.md#replays",
+  "symptom": "With --code, five components answered with the working tree's code and reported that the earlier revision agrees.",
+  "expected": "A component asks the checkout that the runner gives it, or says that it can't.",
+  "cause": "Each adapter replaced the given checkout with the one that its own file lies in.",
+  "invariant": "A saved case can ask an earlier revision.",
+  "miss": "missing scenario",
+  "whyMissed": "The working tree and the requested revision gave the same answers, so nothing differed.",
+  "lesson": "Ask two revisions that carry different markers, and check which one answered.",
+  "next": "Keep the runner's refusal when an adapter needs another way to import.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/README.md#replays",
+    "failure": "On two made-up revisions all five components returned the marker of the working tree.",
+    "fixed": "Each returns the marker of the requested revision."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_replay.py::HistoricalCode.test_a_component_cannot_answer_from_a_checkout_that_it_was_not_given",
+      "strategy": "unit",
+      "claim": "The runner refuses a component that replaced the checkout it was given.",
+      "control": "The same component is accepted when the given checkout is its own.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "lib/README.md#replays"
+      }
+    }
+  ]
+}

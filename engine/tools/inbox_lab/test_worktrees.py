@@ -18,7 +18,10 @@ import projection
 import test_cli
 import test_sync
 
-sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
+CHECKOUT = Path(__file__).resolve().parents[3]
+if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+    CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
+sys.path.append(str(CHECKOUT / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
