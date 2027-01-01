@@ -115,7 +115,7 @@ The [check](check.py) uses [Witness's separate reader](../../../loops/pelican-sw
 to enumerate reports from its pinned selection. It checks all 432 Duet
 positions against the cited lines, with Brief in positions `11221122`.
 It compares every report ID, source, reading and classification with the
-[exported Python calculation](../../../engine/python/inference.md#count-one-outcome-per-case)
+[exported Python calculation](../../../core/engine/python/inference.md#count-one-outcome-per-case)
 and the installed four-way comparison. It also checks the private answer
 after adoption. No live calls or reconstruction of the private requests
 are involved.

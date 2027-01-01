@@ -1,6 +1,7 @@
 """Limit supervisor restarts to changes in the landed follower and the inputs to its decisions."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -20,7 +21,8 @@ LOCAL_FILES = tuple(f"jobs/{name}.py" for name in (
     "scheduling", "job_report", "setup_permits", "job_events", "storage", "job_times", "job_attention",
     "claim_owner", "staged_workspaces", "project_inputs", "admission_history", "result_inputs", "immutable",
     "assembly_records", "storage_copy"
-)) + ("engine/python/itl_events.py", "factory/base/own_code.py", "factory/base/brief_record.py")
+)) + ("engine/python/itl_events.py", "factory/base/own_code.py", "factory/base/brief_record.py",
+       "factory/base/brief_paths.py", "factory/base/layout.py", "factory/base/problem.py")
 BRIEFING_FILES = tuple(f"factory/briefs/{name}.py" for name in (
     "queue_state", "queue_settings", "brief_queue", "single_run", "run_record",
     "session_costs", "dead_letter", "queue_order", "early_setup"
@@ -31,25 +33,69 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
               "factory/contracts/pairs_board_v2.sha256", "factory/services/pairs_provider.py")
 
 
+# Where the listed files of a folder that moves whole will be (factory/base/layout.py, compared in factory/test_service_places.py).
+# The files of factory/briefs, rules and services, jobs and llm-dlc/tools go to several places. The change that moves one names it here.
+PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/libs/"), ("factory/commands/", "build/commands/"),
+          ("factory/landing/", "build/landing/"), ("factory/operational", "build/observability"), ("factory/run.py", "build/commands/run.py"),
+          ("verification/layout.py", "build/jobs/layout.py"))
+FOLDERS = ("factory/operational", "build/observability")
+BUILD = ("build/__init__.py", "build/__main__.py")
+MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
+
+
+def places(file):
+    """A listed file today, and where its move puts it."""
+    return (file, *(new + file.removeprefix(old) for old, new in PLACES if file.startswith(old)))
+
+
 def both(files):
-    """Name an engine file at its place before the move and after it. Either reader then watches the same list."""
-    return tuple(place for file in files for place in ((file, "core/" + file) if file.startswith("engine/") else (file,)))
+    """Each file at its place before the move and after it, with the packages that the move makes. An import runs their initializers.
+    Readers on either side of a move then watch the same list."""
+    moved = [new for file in files for new in places(file)[1:] if new.startswith("build/") and new not in FOLDERS]
+    return tuple(dict.fromkeys((*(place for file in files for place in places(file)), *BUILD, *(_package(new) for new in moved))))
+
+
+def _package(file):
+    return file.rpartition("/")[0] + "/__init__.py"
 
 
 def present(root, files):
-    """The files to read, with the ones in the package's folder. Reading one that should be there and isn't fails.
-    Imports use the engine's old names. So those stay, and the new place may be empty only while no old name leads there."""
-    for file in files:
-        path = root / file
-        if file == "factory/operational":
-            yield from path.glob("*.py")
-        elif not file.startswith("core/") or os.path.lexists(path) or _forwards(root, file):
-            yield path
+    """The files to read, with the ones in a listed folder. Reading one that should be there and isn't fails.
+    Imports use the old names. So those stay, and a new place may be empty only while no old name leads there."""
+    def found(file):
+        return (root / file).glob("*.py") if file in FOLDERS else (root / file,)
+
+    read = {path for file in files for path in found(file) if not file.startswith(("build/", "core/")) or os.path.lexists(path)}
+    forwards = {path.relative_to(root).as_posix(): target for path in read if (target := forward(path))}
+    packages = {file for file in forwards if (root / _package(file)).is_file()}
+    return sorted(read | {root / file for file in behind(forwards, packages)})
 
 
-def _forwards(root, new):
-    with (root / new.removeprefix("core/")).open("rb") as old:
-        return old.readline().startswith(f'"""Moved to {new}.'.encode())
+def checkpoint(root):
+    """The code that an unfinished reading of the Pairs history depends on. The follower's other inputs don't touch it."""
+    return present(root, both(FILES + PAIR_FILES))
+
+
+def behind(forwards, packages):
+    """The files that have to be there because old names lead to them. PACKAGES are the old names that lie in a Python package, as
+    the code then does too. Refuse any place but the file's own: nobody would notice an edit of the code there."""
+    needed = set()
+    for old, new in forwards.items():
+        if new not in places(old)[1:]:
+            raise FileNotFoundError(f"{old} moved to a place that no list names: {new}")
+        needed.add(new)
+        if new.startswith("build/"):
+            needed.update((BUILD[0], *([_package(new)] if old in packages else [])))
+    return needed
+
+
+def forward(path):
+    """The file that an old name leads to, or None."""
+    if path.suffix == ".py":
+        with path.open("rb") as file:
+            if target := MOVED.match(file.read(4096)):
+                return target[1].decode()
+    return None
 
 
 def _git(root, *args):
@@ -79,7 +125,7 @@ def _code(root, tip, files):
 
     def relevant(name):
         return not (Path(name).name.startswith("test_") or
-                    name.startswith("factory/operational/pairs") and PAIR_FILES[1] not in files)
+                    name.startswith(tuple(folder + "/pairs" for folder in FOLDERS)) and PAIR_FILES[1] not in files)
 
     landed = {}
     for row in _git(root, "ls-tree", "-r", tip, "--", *files).splitlines():

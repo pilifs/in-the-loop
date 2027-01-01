@@ -141,7 +141,7 @@ The [optional pairs observation](operational/README.md#observe-pairs) has a sepa
 After [operator approval](operational/pairs.md#before-any-live-use), the optional
 [user service template](services/itl-pairs@.service) can supervise the sole follower and
 the listener separately. Install the template and its [launcher](services/pairs_unit.py)
-from one landed revision. The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
+from one landed revision, and replace the launcher by [these steps](operational/pairs.md#replace-the-installed-launcher). The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
 code from the writer line and leaves data and permission checks with the integrated checkout.
 Use `systemctl --user status itl-pairs@follower.service itl-pairs@listener.service` to check
 both processes. Substitute `start` or `stop` for `status` to control them. Stop any previous
@@ -271,6 +271,8 @@ Give the exact `esc-` IDs. The [comparison](../llm-dlc/regressions/README.md#rec
 current obligations beside each guard's past demonstration and result in this run. It never closes a record.
 To ask one run about Python tests that no record links, name them:
 `python3 factory test named FILE.py::Class.test ... --run RUN_ID --rev COMMIT`. The test files here have to be those of the commit.
+A test whose folder has [moved](../restructure.md#folder-map) since then is read at its earlier place. Give it either path. Its bytes, its tier and its
+packages up to the folder that moved have to be the same, and it has to be registered once in that commit. `test guards` and `test handoff` do the same.
 It uses the same checks as `test guards` and tells a first pass, a pass on retry, a failure, a skip and an absent case or
 file apart. Anything else is `unknown` with what is missing, and only a first pass of every test returns 0. A test that passed
 in an attempt in which another test of its file failed is `unknown` too. It is the evidence of somebody else's run and replaces no review.
@@ -548,6 +550,41 @@ The [tests](test_build_bootstrap.py) also exercise an occupied destination and m
 Exit 1 reports a failed check. Exit 2 means the rehearsal could not finish. Inspect `byHand` even on success.
 Keep the current checkout layout until the [other readers and installed loader](../restructure.md#readers-before-the-first-build-move)
 are ready. This rehearsal starts no live service and exercises no installed program.
+
+For every folder under `factory/` the rehearsal also asks the [readers around the Pairs services](services/rehearse_engine_host.py)
+with the moved code. The loader has to copy the package whole, an edit or a missing part has to restart the follower, the dispatcher
+bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
+cover the same readers on small trees.
+
+#### Rehearse the checks move
+
+Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a launcher under each old name, as the
+[rules for the move](../restructure.md#one-name-for-each-build-module) ask, and starts real interpreters in the copies. Each old and new
+spelling of a module is imported first once, beside another package called `build`. The help of every launcher must stay the same.
+A program and its child each get one [recorder](../lib/tools/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
+The [questions](services/rehearse_checks.py) start no test. So run one test through its preview after the real move.
+
+The last line names the files that the moving commit edits: those that name a test, a script or a data file, which leave no old
+name. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
+
+#### Rehearse the planning moves
+
+Three commands, one for each move. None of them moves anything in the checkout.
+
+```sh
+python3 factory/services/rehearse_move.py planning/briefs --rev REV
+python3 factory/services/rehearse_move.py planning/intake --rev REV
+python3 factory/services/rehearse_move.py briefs --rev REV
+```
+
+The first two move the files of `factory/briefs` that the [table](base/layout.py) sends there, each with the questions of any folder under
+`factory/`. They end with what the moved code still uses of the queue and the clients.
+
+The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Two copies of the code differ
+in two lines, the watched inbox and the folder of new definitions. They take turns as they would at the cutover and on the way back. It checks the
+private drafts in Git, manual and automatic drafts, stale previews, one decision for each approved revision, and whether maintenance and the queue
+restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. Give it a revision from before the cutover. The
+[tests](test_rehearse_planning.py) run the same steps in one process.
 
 #### Rehearse the engine move
 

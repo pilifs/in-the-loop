@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T14:04:35.592Z",
-  "duration_seconds": 926692,
+  "ended": "2027-01-01T17:26:53.421Z",
+  "duration_seconds": 938830,
   "stats": {
-    "turns": 146,
-    "api_calls": 4438,
-    "tool_calls": 6747,
-    "tool_errors": 83,
-    "compactions": 59,
+    "turns": 155,
+    "api_calls": 4672,
+    "tool_calls": 7040,
+    "tool_errors": 85,
+    "compactions": 61,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9188,
-      "output_tokens": 9752655,
-      "cache_read_input_tokens": 1505473320,
-      "cache_creation_input_tokens": 30372436
+      "input_tokens": 9702,
+      "output_tokens": 10103576,
+      "cache_read_input_tokens": 1578959243,
+      "cache_creation_input_tokens": 31815143
     }
   },
   "tools": {
-    "Bash": 6565,
+    "Bash": 6852,
     "Write": 53,
     "Read": 35,
-    "ToolSearch": 27,
+    "ToolSearch": 30,
     "Agent": 21,
-    "TaskStop": 17,
+    "TaskStop": 20,
     "WebSearch": 10,
     "SendMessage": 9,
     "ListAgents": 3,
@@ -922,24 +922,52 @@
     {
       "index": 59,
       "started": "2027-01-01T01:05:27.742Z",
-      "ended": "2027-01-01T14:04:35.592Z",
-      "turns": 0,
-      "api_calls": 17,
+      "ended": "2027-01-01T15:49:12.718Z",
+      "turns": 5,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 13950,
-        "cache_read_input_tokens": 1859502,
-        "cache_creation_input_tokens": 130611
+        "input_tokens": 244,
+        "output_tokens": 126903,
+        "cache_read_input_tokens": 32104365,
+        "cache_creation_input_tokens": 683717
       },
-      "peak_context_tokens": 152162
+      "peak_context_tokens": 566331
+    },
+    {
+      "index": 60,
+      "started": "2027-01-01T15:49:14.068Z",
+      "ended": "2027-01-01T16:31:49.484Z",
+      "turns": 2,
+      "api_calls": 94,
+      "usage": {
+        "input_tokens": 200,
+        "output_tokens": 162496,
+        "cache_read_input_tokens": 32085817,
+        "cache_creation_input_tokens": 544177
+      },
+      "peak_context_tokens": 565728
+    },
+    {
+      "index": 61,
+      "started": "2027-01-01T16:31:50.571Z",
+      "ended": "2027-01-01T17:26:53.421Z",
+      "turns": 2,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 104,
+        "output_tokens": 75472,
+        "cache_read_input_tokens": 11155243,
+        "cache_creation_input_tokens": 345424
+      },
+      "peak_context_tokens": 367159
     }
   ],
   "log": {
-    "sha256": "e61f74c9f83ef99a6b9cebf3ff02853af73f4e82cdb073b559b33d373764b948",
-    "bytes": 62636770,
-    "lines": 52282,
+    "sha256": "1034c944555f77542f41deefba04ec4c1747860aa280f2643d3d0f92796f627f",
+    "bytes": 65850800,
+    "lines": 54578,
     "gzip_bytes": null,
-    "cutId": "1242eb64cf41337f15772d0df8a822ac4669f2a822512743f22d8fe5b4b9fa63",
+    "cutId": "62c60af35c5d7b7d45021726acdb6fb03d324bfe06a76ae25890086f5c3a01e9",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3714,6 +3742,86 @@
       "summary": "Name landing's two submission links in the move test",
       "body": "The quick series df4b6f308b424807b73c2c783f14c4c2 on the previous revision failed in one place. The older move test now builds the landing modules with their calls of submission, and its area-order assertion did not expect those two links. Both are on the list of known links of the real tree, so the check was right and the expectation was not. The test now names exactly these two beside the planted one.\n\nThe caller check itself is unchanged. The new test of the hook and submission passed in that run, like the 34 other files and 277 saved cases. The corrected test has not run again. Its remaining assertions were compared with the functions' answers on a made-up tree in both layouts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e61f74c9f83ef99a6b9cebf3ff02853af73f4e82cdb073b559b33d373764b948"
+    },
+    {
+      "change_id": "ulzvrvxpzstlsztvzsrmzvkztvvztzpw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read accepted briefs at both places in the remaining readers",
+      "body": "Row B1.2 of the restructure plan. Jobs after a brief, the viewer and its refresh, the watcher's check, the operational follower, lint, the guide scan and the Java reports now know briefs/ and planning/. All but the Java reports ask the path rules that intake and delivery already use. The Java reader runs without Factory code, so it lists the two folders and a test compares them.\n\nA job after a brief reads each commit at the place where that commit keeps the brief, so a move keeps the source an earlier landing gave. A commit with two copies supplies nothing. The viewer shows a pinned copy or none, never a namesake, and refuses private notes and attachments at either place. The follower restarts when the path rules change.\n\nNew admissions, the one watched inbox, old records and the approval and publication rules are unchanged. The exclusions in ruff.toml wait for the cutover, because lint refuses a folder that does not exist.\n\nVerified with a new saved case, the quick tests of the six changed test files and the static checks. The quick series of everything this reaches follows on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ffeae86dad3bc25d542b76a301b5b96eb6d5d4e2747fb746f33d898761e6ee97"
+    },
+    {
+      "change_id": "oxrnusptrmzqnuortkurpwzppvqzrzzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a job waiting when a commit of its history can't be read",
+      "body": "A job after a brief looks through the history for the first delivered copy. If Git failed to list or show one commit, the search took the brief for absent there and could select a later commit, and so later code. Both reads now use the checked Git call, and a failure keeps the job waiting. sp-r found this in review. Two new trees in the saved case give the later commit on the earlier code and wait on this one.\n\nThe plan also says that a missing pin can leave the viewer's coverage partial or unavailable.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a"
+    },
+    {
+      "change_id": "vypmkznumzuslyowvvyklrkruwqqopry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the follower's test of accepted briefs within the quick limit",
+      "body": "The new test took 0.19 to 0.21 seconds because it made five full probes. Above 0.2 seconds the quick runs would soon leave it out. It now asks the inventory directly, takes 0.06 seconds, and also checks which folders are watched before and after the first brief appears.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025"
+    },
+    {
+      "change_id": "uxnzykqsswtrkptyntsnsukrrvltmrqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the engine at both places in replays and records",
+      "body": "The plan moves engine/ to core/engine/. This prepares the remaining readers and moves no folder (row C1.2.3, Q310). Replay with --code takes the engine's Python clients from each place where the requested revision has them. A regression record or strategy keeps the path it was written with, and lookup, guard checks, strategies and run results find its test where the inventory has it now. Eleven Python tests and tools of the engine work out their checkout for both places and never take one further up.\n\nTwo defects in replay --code are recorded and repaired. It left out the brief path cases of every revision, because the viewer's policy file was not copied. Five adapters replaced the requested code with the working tree's, so an earlier revision always seemed to agree. The runner now refuses an adapter that does that.\n\nVerified on a disposable move: all 533 links of records to tests and 167 strategies resolve in both trees, all saved cases agree with the code of each, and one client call is recorded once. Faults planted in the changed readers were noticed by the new tests or the new saved case. Changed test files passed in quick run 5f6e502c9a294c108128b9c0eb6fa93a. No slow suite and no release test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b"
+    },
+    {
+      "change_id": "qollqxpnyxnnpzltpwvwozmkukxyntop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the two records of replay --code",
+      "body": "Both records now point to the commit that repaired them. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0"
+    },
+    {
+      "change_id": "yxusxrnksqnmukotmrkpkxyrrrxswxoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Answer a replay of earlier code with that code only",
+      "body": "The copy of a requested revision loaded today's run_evidence, so the engine cases were answered by today's rules. The paths are now listed without an import. The runner also refuses a component whose module comes from another checkout. A case newer than the revision now differs honestly, because the revision lacks what it asks for.\n\nreview_order.py works out its checkout only when started as a program, since the guide lets people import a loose copy.\n\nVerified with sp-r's made-up revisions, a new test in a fresh process that notices the old import, and both trees of the disposable move, where all saved cases agree. Quick run 6baedd15b01a497c9fda8eaeabd67ed8 passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2"
+    },
+    {
+      "change_id": "wxkmlrwrntymrlqmlsvumuylktupokxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the review reader to the move of the engine",
+      "body": "The Java receipt inventory holds the path and bytes of review_order.py, and the quick series noticed the edit. The file is back to what the line has. Its one parent count and the inventory's new digest are now named for row C1.5, because the move changes both.\n\nQuick run e0e502f975ab4ddf841e443eb77caf0e on c70770b420e8 passed 349 of 350 files and failed in test_writer_receipts.py for this reason. Run c34a42b400e144ff9f72495e98deeff4 passes that file now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0"
+    },
+    {
+      "change_id": "trowknlwmtntullosruwrmxuprwnstsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record agent turn events from a launch, off by default",
+      "body": "The launchers can now write the events that explain an agent's turns for any client into the worktree's journal, beside today's record (row P4.2, Q304). ITL_AGENT_TURNS names the clients. Nothing sets it, and the clients never get it. Without it nothing is written, and with it the printed stream, the launcher's records and the costs are the same.\n\nAn attempt is reserved before its client starts, and a note stays until its end is recorded. If the host was killed or the journal failed, the next turn of the session adds the rest from the stream that the launcher kept, and a missed end is recorded as unknown. What can't be found again is marked as missing. Codex's compactions come from its own log. Claude Code's turn is recorded from the loop's stream, but only if ITL observed the same bytes. Its cost is the figure the loop already works out.\n\nTried with stand-ins and a throwaway journal of the installed program: two clients with a killed host, both offline workers with a failed command and a compaction, and Claude Code's route with a made-up program. Both offline rehearsals pass. Planted faults were noticed. Quick run 02168e744d45490695a381de680ae5b6 passed. No live client, slow suite or release test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "de9fe2c230b2aa23e5f3b6a84af250776801de93d53c6af91fd93e900cf25c13"
+    },
+    {
+      "change_id": "xlulynvswrrvrxxwqyyzvpxkmlmvsqko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a confirmed Claude turn until the journal has it",
+      "body": "After a failed write the next launch took a confirmed turn of Claude Code for a missed one. The note now holds its finished events, which contain no words of the stream. Today's confirmation reads the stream once and keeps none of it unless the events are wanted. If the loop starts Claude Code without an observer, it removes the switch from its environment.\n\nFound in review by sp-r. Quick run 4adc5602868443aa8d5f8da1073afa8b passed, and the trials with stand-ins gave the same answers again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ee118f1e7f07e98bd32e4d5ce12166ca5daa1093ac081267efb7c0ae07af19f"
+    },
+    {
+      "change_id": "kpskvznktvvrrrklqxwpzvmqlxqrlron",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse the planning moves and the way back",
+      "body": "Row B1.3 (Q311) is split by folder, and its first part rehearses each move by itself. Nothing moves, and the watched inbox, new admissions and approved records stay where they are.\n\nThe data rehearsal lets the code from before and after the cutover take turns on one made-up checkout, in processes of their own. It covers drafts that Git must not see, manual and automatic routing, stale previews, admissions cut off on either side, amendments, and the way back. The code rehearsal moves the four definition files and the three intake files one folder at a time. The table of moves and the test runner's list name these seven files.\n\nIt found steps for the operator, now in the plan. The inbox and the destination have to change in one commit, or old previews stay valid. Drafts have to be carried over by hand, and a name in both inboxes is compared first. Maintenance needs a fresh start if the way back is the exact code it had before.\n\nAll three rehearsals pass on 8f2ec164f8d7, also one after the other in a scratch repository. Seven planted faults in the intake were noticed. Review notes by sp-r led to five of the points. No slow suite, Rust test, live service or real inbox was used.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1034c944555f77542f41deefba04ec4c1747860aa280f2643d3d0f92796f627f"
     }
   ],
   "logs": {
@@ -5928,6 +6036,96 @@
       "lines": 52282,
       "gzip_bytes": null,
       "cutId": "1242eb64cf41337f15772d0df8a822ac4669f2a822512743f22d8fe5b4b9fa63",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ffeae86dad3bc25d542b76a301b5b96eb6d5d4e2747fb746f33d898761e6ee97": {
+      "url": null,
+      "bytes": 63251582,
+      "lines": 52717,
+      "gzip_bytes": null,
+      "cutId": "6c9857358ce92de9f1bc60e1dec4437800b19d624bea058e748e69b35c243fa5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a": {
+      "url": null,
+      "bytes": 63309259,
+      "lines": 52779,
+      "gzip_bytes": null,
+      "cutId": "0b669123f28823cebb7b937454f259473115ea84a1e0fbd5a38edf729317dfd1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025": {
+      "url": null,
+      "bytes": 63341858,
+      "lines": 52811,
+      "gzip_bytes": null,
+      "cutId": "2a6652552590c6064e2c7f117ecd2b398eb8fa7fe711d0ccf7a36f3e3fa452c6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b": {
+      "url": null,
+      "bytes": 64152322,
+      "lines": 53371,
+      "gzip_bytes": null,
+      "cutId": "a76e66e002bfdd0982096ae70bc8ab13045a08ec3bad1d7d56be5857189c8439",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0": {
+      "url": null,
+      "bytes": 64158492,
+      "lines": 53381,
+      "gzip_bytes": null,
+      "cutId": "4bbeeea611dfddef15c1002263caa8849d29be0517883c501125e31e5db87d80",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c5f2109e47c9857ae78bb2a44ec375f42f57f8cc13ff4ad5fc8c7cc392260ee2": {
+      "url": null,
+      "bytes": 64237530,
+      "lines": 53453,
+      "gzip_bytes": null,
+      "cutId": "3e4c5e7867bbc8961ccd605c2b00b0deae66e5f8f7866619e342363803496099",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0": {
+      "url": null,
+      "bytes": 64289007,
+      "lines": 53507,
+      "gzip_bytes": null,
+      "cutId": "c64a0fdb470c260d47abb390afcb445ea0acc7e9c9bba63dd87bd4733c4ebd4b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "de9fe2c230b2aa23e5f3b6a84af250776801de93d53c6af91fd93e900cf25c13": {
+      "url": null,
+      "bytes": 65093135,
+      "lines": 54005,
+      "gzip_bytes": null,
+      "cutId": "ed78fa7f45d54e2e3a7986b8e16be5cacd3377b17e7e7932e4c297a82dd93850",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1ee118f1e7f07e98bd32e4d5ce12166ca5daa1093ac081267efb7c0ae07af19f": {
+      "url": null,
+      "bytes": 65151298,
+      "lines": 54061,
+      "gzip_bytes": null,
+      "cutId": "c3d51a8bad1958cde3ad2d11c81b58f36c668dc32c20ea25c585b4ceffe25a49",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1034c944555f77542f41deefba04ec4c1747860aa280f2643d3d0f92796f627f": {
+      "url": null,
+      "bytes": 65850800,
+      "lines": 54578,
+      "gzip_bytes": null,
+      "cutId": "62c60af35c5d7b7d45021726acdb6fb03d324bfe06a76ae25890086f5c3a01e9",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

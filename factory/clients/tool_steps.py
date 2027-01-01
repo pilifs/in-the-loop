@@ -10,6 +10,21 @@ AGY_TOOLS = {
     "edit_file": "file_change", "replace_file_content": "file_change",
     "multi_replace_file_content": "file_change", "write_file": "file_change", "write_to_file": "file_change",
 }
+# As the foreground recorder names them (engine/cli/src/events/claude.rs). A name that isn't here may say something itself.
+CLAUDE_TOOLS = {
+    "Bash": "command_execution", "Read": "file_read", "Grep": "file_search", "Glob": "file_search",
+    **dict.fromkeys(("Edit", "Write", "MultiEdit", "NotebookEdit"), "file_change"), "Agent": "agent_call", "Task": "agent_call",
+    "WebSearch": "web_search", "WebFetch": "web_fetch", "ToolSearch": "tool_search",
+}
+
+
+def claude_tool(name, given):
+    """A tool of Claude Code under the name that the records use."""
+    if name in ("Bash", "Task", "Agent") and isinstance(given, dict) and given.get("run_in_background") is True:
+        return "background_dispatch"
+    if isinstance(name, str) and name.startswith("mcp__"):
+        return "mcp_tool_call"
+    return CLAUDE_TOOLS.get(name, "tool") if isinstance(name, str) else "tool"
 
 
 def agy_step(step):

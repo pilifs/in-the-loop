@@ -57,7 +57,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import cost_observations
 from factory.base import person
 import quick_tests
@@ -213,6 +213,10 @@ def watch(argv, out_dir=None):
 def _module_for(path):
     """The directory to put on sys.path and the module name, as `python3 FILE` or `unittest discover -t` would."""
     path = path.resolve()
+    if path.parent.parts[-2:] == ("build", "checks"):
+        # Its neighbours go by the bare names that lib/tools keeps. On the search path this folder would load them a second time.
+        top = path.parents[2]
+        return top, top / "lib/tools", "build.checks." + path.stem
     parts, top = [path.stem], path.parent
     while (top / "__init__.py").exists():
         parts.insert(0, top.name)
@@ -512,8 +516,7 @@ def _listed(rows, previous, listed):
         return
     before = {(r["file"], r["name"]): r for r in previous}
     for r in rows:
-        key = (r["file"], r["name"])
-        old = before.get(key, {})
+        old = next((before[at, r["name"]] for at in run_evidence.recorded_places(r["file"]) if (at, r["name"]) in before), {})
         named = f"{r['file']}::{r['name']}" in listed
         unlisted = []
         if r.get("retier") == "pending" and PROOF_CALLS.keys() & set(r["calls"]):
@@ -530,7 +533,7 @@ def _listed(rows, previous, listed):
 def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, listed=(), *, timings=None):
     """costs.json's content, from the tests' sources, past sessions' logs and past jobs: nothing is run. PREVIOUS is
     the inventory it replaces, whose `retier: pending` and `proxy: none yet` lists only LISTED tests may join."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
     import cost_inventory as ci
     rust_tests = ci.rust_tests(root)
     py_tests = ci.python_tests(root)
@@ -906,7 +909,7 @@ def _shown(argv, env):
 
 # What makes `cargo test` worth running: lib/ but its Python tools and pages, and the two Python files tests/tiers.rs
 # reads for its lint.
-RUST_INPUTS = re.compile(r"^lib/(?!tools/|README\.md$|.*\.md$)|^lib/tools/(test_costs|cost_tier)\.py$")
+RUST_INPUTS = re.compile(r"^lib/(?!tools/|README\.md$|.*\.md$)|^(lib/tools|build/checks)/(test_costs|cost_tier)\.py$")
 SKIP_DIRS = {".git", ".jj", "target", "node_modules", "__pycache__", ".state"}
 # Files a test is not taken to read by naming them: records and generated files that every few modules name (the
 # trace index, the decision records, job results, the findings), and the test inventory, which every test file names
@@ -915,7 +918,7 @@ NOT_BY_NAME = re.compile(r"^(llm-dlc/traces/|llm-dlc/index\.json$|llm-dlc/README
                          r"verification/jobs/|verification/findings\.md$|lib/tests/costs\.json$|examples/index\.json$|"
                          r"examples/README\.md$)")
 INVENTORY_PATH = "lib/tests/costs.json"
-TIERS_READS = re.compile(r"lib/tools/(test_costs|cost_tier)\.py")
+TIERS_READS = re.compile(r"(?:lib/tools|build/checks)/(test_costs|cost_tier)\.py")
 # A case's own folder (the Proof Workflow's cases, one a pull request): its path, and its repository. What is in it
 # is the case's alone, whatever its name: the shared tools find it by its path.
 CASE_LOCAL = re.compile(r"^(verification/projects/([^/]+/[^/]+)/[^/]+)/")
@@ -1314,7 +1317,7 @@ def importers(changed, files, direct):
 
 def unregistered_suite(root, rel):
     # test_costs.py is the CLI itself. A new test (including one that fails to import) still runs before estimate.
-    return rel != "lib/tools/test_costs.py" and Path(rel).match("test_*.py") and (root/rel).is_file()
+    return rel not in run_evidence.recorded_places("lib/tools/test_costs.py") and Path(rel).match("test_*.py") and (root/rel).is_file()
 
 
 @functools.lru_cache(maxsize=2)  # one test's own strings and its whole text, asked for once per changed guide
@@ -1802,7 +1805,7 @@ def run_tier(
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.
         problems = quick_tests.TimingProblems()
-        known = quick_tests.times(problems=problems)
+        known = quick_tests.times(problems=problems, root=Path(root))
         whole = quick_tests.automatic_whole(files) if quick_only else None
         if no_slow_exceptions:
             whole = set()
@@ -1811,7 +1814,7 @@ def run_tier(
         if not stop:
             try:
                 selection = {}
-                once = quick_tests.quick_once(problems=problems) if here and changed else {}
+                once = quick_tests.quick_once(problems=problems, root=Path(root)) if here and changed else {}
                 runs, _, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
                                                   once, record=(registered, selection), filtered=filtered)
                 selection["request"] = quick_tests.request(problems, parents, files, only, tests, quick_only,
@@ -1840,7 +1843,7 @@ def run_tier(
         if again:
             print("  usually left out, now measured again: " + ", ".join(again))
     else:
-        known = quick_tests.times() if here else {}
+        known = quick_tests.times(root=Path(root)) if here else {}
     # The replays run beside the tests, or for a change of theirs alone.
     guards = linked_guards(Path(root).resolve(), changed, doc, reached, runs, replay_selected and bool(runs or replay_only)) if changed else None
 
@@ -2099,7 +2102,7 @@ def lint(path=INVENTORY, root=ROOT, only=None):
     - no test outside the proof tier calls JBMC or TLC, except the inventory's `retier: pending` tests;
     - every test's tier tag (`tool_tier!`, `@cost`) is the one its row asks for;
     - no row joined the `retier: pending` or `proxy: none yet` list without a person (`unlisted`)."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
     import cost_inventory as ci
     doc = json.loads(Path(path).read_text())
     problems = []
@@ -2115,7 +2118,7 @@ def tag(files, path=INVENTORY, root=ROOT):
     test. In Rust the first statement: `tool_tier!()` for the tool tier, `tool_tier!(pending)` for `retier: pending`,
     none for an ignored test. In Python the decorator: `@cost("tool")`, `@cost("pending")`, or `@cost("proof")` for a
     test the default run already skips, with the import of `cost` while one is left. Returns {file: tests changed}."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
     import cost_inventory as ci
     doc = json.loads(Path(path).read_text())
     rows = {}
@@ -2338,7 +2341,7 @@ def main(argv=None):
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
                             changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files,
                             quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions)
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
         if (os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"

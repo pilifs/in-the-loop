@@ -7,6 +7,7 @@ import re
 
 import guard_links
 from factory.briefs import regression_record
+from run_evidence import recorded_path, recorded_places
 
 FOLDER = "llm-dlc/regressions/strategies"
 REQUIRED = {
@@ -71,7 +72,7 @@ def affected(root, changed):
     if any(f.startswith(("llm-dlc/regressions/", "replays/")) or f.endswith(".rs")
            or Path(f).match("test_*.py") or f == "lib/tests/costs.json" for f in changed):
         return True
-    paths = set(changed)
+    paths = {place for path in changed for place in recorded_places(path)}
     return any(c["rule"].partition("::")[0] in paths for group in _declarations(root)
                for c in _expand(group) if c["strategy"] == "replay")
 
@@ -120,6 +121,7 @@ def catalog(root, records, inventory=None):
                     if (item["origin"] == "synthetic") != item["selector"].split(":", 2)[2].startswith("made-up/"):
                         raise ValueError("origin disagrees with the saved case")
                     file, _, symbol = item["rule"].partition("::")
+                    file = recorded_path(root, file)
                     path = root / file
                     if (not re.fullmatch(r"[\w/-]+\.py", file) or path.resolve() != path
                             or not path.is_relative_to(root) or not path.is_file()):
@@ -154,7 +156,8 @@ def catalog(root, records, inventory=None):
         group = groups.get(record["strategy"]) if _text(record["strategy"]) else None
         if group is None:
             raise ValueError(f"{record['id']} · missing strategy")
-        targets = {c["selector"] for c in group["claims"]} | {c["file"] for c in group["claims"] if c["tier"] == "replay"}
+        targets = {place for c in group["claims"] for place in recorded_places(c["selector"])}
+        targets |= {c["file"] for c in group["claims"] if c["tier"] == "replay"}
         if any(g["selector"] not in targets for g in record.get("guards", [])):
             raise ValueError(f"{record['id']} · guard missing from strategy")
     return groups
@@ -163,7 +166,7 @@ def catalog(root, records, inventory=None):
 def matches(group, scope):
     if not scope or scope == group["id"]:
         return True
-    return any(p == scope or p.startswith(scope + "/") for p in [*group["paths"],
+    return any(p == place or p.startswith(place + "/") for place in recorded_places(scope) for p in [*group["paths"],
                *(s for c in group["claims"] for s in (c["selector"], c["file"], c.get("target", "")))])
 
 

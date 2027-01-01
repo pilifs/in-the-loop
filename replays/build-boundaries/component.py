@@ -19,13 +19,29 @@ def host(files):
     def read(path):
         return files[path].encode() if path in files else None
     try:
-        bundle = [name for name in dispatch_bundle.members(read) if "engine/" in name]
+        bundle = list(dispatch_bundle.members(read, [name for name in dispatch_bundle.MODULES if name.startswith("engine/")]))
     except ValueError as exc:
         bundle = f"refused: {exc}"
     return {"bundle": bundle, "records": "events" not in managed_recording.missing_tools(lambda path: read(path) or b"")}
 
 
+def service(files):
+    """What the follower must read and what a bundle of the same modules takes along, for one made-up set of old names."""
+    forwards = {path: target for path, target in files.items() if target}
+    def read(path):
+        return None if path not in files else f'"""Moved to {files[path]}."""'.encode() if files[path] else b""
+    def said(ask):
+        try:
+            return sorted(ask())
+        except (FileNotFoundError, ValueError) as exc:
+            return f"refused: {exc}"
+    return {"needs": said(lambda: revision.behind(forwards, packages=forwards)),
+            "bundle": said(lambda: dispatch_bundle.members(read, [path.removesuffix(".py") for path in files if path.startswith("factory/")]))}
+
+
 def answer(given):
+    if "servicePlaces" in given:
+        return {name: service(files) for name, files in given["servicePlaces"].items()}
     if "engineHost" in given:
         return {"restartsOver": list(revision.both(given["watched"])),
                 "trees": {name: host(files) for name, files in given["engineHost"].items()}}

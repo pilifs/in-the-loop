@@ -2,7 +2,7 @@
 
 [Check what ITL missed](evidence-coverage.md) with an independent call roster, private snapshots and incremental tags.
 
-[Start with a session](../engine/cli/README.md#reopen-a-session) to try recording, file handoffs and bounded commit links without the factory.
+[Start with a session](../core/engine/cli/README.md#reopen-a-session) to try recording, file handoffs and bounded commit links without the factory.
 The next example needs a trusted checkout, Linux, Git, Rust 1.89+, Python with the repository's dependencies including cryptography, and no service.
 It creates its own Git repository, agent state, runner, writer and local release destination. Keep the whole directory private.
 
@@ -10,8 +10,8 @@ It creates its own Git repository, agent state, runner, writer and local release
 export TMPDIR="$HOME/.cache/in-the-loop"
 mkdir -p "$TMPDIR"
 lab=$(mktemp -d)
-cargo build --locked --manifest-path engine/Cargo.toml -p itl
-itl="$PWD/engine/target/debug/itl"
+cargo build --locked --manifest-path core/engine/Cargo.toml -p itl
+itl="$PWD/core/engine/target/debug/itl"
 python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 "$itl" sessions --offline "$copy"
@@ -78,12 +78,12 @@ To trace the accepted review backwards, set `review` to the **Accepted review
 in ITL** ID. Run `"$itl" events --from "$review" --kind ClaimReviewed --offline "$copy"`
 to see the six side judgments used for that review.
 
-For a script, start with [`history.sessions(offline=copy)`](../engine/python/events.md#find-a-recorded-session).
+For a script, start with [`history.sessions(offline=copy)`](../core/engine/python/events.md#find-a-recorded-session).
 The demo uses the session's linked commit to open the submitting step.
 At the submission head the session is present with no links yet.
 The demo calls `history.contributions(commit, tools=True, offline=copy, at=index["head"])`
 and checks the tool's start and finish IDs against the factory turn.
-The [commit report](../engine/cli/README.md#check-the-tools-behind-a-commit)
+The [commit report](../core/engine/cli/README.md#check-the-tools-behind-a-commit)
 reads all contributing steps together. Codex and agy use the client adapter. Claude
 Code uses the stdout stream confirmed by the loop.
 
@@ -143,7 +143,7 @@ python3 -I llm-dlc/tools/factory_events.py --itl "$itl" claims bytes --offline "
 ```
 
 First the claim stands alone. Then the attempts appear. Finally the reader can
-show the parent and fix judgments. The demo [resumes its view](../engine/python/events.md#resume-a-projection)
+show the parent and fix judgments. The demo [resumes its view](../core/engine/python/events.md#resume-a-projection)
 after registration and again after the local count job. To see the intervening
 appends one by one, run
 `"$itl" events changes --stream --groups 1 --offline "$copy" --after "$registration" --at "$execution"`.
@@ -156,7 +156,7 @@ describe much earlier work.
 
 Set `commit` to the **Submission commit** printed by the demo and
 `pending` to the [pending review head](#reopen-a-pending-review). The
-[commit report](../engine/cli/README.md#read-commit-links-in-a-program) and
+[commit report](../core/engine/cli/README.md#read-commit-links-in-a-program) and
 factory report can open the same work without a checkout.
 
 ```sh
@@ -178,7 +178,7 @@ To go back from **PlanChecked**, use its event ID in
 `"$itl" events inputs ID --offline "$copy" --at "$(cat "$lab/run/heads/submission")"`.
 The first and third references open the registration and the context
 selection. The middle one names the invocation and its local session.
-The [Python example](../engine/python/events.md#follow-mixed-event-inputs)
+The [Python example](../core/engine/python/events.md#follow-mixed-event-inputs)
 uses those types to open the application records together.
 
 At the pending head the client has submitted work and the writer has two open
@@ -212,22 +212,22 @@ Only the count job has a recorded request from this client.
 
 ## Connect another program
 
-[Export the Python client and try the word count](../engine/python/events.md).
-Use `append` for historical input. Use `emit` or [`emit_many`](../engine/python/events.md#react-to-a-group-of-changes)
+[Export the Python client and try the word count](../core/engine/python/events.md).
+Use `append` for historical input. Use `emit` or [`emit_many`](../core/engine/python/events.md#react-to-a-group-of-changes)
 for live observations in an explicitly configured application.
 [The progress handler](tools/writer_events.py) subscribes to one version of a delivery snapshot.
 The application chooses the destination. A consumer can be removed without losing the history.
-The demo [checks the recorded reaction](../engine/python/events.md#check-a-reaction-without-running-it)
+The demo [checks the recorded reaction](../core/engine/python/events.md#check-a-reaction-without-running-it)
 using the ID returned by the live writer scan and the name `consumer-progress`.
 With `backlog=True` the progress handler installs a
-[follow-up](../engine/python/events.md#run-a-step-after-a-successful-handler).
+[follow-up](../core/engine/python/events.md#run-a-step-after-a-successful-handler).
 `consumer-backlog` checks the file digest and cutoff from the completed refresh.
 Open the last result with `itl events inspect ID --offline COPY` to see pending
 delivery counts. The demo deletes the file and reads both outcomes offline
 before rebuilding the view. Reading either result leaves pending work untouched.
 
 A recorded agent needs no prefix for this repository's tools. `pipeline.py`, `sync.py commit`, `brief_queue.py intake`,
-`project_plan.py`, `merge_discovery.py` and `test_costs.py` ask [`itl agents session`](../engine/cli/README.md#what-an-agent-runs)
+`project_plan.py`, `merge_discovery.py` and `test_costs.py` ask [`itl agents session`](../core/engine/cli/README.md#what-an-agent-runs)
 as they start. Automatic recording requires `itl agents on` here and an installed `itl` on an absolute search path
 outside the checkout. If it returns a session ID, `itl show SESSION` lists the observations. An explicit recorder
 keeps its settings. Automatic discovery skips opted-out sessions and isolated tests.
@@ -263,7 +263,7 @@ drops the inherited context so its jobs cannot be assigned to the parent turn.
 A warning can mean an event was saved and the reply was lost. Check the
 history before trying to fill a gap. Recover durable records with the relevant
 import command. Never repeat a client turn, job or commit to recover a missed
-observation. See [how to set a timeout for your own observer](../engine/python/events.md#limit-how-long-an-observer-waits).
+observation. See [how to set a timeout for your own observer](../core/engine/python/events.md#limit-how-long-an-observer-waits).
 
 ### When the command works in a different checkout
 
@@ -272,7 +272,7 @@ using `agent_client.py run --cwd DIR`, change to `DIR` first and pass absolute
 paths to the executable and script. This keeps the session, plan checks and
 job requests together. An invocation ID alone can occur in several histories.
 
-The current wrapper supplies the [exact start revision](../engine/python/events.md#connect-a-command-to-its-session).
+The current wrapper supplies the [exact start revision](../core/engine/python/events.md#connect-a-command-to-its-session).
 If that launch is absent from the target journal, the factory warns and saves
 the local observation there without the inherited invocation or context.
 Look for `LaunchUnconfirmed` with `itl events --from ID` on a submission,
@@ -361,7 +361,7 @@ zero selections also warrants investigation.
 
 In optional mode, if that initial observation fails, the controller reports a gap and continues
 without wrapping the client. Once enabled, the loop uses
-[`itl run --events-if-available`](../engine/cli/README.md#record-a-domain-event)
+[`itl run --events-if-available`](../core/engine/cli/README.md#record-a-domain-event)
 for each Codex, Claude Code or agy text turn, including the summary. It checks
 for support before each turn. A missing or older recorder leaves the client
 unwrapped. If the journal is busy or the start cannot be confirmed, the
@@ -574,7 +574,7 @@ Shell status is separate from the reported outcome. For example, a zero
 status can accompany a failed turn.
 
 A conflicting session, missing copy or [stream outside the recorder's
-limits](../engine/cli/README.md#record-tools-while-a-command-runs) leaves
+limits](../core/engine/cli/README.md#record-tools-while-a-command-runs) leaves
 the selection and any job requests visible. The factory has no confirmed
 binding for a capture. A later declared import cannot supply one.
 The ordinary loop still checks the client result independently.
@@ -586,8 +586,8 @@ Plain `itl run -- codex` continues to record process metadata alone.
 
 Use `"$itl" show --tools --offline "$copy"` to open the tool activity alongside
 the local invocation and links to its events. Follow the command's finish
-to see its exit and recorded start. Outside the factory, [`itl run --tools`](../engine/cli/README.md#record-tools-while-a-command-runs)
-observes a command's JSON stdout. The [standalone importer](../engine/cli/README.md#follow-the-tools-in-a-codex-turn)
+to see its exit and recorded start. Outside the factory, [`itl run --tools`](../core/engine/cli/README.md#record-tools-while-a-command-runs)
+observes a command's JSON stdout. The [standalone importer](../core/engine/cli/README.md#follow-the-tools-in-a-codex-turn)
 reads a declared recording.
 Only the factory observer records context selection, supply and binding here.
 
@@ -612,7 +612,7 @@ no journal access. These observations cannot authorize a job, a capture or a con
 The offline `workspace-write` policy means only the disposable `work/` directory
 in the fixture workspace. The checkout and its journal stay outside that grant.
 
-For [OpenCode and Pi action evidence](../engine/cli/README.md#trace-an-opencode-or-pi-action),
+For [OpenCode and Pi action evidence](../core/engine/cli/README.md#trace-an-opencode-or-pi-action),
 the host records a running cut per command and verifies the terminal prompt before
 acknowledging the export. A guarded append can record a `WorkerJobObserved`
 receipt only for a new submission and its resolved job under the exact open tool.
@@ -929,7 +929,7 @@ adds the missing links as separate observations. Follow the **caller** ID there.
 For histories from earlier imports, `import-java` and `import-job` preserve
 the requests a collector cited at the time. A Java import also preserves
 earlier setup, execution and review citations. These checks use
-`events lookup` only after a [conflict](../engine/python/events.md#check-a-conflicting-import).
+`events lookup` only after a [conflict](../core/engine/python/events.md#check-a-conflicting-import).
 Use a current CLI. A different result under the same key still stops the
 import. On exit 5, compare the incoming keys and use the printed
 `itl events inspect ID` command in the same worktree to check for a prior
@@ -979,7 +979,7 @@ review catalog. Recover a missed observation by importing a verified export. The
 identify the original caller. Import and historical status leave the source and
 admission gate alone.
 
-Long scans use [ordered batches](../engine/python/events.md#import-a-long-history).
+Long scans use [ordered batches](../core/engine/python/events.md#import-a-long-history).
 You may see individual receipts before the status advances. Retry the same export
 after an interruption. Only the final `DiscoveryObserved` marks a complete scan.
 Its ID still identifies the full receipt order. New scans with at least 64 receipts
@@ -1203,7 +1203,7 @@ in_demo_worktree python3 -I "$factory" --itl "$itl" briefs maintenance-operation
 The first commit shows the decision. The second also shows domain, review and final starts.
 The historical journal does not supply the confirmation receipt. The report leaves that field empty.
 Use `briefs --json` to see the starts in each cut and the settings actually recorded at launch.
-`--rev` reads `briefs/accepted/NAME.md` and the per-file journal in a local Git commit.
+`--rev` reads `briefs/accepted/NAME.md` or `planning/accepted/NAME.md` and the per-file journal in a local Git commit.
 A trusted `--receipt` supplies its own copy path. Both use the checkout containing the script
 unless you supply `--root`. Neither reads live queue state or starts a run.
 

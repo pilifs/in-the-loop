@@ -45,7 +45,8 @@ def price_of(path, prices=None):
 class Resolving(unittest.TestCase):
     def test_the_test_runner_guards_every_client_that_can_be_started_live(self):
         # lib/tools/test_costs.py puts these first on each test's PATH. A guard's name also empties AGENT_CLIENT_NAME there.
-        guards = {p.name for p in (TOOLS.parents[1] / "lib/tools/test_guards").iterdir() if p.is_file() and os.access(p, os.X_OK)}
+        from test_costs import GUARDS
+        guards = {p.name for p in GUARDS.iterdir() if p.is_file() and os.access(p, os.X_OK)}
         self.assertEqual(set(agent_client.CLIENTS) - guards, set(), "give the new client a guard, a copy of the others")
 
     """Which model a client runs for the model a brief names."""
@@ -1061,6 +1062,7 @@ class TheBinding(unittest.TestCase):
         for name in ("FEATURE_LOOP_REQUIRE_RESUME", "AGENT_CLIENT_CODEX", "AGENT_CLIENT_AGY"):
             os.environ.pop(name, None)
         self.popen = self.enterContext(mock.patch.object(agent_client.subprocess, "Popen", side_effect=AssertionError("a client was started")))
+        self.enterContext(mock.patch.object(agent_client, "in_sight", return_value=None))  # it looks at every process here
         self.session = str(uuid.uuid4())
         self.path = self.cwd / "state" / f"{self.session}.json"
         self.path.parent.mkdir()
@@ -1134,9 +1136,10 @@ class TheBinding(unittest.TestCase):
     # guards: esc-8fb31e026f804e918f05b18816822b1a
     def test_a_missed_end_is_recorded_once_and_without_a_launch(self):
         for client in ("codex", "agy"):
-            for theirs in (self.ended, {**self.me, "boot": "earlier"}, None):  # None: killed just before the launch
-                with self.subTest(client, theirs=theirs):
-                    self.bound(client, pending=dict(host=self.ended, client=theirs))
+            before = {**self.me, "boot": "earlier"}  # no process outlives a restart of the machine, also none that nobody noted
+            for host, theirs in ((self.ended, self.ended), (self.ended, before), (before, "starting"), (before, None)):
+                with self.subTest(client, host=host, theirs=theirs):
+                    self.bound(client, pending=dict(host=host, client=theirs))
                     code, out, err = self.ask("reconcile", client)
                     self.assertEqual((code, json.loads(out)), (0, dict(client=client, session=self.session, thread="t", status="ready", recovered=True)))
                     self.assertIn("the end of turn 2", err)
@@ -1159,9 +1162,114 @@ class TheBinding(unittest.TestCase):
                 code, _, err = self.ask("run", client)
                 self.assertEqual(code, 2)
                 self.assertIn("could not start", err)
-                self.assertEqual((self.marks[-1]["pending"], self.marks[-1]["attempts"]), (dict(host=self.me, client=None), 3))
+                self.assertEqual((self.marks[-1]["pending"], self.marks[-1]["attempts"]), (dict(host=self.me, client="starting"), 3))
                 self.assertEqual(self.ask("exists", client)[0], 0)
                 self.assertNotIn("pending", json.loads(self.path.read_text()))
+
+    def killed(self, step):
+        """Patches that end the launcher at STEP, as a kill would: nothing that it would do afterwards happens. Its own process
+        is one that has ended, and a client counts in `clients` once the system was asked for it."""
+        class Killed(BaseException):
+            pass
+
+        def popen(argv, **__):
+            if Path(argv[0]).name not in ("codex", "agy"):  # a helper that is asked on the way to a launch
+                raise FileNotFoundError(2, "No such file")
+            if step == "marked":
+                raise Killed
+            self.clients += 1
+            if step == "started":
+                raise Killed
+            return mock.Mock(pid=os.getpid())
+
+        def identity(pid=None):
+            if pid and step == "looked up":
+                raise Killed
+            return self.ended
+        real = os.replace
+
+        def replace(source, target):
+            if step == "half noted" and self.clients:
+                raise Killed
+            real(source, target)
+        self.popen.side_effect = popen
+        return Killed, (mock.patch.object(agent_client.processes, "identity", identity), mock.patch.object(agent_client.os, "replace", replace))
+
+    def killed_at_each_step(self, first):
+        for client in ("codex", "agy"):
+            for step in ("marked", "started", "looked up", "half noted"):
+                with self.subTest(client, step=step), contextlib.ExitStack() as patched:
+                    self.session, self.clients = str(uuid.uuid4()), 0
+                    self.path = self.path.with_name(f"{self.session}.json")
+                    if not first:
+                        self.bound(client)
+                    stop, patches = self.killed(step)
+                    for patch in patches:
+                        patched.enter_context(patch)
+                    with self.assertRaises(stop):
+                        self.ask("run", client)
+                    patched.close()
+                    mark = agent_client.first_turn(self.session, self.cwd) if first else self.path
+                    kept, clients = mark.read_bytes(), self.clients
+                    self.assertEqual(json.loads(kept)["pending"], dict(host=self.ended, client="starting"))
+                    for command in ("run", "reconcile", *(["exists"] if first else ["compact"] if client == "codex" else []), "run"):
+                        code, out, err = self.ask(command, client)
+                        self.assertEqual((code, out, mark.read_bytes(), self.clients), (2, "", kept, clients))
+                        self.assertIn("nobody noted whether that client runs", err)
+                        self.assertIn(f"reconcile --client {client} --session {self.session} --no-client-runs", err)
+
+    # guards: esc-64b3da3c19ee40e2b984b3e2185ec8f2
+    def test_a_launcher_killed_while_it_starts_the_client_holds_a_first_turn(self):
+        self.killed_at_each_step(first=True)
+
+    # guards: esc-64b3da3c19ee40e2b984b3e2185ec8f2
+    def test_a_launcher_killed_while_it_starts_the_client_holds_a_later_turn(self):
+        self.killed_at_each_step(first=False)
+
+    # guards: esc-64b3da3c19ee40e2b984b3e2185ec8f2
+    def test_only_a_person_who_looked_settles_a_start_that_nobody_saw(self):
+        for client in ("codex", "agy"):
+            for first in (True, False):
+                for theirs in ("starting", None):  # None: a mark from before 2027-01-01
+                    with self.subTest(client, first=first, theirs=theirs):
+                        def mark(host):
+                            if first:
+                                return self.lost(client, pending=dict(host=host, client=theirs))
+                            agent_client.first_turn(self.session, self.cwd).unlink(missing_ok=True)
+                            self.bound(client, pending=dict(host=host, client=theirs))
+                            return self.path
+                        path = mark(self.me)
+                        self.assertIn("its host, process", self.ask("reconcile", client, "--no-client-runs")[2])
+                        path = mark(self.ended)
+                        kept = path.read_bytes()
+                        code, out, err = self.ask("reconcile", client)
+                        self.assertEqual((code, out, path.read_bytes()), (2, "", kept))
+                        with mock.patch.object(agent_client, "in_sight", return_value=77):
+                            code, out, err = self.ask("reconcile", client, "--no-client-runs")
+                        self.assertEqual((code, out, path.read_bytes()), (2, "", kept))
+                        self.assertIn("Process 77 was started for it", err)
+                        code, out, err = self.ask("reconcile", client, "--no-client-runs")
+                        self.assertEqual((code, json.loads(out)["status"], json.loads(out)["recovered"]), (0, "absent" if first else "ready", True))
+                        self.assertIn("was missed", err)
+                        with self.assertRaisesRegex(AssertionError, "a client was started"):  # and only now may a turn start
+                            self.ask("run", client)
+        for theirs, why in ((self.me, "its client, process"), ("ended", "is damaged")):  # neither is a matter of anybody's word
+            self.bound(pending=dict(host=self.ended, client=theirs))
+            self.assertIn(why, self.ask("reconcile", "codex", "--no-client-runs")[2])
+
+    def test_a_client_that_cannot_be_given_its_text_leaves_nothing_behind(self):
+        for error in (ValueError("embedded null byte"), OSError(7, "Argument list too long")):
+            def popen(argv, error=error, **__):
+                raise error if Path(argv[0]).name in ("codex", "agy") else FileNotFoundError(2, "No such file")
+            self.popen.side_effect = popen
+            for client in ("codex", "agy"):
+                with self.subTest(client, error=error):
+                    self.path.unlink(missing_ok=True)
+                    self.assertRegex(self.ask("run", client)[2], "could not start .*(null byte|too long)")
+                    self.assertEqual(self.ask("exists", client)[0], 1)
+                    self.bound(client)
+                    self.assertRegex(self.ask("run", client)[2], "could not start .*(null byte|too long)")
+                    self.assertNotIn("pending", json.loads(self.path.read_text()))
 
     def lost(self, client="codex", said="", **fields):
         """A first turn whose host was killed before its thread was bound. SAID is what the client had sent."""
@@ -1177,8 +1285,8 @@ class TheBinding(unittest.TestCase):
     # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
     def test_a_lost_first_turn_holds_its_session_until_it_is_reconciled(self):
         for client in ("codex", "agy"):
-            for pending, why in ((dict(host=self.ended, client=self.me), "its client, process"), (dict(host=self.me, client=None), "its host, process"),
-                                 (dict(host=self.ended, client=self.ended), "reconcile --client"), (dict(host=self.ended, client=None), "reconcile --client")):
+            for pending, why in ((dict(host=self.ended, client=self.me), "its client, process"), (dict(host=self.me, client="starting"), "its host, process"),
+                                 (dict(host=self.ended, client=self.ended), "reconcile --client"), (dict(host={**self.me, "boot": "earlier"}, client="starting"), "reconcile --client")):
                 first = self.lost(client, pending=pending)
                 kept = first.read_bytes()
                 for command in ("run", "exists"):
@@ -1269,7 +1377,7 @@ class TheBinding(unittest.TestCase):
         for client in ("codex", "agy"):
             with self.subTest(client):
                 self.assertIn("could not start", self.ask("run", client)[2])
-                self.assertEqual((seen[-2]["client"], seen[-2]["pending"], seen[-2]["attempts"]), (client, dict(host=self.me, client=None), 1))
+                self.assertEqual((seen[-2]["client"], seen[-2]["pending"], seen[-2]["attempts"]), (client, dict(host=self.me, client="starting"), 1))
                 self.assertEqual(seen[-1][0], 2)
                 self.assertIn("another first turn", seen[-1][2])
                 self.assertEqual(self.ask("exists", client)[0], 1, "a client that could not start leaves nothing behind")
@@ -1281,6 +1389,10 @@ class TheBinding(unittest.TestCase):
                           ({**self.me, "pid": 2**22 + 1}, True), ({}, False), ({**self.me, "pid": "?"}, False)):
             with self.subTest(who):
                 self.assertIs(processes.gone(who), gone)
+        for who, again in ((self.me, False), (self.ended, False), ({**self.me, "boot": "earlier"}, True), ({"pid": 1}, False), (None, False),
+                           ({**self.me, "host": "another", "boot": "earlier"}, False), ({**self.me, "boot": ""}, False)):
+            with self.subTest(restarted=who):
+                self.assertIs(processes.restarted(who), again)
 
 
 class AfterATurn(Fixture):

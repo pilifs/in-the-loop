@@ -15,7 +15,7 @@ def readers_digest():
              *(tools / name for name in (
                  "viewer_export/disclosure.py", "viewer_export/coverage_policy.py", "../site/policy.json", "../../factory/briefs/viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
-                 "viewer_invalidations.py",
+                 "viewer_invalidations.py", "../../factory/base/brief_paths.py", "../../factory/base/layout.py",
                  "review_findings.py", "finding_confirmation.py", "finding_reports.py", "finding_decisions.py",
                  "viewer_export/finding_records.py",
                  "brief_lifecycle.py", *(f"../../factory/briefs/{name}.py" for name in ("brief_artifacts", "queue_state", "queue_order", "queue_history")),

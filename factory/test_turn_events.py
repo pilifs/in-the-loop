@@ -46,7 +46,7 @@ class Decoding(unittest.TestCase):
             rows = []
             for attempt in json.loads((ROOT / f"replays/agent-turns/made-up-{client}.json").read_text())["input"]["attempts"]:
                 rows += decode(client, attempt["lines"], end=attempt["end"], usd=attempt["usd"], **attempt["about"])
-            saved, gaps = itl_turns.load((ROOT / f"engine/python/turns/{client}.jsonl").read_text())
+            saved, gaps = itl_turns.load(Path(itl_turns.__file__).with_name("turns").joinpath(client + ".jsonl").read_text())
             self.assertEqual((rows, []), (saved, gaps))
 
     def test_nothing_that_the_agent_said_or_ran_is_kept(self):
@@ -120,6 +120,37 @@ class Decoding(unittest.TestCase):
         self.assertEqual(read("pi", dict(end, usage=dict(input_tokens=5)))[0]["used"]["tokens"], {})  # what it cached is unknown
         other = read("pi", events[0] | dict(thread_id=OTHER), end, resumed=THREAD)[0]
         self.assertEqual((other["conversation"], other["used"]), (None, None))
+
+    def test_claude_code_counts_a_turn_for_itself_and_its_running_cost_is_not_used(self):
+        init = dict(type="system", subtype="init", session_id=THREAD)
+        call = lambda ident, name, **given: dict(type="assistant", session_id=THREAD, message=dict(content=[dict(type="tool_use", id=ident, name=name, input=given)]))
+        back = lambda ident, **more: dict(type="user", session_id=THREAD, message=dict(content=[dict(type="tool_result", tool_use_id=ident, content=SECRET, **more)]))
+        done = dict(type="result", subtype="success", session_id=THREAD, total_cost_usd=1.5,
+                    usage=dict(input_tokens=1, cache_creation_input_tokens=2, cache_read_input_tokens=3, output_tokens=4))
+        said = (init, call("1", "Bash", command=SECRET, run_in_background=True), dict(call("9", "Bash"), parent_tool_use_id="1"), back("1", is_error=False),
+                call("2", "mcp__" + SECRET), back("2", is_error=True), call("3", SECRET), back("3"), dict(type="system", subtype="compact_boundary",
+                compact_metadata=dict(trigger="auto")), done)
+        rows = decode("claude", stream(*said), session=THREAD, number=1, attempt="a", given=dict(resumed=None))
+        report = itl_turns.explain(rows)
+        one = report["attempts"][0]
+        self.assertEqual([(t["tool"], t["outcome"]) for t in one["tools"]],
+                         [("background_dispatch", "completed"), ("mcp_tool_call", "failed"), ("tool", "unknown")])
+        self.assertEqual((one["used"]["tokens"], one["compactions"], one["cost"], report["gaps"]),
+                         (dict(input=3, cache_read=3, cache_write=2, output=4), 1, None, []))
+        self.assertNotIn(SECRET, json.dumps(rows))
+        # What the second of two results counts is not confirmed. The launcher knows the turn's own cost.
+        again = itl_turns.explain(decode("claude", stream(*said, init, dict(done, total_cost_usd=2)), usd=0.5, session=THREAD, number=1, attempt="a", given=dict(resumed=None)))
+        self.assertEqual((again["attempts"][0]["used"]["tokens"], again["cost"]["usd"], again["cost"]["basis"]), ({}, "0.5", "client"))
+
+    def test_how_a_turn_of_claude_code_ended_is_in_its_results_or_its_exit_status(self):
+        init, good = dict(type="system", subtype="init", session_id=THREAD), dict(type="result", subtype="success", session_id=THREAD)
+        for said, code, expected in (((init, good), 143, "success"), ((init, good, init, dict(good, is_error=True)), 0, "error_during_execution"),
+                                     ((init,), 143, "error_cancelled"), ((init,), 1, "error_no_result"), ((dict(init, session_id=OTHER),), 0, "error_mismatched_thread")):
+            trace = Trace("claude", session=THREAD, number=1, attempt="a", given=dict(resumed=None))
+            trace.launched()
+            for event in said:
+                trace.hear(event)
+            self.assertEqual(trace.said(code), expected)
 
     def test_the_ends_that_a_launcher_sees(self):
         for end, outcome, basis in (((0, "success"), "answered", "client"), ((1, "error_during_execution"), "failed", "client"),

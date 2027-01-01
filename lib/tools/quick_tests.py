@@ -59,8 +59,24 @@ def _unique(pairs):
     return result
 
 
-def times(path=None, *, problems=None):
-    """Validated {file: {test: samples}}. Record problems from this same read for quick selection."""
+def _joined(earlier, own):
+    """One history of a test from two places. Nobody knows their order in time. Three samples of its place here decide alone, and
+    until then an earlier history that is slow stays slow."""
+    if len(own) == TRIES:
+        return own
+    return earlier if len(earlier) == TRIES and min(earlier) > LIMIT else [*earlier, *own][-TRIES:]
+
+
+def _here(root, files):
+    """[(where it is now, the file)] for the recorded test FILES, those of an earlier place first. Other checkouts of
+    this machine share the record, and a move can have reached some of them only."""
+    found = [(run_evidence.recorded_path(root, file), file) for file in files]
+    return sorted(found, key=lambda pair: pair[0] == pair[1])
+
+
+def times(path=None, *, problems=None, root=None):
+    """Validated {file: {test: samples}}. Record problems from this same read for quick selection. With ROOT, a test file that
+    moved has its times where it lies in that checkout."""
     if problems is None:
         problems = TimingProblems()
     try:
@@ -94,11 +110,22 @@ def times(path=None, *, problems=None):
         usable[file] = {key: values for key, values in tests.items() if valid(values)}
         if rejected := tests.keys() - usable[file].keys():
             problems.invalid[file] = {key: tests[key] for key in rejected}
-    return usable
+    if root is None:
+        return usable
+    now = {}
+    for at, file in _here(root, usable):
+        kept = now.setdefault(at, {})
+        kept.update({test: _joined(kept.get(test, []), took) for test, took in usable[file].items()})
+    damaged = {}
+    for at, file in _here(root, problems.invalid):    # a file that can't be read at all outweighs single tests
+        found = problems.invalid[file]
+        damaged[at] = None if found is None or damaged.get(at, {}) is None else {**damaged.get(at, {}), **found}
+    problems.invalid = damaged
+    return now
 
 
-def quick_once(path=None, *, problems=None):
-    """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times"""
+def quick_once(path=None, *, problems=None, root=None):
+    """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times. ROOT as in `times`."""
     try:
         raw = (path or timing_path()).with_name("python-cases-once-quick.json").read_bytes()
     except OSError as error:
@@ -111,7 +138,15 @@ def quick_once(path=None, *, problems=None):
         known = json.loads(raw)
     except (ValueError, RecursionError):
         return {}
-    return {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)} if isinstance(known, dict) else {}
+    if not isinstance(known, dict):
+        return {}
+    once = {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)}
+    if root is None:
+        return once
+    now = defaultdict(set)
+    for at, file in _here(root, once):
+        now[at] |= once[file]
+    return dict(now)
 
 
 def remember(found, path=None):
@@ -202,9 +237,12 @@ def rewritten(root, file, parents, candidates=None):
         if not now:
             break
         try:
-            shown = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "show", "-r", parent,
-                                    f"root:{json.dumps(file, ensure_ascii=False)}"],
-                                   cwd=root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+            for place in run_evidence.recorded_places(file):    # the commit that moves a test doesn't edit it
+                shown = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "show", "-r", parent,
+                                        f"root:{json.dumps(place, ensure_ascii=False)}"],
+                                       cwd=root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+                if not shown.returncode:
+                    break
             if shown.returncode:
                 # An absent path and an unreadable revision can both fail file show.
                 if _new_files(root, {file}, [parent]) != {file}:
@@ -231,16 +269,18 @@ def _new_files(root, files, parents):
     if not files or not (root / ".jj").exists():
         return set()
     try:
+        places = {file: run_evidence.recorded_places(file) for file in files}    # a moved file isn't new
         for parent in parents or ("@-",):
+            asked = {place for file in files for place in places[file]}
             listing = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "list", "-r", parent,
-                                      "-T", 'path ++ "\\0"', *(f"root:{json.dumps(f, ensure_ascii=False)}" for f in sorted(files))],
+                                      "-T", 'path ++ "\\0"', *(f"root:{json.dumps(f, ensure_ascii=False)}" for f in sorted(asked))],
                                      cwd=root, capture_output=True, text=True)
             if listing.returncode:
                 return None
             paths = listing.stdout.split("\0")
-            if paths.pop() or not set(paths) <= files:
+            if paths.pop() or not set(paths) <= asked:
                 return None
-            files = files - set(paths)
+            files = {file for file in files if not set(paths).intersection(places[file])}
             if not files:
                 break
     except (OSError, UnicodeError, subprocess.SubprocessError):
@@ -587,7 +627,7 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
             for cls, node, name, method, methods in cost_inventory.python_cases(mod, root):
                 tag = cost_inventory.cost_tag(method)
                 source = methods[name][0] if tag else mod
-                imported = source.imports.get("cost") in (("cost_tier", "cost"), ("lib.tools.cost_tier", "cost"))
+                imported = source.imports.get("cost") in [(module, "cost") for module in ("cost_tier", "lib.tools.cost_tier", "build.checks.cost_tier")]
                 current[f"{cls}.{name}"] = (tag or cost_inventory.cost_tag(node)) if imported else None
             dynamic = "load_tests" in mod.funcs
         except (OSError, SyntaxError, ValueError, RuntimeError):

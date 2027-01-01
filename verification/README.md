@@ -544,3 +544,17 @@ directory. To run jobs elsewhere:
   `collect` does not overwrite them: it keeps them under `outputs/` and says to rerun the job on the newer commit.
 - The whole logs stay on the runner, in each attempt's `run/` folder, which nothing cleans up yet. The result says where.
 - Claims are local files. Two runners on different machines need disjoint jobs until there is a shared claim store.
+
+### Priority holds and superseded requesters
+
+`prioritize ID --hold --reason TEXT` sets `held: true` (alongside `priority: -1` for older runners) in
+`verification/priorities.json`. Held jobs are excluded from `scheduling.selected()` regardless of `--min-priority` or
+explicit job IDs, and `lifecycle_view` marks their readiness requests as answered (`unanswered: false`) and suppresses
+`sources.asked` even when a held job is `unschedulable` on the current host.
+
+Review on `82f5c8b06949516346ae2e2064ebcecc615a0004` found that `cmd_resolve` dropped `supersededBy` jobs before
+checking priority holds: when a sole priority-held requester had a queued replacement that did not need the key,
+`resolve KEY --again --source REV` treated the key as an ordinary non-held superseded request and proposed a resolver
+wanted only by the held job. `cmd_resolve` now checks whether every original requester in `wantedBy` is priority-held
+before filtering superseded entries: a held-only key is skipped even under `--again --source REV`, while a shared
+active unheld requester or an ordinary non-held superseded-only key continues to resolve.

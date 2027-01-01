@@ -22,11 +22,45 @@ TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHO
 # Evidence keeps the spelling at the tested revision. The standalone test runner also
 # reads these records in sparse copies without Factory's layout table.
 ENGINE_PREFIXES = ("engine/", "core/engine/")
+# Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
+MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
+         ("factory/commands/", "build/commands/"), ("factory/deprecations/", "build/checks/deprecations/"), ("factory/landing/", "build/landing/"),
+         ("factory/operational/", "build/observability/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")),
+         *((f"factory/briefs/{name}.py/", f"planning/briefs/{name}.py/") for name in ("brief_artifacts", "brief_authoring", "brief_read", "durable_brief")),
+         *((f"factory/briefs/{name}.py/", f"planning/intake/{name}.py/") for name in ("brief_inbox", "brief_intake", "intake_delivery")))
 
 
 def engine_prefix(path):
     """The workspace prefix recorded in a selector, independent of today's checkout."""
     return next((prefix for prefix in ENGINE_PREFIXES if path.startswith(prefix)), "")
+
+
+def move_of(file):
+    """The longest place that holds FILE, and the two places of its move. build/checks/deprecations/ lies in the folder that lib/tools/ gets."""
+    at = file + "/"
+    return max(((prefix, pair) for pair in MOVES for prefix in pair if at.startswith(prefix)), key=lambda found: len(found[0]), default=("", ()))
+
+
+def recorded_places(path):
+    """A path or selector at each place it can have, as it is spelled first. One that doesn't move stays alone.
+    A record keeps the spelling of its time, so a reader that looks for a path asks for all of them."""
+    file, separator, name = path.partition("::")
+    prefix, pair = move_of(file)
+    return (path, *((other + (file + "/")[len(prefix):])[:-1] + separator + name for other in pair if other != prefix))
+
+
+def earlier_place(path):
+    """Where the content of a path or selector lay before the move that brought it there, or None."""
+    prefix, pair = move_of(path.partition("::")[0])
+    return recorded_places(path)[1] if pair and prefix == pair[1] else None
+
+
+def recorded_path(root, path):
+    """Where the content of a recorded path lies in ROOT. Once the new place has the file, the old one is a forward."""
+    places = recorded_places(path)
+    new = [pair[1][:-1] for pair in MOVES]
+    places = sorted(places, key=lambda place: not any(place == to or place.startswith(to + "/") for to in new))
+    return next((place for place in places if (Path(root) / place).is_file()), path)
 
 
 PREFIX = "ITL test evidence "
@@ -56,7 +90,7 @@ def learn_later(folder, environ=os.environ):
     """Take in what a finished run noted, on its own, so that nobody waits for it."""
     try:
         with (folder / "learn.log").open("wb") as log:
-            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.with_name("case_selection.py")), "learn"],
+            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.parents[2] / "lib/tools/case_selection.py"), "learn"],
                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                              env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
     except OSError as exc:

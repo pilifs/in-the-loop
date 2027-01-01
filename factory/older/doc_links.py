@@ -9,7 +9,7 @@ from itertools import chain
 from pathlib import Path
 from urllib.parse import unquote
 
-from factory.base import brief_paths
+from factory.base import brief_paths, layout
 from factory.base.headings import slug
 from factory.older import retired
 import session_table
@@ -133,17 +133,18 @@ def root_manual(root: Path) -> list[str]:
 
 
 def guides(root):
+    # The retirement scan already covers the engine guides in both layouts.
     pages = {p for p in retired.live_files(root) if p.suffix == ".md"}
     # These templates resolve relative to their generated destinations in traces/.
     pages -= {root / "llm-dlc/summary-template.md", root / "llm-dlc/traces-readme-template.md"}
     # Only direct operational guides. A linked file or folder must not bring
     # a frozen contract or a delivery record into the guide scan.
-    operational = root / "factory/operational"
-    if not operational.parent.is_symlink() and not operational.is_symlink():
-        pages.update(p for p in operational.glob("*.md") if not p.is_symlink())
-    for glob in ("docs/*.md", "briefs/*.md", ".agents/agents/*.md", ".itl/README.md",
-                 ".itl/examples/*/*.md", ".itl/projects/*/*.md", "engine/*.md", "engine/*/*.md",
-                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md",
+    for operational in map(root.joinpath, layout.places("factory/operational")):
+        if not operational.parent.is_symlink() and not operational.is_symlink():
+            pages.update(p for p in operational.glob("*.md") if not p.is_symlink())
+    for glob in ("docs/*.md", "briefs/*.md", "planning/*.md", ".agents/agents/*.md", ".itl/README.md",
+                 ".itl/examples/*/*.md", ".itl/projects/*/*.md",
+                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md", "planning/templates/*.md",
                  "factory/base/README.md", "projects/*/runs/README.md",
                  "examples/tools/*/README.md", "examples/setup/README.md", "examples/apps/*/README.md",
                  "examples/apps/*/spec/README.md", "lib/models/**/README.md", "lib/solvers/**/README.md",

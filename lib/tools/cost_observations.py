@@ -105,15 +105,18 @@ def apply(sample, record, source):
 
 def project(root, frozen, tests, aggregate, *, timings=None):
     """Use the existing single/over-60/bound precedence and median for combined evidence."""
-    rows = {}
+    from run_evidence import recorded_places
+    rows, at_any = {}, {}    # a measurement names a test by its place at that time
     for language, items in tests.items():
         for t in items:
             key = (language, t["file"], t["name"])
-            sample = frozen["evidence"][language].get(t["file"] + "::" + t["name"], {})
+            places = recorded_places(t["file"])
+            sample = next((found for at in places if (found := frozen["evidence"][language].get(f"{at}::{t['name']}"))), {})
             rows[key] = (sample, [])
+            at_any.update({(language, at, t["name"]): rows[key] for at in places})
     for record, source in events(root):
         identity = record["identity"]
-        hit = rows.get(tuple(identity[k] for k in ("language", "file", "name")))
+        hit = at_any.get(tuple(identity[k] for k in ("language", "file", "name")))
         if hit is not None:
             hit[1].append((record, source))
     result = {}

@@ -319,7 +319,8 @@ def repository_test_summary(step):
     if not argv or step.get("cwd", ".") != ".":
         return False
     script = argv[0].removeprefix("./")
-    return script == "lib/tools/tests_leave_nothing.py" or (script == "lib/tools/test_costs.py" and argv[1:2] == ["run"])
+    folder, _, name = script.rpartition("/")
+    return folder in ("lib/tools", "build/checks") and (name == "tests_leave_nothing.py" or name == "test_costs.py" and argv[1:2] == ["run"])
 
 
 def format_needed(job, table=None):
@@ -4169,11 +4170,11 @@ def cmd_resolve(args):
         # The job that asks may have been committed in another workspace, and its operation with it: it is then read
         # at that job's commit (a row's `source`) or at the queue's head, and written here, so that the commit which
         # admits the resolution job carries what it resolves.
-        all_consumers = [j for j in reversed(view["jobs"]) if j["id"] in request["wantedBy"]
-                         and not j.get("supersededBy") and j["state"] != "superseded"]
-        consumers = [j for j in all_consumers if not scheduling.hold_of(j, priorities)
-                     and not j.get("priorityHeld")
-                     and (j.get("heldFor") or {}).get("kind") != "priority-hold"]
+        requesters = [j for j in reversed(view["jobs"]) if j["id"] in request["wantedBy"]]
+        is_held = lambda j: bool(scheduling.hold_of(j, priorities) or j.get("priorityHeld")
+                                 or (j.get("heldFor") or {}).get("kind") == "priority-hold")
+        all_consumers = [j for j in requesters if not j.get("supersededBy") and j["state"] != "superseded"]
+        consumers = [j for j in all_consumers if not is_held(j)]
         # The resolution belongs to the first eligible requester. Preserve the
         # existing order when none of them is an early setup.
         marked = any(setup_permits.tagged(j) for j in consumers)
@@ -4185,8 +4186,9 @@ def cmd_resolve(args):
         forced = getattr(args, "source", None)
         asking = [resolve(forced)] if forced else list(dict.fromkeys(
             j["source"] for j in consumers if isinstance(j.get("source"), str)))
-        if not consumers and (not forced or all_consumers):
-            skipped.append({"key": key, "why": "all consumers are held in verification/priorities.json" if all_consumers
+        held_only = not consumers and (bool(all_consumers) or (bool(requesters) and all(is_held(j) for j in requesters)))
+        if not consumers and (not forced or held_only):
+            skipped.append({"key": key, "why": "all consumers are held in verification/priorities.json" if held_only
                             else "no active consumer requests this operation"})
             continue
         # Whoever admits the job commits this file with it, so another operation in it is not passed over here.

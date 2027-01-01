@@ -1,0 +1,38 @@
+{
+  "id": "esc-28b79e63c7234543a775d22cad9ee664",
+  "date": "2027-01-01",
+  "head": "05a8e908b0ee4ead1aaf8e165ad3d2166d6f1377",
+  "firstFailure": "05a8e908b0ee4ead1aaf8e165ad3d2166d6f1377",
+  "originalRun": "3d97767c2c2843dda0433282758072c1",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Pairs services maintainers",
+  "paths": [
+    "factory/test_service_places.py",
+    "lib/tests/costs.json",
+    "factory/test_engine_host.py"
+  ],
+  "component": "Test tiers of the Pairs services",
+  "evidence": "lib/README.md#tests",
+  "symptom": "Follower.test_a_move_an_edit_a_missing_part_and_a_move_back and Loader.test_it_takes_a_moved_package_whole_or_not_at_all are registered as unit tests, but both start Git. A run of the unit tier alone would start those processes.",
+  "gap": "No check notices a test that starts a process through an imported helper. The two tests of the sighting are still registered as unit tests.",
+  "settledBy": "All four tests are registered as tool tests, or the estimate follows imported helpers.",
+  "next": "Register the two tests in factory/test_engine_host.py as tool tests. One is over the limit of a quick-only round, so that needs a round that may edit it.",
+  "fix": "8a2af2650c5960234fcdff70d96ae98fc4fe0d33",
+  "expected": "A test that starts a process is registered as a tool test.",
+  "cause": "The estimate follows calls inside the test file only. It did not see Git behind the imported rehearse_move.git.",
+  "invariant": "The unit tier starts no process.",
+  "miss": "weak assertion",
+  "whyMissed": "The register check compares the tags with the estimate, and both had the same blind spot.",
+  "lesson": "When a test calls an imported helper that starts a process, check the tier by hand or make one real call in the test file.",
+  "sightings": [
+    {
+      "date": "2027-01-01",
+      "head": "be0a5a231bd8247c8ed9d67655bbe20e96d20128",
+      "stage": "review",
+      "evidence": "lib/README.md#tests",
+      "symptom": "Two tests in factory/test_engine_host.py have the same fault and have landed. Lists.test_the_follower_restarts_over_the_move_and_over_an_edit_at_either_place and Rehearsal.test_the_copy_leaves_out_what_a_revision_lacks_and_the_move_leaves_an_old_name_for_each_client."
+    }
+  ]
+}

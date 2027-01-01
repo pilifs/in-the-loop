@@ -22,7 +22,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
-from factory.base import git_pinned
+from factory.base import brief_paths, git_pinned
 from . import ledger_reader, coverage_policy, finding_records
 from . import wire
 
@@ -1345,11 +1345,15 @@ def valid_queue(doc: Any) -> bool:
     return all(isinstance(doc.get(field, {}), dict) for field in ("sessions", "families", "kinds"))
 
 
+BRIEF_ROOTS = tuple(folder.partition("/")[0] + "/" for folder in brief_paths.ACCEPTED)
+
+
 def public_brief_path(value):
     """Legacy paths and accepted documents only. No inbox, attachment or guidance."""
     if not isinstance(value, str) or not value or value.endswith(".intake.md"):
         return None
-    if value.startswith("briefs/") and not re.fullmatch(r"briefs/accepted/[a-z0-9][a-z0-9-]*\.md", value):
+    folder, _, name = value.rpartition("/")
+    if value.startswith(BRIEF_ROOTS) and not (folder in brief_paths.ACCEPTED and re.fullmatch(r"[a-z0-9][a-z0-9-]*\.md", name)):
         return None
     if Path(value).is_absolute() or str(Path(value)) != value or ".." in Path(value).parts or re.search(r"[\x00-\x1f]", value):
         return None

@@ -532,7 +532,7 @@ def python_tests(root: Path = ROOT, files=None, *, probe=None, read=None) -> lis
     A view supplies the exact text it hashed with read(path), including None for missing candidates.
     """
     if files is None:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
         from test_costs import python_test_files
         files = python_test_files(root)
     def lookup(path):
@@ -633,7 +633,7 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     elif tagged and not block:
         tree = ast.parse(src)
         imports = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
-        if any(getattr(n, "module", None) in ("cost_tier", "lib.tools.cost_tier")
+        if any(getattr(n, "module", None) in ("cost_tier", "lib.tools.cost_tier", "build.checks.cost_tier")
                and any(a.name == "cost" and a.asname in (None, "cost") for a in n.names) for n in imports):
             return src, changed  # the file has its own way to import it
         imported = {a.asname or a.name for n in imports for a in n.names}
@@ -730,7 +730,7 @@ def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=(), *, hist
     """Cargo sections and Python runs from every loop session's redacted log tool_time.py finds, each with its source
     `log:SHA256`, and the sessions with no log here."""
     sys.path.insert(0, str(TOOLS))
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
     from factory.briefs import tool_time
     from test_costs import python_test_files
     known: dict[str, list[str]] = {}

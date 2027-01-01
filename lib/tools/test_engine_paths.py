@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,8 @@ import cost_observations as observations
 import cost_view
 import cost_view_tree
 from cost_tier import cost
+import claim_strategy
+import escapes
 import guard_evidence
 import run_evidence
 import rust_test_run as runner
@@ -212,7 +215,7 @@ class EnginePaths(unittest.TestCase):
     def test_moved_guards_and_tier_filters_stay_out_of_the_jvm_workspace(self):
         self.move()
         target = "core/engine/member/tests/read.rs"
-        link = dict(kind="rust", selector=target + "::reads", tier="tool", pending=False)
+        link = dict(kind="rust", target=target, selector=target + "::reads", tier="tool", pending=False)
         current = costs.tier_runs("default", {"python": []}, self.root, only="rust")
         with patch.object(guard_evidence.guard_links, "inspect", return_value=([link], [])):
             for runs, expected in ((current, "planned"), (current[:1], "file not reached")):
@@ -223,6 +226,86 @@ class EnginePaths(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed after selection"):
             runner.run(current[1][1], {}, self.root, 1, {}, self.root, journal, False, "unused")
         journal.attempt.assert_not_called()
+
+    def test_a_record_leads_to_its_tests_before_and_after_the_move(self):
+        key, old = "esc-" + "0" * 32, "engine/python/reader.py"
+        python, rust = "engine/python/test_read.py::Read.test_one", "engine/member/tests/read.rs::reads"
+        self.write(old, "def answer():\n    pass\n")
+        self.write("engine/python/test_read.py", f"import unittest\n\n\nclass Read(unittest.TestCase):\n    # guards: {key}\n"
+                                                 "    def test_one(self):\n        pass\n\n    def test_two(self):\n        pass\n")
+        self.write("engine/member/tests/read.rs", f"// guards: {key}\n#[test]\nfn reads() {{}}\n")
+        self.write("replays/read/component.py", "")
+        self.write("replays/read/made-up-one.json", json.dumps(dict(id="made-up/one")))
+        self.write(f"{claim_strategy.FOLDER}/read.json", json.dumps(dict(id="read", behavior="Read", paths=[old], claims=[
+            dict(strategy="replay", claim="Read one", tests=["replay:read:made-up/one"], rule=old + "::answer", origin="synthetic", expected="One"),
+            dict(strategy="deterministic test", claim="Read", tests=[python, rust], reason="Two readers", alternative="replay:read:made-up/one")])))
+        record = self.write(f"{escapes.FOLDER}/{key}.json", json.dumps(dict(
+            id=key, stage="review", symptom="Refused", evidence="case.md", next="Read", paths=[old], strategy="read",
+            guards=[dict(selector=python), dict(selector=rust)])))
+        saved = record.read_bytes()
+
+        def inventory(*prefixes):
+            data = dict(python=[dict(file=p + "python/test_read.py", name=f"Read.test_{n}", tier="unit") for p in prefixes for n in ("one", "two")],
+                        rust=[dict(file=p + "member/tests/read.rs", name="reads", tier="unit") for p in prefixes])
+            self.write(costs.INVENTORY_PATH, json.dumps(data))
+            return data
+
+        def check(prefix):
+            tests = inventory(prefix)
+            rows = escapes.records(self.root)
+            links, errors = guard_evidence.guard_links.inspect(self.root, rows)
+            self.assertEqual(errors, [])
+            now = [prefix + s.removeprefix("engine/") for s in (python, rust)]
+            self.assertEqual([(g["selector"], g["identity"]) for g in links], [(python, now[0]), (rust, now[1])])
+            for place in run_evidence.ENGINE_PREFIXES:
+                file, test = (place + s.removeprefix("engine/") for s in (old, python))
+                for found in (dict(query=file), dict(query=place + "python"), dict(query=test), dict(files=[file]), dict(files=[test.partition("::")[0]])):
+                    self.assertEqual(escapes.lookup(self.root, **found), rows, found)
+                self.assertTrue(claim_strategy.affected(self.root, [file]))
+                _, data = escapes.strategy(self.root, test.partition("::")[0])
+                self.assertEqual(([g["id"] for g in data["strategies"]], [t["selector"] for t in data["legacy"]]),
+                                 (["read"], [now[0].replace("test_one", "test_two")]))
+                self.assertTrue(claim_strategy.matches(data["strategies"][0], file))
+            self.assertEqual(escapes.lookup(self.root, "core/engine-old/python/reader.py"), [])
+            # A run is planned and reported under the name that its own inventory has.
+            runs = [(now[0].partition("::")[0], ["python"], {"TEST_COST": "tool"}, self.root),
+                    (costs.ENGINE_RUN, ["cargo", "test", "--manifest-path", prefix + "Cargo.toml"], {"JVMCONTRACT_TEST_TIER": "tool"}, self.root)]
+            plan = guard_evidence.planned(self.root, [old], tests, runs, runs, False)
+            self.assertEqual(guard_evidence.selection(self.root, plan), [dict(escape=key, selector=s, status="planned") for s in now])
+
+        check("engine/")
+        self.move()
+        self.write(old, "# a forward\n")
+        check("core/engine/")
+        self.assertEqual(record.read_bytes(), saved)
+        inventory("engine/", "core/engine/")
+        _, errors = guard_evidence.guard_links.inspect(self.root, escapes.records(self.root))
+        self.assertIn(f"{key} {python} · missing or ambiguous inventory test", errors)
+
+    def test_the_engines_python_files_find_their_checkout_at_both_places(self):
+        """Only the lines that name the checkout run here, as if the file lay elsewhere. A sparse copy has no marker, and a
+        checkout can have the name core. None of them may take a checkout further up. The Java receipt inventory pins the
+        path and bytes of review_order.py, so its one line changes with the move (row C1.5)."""
+        root = Path(__file__).resolve().parents[2]
+        folder = next(root / place for place in layout.places("engine") if (root / place / "Cargo.toml").is_file())
+        (self.root / "lib/tools").mkdir(parents=True)
+        named = self.root / "above/core"
+        (named / "lib/tools").mkdir(parents=True)
+        found = {}
+        for path in (p for part in ("*.py", "python/*.py", "tools/**/*.py", "work/**/*.py") for p in folder.glob(part)):
+            name, text = path.relative_to(folder), path.read_text()
+            leaving = [n for n in re.findall(r"__file__\)\.resolve\(\)\.parents\[(\d+)\]", text) if int(n) >= len(name.parts)]
+            if leaving and name != Path("python/review_order.py"):
+                block = re.search(r"^CHECKOUT = .*\nif CHECKOUT.*\n    CHECKOUT = .*\n", text, re.M)
+                self.assertTrue(block and len(leaving) == 1, name)
+                found[str(name)] = compile(block[0], str(name), "exec")
+        self.assertIn("timeout_oracle.py", found)
+        for name, code in found.items():
+            for checkout in (self.root, self.root / "above/sparse", named):
+                for place in layout.places("engine"):
+                    scope = dict(Path=Path, __file__=str(checkout / place / name))
+                    exec(code, scope)
+                    self.assertEqual(scope["CHECKOUT"], checkout, (name, place))
 
     def test_cargo_evidence_and_exact_names_use_the_selected_prefix(self):
         self.move()

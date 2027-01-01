@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from graphlib import CycleError, TopologicalSorter
 
+from factory.base import brief_paths
 from factory.base.refs import path_scope
 from factory.landing import merge_resolution
 from factory.rules.watcher_gates import digest, fields, proposal, require, sequence
@@ -118,6 +119,6 @@ def helpers(objects):
     # merge_candidate may combine these inputs even with no textual conflict.
     # A clean merge or a missing helper log cannot establish that no helper ran.
     for path in shared:
-        brief = path.startswith(("briefs/accepted/", "llm-dlc/loops/")) and path.endswith(".md")
+        brief = brief_paths.accepted(path) or path.startswith("llm-dlc/loops/") and path.endswith(".md")
         require(not brief and merge_resolution.kind(path) not in ("findings", "journal"),
                 "git.implicit-helper", "review")

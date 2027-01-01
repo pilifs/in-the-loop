@@ -5,7 +5,7 @@ Choose an absolute path to a trusted ITL executable. The launcher opens the
 client's usual terminal interface. Resume arguments belong to the client.
 
 ```bash
-itl="$PWD/engine/target/release/itl"
+itl="$PWD/core/engine/target/release/itl"
 python3 -IB llm-dlc/tools/native_session.py run --itl "$itl" codex
 ```
 
@@ -59,7 +59,7 @@ available, report individual hook deliveries without pairing them.
 calls read `unknown` (632 of 639 on 2026-12-22) and name no turn. For agy, the
 launcher records `completed` when the error field is an empty string, even if the
 result reports a nonzero exit. A nonempty error gives `failed`.
-[`itl agents`](../engine/cli/README.md#record-the-agents-in-a-project) reads
+[`itl agents`](../core/engine/cli/README.md#record-the-agents-in-a-project) reads
 Claude Code's prompt ID and checks agy's reported exit status. Keep the launcher
 hooks in place until the migration is complete.
 

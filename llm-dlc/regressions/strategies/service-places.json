@@ -1,0 +1,69 @@
+{
+  "id": "service-places",
+  "behavior": "Do the Pairs services, their bundle and the offline worker find moved code, and refuse an incomplete move?",
+  "paths": [
+    "factory/services/pairs_unit.py",
+    "factory/operational/revision.py",
+    "factory/dispatch_bundle.py",
+    "factory/clients/managed_worker.py",
+    "factory/operational/pairs.md"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Say which files old names make necessary, and refuse a place that no list names.",
+      "rule": "factory/operational/revision.py::behind",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/service-places"
+      ],
+      "expected": "An old name is enough only together with the file at its own planned place. The follower also needs the packages around that file, because their initializers run first and factory takes its root from build. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle accepts any place that the table of moves gives the file, so that one does it no harm. Both refuse another module's place, and a bundle refuses a missing file and code at both places."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Take along the one file behind an old name.",
+      "rule": "factory/dispatch_bundle.py::members",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/service-places"
+      ],
+      "expected": "An old name is enough only together with the file at its own planned place. The follower also needs the packages around that file, because their initializers run first and factory takes its root from build. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle accepts any place that the table of moves gives the file, so that one does it no harm. Both refuse another module's place, and a bundle refuses a missing file and code at both places."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The literal lists equal the table of moves, without a folder that today's lists don't have.",
+      "tests": [
+        "factory/test_service_places.py::Lists.test_the_loader_reads_the_planned_places_of_its_folders_and_nothing_else",
+        "factory/test_service_places.py::Lists.test_the_follower_names_every_place_that_the_table_gives_its_files",
+        "factory/test_service_places.py::Lists.test_every_old_name_in_this_checkout_leads_to_code_that_its_reader_has",
+        "factory/test_service_places.py::Copies.test_an_offline_worker_sees_one_more_file_for_an_approved_one_that_moved"
+      ],
+      "reason": "The loader is installed alone and the follower compares its list as it stands, so neither can ask the table. The replay can't see that a list and the table drift apart.",
+      "alternative": "replay:build-boundaries:made-up/service-places"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The loader, the restart check and the bundle work on real files and commits, over a move, an edit, a missing part and a move back.",
+      "tests": [
+        "factory/test_service_places.py::Loader.test_it_takes_a_moved_package_whole_or_not_at_all",
+        "factory/test_service_places.py::Follower.test_a_move_an_edit_a_missing_part_and_a_move_back",
+        "factory/test_service_places.py::Copies.test_a_bundle_takes_the_moved_file_and_its_package_and_nothing_beside_it"
+      ],
+      "reason": "The replay reads no commit and imports nothing.",
+      "alternative": "replay:build-boundaries:made-up/service-places",
+      "shrink": "A handful of one-line files in a temporary repository. No service, store or client."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The operator's commands in the guide compare, install, restart, check and go back, and stop at the first step that fails.",
+      "tests": [
+        "factory/test_service_places.py::Replacement.test_compare_install_check_and_go_back",
+        "factory/test_service_places.py::Replacement.test_a_step_that_fails_leaves_a_whole_launcher_and_restarts_nothing",
+        "factory/test_service_places.py::Replacement.test_the_new_copy_starts_after_a_move_and_the_old_one_says_that_it_cannot"
+      ],
+      "reason": "The commands are text for a person. Only running that text shows that it works.",
+      "alternative": "replay:build-boundaries:made-up/service-places",
+      "shrink": "A made-up home folder with stubs for the services' modules and a stand-in for systemctl. The real user manager is never asked."
+    }
+  ]
+}

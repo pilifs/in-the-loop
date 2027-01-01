@@ -150,6 +150,17 @@ class Decisions(unittest.TestCase):
         self.assertTrue(d.replay(moved, left)["ok"])
         self.assertEqual(d.snapshot("left", left).moves, {d.MAP: new + "area_map.py"})
 
+    def test_the_test_runner_keeps_an_old_name_although_it_is_called_like_a_test(self):
+        """A rule about the moved runner reaches a caller of its bare name. A real test leaves no name that leads anywhere."""
+        names = {stem: (f"lib/tools/{stem}.py", f"build/checks/{stem}.py") for stem in ("test_costs", "test_replay")}
+        left = {old: f'#!/usr/bin/env python3\n"""Moved to {new}. This file keeps the old name working."""' for old, new in names.values()}
+        old, new = names["test_costs"]
+        rule = json.dumps(BASE | {"targets": {"files": [new]}, "replacement": {"procedure": "Ask."}})
+        base = left | {new: "" for _, new in names.values()} | {RULE: rule}
+        self.assertEqual(d.snapshot("left", base).moves, {old: new})
+        decision = d.replay(base, base | {CALLER: "import test_costs"})
+        self.assertEqual([(row["alias"], row["target"]) for row in decision["findings"] if row["stop"]], [(old, new)])
+
     # guards: esc-eecbcd1f7be54bd3acce972f8d720955
     def test_a_bare_name_beside_its_own_destination_is_one_module_and_every_other_pair_stays_two(self):
         old, new, call = "lib/tools/tool.py", "build/checks/tool.py", {CALLER: "import tool"}

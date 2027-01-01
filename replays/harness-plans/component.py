@@ -2,9 +2,9 @@
 from pathlib import Path
 import sys
 
-# The plan resolves its provider with engine.python from this same checkout.
-code = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(code))
+# The plan resolves its provider with engine.python from the checkout that is asked.
+code: Path
+sys.path.insert(0, str(code))  # noqa: F821  The replay runner sets it.
 try:
     from factory.clients import agent_client, agy_client, harness_plan, harness_rule
 finally:

@@ -1,0 +1,44 @@
+{
+  "id": "esc-b0e6e02c0d714858858da7974e48366f",
+  "date": "2027-01-01",
+  "head": "12c2ea26a87c42c2277d8a71ac744978e0e6edaa",
+  "firstFailure": "12c2ea26a87c42c2277d8a71ac744978e0e6edaa",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Pairs services maintainers",
+  "paths": [
+    "factory/services/rehearse_engine_host.py",
+    "factory/operational/revision.py"
+  ],
+  "component": "Folder move rehearsal",
+  "evidence": "factory/README.md#rehearse-the-base-move",
+  "symptom": "The rehearsal of factory/base stops with 'an unfinished reading survives an edit' for brief_paths.py and layout.py, although nothing is wrong. Two changes met on the line, one that named the exceptions by hand and one that added three files to the restart list.",
+  "next": "Nothing is open once the repair has landed.",
+  "expected": "An edit of a file that only the follower reads restarts the follower and leaves an unfinished reading alone.",
+  "cause": "The question listed three exceptions by name. The list it stands for got three more files in another change.",
+  "invariant": "A rehearsal asks the code under test for its lists and repeats none of them.",
+  "miss": "missing integration",
+  "whyMissed": "Each change passed on its own base. After the landing only the lists were compared, and the rehearsal was not repeated.",
+  "lesson": "After a landing that combines changes to one list, repeat the rehearsal that asks about it.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rehearse-the-base-move",
+    "failure": "At b3e8448cbf21 the rehearsal of factory/base stops with four edits that an unfinished reading survives.",
+    "fixed": "With the repair every question of that rehearsal passes."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_service_places.py::Rehearsed.test_an_edit_is_asked_about_as_the_restart_list_says",
+      "strategy": "real boundary",
+      "claim": "The question takes the files of an unfinished reading from the restart list.",
+      "control": "An edit of a file that does belong to it, and goes unnoticed, is still reported.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-base-move"
+      }
+    }
+  ],
+  "fix": "f83f22b76784d6fc909306ba19fe3c33a1908785"
+}

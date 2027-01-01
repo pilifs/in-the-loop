@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parents[2]
 sys.path.extend([str(HERE), str(HERE / "llm-dlc/tools")])
 import cost_inventory
 import escapes
+from run_evidence import recorded_places
 
 MARK = re.compile(r"^\s*(?:#|//) guards:\s*(.*?)\s*$")
 
@@ -97,20 +98,21 @@ def _registered(root, selector, inventory, sources):
     import test_costs
     target, _, name = selector.partition("::")
     lang = "python" if target.endswith(".py") else "rust"
-    matches = [r for r in inventory[lang] if r["name"] == name and
-               (r["file"] if lang == "python" else test_costs._rust_target(r["file"], root)) == target]
+    # A record keeps the path that a test had. The answer names the place where the test is now.
+    matches = [(r, at) for r in inventory[lang] if r["name"] == name and
+               (at := r["file"] if lang == "python" else test_costs._rust_target(r["file"], root)) in recorded_places(target)]
     if len(matches) != 1:
         raise ValueError("missing or ambiguous inventory test")
-    row, = matches
+    (row, target), = matches
     file = row["file"]
     if file not in sources:
         sources[file] = _sources(root, file, target)
     keys, _ = sources[file]
-    if len(keys[selector]) != 1:
+    if len(keys[f"{target}::{name}"]) != 1:
         raise ValueError("missing or ambiguous source test")
     case = test_costs._module_for(root / file)[2] + "." + name if lang == "python" else name
     return dict(kind=lang, target=target, name=case, tier=row["tier"], pending=row.get("retier") == "pending",
-                identity=selector, file=file)
+                identity=f"{target}::{name}", file=file)
 
 
 def demonstrated(guard):
@@ -126,6 +128,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
     root = Path(root).resolve()
     sources, cases, links, errors = {}, {}, [], []
     wanted = defaultdict(Counter)
+    recorded = {}  # the selector a record uses for a test, by the record and the test's own selector
     broken = set()
     for row in rows:
         seen = set()
@@ -146,6 +149,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
                         inventory = _inventory(root)
                     facts = _registered(root, selector, inventory, sources)
                     wanted[facts["file"]][key, selector] += 1
+                    recorded[key, facts["identity"]] = selector
                 links.append(dict(escape=key, selector=selector, demonstrated=demonstrated(guard), **facts))
             except (ValueError, OSError, SyntaxError, KeyError, TypeError, AttributeError) as error:
                 broken.add((key, selector))
@@ -161,7 +165,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
         target = file if path.suffix == ".py" else test_costs._rust_target(file, root)
         sources[file] = _sources(root, file, target)
     for file, (keys, marked) in sources.items():
-        actual = Counter((key, selector) for selector, groups in keys.items() for group in groups for key in group)
+        actual = Counter((key, recorded.get((key, selector), selector)) for selector, groups in keys.items() for group in groups for key in group)
         if scope is not None:
             actual = Counter({pair: n for pair, n in actual.items() if pair[0] in scope})
             marked = Counter({k: n for k, n in marked.items() if k in scope})

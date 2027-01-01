@@ -1,9 +1,9 @@
 # Ask a question about this checkout
 
-With [`itl` installed](../engine/cli/README.md#install-one-binary) and Python 3.11+ on PATH,
+With [`itl` installed](../core/engine/cli/README.md#install-one-binary) and Python 3.11+ on PATH,
 try these read-only commands anywhere in this Git worktree. They use a pinned public sample offline.
 Check `command -v itl` first. If you already built a trusted local CLI, you can replace `itl`
-with its path, for example `./engine/target/debug/itl` from the repository root.
+with its path, for example `./core/engine/target/debug/itl` from the repository root.
 
 ```sh
 itl questions list --project java
@@ -17,15 +17,15 @@ passes when it sees that unexpected recommendation, an explicit `unknown` and a 
 It checks three readings. The JVM verdict stays unchanged.
 
 [Trace the evidence](#how-often-did-a-reader-recommend-settling-an-open-claim) or
-[test a proposed rule change](../engine/cli/README.md#keep-examples-that-can-fail).
+[test a proposed rule change](../core/engine/cli/README.md#keep-examples-that-can-fail).
 In another worktree use `itl questions list` for its own declarations and inputs.
-[Start with an inventory](../engine/cli/README.md#start-with-an-inventory) if it has none.
+[Start with an inventory](../core/engine/cli/README.md#start-with-an-inventory) if it has none.
 
 ## See which plugins are exposed
 
 `itl plugins list` reads [plugins.toml](plugins.toml), the complete list of providers this checkout exposes.
 `itl plugins explain --interface loop-review/v1 --project java` shows which one a project uses and why.
-[Declare your own](../engine/cli/README.md#declare-one).
+[Declare your own](../core/engine/cli/README.md#declare-one).
 
 ## Explore the two sample projects
 
@@ -41,7 +41,7 @@ Choose a project for a shared question. Each project question already names its 
 In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
 The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
 
-For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
+For [your own runs](../core/engine/cli/README.md#ask-about-your-own-runs), use
 `itl init --history` in your project to add four shared declarations. Then
 `itl ask global/outcomes --local` counts process results and
 `itl ask global/picks --local` shows which winners depend on selection order.
@@ -52,15 +52,15 @@ The journal, its inventory and saved answers stay private.
 Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
 Returning to earlier work? Run `itl questions private` to find an answer
 by its measure and input. Use `itl questions resume NAME --draft revisit`
-to [recover its question](../engine/cli/README.md#return-to-private-work)
+to [recover its question](../core/engine/cli/README.md#return-to-private-work)
 even if the original draft changed. To try another team's question in a
 new project, see [the Cargo transfer](examples/consumers/README.md).
-To [prepare an answer for review](../engine/cli/README.md#prepare-an-answer-for-review),
+To [prepare an answer for review](../core/engine/cli/README.md#prepare-an-answer-for-review),
 run `itl questions verify NAME --export FILE`. The recipient needs the
 intact inventory separately, even for a hypothetical withdrawal.
 Know the case ID? Use `itl questions verify NAME --case ID`.
-[See how the same slot can win with a different manuscript](../engine/cli/README.md#inspect-one-case-in-a-saved-answer).
-To [find every case with a particular result](../engine/cli/README.md#find-cases-by-result-or-reason),
+[See how the same slot can win with a different manuscript](../core/engine/cli/README.md#inspect-one-case-in-a-saved-answer).
+To [find every case with a particular result](../core/engine/cli/README.md#find-cases-by-result-or-reason),
 use `itl questions verify NAME --roster`, then replace `--roster` with
 `--members N` for the group you want. The same options work on
 `compare` and `challenge`. Try [two lists of twelve pitches with no
@@ -70,7 +70,7 @@ Have only an earlier answer and its original input? Try
 `itl questions fields --answer NAME --inventory FILE --id RECORD`
 to inspect one observation and follow its direct sources.
 Run `itl ask SCOPE/NAME --answer NAME --inventory FILE` to
-[ask a different question](../engine/cli/README.md#ask-another-question-on-the-same-input).
+[ask a different question](../core/engine/cli/README.md#ask-another-question-on-the-same-input).
 Try an [overview of character references](examples/entities/README.md)
 to find two changes a length check misses.
 [Start from a colleague's answer](examples/editions/README.md) to
@@ -82,7 +82,7 @@ Run `itl questions check java/settled` for an unexpected recommendation,
 an explicit unknown and a timeout. Try `itl questions check pelican/winner`
 to see why one missing vote can leave the winner known in one opening
 and unresolved in another. Check a private alternative with `--draft NAME`.
-To [propose your own checks](../engine/cli/README.md#keep-examples-that-can-fail),
+To [propose your own checks](../core/engine/cli/README.md#keep-examples-that-can-fail),
 add `--check CASE` for each approved example to `itl questions diff`.
 
 ## Which vote would we miss most?
@@ -94,7 +94,7 @@ itl questions impact openings --by-link uses --group-by arm
 ```
 
 Losing the chair vote costs the most answers on each arm.
-[Require three KEEP votes](../engine/cli/README.md#which-vote-would-we-miss-most)
+[Require three KEEP votes](../core/engine/cli/README.md#which-vote-would-we-miss-most)
 and a different position matters most.
 For an [archive of consecutive releases](examples/windows/README.md),
 the same record can be oldest, middle or newest in different windows.
@@ -107,13 +107,13 @@ The six eligible cases need twelve receipts between them but name only
 eleven distinct IDs. Add `--complete --draft covered trial` and run
 `itl ask java/covered --draft trial --withdraw-each` to find the shared one.
 
-Try a [different ballot rule](../engine/cli/README.md#start-with-a-plan)
+Try a [different ballot rule](../core/engine/cli/README.md#start-with-a-plan)
 or take the same commands to an [empty npm catalog](examples/requests/README.md).
 Including peer and development requests leaves thirteen dependencies
 with matching requests. Two names change places.
 
 Cases can stay unresolved for different reasons. Try the
-[twenty-pitch comparison](../engine/cli/README.md#why-is-this-still-unresolved)
+[twenty-pitch comparison](../core/engine/cli/README.md#why-is-this-still-unresolved)
 or the [six-extension index](examples/media/README.md). Two registries
 disagree on `.rtf`. A second table reveals a disagreement within
 one registry too.
@@ -130,7 +130,7 @@ itl questions where 2-4-repeat --answer decisions
 On the same prepared input, Haiku recommended `refuted` and then
 `open`. This is the only disagreement in 22 repeated groups.
 Eight single observations stay unresolved. Switch to the [violation
-report](../engine/cli/README.md#did-repeated-observations-agree) and
+report](../core/engine/cli/README.md#did-repeated-observations-agree) and
 one group still disagrees. It belongs to Luna.
 
 Try the same question on [setup records](examples/revisions/README.md).
@@ -139,7 +139,7 @@ they checked about it.
 
 ## Compare two trials without writing code
 
-Try a [private comparison](../engine/cli/README.md#compare-two-arms-on-your-own-cases)
+Try a [private comparison](../core/engine/cli/README.md#compare-two-arms-on-your-own-cases)
 starting with `itl questions fields --project java --values reading arm`.
 It shows 36 observations on each of three arms. Choose two with
 `--pair` and use `--by lookup` to match them.
@@ -159,7 +159,7 @@ To follow initial failures, put the reference arm first and use
 `--when before passed false` with a `passed` measure. See [how many
 overruns met the deadline under another method](examples/clocks/README.md#did-another-method-meet-the-deadline).
 
-To [select cases by just one arm](../engine/cli/README.md#select-cases-by-one-arm),
+To [select cases by just one arm](../core/engine/cli/README.md#select-cases-by-one-arm),
 add `--when ARM FIELD JSON`. In the ratings project,
 `--when separate request '"skip"'` keeps the preset rating for each
 explicit skip. In [the test inventory](examples/suite/README.md),
@@ -210,7 +210,7 @@ then `git apply .itl/examples/prior.patch` and `itl ask pelican/prior`.
 The proposed file changes the description and examples
 from the generated template. The same 12 turns match their own prior prop.
 
-[Start from your own inventory](../engine/cli/README.md#start-with-an-inventory)
+[Start from your own inventory](../core/engine/cli/README.md#start-with-an-inventory)
 or run `python3 -I -S -B .itl/tests/verify_dialogue.py` in a trusted
 full checkout to regenerate the [rehearsal](../loops/discovery/README.md)
 and check every comparison independently of the recorded links.
@@ -227,7 +227,7 @@ itl questions where 1325 --project pelican --input votes
 
 Have a saved reading? Try `itl questions where ID --answer NAME`
 to look up a record under its original settings. A colleague can
-[replay a packet outside Git](../engine/cli/README.md#look-up-a-record-in-an-earlier-answer).
+[replay a packet outside Git](../core/engine/cli/README.md#look-up-a-record-in-an-earlier-answer).
 In [the panel example](examples/readers/README.md#which-pitch-did-the-chair-review),
 pitch 572 appears in a chair's history. The chair reviewed pitch 782.
 
@@ -239,7 +239,7 @@ timeouts in the full roster have no demonstrated path from this attachment.
 Vote 1325 appears in just one opening. The two rules for that opening
 disagree about what would be lost. The tally becomes incomplete while
 the winner stays known. Try 1564 instead, or [challenge the rule](#start-with-one-missing-vote).
-[How lookup treats a link, a path and a requirement](../engine/cli/README.md#start-with-a-record-id)
+[How lookup treats a link, a path and a requirement](../core/engine/cli/README.md#start-with-a-record-id)
 
 ## How often did a reader recommend settling an open claim?
 
@@ -277,7 +277,7 @@ See [which jobs ran over ten minutes](examples/clocks/README.md) to
 try a different clock and see which jobs become unresolved.
 When both judgments are on the same record, use
 [`--same-as` to find disagreements](examples/roundtable/README.md).
-Try [your own outcomes](../engine/python/inference.md#count-one-outcome-per-case)
+Try [your own outcomes](../core/engine/python/inference.md#count-one-outcome-per-case)
 or [compare two real sets of setup receipts](examples/batches/README.md) where a zero exit
 code concealed a failed test obligation.
 
@@ -302,7 +302,7 @@ or influence. Four scheduled readings timed out and remain blocked.
 Try the same operation on all three arms with
 `itl ask java/reports --source primary-1 --case 1-3-ask`. A path belongs to a target record.
 Two records for a slot can each have a path while the case stays ambiguous.
-Use [a private rule](../engine/cli/README.md#follow-a-source-across-a-study)
+Use [a private rule](../core/engine/cli/README.md#follow-a-source-across-a-study)
 to exclude prepared fields, or look for [a changed dependency in a Cargo
 lockfile](examples/lockfile/README.md) despite unchanged package versions.
 
@@ -323,7 +323,7 @@ The full tally needs all three votes either way. These views leave the actual ba
 Use `itl questions verify missing-take --show` to reopen the saved reading.
 The last command tries all 486 single withdrawals and shows the three for this opening.
 Across 162 ballots, 346 trials retain the winner and 140 leave it unresolved.
-Try [your own evidence and rules](../engine/python/support.md) with the same commands.
+Try [your own evidence and rules](../core/engine/python/support.md) with the same commands.
 
 **Have just one answer?** Try a different rule on the very same view.
 The winner stays determined while the tally is incomplete.
@@ -334,10 +334,10 @@ itl questions challenge missing-keep --draft pelican/tally trial --case story-04
 itl questions recovery missing-tally --id 1325
 ```
 
-The [private alternative](../engine/cli/README.md#challenge-a-single-answer)
+The [private alternative](../core/engine/cli/README.md#challenge-a-single-answer)
 keeps the entire roster and the same missing vote.
 With just the permitted files and an independent answer pin, you can
-[edit a rule and check it outside Git](../engine/python/support.md#challenge-a-ballot-without-a-checkout).
+[edit a rule and check it outside Git](../core/engine/python/support.md#challenge-a-ballot-without-a-checkout).
 
 ## Which missing records would be enough?
 
@@ -376,7 +376,7 @@ itl questions impact one-reader
 
 The first Haiku mark at pitch 20 was unreadable. Without its duplicate
 there is no answer. Six other losses would hide disagreements.
-[Try a received answer](../engine/cli/README.md#what-if-another-record-disappears)
+[Try a received answer](../core/engine/cli/README.md#what-if-another-record-disappears)
 or [find out which npm requests matter after losing a requester](examples/requests/README.md#which-request-matters-now).
 
 ## What happens if a reader's records disappear?
@@ -402,7 +402,7 @@ the condition survived. Removing either model hides the dispute. At
 `pitch-017` both Haiku marks are unknown, so losing Luna costs the only
 answer. Either Luna mark on its own still supports Y.
 [Check all 950 pitches and change the rule](projects/pelican/jury.md)
-or [try a whole source on a received answer](../engine/cli/README.md#what-if-an-entire-source-disappears).
+or [try a whole source on a received answer](../core/engine/cli/README.md#what-if-an-entire-source-disappears).
 
 ## Which receipt would you recover?
 
@@ -431,7 +431,7 @@ Run `itl questions compare budget attempt-gap --cross`. Both saved answers
 cover the assessment's `uniform`. The other two combinations show why
 that agreement could mislead you. Only budget loses coverage when the
 receipt disappears. Add `--case` and the full ID printed for that case
-to see the required records and the exact gap. The [same command](../engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed)
+to see the required records and the exact gap. The [same command](../core/engine/cli/README.md#what-if-both-the-rule-and-the-evidence-changed)
 works with two received answers outside Git.
 
 Try withholding `20261203-125200-verification-intake-commons-codec-455-79c68804` instead.
@@ -495,7 +495,7 @@ itl ask global/references --project java --input receipts --id 20261203-093000-v
 At `1-3-ask` the three recommendations agree on `open`, yet the report of a
 violation goes from `yes` to `no` when status is supplied. Look at selected versus
 repeat too. Each measure finds one disagreement, on different cases.
-Use [a received answer](../engine/cli/README.md#compare-with-a-colleagues-reading)
+Use [a received answer](../core/engine/cli/README.md#compare-with-a-colleagues-reading)
 or [try a later revision](examples/manifests/README.md) without changing the question.
 
 A [reader's question](projects/java/questions/reports.json) checks violation reports across all three pairs.
@@ -556,7 +556,7 @@ itl questions verify first-reading
 itl questions diff java/review violation --as violation
 ```
 
-For a calculation beyond these settings, [use Python](../engine/python/inference.md) directly.
+For a calculation beyond these settings, [use Python](../core/engine/python/inference.md) directly.
 Try grouping the Java readings by differences in the prepared text. See [the Pool calculation](projects/java/python/project_pool.py) for one approach.
 If a question earns a place here, review a small declaration in `projects/<id>/questions/` with an example and a check.
 Put a shared question in `questions/` and try it against both projects. Leave personal drafts, patches and saved answers outside the checkout.

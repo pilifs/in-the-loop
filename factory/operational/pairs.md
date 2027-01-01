@@ -280,3 +280,58 @@ without a new event. A failed publication stays unavailable. A valid prefix from
 success can still help the next attempt. Restoring the prefix, checking current evidence and
 constructing the final board still have to fit within an attempt. Investigate repeated 503
 responses without progress.
+
+## Replace the installed launcher
+
+Both services start from a copy of [the launcher](../services/pairs_unit.py) outside the checkout. A landing never changes that copy.
+The current launcher also reads the planned places of the [restructure](../../restructure.md#folder-map) and works before any
+move as well. So one replacement serves [C1.4 and H1.4](../../restructure.md#migration-status). Only the operator does this, from a
+terminal of their own. The [test](../test_service_places.py) runs exactly these commands in a made-up home folder with a stand-in
+for `systemctl`. They have not been run on the real services.
+
+**1. Compare.** The first `diff` shows what is new. The second has to end with `same unit`. The last command loads the code as the
+services would, without starting one, and has to print `ready at` and a revision. If it exits with 75, stop here. The checkout may
+just be behind the line for a moment, so try again after a minute.
+
+```sh
+cd ~/code/in-the-loop
+NEW=$(mktemp -d -p "$XDG_RUNTIME_DIR")
+git --no-replace-objects show refs/itl/writer/v1/line:factory/services/pairs_unit.py > "$NEW/pairs_unit.py"
+diff ~/.local/lib/itl/pairs_unit.py "$NEW/pairs_unit.py"
+git --no-replace-objects show refs/itl/writer/v1/line:factory/services/itl-pairs@.service | diff ~/.config/systemd/user/itl-pairs@.service - && echo "same unit"
+RUNTIME_DIRECTORY="$NEW" python3 -IB "$NEW/pairs_unit.py" check
+```
+
+**2. Keep the old copy, install and restart.** Use the same terminal. It is one command, and each part runs only if the one before
+worked. It ends with `restarted`. Without that word a part failed and the message above says which. The launcher is whole all the
+same, and the services were not restarted, unless the restart itself failed. Then go back with step 4. An older
+`pairs_unit.py.before` is never overwritten. Move it away first if it is not the copy you want to go back to. The board is
+unavailable for a few seconds.
+
+```sh
+AT=~/.local/lib/itl/pairs_unit.py
+RUNTIME_DIRECTORY="$NEW" python3 -IB "$NEW/pairs_unit.py" check &&
+  { [ -e "$AT.before" ] || { cp -p "$AT" "$AT.part" && cmp "$AT" "$AT.part" && mv "$AT.part" "$AT.before"; }; } &&
+  install -m 600 "$NEW/pairs_unit.py" "$AT.new" && cmp "$NEW/pairs_unit.py" "$AT.new" && mv "$AT.new" "$AT" &&
+  systemctl --user restart itl-pairs@follower.service itl-pairs@listener.service && echo restarted
+```
+
+**3. Check both services.** Both have to be `active` and `running`, and `NRestarts` must be the same both times. A service that can't
+start tries again every five seconds and looks active in between. Then check that the board is served.
+
+```sh
+systemctl --user show itl-pairs@follower.service itl-pairs@listener.service -p Id,ActiveState,SubState,NRestarts
+sleep 20
+systemctl --user show itl-pairs@follower.service itl-pairs@listener.service -p Id,ActiveState,SubState,NRestarts
+python3 factory store status
+python3 factory store pairs
+```
+
+**4. Go back** if a check fails, and repeat step 3. This works while the line still has the old folders. After a move the old copy
+can't start, so the moving commit has to be taken back on the line first. This ends with `restarted` too.
+
+```sh
+AT=~/.local/lib/itl/pairs_unit.py
+cp -p "$AT.before" "$AT.new" && cmp "$AT.before" "$AT.new" && mv "$AT.new" "$AT" &&
+  systemctl --user restart itl-pairs@follower.service itl-pairs@listener.service && echo restarted
+```

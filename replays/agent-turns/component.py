@@ -2,9 +2,9 @@
 from pathlib import Path
 import sys
 
-# The decoder and the reader are both taken from this same checkout.
-code = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(code))
+# The decoder and the reader are both taken from the checkout that is asked.
+code: Path
+sys.path.insert(0, str(code))  # noqa: F821  The replay runner sets it.
 try:
     from factory.clients import turn_events
 finally:

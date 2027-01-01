@@ -12,6 +12,7 @@ import re
 import socket
 import stat
 
+from factory.base import brief_paths
 from factory.base.refs import key, OID
 import job_report
 from records import layout
@@ -126,7 +127,7 @@ def _inputs(pipe):
     inventories = [(pipe.ROOT / layout.JOBS, "jobs"), (pipe.ROOT / layout.RESULTS, "results"),
                    (pipe.ROOT / pipe.readiness.FOLDER, "requests"),
                    (pipe.ROOT / pipe.readiness.FOLDER / "receipts", "receipts"),
-                   (receipts, "receipts"), (pipe.ROOT / "briefs/accepted", "briefs")]
+                   (receipts, "receipts"), *((pipe.ROOT / folder, "briefs") for folder in brief_paths.ACCEPTED)]
     if volume := pipe.storage.Router.from_runner(runner):
         # Metadata only. Opening the proof journal, even read-only, can create sidecars.
         paths.extend([volume.binding, volume.root / ".volume", volume.dbfile, Path(str(volume.dbfile) + "-wal")])

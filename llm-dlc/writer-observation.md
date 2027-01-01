@@ -12,7 +12,7 @@ writer. The selected repository's writer is shared. ITL records in the named wor
 only. The first scan includes historical records. Keep its journal and snapshots private.
 
 ```sh
-itl="$PWD/engine/target/release/itl"
+itl="$PWD/core/engine/target/release/itl"
 python3 -IB llm-dlc/tools/writer_observe.py record --itl "$itl" --worktree "$PWD"
 python3 -IB llm-dlc/tools/writer_observe.py status --itl "$itl"
 ```
@@ -97,7 +97,7 @@ order. Switching back to an older sampler can add one scan in the old order.
 
 Use the printed scan ID with `status --scan ID`. Its separate delivery cut ID works
 with `sync.py writer status --history COPY --itl "$itl" --cut ID`. For an offline check,
-take an [ITL snapshot](../engine/cli/README.md#replay-privacy-and-removal) and run
+take an [ITL snapshot](../core/engine/cli/README.md#replay-privacy-and-removal) and run
 `writer_observe.py status --itl "$itl" --offline COPY --scan ID`. Use `--json`
 for individual state references and consumer progress. Keep private output out of Git.
 A scan can refer to unrelated projects, changed paths, receipt identities and sessions.

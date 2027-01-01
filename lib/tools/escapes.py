@@ -8,6 +8,7 @@ import subprocess
 
 from factory.briefs import regression_record
 from factory.briefs.regression_record import FOLDER, GROUPS, ID, valid
+from run_evidence import recorded_path, recorded_places
 
 PIN = "esc-9248288247824aef8feceefd20471776"
 
@@ -60,14 +61,15 @@ def case_ids(record):
 
 
 def paths(record):
-    """Guard changes deserve the lesson too, including a change to a test's file or replay adapter."""
+    """Guard changes deserve the lesson too, including a change to a test's file or replay adapter.
+    A file that moves counts at both of its places."""
     result = {*record["paths"], f"{FOLDER}/{record['id']}.json"}
     for ref in selectors(record) + record.get("symbols", []):
         file = ref.partition("::")[0]
         result.add(file)
         if file.startswith("replays/") and file.endswith(".json"):
             result.add(str(Path(file).with_name("component.py")))
-    return result
+    return {place for path in result for place in recorded_places(path)}
 
 
 def lookup(root, query=None, *, files=None, search=None, register=None):
@@ -86,7 +88,8 @@ def lookup(root, query=None, *, files=None, search=None, register=None):
         if query.startswith("VF-"):
             from factory.landing import finding_numbers
             numbers = finding_numbers.read_map(root)
-        rows = [r for r in rows if query in (r["id"], *selectors(r), *case_ids(r), *r.get("symbols", []))
+        asked = set(recorded_places(query))
+        rows = [r for r in rows if not asked.isdisjoint((r["id"], *selectors(r), *case_ids(r), *r.get("symbols", [])))
                 or ("::" not in query and any(p == query or p.startswith(query + "/") or query.startswith(p + "/")
                                               for p in paths(r)))
                 or numbers.get(query, query) == numbers.get(r.get("vf"), r.get("vf"))]
@@ -158,7 +161,7 @@ def _evidence(root, rows, anchors):
             name, sep, anchor = ref.partition("#")
             if (sep and not anchor) or not name.endswith(".md") or not regression_record._path(name):
                 continue
-            path = root / name
+            path = root / recorded_path(root, name)
             if path not in pages:
                 pages[path] = set()
                 try:
@@ -320,14 +323,15 @@ def strategy(root, query=None):
     if not rows and groups:
         rows = [r for r in all_rows if r.get("strategy") in {g["id"] for g in groups}]
     data = health(root, rows)
-    reviewed = {c["selector"] for g in catalog.values() for c in g["claims"]}
+    reviewed = {place for g in catalog.values() for c in g["claims"] for place in recorded_places(c["selector"])}
+    scopes = recorded_places(scope) if scope else ()
     legacy = []
     for lang in ("python", "rust"):
         for test in inventory[lang]:
             target = test["file"] if lang == "python" else test_costs._rust_target(test["file"], root)
             selector = f"{target}::{test['name']}"
-            if selector not in reviewed and (not scope or scope in (selector, test["file"], target)
-                                           or test["file"].startswith(scope + "/") or target.startswith(scope + "/")):
+            if selector not in reviewed and (not scope or any(
+                    s in (selector, test["file"], target) or test["file"].startswith(s + "/") or target.startswith(s + "/") for s in scopes)):
                 legacy.append(dict(selector=selector, tier=test["tier"]))
     if query is not None and not (rows or groups or legacy):
         heading = "No match in escape records, strategies or the test inventory."

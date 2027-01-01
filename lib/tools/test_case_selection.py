@@ -8,7 +8,7 @@ import textwrap
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import case_selection
 import code_units
 import run_evidence

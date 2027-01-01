@@ -13,29 +13,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T15:36:02Z",
-  "duration_seconds": 458730,
+  "ended": "2027-01-01T17:47:36Z",
+  "duration_seconds": 466624,
   "stats": {
     "turns": 5,
-    "api_calls": 1034,
-    "tool_calls": 1477,
-    "tool_errors": 100,
-    "compactions": 9,
+    "api_calls": 1132,
+    "tool_calls": 1632,
+    "tool_errors": 138,
+    "compactions": 10,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 9912348,
-      "output_tokens": 1757970,
-      "cache_read_input_tokens": 261830491,
+      "input_tokens": 10747371,
+      "output_tokens": 1893010,
+      "cache_read_input_tokens": 287256071,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 598,
-    "Read": 531,
-    "Edit": 158,
-    "Write": 81,
-    "update_steps": 59,
-    "manage_task": 49,
+    "Bash": 681,
+    "Read": 582,
+    "Edit": 166,
+    "Write": 84,
+    "update_steps": 68,
+    "manage_task": 50,
     "schedule": 1
   },
   "files_touched": [
@@ -51,6 +51,8 @@
     "jobs/test_view.py",
     "lib/tests/paired_loops.rs",
     "lib/tests/replay_arrays.rs",
+    "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
+    "llm-dlc/regressions/strategies/priority-hold.json",
     "llm-dlc/tools/test_queue_keeping.py",
     "restructure.md",
     "verification/README.md",
@@ -238,24 +240,38 @@
     {
       "index": 9,
       "started": "2027-01-01T15:12:15Z",
-      "ended": "2027-01-01T15:36:02Z",
+      "ended": "2027-01-01T17:31:39Z",
       "turns": 0,
-      "api_calls": 69,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 350274,
-        "output_tokens": 74356,
-        "cache_read_input_tokens": 11708801,
+        "input_tokens": 990113,
+        "output_tokens": 171603,
+        "cache_read_input_tokens": 33635672,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 284262
+      "peak_context_tokens": 500022
+    },
+    {
+      "index": 10,
+      "started": "2027-01-01T17:31:39Z",
+      "ended": "2027-01-01T17:47:36Z",
+      "turns": 0,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 195184,
+        "output_tokens": 37793,
+        "cache_read_input_tokens": 3498709,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 171740
     }
   ],
   "log": {
-    "sha256": "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754",
-    "bytes": 12098099,
-    "lines": 2733,
+    "sha256": "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141",
+    "bytes": 13184139,
+    "lines": 3001,
     "gzip_bytes": null,
-    "cutId": "6c54cc75bff0519c7c6f66fa6aa5e0e0642c5943d8e66c739122ca5a106a71dd",
+    "cutId": "803ba3a7e87cb7ece2d9505040d315aa08966c0cb468d7c1d6ac7f62edd8ec08",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -404,6 +420,14 @@
       "summary": "Merge develop 10b682f74888 into Q261 candidate and update C1.2 rows",
       "body": "Merge landed C1.2.1 (10b682f74888) with the Q261 priority-hold and restructure update (845266764705). Resolve the single conflict in restructure.md by keeping C1.2 Active, marking landed C1.2.1 Done (10b682f74888), marking newly unblocked C1.2.2 and C1.2.3 Ready, and retaining all Q261 updates to C1.1, C1.3, C1.4, T3, T4, and the other 17 landed rows. Verified across both parents with isolated quick-only Python run a3c2a8072503403292c544bb8cfa58cb (342/342 quick Python targets, 281/281 saved replays, guides, retired names, Ruff + Clippy lint, test register, deprecations, and sync.py scan); lib/tests/tiers.rs (changed only in landed parent 10b682f74888) and the slower suite did not run.",
       "log_sha256": "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754"
+    },
+    {
+      "change_id": "psymtuswnvqqzwzwxytwullwmpuuunxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix held-replacement resolve gate, replace slow test, and sync restructure.md",
+      "body": "Record post-handoff escape esc-8fc2d2d0e92549399ce53c6307338abf and priority-hold strategy, fix jobs/pipeline.py::cmd_resolve to check priority holds across all original requesters before removing superseded entries, replace the 14.6 s subprocess test in jobs/test_view.py with in-process unit PriorityHoldDecisions and @cost(\"tool\") PriorityHoldCli, and reconcile restructure.md with develop c4064e83888b.",
+      "log_sha256": "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141"
     }
   ],
   "logs": {
@@ -557,6 +581,15 @@
       "lines": 2733,
       "gzip_bytes": null,
       "cutId": "6c54cc75bff0519c7c6f66fa6aa5e0e0642c5943d8e66c739122ca5a106a71dd",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "bae0cc90905a00dd09cd7d9fdfbf1ace152f3be634352e2a93b4fa801e51e141": {
+      "url": null,
+      "bytes": 13184139,
+      "lines": 3001,
+      "gzip_bytes": null,
+      "cutId": "803ba3a7e87cb7ece2d9505040d315aa08966c0cb468d7c1d6ac7f62edd8ec08",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

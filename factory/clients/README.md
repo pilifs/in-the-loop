@@ -102,9 +102,9 @@ A missing file never proves that a turn wasn't sent, because it can be lost. So 
 never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
 
 An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. The launcher
-of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` refuses,
-since that client may be running. Today's loops don't see this case
-([P4.3](../../restructure.md#p4-rehearse-execution-separately)).
+of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` and the
+launcher's own `reconcile` both refuse, since that client may be running. [A person settles
+it](#when-nobody-knows-if-a-client-runs), and `settle` then finds the turn `missed`.
 
 Before and after a change of the launcher, interrupt the stand-ins at each of these points and count. It takes about ten
 seconds and exits 1 if a case goes another way.
@@ -115,7 +115,7 @@ python3 -m factory.clients.harness_rehearsal
 
 ## Explain a kept stream
 
-`agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Codex,
+`agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Claude Code, Codex,
 Antigravity or an offline worker into [agent turn events](../../engine/python/turns.md), which say the same for every client.
 
 ```python
@@ -127,11 +127,43 @@ print(itl_turns.describe(itl_turns.explain(rows)))
 
 - **`given`** is the record beside the stream (`.given.json`). **`end`** is the exit status and the `subtype` of the
   launcher's result, `MISSED` if the miss was recorded, or nothing if no end is known.
-- **It reads and writes nothing else.** Only the rehearsal uses it, and the launcher records and prints what it did before.
-- **Codex doesn't stream a compaction**, so its attempts say that none was looked for. Antigravity's count of
+- **It reads and writes nothing else.** The rehearsal uses it, and a launch [if you ask for it](#record-the-turns-of-a-launch).
+- **Codex doesn't stream a compaction**, so these attempts say that none was looked for. Antigravity's count of
   what it wrote into a cache is left out, because nobody has confirmed what it covers.
+- **Claude Code's running cost isn't used**, because the share of a killed turn may be missing there. Give what the turn
+  itself cost as `usd`. If the agent went on after a result, the tokens stay unknown, and only a result of that part ends the turn.
 - **A lost turn's tokens** are in the next count of its conversation. The launcher gives them to the next turn alone,
   and the reader names both.
+
+### Record the turns of a launch
+
+The launchers can write the same events into the worktree's journal as a turn runs, beside [what they record
+today](../../llm-dlc/tools/client_events.py). **This is off, and nothing sets it.** Only the operator turns it on for a live client.
+Name the clients in the environment of the loop or of `agent_client.py`.
+
+```sh
+ITL_AGENT_TURNS=codex,agy itl run --events -- python3 llm-dlc/tools/agent_client.py run --client codex ...
+```
+
+It needs the journal of a launch that is observed already (`ITL_EVENT_CLI`). Without one nothing is recorded. The launchers
+and the loop keep the variable from the client. What the launcher prints, its records and its costs stay the same. Both records give an attempt
+the same name.
+
+| Client | When its events are recorded |
+|---|---|
+| Codex, Antigravity | As they come, in groups. A compaction of Codex comes from its own log. Without that log the attempt is `partial` |
+| OpenCode, Pi | The same, and `compact` is an attempt as well |
+| Claude Code | The loop runs it directly. So the attempt is reserved before it, and the rest follows from the stream that the loop kept. That stream counts only if ITL has observed the same bytes for this launch, since the loop writes every turn into one file |
+
+- **Every attempt is reserved first.** Until its end is recorded, a note lies in `agent-sessions/turn-events/SESSION/`.
+- **A missed end is recorded by the next turn** of that session. It reads the stream that the launcher kept, adds what the
+  journal lacks and settles the attempt as `unknown`. It does the same with the real end if only the journal had failed.
+  What it can't find again is marked as missing. That includes Codex's compactions if something else was launched since. An attempt whose host may still run is left alone.
+- **A failing journal delays a turn and changes nothing else.** Each call gets five seconds. After one failure the rest of
+  the turn is left to the next one, and a line on standard error says so.
+- **Not recorded:** a compaction of Codex between two turns. Its tokens are in the next count of the conversation.
+
+[`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
 
 ## After a killed host or a damaged binding
 
@@ -142,7 +174,8 @@ loops as well as for the rehearsal.
   it is. The feature loop stops before its first turn. Until 2026-12-31 the next turn started a new conversation.
   A dead link counts as damaged, and so does a mark of an open turn that names no process.
 - **A turn is marked as open before its client starts.** The mark names both processes by number, start time and boot.
-  It goes when the end is recorded, whether the turn answered, failed or was stopped.
+  Until the client's process is noted, `starting` stands in its place. The mark goes when the end is recorded, whether the
+  turn answered, failed or was stopped. A client that can't be started leaves none.
 - **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it
   beside the first. A process on another host counts as running, since nobody can see from here that it has ended.
 - **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and
@@ -160,6 +193,30 @@ record as `*.missed.json`. Look at the attempt it names first, because the next 
 ```sh
 python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session"
 ```
+
+### When nobody knows if a client runs
+
+Say the launcher is killed just after it started the client and before it noted the process. The mark still says
+`starting`, so a client may be at work that nobody can name. Then `run`, `compact` and `reconcile` refuse, for a first turn
+and for a later one. Until 2027-01-01 they took that client for ended and could start a second one beside it. A mark from
+before then that names no client is held in the same way.
+
+- **Only a restart of the machine counts as evidence** that the client has ended. After one, the session goes on as after any
+  other killed host. That no such process can be found is no evidence, since a client can hide its files from others.
+- **Otherwise a person looks.** The message names the attempt, and a process if one can be recognized by its error output or
+  its arguments. Look for others with the time of the attempt in mind, and wait for the client or end it.
+
+```sh
+fuser -v "${attempt%.jsonl}.stderr"
+ps -eo pid,lstart,args | grep -E "codex|agy"
+python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session" --no-client-runs
+```
+
+`--no-client-runs` is your word that none runs, so leave it out of scripts. It is refused while the host, a noted client or a
+recognized process is there. It records the end as missed like any other `reconcile`.
+
+If [the events of a launch are recorded](#record-the-turns-of-a-launch), a held session adds none. The turn after it is settled
+records the lost attempt as `missed` and `partial`, since nobody saw whether its client started.
 
 ## Check the instruction sources
 

@@ -250,7 +250,13 @@ HEAD or the selected commit. Lint reads the current files on disk. The report do
 | --- | --- |
 | Ruff | `.py` and `.pyi` files with the [repository settings](../ruff.toml). Check imports, names, statements and likely bugs. A changed `ruff.toml` selects all tracked Python files outside its excluded folders. No rewrites or cache writes. |
 | TOML | UTF-8, syntax and duplicate keys. Also validate the root toolchain manifest and referenced paths. Application-specific checks still own the other schemas. |
-| Clippy | A Rust source, Cargo manifest, lock or Clippy configuration in `engine/` or `lib/` selects that workspace. Check all targets with default features, locked and offline, omitting dependency lint. Cargo can write build outputs. A deleted Rust source still selects its workspace. |
+| Clippy | A Rust source, Cargo manifest, lock or Clippy configuration in `engine/`, `core/engine/` or `lib/` selects its workspace. Check all targets with default features, locked and offline, omitting dependency lint. Cargo can write build outputs. A deleted Rust source still selects its workspace. |
+
+Either side of an engine rename selects the single current engine workspace. Two manifests or a linked
+manifest stop selection. The engine dependencies in [toolchains.toml](../toolchains.toml) follow that same
+manifest and lock together. A leftover lock in the old folder cannot satisfy a missing one in the new folder.
+Ruff's catalog exception covers both exact paths. Its stale check looks for the module in the current workspace.
+Clippy pins stay path-specific. A pin left at an old path shows up as stale when checking the moved engine.
 
 Tracked links, deleted files, standalone Rust experiments and `lib/benchmark/` Rust snapshots appear in
 `skipped` where relevant. Session traces, decision logs, archived jobs and results and the private brief

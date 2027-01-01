@@ -47,8 +47,11 @@ The commands read visible files without starting work or contacting a service.
 ### Add a review adapter
 
 Declare the adapter in a `component.toml` beside it and bind it to its project in the [catalog](../.itl/plugins.toml).
-`itl plugins explain --interface loop-review/v1 --project java` shows the [contract](loop-review.toml) and settings.
-[`plugin_review.py`](plugin_review.py) asks through the catalog and gives the same answers as a loop's own launcher.
+`itl plugins explain --interface loop-review/v1 --project java` shows the [contract](../projects/loop-review.toml) and settings.
+[`plugin_review.py`](../projects/plugin_review.py) asks through the catalog and gives the same answers as a loop's own launcher.
+Use `python3 projects/plugin_review.py` or the original command below. Both use the same shared types.
+The contracts now live beside the host in `projects/`. Their bytes and those of the shared reader
+remain pinned. When exporting the reader and cases, copy them from there together.
 
 ```sh
 python3 loops/plugin_review.py --project pelican compare cover-only cover-and-title
@@ -77,7 +80,7 @@ saved list. `compare` reads three files and uses none of the queue's code.
 
 Add the code of a new adapter to its `ADAPTERS`. The launchers stay, and don't read the catalog.
 
-Run the [shared cases](review_cases.py) on a small folder of made-up records. They need only `run_review.py` beside them, so a
+Run the [shared cases](../projects/review_cases.py) on a small folder of made-up records. They need only `run_review.py` beside them, so a
 reader in another project can use them too. [The contract test](test_review_contract.py) has a complete one outside this checkout.
 
 ```python
@@ -86,9 +89,9 @@ assert not problems(Reader("notes", root, catalog, compare, pair=("a", "b"), par
 ```
 
 An input that only this repository has comes from the application as an argument. The Java adapter takes the
-[queue's history](queue-history.toml) this way, as `catalog(root, queue=…)`, and shows its documents without it.
+[queue's history](../projects/queue-history.toml) this way, as `catalog(root, queue=…)`, and shows its documents without it.
 
-Use the [shared reader](run_review.py) and [optional HTML renderer](run_html.py) from a loop's own `runs/review.py`.
+Use the [shared reader](../projects/run_review.py) and [optional HTML renderer](../projects/run_html.py) from a loop's own `runs/review.py`.
 Supply an explicit catalog and comparison function. They own eligibility, public source selection and domain interpretation.
 A `Card` holds a local key, work category, summary, sources and optional phases.
 A `Comparison` names the supported observations and marks partial coverage when inputs are missing.

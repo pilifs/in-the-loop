@@ -3,7 +3,8 @@
   "behavior": "Which engine workspace supplies tests and which saved target did a run actually exercise?",
   "paths": ["lib/tools/rust_test_run.py", "lib/tools/cost_inventory.py", "lib/tools/test_costs.py",
             "lib/tools/cost_observations.py", "lib/tools/cost_view.py", "lib/tools/run_evidence.py",
-            "lib/tools/guard_evidence.py", "factory/rules/landings.py", "factory/commands/tests.py", "lib/tests/tiers.rs"],
+            "lib/tools/guard_evidence.py", "lib/tools/guard_links.py", "lib/tools/escapes.py",
+            "lib/tools/claim_strategy.py", "lib/tools/replay.py", "factory/rules/landings.py", "factory/commands/tests.py", "lib/tests/tiers.rs"],
   "claims": [
     {
       "strategy": "deterministic test",
@@ -31,6 +32,35 @@
       "origin": "synthetic",
       "tests": ["replay:engine-tests:made-up/targets"],
       "expected": "Both paths select root and member sources. Output folders and similar names supply no inventory input."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Ask for an engine path at both of its places, whichever one is written.",
+      "rule": "lib/tools/run_evidence.py::recorded_places",
+      "origin": "synthetic",
+      "tests": ["replay:engine-tests:made-up/places"],
+      "expected": "The written path comes first and the other place second. Similar names and other folders stay alone."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A record from before the move leads to its tests, strategy and run results at today's place, and the engine's Python files find their checkout at both places.",
+      "tests": [
+        "lib/tools/test_engine_paths.py::EnginePaths.test_a_record_leads_to_its_tests_before_and_after_the_move",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_the_engines_python_files_find_their_checkout_at_both_places"
+      ],
+      "reason": "The replay names places and reads no file. Build a record, its strategy and its tests in a small tree, and check it on both sides of a move.",
+      "alternative": "replay:engine-tests:made-up/places"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The code of a requested revision brings the engine from each place where that revision has it.",
+      "tests": [
+        "lib/tools/test_replay.py::HistoricalCode.test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision",
+        "lib/tools/test_replay.py::HistoricalCode.test_a_fresh_process_answers_with_the_requested_module_and_not_with_its_own"
+      ],
+      "reason": "Git decides which paths a tree has and refuses to archive a missing one. Only a fresh process shows which module an adapter gets.",
+      "alternative": "replay:engine-tests:made-up/places",
+      "shrink": "Two trees of a temporary repository with one made-up client and a forward."
     },
     {
       "strategy": "deterministic test",

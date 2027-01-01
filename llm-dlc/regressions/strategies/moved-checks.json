@@ -1,0 +1,77 @@
+{
+  "id": "moved-checks",
+  "behavior": "What was recorded of a test, a guard or a claim stays with it when its folder moves, and an old name still starts and loads one module.",
+  "paths": [
+    "lib/tools/run_evidence.py",
+    "lib/tools/quick_tests.py",
+    "lib/tools/cost_observations.py",
+    "lib/tools/test_costs.py",
+    "jobs/pipeline.py",
+    "factory/services/rehearse_checks.py",
+    "factory/services/rehearse_move.py",
+    "lib/tools/replay.py",
+    "factory/base/dependencies.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Ask for a recorded path at each place it can have.",
+      "rule": "lib/tools/run_evidence.py::recorded_places",
+      "origin": "synthetic",
+      "tests": [
+        "replay:engine-tests:made-up/checks"
+      ],
+      "expected": "A place inside another one decides first, so the rules don't come back as a check. A selector keeps its test name. A name that only starts alike, and a file of a split folder, have one place."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Recognize the repository's test command at either place.",
+      "rule": "jobs/pipeline.py::repository_test_summary",
+      "origin": "synthetic",
+      "tests": [
+        "replay:engine-tests:made-up/test-commands"
+      ],
+      "expected": "A job that promises tests is read by the repository's own log format at either place. Another command or folder is not."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The list of moves equals the table, and times, measurements, exceptions and the text of a moved test are found under its earlier place.",
+      "tests": [
+        "lib/tools/test_moved_checks.py::Places.test_the_list_gives_each_file_the_place_of_the_table",
+        "lib/tools/test_moved_checks.py::Places.test_the_content_is_read_where_it_lies",
+        "lib/tools/test_moved_checks.py::Recorded.test_times_follow_the_test_in_each_checkout",
+        "lib/tools/test_moved_checks.py::Recorded.test_a_slow_test_stays_slow_until_its_new_place_has_three_times",
+        "lib/tools/test_moved_checks.py::Recorded.test_a_moved_test_is_not_a_new_one",
+        "lib/tools/test_moved_checks.py::Recorded.test_damage_at_either_place_stays_visible",
+        "lib/tools/test_moved_checks.py::Recorded.test_the_commit_that_moves_a_test_does_not_edit_it",
+        "lib/tools/test_moved_checks.py::Recorded.test_measurements_and_exceptions_stay_with_the_moved_test",
+        "lib/tools/test_moved_checks.py::Started.test_a_moved_test_starts_by_its_full_name_and_without_its_own_folder",
+        "lib/tools/test_moved_checks.py::Started.test_only_a_module_or_launcher_leaves_an_old_name",
+        "lib/tools/test_moved_checks.py::Started.test_rust_reads_the_two_tools_at_either_place",
+        "factory/test_deprecation.py::Decisions.test_the_test_runner_keeps_an_old_name_although_it_is_called_like_a_test"
+      ],
+      "reason": "These readers look at files of a checkout and a cache. The replay gives them no files.",
+      "alternative": "replay:engine-tests:made-up/checks"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An old name starts the moved script with the same arguments, exit code and usage, and loads the one module beside another package called build.",
+      "tests": [
+        "lib/tools/test_moved_checks.py::Started.test_an_old_name_is_a_script_and_a_module"
+      ],
+      "reason": "Only an interpreter shows the search path and the two ways of loading.",
+      "alternative": "replay:engine-tests:made-up/checks",
+      "shrink": "Two made-up modules in a temporary folder. The rehearsal asks the same of every real check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A replay with the code of a revision after the move follows that revision's old names into its own build folder.",
+      "tests": [
+        "lib/tools/test_replay.py::HistoricalCode.test_a_moved_tool_comes_from_the_requested_revision_too"
+      ],
+      "reason": "The saved cases run in one checkout. This needs an archive of another revision and a fresh interpreter.",
+      "alternative": "lib/tools/test_replay.py::HistoricalCode.test_a_fresh_process_answers_with_the_requested_module_and_not_with_its_own",
+      "shrink": "One made-up tool and component in a temporary repository."
+    }
+  ]
+}

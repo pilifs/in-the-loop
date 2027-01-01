@@ -1,0 +1,50 @@
+{
+  "id": "priority-hold",
+  "behavior": "How an explicit priority hold suppresses job execution and readiness resolution without blocking active or ordinary non-held requests.",
+  "paths": [
+    "jobs/scheduling.py",
+    "jobs/pipeline.py",
+    "factory/briefs/queue_keeping.py",
+    "factory/briefs/upcoming_work.py"
+  ],
+  "blocker": "Priority holds span scheduling, lifecycle_view, cmd_resolve, and queue keeping, which read committed Git revisions, verification/priorities.json, and readiness operation files; no pure decision replay component covers the combined resolution gate yet.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "scheduling.selected excludes priority-held jobs unconditionally across default runs, negative --min-priority, and explicit named selections.",
+      "tests": [
+        "jobs/test_scheduling.py::TheStateOfAJobThatHasNotStarted.test_a_priority_hold_stops_the_job_without_a_minimum_and_even_when_named"
+      ],
+      "reason": "Exercises scheduling.selected directly in memory over all selection modes without subprocesses.",
+      "alternative": "jobs/test_view.py::PriorityHoldDecisions.test_priority_hold_lifecycle_and_superseded_resolve_decisions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "lifecycle_view and cmd_resolve suppress held-only readiness keys (including unschedulable hosts and held requesters with queued replacements under --again --source) while preserving shared active unheld consumers and non-held superseded-only forced resolution.",
+      "tests": [
+        "jobs/test_view.py::PriorityHoldDecisions.test_priority_hold_lifecycle_and_superseded_resolve_decisions"
+      ],
+      "reason": "Exercises cmd_prioritize, lifecycle_view, cmd_resolve, legacy_rows, and cmd_status in-process with mocked pipeline state and zero subprocesses.",
+      "alternative": "jobs/test_scheduling.py::TheStateOfAJobThatHasNotStarted.test_a_priority_hold_stops_the_job_without_a_minimum_and_even_when_named"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Queue keeping proposes neither runner start nor readiness resolution when only priority-held jobs remain in the queue.",
+      "tests": [
+        "llm-dlc/tools/test_queue_keeping.py::PriorityHoldProposals.test_priority_held_job_proposes_neither_runner_nor_readiness_resolution"
+      ],
+      "reason": "Checks queue_keeping.proposals on mocked held-only and shared-active views without starting a runner or watcher.",
+      "alternative": "jobs/test_view.py::PriorityHoldDecisions.test_priority_hold_lifecycle_and_superseded_resolve_decisions"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The CLI prioritize --hold and --clear commands persist verification/priorities.json and block pipeline.py run until cleared.",
+      "tests": [
+        "jobs/test_view.py::PriorityHoldCli.test_priority_hold_cli_blocks_run_until_cleared"
+      ],
+      "reason": "In-process unit tests mock CLI parsing and runner invocation; a short tool-tier CLI test exercises real argument parsing, priorities.json persistence, and run selection.",
+      "alternative": "jobs/test_view.py::PriorityHoldDecisions.test_priority_hold_lifecycle_and_superseded_resolve_decisions",
+      "shrink": "One plain maintenance job in a temporary checkout exercising prioritize --hold, run, and prioritize --clear without readiness or oversized fixtures."
+    }
+  ]
+}

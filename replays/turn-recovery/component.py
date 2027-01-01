@@ -2,8 +2,8 @@
 from pathlib import Path
 import sys
 
-code = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(code))
+code: Path
+sys.path.insert(0, str(code))  # noqa: F821  The replay runner sets it.
 try:
     from factory.clients import turn_ledger
 finally:

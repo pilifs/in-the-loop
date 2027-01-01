@@ -11,6 +11,7 @@ import failed_again
 import guard_evidence
 import guard_links
 import quick_tests
+import run_evidence
 import test_costs
 
 
@@ -56,8 +57,12 @@ def _registrations(inventory):
     rows = inventory.get("python")
     if not isinstance(rows, list):
         return []
-    return [r for r in rows if isinstance(r, dict) and isinstance(r.get("file"), str)
+    rows = [r for r in rows if isinstance(r, dict) and isinstance(r.get("file"), str)
             and isinstance(r.get("name"), str)]
+    # A run from before a move has the test under its earlier place. Its key only fits the same methods and tiers.
+    files = {r["file"] for r in rows}
+    earlier = {f: place for f in files if (place := run_evidence.earlier_place(f)) and place not in files}
+    return rows + [{**r, "file": earlier[r["file"]]} for r in rows if r["file"] in earlier]
 
 
 def _choices(selection, registered):
@@ -129,9 +134,9 @@ def _selection(info, files, group, row, selected):
         return _unknown(info["selectionGap"])
     key, names = group
     choices = files.get(key)
-    if choices is None:
-        return _unknown("file not reached or registration changed")
     method = row["selector"].partition("::")[2]
+    if choices is None or method not in names:
+        return _unknown("file not reached or registration changed")
     pos = names.index(method)
     if not isinstance(choices, list) or len(choices) != len(names):
         return _unknown("incomplete selection for this file")
@@ -191,11 +196,11 @@ def read(root, run, rev, selectors, *, receipt=None, inventory=None):
     if not found:
         return data
     targets = {row["target"] for row in found}
-    groups = {f: (key, names) for f, key, names in quick_tests.roster(inventory["python"], targets)}
+    groups = {f: (key, names) for f, key, names in quick_tests.roster(_registrations(inventory), targets)}
     _, attempts, _ = failed_again._read(run, targets, receipt=receipt)
     for row in found:
         row["selection"] = _selection(info, files, groups[row["target"]], row, doc.get("selected"))
-        if row["selector"] in conflicts:
+        if f"{row['target']}::{row['selector'].partition('::')[2]}" in conflicts:
             row["selection"] = _unknown(info["drawGap"])
         observed = failed_again._case(attempts, row["target"], row["name"], references=True)
         choice = row["selection"]

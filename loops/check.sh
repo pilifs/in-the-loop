@@ -22,7 +22,7 @@ python3 "$pelican/test_pelican.py"
 python3 "$pelican/test_art.py"
 python3 "$pelican/test_meter.py"
 python3 "$pelican/test_dialogue.py"
-python3 engine/python/test_inference.py
+python3 core/engine/python/test_inference.py
 python3 loops/discovery/test_discovery.py
 python3 "$pelican/test_production.py"
 python3 "$pelican/test_press_history.py"
@@ -45,18 +45,18 @@ if [[ $# -eq 1 ]]; then
     python3 "$java/runs/check_history.py"
 fi
 python3 jobs/test_formats.py Submission.test_readiness_is_published_only_after_the_entire_submission_is_accepted
-cargo build --locked --offline --manifest-path engine/Cargo.toml --release -p itl
-cargo test --locked --offline --manifest-path engine/Cargo.toml -p itl --test adoption -- --exact \
+cargo build --locked --offline --manifest-path core/engine/Cargo.toml --release -p itl
+cargo test --locked --offline --manifest-path core/engine/Cargo.toml -p itl --test adoption -- --exact \
     failed_file_dependencies_require_an_explicit_checked_successor equal_cost_starts_avoid_a_changed_retained_input | tee "$scratch/adoption.log"
 grep -q 'test result: ok. 2 passed' "$scratch/adoption.log"
-cargo test --locked --offline --manifest-path engine/Cargo.toml -p itl-engine --test consequences -- --exact \
+cargo test --locked --offline --manifest-path core/engine/Cargo.toml -p itl-engine --test consequences -- --exact \
     tied_splits_match_every_subset_even_when_changing_one_forces_another | tee "$scratch/solver.log"
 grep -q 'test result: ok. 1 passed' "$scratch/solver.log"
 # Use just the distributed client in an empty folder for the second application.
 itl python "$scratch"
 cp "$pelican/studio.py" "$scratch"
 mkdir -p "$scratch/$pelican/runs"
-cp loops/run_review.py "$scratch/loops/"
+cp projects/run_review.py "$scratch/loops/"
 cp projects/pelican-swarm-benchmark/runs/pelican_runs.py "$scratch/$pelican/runs/"
 cp -R "$pelican/runs/cover-only" "$pelican/runs/cover-and-title" "$scratch/$pelican/runs/"
 (cd "$scratch" && python3 - <<'PY'
@@ -72,4 +72,4 @@ if (cover["reconsider"] != ["cover", "book"] or len(cover["reuse"]) != 12 or
 print("Pelican · verified both alternate covers with the distributed client")
 PY
 )
-python3 engine/tools/recorder_probe.py --binary "$CARGO_TARGET_DIR/release/itl"
+python3 core/engine/tools/recorder_probe.py --binary "$CARGO_TARGET_DIR/release/itl"

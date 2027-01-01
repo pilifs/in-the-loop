@@ -542,6 +542,7 @@ run_claude() {
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
     fi
     unset AGENT_CLIENT_ITL_JOURNAL_WRITE
+    (( ${#wrapper[@]} )) || unset ITL_AGENT_TURNS  # the observer needs it and keeps it from the client
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${reach[@]}" "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null

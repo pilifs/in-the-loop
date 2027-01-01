@@ -1,0 +1,77 @@
+{
+ "id": "made-up/service-places",
+ "why": "An old name is enough only together with the file at its own planned place. The follower also needs the packages around that file, because their initializers run first and factory takes its root from build. A file that moved to a place that no list names would be edited without a restart, so the follower refuses it. A bundle accepts any place that the table of moves gives the file, so that one does it no harm. Both refuse another module's place, and a bundle refuses a missing file and code at both places.",
+ "input": {
+  "servicePlaces": {
+   "before a move": {
+    "factory/base/refs.py": null,
+    "factory/run.py": null
+   },
+   "base moved": {
+    "factory/base/refs.py": "build/libs/refs.py",
+    "factory/run.py": null,
+    "build/libs/refs.py": null,
+    "build/libs/other.py": null
+   },
+   "forward without its code": {
+    "factory/base/refs.py": "build/libs/refs.py"
+   },
+   "moved to a place outside the list": {
+    "factory/services/pairs.py": "build/orchestration/pairs/pairs.py",
+    "build/orchestration/pairs/pairs.py": null
+   },
+   "led to another module": {
+    "factory/base/refs.py": "build/libs/decided.py",
+    "build/libs/decided.py": null
+   },
+   "code at both places": {
+    "factory/base/refs.py": null,
+    "build/libs/refs.py": null
+   }
+  }
+ },
+ "answer": {
+  "before a move": {
+   "needs": [],
+   "bundle": [
+    "factory/base/refs",
+    "factory/run"
+   ]
+  },
+  "base moved": {
+   "needs": [
+    "build/__init__.py",
+    "build/libs/__init__.py",
+    "build/libs/refs.py"
+   ],
+   "bundle": [
+    "build/libs/refs",
+    "factory/base/refs",
+    "factory/run"
+   ]
+  },
+  "forward without its code": {
+   "needs": [
+    "build/__init__.py",
+    "build/libs/__init__.py",
+    "build/libs/refs.py"
+   ],
+   "bundle": "refused: factory/base/refs.py needs its code there, or a forward to the code at its new place"
+  },
+  "moved to a place outside the list": {
+   "needs": "refused: factory/services/pairs.py moved to a place that no list names: build/orchestration/pairs/pairs.py",
+   "bundle": [
+    "build/orchestration/pairs/pairs",
+    "factory/services/pairs"
+   ]
+  },
+  "led to another module": {
+   "needs": "refused: factory/base/refs.py moved to a place that no list names: build/libs/decided.py",
+   "bundle": "refused: factory/base/refs.py needs its code there, or a forward to the code at its new place"
+  },
+  "code at both places": {
+   "needs": [],
+   "bundle": "refused: factory/base/refs.py needs its code there, or a forward to the code at its new place"
+  }
+ }
+}

@@ -129,7 +129,7 @@ recommendations among reusable hearings.
 
 ```sh
 python3 "$study/challenge.py"
-python3 "$study/check.py" --binary engine/target/release/itl --scale
+python3 "$study/check.py" --binary core/engine/target/release/itl --scale
 ```
 
 Try the [independent comparison](exchange-study/challenge.py) across
@@ -146,7 +146,7 @@ filter, citations and interpretation, and use `--drafts LEFT RIGHT`
 with a new `--out`. Both assessments are replayed against the same
 observations. Inspect **discussion.json** for the observations added
 to or removed from the selection. From the study folder, try the
-[Python reader](../../engine/python/inference.md#did-the-two-fields-change-together)
+[Python reader](../../core/engine/python/inference.md#did-the-two-fields-change-together)
 directly.
 
 ```python

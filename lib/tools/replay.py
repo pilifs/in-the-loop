@@ -205,6 +205,11 @@ def components(names=(), code=ROOT):
             spec.loader.exec_module(component)
         except Exception as error:  # the code under change may not even load
             component.broken = f"{type(error).__name__}: {error}"
+        else:
+            asked = Path(code).resolve()
+            origins = [Path(m.__file__).resolve() for m in getattr(component, "WATCH", ()) if getattr(m, "__file__", None)] if asked != ROOT else []
+            if component.code != asked or not all(path.is_relative_to(asked) for path in origins):
+                component.broken = "it took its code from another checkout than the one that is asked"
         yield component
 
 
@@ -868,9 +873,11 @@ def review(base):
 def code_of(revision):
     """The tools as they were at REVISION, in a folder of their own."""
     with tempfile.TemporaryDirectory() as folder:
-        # Some adapters also load helpers or the result schema by checkout-relative path. Older revisions can predate them.
-        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "engine/python", "lib/python",
-                                "examples/schema/result.schema.json"],
+        # Some adapters also load helpers, the result schema or the viewer's policy by checkout-relative path. Older revisions can predate them.
+        # Once the engine or a tool has moved, its old names lead to the new place, and both come along. Import no helper for that:
+        # the adapters would then find today's module in place of the requested one.
+        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "build", "engine/python", "core/engine/python", "lib/python",
+                                "examples/schema/result.schema.json", "llm-dlc/site/policy.json"],
                                capture_output=True, check=True, text=True)
         packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],
                                 capture_output=True, check=True)
@@ -931,7 +938,7 @@ def main(argv=None):
     if a.command == "break" or a.command == "save" and not a.id:
         import experiment
         if argv is None and not experiment.bounded():
-            experiment.launch([sys.executable, "-B", str(Path(__file__).resolve()), *sys.argv[1:]])
+            experiment.launch([sys.executable, "-B", str(ROOT / "lib/tools/replay.py"), *sys.argv[1:]])
         experiment.require()
     if a.command == "run":
         with code_of(a.code) if a.code else contextlib.nullcontext(ROOT) as code:

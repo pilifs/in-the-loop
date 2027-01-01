@@ -66,7 +66,7 @@ python3 engine/python/itl_inference.py "$work/all.jsonl" --pin "$head" --trace 1
 python3 engine/python/itl_inference.py "$work/all.jsonl" --pin "$head" --search attempt action eq '"ask"'
 ```
 
-Omit the seed for a new draw. For a new question read the [public ledger](../../engine/python/inference.md)
+Omit the seed for a new draw. For a new question read the [public ledger](../../core/engine/python/inference.md)
 and pass it to `editorial(ledger, Policy(first, support, require_peer), stop)`.
 The two recorded policies change the first included round, minimum number of agreeing inputs and
 requirement for a supplied peer draft. A timeout has no vote. Unresolved questions are excluded.
@@ -133,14 +133,14 @@ for the historical configuration. The worker limit controls overlapping calls.
 `run` spends quota through signed-in command line clients. Each call requests low effort.
 Only use this example with operator authorization for direct, resource-limited production
 on those accounts. The project’s ordinary job rules still apply to other work.
-Use an [itl executable](../../engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.
+Use an [itl executable](../../core/engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.
 Adjust the example paths for the authorized private kit and prepared client.
 Keep the kit, model answers, evaluation data and viewers private outside this checkout.
 
 ```sh
 LOOP=loops/pelican-swarm-benchmark
 KIT="$HOME/code/scripts/analysis/pelican-swarm-offline-kit.zip"
-ITL="$PWD/engine/target/release/itl"
+ITL="$PWD/core/engine/target/release/itl"
 export TMPDIR="$HOME/.cache/in-the-loop/agent-tmp"
 mkdir -p -m 700 "$TMPDIR"
 OUT=$(mktemp -d "$TMPDIR/pelican-demo.XXXXXXXX")
@@ -189,7 +189,7 @@ mkdir -p "$TMPDIR"
 WORK=$(mktemp -d "$TMPDIR/workshop.XXXXXXXX")
 systemd-run --user --scope -q -p MemoryMax=64G -p MemorySwapMax=0 -p CPUQuota=1000% -p CPUWeight=40 -- \
   timeout 2070 python3 loops/pelican-swarm-benchmark/press.py run \
-  --kit "$HOME/code/scripts/analysis/pelican-swarm-offline-kit.zip" --itl "$PWD/engine/target/release/itl" \
+  --kit "$HOME/code/scripts/analysis/pelican-swarm-offline-kit.zip" --itl "$PWD/core/engine/target/release/itl" \
   --output "$WORK/press" --profile mixed --size 1000 --workshop 10 --workers 48 \
   --deadline 2000 --credits 4100 --start 2 --seed 2263170913874045
 ```
@@ -251,7 +251,7 @@ page can work without an account. The page contains private creative text. It li
 `inspect.html`, `serial.html`, `lookups.html` and `press/viewer.html` when present at export time.
 Run the offline check with a new filename to pick up a later branch.
 
-Use [matched cases](../../engine/python/inference.md#compare-matched-cases) to investigate changes
+Use [matched cases](../../core/engine/python/inference.md#compare-matched-cases) to investigate changes
 with the other two settings fixed. Use the reported revision as `head`. Replace `label` with
 `repeats` to compare shared wording. The original reply is a comparator and is never forwarded.
 
@@ -356,7 +356,7 @@ Missing costs stay unknown. USD coverage identifies how many calls reported a pr
 
 ## Try the runner-up cover
 
-From the repository root with [itl](../../engine/cli/README.md) on PATH and Python 3.11 or later, run
+From the repository root with [itl](../../core/engine/cli/README.md) on PATH and Python 3.11 or later, run
 
 ```sh
 export PYTHONPATH="$PWD/engine/python"

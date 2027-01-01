@@ -1,17 +1,21 @@
 """A move changes the destination of future records, never an earlier path or digest."""
+import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.base import brief_paths  # noqa: E402
+from factory.base import brief_paths, brief_record  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from factory.briefs import brief_artifacts, brief_authoring, durable_brief as db  # noqa: E402
 from factory.landing import change_log, writer_workspace  # noqa: E402
 from factory.older import doc_links  # noqa: E402
+from factory.operational import revision  # noqa: E402
+import brief_source  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 
@@ -116,3 +120,35 @@ class Paths(unittest.TestCase):
         for a, b in ((first, other), (other, first)):
             with self.assertRaisesRegex(writer_workspace.WriterError, "competing edits across"):
                 shared(authority, base, a, b)
+
+    @cost("tool")
+    def test_a_job_finds_its_source_from_heads_before_and_after_the_move(self):
+        self.git("init", "-q")
+        old, new = brief_paths.copies("sample")
+        self.put(old, "Nothing landed.")
+        first = self.save()
+        page = {"schema": brief_record.DELIVERY_SCHEMA, "briefId": "sample", "results": {"status": "completed", "resultRevision": first},
+                "runs": [{"phase": "domain", "status": "established", "landedRevision": first}]}
+        text = f"{brief_record.DEL_START}\n```json\n{json.dumps(page)}\n```\n{brief_record.DEL_END}\n"
+        self.put(old, text)
+        landed = self.save("-p", first)
+        self.put(new, text)
+        both = self.save("-p", landed)
+        (self.root / old).unlink()
+        moved = self.save("-p", both)
+
+        def git(*args, check=True):
+            return subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, check=check)
+
+        for head, source in ((first, None), (landed, landed), (both, None), (moved, landed)):
+            self.assertEqual(brief_source.first_source(git, head, first, ("sample",), ()), source)
+
+    def test_the_lists_beside_the_readers_name_both_places(self):
+        # The follower keeps these from its own process, so it restarts when one changes.
+        for local, briefing in ((True, False), (False, True)):
+            self.assertLessEqual({f"factory/base/{name}.py" for name in ("brief_paths", "layout", "problem")},
+                                 set(revision._paths(local=local, briefing=briefing, pairs=False)))
+        with patch.object(doc_links.retired, "live_files", return_value=[]):
+            pages = [self.put(name, "# Guide") for name in ("briefs/README.md", "planning/README.md", "planning/templates/brief.md")]
+            self.put("planning/accepted/sample.md", "# Not a guide")
+            self.assertEqual(doc_links.guides(self.root), pages)

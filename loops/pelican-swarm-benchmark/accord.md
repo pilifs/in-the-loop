@@ -75,7 +75,7 @@ python3 review.py --drafts investigator.json independent.json
 python3 review.py --story 88 --keep both --rule either --cap 4
 python3 choices.py
 python3 challenge.py
-python3 check.py --binary ../../../engine/target/release/itl
+python3 check.py --binary ../../../core/engine/target/release/itl
 python3 scale.py --copies 5000
 ```
 
@@ -123,7 +123,7 @@ for row in watch.sensitivity(["code", "reason"])["cells"]:
 ```
 
 For a new application replace the observations and measurements in the
-[standard Python reader](../../engine/python/inference.md#would-another-measurement-reverse-the-comparison).
+[standard Python reader](../../core/engine/python/inference.md#would-another-measurement-reverse-the-comparison).
 The engine follows recorded dependencies. The Pelican scheduler owns
 worker selection, decision rules, request preparation and dispatch.
 

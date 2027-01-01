@@ -4,11 +4,17 @@ from .problem import Problem
 
 ACCEPTED = layout.places("briefs/accepted")
 ARTIFACTS = layout.places("briefs/artifacts")
+INBOXES = layout.places("briefs/inbox")    # private notes at either place. Only the first is watched
 REVIEWED = tuple(p + "/" for p in ACCEPTED + ARTIFACTS)
 
 
 def copies(name):
     return tuple(f"{folder}/{name}.md" for folder in ACCEPTED)
+
+
+def accepted(path):
+    """Whether a path lies where accepted definitions are kept, in either layout."""
+    return path.startswith(tuple(folder + "/" for folder in ACCEPTED)) and path.endswith(".md")
 
 
 def check_destination(root, copy):

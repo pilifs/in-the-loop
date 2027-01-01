@@ -5,6 +5,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import select
 import shutil
 import signal
@@ -29,6 +30,29 @@ PINS = {
 }
 
 
+MOVED = re.compile(r'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
+
+
+def mounted(root, listed):
+    """LISTED, and the places that its files have moved to. For a file that is the one place the table of moves gives it, with the
+    package around it. For a whole folder it is what the table gives its tools under build/. Nothing else becomes visible."""
+    from factory.base import layout    # on the host only. A worker has neither this table nor another folder to mount
+
+    found = list(listed)
+    for name in listed:
+        if (root / name).is_dir():
+            places = {place for row in (*layout.PLANNED, *layout.SPLIT) if f"{row}/".startswith(name + "/") for place in layout.places(row)[1:]}
+            found += sorted(place for place in places if place.startswith("build/") and (root / place).is_dir())
+        elif name.endswith(".py") and (moved := MOVED.match((root / name).read_text())):
+            require(moved[1] == layout.planned(name), f"{name} moved to a place that is not its own")
+            found += [moved[1], f"{moved[1].rpartition('/')[0]}/__init__.py"]
+    if any(place.startswith("build/") for place in found):
+        found.append(layout.BUILD_ENTRIES[0])
+    for name in found[len(listed):]:
+        require((root / name).exists(), f"{name} is missing for the offline worker")
+    return list(dict.fromkeys(found))
+
+
 def box(scratch, archive=None, *, managed=False):
     """Common process and filesystem isolation for both offline entry points."""
     args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
@@ -47,7 +71,7 @@ def box(scratch, archive=None, *, managed=False):
     args.extend(["--dir", "/lab/home", "--dir", "/lab/a", "--dir", "/lab/home/.cache/in-the-loop", "--chdir", "/lab/a",
             "--setenv", "HOME", "/lab/home", "--setenv", "TMPDIR", "/lab/home/.cache/in-the-loop",
             "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8"])
-    for folder in sources:
+    for folder in mounted(ROOT, sources):
         args.extend(["--ro-bind", str(ROOT / folder), "/src/" + folder])
     if archive:
         args.extend(["--ro-bind", str(archive.resolve(strict=True)), "/stock.tar.gz"])
@@ -402,14 +426,14 @@ def command_for(store, cwd, client, archive, selected, fresh):
     return args
 
 
-def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
+def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now, teller=None):
     """One isolated attempt, with only a public handle in the loop's legacy lookup."""
     trace, client = args.session, args.client
     compact = args.command == "compact"
     operation = "compact" if compact else "prompt"
     common = dict(session_id=trace, client=client)
     started = time.monotonic()
-    observe = lambda *unused: None
+    observe = tell = lambda *unused: None
     attempt = None
 
     def send(row):
@@ -421,6 +445,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             except OSError:
                 print("offline progress log unavailable", file=sys.stderr)
         emit(row)
+        tell("hear", row)
 
     supplied = False
     admitted = False
@@ -476,10 +501,12 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                          prompt=dict(sha256=stamp, chars=len(prompt)), resumed=thread if before else None,
                          operation=operation, selection=selected, build=build, instructionsSha256=doc)
             persist(attempt.with_suffix(".given.json"), given)
+            turn = SimpleNamespace(client=client, session=trace, cwd=cwd, attempt=attempt, observed=worker_attempt.hex)
             if not compact:
-                observe = observer(dict(os.environ), SimpleNamespace(client=client, session=trace, cwd=cwd),
-                                   number, given, None, prompt=prompt)
+                observe = observer(dict(os.environ), turn, number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
+            if teller:
+                tell = teller(turn, number, given)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
                           operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp,
                           **({"previous": before} if before else {}))
@@ -509,6 +536,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             else:
                                 admit_first(Path(scratch), store, path, record)
                             admitted = True
+                            tell("launched")
                             continue
                         if kind == "error":
                             require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",
@@ -600,6 +628,9 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         observe("finished", code, subtype)
     else:
         observe("failed")
+    if not admitted:
+        tell("not_started")
     send(dict(common, type="result", subtype=subtype, is_error=bool(code), result=output,
               duration_ms=int((time.monotonic()-started)*1000), **amounts))
+    tell("ended", code, subtype, None, subtype == "error_cancelled")
     return code
