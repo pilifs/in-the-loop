@@ -16,7 +16,7 @@ from factory.base.refs import LINE
 
 OLD, NEW = layout.places("engine/python")
 # Some callers have only the folder of the old names on their path. The ordinary forward of a tool folder fails there, and
-# the queue, the runner and sync.py take a failed import for a checkout without a recorder: they would go on unrecorded.
+# a tool that joins the recorder takes a failed import for a checkout without one: it would go on unrecorded.
 FORWARD = '''"""Moved to {path}. This file keeps the old name working."""
 from pathlib import Path
 import sys

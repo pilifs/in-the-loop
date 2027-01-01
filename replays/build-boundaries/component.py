@@ -2,11 +2,12 @@
 import managed_recording
 
 from factory import borders, dispatch_bundle, rust_borders
-from factory.base import area_map, operation_callers
+from factory.base import area_map, layout, operation_callers, own_code
 from factory.operational import revision
 from factory.services import rehearse_engine
 
-WATCH = [area_map, borders, dispatch_bundle, managed_recording, operation_callers, rehearse_engine, revision, rust_borders]
+WATCH = [area_map, borders, dispatch_bundle, layout, managed_recording, operation_callers, own_code, rehearse_engine, revision,
+         rust_borders]
 
 
 def history():
@@ -28,6 +29,9 @@ def answer(given):
     if "engineHost" in given:
         return {"restartsOver": list(revision.both(given["watched"])),
                 "trees": {name: host(files) for name, files in given["engineHost"].items()}}
+    if "bootstrap" in given:
+        return {path: [area_map.owner(path.rpartition("/")[0], area_map.FOLDERS),
+                       own_code.belongs(path, own_code.SHARED), layout.planned(path)] for path in given["bootstrap"]}
     if "engineMove" in given:
         return {folder: {
             "missing": rehearse_engine.missing_includes(folder, given["rust"], files),

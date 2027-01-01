@@ -10,6 +10,8 @@ Use only trusted local revisions.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling. Then ask the host's
 Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
+For factory/base, leave the rules at their old location and retarget them in the copy.
+Check startup from the tool folders, a small test copy, and both import orders.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
 before the move and the code after it. It ends with what the moving commit has to edit by hand. Nothing outside the copy
 changes, and the copy is deleted at the end.
@@ -36,7 +38,8 @@ from factory.base.places import scratch
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
 COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
-          "verification/capture.py", "verification/layout.py", "verification/pipeline.py")
+          "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands")
 RULES = "factory/deprecations"
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 
@@ -55,6 +58,9 @@ def git(*a): return subprocess.run(["git", "-C", str(there), *a], check=True, ca
 actual, admitted = writer_service.code(authority)
 say = dict(service=admitted, clean=actual == admitted, queue=pipeline.code_digest(there, own_code.files(there, brief_queue.OWN_CODE)),
            runner=pipeline.code_digest(there, own_code.files(there, pipeline.CODE_PARTS)))
+say["unwatched"] = [path for path in ("build/__init__.py", "build/__main__.py")
+                    if path not in writer_service.FOLDERS or
+                    not all(own_code.belongs(path, parts) for parts in (brief_queue.OWN_CODE, pipeline.CODE_PARTS))]
 """
 ADMIT = """
 from factory.landing import writer_checks
@@ -79,6 +85,20 @@ for old, new in asked:
         one, two = importlib.import_module(old), importlib.import_module(new)
         say[old] = one is two or ("loads twice, by its bare name and as " + new if one.__file__ == two.__file__ else f"loads {one.__file__}")
     except Exception as exc: say[old] = f"{type(exc).__name__}: {exc}"
+"""
+START = """
+import importlib, sys
+from pathlib import Path
+root, entry, other = map(Path, sys.argv[1:])
+sys.path[:0] = [str(entry), str(other)]
+if entry == root / 'lib/tools':
+    import cost_observations  # adds jobs, whose shim supplies factory
+from factory import ROOT
+from factory.base import refs
+assert ROOT == root
+assert refs is importlib.import_module('build.libs.refs')
+assert Path(refs.__file__) == root / 'build/libs/refs.py'
+assert importlib.import_module('build').ROOT == ROOT
 """
 BORDERS = """
 from factory import borders
@@ -149,11 +169,15 @@ def name_of(path: str) -> str:
 
 
 def move(root: Path, folder: str, place: str) -> dict[str, str]:
-    """Move the folder, with the rules where it holds their checker. Answers each old name left behind with its new file."""
+    """Return each old name left behind with its new file. Only edit the disposable tree."""
     names, dotted, inner = {}, (folder.replace("/", "."), place.replace("/", ".")), closed(root)
-    (root / place).mkdir(parents=True)
+    if (root / place).resolve() != root / place:
+        raise ValueError(f"indirect destination: {place}")
+    (root / place).mkdir(parents=True, exist_ok=True)
     for path in sorted(p for p in git(root, "ls-files", folder).splitlines()):
         new = root / layout.planned(path)
+        if new.resolve() != new or new.exists() or new.is_symlink():
+            raise ValueError(f"already occupied: {new.relative_to(root)}")
         new.parent.mkdir(parents=True, exist_ok=True)
         (root / path).rename(new)
         inside = Path(path).relative_to(folder)
@@ -165,12 +189,36 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
                 (root / path).write_text(FORWARD.format(path=layout.planned(path), package=package, name=inside.stem))
                 names[path] = layout.planned(path)
     if folder == "factory/base":
+        init = root / "build/__init__.py"
+        if init.is_symlink():
+            raise ValueError("indirect build initializer")
+        if not init.exists():
+            init.write_text("from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n")
+        old = root / "factory/__init__.py"
+        old.write_text(old.read_text().replace("ROOT = Path(__file__).resolve().parents[1]", "from build import ROOT"))
         for path in git(root, "ls-files", RULES).splitlines():
-            new = root / layout.planned(path)
-            new.parent.mkdir(parents=True, exist_ok=True)
-            new.write_text((root / path).read_text().replace(folder + "/", place + "/").replace(dotted[0] + ".", dotted[1] + "."))
-            (root / path).unlink()
+            rule = root / path
+            rule.write_text(rule.read_text().replace(folder + "/", place + "/").replace(dotted[0] + ".", dotted[1] + "."))
     return names
+
+
+def startup(after, scratch_root):
+    """Run without the checkout on the initial search path, with a competing build package."""
+    other = scratch_root / "unrelated"
+    (other / "build").mkdir(parents=True)
+    (other / "build/__init__.py").write_text("raise ImportError('wrong build package')\n")
+    small = scratch_root / "small"
+    for folder in ("jobs", "llm-dlc/tools"):
+        (small / folder).mkdir(parents=True)
+    ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")
+    failures = []
+    for root, entry in ((after, "jobs"), (after, "llm-dlc/tools"), (after, "lib/tools"),
+                        (small, "jobs"), (small, "llm-dlc/tools")):
+        child = subprocess.run([sys.executable, "-ISB", "-c", START, root, root / entry, other],
+                               cwd=other, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=10)
+        if child.returncode:
+            failures.append(f"{root.name}/{entry}: {child.stderr.strip().splitlines()[-1:]}")
+    return failures or True
 
 
 def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
@@ -186,7 +234,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         said["checks"].update(host)
         return {**said, "names": names, "ok": all(answer is True for answer in said["checks"].values())}
     place = layout.PLANNED.get(folder)
-    if not place or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
+    if not place or folder.endswith(".py") or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
@@ -194,12 +242,19 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         git(before, "init", "-q")
         base = commit(before, "Before")
         subprocess.run(["git", "clone", "-q", str(before), str(after)], check=True, capture_output=True)
-        held = len(git(after, "ls-files", folder).splitlines())
+        held = git(after, "ls-files", folder).splitlines()
+        if not held:
+            raise ValueError(f"no tracked files in {folder} at {rev}")
         was = ask(before, before, BORDERS)
         todo = by_hand(before, folder)
         names = move(after, folder, place)
         moved = commit(after, "Move")
-        (after / "factory/commands/rehearsed.py").write_text(f"from {(place if folder == 'factory/base' else 'factory/base').replace('/', '.')} import dependencies\n")
+        checker = "build.libs" if (after / "build/libs/dependencies.py").is_file() else "factory.base"
+        caller = after / "factory/commands/rehearsed.py"
+        if folder == "factory/base":
+            caller.write_text(f"from {checker} import refs\n")
+            allowed = commit(after, "Use a public module")
+        caller.write_text(f"from {checker} import dependencies\n")
         misuse = commit(after, "Use an internal module")
         git(after, "reset", "-q", "--hard", moved)
 
@@ -220,8 +275,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 (before, after, ADMIT, [base, moved]), (after, after, ADMIT, [moved, misuse])))
         back, known = {name_of(new): name_of(old) for old, new in names.items()}, {tuple(link) for link in was["known"]}
         root_name = place.partition("/")[0]
+        tracked = set(git(after, "ls-files", place).splitlines())
         checks = {
-            "every moved file is tracked": len(git(after, "ls-files", place).splitlines()) == held,
+            "every moved file is tracked": all(layout.planned(path) in tracked for path in held),
             f"no other module is called {root_name}": taken(ROOT, rev, root_name) or True,
             "the old names load the moved modules": check(loaded, lambda said: [f"{name}: {ok}" for name, ok in said.items() if ok is not True]),
             "each module keeps its area": check(now, lambda said: said["homeless"] or [
@@ -233,11 +289,23 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             "admission accepts the move": check(first, lambda said: not said["ok"] and said["why"]),
             "the next admission still refuses a closed module": check(second, lambda said: (said["ok"] or "dependencies" not in said["why"]) and said),
         }
+        if folder == "factory/base":
+            for side, answer in (("old", old), ("new", new)):
+                checks[f"the {side} service lists cover both build entry points"] = check(answer, lambda said: said["unwatched"])
+            reverse = answered((after, after, NAMES, [(new, old) for old, new in loads]))
+            checks["the moved modules load first too"] = check(reverse, lambda said: [k for k, ok in said.items() if ok is not True])
+            checks["tool folders and small copies start locally"] = startup(after, Path(tmp))
+            checks["rules stay in place"] = git(before, "ls-files", RULES) == git(after, "ls-files", RULES)
+            private = {path for path in closed(before) if path.startswith(folder + "/")}
+            checks["internal modules have no aliases"] = bool(private) and not any((after / path).exists() for path in private)
+            repair = answered((after, after, ADMIT, [moved, allowed]))
+            checks["the moved checker accepts a public call"] = check(repair, lambda said: not said["ok"] and said["why"])
+            todo += ["factory/__init__.py", "build/__init__.py", "factory/deprecations (retarget rules in place)"]
         new_name = {name_of(old): name_of(new) for old, new in names.items()}
         renamed = sum(new_name.get(name, name) != name for link in was["known"] for name in link)
         if renamed:
             todo.append(f"factory/borders.py ({renamed} old names in KNOWN)")
-        return {"folder": folder, "place": place, "rev": rev, "files": held, "names": len(names), "ok": all(v is True for v in checks.values()),
+        return {"folder": folder, "place": place, "rev": rev, "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
 
 

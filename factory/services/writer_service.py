@@ -24,7 +24,7 @@ TRIED = "ITL_MAINTENANCE_TRIED"
 # So are the folders where the restructure puts their files, before any moves: the two answers have to agree over a move too.
 # Of the project folders only the two with code are here. The third (its verification/) holds evidence by the ten thousand files,
 # so a tool that goes there needs its own row.
-FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py",
+FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py", *layout.BUILD_ENTRIES,
            "build/jobs", "build/landing", "build/libs", "build/observability", "build/orchestration", "build/publication",
            "build/commands", "planning/briefs", "planning/intake",
            "projects/java-proof-workflow/workflow", "projects/java-proof-workflow/workloads")

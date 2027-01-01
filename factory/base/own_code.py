@@ -8,7 +8,8 @@ import subprocess
 from . import layout
 
 # A part is a folder with a pattern for the names in it. Every program has these. Its tests are never a part.
-SHARED = (("factory/base", "*.py"), ("jobs/factory", "*.py"), ("llm-dlc/tools/factory", "*.py"))
+SHARED = (("factory/base", "*.py"), ("jobs/factory", "*.py"), ("llm-dlc/tools/factory", "*.py"),
+          *(tuple(path.split("/")) for path in layout.BUILD_ENTRIES))
 
 
 def spread(parts) -> list[tuple[str, str]]:

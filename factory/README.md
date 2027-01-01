@@ -529,6 +529,20 @@ the same command without `--dry-run`.
 Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
 without starting Cargo.
 
+#### Rehearse the base move
+
+Run `python3 factory/services/rehearse_move.py factory/base --rev REV --json` on a trusted local revision.
+The [rehearsal](services/rehearse_move.py) creates two temporary source trees, keeps the rules at
+`factory/deprecations/` and tries the proposed `build/libs/` package. Existing destination files are preserved.
+It compares the old and new module names in both orders, tries a public and a private import at admission,
+and checks that both service lists include the two root entry points. An unrelated `build` package competes
+with the local sources in fresh interpreters started from the tool paths or a [small test copy](copies.py).
+The [tests](test_build_bootstrap.py) also exercise an occupied destination and missing or linked files.
+
+Exit 1 reports a failed check. Exit 2 means the rehearsal could not finish. Inspect `byHand` even on success.
+Keep the current checkout layout until the [other readers and installed loader](../restructure.md#readers-before-the-first-build-move)
+are ready. This rehearsal starts no live service and exercises no installed program.
+
 #### Rehearse the engine move
 
 Run `python3 factory/services/rehearse_move.py engine --rev REV --json` from the

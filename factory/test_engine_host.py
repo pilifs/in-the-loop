@@ -110,7 +110,7 @@ class Lists(Tree):
 class Forwards(Tree):
     @cost("tool")
     def test_an_old_name_finds_the_code_without_the_checkout_on_the_path_and_loads_it_once(self):
-        """jobs/pipeline.py starts with its own folder on the path and takes a failed import for a checkout without a recorder."""
+        """project_plan.py has only its own folder there when it joins the recorder, and takes a failed import for a checkout without one."""
         self.put(WORK, "import itl_events\nVALUE = itl_events.VALUE\n")
         self.put("engine/python/itl_events.py", "VALUE = 'moved'\n")
         for name in ("itl_work", "itl_events"):
