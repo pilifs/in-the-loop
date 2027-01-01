@@ -15,25 +15,26 @@ if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --history ) ]]; then
 fi
 java=loops/java-formal-verification
 pelican=loops/pelican-swarm-benchmark
+active=projects/pelican-swarm-benchmark
 python3 "$java/test_pool_trial.py"
 python3 "$java/test_protection.py"
 python3 "$java/test_job_packet.py"
-python3 "$pelican/test_pelican.py"
-python3 "$pelican/test_art.py"
-python3 "$pelican/test_meter.py"
-python3 "$pelican/test_dialogue.py"
+python3 "$active/test_pelican.py"
+python3 "$active/test_art.py"
+python3 "$active/test_meter.py"
+python3 "$active/test_dialogue.py"
 python3 core/engine/python/test_inference.py
 python3 loops/discovery/test_discovery.py
-python3 "$pelican/test_production.py"
-python3 "$pelican/test_press_history.py"
-python3 "$pelican/test_serial_review.py"
+python3 "$active/test_production.py"
+python3 "$active/test_press_history.py"
+python3 "$active/test_serial_review.py"
 python3 "$pelican/test_roundtable.py"
 python3 "$pelican/test_jury.py"
 python3 "$pelican/test_jury_card.py"
 python3 "$pelican/test_access.py"
-python3 "$pelican/test_replay.py"
-python3 "$pelican/test_panel.py"
-python3 "$pelican/test_gallery.py"
+python3 "$active/test_replay.py"
+python3 "$active/test_panel.py"
+python3 "$active/test_gallery.py"
 python3 loops/test_run_review.py
 python3 loops/test_run_html.py
 python3 loops/test_plugin_review.py
@@ -54,7 +55,7 @@ cargo test --locked --offline --manifest-path core/engine/Cargo.toml -p itl-engi
 grep -q 'test result: ok. 1 passed' "$scratch/solver.log"
 # Use just the distributed client in an empty folder for the second application.
 itl python "$scratch"
-cp "$pelican/studio.py" "$scratch"
+cp "$active/studio.py" "$scratch"
 mkdir -p "$scratch/$pelican/runs"
 cp projects/run_review.py "$scratch/loops/"
 cp projects/pelican-swarm-benchmark/runs/pelican_runs.py "$scratch/$pelican/runs/"

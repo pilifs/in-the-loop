@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T17:49:29.838Z",
-  "duration_seconds": 813164,
+  "ended": "2027-01-01T17:51:04.719Z",
+  "duration_seconds": 813258,
   "stats": {
     "turns": 163,
-    "api_calls": 3009,
-    "tool_calls": 3868,
+    "api_calls": 3011,
+    "tool_calls": 3870,
     "tool_errors": 53,
     "compactions": 32,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6414,
-      "output_tokens": 4952147,
-      "cache_read_input_tokens": 974481954,
-      "cache_creation_input_tokens": 17148261
+      "input_tokens": 6418,
+      "output_tokens": 4956730,
+      "cache_read_input_tokens": 975368404,
+      "cache_creation_input_tokens": 17156405
     }
   },
   "tools": {
-    "Bash": 3799,
+    "Bash": 3801,
     "TaskStop": 26,
     "ToolSearch": 20,
     "Write": 7,
@@ -500,24 +500,24 @@
     {
       "index": 32,
       "started": "2027-01-01T17:12:20.310Z",
-      "ended": "2027-01-01T17:49:29.838Z",
+      "ended": "2027-01-01T17:51:04.719Z",
       "turns": 6,
-      "api_calls": 71,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 170,
-        "output_tokens": 94571,
-        "cache_read_input_tokens": 20992534,
-        "cache_creation_input_tokens": 419482
+        "input_tokens": 174,
+        "output_tokens": 99154,
+        "cache_read_input_tokens": 21878984,
+        "cache_creation_input_tokens": 427626
       },
-      "peak_context_tokens": 441033
+      "peak_context_tokens": 449177
     }
   ],
   "log": {
-    "sha256": "1ff9aa17e076759cc7eb17d750d99b1c651f0e6d0ffe4a1e0fc0594331775048",
-    "bytes": 37059700,
-    "lines": 30962,
+    "sha256": "97f2abd63f0eb4768d20def8a49ed95bdc42f873c620969945c31a56d1ba1b5e",
+    "bytes": 37086985,
+    "lines": 30979,
     "gzip_bytes": null,
-    "cutId": "71d51682ae86db33dbb5544f288fb15bf978b981f85c516069e8c53e75e76a1c",
+    "cutId": "a4196cacc58dfa330745e42388c5e8b5785805f0297c154c9db4f26157ce5a0d",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2602,6 +2602,14 @@
       "summary": "Prepare the Pelican and discovery callers for both layouts",
       "body": "Row A1.3 of restructure.md. Nothing moves yet. The plan now lists which Pelican files are the active workflow, which are studies and retained evidence, and who keeps the old route.\n\nThree readers knew only one place. The page reader in replay.py serves the studies' pages from its own folder, the Pool trial loads the provider by its file, and the discovery reader looks for its packets and neighbours beside itself. They accept both layouts now.\n\nrehearse_move.py tries either move in a copy: unchanged bytes, one module per file in both import orders, the same source in every receipt, the help and plan of each command, the scripted decisions, and a saved report read by the other layout. On the base before this commit both trials stop at those readers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1ff9aa17e076759cc7eb17d750d99b1c651f0e6d0ffe4a1e0fc0594331775048"
+    },
+    {
+      "change_id": "urmpqvurntlwmokxuwymzzskxwxtokll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the active Pelican workflow to projects/",
+      "body": "Row A1.4 of restructure.md. 17 modules, four pages and ten tests move with unchanged bytes, so the source pins of receipts stay the same. Studies, their pages, run records and job inputs stay in loops/. Every old command and import there leads to the moved file.\n\nThe guide links the moved modules, and projects/pelican-swarm-benchmark has a short page with its interface. loops/check.sh runs the tests at their new place and copies the standalone studio from there.\n\nChecked with the rehearsal against the parent, the register, which differs in paths only, guides, lint and the quick tests of the workflow and of the studies that use it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "97f2abd63f0eb4768d20def8a49ed95bdc42f873c620969945c31a56d1ba1b5e"
     }
   ],
   "logs": {
@@ -4600,6 +4608,15 @@
       "lines": 30962,
       "gzip_bytes": null,
       "cutId": "71d51682ae86db33dbb5544f288fb15bf978b981f85c516069e8c53e75e76a1c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "97f2abd63f0eb4768d20def8a49ed95bdc42f873c620969945c31a56d1ba1b5e": {
+      "url": null,
+      "bytes": 37086985,
+      "lines": 30979,
+      "gzip_bytes": null,
+      "cutId": "a4196cacc58dfa330745e42388c5e8b5785805f0297c154c9db4f26157ce5a0d",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

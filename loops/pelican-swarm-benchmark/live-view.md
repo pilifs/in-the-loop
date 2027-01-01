@@ -51,6 +51,6 @@ word KEEP, EDIT or OTHER, ignoring case and leading whitespace. Every other succ
 response falls under **Unclear**. Failed calls stay available under **Which calls
 failed?** Costs cover only the calls that reported a dollar amount.
 
-For deeper checks, see the [production reader](press_history.py) and the
+For deeper checks, see the [production reader](../../projects/pelican-swarm-benchmark/press_history.py) and the
 [Python inference guide](../../engine/python/inference.md). Return to the
 [workshop instructions](README.md#run-the-live-workshop) for the assignment and limits.
