@@ -1,0 +1,60 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "205d2f91-8fe0-47b7-8d6a-22d5b4043858",
+  "source": {"log_sha256":"047062d4cbd250bd64c82289a28d39703d78af9165c43a676d02873c5b759d1e","log_lines":521,"redaction_policy":12},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":3,"commands":0,"commits":2,"compactions":1,"subagents":0,"tool_errors":15,"peak_context_tokens":510965,"api_calls":160,"tool_calls":331,"input_tokens":1155690,"output_tokens":228858,"thinking_tokens":0,"cache_read_tokens":39499660,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":12.824891,"uncached_usd":125.39892,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":7986000,"agent_ms":3423000,"model_ms":1380000,"tool_ms":2106000,"busy_ms":3423000,"compaction_ms":0,"paused_ms":3274000},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-neon","api_calls":160,"tool_calls":331,"input_tokens":1155690,"output_tokens":228858,"thinking_tokens":0,"cache_read_tokens":39499660,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":12.824891,"uncached_usd":125.39892,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"xhigh","api_calls":160,"tool_calls":331,"input_tokens":1155690,"output_tokens":228858,"thinking_tokens":0,"cache_read_tokens":39499660,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":12.824891,"uncached_usd":125.39892,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Read","calls":149,"errors":5,"no_result":0,"total_ms":1717000,"median_ms":7000,"max_ms":67000,"result_chars":1453134},
+    {"name":"Bash","calls":140,"errors":10,"no_result":0,"total_ms":2281000,"median_ms":9000,"max_ms":109000,"result_chars":358115},
+    {"name":"update_steps","calls":18,"errors":0,"no_result":0,"total_ms":229000,"median_ms":10000,"max_ms":51000,"result_chars":1260},
+    {"name":"Edit","calls":11,"errors":0,"no_result":0,"total_ms":375000,"median_ms":32000,"max_ms":51000,"result_chars":2184},
+    {"name":"manage_task","calls":7,"errors":0,"no_result":0,"total_ms":45000,"median_ms":5000,"max_ms":14000,"result_chars":7025},
+    {"name":"schedule","calls":6,"errors":0,"no_result":0,"total_ms":53000,"median_ms":7000,"max_ms":17000,"result_chars":3680}
+  ],
+  "by_bash_family": [
+    {"family":"jj","calls":76,"errors":7,"no_result":0,"total_ms":1154000,"median_ms":8000,"max_ms":105000,"result_chars":190678},
+    {"family":"python3","calls":28,"errors":3,"no_result":0,"total_ms":381000,"median_ms":9000,"max_ms":42000,"result_chars":73400},
+    {"family":"grep","calls":14,"errors":0,"no_result":0,"total_ms":364000,"median_ms":14000,"max_ms":109000,"result_chars":51456},
+    {"family":"find","calls":11,"errors":0,"no_result":0,"total_ms":241000,"median_ms":15000,"max_ms":53000,"result_chars":10520},
+    {"family":"ls","calls":6,"errors":0,"no_result":0,"total_ms":80000,"median_ms":10000,"max_ms":37000,"result_chars":17664},
+    {"family":"mkdir","calls":2,"errors":0,"no_result":0,"total_ms":14000,"median_ms":7000,"max_ms":7000,"result_chars":2343},
+    {"family":"cat","calls":1,"errors":0,"no_result":0,"total_ms":6000,"median_ms":6000,"max_ms":6000,"result_chars":124},
+    {"family":"pwd","calls":1,"errors":0,"no_result":0,"total_ms":11000,"median_ms":11000,"max_ms":11000,"result_chars":10286},
+    {"family":"sed","calls":1,"errors":0,"no_result":0,"total_ms":30000,"median_ms":30000,"max_ms":30000,"result_chars":1644}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2027-01-01","api_calls":160,"tool_calls":331,"input_tokens":1155690,"output_tokens":228858,"thinking_tokens":0,"cache_read_tokens":39499660,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":12.824891,"uncached_usd":125.39892,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2027-01-01T15:32:35Z","ended":"2027-01-01T16:16:55Z","prompts":2,"peak_context_tokens":510965,"api_calls":68,"tool_calls":163,"input_tokens":550301,"output_tokens":128445,"thinking_tokens":0,"cache_read_tokens":21844499,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":6.854252,"uncached_usd":69.111075,"unpriced_calls":0},
+    {"index":1,"started":"2027-01-01T16:17:10Z","ended":"2027-01-01T17:45:41Z","prompts":1,"peak_context_tokens":323024,"api_calls":92,"tool_calls":168,"input_tokens":605389,"output_tokens":100413,"thinking_tokens":0,"cache_read_tokens":17655161,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.970639,"uncached_usd":56.287845,"unpriced_calls":0}
+  ],
+  "compactions": [
+    {"ts":"2027-01-01T16:17:10Z","line":246,"window":1,"trigger":"auto","pre_tokens":3030,"post_tokens":null,"ms":null}
+  ],
+  "pauses": [
+    {"start":"2027-01-01T16:30:22Z","end":"2027-01-01T17:24:56Z","ms":3274000,"line":398,"after_prompt":1}
+  ],
+  "commits": [
+    {"index":0,"change_id":"oytrlyttpttorrtwuyxxvpmzowqqoosq","summary":"Bundle small Pairs assignments by stream as the design settles","log_sha256":"e926c6c02c424d736791d5a5907b68d224234c854796ea77e90c568406dac162","log_lines":517,"log_bytes":2273830,"log_gzip_bytes":592520,"ts":"2027-01-01T17:45:32Z","api_calls":158,"tool_calls":329,"input_tokens":1150780,"output_tokens":227282,"thinking_tokens":0,"cache_read_tokens":38860282,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":12.690614,"uncached_usd":123.442416,"unpriced_calls":0,"prompts":3,"agent_ms":3423000,"tool_errors":15},
+    {"index":1,"change_id":"sqrtpkxlnolpttqosxpwsvkwwyumqook","summary":"Say how bundled rounds change over and land","log_sha256":"047062d4cbd250bd64c82289a28d39703d78af9165c43a676d02873c5b759d1e","log_lines":521,"log_bytes":2283326,"log_gzip_bytes":594451,"ts":"2027-01-01T17:45:41Z","api_calls":2,"tool_calls":2,"input_tokens":4910,"output_tokens":1576,"thinking_tokens":0,"cache_read_tokens":639378,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.134277,"uncached_usd":1.956504,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2027-01-01T15:32:35Z","end":"2027-01-01T15:49:05Z","line":1,"window":0,"commit":0,"chars":345,"text":"main:4 is building the foundation of work to restructure how we handle session logging, in the `session-foundation` workspace. I'd like you to review this work -- make any no regrets / high confidenc…","api_calls":49,"tool_calls":118,"input_tokens":431876,"output_tokens":97720,"thinking_tokens":0,"cache_read_tokens":13218003,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.744128,"uncached_usd":42.415437,"unpriced_calls":0,"tool_errors":6,"models":["gemini-4-neon"],"agent_ms":990000,"model_ms":255000,"tool_ms":778000,"busy_ms":990000,"peak_context_tokens":398797,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":49,"usd":4.744128}]},
+    {"index":1,"kind":"human","ts":"2027-01-01T16:10:34Z","end":"2027-01-01T16:30:22Z","line":180,"window":0,"commit":0,"chars":123,"text":"Continue to keep checking `session-foundation`, the agent is building a review mechanism against live capture behaviour now","api_calls":68,"tool_calls":141,"input_tokens":354011,"output_tokens":85655,"thinking_tokens":0,"cache_read_tokens":14801504,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.567087,"uncached_usd":46.75137,"unpriced_calls":0,"tool_errors":7,"models":["gemini-4-neon"],"agent_ms":1188000,"model_ms":347000,"tool_ms":849000,"busy_ms":1188000,"peak_context_tokens":510965,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":68,"usd":4.567087}]},
+    {"index":2,"kind":"human","ts":"2027-01-01T17:24:56Z","end":"2027-01-01T17:45:41Z","line":398,"window":1,"commit":0,"chars":145,"text":"Continue to keep checking and reviewing `session-foundation`, the agent is building the foundation against an updated session-restructure.md plan","api_calls":43,"tool_calls":72,"input_tokens":369803,"output_tokens":45483,"thinking_tokens":0,"cache_read_tokens":11480153,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.513676,"uncached_usd":36.232113,"unpriced_calls":0,"tool_errors":2,"models":["gemini-4-neon"],"agent_ms":1245000,"model_ms":778000,"tool_ms":479000,"busy_ms":1245000,"peak_context_tokens":323024,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":43,"usd":3.513676}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":160,"tools":331,"bytes":177916,"sha256":"98b5c763f3dc76f495ce37c987dabf7b8e984cf612a364314e93022f64625131"},
+  "cache_events": []
+}
