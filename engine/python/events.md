@@ -535,6 +535,8 @@ Running the script again reads the existing checklist. Follow its links back to 
 tools or run `itl events reactions --from INVOCATION`. Replace the callback
 with your own review policy. Never execute a command from a tool payload.
 
+To see attempts, usage and missing ends across different clients, [record agent turns](turns.md).
+
 ## Connect a command to its session
 
 Save this beside the exported client as `guide.py` and run `itl run --events -- python3 guide.py`.

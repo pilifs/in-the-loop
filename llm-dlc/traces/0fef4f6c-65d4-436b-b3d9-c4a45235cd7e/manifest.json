@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-31T23:57:28.883Z",
-  "duration_seconds": 748843,
+  "ended": "2027-01-01T00:26:50.220Z",
+  "duration_seconds": 750604,
   "stats": {
-    "turns": 126,
-    "api_calls": 2504,
-    "tool_calls": 3272,
-    "tool_errors": 48,
-    "compactions": 27,
+    "turns": 128,
+    "api_calls": 2562,
+    "tool_calls": 3355,
+    "tool_errors": 49,
+    "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5286,
-      "output_tokens": 4165946,
-      "cache_read_input_tokens": 802513639,
-      "cache_creation_input_tokens": 14627221
+      "input_tokens": 5410,
+      "output_tokens": 4288477,
+      "cache_read_input_tokens": 821318389,
+      "cache_creation_input_tokens": 15031249
     }
   },
   "tools": {
-    "Bash": 3212,
-    "TaskStop": 23,
-    "ToolSearch": 16,
+    "Bash": 3293,
+    "TaskStop": 24,
+    "ToolSearch": 17,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -430,24 +430,38 @@
     {
       "index": 27,
       "started": "2026-12-31T23:25:37.762Z",
-      "ended": "2026-12-31T23:57:28.883Z",
-      "turns": 4,
-      "api_calls": 55,
+      "ended": "2027-01-01T00:10:48.564Z",
+      "turns": 6,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 106009,
-        "cache_read_input_tokens": 16670194,
-        "cache_creation_input_tokens": 402912
+        "input_tokens": 172,
+        "output_tokens": 144692,
+        "cache_read_input_tokens": 27555823,
+        "cache_creation_input_tokens": 530689
       },
-      "peak_context_tokens": 424463
+      "peak_context_tokens": 552240
+    },
+    {
+      "index": 28,
+      "started": "2027-01-01T00:10:49.590Z",
+      "ended": "2027-01-01T00:26:50.220Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 68,
+        "output_tokens": 83848,
+        "cache_read_input_tokens": 7919121,
+        "cache_creation_input_tokens": 276251
+      },
+      "peak_context_tokens": 297802
     }
   ],
   "log": {
-    "sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450",
-    "bytes": 31005212,
-    "lines": 26132,
+    "sha256": "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96",
+    "bytes": 31901352,
+    "lines": 26778,
     "gzip_bytes": null,
-    "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
+    "cutId": "dc3c18fe988577e77f2e9d9ae56294d058693f1230db9dbbb306e5db628c6034",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2308,6 +2322,54 @@
       "summary": "Let a broken job type stop only its own jobs everywhere",
       "body": "la-r found that an adapter that can't be loaded still broke commit-paths and collect where a hook is configured, as it is here. Only the start of a runner handled it.\n\nThe common loader handles it now: it says so once on stderr, and the job type counts as absent. A broken generic adapter still raises, because the others fall back on it. A test asks for the hook's files with a broken adapter before and in the place of the one that knows it. la-r's reproduction passes in its five cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450"
+    },
+    {
+      "change_id": "zzousyuywtqrslvyozzqmyxtyqmwsnou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Define agent turn events and one reader for any client",
+      "body": "A program that reads only ITL could not say which attempt of an agent ran, what it used and what nobody saw, because usage, compaction and a missed end had no event and each client has a stream of its own. engine/python/itl_turns.py now defines versioned events from the reservation of an attempt to its settlement, and explains them with Python alone. It counts a conversation once after a resume, names every attempt that shares a count, keeps missing apart from zero and the last sign apart from a confirmed end, and turns unusable or missing events into gaps.\n\nitl python --turns exports the file. factory/clients/turn_events.py makes the events from kept streams of Codex and Antigravity. The launcher doesn't use it, and its output and records are unchanged. Recording from a launch is the new plan row P4.2.\n\nVerified with 26 quick tests, 2 replays, the export test against a debug build, 26 broken versions of the rules that the tests notice, a throwaway journal and the two stand-ins. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274"
+    },
+    {
+      "change_id": "qlxymnnrpnltqmqytolrsqqrqpvrxtkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call a sum of agent turns complete only after a confirmed end",
+      "body": "The review of the first version found sums that looked complete although the last attempt was still open, or was reserved and nobody knew if it had been launched. An attempt without a named conversation lost its own count, an empty report gave the cost the wrong shape, and a gap didn't say which client it was about. The decoder took a step or result as its own although its two conversation IDs differed.\n\nThe reader now treats only an attempt that is known not to have started as unused. The decoder compares every conversation ID in an event, and an ID around a result binds nothing by itself, as in the launcher.\n\nVerified with 30 quick tests and with broken versions of the rules, each of which a test notices. The quick series follows on the final revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de"
+    },
+    {
+      "change_id": "uuyxrsoyloxowmrlxmuzmonzxxywnvvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line into the agent turn events",
+      "body": "The line brought the rehearsal of the engine move. No conflict and no edit by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99"
+    },
+    {
+      "change_id": "vxlmokswxwkusnuorkkxqsurkknzwsyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Import the turn reader like the other core modules",
+      "body": "The decoder found the reader through a folder on the search path. It now imports engine.python.itl_turns, as the plugin modules do, so that the border checks and the rehearsal of the engine move can see the dependency. The decoder tests, the replays and lint pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99"
+    },
+    {
+      "change_id": "rvqoyuzznkpuluvolstrzlyltuyntpts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that a journal needs the event client as well",
+      "body": "The guide to agent turns exported only the reader, but its examples also import the event client. Found by la-r in the review. Both commands are named now, and a saved file still needs the reader alone.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd"
+    },
+    {
+      "change_id": "zmplosnoxyqtlyuktzxskzmxxywrtskq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave agent turn sums open where a count can't be placed",
+      "body": "The review found three totals that looked complete and weren't. A running count without a named conversation was added although a later count could hold it already. A count that fell went unnoticed if the report between lacked it. And a conflicting event, a cut line or an attempt without its reservation left the total complete. Each of them now leaves the sum open and gives its reason.\n\nThe quick series also refused the decoder's dependency on client_events, which is a layer above the clients. The names of the clients' tools and agy_step moved to factory/clients/tool_steps.py. client_events imports them from there and records what it did before.\n\nVerified with 33 quick tests, the border tests, all saved replays and 40 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96"
     }
   ],
   "logs": {
@@ -4072,6 +4134,51 @@
       "lines": 26132,
       "gzip_bytes": null,
       "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274": {
+      "url": null,
+      "bytes": 31717946,
+      "lines": 26606,
+      "gzip_bytes": null,
+      "cutId": "b406cb11537aa1be16ca2be73d3f17e6ca4e449795770c6a468fa8ce840111e3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de": {
+      "url": null,
+      "bytes": 31776212,
+      "lines": 26658,
+      "gzip_bytes": null,
+      "cutId": "d553fcad5350a1456ca731ed13c1c5cabefcc205429b2496a5bd863d96303f5b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ce69768533162a4fed77d82ac9ffd70ee849e57f37137b3ba1ff188a93b0cf99": {
+      "url": null,
+      "bytes": 31801943,
+      "lines": 26675,
+      "gzip_bytes": null,
+      "cutId": "81afb526f1dfda51bcafa955e9d5a09141e448ea59d9c96aeb589a07432da946",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "4e7549cd46d87b141d5099da620b854436f05a254c4b53e838a24213470e8afd": {
+      "url": null,
+      "bytes": 31812372,
+      "lines": 26684,
+      "gzip_bytes": null,
+      "cutId": "c9a9ab267e1c5f7bda831ff2069622a2cdbe4ed1229bdc226fca02f29bd9a399",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "c1dc0de8e61883bbd47248e68f19b88b0938ef3cdbef8cbe94aeaba3e4bc1f96": {
+      "url": null,
+      "bytes": 31901352,
+      "lines": 26778,
+      "gzip_bytes": null,
+      "cutId": "dc3c18fe988577e77f2e9d9ae56294d058693f1230db9dbbb306e5db628c6034",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

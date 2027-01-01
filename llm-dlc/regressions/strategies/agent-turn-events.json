@@ -1,0 +1,45 @@
+{
+  "id": "agent-turn-events",
+  "behavior": "What do the recorded events of an agent's turns say, for any client?",
+  "paths": [
+    "engine/python/itl_turns.py",
+    "factory/clients/turn_events.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "The kept streams of two clients, with a lost attempt between two good ones, are explained the same way.",
+      "rule": "engine/python/itl_turns.py::explain",
+      "origin": "synthetic",
+      "tests": [
+        "replay:agent-turns:made-up/codex",
+        "replay:agent-turns:made-up/agy"
+      ],
+      "expected": "The conversation has its last running count, 3500 input tokens. The third attempt and the lost one share 2500 of them. The cost is incomplete, and nothing is a gap."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Nothing is counted twice, an unknown number is never zero, only a settlement ends an attempt, and an unusable event is a gap that repeats nothing of it.",
+      "tests": [
+        "engine/python/test_turns.py::Counting.test_reading_events_twice_changes_nothing",
+        "engine/python/test_turns.py::Counting.test_what_a_client_does_not_say_is_no_zero",
+        "engine/python/test_turns.py::Counting.test_an_attempt_that_reports_nothing_leaves_a_sum_of_attempts_open",
+        "engine/python/test_turns.py::Endings.test_only_a_settlement_ends_an_attempt",
+        "engine/python/test_turns.py::Endings.test_a_missing_event_is_noticed",
+        "engine/python/test_turns.py::Strange.test_an_unusable_event_is_a_gap_that_repeats_nothing_of_it"
+      ],
+      "reason": "Each rule is a small list of events with a known answer.",
+      "alternative": "engine/python/test_turns.py::Traces.test_two_clients_give_the_same_facts_and_keep_their_names"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The installed program exports a reader that works without a project, a client or a catalog.",
+      "tests": [
+        "engine/cli/tests/adoption.rs::an_exported_reader_explains_the_turns_of_two_clients_and_a_cut_trace_without_a_project"
+      ],
+      "reason": "The program carries its own copy of the file, and a consumer has nothing else.",
+      "alternative": "engine/python/test_turns.py::Traces.test_a_consumer_needs_this_file_and_a_trace_alone",
+      "shrink": "One export and three traces."
+    }
+  ]
+}
