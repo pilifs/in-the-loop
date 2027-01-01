@@ -249,7 +249,7 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
             if inside.name == "__init__.py":    # the package stays a package, or its modules would load twice
                 (root / path).write_text(f'"""The old names of {place}."""\n')
             else:
-                (root / path).write_text(rehearse_readers.forward(path, layout.planned(path), new.read_text()))
+                rehearse_readers.leave(root, path, layout.planned(path))
                 names[path] = layout.planned(path)
     catalog = root / CATALOG
     if catalog.is_file():    # it names the declarations of the providers by path, and a declaration leaves no old name behind
@@ -475,7 +475,8 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             for part in ("jobs", "llm-dlc/tools"):
                 (small / part).mkdir(parents=True)
             ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")
-            checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or True
+            checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or (
+                rehearse_readers.programs(after, small, {path: new for old, new in names.items() for path in (old, new)}) or True)
             # A flat old name finds the checkout by itself. Nothing else put it on the path.
             flat = [name for name in (Path(path).stem for path in names) if (after / f"llm-dlc/tools/{name}.py").is_file()]
             checks["the flat old names load from their own folder"] = [name for name in flat if subprocess.run(

@@ -4,6 +4,9 @@ An old name that forwards helps an import only. So ask the running programs for 
 and look at every module that somebody starts."""
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
 # its path finds the checkout from here. The lines that hand out the module are those of the plain form, as the check of the callers
@@ -28,7 +31,21 @@ START = 'if __name__ == "__main__":'
 def forward(old: str, new: str, code: str) -> str:
     """The text that stays at OLD for the module that is now at NEW."""
     package, _, name = new.removesuffix(".py").replace("/", ".").rpartition(".")
-    return (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
+    text = (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
+    return code.partition("\n")[0] + "\n" + text if code.startswith("#!") else text
+
+
+def leave(root: Path, old: str, new: str) -> None:
+    """Leave the old name of the module that is now at NEW. A program that is started by its path alone stays one there."""
+    (root / old).write_text(forward(old, new, (root / new).read_text()))
+    if os.access(root / new, os.X_OK):
+        (root / old).chmod((root / new).stat().st_mode)
+
+
+def programs(here: Path, there: Path, paths: dict[str, str]) -> list[str]:
+    """The files of THERE that can't be started by their path, although the code for them in HERE can. PATHS has the code of each."""
+    return [path for path, code in paths.items() if os.access(here / code, os.X_OK)
+            and not (os.access(there / path, os.X_OK) and (there / path).read_bytes().startswith(b"#!"))]
 
 
 LISTED = """
@@ -79,7 +96,8 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str]) -> 
         except RuntimeError as exc:
             return str(exc).splitlines()[-1]
 
-    silent = [old for old, new in names.items() if (after / new).is_file() and f"\n{START}" in (after / new).read_text() and START not in (after / old).read_text()]
+    silent = programs(after, after, {path: new for old, new in names.items() for path in (old, new)})
+    silent += [old for old, new in names.items() if (after / new).is_file() and f"\n{START}" in (after / new).read_text() and START not in (after / old).read_text()]
     lacking = ask(before, before, RECORDS)
     return {
         "every running program still watches the files it watched": said(LISTED, moved),

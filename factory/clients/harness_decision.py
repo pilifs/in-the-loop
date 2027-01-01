@@ -114,9 +114,9 @@ def recover(saved: dict, root: Path = ROOT, *, moved: dict | None = None) -> dic
     call, plan = saved["call"], saved["plan"]
     selection, gaps = call["selection"], []
     moved = _places(selection) | (moved or {})
-    rule = next((row["path"] for row in selection.get("code") or ()), RULE)
+    rule = moved.get(RECORDED + "harness_rule.py", moved.get(RULE, RULE))    # `replay` checks what was recorded. Read nothing of it here
     try:
-        chosen = itl_plugins.replay(root, call, implementations(moved.get(rule, rule)), moved=moved, **_recorded(saved))
+        chosen = itl_plugins.replay(root, call, implementations(rule), moved=moved, **_recorded(saved))
         if (pinned := selection["code"][0]["sha256"]) != LOADED:
             gaps = [dict(kind="code", name=RULE, recorded=pinned, found=LOADED, reason=f"this program runs another {RULE}")]
         elif itl_plugins.fingerprint(again(saved, saved["policy"], chosen.operations["plan"])) != call["result"]:

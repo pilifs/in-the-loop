@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T21:26:24.963Z",
-  "duration_seconds": 18726,
+  "ended": "2027-01-01T21:34:07.440Z",
+  "duration_seconds": 19189,
   "stats": {
     "turns": 24,
-    "api_calls": 323,
-    "tool_calls": 398,
+    "api_calls": 338,
+    "tool_calls": 416,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 728,
-      "output_tokens": 439659,
-      "cache_read_input_tokens": 106902470,
-      "cache_creation_input_tokens": 1515740
+      "input_tokens": 760,
+      "output_tokens": 463138,
+      "cache_read_input_tokens": 113961022,
+      "cache_creation_input_tokens": 1556576
     }
   },
   "tools": {
-    "Bash": 379,
-    "SendMessage": 7,
+    "Bash": 396,
+    "SendMessage": 8,
     "TaskStop": 5,
     "ToolSearch": 3,
     "Write": 2,
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2027-01-01T20:41:41.499Z",
-      "ended": "2027-01-01T21:26:24.963Z",
+      "ended": "2027-01-01T21:34:07.440Z",
       "turns": 3,
-      "api_calls": 88,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 122277,
-        "cache_read_input_tokens": 27039485,
-        "cache_creation_input_tokens": 430048
+        "input_tokens": 226,
+        "output_tokens": 145756,
+        "cache_read_input_tokens": 34098037,
+        "cache_creation_input_tokens": 470884
       },
-      "peak_context_tokens": 452291
+      "peak_context_tokens": 493127
     }
   ],
   "log": {
-    "sha256": "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b",
-    "bytes": 3934175,
-    "lines": 3262,
+    "sha256": "a5c4e87b97f3129c85cf187428d4b881032c73ca9f010dcdcdae9e2398c4e178",
+    "bytes": 4077553,
+    "lines": 3406,
     "gzip_bytes": null,
-    "cutId": "0770f7d257d0cdd1a59f494bd860993a26bc243168d4d3b1d35ab4dcc6f43ee5",
+    "cutId": "08da69e0e0b1365e7866279e61f05df8c0f07fa41dfdf9e62f0b8c6c9c1980e0",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -247,6 +247,14 @@
       "summary": "Prepare the readers for the moves of H2",
       "body": "The queue, runs, clients, pairs, campaigns, landing, publication and observations are about to move below build/. This commit moves nothing. It lets the tools that list, copy or read these files by path find them at both places.\n\nThe table of moves names every file of the split folders. Rules get a folder of their own, because 21 names exist in both rules and services. Without that the queue and the job runner would no longer notice changes in 31 rule files. The Pairs follower watches each package on the way to a moved file and reads a schema where it is. The recording check, kept client plans, the viewer's snapshot, the workflow replay and the small checkouts of the tests follow a move too. The viewer's snapshot also missed a file that moved with the planning code, so a half-finished snapshot starts over once.\n\nThe rehearsal takes one place of a split folder (FOLDER:PLACE) and asks what an import doesn't show. An old name of a module with a start of its own now starts it. A plain forward does nothing there and exits zero. The check of the callers (operation_callers.py) is unchanged.\n\nVerified in a disposable clone: with the imports of H2.2 prepared, 13 moves in a row pass the rehearsal. After all of them the queue and the job runner still list all 315 and 55 files, the workflow replay matches its 24 cases and all 294 saved cases agree. In the workspace the affected quick test files pass, lint and guide links are clean. The quick series did not run: its preview refused over a drawn slow test of another tool. test_borders.py, test_architecture.py and the recorded baseline in test_workflow_replay.py have slow methods and were not run as suites. The workflow replay itself ran and matches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b"
+    },
+    {
+      "change_id": "nyznmowrmpzpxwzmxsupoqnovywrxptp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep programs and damaged plans right over a move",
+      "body": "The review of the prepared readers found two faults. Both are recorded (esc-3e9939fd65aa481696ba872d6da887a8 and esc-0e74c97db9bc43fbae93400f673bc830).\n\nTwo stand-ins of agent clients are started by their path alone. Their old names lost the first line and the permission to execute, and so did the small test copies. Both now keep them, and the rehearsal names every program that can't be started any more. With either half taken out it names exactly these two files.\n\nRecovering a kept plan with a damaged code row crashed, because the path was read before the saved plan was checked. It is refused with a reason again.\n\nVerified with both tests, which failed before, with 37 affected test files, all saved cases and the rehearsal of the clients' move in a disposable clone. The quick series did not run, because its preview refused over drawn slow tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5c4e87b97f3129c85cf187428d4b881032c73ca9f010dcdcdae9e2398c4e178"
     }
   ],
   "logs": {
@@ -409,6 +417,15 @@
       "lines": 3262,
       "gzip_bytes": null,
       "cutId": "0770f7d257d0cdd1a59f494bd860993a26bc243168d4d3b1d35ab4dcc6f43ee5",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "a5c4e87b97f3129c85cf187428d4b881032c73ca9f010dcdcdae9e2398c4e178": {
+      "url": null,
+      "bytes": 4077553,
+      "lines": 3406,
+      "gzip_bytes": null,
+      "cutId": "08da69e0e0b1365e7866279e61f05df8c0f07fa41dfdf9e62f0b8c6c9c1980e0",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

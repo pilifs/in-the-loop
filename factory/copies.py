@@ -1,4 +1,5 @@
 """For tests that build a small checkout from a few real tools: the code those tools import from here."""
+import os
 from pathlib import Path
 import shutil
 
@@ -38,6 +39,14 @@ def package_sources(root, old, forwards):
     return sorted(sources)
 
 
+def place(source, target) -> None:
+    """Copy one file. One that is started by its path alone stays a program."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    if os.access(source, os.X_OK):
+        shutil.copymode(source, target)
+
+
 def bring(root) -> None:
     """Copy this package into ROOT, and what lets the older folders there import it."""
     support = [p for p in (ROOT / "factory").glob("*.py") if (layout.planned(f"factory/{p.name}") or "").startswith("build/commands/")]
@@ -61,5 +70,4 @@ def bring(root) -> None:
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))
     for source in sources:
         target = Path(root) / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        place(source, target)

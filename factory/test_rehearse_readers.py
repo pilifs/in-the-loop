@@ -1,4 +1,5 @@
 """An old name has to do more than import, and the rehearsal of a move has to notice when it doesn't."""
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -6,6 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import copies  # noqa: E402
 from factory.services import rehearse_readers as readers  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
@@ -38,6 +40,24 @@ class Forward(unittest.TestCase):
         (self.root / NEW).write_text(code)
         (self.root / OLD).write_text(readers.forward(OLD, NEW, code))
         self.assertEqual(self.run_python("-m", "factory.services.tool"), (0, "loaded as __main__\nstarted\n", ""))
+
+    # guards: esc-3e9939fd65aa481696ba872d6da887a8
+    @cost("tool")
+    def test_a_file_that_is_started_by_its_path_alone_stays_one_at_both_names_and_in_a_small_copy(self):
+        new = "build/orchestration/pairs/program.py"
+        old = self.root / "factory/services/program.py"
+        (self.root / new).write_text("#!/usr/bin/env python3\n" + CODE)
+        (self.root / new).chmod(0o755)
+        (self.root / OLD).chmod(0o644)
+        readers.leave(self.root, "factory/services/program.py", new)
+        readers.leave(self.root, OLD, NEW)
+        for path in (self.root / new, old):
+            done = subprocess.run([path, "a"], cwd="/", capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=10)
+            self.assertEqual((done.returncode, done.stdout, done.stderr), (3, "started ['a']\n", ""))
+        self.assertEqual([oct((self.root / path).stat().st_mode & 0o111) for path in (OLD, NEW)], ["0o0", "0o0"])
+        for path in (new, NEW):
+            copies.place(self.root / path, self.root / "small" / path)
+            self.assertEqual(os.access(self.root / "small" / path, os.X_OK), path == new)
 
     def test_both_forms_hand_out_the_module_in_the_same_lines(self):
         plain = readers.forward(OLD, NEW, "VALUE = []\n")
