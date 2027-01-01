@@ -186,6 +186,36 @@ class LongRunning(unittest.TestCase):
 
 
 class Rehearsal(unittest.TestCase):
+    @cost("tool")
+    def test_mock_package_keeps_public_imports_and_refuses_a_collision(self):
+        """Use a four-file stand-in checkout with real Git tracking and Python imports."""
+        from factory.services import rehearse_move as moves
+
+        folder = "factory/operational"
+        place = layout.PLANNED[folder]
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        subprocess.run(["git", "init", "-q", "--template="], cwd=root, check=True)
+        (root / folder).mkdir(parents=True)
+        (root / "factory/__init__.py").touch()
+        (root / folder / "__init__.py").touch()
+        name = folder + "/sample.py"
+        (root / name).write_text("marker = object()\n")
+        (root / "reader.py").write_text(f'SOURCE = "{name}"\n')
+        moves.git(root, "add", ".")
+        self.assertEqual(moves.by_hand(root, folder), ["reader.py (1)"])
+        # A collision must leave the existing file intact.
+        occupied = root / place / "__init__.py"
+        occupied.parent.mkdir(parents=True)
+        occupied.write_text("existing")
+        with self.assertRaisesRegex(ValueError, "already occupied"):
+            moves.move(root, folder, place)
+        self.assertEqual(occupied.read_text(), "existing")
+        occupied.unlink()
+        self.assertEqual(moves.move(root, folder, place), {name: place + "/sample.py"})
+        old, new = moves.name_of(name), moves.name_of(place + "/sample.py")
+        self.assertEqual(moves.ask(root, root, moves.NAMES, [(old, new)]), {old: True})
+        self.assertEqual(moves.ask(root, root, moves.NAMES, [(new, old)]), {new: True})
+
     # guards: esc-6a28243015ad4b5c9b2d8ef41699a956
     @cost("tool")
     def test_a_whole_folder_of_this_checkout_can_move(self):

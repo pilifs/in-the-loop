@@ -24,6 +24,17 @@ def recorded(text, name):
     return None
 
 
+def first_ready(changes, submitted, results, ancestor):
+    """Resolve in first-parent order. A result must already be in the candidate tree."""
+    for commit in changes:
+        if not ancestor(submitted, commit):
+            continue
+        landed = results(commit)
+        if landed and all(ancestor(revision, commit) for revision in set(landed)):
+            return commit
+    return None
+
+
 def first_source(git, head, submitted, names, job_paths):
     """Use the first qualifying tree on this head's first-parent history, including merges.
     Each commit says where its own copy lies. One that holds a brief in both folders qualifies for nothing.
@@ -50,14 +61,11 @@ def first_source(git, head, submitted, names, job_paths):
         # History before submission cannot contain the job. Include the submission itself.
         changes = git("log", "--first-parent", "--reverse", "--format=%H", head, "--not", submitted + "^@",
                       "--", *paths, *job_paths)
-        for commit in changes.stdout.splitlines():
-            if git("merge-base", "--is-ancestor", submitted, commit, check=False).returncode:
-                continue
-            landed = results(commit)
-            if landed and all(git("merge-base", "--is-ancestor", rev, commit, check=False).returncode == 0
-                              for rev in set(landed)):
-                return commit
-        return None
+
+        def ancestor(earlier, later):
+            return git("merge-base", "--is-ancestor", earlier, later, check=False).returncode == 0
+
+        return first_ready(changes.stdout.splitlines(), submitted, results, ancestor)
     except (OSError, RuntimeError, UnicodeError):
         return None
 

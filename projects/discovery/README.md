@@ -21,7 +21,15 @@ It says nothing about readers' tastes. Filtering these records searches the curr
 In **Pelican · 2,048,000 turns**, switch between the 37 changed and 11 unchanged pages.
 Each ballot gives the tally by prop and an example turn and seat for the winner.
 Follow either rule to its run for the inventory digest, seed and measurements.
-Use the [inference reader](../../engine/python/inference.md) to change the actual query.
+Use the [inference reader](../../core/engine/python/inference.md) to change the actual query.
+
+## Interface and dependencies
+
+`projects/discovery/` owns the offline investigation [review builder](review.py) and its [tests](test_discovery.py).
+Run `python3 projects/discovery/review.py --browse FILE` to render the local HTML view, or `--rebuild` inside a full checkout
+to recompute the evidence in memory and compare it with the recorded digests. The reader uses Python 3.11 or later,
+the pinned packets under [loops/discovery](../../loops/discovery/README.md) and
+[the inference client](../../core/engine/python/inference.md). It writes only the requested HTML file and works offline.
 
 ## Recheck and challenge
 
@@ -35,7 +43,7 @@ The pins in [review.py](review.py) are the trust anchor. Preserve a trusted copy
 ```sh
 python3 projects/discovery/review.py --rebuild
 python3 projects/discovery/test_discovery.py
-PYTHONPATH=engine/python python3 - <<'PY'
+PYTHONPATH=core/engine/python python3 - <<'PY'
 from pathlib import Path
 from itl_inference import Ledger
 with Path("loops/discovery/pool.jsonl").open("rb") as stream:
@@ -54,7 +62,7 @@ registration and collector digests and records a locator and SHA-256 for the sou
 It extracts selected public fields. The packet alone cannot authenticate the producer, reconstruct a
 provider request, repeat a JVM exploration or check omitted source bytes.
 
-For the controlled comparison, use a built [itl](../../engine/cli/README.md). Give it a new output directory.
+For the controlled comparison, use a built [itl](../../core/engine/cli/README.md). Give it a new output directory.
 
 ```sh
 python3 loops/java-formal-verification/pool_discovery.py --binary itl --out "$HOME/pool-comparison"

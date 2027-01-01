@@ -1,0 +1,21 @@
+{
+  "schema": "factory-deprecation/v1",
+  "id": "factory-base-legacy-tree",
+  "owner": "base",
+  "targets": {
+    "trees": [
+      "factory/base/"
+    ]
+  },
+  "callers": {
+    "trees": [
+      "factory/base/"
+    ]
+  },
+  "replacement": {
+    "procedure": "Put new code in build/libs/. Forward each compatibility entry directly to its implementation."
+  },
+  "reason": "The move to build/libs/ is complete. Keep existing entry points available and avoid new dependencies between old wrappers.",
+  "mode": "no-new-uses",
+  "noNewFiles": true
+}

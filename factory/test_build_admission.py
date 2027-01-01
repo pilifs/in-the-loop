@@ -25,10 +25,13 @@ ASK = "from build.commands.areas import load\nload('doc_links')\n"
 REPAIR = ASK.replace("'doc_links'", "'factory.older.doc_links'")
 
 
+BASE_RULES = ("deprecation-internals.json", "doc-links-short-name.json", "queue-operations.json")
+
+
 def decisions():
-    # Recreate the pre-move state even when running from the later layout.
+    # Recreate the pre-move state of the three base-move fixture rules even when running from the later layout.
     folder, = [ROOT / name for name in (RULES, RECORDED) if (ROOT / name).is_dir()]
-    rules = {p.name: p.read_text() for p in folder.glob("*.json")}
+    rules = {name: (folder / name).read_text() for name in BASE_RULES}
     internal = "deprecation-internals.json"
     rules[internal] = rules[internal].replace("build/libs/", "factory/base/").replace("build.libs.", "factory.base.")
     return rules

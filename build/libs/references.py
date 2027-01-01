@@ -21,6 +21,7 @@ class Reference:
     line: int
     operation: tuple[str, ...] = ()
     uncertain: str = ""
+    dynamic_operation: bool = False
 
 
 class _Scope:
@@ -77,14 +78,19 @@ class _Scope:
                 kind = name.split(".")[-1]
                 key = "path" if kind == "tool" else "name"
                 spelling, words = self.argument(call, key), []
+                dynamic_operation = False
                 if kind == "tool":
                     for arg in call.args[1:]:
                         word = self.string(arg)
-                        if word is None or word.startswith("-"):
+                        if word is None:
+                            dynamic_operation = not words
+                            break
+                        if word.startswith("-"):
                             break
                         words.append(word)
                 why = hidden or ("dynamic argument" if spelling is None else "")
-                return Reference(kind, spelling or "", self.definition or "<module>", call.lineno, tuple(words), why)
+                return Reference(kind, spelling or "", self.definition or "<module>", call.lineno,
+                                 tuple(words), why, dynamic_operation)
 
 
 def scan(source: bytes, package: str, *, operations=(), home="") -> tuple[Reference, ...]:

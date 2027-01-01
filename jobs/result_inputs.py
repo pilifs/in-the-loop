@@ -110,6 +110,48 @@ def install(work, name, data):
         stream.write(data)
 
 
+def recover_outputs(stage, directory, raw, applied, original):
+    """Rebuild missing outputs in the staged receipt folder before installing anything.
+
+    APPLIED reads a file at the collector commit, or returns None. ORIGINAL reads
+    a required patch base at the recorded source commit. Neither supplies a verdict.
+    """
+    result = json.loads(raw)
+    job = result["id"]
+    kept = stage / directory
+    where = {}
+    delta = kept / "changes.diff.gz"
+    if not delta.is_file():
+        delta = kept / "changes.diff"
+    change = delta.read_bytes() if delta.is_file() else None
+    for item in result.get("outputs", []):
+        name = item["path"]
+        path_scope([name])
+        if item.get("change") == "deleted":
+            continue
+        target = Path(directory) / "outputs" / name
+        if (stage / target).is_file():
+            data, origin = (stage / target).read_bytes(), "retained"
+        elif item["bytes"] == 0:
+            data, origin = b"", "empty"
+        else:
+            blob = applied(name)
+            if blob is not None and immutable.digest(blob) == item["sha256"]:
+                data, origin = blob, "applied"
+            else:
+                base = None
+                if item.get("sourceSha256"):
+                    base = original(full_sha(result["sourceCommit"]), name)
+                    if immutable.digest(base) != item["sourceSha256"]:
+                        raise ValueError(f"{job} has a different collector patch base at {name}")
+                data, origin = result_diff.from_diff(change, name, raw, base=base), "patch"
+        if data is None or immutable.digest(data) != item["sha256"] or len(data) != item["bytes"]:
+            raise ValueError(f"{job} lacks verified output bytes for {name}")
+        install(stage, target, data)
+        where[name] = origin
+    return where
+
+
 def export(root, source, work, inputs):
     """Keep applied, retained and reconstructed bytes under the receipt. Never patch the consumer's sources."""
     authority = Authority(root)
@@ -120,42 +162,19 @@ def export(root, source, work, inputs):
             other = layout.result_rel(job, shape)
             if other != directory and destination(work, other).exists():
                 raise ValueError(f"{job} already has a result at a different source path")
-        result = json.loads(raw)
-        where = {}
         with scratch("result-input-") as tmp:
             stage = Path(tmp)
             materialize(authority, commit, [directory], stage)
             kept = stage / directory
-            delta = kept / "changes.diff.gz"
-            if not delta.is_file():
-                delta = kept / "changes.diff"
-            change = delta.read_bytes() if delta.is_file() else None
-            for item in result.get("outputs", []):
-                name = item["path"]
-                path_scope([name])
-                if item.get("change") == "deleted":
-                    continue
-                target = Path(directory) / "outputs" / name
-                if (stage / target).is_file():
-                    data, origin = (stage / target).read_bytes(), "retained"
-                elif item["bytes"] == 0:
-                    data, origin = b"", "empty"
-                else:
-                    applied = authority.command("cat-file", "blob", f"{commit}:{name}")
-                    if not applied.returncode and immutable.digest(applied.stdout) == item["sha256"]:
-                        data, origin = applied.stdout, "applied"
-                    else:
-                        base = None
-                        if item.get("sourceSha256"):
-                            original = full_sha(result["sourceCommit"])
-                            base = authority.call("cat-file", "blob", f"{original}:{name}")
-                            if immutable.digest(base) != item["sourceSha256"]:
-                                raise ValueError(f"{job} has a different collector patch base at {name}")
-                        data, origin = result_diff.from_diff(change, name, raw, base=base), "patch"
-                if data is None or immutable.digest(data) != item["sha256"] or len(data) != item["bytes"]:
-                    raise ValueError(f"{job} lacks verified output bytes for {name}")
-                install(stage, target, data)
-                where[name] = origin
+
+            def applied(name):
+                response = authority.command("cat-file", "blob", f"{commit}:{name}")
+                return response.stdout if not response.returncode else None
+
+            def original(revision, name):
+                return authority.call("cat-file", "blob", f"{revision}:{name}")
+
+            where = recover_outputs(stage, directory, raw, applied, original)
             for existing in destination(work, directory).rglob("*"):
                 if existing.is_symlink() or not (stage / existing.relative_to(work)).exists():
                     raise ValueError(f"{job} has an unrelated source member at {existing.relative_to(work)}")

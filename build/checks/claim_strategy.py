@@ -49,13 +49,22 @@ def _expand(group):
         if (not isinstance(tests, list) or not tests or not all(map(_text, tests)) or len(set(tests)) != len(tests)
                 or not isinstance(exceptions, dict) or not exceptions.keys() <= set(tests)):
             raise ValueError("name the exact tests and exceptions")
+        if "fixture" in claim:
+            fixture = claim["fixture"]
+            if (not isinstance(fixture, dict) or fixture.keys() != {"id", "boundary"}
+                    or not _text(fixture["id"]) or not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", fixture["id"])
+                    or not _text(fixture["boundary"]) or not fixture["boundary"].isprintable()
+                    or len(tests) != 1):
+                raise ValueError("a fixture needs one deterministic test, a case id and a boundary")
         shared = {k: v for k, v in claim.items() if k not in ("tests", "exceptions")}
         for test in tests:
             specific = exceptions.get(test, {})
-            if not isinstance(specific, dict) or {"tests", "selector", "tier", "execution"} & specific.keys():
+            if not isinstance(specific, dict) or {"tests", "selector", "tier", "execution", "fixture"} & specific.keys():
                 raise ValueError("invalid exception")
             item = {**shared, **specific, "selector": test}
             kind = item.get("strategy")
+            if "fixture" in item and kind != "deterministic test":
+                raise ValueError("a fixture must name a deterministic test")
             if (not _text(kind) or kind not in REQUIRED or {"tier", "execution"} & item.keys()
                     or not all(_text(item.get(k)) for k in ("claim", *REQUIRED[kind]))):
                 raise ValueError(f"{test} needs a claim and the fields for its strategy")
@@ -73,8 +82,19 @@ def affected(root, changed):
            or Path(f).match("test_*.py") or f == "lib/tests/costs.json" for f in changed):
         return True
     paths = {place for path in changed for place in recorded_places(path)}
-    return any(c["rule"].partition("::")[0] in paths for group in _declarations(root)
-               for c in _expand(group) if c["strategy"] == "replay")
+    for group in _declarations(root):
+        related = any(_contains(group["paths"], path) for path in paths)
+        for claim in _expand(group):
+            if claim["strategy"] == "replay" and claim["rule"].partition("::")[0] in paths:
+                return True
+            if related and "fixture" in claim:
+                return True
+    return False
+
+
+def _contains(inputs, path):
+    """A directory declaration also covers files beneath it, including a deleted input."""
+    return any(path == item or path.startswith(item + "/") for item in inputs)
 
 
 def catalog(root, records, inventory=None):
@@ -111,8 +131,9 @@ def catalog(root, records, inventory=None):
         resolved[selector] = item
         return item
 
+    owners, tags = {}, {}
     for group in declarations:
-        checks = []
+        checks, pairs = [], {}
         try:
             for item in _expand(group):
                 test = resolve(item["selector"])
@@ -132,6 +153,19 @@ def catalog(root, records, inventory=None):
                         raise ValueError(f"unknown production rule {item['rule']}")
                 else:
                     other = resolve(item["alternative"])
+                    if "fixture" in item:
+                        case = item["fixture"]["id"]
+                        if case in pairs:
+                            raise ValueError(f"duplicate fixture id {case}")
+                        pair = {"fixture": test, "real": other}
+                        for role, member in pair.items():
+                            guard_links.fixture_member(root, member, tags)
+                            identity = member["identity"]
+                            if identity in owners:
+                                raise ValueError(f"{case} {role} conflicts with {owners[identity]} for {identity}")
+                            owners[identity] = f"{group['id']}/{case} {role}"
+                        pairs[case] = pair
+                        item["members"] = pair
                     if kind == "live proof":
                         if (test["tier"] != "proof" or test["pending"]
                                 or other["tier"] in ("timing", "proof") and not other.get("pending")):
@@ -149,7 +183,24 @@ def catalog(root, records, inventory=None):
                 raise ValueError("describe the missing observation or add a saved case")
         except (ValueError, KeyError, TypeError, SyntaxError) as exc:
             raise ValueError(f"{group['id']} · {exc}") from exc
-        groups[group["id"]] = {**group, "claims": checks}
+        group = groups[group["id"]] = {**group, "claims": checks}
+        if pairs:
+            # Only sibling guards of this defect are relevant to a single case.
+            identifiers = {s: key for key, pair in pairs.items() for m in pair.values() for s in recorded_places(m["identity"])}
+            siblings = defaultdict(set)
+            for record in records:
+                guards = {g["selector"] for g in record.get("guards", [])}
+                for linked in guards & identifiers.keys():
+                    siblings[identifiers[linked]].update(guards)
+            for item in checks:
+                if "fixture" in item:
+                    case = item["fixture"]["id"]
+                    item["unpairedGuards"] = sorted(siblings[case] - identifiers.keys())
+                    item["otherCaseGuards"] = [
+                        {"case": group["id"] + "/" + identifiers[s], "selector": s}
+                        for s in sorted(siblings[case] & identifiers.keys()) if identifiers[s] != case
+                    ]
+            group["unpairedGuards"] = sorted(set().union(*siblings.values()) - identifiers.keys())
     for record in records:
         if "strategy" not in record:
             continue
@@ -157,14 +208,51 @@ def catalog(root, records, inventory=None):
         if group is None:
             raise ValueError(f"{record['id']} · missing strategy")
         targets = {place for c in group["claims"] for place in recorded_places(c["selector"])}
+        targets |= {place for c in group["claims"] if "fixture" in c for place in recorded_places(c["alternative"])}
         targets |= {c["file"] for c in group["claims"] if c["tier"] == "replay"}
         if any(g["selector"] not in targets for g in record.get("guards", [])):
             raise ValueError(f"{record['id']} · guard missing from strategy")
     return groups
 
 
+def fixture_index(groups):
+    """Only explicit pairs are addressable. Both current and recorded paths identify the same case."""
+    cases, selectors = {}, {}
+    for group in groups.values():
+        for claim in group["claims"]:
+            if "fixture" in claim:
+                key = group["id"] + "/" + claim["fixture"]["id"]
+                cases[key] = claim
+                for role, member in claim["members"].items():
+                    for selector in recorded_places(member["identity"]):
+                        selectors[selector] = (key, role)
+    return cases, selectors
+
+
+def fixture_inputs(root, changed):
+    """The declaration and data reach the group. Python code reaches only its consumers."""
+    inputs = [(f, recorded_places(f)) for f in changed if not f.endswith(".py")]
+    hits = {}
+    if not inputs:
+        return hits
+    for group in _declarations(root):
+        declaration = FOLDER + "/" + group["id"] + ".json"
+        trigger = next((f for f, paths in inputs
+                        if f == declaration or any(_contains(group["paths"], p) for p in paths)), None)
+        if trigger:
+            for claim in _expand(group):
+                if "fixture" in claim:
+                    for key in ("selector", "alternative"):
+                        file = recorded_path(root, claim[key].partition("::")[0])
+                        hits[file] = f"{group['id']} declares fixture input {trigger}"
+    return hits
+
+
 def matches(group, scope):
     if not scope or scope == group["id"]:
+        return True
+    cases, selectors = fixture_index({group["id"]: group})
+    if scope in cases or scope in selectors or any(s.partition("::")[0] == scope for s in selectors):
         return True
     return any(p == place or p.startswith(place + "/") for place in recorded_places(scope) for p in [*group["paths"],
                *(s for c in group["claims"] for s in (c["selector"], c["file"], c.get("target", "")))])
@@ -175,6 +263,14 @@ def describe(groups):
     for group in groups:
         lines.append(f"{group['id']}  {group['behavior']}")
         for c in group["claims"]:
+            if "fixture" in c:
+                lines.append(f"  {group['id']}/{c['fixture']['id']} · {c['fixture']['boundary']}")
+                lines.append(f"    {c['claim']}")
+                for role, member in c["members"].items():
+                    repair = " · repair costly fixture" if member.get("repair") else ""
+                    lines.append(f"    {role} · {member['tier']} · {member.get('timing', 'unmeasured')}{repair}  {member['identity']}")
+                lines.append(f"    {c['reason']}")
+                continue
             tier = "proof pending" if c.get("pending") else c["tier"]
             label = f"{c['strategy']} · {tier}  " if tier != "replay" else ""
             lines.append(f"  {label}{c['selector']}")
@@ -187,6 +283,7 @@ def describe(groups):
                 lines.append(f"    Live proof unverified · {c['bounds']} · {c['unverified']}")
             if c.get("shrink"):
                 lines.append(f"    Smaller check  {c['shrink']}")
+        lines.extend("  Separate guard · " + s for s in group.get("unpairedGuards", ()))
         if group.get("blocker"):
             lines.append("  Replay gap  " + group["blocker"])
     return lines

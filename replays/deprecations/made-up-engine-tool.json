@@ -1,0 +1,91 @@
+{
+ "id": "made-up/engine-tool",
+ "why": "A literal path is enough to identify a command with no verb. A variable can supply a different verb.",
+ "input": {
+  "before": {
+   "engine/tool.py": "\"\"\"Moved to core/engine/tool.py.\"\"\"",
+   "core/engine/tool.py": "",
+   "build/checks/deprecations/engine.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"engine\", \"mode\": \"no-new-uses\", \"owner\": \"engine\", \"targets\": {\"trees\": [\"engine/\"]}, \"interfaces\": {\"tool\": true}, \"reason\": \"Use the current launcher.\", \"replacement\": {\"procedure\": \"Use core/engine/.\"}}"
+  },
+  "edits": [
+   {
+    "build/commands/call.py": "from build.commands.areas import tool\ntool(\"engine/tool.py\")"
+   },
+   {
+    "build/commands/call.py": "from build.commands.areas import tool\ntool(\"engine/tool.py\", \"--help\")"
+   },
+   {
+    "build/commands/call.py": "from build.commands.areas import tool\ntool(\"engine/tool.py\", operation)"
+   }
+  ]
+ },
+ "answer": [
+  [
+   false,
+   [
+    {
+     "rule": "engine",
+     "mode": "no-new-uses",
+     "owner": "engine",
+     "reason": "Use the current launcher.",
+     "replacement": {
+      "procedure": "Use core/engine/."
+     },
+     "path": "build/commands/call.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "tool",
+     "spelling": "engine/tool.py",
+     "operation": "",
+     "count": 1,
+     "line": 2,
+     "alias": "engine/tool.py",
+     "target": "core/engine/tool.py"
+    }
+   ],
+   []
+  ],
+  [
+   false,
+   [
+    {
+     "rule": "engine",
+     "mode": "no-new-uses",
+     "owner": "engine",
+     "reason": "Use the current launcher.",
+     "replacement": {
+      "procedure": "Use core/engine/."
+     },
+     "path": "build/commands/call.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "<module>",
+     "kind": "tool",
+     "spelling": "engine/tool.py",
+     "operation": "",
+     "count": 1,
+     "line": 2,
+     "alias": "engine/tool.py",
+     "target": "core/engine/tool.py"
+    }
+   ],
+   []
+  ],
+  [
+   true,
+   [],
+   [
+    {
+     "rule": "engine",
+     "path": "build/commands/call.py",
+     "line": 2,
+     "revision": "candidate",
+     "reason": "unknown operation",
+     "spelling": "engine/tool.py",
+     "stop": false
+    }
+   ]
+  ]
+ ]
+}

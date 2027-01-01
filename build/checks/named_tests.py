@@ -80,7 +80,7 @@ def _invocation(doc, covered, inventory):
     """Only disclose known fields of a receipt, never paths, command arguments or unrelated selectors."""
     scope = doc.get("scope")
     quick = ("files-quick", "changed-quick")
-    other = ("full-default", "changed", *(tier + "-selection" for tier in test_costs.RUN_TIERS))
+    other = ("full-default", "changed", "fixture-selection", *(tier + "-selection" for tier in test_costs.RUN_TIERS))
     result = doc.get("result")
     info = dict(scope=scope if scope in quick + other else None, testedTree=_tree(doc.get("tree")),
                 endTree=_tree(doc.get("endTree")), covered=covered,

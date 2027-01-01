@@ -26,6 +26,7 @@ elif __name__ == "review_cases" and Path(__file__).parent.name == "projects":
 
 
 ABSENT = "no-such-entry"
+__all__ = ["ABSENT", "Reader", "ask", "problems"]
 
 
 @dataclass(frozen=True)

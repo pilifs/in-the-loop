@@ -4,6 +4,14 @@ The watcher and keeper record observations and clears in the [writer ledger](../
 A job can have several outstanding problems. A clear resolves a particular observation. A recurrence gets a new
 observation ID. A clear says nothing about whether the job passed, and silence says nothing about unrecorded work.
 
+## Interface and dependencies
+
+`factory/operational/` owns the local SQLite operational projection (`python3 factory store ...`). Python callers use
+`factory.operational.query.read` and `factory.operational.follow.changes` for read-only, disclosure-checked queries.
+The ingester updates the store. It reads verified writer ledgers, Git objects and optional local job state
+using Python 3.11+ and `sqlite3`, with no role in commit admission or job scheduling. See
+[test_store.py](test_store.py) for offline controls.
+
 ## Read and follow
 
 Run from the top of a checkout. Start with `python3 factory store status --json`.

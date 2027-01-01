@@ -74,7 +74,7 @@ class CaseResult(unittest.TextTestResult):
         super().addError(test, err)
 
     def addSkip(self, test, reason):
-        if self.current is not None and test.id() == self.current["name"]:
+        if self.current is not None and (getattr(self, "exact", False) or test.id() == self.current["name"]):
             self.mark(test, "skipped")
         super().addSkip(test, reason)
 
@@ -82,6 +82,11 @@ class CaseResult(unittest.TextTestResult):
         if err:
             self.mark(test, "failed" if issubclass(err[0], test.failureException) else "error", err)
         super().addSubTest(test, subtest, err)
+
+    def addExpectedFailure(self, test, err):
+        if getattr(self, "exact", False):
+            self.mark(test, "skipped")
+        super().addExpectedFailure(test, err)
 
     def addUnexpectedSuccess(self, test):
         self.mark(test, "failed")
@@ -104,7 +109,14 @@ def main():
     # Match python -m unittest's lookup order, including modules with the same name in different suites.
     sys.path[0] = os.getcwd()
     leave_out, only = (set(filter(None, os.environ.pop(f"ITL_TESTS_{which}", "").split("\n"))) for which in ("LEFT_OUT", "ONLY"))
+    args = sys.argv[2:]
+    exact = args[-1:] == ["--exact"]
+    if exact:
+        args.pop()
+        if not only or leave_out or len(args) != 1 or any("*" in key for key in only):
+            raise ValueError("expected exact methods of one module")
     sizes = Counter()  # each class's tests
+    partial = set()  # focused observations that paid for setup with fewer siblings
 
     class Runner(unittest.TextTestRunner):
         def run(self, suite):
@@ -127,7 +139,18 @@ def main():
             sizes.update(test_id.rpartition(".")[0] for test_id in ids(suite))
             if leave_out or only:
                 suite = without(suite)
-            dest.with_name("plan.json").write_text(json.dumps(list(ids(suite))))
+            found = list(ids(suite))
+            dest.with_name("plan.json").write_text(json.dumps(found))
+            if exact:
+                expected = [args[0] + "." + key for key in only]
+                if Counter(found) != Counter(expected) or suite.countTestCases() != len(expected):
+                    raise ValueError(f"focused discovery differs from {sorted(expected)}")
+                # Retain the actual charge in the receipt. A partial class cannot
+                # supply a representative sample for the ordinary timing filter.
+                selected_sizes = Counter(test_id.rpartition(".")[0] for test_id in found)
+                partial.update(cls for cls in selected_sizes if sizes[cls] != selected_sizes[cls])
+                sizes.clear()
+                sizes.update(selected_sizes)
             return super().run(suite)
 
     with dest.with_name("events.jsonl").open("w") as events:
@@ -135,12 +158,17 @@ def main():
         def factory(*args, **kwargs):
             result = CaseResult(*args, **kwargs)
             result.events = events
+            result.exact = exact
             return result
 
         runner = Runner(resultclass=factory)
-        program = unittest.main(module=None, argv=["unittest", *sys.argv[2:]], testRunner=runner, exit=False)
+        program = unittest.main(module=None, argv=["unittest", *args], testRunner=runner, exit=False)
     result = program.result
     setup = {of: round(result.waited[of] / size, 6) for of, size in sizes.items()}
+    if partial:
+        for case in result.cases:
+            if case["name"].rpartition(".")[0] in partial:
+                case["partialClass"] = True
     dest.write_text(json.dumps({"cases": result.cases, "fixtureErrors": result.fixture_errors, "setup": setup}))
     return int(not result.wasSuccessful()) if result.testsRun or result.skipped or ((leave_out or only) and sizes) else 5
 

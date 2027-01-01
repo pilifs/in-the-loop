@@ -37,6 +37,14 @@ class Interfaces(unittest.TestCase):
         self.assertIn("test_base.py", data["documentation"])
         self.assertIn("section(", data["documentation"])
 
+    def test_fixture_selection_has_an_interface_but_test_helpers_do_not(self):
+        api = self.ask("build/checks/fixture_selection.py")
+        self.assertEqual(api["guide"], "build/checks/README.md#interface-and-dependencies")
+        self.assertIn("plan", api["exports"])
+        helper = interfaces.describe(ROOT, "jobs/fixtures/submission_dates.py", scripts)
+        self.assertEqual((helper["kind"], helper["owner"], helper["guide"]), ("path", None, None))
+        self.assertNotIn("exports", helper)
+
     def test_a_new_export_needs_no_catalog_or_import(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -137,6 +145,46 @@ class Interfaces(unittest.TestCase):
         root = "projects/pelican-swarm-benchmark/runs/"
         self.assertNotIn("selections", self.ask(root + "review.py"))
         self.assertEqual(self.ask(root + "component.toml")["selections"][0]["id"], "pelican.run-review")
+
+    def test_migrated_core_projects_and_forwarders_report_owner_and_declarations(self):
+        from factory.older import doc_links
+
+        # Discover the real set of guides once for this checkout.
+        self.enterContext(patch.object(doc_links, "guides", return_value=doc_links.guides(ROOT)))
+        with patch.object(itl_plugins, "load", side_effect=AssertionError("catalog")):
+            engine_client = self.ask("core/engine/python/itl.py")
+            self.assertEqual((engine_client["kind"], engine_client["owner"], engine_client["module"]),
+                             ("module", "engine", "core.engine.python.itl"))
+            self.assertEqual(engine_client["guide"], "core/engine/python/README.md#interface-and-dependencies")
+            self.assertTrue(engine_client["about"])
+
+            review = self.ask("projects/run_review.py")
+            self.assertEqual((review["kind"], review["owner"], review["module"]), ("module", "projects", "projects.run_review"))
+            self.assertIn("Card", review["exports"])
+            self.assertIn("main", review["exports"])
+
+            discovery = self.ask("projects/discovery/review.py")
+            self.assertEqual((discovery["kind"], discovery["owner"], discovery["module"]),
+                             ("module", "discovery", "projects.discovery.review"))
+            self.assertEqual(discovery["guide"], "projects/discovery/README.md#interface-and-dependencies")
+
+            intake = self.ask("planning/intake/brief_intake.py")
+            self.assertEqual(intake["guide"], "briefs/README.md#interface-and-dependencies")
+            self.assertEqual((intake["owner"], intake["module"]), ("briefs", "planning.intake.brief_intake"))
+
+            ledger = self.ask("factory/clients/turn_ledger.py")
+            self.assertEqual((ledger["kind"], ledger["owner"]), ("module", "clients"))
+            self.assertIn("Ledger", ledger["exports"])
+            self.assertEqual(ledger["guide"], "factory/clients/README.md#interface-and-dependencies")
+
+        for old_path, expected in (("engine/python/itl.py", "Moved to core/engine/python/itl.py."),
+                                   ("loops/run_review.py", "Moved to projects/run_review.py.")):
+            out = []
+            self.assertEqual(run.run(["guide", old_path, "--interface", "--json"], out=out.append), 0)
+            data = json.loads(out[0])
+            self.assertEqual(data["kind"], "path")
+            self.assertTrue((data.get("about") or "").startswith(expected), data)
+            self.assertIn("About  " + data["about"], interfaces.lines(data))
 
     def test_unknown_commands_and_linked_sources_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

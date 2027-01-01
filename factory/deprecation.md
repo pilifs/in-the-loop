@@ -20,6 +20,20 @@ The [queue launcher](../build/checks/deprecations/queue-operations.json) is unde
 For the checker itself, import `build.libs.deprecation` and use `explain`, `callers`, `local` or `check`.
 The [implementation modules](../build/checks/deprecations/deprecation-internals.json) are private.
 
+The [old engine tree](../build/checks/deprecations/engine-legacy-tree.json) is closed to new files
+and new tool calls. [Old engine Python imports](../build/checks/deprecations/engine-python-old-imports.json)
+produce a warning. Use `core/engine/python/` for new code. The mapped production areas may keep
+existing calls to the [four shared review forwarders](../build/checks/deprecations/loops-shared-review-old-paths.json)
+and [listed legacy tools](../build/checks/deprecations/llm-dlc-tools-moved-forwarders.json).
+Use their current destinations for new calls.
+
+The compatibility folders [factory/base/](../build/checks/deprecations/factory-base-legacy-tree.json)
+and [lib/tools/](../build/checks/deprecations/lib-tools-legacy-tree.json) accept repairs to existing
+files. Put new helpers in `build/libs/` and new checks in `build/checks/`. A wrapper should call its
+implementation directly. These rules block new files anywhere in the two old trees and new
+dependencies between wrappers within each tree. Callers outside those folders can still use
+the supported imports and launchers. Retirement requires a separate decision for each route.
+
 The [short-name rule](../build/checks/deprecations/doc-links-short-name.json) and the queue warning cover both
 `factory/commands/` and `build/commands/`, including nested adapters. The loader can move independently
 of its callers. A command in either folder may use either helper package during the migration.
@@ -116,7 +130,9 @@ The [detector](../build/libs/references.py) counts Python imports and literal ca
 `load` and `tool` from `factory.areas` or `build.commands.areas`, including relative imports,
 imported aliases and simple string constants.
 The first literal verb distinguishes operations. Longer verbs must be declared. Flags and their values
-do not add operations. Dynamic arguments, competing module names and uncertain bindings are advisory.
+do not add operations. A literal tool call with no arguments or only flags still counts as a call
+to the launcher. A computed first verb remains unknown to a tool-specific rule.
+Dynamic arguments, competing module names and uncertain bindings are advisory.
 An unreadable required input or a parse failure in a strict caller stops the comparison.
 
 One import can support many calls. Equal counts within a definition can conceal a substitution.

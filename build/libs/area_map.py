@@ -56,8 +56,8 @@ AREAS = {
 }
 
 
-MOVED = re.compile(r'"""Moved to ((?:build|factory|planning)/[\w/]+)\.py\.')
-FORWARDS = ("llm-dlc/tools/", "factory/", "jobs/", "lib/tools/")    # a file that moved can leave its old name behind here
+MOVED = re.compile(r'"""Moved to ((?:build|core|factory|planning|projects)/[\w/-]+)\.py\.')
+FORWARDS = ("engine/", "factory/", "jobs/", "lib/tools/", "llm-dlc/tools/", "loops/")    # a file that moved can leave its old name behind here
 BARE = (FLAT, "jobs", "build/jobs", "lib/tools", "build/checks")
 PACKAGES = ("factory", "build", "planning")
 # A folder that a move of a split folder will fill. Its area is for the files in it. A new folder below it needs an entry of its own.
@@ -69,8 +69,29 @@ RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jo
 PREFIXES = tuple(root + "/" for root in RECURSIVE)
 
 
+# These two trees contain test support. Unrelated folders named fixtures keep their ordinary owner.
+TEST_SUPPORT = ("jobs/fixtures", "build/checks/fixtures")
+
+
+def test_support(folder):
+    return any(folder == root or folder.startswith(root + "/") for root in TEST_SUPPORT)
+
+
+def host_destination(path):
+    """Only a move within the host replaces the old module in its dependency graph.
+
+    A launcher into a project (for instance jobs/jdk.py) still belongs to the host.
+    The deprecation reader also follows the destination beyond that boundary.
+    """
+    return path.partition("/")[0] in PACKAGES
+
+
 def owner(folder, folders):
-    """A nested package inherits its nearest declared area, but none from a folder in ALONE. Top-level host scripts own no subtrees."""
+    """Test helpers have no production owner. Nested packages inherit the nearest
+    declared area, except below ALONE folders or top-level host scripts.
+    """
+    if test_support(folder):
+        return None
     if folder in folders:
         return folders[folder]
     if not folder.startswith(PREFIXES):

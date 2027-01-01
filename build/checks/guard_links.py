@@ -115,6 +115,21 @@ def _registered(root, selector, inventory, sources):
                 identity=f"{target}::{name}", file=file)
 
 
+def fixture_member(root, member, tags):
+    """A declared pair cannot admit a different tier through an outdated registration."""
+    import quick_tests
+    if (member.get("kind") != "python" or member["tier"] not in ("unit", "tool")
+            or not quick_tests.PYTHON_SELECTOR.fullmatch(member["identity"])):
+        raise ValueError("fixtures need two default Python unit or tool tests")
+    file = member["file"]
+    if file not in tags:
+        module = cost_inventory.PyModule(root / file)
+        tags[file] = {f"{cls}.{method}": cost_inventory.cost_tag(node) or cost_inventory.cost_tag(owner) or "unit"
+                      for cls, owner, method, node, _ in cost_inventory.python_cases(module, root)}
+    if tags[file].get(member["identity"].partition("::")[2]) != member["tier"]:
+        raise ValueError(f"source and inventory tiers differ for {member['identity']}")
+
+
 def demonstrated(guard):
     proof = guard.get("demonstration") or {}
     return (isinstance(proof, dict) and proof.get("kind") in ("historical", "reconstruction")
