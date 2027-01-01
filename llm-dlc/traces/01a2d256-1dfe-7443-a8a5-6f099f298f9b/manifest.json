@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T17:46:18.238Z",
-  "duration_seconds": 280,
+  "ended": "2027-01-01T20:07:27.813Z",
+  "duration_seconds": 8749,
   "stats": {
-    "turns": 1,
-    "api_calls": 34,
-    "tool_calls": 62,
-    "tool_errors": 0,
+    "turns": 4,
+    "api_calls": 274,
+    "tool_calls": 529,
+    "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 111623,
+    "peak_context_tokens": 426138,
     "usage": {
-      "input_tokens": 102486,
-      "output_tokens": 7864,
-      "cache_read_input_tokens": 2853378,
+      "input_tokens": 419687,
+      "output_tokens": 84948,
+      "cache_read_input_tokens": 74678974,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 33,
-    "Bash": 27,
+    "exec": 272,
+    "Bash": 255,
     "apply_patch": 2
   },
   "files_touched": [
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2027-01-01T17:41:38.503Z",
-      "ended": "2027-01-01T17:46:18.238Z",
-      "turns": 1,
-      "api_calls": 34,
+      "ended": "2027-01-01T20:07:27.813Z",
+      "turns": 4,
+      "api_calls": 274,
       "usage": {
-        "input_tokens": 102486,
-        "output_tokens": 7864,
-        "cache_read_input_tokens": 2853378,
+        "input_tokens": 419687,
+        "output_tokens": 84948,
+        "cache_read_input_tokens": 74678974,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 111623
+      "peak_context_tokens": 426138
     }
   ],
   "log": {
-    "sha256": "4a2c740903e08620e38ce6818fb08a0b64fc365da6d5b4602a5197567f204ecf",
-    "bytes": 844410,
-    "lines": 259,
+    "sha256": "1a09171f1c0a9862c0a2d8bdbe2d90e52802a4a99a75185d86a83d5b839a9381",
+    "bytes": 3946317,
+    "lines": 2168,
     "gzip_bytes": null,
-    "cutId": "5d858f8202dcd19e259613adfdf2d445bad7c8456a638c00dd4d860fd90d2475",
+    "cutId": "d856a895d15036e1d4c61f77e24838dace57ad11ff64750e70f2b08a177b1e8d",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -81,6 +81,54 @@
       "summary": "Say how bundled rounds change over and land",
       "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4a2c740903e08620e38ce6818fb08a0b64fc365da6d5b4602a5197567f204ecf"
+    },
+    {
+      "change_id": "swmtozvxqzpzryrrmunlrlokwrmkltvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve test timing samples across failures and skips",
+      "body": "A complete test file reports all methods, but only passing attempts measure them. Prune history by the roster and append only successful samples. This preserves quick selection after a failed attempt without inventing history for a new test. A disposable timing file reproduced the loss and preserved the old times after the fix. Run b170e2a70a2942909938f6f2fd12f2a7 passed all 343 selected targets, with one retry in test_turn_recording, and 288 saved replays matched. The timing regression passed first time.",
+      "log_sha256": "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d"
+    },
+    {
+      "change_id": "orvwlxrzyoxvtnzmztxlplkpvsrtpzqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write JVM class origins to a file before debugger attachment",
+      "body": "The debugger cannot drain output until the VM connects. A bounded fixture blocked before attachment with 8192-byte pipes on JDK 8 and 21. Both now report the expected JAR, call site and result with the same limit. Use the VM log alone for origins. Keep the original observation timeout and require a real caller invocation. Run 3a2c807a5c5e4d35a22e47cc9d1d3b5a passed 383 targets including the narrow pipe guard and 288 saved replays. The full slower suite was not run.",
+      "log_sha256": "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979"
+    },
+    {
+      "change_id": "zqmlzrmzrklpkqvmnkxvtqyxnnwklzts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry timing history across the move to build/checks",
+      "body": "Keep the compatibility launcher at lib/tools and apply the tested change to the moved implementation and test. The merge check 85508060b0fc40dbab2afc1a3f003d6f passed the Rust checks but its long temporary root exceeded the Pairs socket limit by one byte. With a shorter root, 19e18b4f17ba4c62bd0bc7cdebca63c4 passed all 433 selected Python targets and 288 replays on the same tree.",
+      "log_sha256": "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb"
+    },
+    {
+      "change_id": "koxqvpzuxqnzzvqkvlrmowwonsquuwsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repair the slower audit fixtures and replay readers",
+      "body": "Use real runner defaults and services, assert that the selected input pins survive export, and decouple move rehearsal from an incidental literal. Retain nested output coverage in the existing projection check and remove the obsolete script reader expectation. Check all seven moved action references. When two couriers race, reconcile a stale ticket before any send and keep rejecting unexplained reservations.",
+      "log_sha256": "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369"
+    },
+    {
+      "change_id": "unvxtwwtpmuxosuonumruzllkovyznyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate journal recovery cases and verify the audit repairs",
+      "body": "Two attempts numbered 002 in different seconds made the recorder correctly mark the earlier attempt partial. Give each simulated outage its own state directory. Keep the live launcher unchanged. Preserve timing order and ensure a failed method with damaged timing evidence still stops quick selection.\n\nRecord the fixes and the outstanding history check. All 100 job starts from the audit matched independent recorded decisions. A fresh history probe reached the five-minute limit. The other three affected histories had no unexplained differences.\n\nRun df64cfe121f44a1080e8b45013be681d from 7cecbfa4de59 passed 432 targets with 4814 tests, 56 skips, no retries and 288 matching replays. All 16 guards for the 14 new records passed. Four older guards were filtered for time. The full slower suite has not run.",
+      "log_sha256": "76e31d4fd9bf66e9e2aed2bc2dc59b4f6e1ada64a2a220ec3c36d9c3e7ffd061"
+    },
+    {
+      "change_id": "uvzotyposulqumxwrkmnntqkqmqstmmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the audit guards to their before and after checks",
+      "body": "The register verifies demonstrations against maintained Markdown evidence. Point each guard to the matching experiment or test outcome. Distinguish the 100 prior job decisions matched against the ITL journal from the fresh replay that exceeded the probe limit.\n\nRun 0544ef8cdfbb4d149bb78fd0d34dd00e passed all 40 checks and 288 saved cases for the evidence update. Link checks passed. Only confirmation of the full job start history remains open among the new records.",
+      "log_sha256": "1a09171f1c0a9862c0a2d8bdbe2d90e52802a4a99a75185d86a83d5b839a9381"
     }
   ],
   "logs": {
@@ -99,6 +147,60 @@
       "lines": 259,
       "gzip_bytes": null,
       "cutId": "5d858f8202dcd19e259613adfdf2d445bad7c8456a638c00dd4d860fd90d2475",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d": {
+      "url": null,
+      "bytes": 2164705,
+      "lines": 789,
+      "gzip_bytes": null,
+      "cutId": "16bf2fb37caf55585c12e2f075b61c50488d0726b99ed6978301c38853d17bf0",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979": {
+      "url": null,
+      "bytes": 2435896,
+      "lines": 942,
+      "gzip_bytes": null,
+      "cutId": "734b3920008973c064bfa9d324118c1fb3da607e354f4551268ba50b8f10ff02",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb": {
+      "url": null,
+      "bytes": 3178365,
+      "lines": 1434,
+      "gzip_bytes": null,
+      "cutId": "2f62b381c2a9e4db2578cc8474e06a45792eb720638227a1120f413929799657",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369": {
+      "url": null,
+      "bytes": 3553703,
+      "lines": 1823,
+      "gzip_bytes": null,
+      "cutId": "966828c915012bf2611ab3e16c128201829b1573cd4ce9b3324736aef6bc4538",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "76e31d4fd9bf66e9e2aed2bc2dc59b4f6e1ada64a2a220ec3c36d9c3e7ffd061": {
+      "url": null,
+      "bytes": 3849844,
+      "lines": 2056,
+      "gzip_bytes": null,
+      "cutId": "894bf28600a6e9415abac91781aec107380a91facf2afbc7535e6d974513e987",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "1a09171f1c0a9862c0a2d8bdbe2d90e52802a4a99a75185d86a83d5b839a9381": {
+      "url": null,
+      "bytes": 3946317,
+      "lines": 2168,
+      "gzip_bytes": null,
+      "cutId": "d856a895d15036e1d4c61f77e24838dace57ad11ff64750e70f2b08a177b1e8d",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }

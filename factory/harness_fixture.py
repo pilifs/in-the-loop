@@ -262,6 +262,8 @@ def inspect_document(slot):
             access = json.loads(gate.read_bytes())
             gate.unlink()  # the next command must wait for its own checkpoint
             policy.check_mounts(TREE, access["mode"], policy.inventory(access["skills"]))
+            if access["outcome"] == "hold":
+                time.sleep(30)  # longer than the scripted client waits for a command
             if access["outcome"] == "cancel":
                 print("Command aborted")
                 raise SystemExit(130)  # scripted client simulates an individual cancellation

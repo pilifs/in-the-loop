@@ -11,6 +11,15 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Only a pass adds a sample. A failure or skip preserves history until a full run no longer lists the method.",
+      "tests": [
+        "lib/tools/test_quick_tests.py::QuickTests.test_the_last_three_times_are_kept_with_a_share_of_the_set_up_and_a_whole_run_forgets_what_is_gone"
+      ],
+      "reason": "Compare successive writes to a disposable timing file, including a failed and a successful retry. A single replay cannot establish the next selection's cache contents.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_the_saved_entry_of_an_opt_in_suite_survives_a_skipped_run"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Use the selected cache once per selection. Stop a mixed request before any launch or receipt if the established selection lacks coverage.",
       "tests": [
         "lib/tools/test_quick_history.py::TimingHistory.test_a_lost_snapshot_stops_named_changed_and_mixed_requests_before_launch",

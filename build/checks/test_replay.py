@@ -92,11 +92,14 @@ class Replays(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "incomplete batch"):
             list(tree.groups(batches))
 
+    # guards: esc-28f376573bd44f97a1aa69591a297b7d
     def test_the_fewest_small_records_stand_for_every_branch_without_what_the_code_does_not_use(self):
         replay.save(self.shop)
         self.assertEqual({key: case["input"] for key, case in self.saved().items()},
                          {"order 2": {"count": 4, "each": 5, "voucher": "WINTER"}, "order 3": {"count": 11, "each": 10}})
-        self.assertRegex(replay.run()[0][0], "2 saved cases of 1 components agree")
+        lines, loaded = replay.run(code=self.folder)
+        self.assertTrue(loaded, lines)
+        self.assertIn("2 saved cases of 1 components agree", lines[0])
         before = self.saved()
         with mock.patch.object(os, "replace", side_effect=OSError("interrupted")), self.assertRaises(OSError):
             replay.save(self.shop, again=True)
@@ -604,6 +607,60 @@ class HistoricalCode(unittest.TestCase):
                 print(component.broken or component.run_evidence.answer)"""
         said = subprocess.check_output([sys.executable, "-I", "-c", child, replay.__file__, str(root), revision], text=True)
         self.assertEqual(said, "the requested one\n")
+
+
+class HistoryInputs(unittest.TestCase):
+    def component(self, name):
+        self.enterContext(mock.patch.object(sys, "path", list(sys.path)))
+        self.enterContext(mock.patch.dict(sys.modules))
+        item, = replay.components([name])
+        self.assertIsNone(item.broken)
+        return item
+
+    # guards: esc-949bbd73417b464bb95e26119e8f310e
+    def test_job_starts_need_the_shared_runner_history(self):
+        starts = self.component("starts")
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        main, private = root / "main", root / "private"
+        (main / ".jj/repo").mkdir(parents=True)
+        (private / ".jj").mkdir(parents=True)
+        (private / ".jj/repo").write_text("../../main/.jj/repo")
+        (private / "verification/.state/attempts").mkdir(parents=True)
+        with self.assertRaises(FileNotFoundError):
+            starts.runner_root(private)
+        (main / "verification/.state/attempts").mkdir(parents=True)
+        self.assertEqual(starts.runner_root(private), main)
+        self.assertEqual(starts.runner_root(main), main)
+
+    # guards: esc-ee2ef12534e7486dafef5870229e710d
+    def test_linear_landings_need_the_selected_request_and_certified_head(self):
+        moves = self.component("moves")
+        before, original, after, tree = (c * 40 for c in "abcd")
+        request = "e" * 64
+        receipt = dict(schema="itl-commit-writer/v1", kind="CommitLanded", state="accepted", phase=None,
+                       submission="land-candidate/" + original, before=before, after=after, candidate=after,
+                       tree=tree, parents=[before], pairReplay=dict(version=1, original=original, request=request),
+                       evidence=dict(checkedBase=before, candidate=after, tree=tree, integrity=dict(status="passed", errors=0)))
+        self.assertEqual(moves.movement("event", original, request, receipt), "merge")
+        for head, wanted in ((before, request), (original, "f" * 64)):
+            with self.assertRaises(ValueError):
+                moves.movement("event", head, wanted, receipt)
+        del receipt["pairReplay"]
+        with self.assertRaises(ValueError):
+            moves.movement("event", original, request, receipt)
+        receipt["parents"].append(original)
+        self.assertEqual(moves.movement("event", original, None, receipt), "merge")
+
+    # guards: esc-655e96a94f5c4d67b797a97c2eb4bd9f
+    def test_random_method_counts_are_distinct_from_claim_verdicts(self):
+        experiments = self.component("experiments")
+        path = "verification/experiments/proof-01-arithmetic/runs/sample/random-example/summary.json"
+        data = dict(rows=[dict(answers={"never empty: violation": 1})], wrong=[])
+        self.assertEqual(experiments.own(path, data), set())
+        for bad in (dict(data, wrong=["unexpected"]), dict(data, rows=[]), dict(rows=data["rows"])):
+            with self.assertRaises(ValueError):
+                experiments.own(path, bad)
+        self.assertEqual(experiments.own("result.json", {"answers": {"one": {"fix": {"strict": {"verdict": "refuted"}}}}}), {"one"})
 
 
 class ManifestCases(unittest.TestCase):

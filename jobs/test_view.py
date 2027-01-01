@@ -376,6 +376,7 @@ class AJobsSubmissionTime(View):
 
 
 class EveryJobHasOneStateAndItsReason(View):
+    # guards: esc-762ebb99263b49c9a03e3739974064a1
     @cost("tool")
     def test_both_job_formats_wait_for_all_domain_landings_and_share_one_frozen_source(self):
         import pipeline
@@ -384,9 +385,8 @@ class EveryJobHasOneStateAndItsReason(View):
 
         repo = self.repo()
         state = repo.dir / "verification/.state"
-        (state / "claims").mkdir(parents=True, exist_ok=True)
-        runner = mock.Mock(state=state, release_job=None, running={}, broken=set())
-        runner.done_ids.return_value = set()
+        runner = pipeline.Runner({"runner": {"state_dir": state}}, isolation="none")
+        runner.done_ids = set  # No completed jobs, no scan of other workspaces.
         folder = repo.dir / "briefs/accepted"
         folder.mkdir(parents=True)
         names = ["first", "second"]
@@ -417,7 +417,7 @@ class EveryJobHasOneStateAndItsReason(View):
             (files / (ident + ".json")).write_text(json.dumps(job))
 
         def pending(rev):
-            return pipeline.Runner.pending(runner, [rev], ids)
+            return runner.pending([rev], ids)
 
         with mock.patch.object(pipeline, "ROOT", repo.dir):
             jobs = repo.commit("queue")
@@ -446,7 +446,7 @@ class EveryJobHasOneStateAndItsReason(View):
             (repo.dir / "checker").write_text("later edits")
             later = repo.commit("unrelated change")
             self.assertEqual({source for _, _, source in pending(later)}, {ready})
-            self.assertEqual(pipeline.Runner.pending(runner, [later], ids, 0), [])
+            self.assertEqual(runner.pending([later], ids, 0), [])
 
     def test_project_job_checks_its_frozen_inputs_before_starting(self):
         import project_inputs

@@ -193,6 +193,12 @@ class TimingHistory(QuickFixture):
         self.refused("invalid", self.file, unknown=1)
         self.save_fixture([{"target": "test_other.py", "leftOut": False, "setup": {}, "cases": []}], self.path)
         self.refused("invalid", self.file, unknown=1)
+        # A failed method still exists. Its invalid sample cannot become an ordinary
+        # untimed method beside a fresh passing neighbour.
+        self.save_fixture([{"target": self.file, "leftOut": False, "setup": {}, "cases": [
+            {"name": "m." + self.fast, "status": "passed", "seconds": 0.02},
+            {"name": "m." + self.slow, "status": "failed"}]}], self.path)
+        self.refused("invalid", self.file, unknown=1)
         self.path.write_text(json.dumps({self.file: {self.fast: [3, 4], "T.test_gone": [None]}, "other.py": False}))
         self.assertNotIn("ITL_TESTS_LEFT_OUT=" + self.fast, self.preview(self.file))
 

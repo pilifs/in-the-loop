@@ -1,0 +1,52 @@
+{
+  "id": "esc-8fd5259f47ed47a987b5c5a951c287f1",
+  "date": "2027-01-01",
+  "head": "7cecbfa4de595e1735b0c6fd1f7ea892768c8d76",
+  "firstFailure": "7c95839eb85fe7bd9a24243057549678f299b4dd",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Pairs test maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "paths": [
+    "factory/test_pairs_unit.py",
+    "factory/__init__.py",
+    "build/__init__.py"
+  ],
+  "component": "Pairs service test checkout",
+  "evidence": "factory/README.md#rehearse-the-base-move",
+  "symptom": "Both launcher scenarios stopped importing factory because the small repository lacked build. The original line before H1.5 passed both scenarios.",
+  "expected": "The synthetic follower and listener can import the landed package and exercise restart behavior.",
+  "invariant": "A checkout built one file at a time includes the dependencies of its real package initializer.",
+  "cause": "The fixture copied factory/__init__.py without the new module defining ROOT.",
+  "miss": "missing scenario",
+  "whyMissed": "The copy audit covered folder copies and sandbox mounts. This fixture reads and writes individual source files.",
+  "lesson": "Follow the source text of a package initializer through small checkout builders too.",
+  "gap": "Both launch guards need an integrated receipt.",
+  "next": "Check both Launch methods on the corrected line.",
+  "settledBy": "Both methods pass on the integrated line with the unmodified service launcher.",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_unit.py::Launch.test_only_landed_code_runs_even_during_import_and_after_a_crash",
+      "strategy": "deterministic test",
+      "claim": "The follower sees only landed sources after a crash.",
+      "control": "An uncommitted initializer never runs.",
+      "reason": "Service import paths depend on the files in the disposable repository.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-base-move"
+      }
+    },
+    {
+      "selector": "factory/test_pairs_unit.py::Launch.test_listener_observes_the_same_permission_after_restart_and_never_grants_one",
+      "strategy": "deterministic test",
+      "claim": "The listener observes permission across restarts.",
+      "control": "A restart cannot grant permission.",
+      "reason": "Service import paths depend on the files in the disposable repository.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-base-move"
+      }
+    }
+  ]
+}

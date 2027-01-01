@@ -616,7 +616,8 @@ python3 factory/services/rehearse_move.py briefs --rev REV
 ```
 
 The first two move the files of `factory/briefs` that the [table](base/layout.py) sends there, each with the questions of any folder under
-`factory/`. They end with what the moved code still uses of the queue and the clients.
+`factory/`. They end with what the moved code still uses of the queue and the clients. Give the moving commit itself to compare it with
+its first parent.
 
 The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Two copies of the code differ
 in two lines, the watched inbox and the folder of new definitions. They take turns as they would at the cutover and on the way back. It checks the

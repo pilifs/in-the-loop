@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import sqlite3
 
+from factory.base import pair_replay
 from factory.landing import commit_writer, landing
 import git_objects
 
@@ -18,32 +19,40 @@ WATCH = [landing]
 OUTSIDE_GIT = True
 
 
+def movement(key, incoming, request, receipt):
+    if "pairReplay" in receipt:
+        # A divergent pair still takes the merge decision. The writer then
+        # applies the reviewed changes linearly and admits a different commit.
+        if pair_replay.valid(receipt, incoming) and receipt["pairReplay"]["request"] == request:
+            return "merge"
+    elif receipt["kind"] == "SubmissionSatisfied":
+        return "already"
+    elif receipt["after"] == incoming:
+        return "forward"
+    elif receipt["parents"] == [receipt["before"], incoming]:
+        return "merge"
+    raise ValueError(f"unrecognized landing at {key}")
+
+
 def selections():
     ledger = commit_writer.Authority(ROOT).directory / "events.sqlite"
     with closing(sqlite3.connect(f"file:{ledger}?mode=ro", uri=True)) as db:
-        rows = db.execute("""SELECT kind, id, json_extract(payload, '$.attempt'), json_extract(payload, '$.before'),
-                                    json_extract(payload, '$.selection.incoming'), json_extract(payload, '$.after'),
-                                    json_extract(payload, '$.parents')
+        rows = db.execute("""SELECT kind, id, payload
                              FROM events WHERE kind IN ('SubmissionRecorded', 'CommitLanded', 'SubmissionSatisfied')
                              ORDER BY seq""")
         selected = {}
-        for kind, key, attempt, before, head, after, parents in rows:
+        for kind, key, payload in rows:
+            row = json.loads(payload)
+            attempt = row["attempt"]
             if kind == "SubmissionRecorded":
-                if head:
-                    selected[attempt] = before, head
+                selection = row.get("selection", {})
+                if head := selection.get("incoming"):
+                    selected[attempt] = row["before"], head, selection.get("pairRequest")
             elif attempt in selected:
-                line, incoming = selected[attempt]
-                if line != before:
-                    raise ValueError(f"the line changed during {key}")
-                if kind == "SubmissionSatisfied":
-                    expected = "already"
-                elif after == incoming:
-                    expected = "forward"
-                elif json.loads(parents) == [line, incoming]:
-                    expected = "merge"
-                else:
-                    raise ValueError(f"unrecognized landing at {key}")
-                yield key, line, incoming, expected
+                line, incoming, request = selected[attempt]
+                if line != row["before"] or kind != row["kind"]:
+                    raise ValueError(f"inconsistent landing at {key}")
+                yield key, line, incoming, movement(key, incoming, request, row)
 
 
 def history():

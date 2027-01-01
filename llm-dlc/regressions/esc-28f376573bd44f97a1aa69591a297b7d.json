@@ -1,0 +1,37 @@
+{
+  "id": "esc-28f376573bd44f97a1aa69591a297b7d",
+  "paths": [
+    "build/checks/test_replay.py"
+  ],
+  "component": "Replay example",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "The example shop used the default checkout instead of the checkout containing its saved cases.",
+  "expected": "Run the saved shop cases from the folder that supplied the example code.",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#test-fixtures",
+  "next": "Run the saved shop cases from the folder that supplied the example code.",
+  "integrated": "c70770b420e84e58cf93ea7405c78fbd519abd0c",
+  "guards": [
+    {
+      "selector": "build/checks/test_replay.py::Replays.test_the_fewest_small_records_stand_for_every_branch_without_what_the_code_does_not_use",
+      "claim": "Run the saved shop cases from the folder that supplied the example code.",
+      "control": "Pass the temporary code root explicitly and check that both saved cases ran.",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/slow-audit-results.md#test-fixtures"
+      }
+    }
+  ],
+  "invariant": "Run the saved shop cases from the folder that supplied the example code.",
+  "lesson": "Pass the temporary code root explicitly and check that both saved cases ran.",
+  "cause": "The default argument of run was bound before the test patched the root.",
+  "miss": "test left out",
+  "whyMissed": "The quick selection can omit the slower method when a change reaches its file without editing that method.",
+  "fix": "c1477388d5f9dd2e34384a643a528204974bd45e"
+}

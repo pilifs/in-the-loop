@@ -365,7 +365,8 @@ def render(services, authority, event, acts=lambda: True):
                 error.upstream_event = upstream
                 raise error
             # The command imports moved modules through the old names. Keep their implementations in this copy too.
-            sparse = ("llm-dlc", "jobs", "factory", "build", "lib/tools", "projects/java-proof-workflow/workloads", "verification/layout.py")
+            sparse = ("llm-dlc", "jobs", "factory", "build", "planning/briefs", "planning/intake", "lib/tools",
+                      "projects/java-proof-workflow/workloads", "verification/layout.py")
         if name == "finding-numbers":
             with scratch("writer-findings-") as tmp:
                 files = finding_outputs(authority, before, Path(tmp))

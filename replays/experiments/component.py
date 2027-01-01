@@ -22,7 +22,7 @@ def history():
         if "/runs/" in path and path.endswith(".json"):
             folders.setdefault(path.split("/raw/")[0].removesuffix("/result.json").removesuffix("/summary.json"), []).append(path)
     for (folder, _), files in zip(folders.items(), tree.groups(folders.values()), strict=True):
-        found = set().union(*(own(data) for path, data in files.items() if path.endswith(("/summary.json", "/result.json"))))
+        found = set().union(*(own(path, data) for path, data in files.items() if path.endswith(("/summary.json", "/result.json"))))
         yield folder.removeprefix(experiment_results.FOLDER), {path: cut(data) for path, data in files.items()}, sorted(found)
 
 
@@ -44,8 +44,16 @@ def missed(data):
             if row.get("side") != "parent" and row.get("prediction") not in ("matched", "observed only", "unassessed", None)]
 
 
-def own(data):
+def own(path, data):
     """The false claims as the briefs' own readers find them."""
+    if re.fullmatch(experiment_results.FOLDER + r"proof-01-arithmetic/runs/[^/]+/random-[^/]+/summary[.]json", path):
+        # Random-method comparisons count violations among expected outcomes.
+        # Only a disagreement with the JVM is wrong. There are no claim IDs here.
+        rows = data.get("rows")
+        if (not isinstance(rows, list) or not rows or data.get("wrong") != []
+                or not all(isinstance(row.get("answers"), dict) and row["answers"] for row in rows)):
+            raise ValueError("random-method comparison needs review")
+        return set()
     if "checks" in data:
         return {row["id"] for row in data["checks"] if row["side"] != "parent" and row["outcome"] == "refuted"}
     return {claim for claim, sides in data["answers"].items() if (fix := sides.get("fix"))

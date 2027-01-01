@@ -48,9 +48,12 @@ class Ledger:
         self.path, self.session = Path(folder) / f"{session}.jsonl", session
 
     @contextmanager
-    def claim(self):
+    def claim(self, *, passed_on=False):
         """Hold the session and yield the lock's descriptor, or raise LedgerError at once. A launcher that gets the
-        descriptor holds the session as well, until it ends. So a free lock says that neither host nor launcher is left."""
+        descriptor holds the session as well, until it ends. So a free lock says that neither host nor launcher is left.
+
+        Any process that another thread starts has a copy of the descriptor for a moment, and with it the lock. So the lock
+        is given up outright at the end. With PASSED_ON it is only closed here, and the caller gives it up after its launcher."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(self.path.with_suffix(".lock"), os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
         try:
@@ -60,6 +63,8 @@ class Ledger:
                 raise LedgerError(f"session {self.session} is in use") from None
             yield fd
         finally:
+            if not passed_on:
+                fcntl.flock(fd, fcntl.LOCK_UN)
             os.close(fd)
 
     def rows(self) -> list[dict]:

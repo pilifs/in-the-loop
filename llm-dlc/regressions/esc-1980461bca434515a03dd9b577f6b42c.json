@@ -1,0 +1,43 @@
+{
+  "id": "esc-1980461bca434515a03dd9b577f6b42c",
+  "date": "2027-01-01",
+  "head": "1c339607ba9a4db71b38d1947ace21a2a9d40ede",
+  "firstFailure": "1c339607ba9a4db71b38d1947ace21a2a9d40ede",
+  "paths": [
+    "factory/clients/turn_ledger.py",
+    "factory/clients/harness_execution.py",
+    "factory/clients/harness_rehearsal.py"
+  ],
+  "stage": "integration",
+  "classification": "escape",
+  "component": "Rehearsal of interrupted turns",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#rehearse-a-turn",
+  "symptom": "On a busy machine the rehearsal sometimes said that a session was in use, although its host and its launcher had both ended.",
+  "next": "Nothing is left to observe. The guard holds a copy of the lock on purpose.",
+  "expected": "A session is in use only while its host or its launcher is there.",
+  "invariant": "A lock that was given up is free, whatever other processes were being started.",
+  "cause": "The lock was given up by closing its descriptor. A process that another thread was starting still had a copy of it for a moment.",
+  "miss": "missing scenario",
+  "whyMissed": "The ledger was tested in one thread. The rehearsal runs several cases at once.",
+  "lesson": "Give a file lock up with an explicit unlock in a program with threads. Closing the file leaves the lock with any copy.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#rehearse-a-turn",
+    "failure": "A free session counted as in use in most tries while other threads started processes.",
+    "fixed": "It never did in the same experiment."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_turn_ledger.py::TheLedger.test_a_copy_of_the_lock_in_another_process_holds_nothing_once_it_is_given_up",
+      "strategy": "unit",
+      "claim": "A session can be taken again although another process still has a copy of the descriptor.",
+      "control": "A launcher that was given the lock on purpose still holds it, in the test before this one.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#rehearse-a-turn"
+      }
+    }
+  ]
+}

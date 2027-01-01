@@ -1,0 +1,46 @@
+{
+  "id": "esc-949bbd73417b464bb95e26119e8f310e",
+  "paths": [
+    "replays/starts/component.py"
+  ],
+  "component": "Job start history",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "pre-existing",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "One hundred recorded decisions differed in a workspace without the runner attempt files. The first nineteen compared in the main checkout agreed.",
+  "expected": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
+  "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons",
+  "next": "Check starts against the primary attempts directory at the next authorized integrated history run.",
+  "guards": [
+    {
+      "selector": "build/checks/test_replay.py::HistoryInputs.test_job_starts_need_the_shared_runner_history",
+      "claim": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
+      "control": "Give only the private workspace an attempts folder before supplying the actual shared input.",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons"
+      }
+    }
+  ],
+  "invariant": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
+  "lesson": "Give only the private workspace an attempts folder before supplying the actual shared input.",
+  "cause": "The workspace shared the decision journal but searched its own local directory for attempts.",
+  "miss": "missing scenario",
+  "strategy": "replay-history",
+  "whyMissed": "Saved cases start after history has been read and cannot exercise the record reader.",
+  "fix": "c1477388d5f9dd2e34384a643a528204974bd45e",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/slow-audit-results.md#historical-comparisons",
+    "failure": "The previous reader combined shared decisions with an absent private attempts directory, giving 100 differences.",
+    "fixed": "The fixture requires the primary attempts directory. Separately, all 100 audited decisions matched the recorded ITL answers. A fresh end-to-end history probe timed out at 300 seconds."
+  },
+  "owner": "Job queue replay maintainers",
+  "gap": "The five-minute local history probe timed out. The comparison against recorded ITL answers cannot establish current replay completion.",
+  "settledBy": "A completed current starts history result with all 100 decisions accounted for."
+}

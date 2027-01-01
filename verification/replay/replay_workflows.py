@@ -180,8 +180,9 @@ def replay(checkout, recovery=False):
            "--setenv", "PYTHONHASHSEED", "0", "--setenv", "CODEX_THREAD_ID", "replay-worker"]
     for path in ("llm-dlc/tools", "jobs", "factory", "lib/tools", "verification/layout.py", "verification/capture.py", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md", "llm-dlc/pricing.json"):
         cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
-    # Old checkouts have neither. Expose only the sources behind the forwards.
-    for path in ("build/__init__.py", "build/libs", "build/checks", "build/commands", "projects/java-proof-workflow/workloads"):
+    # Old checkouts lack some of these places. Expose only the sources behind the forwards.
+    for path in ("build/__init__.py", "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake",
+                 "projects/java-proof-workflow/workloads"):
         if (checkout / path).exists():
             cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
     jj = shutil.which("jj")

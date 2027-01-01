@@ -1,0 +1,21 @@
+{
+  "id": "upgrade-trace",
+  "behavior": "Observe the original caller in a fresh JVM even with small output pipes.",
+  "paths": [
+    "examples/tools/targets/java/UpgradeTrace.java",
+    "examples/tools/targets/upgrade_replay.py"
+  ],
+  "blocker": "Saved observations cannot show whether a new JVM can finish startup before the debugger gets its process streams.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The original caller loads from its bound provider and reaches the observed call with narrow child pipes.",
+      "tests": [
+        "examples/tools/targets/test_upgrade_review.py::UpgradeReviewTest.test_loading_a_caller_and_referencing_an_unexecuted_call_cannot_qualify_an_input"
+      ],
+      "reason": "The child starts under the actual launching connector. An application prints a conflicting load line.",
+      "shrink": "Use the existing tiny caller and wrapper pair with one input and constrain only the launcher's child streams.",
+      "alternative": "examples/tools/targets/test_upgrade_review.py::UpgradeReviewTest.test_observations_require_the_original_caller_and_preserve_utf16_and_null"
+    }
+  ]
+}

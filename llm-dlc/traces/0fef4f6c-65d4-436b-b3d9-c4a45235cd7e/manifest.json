@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:21:27.443Z",
-  "duration_seconds": 822281,
+  "ended": "2027-01-01T20:38:24.943Z",
+  "duration_seconds": 823299,
   "stats": {
     "turns": 166,
-    "api_calls": 3149,
-    "tool_calls": 4047,
+    "api_calls": 3173,
+    "tool_calls": 4075,
     "tool_errors": 54,
     "compactions": 34,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6718,
-      "output_tokens": 5128445,
-      "cache_read_input_tokens": 1016536254,
-      "cache_creation_input_tokens": 17985727
+      "input_tokens": 6770,
+      "output_tokens": 5160267,
+      "cache_read_input_tokens": 1027432999,
+      "cache_creation_input_tokens": 18065307
     }
   },
   "tools": {
-    "Bash": 3969,
-    "TaskStop": 28,
+    "Bash": 3995,
+    "TaskStop": 29,
     "ToolSearch": 22,
-    "SendMessage": 9,
+    "SendMessage": 10,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -528,24 +528,24 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:21:27.443Z",
+      "ended": "2027-01-01T20:38:24.943Z",
       "turns": 0,
-      "api_calls": 67,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 80616,
-        "cache_read_input_tokens": 17182097,
-        "cache_creation_input_tokens": 393954
+        "input_tokens": 192,
+        "output_tokens": 112438,
+        "cache_read_input_tokens": 28078842,
+        "cache_creation_input_tokens": 473534
       },
-      "peak_context_tokens": 415505
+      "peak_context_tokens": 495085
     }
   ],
   "log": {
-    "sha256": "b8532bdc0d9124f6ebb11d68c087e94f55ddbdf97dbf37485b9a1fda297a873e",
-    "bytes": 38972154,
-    "lines": 32403,
+    "sha256": "24b3574e07715a7fd918457f6fdf0fd1148bfbc2b12b4be91dc82b5d117ef5bb",
+    "bytes": 39230645,
+    "lines": 32630,
     "gzip_bytes": null,
-    "cutId": "d040c16665e36c2c9fb644a22d16b61b8a291f1ae8d65e713a50846fba74dab4",
+    "cutId": "00b25e67e9192e0ab6c4b4331fa05ceffcdd51de4183f32111bc137de65db0ef",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2742,6 +2742,14 @@
       "summary": "Bring the moved Java tools into the rehearsals of other folders",
       "body": "The five rehearsals of the folders still to move stopped since A2.3. They copy jobs/, whose old names now lead to projects/java-proof-workflow/workloads, and that folder was not in their list. The watcher found it on the revision that was handed over.\n\nThe list now has the folder. A new test compares four lists of copied folders with the old names in them. Before the fix it names the eight modules. The escape is recorded with the move as the first failing revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b8532bdc0d9124f6ebb11d68c087e94f55ddbdf97dbf37485b9a1fda297a873e"
+    },
+    {
+      "change_id": "zuonnoqtwyqxspulowruyyonwmlkmymr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the planning moves and the slower run's repairs",
+      "body": "The line now holds the brief code in planning/, the plan brought up to date and the repairs of the slower run. The three programs that copy parts of a checkout take both the planning folders and the moved Java tools along.\n\nThe plan keeps the line's rows and adds A2.2 to A2.4. The plan of the Java project now says that its side of the job tools has moved, and what stayed in jobs/. The record of the last escape names its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "24b3574e07715a7fd918457f6fdf0fd1148bfbc2b12b4be91dc82b5d117ef5bb"
     }
   ],
   "logs": {
@@ -4866,6 +4874,15 @@
       "lines": 32403,
       "gzip_bytes": null,
       "cutId": "d040c16665e36c2c9fb644a22d16b61b8a291f1ae8d65e713a50846fba74dab4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "24b3574e07715a7fd918457f6fdf0fd1148bfbc2b12b4be91dc82b5d117ef5bb": {
+      "url": null,
+      "bytes": 39230645,
+      "lines": 32630,
+      "gzip_bytes": null,
+      "cutId": "00b25e67e9192e0ab6c4b4331fa05ceffcdd51de4183f32111bc137de65db0ef",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
