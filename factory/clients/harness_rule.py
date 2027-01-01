@@ -1,11 +1,10 @@
 """The one rule for what an agent CLI runs for a request: `decide`, from the request and the host's policy alone.
 
 It reads no table of its own and imports nothing of this repository. So a decision can be worked out again later from the
-policy that was kept with it (harness_decision.py), whatever the tables say by then. `agent_client.plan` and
-`managed_worker.plan` still decide every turn by their own copy of these rules. Once a switch is approved, they can ask
-this one, which doesn't import them, and their copy can go.
+policy that was kept with it (harness_decision.py), whatever the tables say by then. The launcher (agent_client.py), the
+offline workers (managed_worker.py) and the plugin catalog (harness_plan.py) all ask this one.
 
-A policy is plain data, the same after a round through JSON (harness_plan.policy has the one of today):
+A policy is plain data, the same after a round through JSON (harness_policy.policy has the one of today):
 
     prefixes      model names that the client runs as they are, by their beginning
     models        the only names it takes, if it takes no prefix

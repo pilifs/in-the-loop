@@ -18,6 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from factory.clients import harness_rule
+
 AGY_INSTRUCTIONS = "GEMINI.md"
 AGY_DOC_BUDGET = 24_000  # Antigravity's per-file rule cap (24,000 bytes, truncated on line boundaries)
 AGY_TOKEN_KEYS = ("input_tokens", "cache_read_tokens", "output_tokens", "thinking_tokens")
@@ -27,7 +29,6 @@ _DENIAL_PAT = re.compile(
     r"auto-denied|headless mode cannot prompt|permission check failed|permission denied|denied by pre-tool hook",
     re.I,
 )
-_AGY_EFFORT_ORDER = ("low", "medium", "high", "xhigh", "max")
 # Highest reasoning effort each model exposes in `agy models` (verified on CLI 1.5.25).
 AGY_MAX_EFFORT = {
     "gemini-4-carbon": "high",
@@ -40,12 +41,8 @@ AGY_MAX_EFFORT = {
 
 def agy_effort(model: str, effort: str) -> str:
     """Clamp EFFORT to the highest level MODEL supports in `agy models` (e.g. max/xhigh -> high on Carbon)."""
-    m = AGY_EFFORT_SUFFIX.match(model)
-    base = m.group("base") if m else model
-    cap = AGY_MAX_EFFORT.get(base)
-    if cap and effort in _AGY_EFFORT_ORDER and _AGY_EFFORT_ORDER.index(effort) > _AGY_EFFORT_ORDER.index(cap):
-        return cap
-    return effort
+    named = AGY_EFFORT_SUFFIX.match(model)  # without one line break after it, which the rule takes for a part of the name
+    return harness_rule.lowered(named[0] if named else model, effort, AGY_MAX_EFFORT)
 
 
 def agy_turn_tokens(reported: dict, before: dict | None) -> tuple[dict, dict]:
@@ -420,7 +417,7 @@ def _read_agy_stream(ac, events, attempt: Path, session: str, cwd: Path, model: 
 def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str,
                 compact_at: int | None = None, *, require_thread: bool = False) -> int:
     model = ac.resolve("agy", model)
-    if effort not in ac.EFFORTS or effort in ac.CODEX_ONLY_EFFORTS:
+    if not ac.ask("agy", effort=effort):
         raise ac.Problem(f"{effort!r} is not an agy effort ({', '.join(e for e in ac.EFFORTS if e not in ac.CODEX_ONLY_EFFORTS)})")
     effort = agy_effort(model, effort)
     if not prompt.strip():

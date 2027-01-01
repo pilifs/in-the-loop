@@ -4,7 +4,7 @@
   python3 factory/services/rehearse_move.py planning/briefs|planning/intake [--rev REV] [--json]
   python3 factory/services/rehearse_move.py briefs [--rev REV] [--json]
   python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
-  python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--before BASE] [--json]
+  python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark[/runs] --rev REV [--before BASE] [--json]
   python3 factory/services/rehearse_move.py loops --rev REV [--before BASE] [--json]
 
 For the Pelican reader, use the pre-move revision to try today's host on relocated sources,
@@ -263,8 +263,11 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     if folder == "loops/pelican-swarm-benchmark/runs":
         from factory.services import rehearse_review
         return rehearse_review.rehearse(ROOT, rev, before_rev)
+    if folder in ("loops/pelican-swarm-benchmark", "loops/discovery"):
+        from factory.services import rehearse_projects
+        return rehearse_projects.rehearse(ROOT, folder, rev, before_rev)
     if before_rev:
-        raise ValueError("--before is only for review moves")
+        raise ValueError("--before is only for moves to projects/")
     if folder == "briefs":
         from factory.services import rehearse_planning
         return rehearse_planning.rehearse(ROOT, rev)
@@ -378,7 +381,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only) or loops/pelican-swarm-benchmark/runs")
+    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only), loops/discovery, loops/pelican-swarm-benchmark (its active workflow) or its runs")
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--before", help="unmoved revision for a series moving review files")
     parser.add_argument("--json", action="store_true")

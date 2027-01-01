@@ -1,4 +1,4 @@
-"""A client, model and effort should give the same plan through the catalog as through the client that decides today."""
+"""A client, model and effort should give the same plan as saved, through the catalog and through the client that decides."""
 from pathlib import Path
 import sys
 

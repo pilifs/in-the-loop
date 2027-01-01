@@ -80,6 +80,12 @@ A marker or reviewed log in a `note` needs no action. Scans can miss sensitive m
 - After editing above the stamp in `llm-dlc/tools/redaction_rules.py`, run `python3 llm-dlc/tools/sync.py stamp --equivalent`
   for a change expected to preserve every result, or `python3 llm-dlc/tools/sync.py stamp` to rescan for a policy change. Never edit the stamp by hand.
 
+## Assigning work through Pairs
+
+For campaigns and ad hoc work, [bundle small items by stream](factory/pairs.md#assign-a-stream-to-a-pair)
+before drafting the next round. As the design settles, give one pair more of the remaining work in
+one assignment. Keep each item's checks and aim for one review and handoff per delivery.
+
 ## Messages from the user through Pairs
 
 The user can write to several agents at once. You then see a notice such as “A Pairs message is waiting. Delivery ID.”

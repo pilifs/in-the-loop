@@ -50,6 +50,8 @@ turn is refused while either process may still run, since two clients must not w
 recorded as missed and the thread goes on. The next turn's `init` event names the attempt (`after_missed_end`).
 Until the client's process is noted, the mark says `starting` in its place. If this process is killed by then, a client may
 run that nobody can name. The session is held until the machine was started again or a person has looked for that client.
+A compaction of Codex is marked in the same way, with the file that it writes under `compaction`. If its end was missed, the
+last turn keeps the end that it had.
 
 The first turn of a session has no binding to mark until its client names the thread. It leaves `first-turn.json` in the
 session's folder of attempts instead. If its host is killed before the thread is bound, nobody knows whether the client
@@ -75,6 +77,7 @@ never prevents a turn.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -90,6 +93,7 @@ from pathlib import Path
 
 from factory.base import processes
 from factory.base.problem import Problem
+from factory.clients import harness_rule
 
 try:
     import agy_transcript
@@ -154,6 +158,12 @@ PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOIN
 PARENT_PREFIXES = ("ANTIGRAVITY_", "OPENCODE_", "PI_SESSION_")
 
 
+def ask(client: str, **request) -> dict | None:
+    """What CLIENT runs for a request by the one rule (harness_rule.decide), or None if it refuses. The words are ours."""
+    from factory.clients import harness_policy  # it reads the tables of this file
+    return harness_policy.ask(client, **request)["effective"]
+
+
 def resolve(client: str, model: str) -> str:
     """The model CLIENT runs for MODEL, a brief's name for a role's model."""
     if client in OFFLINE_CLIENTS:
@@ -161,21 +171,13 @@ def resolve(client: str, model: str) -> str:
         return managed_worker.resolve(client, model)
     if client not in CLIENTS:
         raise Problem(f"{client!r} is not a client this knows ({', '.join(CLIENTS)})")
+    if found := ask(client, model=model):
+        return found["model"]
     if client == "claude":
-        if not model.startswith("claude-"):
-            raise Problem(f"{model} is not a Claude model: a loop run by Claude Code names one (claude-...)")
-        return model
+        raise Problem(f"{model} is not a Claude model: a loop run by Claude Code names one (claude-...)")
     if client == "agy":
-        if model in AGY_MODELS:
-            return AGY_MODELS[model]
-        if model.startswith(("gemini-", "claude-")):
-            return model
         raise Problem(f"no agy model stands for {model}: the equivalences cover {', '.join(AGY_MODELS)}. Name an agy "
                       f"model outright (gemini-... or claude-...), or run the role with its own client")
-    if model in MODELS:
-        return MODELS[model]
-    if model.startswith("gpt-"):
-        return model
     raise Problem(f"no Codex model stands for {model}: the equivalences cover {', '.join(MODELS)}. Name a Codex model "
                   f"for this role outright (gpt-...), or run the role with Claude Code")
 
@@ -184,13 +186,12 @@ def plan(client: str, model: str, effort: str) -> dict:
     if client in OFFLINE_CLIENTS:
         from factory.clients import managed_worker
         return managed_worker.plan(client, model, effort)
-    if effort not in EFFORTS:
+    if not ask(client if client in CLIENTS else "claude", effort=effort):  # said before a word about an unknown client
+        if effort in CODEX_ONLY_EFFORTS:
+            raise Problem(f"{effort!r} is an effort of Codex's alone: {client} has {', '.join(e for e in EFFORTS if e not in CODEX_ONLY_EFFORTS)}")
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
-    if effort in CODEX_ONLY_EFFORTS and client != "codex":
-        raise Problem(f"{effort!r} is an effort of Codex's alone: {client} has {', '.join(e for e in EFFORTS if e not in CODEX_ONLY_EFFORTS)}")
     resolved = resolve(client, model)
-    eff = agy_effort(resolved, effort) if client == "agy" else effort
-    return {"client": client, "model": resolved, "effort": eff, **({"for": model} if resolved != model else {})}
+    return {"client": client, "model": resolved, "effort": agy_effort(resolved, effort) if client == "agy" else effort, **({"for": model} if resolved != model else {})}
 
 
 def root_of(cwd: Path) -> Path:
@@ -268,10 +269,11 @@ STARTING = "starting"  # in place of the client's process, from just before its 
 
 def marked(pending) -> bool:
     """Whether PENDING says who carries an open turn. The host is there from the start, its client a moment later. Until
-    2027-01-01 a mark had None where it now has STARTING."""
+    2027-01-01 a mark had None where it now has STARTING. That of a compaction names its file under `compaction`."""
     def process(who):
         return isinstance(who, dict) and type(who.get("pid")) is int
-    return isinstance(pending, dict) and process(pending.get("host")) and (pending.get("client") in (None, STARTING) or process(pending["client"]))
+    return isinstance(pending, dict) and process(pending.get("host")) and (
+        pending.get("client") in (None, STARTING) or process(pending["client"])) and isinstance(pending.get("compaction"), str | None)
 
 
 def unnoted(pending: dict) -> bool:
@@ -341,15 +343,17 @@ def named(attempt: str | Path, client: str) -> str | None:
 def ended(session: str, turn: dict, *, no_client: bool = False) -> None:
     """Refuse as long as the host or the client of an open TURN may still be running. NO_CLIENT is a person's word that a
     client which nobody noted isn't running. It doesn't count against a process that is noted or in sight."""
+    compaction = turn["pending"].get("compaction")
+    what, attempt = (f"a compaction of session {session}", compaction) if compaction else (f"turn {turn.get('attempts')} of session {session}", turn.get("attempt"))
     for role in ("host", "client"):
         who = turn["pending"].get(role)
         if isinstance(who, dict) and not processes.gone(who):
-            raise Problem(f"turn {turn.get('attempts')} of session {session} may still be running: its {role}, process "
+            raise Problem(f"{what} may still be running: its {role}, process "
                           f"{who.get('pid')}, has not ended or cannot be seen from here. Nothing was started")
-    if unnoted(turn["pending"]) and ((found := in_sight(turn.get("attempt"))) or not no_client):
-        raise Problem(f"turn {turn.get('attempts')} of session {session} lost its host while the client was being started, and nobody "
+    if unnoted(turn["pending"]) and ((found := in_sight(attempt)) or not no_client):
+        raise Problem(f"{what} lost its host while the client was being started, and nobody "
                       f"noted whether that client runs. {f'Process {found} was started for it' if found else 'None is in sight, which proves nothing'}. "
-                      f"Look at {turn.get('attempt')} and for a client that still works. Only when you know that none runs, use "
+                      f"Look at {attempt} and for a client that still works. Only when you know that none runs, use "
                       f"`agent_client.py reconcile --client {turn.get('client')} --session {session} --no-client-runs`. Nothing was started")
 
 
@@ -367,6 +371,10 @@ def settled(session: str, cwd: Path, bound: dict | None, *, no_client: bool = Fa
     if bound.get("pending") is None:
         return bound
     ended(session, bound, no_client=no_client)
+    if compaction := bound["pending"].get("compaction"):  # the last turn has its own end, and that one stays
+        print(f"agent_client.py: the end of a compaction of session {session} was missed, because its host was killed. What it left "
+              f"is in {compaction}", file=sys.stderr)
+        return bind(session, cwd, pending=None)
     print(f"agent_client.py: the end of turn {bound.get('attempts')} of session {session} was missed, because its host was "
           f"killed. What it left is in {bound.get('attempt')}", file=sys.stderr)
     return bind(session, cwd, pending=None, last={"ended": None, "exit": None, "result": None, "missed": bound.get("attempt")})
@@ -1071,7 +1079,7 @@ def after_turn(cwd: Path, thread: str, model: str, committed: list[str], log: Pa
 def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str, compact_at: int | None = None,
             *, no_subagents: bool = False, require_thread: bool = False) -> int:
     model = resolve("codex", model)
-    if effort not in EFFORTS:
+    if not ask("codex", effort=effort):
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
     if not prompt.strip():
         raise Problem("a turn needs a text")
@@ -1454,6 +1462,8 @@ class AppServer:
             self.server.wait(10)
         except (OSError, subprocess.TimeoutExpired):
             self.server.kill()
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                self.server.wait(10)
 
 
 def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
@@ -1465,7 +1475,21 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"),
                 resumed=thread, compact=True)
     turn.thread = thread
-    server = AppServer(cwd, turn.attempt, timeout)
+    # Marked like a turn (launch): from just before the server starts until it has certainly ended.
+    pending = {"host": processes.identity(), "client": STARTING, "compaction": str(turn.attempt)}
+    bind(session, cwd, pending=pending)
+    try:
+        server = AppServer(cwd, turn.attempt, timeout)
+    except Problem:
+        bind(session, cwd, pending=None)
+        raise
+    bind(session, cwd, pending={**pending, "client": processes.identity(server.server.pid)})
+
+    def stop(signum, _frame):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        sys.exit(128 + signum)  # through the end below, so that neither the server nor its mark stays behind
+
+    signal.signal(signal.SIGTERM, stop)
     try:
         problem = server.connect()
         if not problem:
@@ -1476,6 +1500,8 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
             problem = server.compact(thread)
     finally:
         server.close()
+        if server.server.poll() is not None:
+            bind(session, cwd, pending=None)
     emit({"type": "system", "subtype": "init", "session_id": session, "client": "codex", "thread_id": thread})
     if problem:
         emit(turn.result("error_during_execution", problem))
@@ -1680,11 +1706,7 @@ def _need_agy_client():
 
 
 def agy_effort(model: str, effort: str) -> str:
-    if agy_client is not None:
-        return agy_client.agy_effort(model, effort)
-    order = ("low", "medium", "high", "xhigh", "max")
-    cap = AGY_MAX_EFFORT.get(model)
-    return cap if cap and effort in order and order.index(effort) > order.index(cap) else effort
+    return (agy_client.agy_effort if agy_client else lambda *asked: harness_rule.lowered(*asked, AGY_MAX_EFFORT))(model, effort)
 
 
 def agy_turn_tokens(reported: dict, before: dict | None) -> tuple[dict, dict]:

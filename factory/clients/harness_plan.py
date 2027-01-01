@@ -1,63 +1,25 @@
-"""harness-plan/v1: what one agent CLI would run for a request, or why not. Starts nothing and decides for no caller yet.
+"""harness-plan/v1: what one agent CLI would run for a request, or why not. Starts nothing.
 
-`agent_client.plan` still decides every turn. This says the same through the plugin catalog, and also why the model or
-the effort changed. The rule (harness_rule.decide) is written down a second time on purpose, as a comparison:
-factory/test_harness_plan.py asks both for every client, model and effort and for the queue's own checks. Only the host's
-data is shared: the operator's equivalences (MODELS, AGY_MODELS) and the efforts that agy's models have. To keep a plan
-with the policy behind it, see harness_decision.py.
+`agent_client.plan` decides every turn by the same rule (harness_rule.decide) and the same tables (harness_policy.py), without
+the catalog. This says it through the plugin catalog, and also why the model or the effort changed.
+factory/test_harness_plan.py asks both for every client, model and effort and for the queue's own checks. To keep a plan with
+the policy behind it, see harness_decision.py.
 
     python3 -m factory.clients.harness_plan --client codex --model claude-opus-5-6 --effort high [--requires queued-role]
 """
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import json
 from pathlib import Path
 import sys
 
 from engine.python import itl_plugins
-from factory.clients import agent_client, harness_plugins
-from factory.clients.harness_rule import CAPABILITIES, OFFLINE, QUEUED, decide
+from factory.clients import harness_plugins
+from factory.clients.harness_policy import HARNESSES, policy
+from factory.clients.harness_rule import CAPABILITIES, OFFLINE, QUEUED, decide  # noqa: F401  Callers name the two capabilities here.
 
 SCHEMA = "harness-plan/v1"
-EFFORTS = ("low", "medium", "high", "xhigh", "max")
-FAMILIES = {"claude-": "claude", "gpt-": "gpt", "gemini-": "gemini", "fixture/": "fixture"}
-
-
-@dataclass(frozen=True)
-class Harness:
-    """What one CLI takes. `prefixes` are model names it runs as they are, `tools` what a turn would need installed."""
-    prefixes: tuple
-    tools: tuple
-    efforts: tuple = EFFORTS
-    models: tuple = ()           # the only names it takes, if it takes no prefix
-    capabilities: tuple = (QUEUED,)
-
-
-# The implementation of each catalog entry. The catalog names no code to import.
-HARNESSES = {
-    "harness.claude": Harness(("claude-",), ("claude",)),
-    "harness.codex": Harness(("gpt-",), ("codex",), efforts=(*EFFORTS, "ultra")),
-    "harness.agy": Harness(("gemini-", "claude-"), ("agy",)),
-    **{name: Harness((), ("bwrap", "git"), efforts=("low",), models=("fixture/local",), capabilities=(OFFLINE,))
-       for name in ("harness.opencode", "harness.pi")},
-}
-
-
-def equivalences() -> dict:
-    """The operator's equivalences by provider: what a client runs for a role that a brief names by another model."""
-    return {"harness.codex": agent_client.MODELS, "harness.agy": agent_client.AGY_MODELS}
-
-
-def policy(provider: str) -> dict:
-    """Today's tables for PROVIDER, as the data that the rule works from. A copy, so that a later change leaves it alone."""
-    harness = HARNESSES[provider]
-    return dict(prefixes=list(harness.prefixes), models=list(harness.models), efforts=list(harness.efforts),
-                capabilities=list(harness.capabilities), equivalences=dict(equivalences().get(provider, {})),
-                highest=dict(agent_client.AGY_MAX_EFFORT) if provider == "harness.agy" else {}, families=dict(FAMILIES))
-
-
 def propose(client: str, model: str, effort: str, requires=(), root: Path = harness_plugins.ROOT,
             catalog: itl_plugins.Catalog | None = None) -> dict:
     """The plan for a queue's CLIENT name with its provider's identity. A refusal is an answer, not an exception.

@@ -417,6 +417,31 @@ class Turns(unittest.TestCase):
         self.assertEqual((self.start().finish()["outcome"], self.inspect(self.session)["status"]), ("answered", "ready"))
 
     @cost("tool")
+    def test_a_compaction_holds_the_conversation_if_its_launcher_is_killed_and_not_if_it_is_stopped(self):
+        with ThreadPoolExecutor(3) as pool:
+            for row in pool.map(lambda name: harness_rehearsal.rehearse("codex", name), harness_rehearsal.COMPACTIONS):
+                with self.subTest(row["case"]):
+                    self.assertTrue(row["good"], row)
+        self.rehearse("codex", CODEX_STANDIN_COMPACT="hang")
+        thread = self.start().finish()["thread"]
+        path = self.rehearsal.state / f"{self.session}.json"
+        for number in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(number):
+                compaction = ends_with(self, subprocess.Popen(
+                    [sys.executable, str(execution.COMMAND), "compact", "--client", "codex", "--session", self.session, "--cwd", str(self.rehearsal.work)],
+                    cwd=self.rehearsal.work, env=self.rehearsal.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True))
+                hanging = self.rehearsal.base / "codex-standin/hanging"
+                until(hanging.exists, compaction)
+                mark = json.loads(path.read_text())["pending"]
+                self.assertFalse(processes.gone(mark["client"]))
+                compaction.send_signal(number)
+                self.assertNotEqual(compaction.wait(30), 0)
+                self.assertTrue(processes.gone(mark["client"]))
+                self.assertNotIn("pending", json.loads(path.read_text()))
+                hanging.unlink()
+        self.assertEqual(self.resume(thread).finish()["outcome"], "answered")
+
+    @cost("tool")
     def test_the_stream_is_the_one_the_loops_read(self):
         def shape(lines):
             """Without what differs from run to run: IDs, times and paths."""

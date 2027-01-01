@@ -6,6 +6,8 @@ Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/
 
 [Produce a book](#produce-a-book) · [Compare the runs](#compare-the-runs) · [Rehearse without a model](#try-the-runner-up-cover)
 
+The commands below live in [projects/](../../projects/pelican-swarm-benchmark/README.md). Their old names here keep working.
+
 [Open the live bicycle report and check its source](runs/README.md) ·
 [Compare the scripted cover decisions](runs/README.md#compare-the-rehearsals) ·
 [Follow a long studio conversation](#follow-a-long-studio-conversation) ·
@@ -48,7 +50,7 @@ Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/
 
 ## Follow a long studio conversation
 
-Use [dialogue.py](dialogue.py) to investigate the assignment locally without a kit, model or account.
+Use [dialogue.py](../../projects/pelican-swarm-benchmark/dialogue.py) to investigate the assignment locally without a kit, model or account.
 The rehearsal uses the mixed production roster, reporting lines and the press's allowed props.
 The artists are stochastic simulators. They pass drafts in both directions, sometimes open a message
 without including it, and can ask the same partner again after silence or an unresolved question.
@@ -102,7 +104,7 @@ Peak RSS is per Python process. The two-round preview has its own inventory pin.
 
 ### Ask about a retained production
 
-Use [press_history.py](press_history.py) to inspect one private run without reading a prompt or response.
+Use [press_history.py](../../projects/pelican-swarm-benchmark/press_history.py) to inspect one private run without reading a prompt or response.
 Keep the exported inventory private too. Its hashes, run IDs, models and costs can identify work.
 
 ```sh
@@ -112,7 +114,7 @@ python3 engine/python/itl_inference.py "$work/production.jsonl" --pin "$head" --
 
 Unreported cost stays unknown. A recorded parent can supply selected fields of a draft, or identify
 an earlier failed attempt. The adapter distinguishes the retry link and stops at the client input hash.
-It cannot establish delivery to the model. Use [replay.py](replay.py) separately for production integrity.
+It cannot establish delivery to the model. Use [replay.py](../../projects/pelican-swarm-benchmark/replay.py) separately for production integrity.
 
 ## Produce a book
 
@@ -124,8 +126,8 @@ python3 loops/pelican-swarm-benchmark/press.py plan --profile mixed --size 1000
 ```
 
 Check `roles` for seat counts and `models` for the actual allocation. The
-[profiles](providers.py) assign models by tier. The mixed profile splits each tier evenly.
-See [the production roster](production.py) for team sizes and [the recorded pilot](runs/README.md)
+[profiles](../../projects/pelican-swarm-benchmark/providers.py) assign models by tier. The mixed profile splits each tier evenly.
+See [the production roster](../../projects/pelican-swarm-benchmark/production.py) for team sizes and [the recorded pilot](runs/README.md)
 for the historical configuration. The worker limit controls overlapping calls.
 
 ### Run an authorized production
@@ -227,7 +229,7 @@ The check counts distinct three-word runs in the recommendation that were absent
 It compares Unicode case-folded word tokens after removing the reply label. If the review supplied
 no new phrase, overlap is unknown. Imitation, shared vocabulary and paraphrase are all possible.
 
-[Revisit](revisit.py) freezes the pitch, peer recommendation and task. It independently varies the
+[Revisit](../../projects/pelican-swarm-benchmark/revisit.py) freezes the pitch, peer recommendation and task. It independently varies the
 reason, rejected alternative and original research extract. A plain recommendation is a string.
 Additional fields make it an object. One cell must reproduce the original prepared input byte for byte.
 Only the response is generated again. The rest of the book remains frozen. The first six successful
@@ -262,7 +264,7 @@ python3 engine/python/itl_inference.py "$WORK/variants.jsonl" --pin "$head" --pa
 
 ### Follow a reader through the book
 
-[Serial review](serial_review.py) gives twelve workers the entire book and a seat for each of
+[Serial review](../../projects/pelican-swarm-benchmark/serial_review.py) gives twelve workers the entire book and a seat for each of
 twelve spreads in sequence. Each worker gets their previous decisions in order and a neighbor's last
 decision. The opening peer is an earlier production proposal. A request beginning DRAFT or IDEAS
 brings the chosen manuscript or two earlier workers' proposals back for one more turn.
@@ -284,13 +286,13 @@ Private input and response files are needed to verify a branch. Never send them 
 
 ### What reaches a contestant
 
-[Issuance](issue.py) checks the pinned ZIP. [Packet preparation](packet.py) rechecks the shared Pilot 0.1 copy under the output parent and creates a fresh assignment.
+[Issuance](../../projects/pelican-swarm-benchmark/issue.py) checks the pinned ZIP. [Packet preparation](../../projects/pelican-swarm-benchmark/packet.py) rechecks the shared Pilot 0.1 copy under the output parent and creates a fresh assignment.
 The host reads SQLite in immutable mode and supplies small extracts from five deterministic queries.
 Cache keys include the database hash, SQL and parameters. Evidence records include hits, rows, digests and byte counts.
 Use `--no-research` for a paired run withholding all extracts. The kit still supplies the common assignment.
 The photos are verified with the packet and stay out of the text-only illustration track.
 
-[Clients](providers.py) work in fresh scratch directories. They get only the round card, assigned role, applicable extracts and selected handoffs.
+[Clients](../../projects/pelican-swarm-benchmark/providers.py) work in fresh scratch directories. They get only the round card, assigned role, applicable extracts and selected handoffs.
 Claude uses restricted mode and an empty tool list. Codex ignores user config and disables shell, apps, plugins, browser, delegation and web search.
 Antigravity uses a sandboxed text agent with tool restrictions. Reported tool calls on the streamed clients invalidate the response.
 These are client controls for a trusted demonstration with remote inference. They do not establish host network isolation.
@@ -364,7 +366,7 @@ python3 loops/pelican-swarm-benchmark/studio.py
 python3 loops/pelican-swarm-benchmark/studio.py --retitle
 ```
 
-To work elsewhere copy [studio.py](studio.py) into an empty folder and run `itl python .` there.
+To work elsewhere copy [studio.py](../../projects/pelican-swarm-benchmark/studio.py) into an empty folder and run `itl python .` there.
 Two scripted artists offer a bell and a moon. The editor originally chose the bell.
 The alternate decision changes the cover and reopens assembly.
 Equal title bytes keep the opening and closing spreads usable.
@@ -383,7 +385,7 @@ python3 loops/pelican-swarm-benchmark/issue.py "$KIT" "$ENTRANT" \
   --deadline '30 minutes' --tool-manifest 'practice tools v1' --submission-contract 'practice v1'
 ```
 
-[issue.py](issue.py) pins the archive, copies eight named packet files, verifies their checksums and fills only the common part of the round card.
+[issue.py](../../projects/pelican-swarm-benchmark/issue.py) pins the archive, copies eight named packet files, verifies their checksums and fills only the common part of the round card.
 Keep the three printed SHA-256 values with the run. Mount only `packet/` and `assignment.md` read-only in an isolated workspace.
 A host can share one verified copy of the database. Give each entrant separate scratch space and disable external access.
 Issuance supplies files only. The organizer must enforce isolation, budgets and deadlines.

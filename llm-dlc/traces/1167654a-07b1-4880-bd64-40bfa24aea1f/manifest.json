@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-27T23:38:18.487Z",
-  "duration_seconds": 282549,
+  "ended": "2027-01-01T17:48:27.491Z",
+  "duration_seconds": 693558,
   "stats": {
-    "turns": 238,
-    "api_calls": 2061,
-    "tool_calls": 2715,
-    "tool_errors": 34,
-    "compactions": 20,
+    "turns": 287,
+    "api_calls": 2491,
+    "tool_calls": 3280,
+    "tool_errors": 45,
+    "compactions": 24,
     "peak_context_tokens": 566934,
     "usage": {
-      "input_tokens": 4634,
-      "output_tokens": 2548218,
-      "cache_read_input_tokens": 604177461,
-      "cache_creation_input_tokens": 11253819
+      "input_tokens": 5664,
+      "output_tokens": 2966608,
+      "cache_read_input_tokens": 734945901,
+      "cache_creation_input_tokens": 12949157
     }
   },
   "tools": {
-    "Bash": 2631,
+    "Bash": 3184,
     "Monitor": 23,
-    "TaskStop": 21,
-    "ToolSearch": 14,
-    "SendMessage": 7,
+    "TaskStop": 23,
+    "ToolSearch": 19,
+    "SendMessage": 10,
+    "Write": 6,
     "CronCreate": 5,
     "CronDelete": 5,
-    "Write": 5,
-    "Read": 3,
+    "Read": 4,
     "Skill": 1
   },
   "files_touched": [
@@ -45,7 +45,8 @@
     "~/.cache/in-the-loop/reports/mat-view-review-2026-12-24.md",
     "~/.cache/in-the-loop/reports/timing-b-cycles-note-ma-r.md",
     "~/.cache/in-the-loop/reports/timing-b-ma-r.md",
-    "~/.claude/projects/-home-user-code-in-the-loop/memory/mat-10-briefing-requests-review.md"
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/mat-10-briefing-requests-review.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/mat-q299-h1-readers-review.md"
   ],
   "context_windows": [
     {
@@ -341,14 +342,70 @@
         "cache_creation_input_tokens": 446929
       },
       "peak_context_tokens": 468480
+    },
+    {
+      "index": 21,
+      "started": "2026-12-31T23:25:36.157Z",
+      "ended": "2027-01-01T01:23:41.982Z",
+      "turns": 17,
+      "api_calls": 144,
+      "usage": {
+        "input_tokens": 336,
+        "output_tokens": 147170,
+        "cache_read_input_tokens": 49643135,
+        "cache_creation_input_tokens": 542628
+      },
+      "peak_context_tokens": 564611
+    },
+    {
+      "index": 22,
+      "started": "2027-01-01T01:23:42.997Z",
+      "ended": "2027-01-01T01:57:35.735Z",
+      "turns": 6,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 116,
+        "output_tokens": 45200,
+        "cache_read_input_tokens": 9764599,
+        "cache_creation_input_tokens": 247723
+      },
+      "peak_context_tokens": 269276
+    },
+    {
+      "index": 23,
+      "started": "2027-01-01T02:52:29.973Z",
+      "ended": "2027-01-01T16:26:21.294Z",
+      "turns": 16,
+      "api_calls": 152,
+      "usage": {
+        "input_tokens": 362,
+        "output_tokens": 155051,
+        "cache_read_input_tokens": 49472034,
+        "cache_creation_input_tokens": 541949
+      },
+      "peak_context_tokens": 563502
+    },
+    {
+      "index": 24,
+      "started": "2027-01-01T16:26:22.427Z",
+      "ended": "2027-01-01T17:48:27.491Z",
+      "turns": 10,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 216,
+        "output_tokens": 70969,
+        "cache_read_input_tokens": 21888672,
+        "cache_creation_input_tokens": 363038
+      },
+      "peak_context_tokens": 384867
     }
   ],
   "log": {
-    "sha256": "62a32e04eeac5435a9883857a4ce32d077b1cf07208bcb2fa641ec15ac757168",
-    "bytes": 23572880,
-    "lines": 22596,
+    "sha256": "7f9b8028c43ae8fef8a400f63a948fb05fbde0eb647facbd6beb3bb1b4c7e7c0",
+    "bytes": 28147869,
+    "lines": 27234,
     "gzip_bytes": null,
-    "cutId": "7abffaa18b4c1b1ad1e5428cae3fffea4e2c5ee3fed11ef30c186e7a9ac78f04",
+    "cutId": "bf57252c5210db208c1438cc9f45405d691bd9f7e96aaaebabc2e553d5d2d4ce",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -1401,6 +1458,22 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "62a32e04eeac5435a9883857a4ce32d077b1cf07208bcb2fa641ec15ac757168"
+    },
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "c77897b317671d109adf705088e12e37731c6b77b9b74485daee1d8b1b3f15a4"
+    },
+    {
+      "change_id": "sqrtpkxlnolpttqosxpwsvkwwyumqook",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how bundled rounds change over and land",
+      "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7f9b8028c43ae8fef8a400f63a948fb05fbde0eb647facbd6beb3bb1b4c7e7c0"
     }
   ],
   "logs": {
@@ -2346,6 +2419,24 @@
       "lines": 22596,
       "gzip_bytes": null,
       "cutId": "7abffaa18b4c1b1ad1e5428cae3fffea4e2c5ee3fed11ef30c186e7a9ac78f04",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "c77897b317671d109adf705088e12e37731c6b77b9b74485daee1d8b1b3f15a4": {
+      "url": null,
+      "bytes": 28095494,
+      "lines": 27190,
+      "gzip_bytes": null,
+      "cutId": "f259fb4f61c57f2b09366914e4231e4a47bc482ff0d4376580aa4784579f1fa4",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "7f9b8028c43ae8fef8a400f63a948fb05fbde0eb647facbd6beb3bb1b4c7e7c0": {
+      "url": null,
+      "bytes": 28147869,
+      "lines": 27234,
+      "gzip_bytes": null,
+      "cutId": "bf57252c5210db208c1438cc9f45405d691bd9f7e96aaaebabc2e553d5d2d4ce",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

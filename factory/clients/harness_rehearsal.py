@@ -24,6 +24,7 @@ import uuid
 
 from factory.base import processes
 from factory.clients import agent_client, harness_execution as execution, turn_ledger
+from factory.clients.harness_execution import GRACE
 
 CLIENTS = tuple(client for client in agent_client.ADAPTERS if "start" in execution.ABILITIES[client])
 # Where the host dies, in the next turn of a conversation or in its first one.
@@ -59,9 +60,12 @@ ENDINGS = {
     "another conversation": ("mismatch", False, "mismatched"), "is stopped": ("hang", False, "cancelled"),
     "is stopped before a name": ("silent", True, "cancelled"), "is not signed in": ("not-logged-in", True, "signed-out"),
 }
+# A compaction whose launcher dies: just before it starts the server, just after, or alone while the server works. Only Codex has one.
+COMPACTIONS = {"about to start a compaction": "marked", "compaction not noted": "started", "compaction goes on alone": "working"}
 OFFLINE = agent_client.OFFLINE_CLIENTS
 # The other clients have no such script, or no worker that keeps a record of its own.
 ONLY = {"is not signed in": ("codex",), **dict.fromkeys(tuple(CASES)[-3:], OFFLINE),
+        **dict.fromkeys(COMPACTIONS, ("codex",)),
         **{name: CLIENTS[:2] for name, (point, _) in CASES.items() if point in ("marked", "started")},
         **{name: CLIENTS[:2] for name in ("fails", "stream breaks off", "another conversation", "is stopped before a name")}}
 # What one turn of a stand-in counts, and for how many turns each case has to come to. Codex counts by turns begun, so its
@@ -203,6 +207,48 @@ def end_badly(client, name):
         return dict(row, want=want, good=row == {**row, **want})
 
 
+def compact_alone(client, name):
+    """A compaction that loses its launcher, and what may follow it in the same conversation."""
+    point = COMPACTIONS[name]
+    with tempfile.TemporaryDirectory() as folder, ExitStack() as cleanup:
+        rehearsal, session = execution.Rehearsal(client, Path(folder)), str(uuid.uuid4())
+        (rehearsal.work / "CLAUDE.md").write_text("First line.\nLast line.\n")
+        model, effort = ask = request(client)
+        thread, binding = rehearsal.start(session, "A made-up task.", *ask).finish()["thread"], rehearsal.state / f"{session}.json"
+        before, who, started = json.loads(binding.read_text()), ("--client", client, "--session", session), rehearsal.launches()
+        killed = ["-c", KILLED, str(execution.ROOT), point] if point != "working" else [str(execution.COMMAND)]
+        host = subprocess.Popen([sys.executable, *killed, "compact", *who, "--cwd", str(rehearsal.work)], cwd=rehearsal.work, stdin=subprocess.DEVNULL,
+                                env=rehearsal.env | {"CODEX_STANDIN_COMPACT": "hang"}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        cleanup.callback(host.wait)
+        cleanup.callback(host.kill)
+        if point == "working":
+            until((rehearsal.base / "codex-standin/hanging").exists)
+            host.kill()
+        host.wait(GRACE)
+        mark = json.loads(binding.read_text())["pending"]
+        cleanup.callback(end_seen, mark["compaction"])
+        if point == "started":  # the server says so itself, a moment after its launcher has gone
+            until(lambda: rehearsal.launches() > started)
+        launched = rehearsal.launches()
+
+        def refusals():
+            """A turn, another compaction and the settling, each by the command of the loops."""
+            return [rehearsal._ask(*args).returncode for args in (("run", *who, "--model", model, "--effort", effort, "Made-up."), ("compact", *who), ("reconcile", *who))]
+
+        held = refusals() == [2] * 3 and rehearsal.inspect(session)["status"] == "unsettled"
+        end_seen(mark["compaction"])
+        if point != "working":  # the server has gone, and the mark can't say so
+            held = held and refusals() == [2] * 3 and rehearsal._ask("reconcile", *who, "--no-client-runs").returncode == 0
+        alone = rehearsal.launches() == launched
+        after = rehearsal.resume(session, thread, "Another made-up task.", *ask).finish() if point != "working" else execution.summarize(
+            rehearsal._ask("run", *who, "--model", model, "--effort", effort, "Another made-up task.").stdout.splitlines())
+        now = json.loads(binding.read_text())
+        row = dict(client=client, case=name, steps=["held" if held and alone else "not held", after["outcome"]], launches=rehearsal.launches(),
+                   same=after["thread"] == thread, attempts=now["attempts"] - before["attempts"], marked=mark["client"] == agent_client.STARTING, left="pending" in now)
+        want = dict(steps=["held", "answered"], launches=launched + 1, same=True, attempts=1, marked=point != "working", left=False)
+        return dict(row, want=want, good=row == {**row, **want})
+
+
 def in_use(rehearsal, session):
     try:
         with rehearsal.ledger(session).claim():
@@ -213,7 +259,7 @@ def in_use(rehearsal, session):
 
 def rehearse(client, name):
     try:
-        return _rehearse(client, name) if name in CASES else end_badly(client, name)
+        return (_rehearse if name in CASES else compact_alone if name in COMPACTIONS else end_badly)(client, name)
     except (execution.HarnessError, OSError, ValueError, subprocess.SubprocessError) as exc:
         return dict(client=client, case=name, good=False, steps=[f"{type(exc).__name__}: {exc}"])
 
@@ -350,7 +396,7 @@ def main(argv=None) -> int:
     if a.die:
         die(*json.loads(a.die))
     chosen = a.client or CLIENTS
-    pairs = [(client, name) for client in chosen for name in (*CASES, *ENDINGS)
+    pairs = [(client, name) for client in chosen for name in (*CASES, *ENDINGS, *COMPACTIONS)
              if client in ONLY.get(name, CLIENTS)]
     with ThreadPoolExecutor(4) as pool:
         rows = list(pool.map(lambda pair: rehearse(*pair), pairs))
