@@ -120,9 +120,9 @@ or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-r
 | H2.11 | Waiting | H2.1 | Prepare the readers for landing, publication and observations at both places and move nothing. Name the new subfolders in the [table](build/libs/layout.py) and the area map. Give every module that is started a forward that starts it. Teach the [follower's restart check](factory/operational/revision.py), the [script comparison](factory/services/script_dark.py), the session release worker and the sandbox of the [workflow replay](verification/replay/replay_workflows.py). | SPY and sp-r · `spy-q327`, delivery 2 · [limits](#moving-landing-publication-and-observations) · done when a trial of H2.12 to H2.15, H2.19 and H2.20 in a row passes the extended rehearsal, and each started module refuses a wrong argument under its old name |
 | H2.12 | Waiting | H2.11, H2.9 | Move only [factory/landing](factory/landing/) to `build/landing/`. | SPY and sp-r · [limits](#moving-landing-publication-and-observations) · land a made-up commit with the code from before the move, take over, and land the next one with the code from after it. The [list of callers](build/libs/operation_callers.py) stays as it is, and a second direct caller is refused under both names |
 | H2.13 | Waiting | H2.12 | Move only the landing's five files of [factory/rules](factory/rules/) to `build/landing/rules/`. `watcher_gates` exists in the rules and in the services, so they need a folder of their own. | SPY and sp-r · [limits](#moving-landing-publication-and-observations) · the queue and the job runner must still list all five |
-| H2.14 | Waiting | H2.13 | Move only the writer service and the watcher's files of [factory/services](factory/services/) to `build/landing/service/`. | SPY and sp-r · [limits](#moving-landing-publication-and-observations) · a stand-in service takes over the new code by its old name, and its way back stops at `restart-limit` as it does today |
+| H2.14 | Waiting | H2.13 | Move only the writer service and the watcher's files of [factory/services](factory/services/) to `build/landing/service/`. | SPY and sp-r · [limits](#moving-landing-publication-and-observations) · a stand-in service takes over the new code by its old name. Try the way back in both cases: a service started just before the move returns to the old code by itself, and one that came to the old code through a handover stops at `restart-limit` |
 | H2.15 | Waiting | H2.14 | Move only the session archive and release files of `factory/services` to `build/publication/sessions/`, with their two event declarations. | SPY and sp-r · [limits](#moving-landing-publication-and-observations) · no change to what is released · the session work itself is the [next campaign](session-restructure.md) |
-| H2.16 | Waiting | H2.11 | Move the shared helpers of `llm-dlc/tools` to `build/libs/`. Most files import them by their bare names, so both spellings must load one module, as at H1.6. | MAT and ma-r · `mat-q330` · [limits](#moving-landing-publication-and-observations) · needs its own rehearsal first, today's refuses `llm-dlc/tools` · `run_common` and `queue_lock` also belong to INK's loop helpers |
+| H2.16 | Waiting | H2.11 | Move the shared helpers of `llm-dlc/tools` to `build/libs/`. Most files import them by their bare names, so both spellings must load one module, as at H1.6. | MAT and ma-r · `mat-q330` · [limits](#moving-landing-publication-and-observations) · needs its own rehearsal first, today's refuses `llm-dlc/tools` · `run_common` and `queue_lock` stay where they are on purpose, beside the loop helpers that start live runs |
 | H2.17 | Waiting | H2.16 | Move the viewer's export and snapshot tools to `build/publication/viewer/`. | MAT and ma-r · `mat-q330` · [limits](#moving-landing-publication-and-observations) · the running exporter keeps its code until somebody restarts it. Compare the same made-up export and the reader digest before and after |
 | H2.18 | Waiting | H2.16 | Move the archive, transfer and trace tools to `build/publication/archive/`. | MAT and ma-r · `mat-q330` · [limits](#moving-landing-publication-and-observations) · the [credential check](llm-dlc/tools/test_architecture.py) must find the same three readers · a made-up store only |
 | H2.19 | Waiting | H2.11 | Move only [factory/operational](factory/operational/) to `build/observability/`, with its tests and two pages. | SPY and sp-r · [limits](#moving-landing-publication-and-observations) · the Pairs view starts `pairs_capture` by name, so check that it delivers a board and not only that it ends |
@@ -384,9 +384,9 @@ the code of its own workspace.
 
 #### Moving landing, publication and observations
 
-**Tried.** H2.12 to H2.15, H2.19 and H2.20 were made one after the other in a disposable clone of `1210778b03f4`. With the preparations of H2.11 each
-passed the rehearsal, all 137 old names loaded the moved module, and no import broke the order of the areas. Reverting the six commits gave the tree from before.
-H2.16 to H2.18, H2.21 and H2.22 are not rehearsed.
+**Tried.** H2.12 to H2.15, H2.19 and H2.20 were made one after the other in a disposable clone of `1210778b03f4`, with the preparations of H2.11. The first five passed the
+rehearsal in one run. The sixth passed when repeated on its own, after the rehearsal's copy had `engine/work` too. After all six, 137 of 137 old names loaded the moved module, and no
+import broke the order of the areas. Reverting the six commits gave the tree from before. H2.16 to H2.18, H2.21 and H2.22 are not rehearsed.
 
 **Who judges the commit that moves the writer.** The code from before it. The writer that is running and the [checker of its admitted parent](factory/landing/writer_checks.py)
 decide, so the moved code can't admit itself. Then the [service](factory/services/writer_service.py) compares the new tree with what was admitted. In the trial the old and the
@@ -405,8 +405,9 @@ with it, so there is never a second writer. That check needs a writer's state. I
 
 **Live programs.** Installed unit files equal the ones here and keep the old names. Changing or restarting one stays with the operator. The installed dispatcher holds none of these files.
 
-**Order and way back.** One commit moves one folder. Undo the newest first by reverting its commit. Then the service has run that code before, so it stops at `restart-limit`
-until the operator starts it afresh, unless something else has landed since.
+**Order and way back.** One commit moves one folder. Undo the newest first by reverting its commit. What the service does then depends on how it got there. It remembers
+the code it took over and the codes it tried since it was last started by hand, but not the code it was started with. So a service started just before the move takes the old code
+back by itself. One that reached the old code through a handover stops at `restart-limit` until the operator starts it afresh. Another landing helps only if it changes a file of the service.
 
 ### Projects
 
