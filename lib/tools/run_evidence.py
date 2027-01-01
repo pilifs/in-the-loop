@@ -19,6 +19,16 @@ import uuid
 
 
 TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHONPATH, it notes what the test uses
+# Evidence keeps the spelling at the tested revision. The standalone test runner also
+# reads these records in sparse copies without Factory's layout table.
+ENGINE_PREFIXES = ("engine/", "core/engine/")
+
+
+def engine_prefix(path):
+    """The workspace prefix recorded in a selector, independent of today's checkout."""
+    return next((prefix for prefix in ENGINE_PREFIXES if path.startswith(prefix)), "")
+
+
 PREFIX = "ITL test evidence "
 BEGIN = "ITL test run "
 CRITICAL = re.compile(
@@ -296,7 +306,7 @@ class Run:
             and failure_names(r)
             and (
                 r["target"].startswith(
-                    ("lib/src/", "lib/tests/", "engine/", "lib/python/", "examples/tools/targets/", "verification/projects/")
+                    ("lib/src/", "lib/tests/", *ENGINE_PREFIXES, "lib/python/", "examples/tools/targets/", "verification/projects/")
                 )
                 or any(CRITICAL.search(name) for name in (r["target"], *failure_names(r)))
             )

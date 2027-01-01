@@ -16,13 +16,28 @@ import run_evidence as evidence
 PRINTING = threading.Lock()  # a binary's lines stay together, also beside another workspace's
 
 
+def engine_workspace(root):
+    """A sparse tree may omit the engine. An ambiguous or redirected workspace cannot supply a test plan."""
+    found = []
+    for prefix in evidence.ENGINE_PREFIXES:
+        manifest = root / prefix / "Cargo.toml"
+        if manifest.exists() or manifest.is_symlink():
+            if not manifest.is_file() or manifest.resolve() != root.resolve() / prefix / "Cargo.toml":
+                raise ValueError(f"expected a regular engine manifest at {prefix}Cargo.toml")
+            found.append(manifest.parent)
+    if len(found) > 1:
+        raise ValueError("two engine workspaces: engine/Cargo.toml and core/engine/Cargo.toml")
+    return found[0] if found else None
+
+
 def engine_packages(root):
     """The engine workspace root and its direct member crates, excluding build output."""
-    engine = root / "engine"
-    if (engine / "Cargo.toml").is_file():
+    if engine := engine_workspace(root):
         yield engine
         for path in sorted(engine.iterdir()):
             if path.name != "target" and (path / "Cargo.toml").is_file():
+                if path.is_symlink() or (path / "Cargo.toml").is_symlink():
+                    raise ValueError(f"indirect engine package: {path.relative_to(root)}")
                 yield path
 
 
@@ -81,7 +96,7 @@ def target(unit, journal, retry, print_lock):
             return evidence.suite(name, listing, "failed/incomplete"), [], 0
         planned = names
     first, output = journal.attempt(name, argv, local, where, planned=planned)
-    label = {"--doc": "the doctests", "engine/--doc": "engine doctests"}.get(name, f"{name} ({argv[0]})")
+    label = ("engine doctests" if evidence.engine_prefix(name) else "the doctests") if doctests else f"{name} ({argv[0]})"
     ok = first["exit"] == 0 and first["complete"] and not evidence.failure_names(first)
     with print_lock:
         print(f"     Running {label}", flush=True)
@@ -177,8 +192,11 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, o
     slots = slots or threading.BoundedSemaphore(jobs)
     split = command.index("--") if "--" in command else len(command)
     front, args = command[:split], command[split + 1 :]
-    engine = "engine/Cargo.toml" in front
-    prefix = "engine/" if engine else ""
+    manifest = front[front.index("--manifest-path") + 1] if "--manifest-path" in front else ""
+    prefix = evidence.engine_prefix(manifest)
+    engine = bool(prefix)
+    if engine and (manifest != prefix + "Cargo.toml" or engine_workspace(root) != root / prefix):
+        raise ValueError(f"engine workspace changed after selection: {manifest}")
     build, output = journal.attempt(
         prefix + "cargo build tests", front + ["--no-run", "--message-format=json"], env, cwd, build=True
     )
@@ -197,7 +215,7 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, o
 
     if only_cases is not None:
         # A listed test without its executable would leave a passing run that never ran it.
-        lost = sorted({t for t in only_cases if t.startswith("engine/") == engine} - {name for name, *_ in units})
+        lost = sorted({t for t in only_cases if bool(evidence.engine_prefix(t)) == engine} - {name for name, *_ in units})
         if lost and not wanted:
             print(f"FAIL {prefix}cargo test: no test binary for the listed tests of {lost}")
             record = evidence.suite(prefix + "cargo discovery", build, "failed/incomplete")
@@ -213,7 +231,7 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, o
             return True, [], []
 
     executable = Path(units[0][1][0]).resolve()
-    target_dir = executable.parents[2] if executable.parent.name == "deps" else root / ("engine" if engine else "lib") / "target"
+    target_dir = executable.parents[2] if executable.parent.name == "deps" else root / (prefix or "lib") / "target"
     cache = target_dir / cache_name
     seconds = {**seconds, **evidence.timings(cache)}
     units.sort(key=lambda u: -seconds.get(u[0], 0))

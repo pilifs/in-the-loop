@@ -43,16 +43,29 @@ fn sources() -> Vec<PathBuf> {
             }
         }
     }
+    fn package(path: &Path) -> bool {
+        let manifest = path.join("Cargo.toml");
+        if !manifest.exists() && !manifest.is_symlink() {
+            return false;
+        }
+        assert!(manifest.is_file() && !manifest.is_symlink() && !path.is_symlink()
+            && !path.parent().unwrap().is_symlink(), "expected a local Cargo package at {path:?}");
+        true
+    }
     let mut packages = vec![lib()];
-    let engine = lib().parent().unwrap().join("engine");
-    if engine.join("Cargo.toml").is_file() {
-        for entry in std::fs::read_dir(&engine).unwrap() {
+    // Use the same single workspace as lib/tools/rust_test_run.py, ignoring an old target directory.
+    let root = packages[0].parent().unwrap();
+    let engines: Vec<_> = ["engine", "core/engine"].iter()
+        .map(|at| root.join(at)).filter(|at| package(at)).collect();
+    assert!(engines.len() < 2, "two engine workspaces: {engines:?}");
+    if let Some(engine) = engines.first() {
+        for entry in std::fs::read_dir(engine).unwrap() {
             let path = entry.unwrap().path();
-            if !path.ends_with("target") && path.join("Cargo.toml").is_file() {
+            if !path.ends_with("target") && package(&path) {
                 packages.push(path);
             }
         }
-        packages.push(engine);
+        packages.push(engine.clone());
     }
     let mut out = Vec::new();
     for package in packages {

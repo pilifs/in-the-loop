@@ -1,0 +1,44 @@
+{
+  "id": "esc-d10e7a8398374dc0b37dfe9723674a6e",
+  "date": "2027-01-01",
+  "head": "58fbc46afcb74cb6f63deb339b125aae7a17d78f",
+  "firstFailure": "58fbc46afcb74cb6f63deb339b125aae7a17d78f",
+  "fix": "72b64f092288672011b898428c0fd8f8566fbbb6",
+  "owner": "Test inventory maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "c6f1c9fde1a4409585c3371650533dfd",
+  "detectingRun": "unknown",
+  "paths": [
+    "factory/commands/tests.py",
+    "lib/tools/test_engine_paths.py"
+  ],
+  "component": "Factory test registration",
+  "evidence": "lib/README.md#check-the-inventory",
+  "symptom": "The register command refused a Rust test file at core/engine/cli/tests/cli.rs and a source edit there could omit the inventory check.",
+  "expected": "Registration and changed-file checking must recognize Rust sources at either engine root.",
+  "cause": "The command recognized only the old Rust engine prefix.",
+  "invariant": "A discovered test must still be eligible for registration.",
+  "miss": "missing integration",
+  "whyMissed": "The test planner was exercised directly, without checking the command that accepts a file.",
+  "lesson": "Start at the registration command as well as the inventory parser.",
+  "next": "Repeat the comparison at the actual C1.5 move.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/README.md#check-the-inventory",
+    "failure": "Run 1c4154f92efb4021a7301064bac23696 rejected core/engine/cli/tests/cli.rs.",
+    "fixed": "Run 050771a6be7c4a5f8a0e6cae75738700 recognized both locations and verified the tagging request."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_engine_paths.py::EnginePaths.test_the_register_command_takes_rust_tests_at_both_places",
+      "strategy": "unit",
+      "claim": "Factory accepts Rust tests at both engine paths.",
+      "control": "Reject similarly named folders, unrelated paths and Markdown.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "lib/README.md#check-the-inventory"
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 
 `measure` runs lib/'s Rust suite, ignored tests included, and every Python suite. Past jobs put that at about
 3 hours, so it is queued as a pipeline job (lib/README.md's Tests section has the command), never run inline.
-`run` and `estimate` also cover the independent engine/ workspace.
+`run` and `estimate` also cover the independent engine/ or core/engine/ workspace.
 
     python3 lib/tools/test_costs.py measure --out DIR      # writes DIR's raw files and DIR/inventory.json
     python3 lib/tools/test_costs.py inventory DIR          # rewrite lib/tests/costs.json from DIR's raw files
@@ -547,10 +547,10 @@ def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-
         # Rust files, neither manifest, and the prior inventory at this exact
         # revision. Recover static inputs for the omitted workspace only.
         # Recompute tiers, timings and authorizations from the usual evidence.
-        if previous and not (root / "lib/Cargo.toml").exists() and not (root / "engine/Cargo.toml").exists():
+        if previous and not (root / "lib/Cargo.toml").exists() and rust_test_run.engine_workspace(root) is None:
             rust_tests.extend(
                 {"file": r["file"], "name": r["name"], "calls": r["calls"], "ignore": r.get("ignored")}
-                for r in previous["rust"] if r["file"].startswith("engine/")
+                for r in previous["rust"] if run_evidence.engine_prefix(r["file"])
             )
         frozen = cost_observations.baseline(root)
         samples = cost_observations.project(root, frozen, tests, ci.cost, timings=timings)
@@ -872,7 +872,8 @@ def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=
         engine_flags = ["--workspace", "--locked"] + (["--release"] if tier == "proof" else [])
         commands = [("cargo test", "lib/Cargo.toml", lib_flags, lib_tests)]
         if packages:
-            commands.append((ENGINE_RUN, "engine/Cargo.toml", engine_flags, engine_tests))
+            manifest = (packages[0] / "Cargo.toml").relative_to(root).as_posix()
+            commands.append((ENGINE_RUN, manifest, engine_flags, engine_tests))
         for label, manifest, flags, selected in commands:
             if tests and not selected:
                 continue
@@ -1346,7 +1347,7 @@ def _names(c, own, text):
 PAIRS_INPUT = re.compile(
     r"factory/(?:contracts/pairs_board_v2(?:/.*|[.]sha256)|operational/(?:pairs\w*|database|follow|revision|source)[.]py"
     r"|services/(?:pairs|pairs_provider|pair_evidence)[.]py|commands/store[.]py|rules/pairs[.]py|base/pairing[.]py)"
-    r"|[.]itl/(?:events/pairs|operational-store)[.]toml|engine/python/itl_work[.]py")
+    r"|[.]itl/(?:events/pairs|operational-store)[.]toml|(?:core/)?engine/python/itl_work[.]py")
 PAIRS_TESTS = {"factory/test_pairs_provider.py",
                *(f"factory/operational/test_pairs_{part}.py" for part in ("board", "wire", "read", "store"))}
 # The offline briefing has a separate inventory and no provider.
@@ -1605,7 +1606,7 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
         return [r for r in runs if r[0] in files]
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
-        engine = any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
+        engine = any(run_evidence.engine_prefix(c) and not c.endswith(".md") for c in changed)
         print(
             f"{len(changed)} changed file(s) reach {len(chosen)} Python test file(s)"
             + (f", cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "")
@@ -2232,7 +2233,7 @@ def main(argv=None):
     r.add_argument("--no-slow-exceptions", action="store_true",
                    help="with --quick-only, check the three automatic suites too when all slower methods are excluded")
     r.add_argument("--changed", action="store_true", help="only the quick tests that what changed in @ (jj diff) reaches, "
-                   "also through other modules; cargo test when lib/ or engine/ changed. A case's own file "
+                   "also through other modules; cargo test when lib/, engine/ or core/engine/ changed. A case's own file "
                    "(verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is a merge, "
                    "what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
