@@ -60,7 +60,7 @@ COPIED = (".gitignore", ".itl", "engine/README.md", "engine/python", "core/engin
           "loops/plugin_review.py", "loops/review_cases.py", "loops/run_html.py", "loops/run_review.py",
           "projects/README.md", "projects/plugin_review.py", "projects/review_cases.py", "projects/run_html.py", "projects/run_review.py",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
-          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "build/jobs", *copies.PARTS, "core/engine/work", "engine/work",
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "build/jobs", *copies.PARTS, *copies.RUNTIME_FILES, "core/engine/work", "engine/work",
           "llm-dlc/site/policy.json", "planning/briefs", "planning/intake",
           "projects/java-proof-workflow/workloads")
 RULES = rehearse_rules.OLD
