@@ -15,7 +15,7 @@
   "detectingRun": "unknown",
   "evidence": "factory/clients/README.md#rehearse-a-turn",
   "symptom": "On a busy machine the rehearsal of OpenCode sometimes called the case 'the host alone dies' wrong, with an answered turn where a stopped one was expected.",
-  "next": "Nothing is left to observe. The guard stops the turn a second late.",
+  "next": "Nothing is left to observe. The guard looks at the turn after a second.",
   "expected": "A turn that the rehearsal wants to stop works until the stop arrives.",
   "invariant": "A rehearsed interruption doesn't depend on how fast the machine is.",
   "cause": "The scripted command 'cancel' ends by itself, and the turn then answers after about 0.4 seconds. A stop that came later met a finished turn.",
@@ -32,7 +32,7 @@
     {
       "selector": "factory/test_harness_execution.py::Turns.test_a_held_turn_of_an_offline_stand_in_works_until_it_is_stopped",
       "strategy": "tool",
-      "claim": "A held turn of Pi and OpenCode still works a second after its tool call, and a stop then cancels it.",
+      "claim": "A held turn of Pi and OpenCode still works a second after its tool call. A stop then cancels Pi's. OpenCode's is killed, because its worker misses some stops (VF-NEW-lost-stop-of-an-offline-worker).",
       "control": "The turn before it in the same conversation ends by itself.",
       "demonstration": {
         "kind": "historical",
