@@ -75,6 +75,74 @@ class Lint(unittest.TestCase):
         with patch.object(source_lint, "changes", return_value=set()):
             self.assertEqual(self.cli("lint", "--changed")["state"], "empty")
 
+    def test_either_side_of_an_engine_move_selects_one_current_workspace(self):
+        for folder in ("engine", "core/engine"):
+            manifest = self.put(folder + "/Cargo.toml")
+            for changed in ({"engine/src/a.rs"}, {"core/engine/Cargo.lock"},
+                            {"engine/Cargo.toml", "core/engine/Cargo.toml"}, {"core/engine/cli/.clippy.toml"},
+                            {"clippy-lint.toml"}):
+                expected = [folder + "/Cargo.toml"]
+                if "clippy-lint.toml" in changed:
+                    expected.append("lib/Cargo.toml")
+                with patch.object(source_lint, "changes", return_value=changed.copy()):
+                    result = self.cli("lint", "--changed", "--only", "rust", "--dry-run")
+                    self.assertEqual(result["checks"][0]["targets"], expected)
+            manifest.unlink()
+        self.assertIsNone(source_lint.workspace_of("core/engine-old/src/lib.rs"))
+        self.assertIsNone(source_lint.workspace_of("other/engine/src/lib.rs"))
+        self.put("engine/Cargo.toml")
+        self.put("core/engine/Cargo.toml")
+        with patch.object(source_lint, "invoke", side_effect=AssertionError), self.assertRaisesRegex(ValueError, "two engine"):
+            source_lint.run(self.root, ["engine/Cargo.toml"], only="rust")
+
+    def test_clippy_keeps_exact_findings_and_reports_stale_pins_in_either_layout(self):
+        for folder in ("engine", "core/engine"):
+            manifest = self.put(folder + "/Cargo.toml")
+            self.put("clippy-lint.toml", f'[kept]\n"{folder}/src/a.rs" = ["len_zero", "never_loop"]\n'
+                     '"core/other/src/a.rs" = ["manual_map"]\n')
+            rows = [dict(reason="compiler-message", message=dict(level="warning", code=dict(code="clippy::" + rule),
+                         message="warning", spans=[dict(is_primary=True, file_name="src/a.rs", line_start=n)]))
+                    for n, rule in enumerate(("len_zero", "len_zero", "manual_map"), 1)]
+            output = "\n".join(map(json.dumps, [*rows, dict(reason="build-finished", success=True)]))
+            with patch.object(source_lint, "invoke", return_value=subprocess.CompletedProcess([], 0, output, "")) as invoke:
+                check, = self.cli("lint", folder + "/Cargo.toml", "--only", "rust", code=1)["checks"]
+            self.assertEqual(invoke.call_args.args[1][3], folder + "/Cargo.toml")
+            self.assertEqual(check["kept"], 2)
+            warning, stale = check["findings"]
+            self.assertEqual((warning["path"], warning["rule"]), (folder + "/src/a.rs", "clippy::manual_map"))
+            self.assertEqual(stale["rule"], "stale-entry")
+            self.assertIn(folder + "/src/a.rs no longer has a finding of never_loop", stale["message"])
+            manifest.unlink()
+
+    def test_engine_dependencies_and_ruff_follow_the_manifest_even_with_a_forward(self):
+        header = (ROOT / "toolchains.toml").read_text().split("[dependencies]")[0]
+        config = self.put("toolchains.toml", header + '[dependencies]\nengine = ["engine/Cargo.toml", "engine/Cargo.lock"]\n')
+        self.put("ruff.toml", (ROOT / "ruff.toml").read_text())
+
+        def stale():
+            return [row for row in source_lint.stale_paths(self.root) if "itl_catalog" in row["message"]]
+
+        for folder in ("engine", "core/engine"):
+            manifest = self.put(folder + "/Cargo.toml")
+            self.assertEqual(len(stale()), 1)
+            self.put(folder + "/python/itl_catalog.py")
+            self.assertFalse(stale())
+            with self.assertRaisesRegex(ValueError, folder + "/Cargo.lock"):
+                toolchains.read(self.root)
+            self.put(folder + "/Cargo.lock")
+            doc, source = toolchains.snapshot(self.root)
+            self.assertEqual(doc["dependencies"]["engine"], [folder + "/Cargo.toml", folder + "/Cargo.lock"])
+            self.assertEqual(source["sha256"], hashlib.sha256(config.read_bytes()).hexdigest())
+            if folder == "engine":
+                manifest.unlink()  # The old lock and import route remain.
+        old = self.put("engine/Cargo.toml")
+        with self.assertRaisesRegex(ValueError, "two engine"):
+            toolchains.read(self.root)
+        old.unlink()
+        old.symlink_to(manifest)
+        with self.assertRaisesRegex(ValueError, "regular engine manifest"):
+            toolchains.read(self.root)
+
     def test_broad_scopes_leave_out_what_ruff_excludes_and_a_named_file_is_read(self):
         self.put("ruff.toml", 'extend-exclude = ["saved/study"]')
         for name in ("a.py", "saved/study/b.py", "saved/study/c.toml", "saved/studying.py"):

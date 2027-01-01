@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from factory.older import retired
+from factory.older import doc_links, retired
 from session_table import INDEX_BEGIN, INDEX_END
 
 REGISTER = """# Retired
@@ -109,6 +109,20 @@ class TheRegister(Fixture):
         self.put("engine/target/generated.py", "old_run.py\n")
         self.put("loops/study/runs/record.md", "old_run.py\n")
         self.assertEqual([r["file"] for r in retired.scan(self.root, retired.register(self.root))], paths)
+
+    def test_engine_guides_and_live_commands_are_checked_at_both_places(self):
+        paths = []
+        for folder in ("engine", "core/engine"):
+            for name in ("README.md", "cli/README.md", "timeout_oracle.py", "python/report.py", "tools/check.py"):
+                path = folder + "/" + name
+                paths.append(path)
+                self.put(path, "old_run.py [missing](missing.md)\n")
+            self.put(folder + "/target/generated.py", "old_run.py\n")
+            self.put(folder + "/tools/saved/record.md", "old_run.py [missing](missing.md)\n")
+        self.assertEqual([r["file"] for r in retired.scan(self.root, retired.register(self.root))], sorted(paths))
+        errors = [error for page in doc_links.guides(self.root)
+                  for error in doc_links.broken(page, self.root, {page.parent / "missing.md"})]
+        self.assertEqual([e.split(":")[0] for e in errors], sorted(p for p in paths if p.endswith(".md")))
 
     def test_a_name_is_a_word_of_its_own_and_a_planned_entry_counts_only_when_asked(self):
         self.put("README.md", "Use `old-loop.sh   fast` or old-loop.sh slow.\n\nlater.py is still here.\n")

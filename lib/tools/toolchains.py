@@ -120,6 +120,16 @@ def snapshot(root):
                 and len(set(names)) == len(names), f"invalid or duplicated tools in {group}")
         files = deps.get(group, [])
         require(isinstance(files, list), f"expected a file list for {group}")
+        if group == "engine" and files:
+            # Resolve the pair together. A leftover lock in the other tree
+            # cannot supply a missing file, even when its name still exists.
+            from rust_test_run import engine_workspace
+
+            workspace = engine_workspace(root)
+            if workspace:
+                for index, file in enumerate(files):
+                    if file in ("engine/Cargo.toml", "engine/Cargo.lock"):
+                        files[index] = (workspace / Path(file).name).relative_to(root).as_posix()
         for file in files:
             require(isinstance(file, str) and not Path(file).is_absolute() and ".." not in Path(file).parts
                     and (root / file).resolve() == root / file and (root / file).is_file(), f"missing dependency file {file}")

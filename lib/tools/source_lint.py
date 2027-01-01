@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -10,12 +11,13 @@ import subprocess
 import tomllib
 
 from factory.base import brief_paths
+from run_evidence import ENGINE_PREFIXES
+from rust_test_run import engine_workspace
 import toolchains
 
 LANGUAGES = ("python", "toml", "rust")
 # Cargo compiles targets. An experiment's Cargo.toml is data for the TOML reader,
 # never an invitation to execute an arbitrary build script.
-WORKSPACES = ("engine", "lib")
 CLIPPY = "clippy-lint.toml"
 RECORDS = ("llm-dlc/traces/", "llm-dlc/decisions/", "verification/jobs/", "verification/results/",
            *(folder + "/" for folder in brief_paths.INBOXES))
@@ -66,8 +68,18 @@ def stale_paths(root):
     doc = ruff_settings(root)
     named = [*doc.get("extend-exclude", []), *doc.get("per-file-target-version", {}),
              *doc.get("lint", {}).get("per-file-ignores", {})]
+
+    def matches(name):
+        # Ruff expands this alternative. A forward left in the old tree must
+        # not hide the loss of the actual module in the selected workspace.
+        alternative = "{engine,core/engine}/"
+        if name.startswith(alternative):
+            workspace = engine_workspace(root)
+            return workspace and next(workspace.glob(name.removeprefix(alternative)), None)
+        return next(root.glob(name), None)
+
     return [diagnostic("ruff.toml", None, None, "stale-path", f"nothing here matches {name}. Name its new place", "warning")
-            for name in named if next(root.glob(name), None) is None]
+            for name in named if not matches(name)]
 
 
 def clippy_settings(root):
@@ -89,7 +101,8 @@ def clippy_settings(root):
 
 def without_kept(rows, kept, folder):
     """Drop what a pinned file keeps. An entry of this workspace that matches nothing is itself a finding."""
-    unused = {(path, rule) for path, rules in kept.items() if path.startswith(folder + "/") for rule in rules}
+    prefixes = ENGINE_PREFIXES if folder == "engine" else (folder + "/",)
+    unused = {(path, rule) for path, rules in kept.items() if path.startswith(prefixes) for rule in rules}
     left = []
     for row in rows:
         entry = row["path"], row["rule"].removeprefix("clippy::")
@@ -117,20 +130,31 @@ def regular(root, name):
 
 def workspace_of(name):
     """The Cargo workspace that a path is an input of, as Clippy sees it. The benchmark's projects are not in one."""
-    folder = name.partition("/")[0]
     source = name.endswith(".rs") or Path(name).name in ("Cargo.toml", "Cargo.lock", "clippy.toml", ".clippy.toml")
-    return folder if source and folder in WORKSPACES and not name.startswith("lib/benchmark/") else None
+    if source and name.startswith(ENGINE_PREFIXES):
+        return "engine"
+    if source and name.startswith("lib/") and not name.startswith("lib/benchmark/"):
+        return "lib"
+    return None
 
 
 def select(root, paths, changed, base, only):
     """Keep both sides of Rust moves. A deleted Python or TOML file has no current bytes."""
+    @cache
+    def manifest(folder):
+        # A missing workspace still selects a target. Execution must report
+        # the missing manifest instead of quietly dropping deleted sources.
+        if folder == "engine" and (workspace := engine_workspace(root)):
+            folder = workspace.relative_to(root).as_posix()
+        return folder + "/Cargo.toml"
+
     named = set()
     if changed or base is not None:
         names = changes(root, base)
         if "ruff.toml" in names and only in (None, "python"):
             names.update(name for name in tracked(root) if name.endswith((".py", ".pyi")))
         if CLIPPY in names and only in (None, "rust"):
-            names.update(folder + "/Cargo.toml" for folder in WORKSPACES)
+            names.update((manifest("engine"), manifest("lib")))
     elif paths:
         names, folders = set(), []
         for raw in paths:
@@ -170,7 +194,7 @@ def select(root, paths, changed, base, only):
                 skipped.append(name)
         if "rust" in targets:
             if folder := workspace_of(name):
-                targets["rust"].add(folder + "/Cargo.toml")
+                targets["rust"].add(manifest(folder))
             elif name.endswith(".rs"):
                 skipped.append(name)
     return {k: sorted(v) for k, v in targets.items() if v}, skipped
@@ -373,7 +397,7 @@ def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
                         rows = filtered
                     if language == "rust" and not problem:
                         found = len(rows)
-                        rows = without_kept(rows, kept, name.partition("/")[0])
+                        rows = without_kept(rows, kept, workspace_of(name))
                         check["kept"] = check.get("kept", 0) + found - sum(row["path"] != CLIPPY for row in rows)
                     if problem:
                         check["findings"].extend(rows)

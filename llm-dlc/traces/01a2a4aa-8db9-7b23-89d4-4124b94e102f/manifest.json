@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T15:21:21.430Z",
-  "duration_seconds": 757825,
+  "ended": "2027-01-01T15:37:40.643Z",
+  "duration_seconds": 758804,
   "stats": {
-    "turns": 88,
-    "api_calls": 6720,
-    "tool_calls": 12605,
-    "tool_errors": 175,
-    "compactions": 15,
+    "turns": 90,
+    "api_calls": 6806,
+    "tool_calls": 12775,
+    "tool_errors": 177,
+    "compactions": 16,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10524261,
-      "output_tokens": 2056658,
-      "cache_read_input_tokens": 1920333826,
+      "input_tokens": 10641856,
+      "output_tokens": 2076423,
+      "cache_read_input_tokens": 1927598507,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 6037,
-    "Bash": 5813,
-    "apply_patch": 441,
+    "exec": 6120,
+    "Bash": 5895,
+    "apply_patch": 446,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -98,7 +98,9 @@
     "~/code/in-the-loop-factory-views/factory/deprecations/doc-links-short-name.json",
     "~/code/in-the-loop-factory-views/factory/deprecations/queue-operations.json",
     "~/code/in-the-loop-factory-views/factory/landing/writer_workspace.py",
+    "~/code/in-the-loop-factory-views/factory/lint.md",
     "~/code/in-the-loop-factory-views/factory/older/doc_links.py",
+    "~/code/in-the-loop-factory-views/factory/older/retired.py",
     "~/code/in-the-loop-factory-views/factory/older/sync.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
     "~/code/in-the-loop-factory-views/factory/operational/attempt_history.py",
@@ -256,8 +258,11 @@
     "~/code/in-the-loop-factory-views/lib/tools/guard_evidence.py",
     "~/code/in-the-loop-factory-views/lib/tools/run_evidence.py",
     "~/code/in-the-loop-factory-views/lib/tools/rust_test_run.py",
+    "~/code/in-the-loop-factory-views/lib/tools/source_lint.py",
     "~/code/in-the-loop-factory-views/lib/tools/test_costs.py",
     "~/code/in-the-loop-factory-views/lib/tools/test_engine_paths.py",
+    "~/code/in-the-loop-factory-views/lib/tools/test_source_lint.py",
+    "~/code/in-the-loop-factory-views/lib/tools/toolchains.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-integration-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-receipts-results.md",
@@ -314,6 +319,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_feature_loop.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_performance.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_project_routing.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_retired.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_review_preparation.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_writer_publication.py",
@@ -336,6 +342,8 @@
     "~/code/in-the-loop-factory-views/replays/pelican-review/made-up-cover.json",
     "~/code/in-the-loop-factory-views/replays/spans/component.py",
     "~/code/in-the-loop-factory-views/restructure.md",
+    "~/code/in-the-loop-factory-views/ruff.toml",
+    "~/code/in-the-loop-factory-views/toolchains.toml",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
     "~/code/in-the-loop-inventory-next/factory/commands/now.py",
@@ -585,24 +593,38 @@
     {
       "index": 15,
       "started": "2027-01-01T01:11:26.375Z",
-      "ended": "2027-01-01T15:21:21.430Z",
+      "ended": "2027-01-01T15:23:07.301Z",
       "turns": 9,
-      "api_calls": 470,
+      "api_calls": 472,
       "usage": {
-        "input_tokens": 774360,
-        "output_tokens": 121671,
-        "cache_read_input_tokens": 141303811,
+        "input_tokens": 775185,
+        "output_tokens": 126063,
+        "cache_read_input_tokens": 142403402,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 549513
+      "peak_context_tokens": 550332
+    },
+    {
+      "index": 16,
+      "started": "2027-01-01T15:23:07.311Z",
+      "ended": "2027-01-01T15:37:40.643Z",
+      "turns": 2,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 116770,
+        "output_tokens": 15373,
+        "cache_read_input_tokens": 6165090,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 121441
     }
   ],
   "log": {
-    "sha256": "3550a364aec6390acfdfded257f0b441f9baddf4871ed5ee4c2004753fd07c9e",
-    "bytes": 66412352,
-    "lines": 53303,
+    "sha256": "2a026e2894e1a0817949091c2d24ba3d861abae1f4f3f7661d8cc6475ffd18a9",
+    "bytes": 67295402,
+    "lines": 53883,
     "gzip_bytes": null,
-    "cutId": "73b1ba736d23ec87ef0cde8788ddf27b49f3852b93ebd5e0076dfb81fb72ec64",
+    "cutId": "adb4e96d1d610cebb78403401fa02d0666f7db6e5d018d48468f33a496d44c28",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2023,6 +2045,14 @@
       "summary": "Merge the engine inventory readers with the host and caller changes",
       "body": "Preserve the C1.2 inventory plan and its three steps alongside the landed C1.3 to C1.5 host, handover and move rows. The only hand resolution was in restructure.md. The automatic inventory agrees with the two parent deltas.\n\nThe two-parent quick-only preview drew Reviews.test_damaged_member_or_invalid_judgment_never_appends above the limit. Stopped before launch without a redraw. No test, bundled replay or slow suite ran on this merge. Inventory lint, 252 guide checks, retired names and Python lint passed separately.",
       "log_sha256": "3550a364aec6390acfdfded257f0b441f9baddf4871ed5ee4c2004753fd07c9e"
+    },
+    {
+      "change_id": "potmwkuzvyvmuqyvssrvqrukwyolkrly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow the engine workspace in lint, toolchains and guide checks",
+      "body": "Select the same current Cargo workspace for both sides of a rename, reject two manifests and keep the lock with the manifest. Preserve the catalog import exception in both locations, report stale Clippy pins by exact path and check both sets of live guides and commands.\n\nQ309 prepares C1.2.2 without moving the engine. Quick run 475dc2c4893a4cddb7ede751f07d6dfa passed all 337 selected Python targets with 282 matching replays. Compared pinned Ruff diagnostics on both layouts and checked simulated Cargo findings. No slow suite, Clippy build or release test.",
+      "log_sha256": "2a026e2894e1a0817949091c2d24ba3d861abae1f4f3f7661d8cc6475ffd18a9"
     }
   ],
   "logs": {
@@ -3490,6 +3520,15 @@
       "lines": 53303,
       "gzip_bytes": null,
       "cutId": "73b1ba736d23ec87ef0cde8788ddf27b49f3852b93ebd5e0076dfb81fb72ec64",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "2a026e2894e1a0817949091c2d24ba3d861abae1f4f3f7661d8cc6475ffd18a9": {
+      "url": null,
+      "bytes": 67295402,
+      "lines": 53883,
+      "gzip_bytes": null,
+      "cutId": "adb4e96d1d610cebb78403401fa02d0666f7db6e5d018d48468f33a496d44c28",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

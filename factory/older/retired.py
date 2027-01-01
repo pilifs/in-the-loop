@@ -33,6 +33,7 @@ import sys
 from pathlib import Path
 
 import session_table
+from factory.base import layout
 from factory.base.retirement import REGISTER, Problem, entries, problems
 
 REPO = Path(__file__).resolve().parents[2]
@@ -47,7 +48,8 @@ LIVE = (
     "llm-dlc/loops/review-agent-template.md", "llm-dlc/loops/domain-prompt-*.md",
     "verification/README.md", "verification/*.py", "verification/pipeline.toml",
     "verification/replay/README.md", "verification/replay/*.py",
-    "engine/*.md", "engine/*/*.md", "engine/*.py", "engine/python/*.py", "engine/tools/*.py",
+    *(glob for pattern in ("engine/*.md", "engine/*/*.md", "engine/*.py", "engine/python/*.py", "engine/tools/*.py")
+      for glob in layout.places(pattern)),
     "loops/README.md", "loops/*/README.md", "loops/*.sh", "loops/*.py", "loops/*/*.py",
     "jobs/*.md", "jobs/*.py", "jobs/**/*.py", "jobs/**/*.md", "jobs/schema/*.json", "factory/*", "factory/**/*.py",
     "lib/README.md", "lib/tools/*.py", "lib/tests/costs.json", "lib/tests/fixtures/*/README.md", "lib/tests/*.rs",
