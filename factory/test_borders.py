@@ -86,7 +86,7 @@ class Borders(unittest.TestCase):
             with self.subTest(landing=landing), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 put = production(root, landing, commands, "factory/briefs")
-                wrapper, writer = commands.replace("/", ".") + ".sync_commands", landing.replace("/", ".") + ".writer_commit"
+                wrapper = commands.replace("/", ".") + ".sync_commands"
                 if landing == "build/landing":
                     put("factory/older/sync_commands/writer.py", f'"""Moved to {commands}/sync_commands/writer.py."""')
                 old = ('"""Moved to factory/older/sync_commands/writer.py."""\nimport sys\n'
