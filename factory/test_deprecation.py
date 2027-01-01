@@ -266,6 +266,24 @@ class Decisions(unittest.TestCase):
         self.assertTrue(d.replay(base, base | {CALLER: "from projects import run_review"})["ok"])
         self.assertTrue(d.replay(base, base | {"factory/commands/test_compat.py": "from loops import run_review"})["ok"])
 
+    def test_a_second_move_keeps_an_old_tool_name_closed_and_the_new_names_open(self):
+        root = Path(__file__).resolve().parents[1]
+        rule = "build/checks/deprecations/llm-dlc-tools-moved-forwarders.json"
+        old, middle, new = (f"{folder}/queue_state.py" for folder in ("llm-dlc/tools", "factory/briefs", "build/orchestration/queue"))
+        first = {rule: (root / rule).read_text(), "build/libs/area_map.py": (root / "build/libs/area_map.py").read_text(),
+                 old: f'"""Moved to {middle}."""\n', middle: ""}
+        for target in json.loads(first[rule])["targets"]["files"]:
+            first.setdefault(target, "")
+        second = first | {middle: f'"""Moved to {new}."""\n', new: ""}
+        self.assertTrue(d.replay(first, second)["ok"])
+        caller = {"build/commands/caller.py": "import queue_state\n"}
+        self.assertFalse(d.replay(first | caller, second | caller)["ok"], "a caller left on the old name gets another target, so correct it first")
+        for text, ok in (("import queue_state", False), (f'from build.commands.areas import tool\ntool("{old}")', False),
+                         ("from factory.briefs import queue_state", True), ("from build.orchestration.queue import queue_state", True)):
+            for folder in ("build/commands", "build/landing", "build/orchestration/queue"):
+                with self.subTest(text=text, folder=folder):
+                    self.assertEqual(d.replay(second, second | {f"{folder}/more.py": text})["ok"], ok)
+
 
 class Pins(unittest.TestCase):
     @cost("tool")

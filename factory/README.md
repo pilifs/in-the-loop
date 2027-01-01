@@ -487,8 +487,8 @@ def show(job, *more):
 
 Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
 
-The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`,
-which wait for the moves of the split folders. There a new folder is reported until it has an entry of its own.
+The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`.
+Those wait for the moves of the split folders, or hold folders of several areas. There a new folder is reported until it has an entry of its own.
 
 `jobs/fixtures/` and `build/checks/fixtures/` hold test support and have no area. Production code may not use a module there.
 The [border check](borders.py) reports an import, a literal path and a literal module name. It can't see a path put together at run time.

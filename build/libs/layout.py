@@ -122,6 +122,7 @@ PLANNED = {
     "factory/operational": "build/observability",
     **{f"jobs/{name}.py": f"{JAVA}/workloads/{name.rpartition('/')[2]}.py" for name in JAVA_JOBS},
     "jobs/profiles": f"{JAVA}/workloads/profiles",
+    "jobs/fixtures": "build/jobs/fixtures",
     "jobs/schema": "build/jobs/schema",
     "jobs/systemd": "build/jobs/systemd",
     "lib": f"{JAVA}/jvmcontract",

@@ -60,9 +60,11 @@ MOVED = re.compile(r'"""Moved to ((?:build|core|factory|planning|projects)/[\w/-
 FORWARDS = ("engine/", "factory/", "jobs/", "lib/tools/", "llm-dlc/tools/", "loops/")    # a file that moved can leave its old name behind here
 BARE = (FLAT, "jobs", "build/jobs", "lib/tools", "build/checks")
 PACKAGES = ("factory", "build", "planning")
-# A folder that a move of a split folder will fill. Its area is for the files in it. A new folder below it needs an entry of its own.
-ALONE = ("build/orchestration", "build/orchestration/pairs", "build/orchestration/pairs/rules", "build/orchestration/campaigns", "build/orchestration/campaigns/rules",
-         "build/landing/rules", "build/landing/service", "build/observability/recording", "build/publication/archive", "build/publication/sessions",
+# A folder that a move of a split folder will fill, or that holds folders of several areas. Its area is for the files in it. A new folder
+# below it needs an entry of its own.
+ALONE = ("build/landing", "build/observability", "build/publication", "build/orchestration", "build/orchestration/pairs",
+         "build/orchestration/pairs/rules", "build/orchestration/campaigns", "build/orchestration/campaigns/rules", "build/landing/rules",
+         "build/landing/service", "build/observability/recording", "build/publication/archive", "build/publication/sessions",
          "build/publication/viewer")
 # Walk source roots only. In particular, verification/ also holds project records and job outputs.
 RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jobs", "lib/tools")
