@@ -631,6 +631,7 @@ class ManagedJournal(unittest.TestCase):
             with self.assertRaises(ValueError):
                 locate()
 
+    # guards: esc-95d734901aed48228fef9c49e6f937f6
     def test_only_a_confirmed_managed_write_turn_gets_the_opted_in_directory(self):
         import client_events
 
@@ -639,6 +640,7 @@ class ManagedJournal(unittest.TestCase):
                 if failed:
                     raise ValueError("rejected binding")
                 env["ITL_EVENT_INPUT"] = "selection"
+                return mock.Mock(attempt="a" * 32)
             prior = dict(client=client, thread=str(uuid.uuid4())) if resume else None
             with (mock.patch.dict(os.environ, dict(self.env, **overrides), clear=True),
                   mock.patch.object(client_events, "Recording", side_effect=select),
