@@ -124,7 +124,7 @@ class Ledger:
                     raise LedgerError(f"turn {turn} was another request")
         bound = _json(state / f"{self.session}.json") or {}
         return self.add("intent", uuid.uuid4().hex, turn=turn or uuid.uuid4().hex, **asked, decision=decision,
-                        attempts=int(bound.get("attempts") or 0), last=bound.get("last"), known=[path.name for path in _files(state, self.session)])
+                        attempts=int(bound.get("attempts") or 0), known=[path.name for path in _files(state, self.session)])
 
 
 def _files(state: Path, session: str) -> list[Path]:
@@ -172,24 +172,21 @@ def evidence(state: Path, session: str, intent: dict, *, held: bool = False) -> 
             return dict(facts, damaged="the binding is gone")  # the worker binds a turn before it keeps or sends anything
         return _worker(facts, bound, mine, intent)
     pending = mine and mine.get("pending")
-    # The launcher opens the one file for its client's errors just before it starts the client, and the other for what the
-    # client says just after. If the start fails it takes its mark back, and the second file is never there.
-    facts["handed"] = Path(attempt).exists() or bool(pending) and Path(attempt).with_suffix(".stderr").exists()
-    # A start that failed leaves the last end as it was. A first turn is only bound by what its client streamed.
+    # The launcher marks a turn before it starts the client. It opens one file for the client's errors just before the start
+    # and one for what the client says just after. From the mark on, a file that is missing proves nothing: it can be lost.
+    facts["handed"] = Path(attempt).exists() or bool(pending)
     last = (mine or {}).get("last") or {}
-    if last.get("missed") == attempt and not pending:
+    if not pending and (last.get("missed") == attempt or Path(attempt).with_name(f"{Path(attempt).stem}.missed.json").exists()):
         return dict(facts, end="missed")
-    if mine and mine is bound and not pending and not facts["handed"] and (not intent["thread"] or last != (intent["last"] or {})):
-        return dict(facts, damaged="the kept stream is gone")
+    if not facts["handed"] and (mine or Path(attempt).with_suffix(".stderr").exists()):
+        return dict(facts, damaged="no stream was kept. Its client could not be started, or the stream is gone")
     if pending and not agent_client.marked(pending):
         return dict(facts, damaged="the mark of an open turn")
     if pending:
         who = [pending["host"], pending.get("client")]
         facts["mark"] = "alive" if not all(processes.gone(one) for one in who if one) else UNNAMED if not who[1] else "gone"
-    elif mine and facts["handed"]:
+    elif mine:
         facts["end"] = dict(exit=last.get("exit"), good=last.get("result") is True) if last.get("ended") else None
-    elif Path(attempt).with_name(f"{Path(attempt).stem}.missed.json").exists():
-        facts["end"] = "missed"
     elif facts["handed"] and not bound:
         if agent_client.named(attempt, intent["client"]):
             return dict(facts, damaged="the binding is gone")
@@ -224,7 +221,7 @@ def judge(facts: dict) -> tuple[str, str]:
         return "missed", "its end was recorded as missed"
     if facts["end"]:
         return "settled", "its end is on record"
-    if not facts["handed"]:
+    if not facts["handed"] and not facts["mark"]:
         return "unsent", "no client was started for it"
     return "uncertain", ("its client was being started, and nobody knows if it runs" if facts["mark"] == UNNAMED
                          else "it may have arrived, and no end is on record")

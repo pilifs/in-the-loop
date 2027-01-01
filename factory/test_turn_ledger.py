@@ -124,7 +124,7 @@ class TheProof(Disposable):
         nothing = dict(client="codex", held=False, damaged=None, attempt=None, handed=False, mark=None, end=None)
         seen = dict(exit=0, good=True)
         for change, state in ((dict(), "unsent"), (dict(held=True, end=seen), "running"), (dict(damaged="binding", end=seen), "damaged"),
-                              (dict(mark="alive", handed=True), "running"), (dict(mark="alive"), "running"), (dict(mark="gone"), "unsent"),
+                              (dict(mark="alive", handed=True), "running"), (dict(mark="alive"), "running"), (dict(mark="gone"), "uncertain"),
                               (dict(mark="gone", handed=True), "uncertain"), (dict(mark=turn_ledger.UNNAMED, handed=True), "uncertain"),
                               (dict(handed=True), "uncertain"), (dict(handed=True, end=seen), "settled"), (dict(handed=True, end="missed"), "missed")):
             with self.subTest(change):
@@ -142,8 +142,11 @@ class TheProof(Disposable):
         def mark(client, host=GONE):
             first.write_text(json.dumps(dict(client="codex", attempts=1, attempt=str(attempt), pending=dict(host=host, client=client))))
         mark(None)
-        self.assertEqual(state(), "unsent")
+        self.assertEqual(state(), "uncertain")  # from here on a missing file is no proof. It can be lost
+        mark(GONE)
+        self.assertEqual(state(), "uncertain")
         attempt.with_suffix(".stderr").touch()
+        mark(None)
         self.assertEqual(state(), "uncertain")
         mark(None, processes.identity())
         self.assertEqual(state(), "running")
@@ -158,10 +161,11 @@ class TheProof(Disposable):
         self.assertEqual(state(), "settled")
         attempt.write_text(json.dumps(dict(type="thread.started", thread_id=THREAD)) + "\n")  # it had named one, which was bound
         self.assertEqual(state(), "damaged")
-        attempt.unlink()  # or it could not start the client at all
-        self.assertEqual(state(), "unsent")
-        attempt.touch()
+        attempt.unlink()  # or it could not start the client at all. A lost stream looks the same
+        self.assertEqual(state(), "damaged")
         attempt.with_name(f"{attempt.stem}.missed.json").write_text(kept)
+        self.assertEqual(state(), "missed")
+        attempt.touch()
         self.assertEqual(state(), "missed")
 
     def test_a_bound_turn_is_told_from_the_one_before_and_after_it(self):
@@ -174,14 +178,17 @@ class TheProof(Disposable):
             self.bind(**dict(attempts=2) | fields)
             return judge(evidence(self.state, self.session, intent))[0]
         self.assertEqual(found(attempts=1, attempt=str(old)), "unsent")
-        for other in (dict(client="agy"), dict(thread="another")):
-            self.assertEqual(found(attempt=str(attempt), last=dict(ended="t", exit=0, result=True), **other), "damaged")
-        before = dict(attempt=str(attempt), last=dict(ended="t", exit=0, result=True))  # a start that failed leaves the last end there
-        self.assertEqual(found(**before), "unsent")
+        # A start that failed leaves the last end there. So does a turn that ended the same way in the same second.
+        before = dict(attempt=str(attempt), last=dict(ended="t", exit=0, result=True))
+        self.assertEqual(found(**before), "damaged")
         self.assertEqual(found(attempt=str(attempt), last=dict(ended="later", exit=0, result=True)), "damaged")  # it ended, and its stream is gone
         self.assertEqual(found(attempt=str(attempt), last=dict(ended=None, missed=str(attempt))), "missed")
         attempt.touch()
         self.assertEqual(found(**before), "settled")
+        for other in (dict(client="agy"), dict(thread="another")):
+            self.assertEqual(found(**before, **other), "damaged")
+        alive = dict(host=processes.identity(), client=None)
+        self.assertEqual(found(attempt=str(attempt), pending=alive, last=dict(ended=None, missed=str(attempt))), "running")
         self.assertEqual(found(attempt=str(attempt), last=dict(ended=None, missed=str(attempt))), "missed")
         self.assertEqual(found(attempt=str(attempt), pending=dict(host=GONE, client=GONE)), "uncertain")
         self.assertEqual(found(attempt=str(attempt), pending=dict(host="?")), "damaged")
@@ -195,7 +202,8 @@ class TheProof(Disposable):
         intent = self.intent(self.rehearse())
         for more in (dict(last=dict(ended="t", exit=0, result=True)), {}):
             self.bind(attempt=str(self.given()), **more)
-            self.assertEqual(judge(evidence(self.state, self.session, intent)), ("damaged", "the kept stream is gone"))
+            state, reason = judge(evidence(self.state, self.session, intent))
+            self.assertEqual((state, reason.split(".")[0]), ("damaged", "no stream was kept"))
 
     def test_records_of_another_request_hold_the_session(self):
         intent = self.intent(self.rehearse())

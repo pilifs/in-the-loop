@@ -335,10 +335,9 @@ class Rehearsal:
                     return self._answer(ledger, again=True)
                 facts = turn_ledger.evidence(self.state, session, intent)
                 state, reason = turn_ledger.judge(facts)
-                # An offline worker has proof of its own. An unsent first turn can still have its mark in the launcher.
-                if facts["mark"] and (state == "unsent" or state == "uncertain" and self.client in agent_client.OFFLINE_CLIENTS):
+                if state == "uncertain" and self.client in agent_client.OFFLINE_CLIENTS:  # such a worker has proof of its own
                     ledger.add("reconcile", intent["id"])
-                    if self._ask("reconcile", "--client", self.client, "--session", session).returncode == 0 and state == "uncertain":
+                    if self._ask("reconcile", "--client", self.client, "--session", session).returncode == 0:
                         facts = turn_ledger.evidence(self.state, session, intent)
                         state, reason = turn_ledger.judge(facts)
                 if state not in turn_ledger.CLOSED:

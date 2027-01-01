@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T01:03:23.553Z",
-  "duration_seconds": 752797,
+  "ended": "2027-01-01T01:07:50.343Z",
+  "duration_seconds": 753064,
   "stats": {
     "turns": 132,
-    "api_calls": 2630,
-    "tool_calls": 3429,
+    "api_calls": 2638,
+    "tool_calls": 3442,
     "tool_errors": 49,
-    "compactions": 28,
+    "compactions": 29,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5562,
-      "output_tokens": 4433725,
-      "cache_read_input_tokens": 849084486,
-      "cache_creation_input_tokens": 15299613
+      "input_tokens": 5578,
+      "output_tokens": 4447065,
+      "cache_read_input_tokens": 850267003,
+      "cache_creation_input_tokens": 15467871
     }
   },
   "tools": {
-    "Bash": 3367,
+    "Bash": 3380,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,7 +444,7 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T01:03:23.553Z",
+      "ended": "2027-01-01T01:04:08.343Z",
       "turns": 4,
       "api_calls": 102,
       "usage": {
@@ -454,14 +454,28 @@
         "cache_creation_input_tokens": 544615
       },
       "peak_context_tokens": 566166
+    },
+    {
+      "index": 29,
+      "started": "2027-01-01T01:04:09.699Z",
+      "ended": "2027-01-01T01:07:50.343Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 13340,
+        "cache_read_input_tokens": 1182517,
+        "cache_creation_input_tokens": 168258
+      },
+      "peak_context_tokens": 189809
     }
   ],
   "log": {
-    "sha256": "3fb6d9a84dbd68a084c12f1b43ef70e41ffa121753859549a5b40c305c824673",
-    "bytes": 32683554,
-    "lines": 27373,
+    "sha256": "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07",
+    "bytes": 32829105,
+    "lines": 27506,
     "gzip_bytes": null,
-    "cutId": "f7594fc1954e7abf5f517fdb7ede155f00a9159394544f4874e870284985e773",
+    "cutId": "e9ead159155393a20bc71c2bf1fd625bfc3a253dca60454b33666acc8bcc0f9c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2402,6 +2416,14 @@
       "summary": "Merge the writer line into the turn recovery",
       "body": "No conflict and no edit by hand. The quick series runs on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3fb6d9a84dbd68a084c12f1b43ef70e41ffa121753859549a5b40c305c824673"
+    },
+    {
+      "change_id": "mprwmyunsxvxtnwlstlzkmymnxvnnqpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never take a missing file as proof that a turn was not sent",
+      "body": "Two turns that end the same way in the same second leave the same record of an end. If the later one then lost its stream, it read as a start that had failed, and the turn could have been sent twice. la-r found this in the review.\n\nA file that is missing can always be a file that was lost. So once the launcher has marked a turn it is never called unsent, whatever else is there. A client that could not be started now holds its session as well. The ledger no longer keeps the last end from before a turn, because nothing rests on it any more.\n\nVerified with 29 quick tests, la-r's three scripts, 51 rehearsed cases, a compaction between two turns on three stand-ins, all saved replays and 52 broken versions of the rules, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07"
     }
   ],
   "logs": {
@@ -4247,6 +4269,15 @@
       "lines": 27373,
       "gzip_bytes": null,
       "cutId": "f7594fc1954e7abf5f517fdb7ede155f00a9159394544f4874e870284985e773",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a16244736107ffec4e4f4edfb75964205e48493b345961a16785812898281a07": {
+      "url": null,
+      "bytes": 32829105,
+      "lines": 27506,
+      "gzip_bytes": null,
+      "cutId": "e9ead159155393a20bc71c2bf1fd625bfc3a253dca60454b33666acc8bcc0f9c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

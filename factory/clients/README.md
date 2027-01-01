@@ -89,7 +89,7 @@ reads the launcher's records and starts nothing.
 | `running` | Its launcher or client may still be at work | Nothing. Wait, or stop it |
 | `uncertain` | It may have arrived, and no end is known | Nothing until `recover`. That gives up on it, and it is never sent again |
 | `missed` | Somebody gave up on it | The next turn |
-| `damaged` | A record can't be read, or belongs to another request | Nothing. Go on in a new session |
+| `damaged` | A record is lost, can't be read or belongs to another request | Nothing. Go on in a new session |
 
 ```python
 found = home.settle(session)
@@ -97,6 +97,9 @@ if found["state"] == "unsent":
     home.start(session, "Do it.", "claude-opus-5-6", "high", turn=found["turn"]).finish()
 print(itl_turns.describe(home.history(session)))  # every attempt, and each token once
 ```
+
+A missing file never proves that a turn wasn't sent, because it can be lost. So once the launcher has marked a turn, it is
+never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
 
 An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. The launcher
 of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` refuses,
