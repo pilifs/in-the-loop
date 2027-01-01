@@ -2432,6 +2432,14 @@ Each test's cost names its sources. One marked `estimated` says why no past run 
 
 ### Check the inventory
 
+The [Rust test reader](tools/rust_test_run.py) uses the single engine manifest in the tree being
+checked, at `engine/Cargo.toml` or `core/engine/Cargo.toml`. Two manifests or a redirected manifest
+stop discovery. A sparse tree can have neither. An old `target/` folder selects no workspace.
+An edit under either engine path selects the current workspace for changed tests, except for Markdown.
+The workspace label stays `cargo test (engine)`. Binary names and guard selectors keep their exact
+repository paths. A receipt from before the move is evidence for its own tree and target only.
+The [layout checks](tools/test_engine_paths.py) use disposable manifests, a saved attempt and pinned Git inputs.
+
 **The lint.** `python3 lib/tools/test_costs.py lint` checks the tags against the sources and `tests/costs.json`, and is part of the default run twice: [`tests/tiers.rs`](tests/tiers.rs) in `cargo test`, which checks what can be read without following a test into its helpers, and [`tools/test_tier_lint.py`](tools/test_tier_lint.py) in the Python run, which checks all of it, for both languages. Both are unit tier. What each problem asks for:
 - *not in the inventory*, *no such test*, or *the inventory is out of date*: run `estimate` again.
 - *tier tags aren't what the inventory asks for*: run `tag FILE`.

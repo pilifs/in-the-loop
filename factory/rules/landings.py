@@ -18,7 +18,7 @@ if JOBS not in sys.path:
 import job_attention
 
 
-ENGINE_COST_INPUT = re.compile(r"engine/(?:(?!target/)[^/]+/)?(?:Cargo\.toml|(?:src|tests)/.+\.rs)")
+ENGINE_COST_INPUT = re.compile(r"(?:core/)?engine/(?:(?!target/)[^/]+/)?(?:Cargo\.toml|(?:src|tests)/.+\.rs)")
 SESSION_INPUT = re.compile(
     r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/(?:manifest\.json|runs/[^/]+\.md)|session-notes/([A-Za-z0-9_-]+)\.md)$"
 )

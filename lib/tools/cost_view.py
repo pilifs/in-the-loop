@@ -23,6 +23,7 @@ import time
 
 import cost_inventory as ci
 import cost_observations
+import run_evidence
 import rust_test_run
 import test_costs as costs
 
@@ -38,7 +39,7 @@ def digest(data):
 @functools.cache
 def analyzer():
     """Keep the running tools' identity stable if another process replaces their sources."""
-    sources = [Path(m.__file__).read_bytes() for m in (ci, costs, cost_observations, rust_test_run)]
+    sources = [Path(m.__file__).read_bytes() for m in (ci, costs, cost_observations, rust_test_run, run_evidence)]
     return digest(json.dumps([SCHEMA, sys.version, digest(Path(__file__).read_bytes()),
                               *map(digest, sources)]).encode())
 
@@ -179,10 +180,11 @@ def discover(root, old, *, working=False):
         # Their order and the target binary affect the names in the listing.
         def rust(probes):
             probes.update(modules)
-            crate = Path(binary).parents[1] if binary.startswith("engine/") else Path("lib")
+            prefix = run_evidence.engine_prefix(binary)
+            crate = Path(binary).parents[1] if prefix else Path("lib")
             probes.add(root / crate / "Cargo.toml")
-            if binary.startswith("engine/"):
-                probes.add(root / "engine/Cargo.toml")
+            if prefix:
+                probes.add(root / prefix / "Cargo.toml")
             return ci.rust_tests(root, targets=[target], read=required)
 
         one("rust", path, [binary, *[str(m.relative_to(root)) for m in modules]], rust)

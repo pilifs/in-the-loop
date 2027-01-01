@@ -322,7 +322,8 @@ def tier_calls(src: str, rel: str, rows: dict) -> tuple[str, int]:
     """SRC with each test's first statement the `tool_tier!` call its row in ROWS ({name: row}) asks for, and no
     other: (new source, tests changed). REL is the file's path from the repository root."""
     prefix = _module_prefix(Path(rel)) if "src" in Path(rel).parts else ()
-    engine = rel.startswith("engine/")
+    from run_evidence import engine_prefix
+    engine = bool(engine_prefix(rel))
     krate = "crate" if rel.startswith("lib/src/") else "jvmcontract"
     edits, changed = [], 0  # edits: (start, end, text), applied from the end
     for it in rust_items(src, prefix):

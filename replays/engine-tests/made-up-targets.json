@@ -1,0 +1,30 @@
+{
+ "id": "made-up/targets",
+ "why": "The engine can move without changing the identity of a saved target. Each root contributes manifests and Rust inputs, never generated outputs or an unrelated neighbor.",
+ "input": [
+  "engine/Cargo.toml",
+  "core/engine/Cargo.toml",
+  "core/engine/reader/Cargo.toml",
+  "engine/reader/tests/read.rs",
+  "core/engine/reader/tests/read.rs",
+  "core/engine/src/cases/mod.rs",
+  "core/engine/target/src/generated.rs",
+  "core/engine/README.md",
+  "core/engine-other/src/lib.rs",
+  "other/engine/src/lib.rs",
+  "lib/tests/read.rs"
+ ],
+ "answer": [
+  ["engine/", true],
+  ["core/engine/", true],
+  ["core/engine/", true],
+  ["engine/", true],
+  ["core/engine/", true],
+  ["core/engine/", true],
+  ["core/engine/", false],
+  ["core/engine/", false],
+  ["", false],
+  ["", false],
+  ["", false]
+ ]
+}

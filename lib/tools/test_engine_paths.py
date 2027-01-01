@@ -1,0 +1,196 @@
+"""Compare test inventory, selection and saved evidence on disposable engine layouts. No build runs."""
+import contextlib
+import gzip
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+import cost_inventory as ci
+import cost_observations as observations
+import cost_view
+import cost_view_tree
+from cost_tier import cost
+import guard_evidence
+import run_evidence
+import rust_test_run as runner
+import test_costs as costs
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
+from factory.base import layout  # noqa: E402
+from writer_projections import test_cost_input as selected_input  # noqa: E402
+
+
+class EnginePaths(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.write("lib/Cargo.toml", "")
+        self.write("engine/Cargo.toml", '[package]\nname="demo"\n')
+        self.write("engine/src/lib.rs", '#[test]\nfn first() {}\n')
+        self.write("engine/member/Cargo.toml", '[package]\nname="reader"\n')
+        self.write("engine/member/tests/read.rs", '#[test]\nfn reads() {\n    Command::new("cli");\n}\n')
+        self.write("engine/target/Cargo.toml", "")
+        self.write("engine/target/src/lib.rs", '#[test]\nfn ignored() {}\n')
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
+
+    def move(self):
+        (self.root / "core").mkdir()
+        (self.root / "engine").rename(self.root / "core/engine")
+        (self.root / "core/engine/target").rename(self.root / "output")
+        (self.root / "engine").mkdir()
+        (self.root / "output").rename(self.root / "engine/target")
+
+    def commands(self, changed=None, tests=(), tier="default"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            rows = costs.selected_runs(tier, {"python": []}, self.root, "rust", tests, None, changed)
+        return {label: argv[3:] for label, argv, _, _ in rows}
+
+    def test_the_selected_manifest_follows_the_tree_and_not_the_changed_spelling(self):
+        self.assertEqual(tuple(p + "/" for p in layout.places("engine")), run_evidence.ENGINE_PREFIXES)
+        old = self.commands(["engine/src/lib.rs"])
+        self.assertEqual(old, {costs.ENGINE_RUN: ["engine/Cargo.toml", "--workspace", "--locked"]})
+        self.move()
+        new = {costs.ENGINE_RUN: ["core/engine/Cargo.toml", "--workspace", "--locked"]}
+        for path in ("engine/src/lib.rs", "core/engine/Cargo.lock", "core/engine/member/tests/read.rs"):
+            self.assertEqual(self.commands([path]), new)
+        self.assertEqual(self.commands(["core/engine/readme.md", "core/engine-old/input.rs"]), {})
+        self.assertEqual(self.commands(tests=["read"], tier="proof"),
+                         {costs.ENGINE_RUN: [*new[costs.ENGINE_RUN], "--release", "--test", "read", "--", "--ignored"]})
+        self.assertEqual(runner.missing_targets(self.root, [("core/engine/src/lib.rs",)], set(), engine=True),
+                         {"core/engine/member/tests/read.rs"})
+
+    def test_two_manifests_or_a_link_stop_before_any_cargo_call(self):
+        self.move()
+        old = self.write("engine/Cargo.toml", "")
+        with self.assertRaisesRegex(ValueError, "two engine"):
+            self.commands()
+        with self.assertRaisesRegex(ValueError, "two engine"):
+            ci.rust_tests(self.root)
+        old.unlink()
+        old.symlink_to(self.root / "core/engine/Cargo.toml")
+        with self.assertRaisesRegex(ValueError, "regular engine manifest"):
+            self.commands()
+
+    def test_cached_inputs_and_raw_costs_stay_with_the_actual_package(self):
+        self.assertEqual([r["name"] for r in ci.rust_tests(self.root)], ["first", "reads"])
+        _, old, _ = cost_view.discover(self.root, {})
+        self.move()
+        rows, files, counts = cost_view.discover(self.root, old)
+        self.assertEqual(counts["rust"], {"parsed": 2, "reused": 0})
+        self.assertEqual(rows["rust"], ci.rust_tests(self.root))
+        path = "core/engine/member/tests/read.rs"
+        for name in ("core/engine/Cargo.toml", "core/engine/member/Cargo.toml"):
+            self.assertIn(name, files["rust", path]["inputs"])
+        self.write("core/engine/Cargo.toml", '[package]\nname="renamed"\n')
+        self.assertEqual(cost_view.discover(self.root, files)[2]["rust"]["parsed"], 2)
+        text = (self.root / path).read_text()
+        tagged, count = ci.tier_calls(text, path, {"reads": {"tier": "tool"}})
+        self.assertEqual(count, 1)
+        self.assertIn(ci.ENGINE_GUARD, tagged)
+        self.assertEqual(ci.tier_calls(tagged, path, {}), (text, 1))
+        self.write("watch/run.json", json.dumps(dict(binary="reader::read", name="reads", wall_s=0.1, exit=0)))
+        observations.collect_raw(self.root, self.root, "sample", "a" * 40, "fixture", ci)
+        (record, _), = observations.events(self.root)
+        self.assertEqual(record["identity"]["file"], path)
+
+    def test_projection_selects_only_the_engine_sources_of_that_revision(self):
+        for folder in ("engine", "core/engine"):
+            for name in ("Cargo.toml", "member/Cargo.toml", "member/tests/read.rs", "src/lib.rs"):
+                self.assertTrue(selected_input(f"{folder}/{name}"))
+            self.assertFalse(selected_input(f"{folder}/target/src/lib.rs"))
+        self.assertFalse(selected_input("other/engine/src/lib.rs"))
+        self.move()
+        base = self.root / observations.BASELINE
+        base.parent.mkdir(parents=True)
+        base.write_bytes(gzip.compress(json.dumps(dict(read={}, evidence=dict(rust={}, python={}),
+                                                       exceptions=dict(rust=[], python=[]))).encode()))
+        (self.root / "lib/Cargo.toml").unlink()
+        prior = {"rust": [dict(file="engine/tests/old.rs", name="gone", calls=[])]}
+        fresh = costs.estimate(self.root, previous=prior)
+        self.assertEqual([r["name"] for r in fresh["rust"]], ["first", "reads"])
+
+    @cost("tool")
+    def test_history_uses_the_pinned_manifest_even_when_the_checkout_has_both(self):
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=t@example.invalid", *args],
+                                           cwd=self.root, env=dict(PATH=os.defpath, GIT_CONFIG_NOSYSTEM="1",
+                                                                   GIT_CONFIG_GLOBAL=os.devnull), text=True).strip()
+
+        def snapshot():
+            git("add", "-A")
+            return git("commit-tree", git("write-tree"), "-m", "stand-in")
+
+        git("init", "--quiet", "--template=")
+        self.write("lib/tools/test_costs.py", "raise AssertionError('historical code ran')\n")
+        self.write(observations.BASELINE, "unused")
+        before = snapshot()
+        self.move()
+        after = snapshot()
+        self.write("engine/Cargo.toml", "uncommitted")
+        for revision, prefix in ((after, "core/engine/"), (before, "engine/")):
+            with cost_view_tree.pinned(self.root, revision) as (folder, commit, _):
+                self.assertEqual(commit, revision)
+                self.assertEqual([test["file"] for test in ci.rust_tests(folder)],
+                                 [prefix + "src/lib.rs", prefix + "member/tests/read.rs"])
+
+    def test_a_saved_run_never_supplies_a_pass_to_a_different_path(self):
+        path, tree, run = "engine/member/tests/read.rs", "a" * 40, "b" * 32
+        ref = dict(target=path, log="c" * 32 + "/output.log", number=1)
+        doc = dict(schema="test-run/v1", id=run, tree=tree, endTree=tree, treeVerified=True,
+                   result="clean-pass", rustTargets=[path], attempts=[ref])
+        attempt = dict(ref, run=run, build=False, complete=True, exit=0, planned=["reads"],
+                       cases=[dict(name="reads", status="passed")], executed=1, failed=0, errors=0, skipped=0,
+                       profile={"JVMCONTRACT_TEST_TIER": "tool"})
+        self.write(f"{run}/run.json", json.dumps(doc))
+        self.write(f"{run}/" + "c" * 32 + "/attempt.json", json.dumps(attempt))
+        self.move()
+        saved = json.loads((self.root / run / "run.json").read_text())
+        link = dict(kind="rust", target=path, name="reads", tier="unit", pending=False)
+        for target, expected in ((path, "matched"), ("core/" + path, "left out")):
+            self.assertEqual(guard_evidence.assess(self.root / run, saved, dict(link, target=target), tree, self.root), expected)
+        self.assertEqual(saved, doc)
+
+    def test_moved_guards_and_tier_filters_stay_out_of_the_jvm_workspace(self):
+        self.move()
+        target = "core/engine/member/tests/read.rs"
+        link = dict(kind="rust", selector=target + "::reads", tier="tool", pending=False)
+        current = costs.tier_runs("default", {"python": []}, self.root, only="rust")
+        with patch.object(guard_evidence.guard_links, "inspect", return_value=([link], [])):
+            for runs, expected in ((current, "planned"), (current[:1], "file not reached")):
+                self.assertEqual(guard_evidence.planned(self.root, [], {}, runs, runs, False)[0][1], expected)
+            current[1][1][3] = "engine/Cargo.toml"
+            self.assertEqual(guard_evidence.planned(self.root, [], {}, current, current, False)[0][1], "file not reached")
+        journal = Mock()
+        with self.assertRaisesRegex(ValueError, "changed after selection"):
+            runner.run(current[1][1], {}, self.root, 1, {}, self.root, journal, False, "unused")
+        journal.attempt.assert_not_called()
+
+    def test_cargo_evidence_and_exact_names_use_the_selected_prefix(self):
+        self.move()
+        path = "core/engine/member/tests/read.rs"
+        argv = self.commands(tests=["read"])[costs.ENGINE_RUN]
+        output = json.dumps(dict(reason="compiler-artifact", profile=dict(test=True),
+                                 target=dict(src_path=str(self.root / path)), executable=str(self.root / "stand-in"),
+                                 manifest_path=str(self.root / "core/engine/member/Cargo.toml")))
+        journal = Mock(doc={})
+        journal.attempt.return_value = (dict(exit=0), output)
+        with patch.object(runner, "target", return_value=({"state": "passed", "target": path}, [], 0)) as target, \
+                contextlib.redirect_stdout(io.StringIO()):
+            ok, _, _ = runner.run(["cargo", "test", "--manifest-path", *argv], {}, self.root, 1, {}, self.root,
+                                  journal, False, "test.json", only_cases={path: ["reads"], "lib/tests/read.rs": ["wrong"]})
+        self.assertTrue(ok)
+        self.assertEqual(journal.attempt.call_args.args[0], "core/engine/cargo build tests")
+        journal.rust_targets.assert_called_once_with([path])
+        unit = target.call_args.args[0]
+        self.assertEqual(unit[1][1:], ["--exact", "reads"])
+        self.assertEqual(unit[2], self.root / "core/engine/member")

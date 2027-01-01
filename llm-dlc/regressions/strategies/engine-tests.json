@@ -1,0 +1,40 @@
+{
+  "id": "engine-tests",
+  "behavior": "Which engine workspace supplies tests and which saved target did a run actually exercise?",
+  "paths": ["lib/tools/rust_test_run.py", "lib/tools/cost_inventory.py", "lib/tools/test_costs.py",
+            "lib/tools/cost_observations.py", "lib/tools/cost_view.py", "lib/tools/run_evidence.py",
+            "lib/tools/guard_evidence.py", "factory/rules/landings.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Keep the recorded engine prefix while selecting the exact source inputs for landing and historical inventory.",
+      "rule": "lib/tools/run_evidence.py::engine_prefix",
+      "origin": "synthetic",
+      "tests": ["replay:engine-tests:made-up/targets"],
+      "expected": "Both paths select root and member sources. Output folders and similar names supply no inventory input."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Select one local workspace, retain both manifests in member dependencies, and keep selectors, raw observations, guard planning and previous attempts tied to their source locations.",
+      "tests": [
+        "lib/tools/test_engine_paths.py::EnginePaths.test_the_selected_manifest_follows_the_tree_and_not_the_changed_spelling",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_two_manifests_or_a_link_stop_before_any_cargo_call",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_cached_inputs_and_raw_costs_stay_with_the_actual_package",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_projection_selects_only_the_engine_sources_of_that_revision",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_a_saved_run_never_supplies_a_pass_to_a_different_path",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_moved_guards_and_tier_filters_stay_out_of_the_jvm_workspace",
+        "lib/tools/test_engine_paths.py::EnginePaths.test_cargo_evidence_and_exact_names_use_the_selected_prefix"
+      ],
+      "reason": "The replay has no filesystem. Build a small tree with a member crate, an old target folder and a saved receipt. Feed the runner invented Cargo messages and intercept execution. This leaves real compilation outside the check.",
+      "alternative": "replay:engine-tests:made-up/targets"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The pinned discovery tree uses its own manifest even when the working copy is ambiguous.",
+      "tests": ["lib/tools/test_engine_paths.py::EnginePaths.test_history_uses_the_pinned_manifest_even_when_the_checkout_has_both"],
+      "reason": "A directory alone cannot show which Git objects the historical reader staged.",
+      "alternative": "lib/tools/test_engine_paths.py::EnginePaths.test_projection_selects_only_the_engine_sources_of_that_revision",
+      "shrink": "Use two local snapshots of a tiny member crate and put a second manifest only in the working copy. Stage the snapshots in reverse order."
+    }
+  ]
+}

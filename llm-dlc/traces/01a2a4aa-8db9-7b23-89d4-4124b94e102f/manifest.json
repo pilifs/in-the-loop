@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T14:31:52.947Z",
-  "duration_seconds": 754856,
+  "ended": "2027-01-01T14:51:06.417Z",
+  "duration_seconds": 756010,
   "stats": {
-    "turns": 85,
-    "api_calls": 6567,
-    "tool_calls": 12283,
-    "tool_errors": 166,
+    "turns": 87,
+    "api_calls": 6644,
+    "tool_calls": 12443,
+    "tool_errors": 169,
     "compactions": 15,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10363062,
-      "output_tokens": 2016599,
-      "cache_read_input_tokens": 1846886830,
+      "input_tokens": 10466671,
+      "output_tokens": 2040725,
+      "cache_read_input_tokens": 1880813363,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5888,
-    "Bash": 5652,
-    "apply_patch": 430,
+    "exec": 5963,
+    "Bash": 5731,
+    "apply_patch": 436,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -156,6 +156,7 @@
     "~/code/in-the-loop-factory-views/factory/rules/campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_receipts.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaigns.py",
+    "~/code/in-the-loop-factory-views/factory/rules/landings.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing_script.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_dispatch.py",
@@ -246,6 +247,15 @@
     "~/code/in-the-loop-factory-views/jobs/job_report.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
+    "~/code/in-the-loop-factory-views/lib/README.md",
+    "~/code/in-the-loop-factory-views/lib/tools/cost_inventory.py",
+    "~/code/in-the-loop-factory-views/lib/tools/cost_observations.py",
+    "~/code/in-the-loop-factory-views/lib/tools/cost_view.py",
+    "~/code/in-the-loop-factory-views/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-factory-views/lib/tools/run_evidence.py",
+    "~/code/in-the-loop-factory-views/lib/tools/rust_test_run.py",
+    "~/code/in-the-loop-factory-views/lib/tools/test_costs.py",
+    "~/code/in-the-loop-factory-views/lib/tools/test_engine_paths.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-integration-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-receipts-results.md",
@@ -279,6 +289,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-queue.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/deprecations.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/dispatch-blanket.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/engine-tests.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/interfaces.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pair-briefing-requests.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
@@ -313,6 +324,8 @@
     "~/code/in-the-loop-factory-views/replays/compactions/component.py",
     "~/code/in-the-loop-factory-views/replays/cycles/component.py",
     "~/code/in-the-loop-factory-views/replays/drain/component.py",
+    "~/code/in-the-loop-factory-views/replays/engine-tests/component.py",
+    "~/code/in-the-loop-factory-views/replays/engine-tests/made-up-targets.json",
     "~/code/in-the-loop-factory-views/replays/interfaces/component.py",
     "~/code/in-the-loop-factory-views/replays/interfaces/made-up-exports.json",
     "~/code/in-the-loop-factory-views/replays/pelican-review/component.py",
@@ -568,24 +581,24 @@
     {
       "index": 15,
       "started": "2027-01-01T01:11:26.375Z",
-      "ended": "2027-01-01T14:31:52.947Z",
-      "turns": 6,
-      "api_calls": 317,
+      "ended": "2027-01-01T14:51:06.417Z",
+      "turns": 8,
+      "api_calls": 394,
       "usage": {
-        "input_tokens": 613161,
-        "output_tokens": 81612,
-        "cache_read_input_tokens": 67856815,
+        "input_tokens": 716770,
+        "output_tokens": 105738,
+        "cache_read_input_tokens": 101783348,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 389329
+      "peak_context_tokens": 492483
     }
   ],
   "log": {
-    "sha256": "229762351819bbf56006056dae065a0a70c5384c68c1e19bac17c7b08d3d27e5",
-    "bytes": 64868047,
-    "lines": 52161,
+    "sha256": "25832164e91213bc078c504b482bd92aad2e9b048184ee2eefae0ddb04d85f9c",
+    "bytes": 65827809,
+    "lines": 52736,
     "gzip_bytes": null,
-    "cutId": "7802d6744ffbced5b9ad6d61680dd9dc883391cc1d408b10ebbb7786985fa4ed",
+    "cutId": "95526e234b9b2b196b8f15aef8fe840cc88ababea337ed3f00528b7e3908dca4",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1974,6 +1987,14 @@
       "summary": "Check calls through both Factory and build command loaders",
       "body": "Recognize literal load and tool calls through either package, including aliases and relative imports. Apply the existing short-name restriction and queue warning to both command trees, preserving their targets and severity. Exercise the isolated writer comparison on partial selections and stale merges before and after independent checker and rules moves in scratch.\n\nQuick series b6180e63619842c49e3dbc849959fe09 passed 336 targets and matched 278 saved cases. No slow suite or live service ran. No repository folder moved.",
       "log_sha256": "229762351819bbf56006056dae065a0a70c5384c68c1e19bac17c7b08d3d27e5"
+    },
+    {
+      "change_id": "mqyuzpynlyztqmztrsruxynkpuwvnxzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find Rust test targets in either engine workspace layout",
+      "body": "Use the single local manifest for discovery and tier commands. Keep recorded target names tied to the tested tree and use the selected package and workspace manifests in the inventory cache. Check the same input paths for cost projections and reject conflicting manifests.\n\nAll nine crates, 23 targets and 473 test selectors agreed across a disposable move after removing the workspace prefix for comparison. Python quick run c6f1c9fde1a4409585c3371650533dfd passed 337 targets and reproduced 279 saved cases. No Cargo tests, slow suite or release test ran. Remaining lint, guide and Python readers have separate rows.",
+      "log_sha256": "25832164e91213bc078c504b482bd92aad2e9b048184ee2eefae0ddb04d85f9c"
     }
   ],
   "logs": {
@@ -3405,6 +3426,15 @@
       "lines": 52161,
       "gzip_bytes": null,
       "cutId": "7802d6744ffbced5b9ad6d61680dd9dc883391cc1d408b10ebbb7786985fa4ed",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "25832164e91213bc078c504b482bd92aad2e9b048184ee2eefae0ddb04d85f9c": {
+      "url": null,
+      "bytes": 65827809,
+      "lines": 52736,
+      "gzip_bytes": null,
+      "cutId": "95526e234b9b2b196b8f15aef8fe840cc88ababea337ed3f00528b7e3908dca4",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
