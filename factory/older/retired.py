@@ -41,7 +41,7 @@ POINTER = "retired.md"  # what a paragraph that names something retired must als
 
 # The files an agent acts on, as patterns from the repository's root. Everything else is history or a record.
 LIVE = (
-    "CLAUDE.md", "GEMINI.md", "README.md", "restructure.md", "session-restructure.md", "docs/architecture.md", ".gitignore",
+    "CLAUDE.md", "GEMINI.md", "README.md", "restructure.md", "java-proof-restructure.md", "session-restructure.md", "docs/architecture.md", ".gitignore",
     ".claude/settings.json", ".claude/skills/**/*", ".agents/skills/*", ".codex/**/*", ".claude-plugin/**/*", "plugins/**/*",
     "llm-dlc/*.md", "llm-dlc/*.schema.json", "llm-dlc/tools/*",
     "llm-dlc/loops/product-planning-handoff-v2.md", "llm-dlc/loops/setup-agent-template.md",

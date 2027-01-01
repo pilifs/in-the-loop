@@ -312,8 +312,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
         rev = git(ROOT, "rev-parse", "--verify", rev + "^{commit}")
-        marker = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py",
-                  rehearse_commands.OLD: "catalog.py", RULES: "doc-links-short-name.json"}.get(folder)
+        marker = {"build/libs": "deprecation.py", rehearse_checks.NEW: "test_costs.py",
+                  rehearse_commands.NEW: "catalog.py", rehearse_rules.NEW: "doc-links-short-name.json",
+                  "planning/briefs": "durable_brief.py", "planning/intake": "brief_intake.py"}.get(place)
         candidate = bool(marker and git(ROOT, "ls-tree", rev, "--", f"{place}/{marker}"))
         prior = git(ROOT, "rev-parse", rev + "^") if candidate else rev
         if candidate and git(ROOT, "ls-tree", prior, "--", f"{place}/{marker}"):
@@ -431,6 +432,17 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
         if folder in layout.SPLIT:
+            small = Path(tmp) / "small"
+            for part in ("jobs", "llm-dlc/tools"):
+                (small / part).mkdir(parents=True)
+            ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")
+            checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or True
+            # A flat old name finds the checkout by itself. Nothing else put it on the path.
+            flat = [name for name in (Path(path).stem for path in names) if (after / f"llm-dlc/tools/{name}.py").is_file()]
+            checks["the flat old names load from their own folder"] = [name for name in flat if subprocess.run(
+                [sys.executable, "-IB", "-c", "import sys; sys.path.insert(0, sys.argv[1]); __import__(sys.argv[2])",
+                 str(after / "llm-dlc/tools"), name], capture_output=True).returncode] or True
+            said["ok"] = all(v is True for v in checks.values())
             said["uses"] = ask(before, before, USES, [sorted(was["areas"]), [name_of(path) for path in held],
                                                       [name_of(old) for old, new in layout.PLANNED.items() if new.startswith("planning/")]])
         return said

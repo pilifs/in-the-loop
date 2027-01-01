@@ -716,6 +716,7 @@ class Parity(unittest.TestCase):
             with self.subTest(line):
                 self.assertFalse(declared(f"{line}\n", "run"))
 
+    # guards: esc-47b6c49d4df84bf48d67b51a7c6e5dd9
     def test_every_action_on_the_list_names_a_function_that_exists(self):
         known, texts = parity.areas(), {}
         for title, rows in known.items():
@@ -724,8 +725,10 @@ class Parity(unittest.TestCase):
                 self.assertIn(row["itl"], parity.STATES)
                 if row["by"] != "a person, by hand":
                     file, name = re.fullmatch(r"`(\S+)` `(\w+)`", row["by"]).groups()
-                    text = texts.get(file) or texts.setdefault(file, (ROOT / file).read_text())
-                    self.assertTrue(declared(text, name), row)
+                    if file not in texts:
+                        self.assertTrue((ROOT / file).is_file(), row)
+                        texts[file] = (ROOT / file).read_text()
+                    self.assertTrue(declared(texts[file], name), row)
         self.assertIn(f" of {sum(map(len, known.values()))} actions", parity.show().lines[0])
         with self.assertRaisesRegex(Refused, "there is no area 9. The areas are 1 "):
             parity.show("9")

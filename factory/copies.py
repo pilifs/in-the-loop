@@ -5,6 +5,7 @@ import shutil
 from .base import area_map, layout
 
 ROOT = Path(__file__).resolve().parents[1]
+PLANNING = ("planning/briefs", "planning/intake")    # code of factory/briefs that the old names there lead to
 
 
 def base_sources(root):
@@ -52,6 +53,7 @@ def bring(root) -> None:
         if rule.resolve() != rule or not rule.is_file():
             raise ValueError(f"missing or indirect rule: {rule.relative_to(ROOT)}")
         sources.append(rule)
+    sources.extend(p for place in PLANNING for p in (ROOT / place).glob("*.py") if not p.name.startswith("test_"))
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():
             shutil.copytree(ROOT / folder, Path(root) / folder, ignore=shutil.ignore_patterns("__pycache__", "test_*"))

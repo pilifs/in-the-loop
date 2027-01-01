@@ -13,35 +13,52 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T18:14:26Z",
-  "duration_seconds": 468234,
+  "ended": "2027-01-01T20:27:12Z",
+  "duration_seconds": 476200,
   "stats": {
     "turns": 5,
-    "api_calls": 1172,
-    "tool_calls": 1681,
-    "tool_errors": 151,
-    "compactions": 10,
+    "api_calls": 1401,
+    "tool_calls": 2039,
+    "tool_errors": 220,
+    "compactions": 11,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 10892538,
-      "output_tokens": 1930190,
-      "cache_read_input_tokens": 295727450,
+      "input_tokens": 12128315,
+      "output_tokens": 2139700,
+      "cache_read_input_tokens": 359844463,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 712,
-    "Read": 589,
-    "Edit": 170,
-    "Write": 84,
-    "update_steps": 75,
-    "manage_task": 50,
+    "Bash": 872,
+    "Read": 729,
+    "Edit": 197,
+    "Write": 101,
+    "update_steps": 83,
+    "manage_task": 56,
     "schedule": 1
   },
   "files_touched": [
+    "core/engine/cli/tests/adoption.rs",
+    "core/engine/examples/timeout.rs",
+    "core/engine/tools/crowd.py",
+    "core/engine/tools/power_cut.py",
+    "core/engine/tools/recorder_probe.py",
+    "core/engine/tools/work_probe.py",
+    "core/engine/work/ledger_load.py",
+    "core/orchestration/README.md",
+    "core/orchestration/__init__.py",
+    "core/orchestration/bundle.py",
+    "core/orchestration/cycle-decision.toml",
+    "core/orchestration/cycle_cases.py",
+    "core/orchestration/cycle_decision.py",
+    "core/orchestration/test_cycle_decision.py",
+    "factory/actions.md",
+    "factory/briefs/cycle_decision.py",
     "factory/briefs/queue_keeping.py",
     "factory/briefs/upcoming_work.py",
     "factory/commands/open_jobs.py",
+    "factory/copies.py",
     "factory/operational/observe.py",
     "factory/operational/test_open_jobs.py",
     "jobs/README.md",
@@ -51,9 +68,16 @@
     "jobs/test_view.py",
     "lib/tests/paired_loops.rs",
     "lib/tests/replay_arrays.rs",
+    "lib/tools/replay.py",
+    "llm-dlc/regressions/esc-3219484c636640be89d49a4a99e50560.json",
     "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
+    "llm-dlc/regressions/esc-aaedd5d977c647929c92eec26885439d.json",
+    "llm-dlc/regressions/esc-af8eb40f2d0446a49e1884aeb25ba4b4.json",
+    "llm-dlc/regressions/strategies/cycle-stop.json",
     "llm-dlc/regressions/strategies/priority-hold.json",
+    "llm-dlc/tools/feature-loop.sh",
     "llm-dlc/tools/test_queue_keeping.py",
+    "replays/cycles/component.py",
     "restructure.md",
     "verification/README.md",
     "verification/experiments/lean-trial-kani/Cargo.toml",
@@ -108,7 +132,8 @@
     "~/.cache/in-the-loop/reports/lc-2-q205-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
-    "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md"
+    "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md",
+    "~/.cache/in-the-loop/reports/lc-2-q272-L-C-2.md"
   ],
   "context_windows": [
     {
@@ -254,24 +279,38 @@
     {
       "index": 10,
       "started": "2027-01-01T17:31:39Z",
-      "ended": "2027-01-01T18:14:26Z",
+      "ended": "2027-01-01T19:01:03Z",
       "turns": 0,
-      "api_calls": 81,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 340351,
-        "output_tokens": 74973,
-        "cache_read_input_tokens": 11970088,
+        "input_tokens": 658781,
+        "output_tokens": 152389,
+        "cache_read_input_tokens": 40846025,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 263212
+      "peak_context_tokens": 501936
+    },
+    {
+      "index": 11,
+      "started": "2027-01-01T19:01:03Z",
+      "ended": "2027-01-01T20:27:12Z",
+      "turns": 0,
+      "api_calls": 153,
+      "usage": {
+        "input_tokens": 917347,
+        "output_tokens": 132094,
+        "cache_read_input_tokens": 35241076,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 373875
     }
   ],
   "log": {
-    "sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf",
-    "bytes": 13415244,
-    "lines": 3097,
+    "sha256": "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e",
+    "bytes": 15171718,
+    "lines": 3711,
     "gzip_bytes": null,
-    "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
+    "cutId": "2e64e42375474bdcfb935b50ba74c8c5ea766a5c7bb8737d564a40ce96e31a32",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -460,6 +499,14 @@
       "summary": "Merge develop ed1053510548 into Q261 candidate and reconcile restructure.md",
       "body": "Merge develop ed1053510548f1bedf80b38feab896fd1c985263 (including ink-q322 and lab-q277) into reviewed Q261 candidate 928ce14b5b54de4496340ee3c04539060299fa19. Keep Q261 rows alongside P3.2, P4.4, P4.5, and A1.3-A1.5 from the line, fix P4.2 commit prefix typo to 98c1147d093e, and resolve generated trace records with merge_resolution.py. Only restructure.md and trace records changed; no new test series run per delivery 5cb78c1507d7.",
       "log_sha256": "f560831fa6566028a2a1c3839629a57fb301bffa06f5cd6a9e3c2b336a6b5faf"
+    },
+    {
+      "change_id": "kqmolkrqzrspxltsqkswvoqrpsqqxxor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): citations of ids numbered before were brought up to their numbers. The ids were rewritten in 4 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e"
     }
   ],
   "logs": {
@@ -658,6 +705,15 @@
       "lines": 3097,
       "gzip_bytes": null,
       "cutId": "9d96646d3f5c2162317f32e7ccc889f10149e78ac799cfe4a65fd014679b178f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "31fb56faed31c0c3ecdb8afd1825bbcdce8862d7055989a4d2ac1c2804dc542e": {
+      "url": null,
+      "bytes": 15171718,
+      "lines": 3711,
+      "gzip_bytes": null,
+      "cutId": "2e64e42375474bdcfb935b50ba74c8c5ea766a5c7bb8737d564a40ce96e31a32",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

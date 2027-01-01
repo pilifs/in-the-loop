@@ -87,6 +87,10 @@ The source lock and recorded JVM invocation retain the flag.
    requalified, and a different one is a new binding. With `--cache`, only deterministic, qualified, positive sides
    whose inputs hash the same can skip a new replay ([`change_evidence.SideCache`](change_evidence.py)).
 
+The [upgrade tracer](java/UpgradeTrace.java) sends JVM class loading records to a fresh file per trial.
+The debugger cannot drain the child pipes until the JVM connects. A verbose startup can fill a small
+pipe before then. The [reader](upgrade_replay.py) takes class origins only from that VM log.
+
 Use `--change-plan review` to distinguish static reachability, executed methods and observed effects.
 For a registered input shape, `--preserve-domain FILE` can generate finite observations to run on
 each deployment in fresh JVMs. To change only a predicate on retained fields, use

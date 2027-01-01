@@ -12,6 +12,14 @@
   "blocker": "Journal receipts omit the clock and selected grant at a rejected read, stale caller observations and repeated transaction replies. These tests supply the missing inputs in process. Signing, client behavior and journal atomicity remain separate boundaries.",
   "claims": [
     {
+      "strategy": "real boundary",
+      "claim": "Concurrent couriers with the same pending ticket make only one attempt and leave a timeout unknown.",
+      "tests": ["factory/test_pair_dispatch.py::Batch.test_crash_and_duplicate_couriers_cannot_repeat_an_attempt"],
+      "reason": "A stale ticket and a newer attempt marker must agree with the journal's command transition. A single saved decision lacks the two reads.",
+      "shrink": "Coordinate two couriers on a disposable command and substitute only the transport.",
+      "alternative": "factory/test_dispatch_groups.py::Recovery.test_earlier_attempt_or_repeated_receipt_never_sends"
+    },
+    {
       "strategy": "deterministic test",
       "claim": "Pending and in-progress attempts stop at the chat deadline. Read and acknowledgment writes for an accepted conditional notice still use the recipient and delivery.",
       "tests": [

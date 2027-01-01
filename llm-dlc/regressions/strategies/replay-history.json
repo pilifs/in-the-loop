@@ -1,0 +1,39 @@
+{
+  "id": "replay-history",
+  "behavior": "Reconstruct the observations supplied by local and committed history.",
+  "paths": [
+    "replays/starts/component.py",
+    "replays/moves/component.py",
+    "replays/experiments/component.py"
+  ],
+  "blocker": "The saved cases already contain the inputs. They cannot exercise discovery of missing state, recognition of the original landing request or decoding a different summary format.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Use the attempt history of the checkout holding the shared journal and report unavailable history if that source is absent.",
+      "tests": [
+        "build/checks/test_replay.py::HistoryInputs.test_job_starts_need_the_shared_runner_history"
+      ],
+      "reason": "Give only the private workspace an attempts folder before supplying the actual shared input. Real history still requires the local records.",
+      "alternative": "build/checks/test_replay.py::Replays.test_a_history_that_can_not_be_read_is_no_success"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Classify the ancestry decision on the original incoming head and validate the corresponding linear receipt.",
+      "tests": [
+        "build/checks/test_replay.py::HistoryInputs.test_linear_landings_need_the_selected_request_and_certified_head"
+      ],
+      "reason": "Refuse the same parent list without a certified receipt or with a different request. Real history still requires the local records.",
+      "alternative": "build/checks/test_replay.py::Replays.test_a_history_that_can_not_be_read_is_no_success"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Read the documented aggregate control result separately from per-claim answers. Reject unrecognized or inconclusive summaries.",
+      "tests": [
+        "build/checks/test_replay.py::HistoryInputs.test_random_method_counts_are_distinct_from_claim_verdicts"
+      ],
+      "reason": "Pair an aggregate with no wrong answers with a disagreement and a missing answer list. Real history still requires the local records.",
+      "alternative": "build/checks/test_replay.py::Replays.test_a_history_that_can_not_be_read_is_no_success"
+    }
+  ]
+}

@@ -248,6 +248,7 @@ class UpgradeReviewTest(unittest.TestCase):
                 self.assertEqual([(r["side"], r["outcome"], r["prediction"]) for r in rows],
                                  [(side, {"return": answer}, "matched") for side in ("parent", "fix")])
 
+    # guards: esc-c6003677b2494c97890973133ec26c0c
     @cost("tool")
     def test_loading_a_caller_and_referencing_an_unexecuted_call_cannot_qualify_an_input(self):
         jdk = runtime_jdk.home("21")
@@ -276,10 +277,29 @@ class UpgradeReviewTest(unittest.TestCase):
             scope["cases"] = [{"args": ["run"], "expected": {"return": "7"}}]
             spec.write_text(json.dumps(scope))
             probe.write_text("public class UpgradeProbe { public static String observe(String[] x) { "
+                             "System.out.println(\"[Loaded app.Real from file:/unrelated.jar]\"); "
                              "System.out.println(\"UPGRADE-OBSERVATION return invalid!\"); "
                              "System.err.println(\"UPGRADE-DETAIL invalid!\"); "
                              "return Integer.toString(app.Real.wrapper()); } }")
-            result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
+            # Limit the debugger's child pipes without changing the machine's pipe limits.
+            home = root / "small-pipes"
+            (home / "bin").mkdir(parents=True)
+            java = home / "bin/java"
+            java.write_text(f"""#!{sys.executable}
+import fcntl, os, sys
+for fd in (1, 2):
+    fcntl.fcntl(fd, fcntl.F_SETPIPE_SZ, 8192)
+os.execv({str(jdk / 'bin/java')!r}, ["java", *sys.argv[1:]])
+""")
+            java.chmod(0o700)
+            observe = upgrade_replay.run_observation
+
+            def small_pipes(directory, launch, *args):
+                self.assertEqual(launch[-1], str(jdk))
+                return observe(directory, [*launch[:-1], str(home)], *args)
+
+            with patch.object(upgrade_replay, "run_observation", small_pipes):
+                result = upgrade_replay.evaluate(spec, *prepared, probe, jdk, dependencies, SECONDS)
             self.assertEqual((result["status"], result["differences"]), ("changed", [0]))
             probe.write_text("public class UpgradeProbe { public static String observe(String[] x) { "
                              "return Integer.toString(x.length == 1 ? app.Real.call() : app.Real.wrapper()); } }")
