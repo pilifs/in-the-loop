@@ -6,11 +6,12 @@ base/area_map.py names the area of each file. Files that have moved leave a shor
 """
 from __future__ import annotations
 
+import ast
 import os
 import re
 from pathlib import Path
 
-from .base import operation_callers
+from .base import layout, operation_callers
 from .base.area_map import AREAS, BARE, FOLDERS, FORWARDS, MOVED, PACKAGES, PREFIXES, RECURSIVE, TEST_SUPPORT, host_destination, module, owner
 from .base.area_map import FLAT as FLAT
 
@@ -115,7 +116,6 @@ def _names(root: Path, sources, old):
 
 
 IMPORT = re.compile(r"^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)|import[ \t]+([^\n#;]+))", re.M)
-QUOTED = re.compile(r"""["']([\w./-]+)["']""")
 WORD = re.compile(r"([\w.]+)(?:[ \t]+as[ \t]+\w+)?")
 
 
@@ -138,19 +138,41 @@ def modules(root: Path = ROOT) -> dict[str, tuple[str | None, Path]]:
 
 
 def borrowed(root: Path = ROOT) -> set[tuple[str, str]]:
-    """Production files that use a test support module, which has no area and so no links. A literal path or name counts too."""
+    """Production files that use a test support module, which has no area and so no links. A literal path or name counts too.
+    A place that the support files will move to counts as well, whoever owns it. The syntax decides, so a comment is no use."""
     support = {}
-    for folder in TEST_SUPPORT:
+    for folder in {place for old in TEST_SUPPORT for place in layout.places(old)}:
+        bare = folder.rpartition("/")[0].replace("/", ".") + "."
         for path in (root / folder).rglob("*.py"):
             file = path.relative_to(root).as_posix()
             whole = file.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
-            support |= dict.fromkeys((file, whole, whole.removeprefix(folder.rpartition("/")[0].replace("/", ".") + ".")), file)
+            for name, used_file in ((file, file), (whole, file), (whole.removeprefix(bare), file), (folder.replace("/", ".") + ".*", folder), ("fixtures.*", folder)):
+                support.setdefault(name, set()).add(used_file)
     found = set()
     for path in _sources(root) if support else ():
         text, file = path.read_text(), path.relative_to(root).as_posix()
-        home = path.parent.relative_to(root).as_posix().replace("/", ".")
-        found |= {(file, support[name]) for name in used(text, home) | set(QUOTED.findall(text)) if name in support}
+        if "fixtures" in text:
+            try:
+                tree = ast.parse(text)
+            except SyntaxError:
+                found.add((file, "not readable as Python"))
+                continue
+            found |= {(file, used_file) for name in _mentioned(tree, path.parent.relative_to(root).parts) for used_file in support.get(name, ())}
     return found
+
+
+def _mentioned(tree, package):
+    """Each name that the syntax imports, and each literal that is a whole name or path. PACKAGE is the folder of the file."""
+    docs = {id(node.body[0].value) for node in ast.walk(tree) if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.body and isinstance(node.body[0], ast.Expr)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            yield from (name.name for name in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = ".".join([*(package[:len(package) - node.level + 1] if node.level else ()), *filter(None, [node.module])])
+            yield from (base, *(f"{base}.{name.name}" for name in node.names))
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and "*" not in node.value and id(node) not in docs:    # a star is for imports
+            yield node.value.strip("/")
 
 
 def _graph(root):

@@ -1,0 +1,45 @@
+{
+  "id": "esc-fb11b08ba262445f88c8d5f818e42758",
+  "date": "2027-01-01",
+  "head": "06fa742389793eb01b409e5036881557ac4d7f42",
+  "firstFailure": "633b2aa8c11ad428577384ce0ce61eec416443ee",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Border check",
+  "paths": [
+    "factory/borders.py"
+  ],
+  "evidence": "factory/README.md#the-areas-behind-the-commands",
+  "symptom": "The check for production uses of test support missed an import inside a function written on one line and one continued with a backslash. It reported a module name in a comment.",
+  "expected": "Every import statement and every literal name or path counts, and a comment does not.",
+  "invariant": "How a use is laid out on the page changes nothing about whether it is a use.",
+  "cause": "The check read the source by pattern, line by line.",
+  "miss": "missing check",
+  "whyMissed": "The made-up uses of the test all stood on lines of their own.",
+  "lesson": "Read syntax where a check has to refuse something. A pattern can choose the files to read.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard and the test of the real tree pass on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#the-areas-behind-the-commands",
+    "failure": "The one-line and the continued import were missed, and a name in a comment or docstring was reported.",
+    "fixed": "All seven uses are reported with the file they use, and none of the four allowed cases."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_layout.py::TestSupport.test_the_layout_of_a_statement_does_not_hide_a_use_of_test_support",
+      "strategy": "deterministic test",
+      "claim": "One-line, continued, grouped, starred and relative imports, a built path and an unreadable file are reported with the file they use.",
+      "control": "A comment, a docstring and a longer path with the same end are not reported.",
+      "reason": "It asks about made-up files at today's places and at the planned one.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#the-areas-behind-the-commands"
+      }
+    }
+  ]
+}

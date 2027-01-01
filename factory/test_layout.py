@@ -269,6 +269,22 @@ class TestSupport(unittest.TestCase):
                 (Path(tmp) / path).write_text(text + "\n")
             self.assertEqual({user for user, _ in borders.borrowed(Path(tmp))}, set(uses))
 
+    # guards: esc-fb11b08ba262445f88c8d5f818e42758
+    def test_the_layout_of_a_statement_does_not_hide_a_use_of_test_support(self):
+        checks, jobs, later = "build/checks/fixtures/dates.py", "jobs/fixtures/dates.py", "build/jobs/fixtures/dates.py"
+        uses = {"jobs/inner.py": ("def setup(): import jobs.fixtures.dates", {jobs}), "jobs/next.py": ("from jobs.fixtures import \\\n    dates", {jobs}),
+                "jobs/both.py": ("import os; from fixtures import (  # one of them\n    dates)", {checks, jobs, later}), "jobs/all.py": ("from jobs.fixtures import *", {"jobs/fixtures"}),
+                "build/jobs/moved.py": ("from .fixtures import dates", {later}), "factory/run_it.py": ('RUN = f"{ROOT}/build/jobs/fixtures/dates.py"', {later}),
+                "factory/broken.py": ("import fixtures.dates as", {"not readable as Python"})}
+        fine = {"jobs/ok.py": '# Replaces "jobs.fixtures.dates"', "jobs/told.py": '"""jobs.fixtures.dates"""', "jobs/similar.py": 'NAME = "other_jobs/fixtures/dates.py"',
+                "factory/glob.py": 'FILES = "fixtures.*"'}
+        with tempfile.TemporaryDirectory() as tmp:
+            for path, text in {**{path: text for path, (text, _) in uses.items()}, **fine, checks: "", jobs: "", later: ""}.items():
+                (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / path).write_text(text + "\n")
+            found = borders.borrowed(Path(tmp))
+        self.assertEqual({user: {file for who, file in found if who == user} for user in {who for who, _ in found}}, {path: files for path, (_, files) in uses.items()})
+
 
 if __name__ == "__main__":
     unittest.main()

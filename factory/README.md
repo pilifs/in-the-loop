@@ -491,7 +491,8 @@ The [area map](../build/libs/area_map.py) gives each folder its area. A folder b
 Those wait for the moves of the split folders, or hold folders of several areas. There a new folder is reported until it has an entry of its own.
 
 `jobs/fixtures/` and `build/checks/fixtures/` hold test support and have no area. Production code may not use a module there.
-The [border check](borders.py) reports an import, a literal path and a literal module name. It can't see a path put together at run time.
+The [border check](borders.py) reports every import, literal path and literal module name, also at the place where these files will move.
+It can't see a path put together at run time, or a caller outside the sources it reads.
 
 | Area | Answers for |
 |---|---|
