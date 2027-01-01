@@ -103,7 +103,17 @@ or see [how to declare a plugin](core/engine/cli/README.md#see-which-plugins-a-r
 | H1.7 | Ready | H1.6 | Prepare command support in `build/commands/`. Give the [runner](factory/run.py), [loader](factory/areas.py), [words](factory/words.py) and [call recorder](factory/calls.py) one implementation each and retain their old imports. Keep the adapters in place. | MAT and ma-r · Q301 · verify one table, one call record and unchanged help through Factory |
 | H1.8 | Waiting | H1.7 | Move only [factory/commands](factory/commands/) into the prepared `build/commands/`. Compare [both entry points](#one-name-for-each-build-module) before a default changes. | Unassigned · retain `python3 factory` and the standalone dispatcher |
 | H1.9 | Waiting | H1.8 | Move only [factory/deprecations](factory/deprecations/) to `build/checks/deprecations/`. Compare policy digests, findings and coverage on both sides of the move. | Unassigned · require exactly one rules folder and verify the next admission before closing H1 |
-| H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
+| H2 | Active | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | INK and in-r, `ink-q326`, take the queue, runs, clients, pairs and campaigns with H2.1 to H2.10 · landing, publication and observations get rows of their own from Q327 |
+| H2.1 | Ready | B1.3.3 | [Prepare the readers](#moving-agent-execution) for both places and move nothing. Name the `rules` folders of pairs and campaigns in the [table](build/libs/layout.py). Teach the restart lists, small copies, cycle rule, recording check, kept plans, viewer and area map. Let the [rehearsal](factory/services/rehearse_move.py) ask about each of them. | INK and in-r · `ink-q326`, delivery 2 · done when a trial of H2.3 to H2.9 in a row passes the extended rehearsal and today's lists and digests stay the same |
+| H2.2 | Waiting | H2.1 | Name the full package in the imports between the modules of pairs and campaigns, and take the checkout from `factory.ROOT` instead of counting folders. Files that are started by path keep their own start. Behavior stays the same. | INK and in-r · 475 relative imports · land it by itself, because it touches many files of other pairs |
+| H2.3 | Waiting | H2.1, H1.9, C2, A2 | Move only [factory/clients](factory/clients/) to `build/orchestration/clients/`, with its provider declarations and their paths in the [catalog](.itl/plugins.toml). | INK and in-r · [limits](#moving-agent-execution) · start a turn, a compaction and a plan kept from before the move with stand-ins |
+| H2.4 | Waiting | H2.3 | Move only the queue's files of [factory/briefs](factory/briefs/) to `build/orchestration/queue/`, with the queue's schema and the viewer's kept cases. | INK and in-r · [limits](#moving-agent-execution) · hand over a `next` in a made-up checkout and read a queue saved before the move |
+| H2.5 | Waiting | H2.4 | Move only the files of a run to `build/orchestration/runs/`. Queue and runs import each other, so the old names must work in both directions between H2.4 and H2.5. | INK and in-r · [limits](#moving-agent-execution) · run the loop with a stand-in through a cycle end, a stop and a restart |
+| H2.6 | Waiting | H2.2, H2.5 | Move only the pairs' files of [factory/rules](factory/rules/) to `build/orchestration/pairs/rules/`. | INK and in-r · [limits](#moving-agent-execution) · the queue and the job runner must still list all of them |
+| H2.7 | Waiting | H2.6 | Move only the campaigns' files of `factory/rules` to `build/orchestration/campaigns/rules/`. | INK and in-r · [limits](#moving-agent-execution) |
+| H2.8 | Waiting | H2.7 | Move only the pairs' files of [factory/services](factory/services/) to `build/orchestration/pairs/`. The installed dispatcher stays as it is. A new bundle needs the new path in [its own check](factory/services/dispatch_installation.py). | INK and in-r · [limits](#moving-agent-execution) · build a trial bundle and let it start · installing one is Filip's decision |
+| H2.9 | Waiting | H2.8 | Move only the campaigns' files of `factory/services` to `build/orchestration/campaigns/`. | INK and in-r · [limits](#moving-agent-execution) |
+| H2.10 | Waiting | H2.9 | Give the files beside these folders a row in the table, rehearse them and move them: the offline trial of a client, the dispatcher's bundle list, the contracts of pairs, and the evidence and rehearsal of campaigns. | INK and in-r · not rehearsed yet · the pages stay, because `CLAUDE.md` and the skills link to them |
 | R1 | Waiting | H2, M2, H1.1 | Account for the remaining callers of the folders that moved. Java callers and forwarders belong to the [Java plan](java-proof-restructure.md). Retire obsolete paths individually. Verify [historical references](#paths-with-continuing-obligations) after removing a forwarder and record any permanent compatibility routes. | Unassigned |
 
 ### Leave a usable handoff
@@ -334,6 +344,27 @@ The four command support files now have individual [destinations](build/libs/lay
   either place, and a commit that only moves a test doesn't count as an edit of it. Lint, guides and retirements read both places.
   On failure restore the preceding layout before retiring any route. Preserve the installed
   dual reader until the previous sources and imports have been verified again.
+
+#### Moving agent execution
+
+**H2.3 to H2.9** were tried one after the other in a disposable clone of `06f513034be9`. With the
+imports, the table, the area map and the small test copies prepared, each one passed the rehearsal, and the next one
+started from its result. Without that none of the split folders passed.
+
+**What a passing rehearsal still missed.** An old name that forwards helps an import only. H2.1 closes these gaps and adds them to the rehearsal.
+
+- **Restart lists.** 21 names exist in both `rules` and `services`, so the rules need a folder of their own. The table names only the
+  parents. The [queue](factory/briefs/brief_queue.py) and the [job runner](jobs/pipeline.py) then no longer notice a change in 31 files.
+- **Reading a file as text.** The [loop](llm-dlc/tools/feature-loop.sh) reads the cycle rule from its file and would get only the forward.
+  The [recording check](llm-dlc/tools/managed_recording.py) no longer finds the client.
+- **Starting a module.** `python3 -m OLD.NAME` of a plain forward does nothing and exits zero. A module that is started needs a forward that starts it.
+- **Files without a forward.** The queue's schema, the viewer's kept cases and the providers' declarations exist at one place only.
+- **Digests.** A [kept plan](factory/clients/harness_decision.py) pins its rule by path, and the viewer's reader digest covers named files.
+  Both must name the code and not its forward.
+
+**Order and way back.** One commit moves one folder. Undo the newest move first, by reverting its commit. The forwards go with it, and the
+programs that hand over after a landing do so again. Try the revert on the candidate before it lands. A run at work keeps
+the code of its own workspace.
 
 ### Projects
 

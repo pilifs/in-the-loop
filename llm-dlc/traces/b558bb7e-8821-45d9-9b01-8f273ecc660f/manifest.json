@@ -12,27 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T20:05:15.912Z",
-  "duration_seconds": 13857,
+  "ended": "2027-01-01T20:50:36.928Z",
+  "duration_seconds": 16578,
   "stats": {
-    "turns": 19,
-    "api_calls": 203,
-    "tool_calls": 244,
-    "tool_errors": 1,
-    "compactions": 1,
-    "peak_context_tokens": 565576,
+    "turns": 21,
+    "api_calls": 245,
+    "tool_calls": 311,
+    "tool_errors": 3,
+    "compactions": 2,
+    "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 462,
-      "output_tokens": 274416,
-      "cache_read_input_tokens": 65048031,
-      "cache_creation_input_tokens": 885336
+      "input_tokens": 554,
+      "output_tokens": 335643,
+      "cache_read_input_tokens": 81441305,
+      "cache_creation_input_tokens": 1260324
     }
   },
   "tools": {
-    "Bash": 236,
-    "SendMessage": 3,
-    "TaskStop": 2,
+    "Bash": 299,
+    "SendMessage": 4,
+    "TaskStop": 4,
     "Write": 2,
+    "Read": 1,
     "ToolSearch": 1
   },
   "files_touched": [
@@ -57,24 +58,38 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T20:05:15.912Z",
-      "turns": 4,
-      "api_calls": 77,
+      "ended": "2027-01-01T20:41:28.691Z",
+      "turns": 6,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 106495,
-        "cache_read_input_tokens": 19803034,
-        "cache_creation_input_tokens": 343018
+        "input_tokens": 252,
+        "output_tokens": 149461,
+        "cache_read_input_tokens": 34617988,
+        "cache_creation_input_tokens": 543374
       },
-      "peak_context_tokens": 365916
+      "peak_context_tokens": 566272
+    },
+    {
+      "index": 2,
+      "started": "2027-01-01T20:41:41.499Z",
+      "ended": "2027-01-01T20:50:36.928Z",
+      "turns": 0,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 18261,
+        "cache_read_input_tokens": 1578320,
+        "cache_creation_input_tokens": 174632
+      },
+      "peak_context_tokens": 196183
     }
   ],
   "log": {
-    "sha256": "1d2b5b719ec1e16b8c60a2c82a19a95cd748c101e0db179fc278ea422f87bc18",
-    "bytes": 2374355,
-    "lines": 2001,
+    "sha256": "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c",
+    "bytes": 3120916,
+    "lines": 2546,
     "gzip_bytes": null,
-    "cutId": "a62b941d77d2c1c4ac260b1267fe624a1eb3985d3d5bbb5797f0f82ba1cad581",
+    "cutId": "58d197f689d627446d95cb3accb49fe99257174e674a00da7e892f9be6b95dfa",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -223,6 +238,14 @@
       "summary": "Stop relying on a late stop of OpenCode in two tests",
       "body": "The watcher's full run saw a new test fail once and pass on the second try. It expected every late stop of an offline OpenCode worker to succeed, and about 1 of 100 gets lost (VF-NEW-lost-stop-of-an-offline-worker). A missed stop also takes 10 seconds longer, too long for such a test.\n\nThe test still checks that OpenCode's held turn works after a second, and then kills it. Pi is stopped late as before, without an exception. The test that leads an OpenCode conversation through its life had the same weakness, also before this round. It no longer stops a turn, and its name says so. Both name the finding.\n\nOnly tests and their records change. The same steps went as expected in 200 of 200 tries under load. The renamed test passes in quick run 778ad31939f542c586bca9d6c3a42a7d.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1d2b5b719ec1e16b8c60a2c82a19a95cd748c101e0db179fc278ea422f87bc18"
+    },
+    {
+      "change_id": "ystsuuoslkwpvpozmzlwmxzovvnpwupo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split the first part of H2 into ordered moves",
+      "body": "H2 moves the queue, runs, clients, pairs and campaigns to build/orchestration. This commit changes words only. It adds the rows H2.1 to H2.10 to the plan: first the readers, then the imports, then one move per folder, each with its way back.\n\nThe order was tried in a disposable clone of 06f513034be9. With imports, table, area map and small test copies prepared, seven moves in a row passed the rehearsal. The trial also found what a passing rehearsal misses: the queue and the job runner stop noticing 31 rule files, the loop reads a forward instead of the cycle rule, and starting a forwarded module with -m does nothing and exits zero. The plan lists these for H2.1.\n\nVerified with the guide links (no unresolved link) and the quick series against 06f513034be9 (4 targets and 294 replays passed, run a567f39585df452e89e5c328d1752913). Two slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c"
     }
   ],
   "logs": {
@@ -376,6 +399,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "cced388ac8617bf50ea7a70e85061302686a06b1f13d442b15d221f8a501971c": {
+      "url": null,
+      "bytes": 3120916,
+      "lines": 2546,
+      "gzip_bytes": null,
+      "cutId": "58d197f689d627446d95cb3accb49fe99257174e674a00da7e892f9be6b95dfa",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
