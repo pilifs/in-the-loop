@@ -115,6 +115,41 @@ ancestry, a current landing, or permission to act. For a manual comparison, foll
 
 Exit 3 means coverage is partial. Check the listed gaps and retry at a safe boundary. A moving journal gets one retry. Recheck writer evidence with `python3 factory change show REVISION`. A missing source cannot clear an earlier concern. If an owner disagrees or the desk is unavailable, disregard that suggestion and continue with the existing roster, manual checks and writer. No installation or rollback operation is needed.
 
+## Assign a stream to a pair
+
+For campaigns and ad hoc work, look at everything still open before each round.
+A design decision or a foundation that other pairs need can justify a separate round.
+Once the direction is clear, **bundle the remaining small items by stream, one pair per stream**.
+Before sending a small item alone, ask what prevents the pair from finishing the next related
+item in the same delivery. A separate plan row, commit or rehearsal is no reason to stop.
+
+1. **Group by outcome.** Keep the pair that knows the work where possible. Give it one short
+   assignment with the goal, ordered items, dependencies, required checks and where to stop.
+   Keep item IDs for tracking. Split where another owner, a required intermediate landing,
+   a separate permission or a change of direction intervenes. Keep independent work moving.
+2. **Prepare the next round while this one finishes.** The actions advisor resolves file
+   overlaps, agrees on landing order with the watcher and arranges authorized closes.
+   Schedule the next bundle as early as the permission allows. Use [landing conditions](#wait-for-a-landing-before-offering-a-notice)
+   where applicable. Check the current owners, review, landing and availability before the next start.
+3. **Bundle before freezing.** For a [standing list](#sign-a-standing-work-list), give the
+   bundle one queue number. Keep existing signed entries, sources and limits intact.
+   For personal approval put one message per pair in [one numbered group](#approve-a-numbered-group)
+   where possible. State the decisions plainly. Keep watcher requests and other direct
+   decisions under **Yours**. Group approval cannot settle those.
+
+For example, a single assignment can cover two folder moves.
+
+> Move the definition code first, then the intake code. Rehearse each move on its parent,
+> check that both import paths load the same module and keep each move in a separate commit.
+> Hand off the series together for one review and landing. Leave the live inbox where it is
+> until the user decides to switch.
+
+For an ad hoc command fix, include the related help text and stale examples in the same assignment.
+
+Use the [worker and reviewer procedure](../.claude/skills/pairs/pair.md#first-slice)
+for the whole delivery. Preserve frozen terms, holds and all required checks, including
+launcher kill checks. Only the authorized watcher can land the reviewed revision.
+
 ## Start a round
 
 For new assignments use the [quick-test decision table](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
@@ -404,6 +439,9 @@ After an empty eight-hour wait, start a single new one the same way.
 The wait itself gives no authority.
 
 ### Approve a numbered group
+
+First [bundle related work for each pair](#assign-a-stream-to-a-pair). Putting several
+single-item rounds in one approval still leaves a review and handoff for every round.
 
 An actions advisor in Claude submits a refresh with the installed `dispatch group FILE`.
 Use a private JSON file with a `windows` mapping from seat names to numeric window labels,
@@ -918,6 +956,7 @@ the person can approve an ordinary message without a category.
 
 ### Sign a standing work list
 
+Choose the [scope of each assignment](#assign-a-stream-to-a-pair) before numbering the list.
 The enrolled actions advisor can prepare a list with `dispatch list FILE`. Each queue
 number such as `Q24` appears once. Pages are local Markdown or text files under the
 reports folder, relative to the list file or absolute. Use team names for `pairs` or

@@ -9,37 +9,53 @@
     "version": null
   },
   "models": [
-    "gemini-4-carbon"
+    "gemini-4-carbon",
+    "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T22:13:30Z",
-  "duration_seconds": 50578,
+  "ended": "2027-01-01T17:45:38Z",
+  "duration_seconds": 466506,
   "stats": {
-    "turns": 3,
-    "api_calls": 835,
-    "tool_calls": 1162,
-    "tool_errors": 43,
-    "compactions": 7,
-    "peak_context_tokens": 511239,
+    "turns": 5,
+    "api_calls": 1126,
+    "tool_calls": 1626,
+    "tool_errors": 137,
+    "compactions": 10,
+    "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 5663629,
-      "output_tokens": 1527805,
-      "cache_read_input_tokens": 219958655,
+      "input_tokens": 10710373,
+      "output_tokens": 1881426,
+      "cache_read_input_tokens": 286329949,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 438,
-    "Read": 434,
-    "Edit": 133,
-    "Write": 77,
-    "update_steps": 47,
-    "manage_task": 32,
+    "Bash": 678,
+    "Read": 581,
+    "Edit": 165,
+    "Write": 84,
+    "update_steps": 67,
+    "manage_task": 50,
     "schedule": 1
   },
   "files_touched": [
+    "factory/briefs/queue_keeping.py",
+    "factory/briefs/upcoming_work.py",
+    "factory/commands/open_jobs.py",
+    "factory/operational/observe.py",
+    "factory/operational/test_open_jobs.py",
+    "jobs/README.md",
+    "jobs/pipeline.py",
+    "jobs/scheduling.py",
+    "jobs/test_scheduling.py",
+    "jobs/test_view.py",
     "lib/tests/paired_loops.rs",
     "lib/tests/replay_arrays.rs",
+    "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
+    "llm-dlc/regressions/strategies/priority-hold.json",
+    "llm-dlc/tools/test_queue_keeping.py",
+    "restructure.md",
+    "verification/README.md",
     "verification/experiments/lean-trial-kani/Cargo.toml",
     "verification/experiments/lean-trial-kani/README.md",
     "verification/experiments/lean-trial-kani/build.rs",
@@ -84,12 +100,15 @@
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-word-slice/tests/inspect.rs",
     "~/.cache/in-the-loop/paired-loops-q208/decide-5ea99516.txt",
     "~/.cache/in-the-loop/paired-loops-q208/decide-7930d52d.txt",
+    "~/.cache/in-the-loop/paired-loops-q208/decide-8312751f.txt",
     "~/.cache/in-the-loop/paired-loops-q208/decide-8605770a.txt",
     "~/.cache/in-the-loop/replay-arrays-q205/decide-0828731b.txt",
     "~/.cache/in-the-loop/reports/lc-2-q115-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q141-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q205-L-C-2.md",
-    "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md"
+    "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md"
   ],
   "context_windows": [
     {
@@ -193,24 +212,66 @@
     {
       "index": 7,
       "started": "2026-12-27T21:56:15Z",
-      "ended": "2026-12-27T22:13:30Z",
-      "turns": 0,
-      "api_calls": 34,
+      "ended": "2026-12-31T23:25:20Z",
+      "turns": 1,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 198824,
-        "output_tokens": 56065,
-        "cache_read_input_tokens": 3832936,
+        "input_tokens": 2937310,
+        "output_tokens": 75132,
+        "cache_read_input_tokens": 10222546,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178006
+      "peak_context_tokens": 226450
+    },
+    {
+      "index": 8,
+      "started": "2026-12-31T23:25:20Z",
+      "ended": "2027-01-01T15:12:15Z",
+      "turns": 1,
+      "api_calls": 87,
+      "usage": {
+        "input_tokens": 1159959,
+        "output_tokens": 136742,
+        "cache_read_input_tokens": 23773425,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511660
+    },
+    {
+      "index": 9,
+      "started": "2027-01-01T15:12:15Z",
+      "ended": "2027-01-01T17:31:39Z",
+      "turns": 0,
+      "api_calls": 126,
+      "usage": {
+        "input_tokens": 990113,
+        "output_tokens": 171603,
+        "cache_read_input_tokens": 33635672,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 500022
+    },
+    {
+      "index": 10,
+      "started": "2027-01-01T17:31:39Z",
+      "ended": "2027-01-01T17:45:38Z",
+      "turns": 0,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 158186,
+        "output_tokens": 26209,
+        "cache_read_input_tokens": 2572587,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 142934
     }
   ],
   "log": {
-    "sha256": "9aaf1922b8e9ffe527c992ab7018adc945c574841b1058ffecbc423b05d7e009",
-    "bytes": 9814827,
-    "lines": 2179,
+    "sha256": "5dede2049e4b0040c1f45b25f2f8cb6cd1db9a8609034cac0e0306350f3c691f",
+    "bytes": 13098868,
+    "lines": 2989,
     "gzip_bytes": null,
-    "cutId": "9245121235f4aac0b391cf31d0424cca4e2177039ffc37cef145a31590a64651",
+    "cutId": "aed25c95d82cba0b32bdefddf8b7b1a801b702f6601535d080d5fd8783638ca7",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -343,6 +404,14 @@
       "summary": "Test paired loop summary reuse against exhaustive JVM observations",
       "body": "Add lib/tests/paired_loops.rs alongside lib/tests/pairing.rs with six focused tool-tier paired-loop checks (< 7 s individually across debug and test-fast profiles) plus an explicit opt-in bounded local driver (Q208_EXTRA_SPEC / Q208_BOUNDED_DRIVER) and update lib/tests/costs.json additively. Verified per-test runtimes, fresh-JVM 10-row enumerations across 16-cell and >64-cell VF-164 unknown-content tables, unambiguous first-loop summary reuse attribution, disposable stale-state/shortcut/refutation/timeout controls, tier lints, borders, architecture, and 240 replays.",
       "log_sha256": "9aaf1922b8e9ffe527c992ab7018adc945c574841b1058ffecbc423b05d7e009"
+    },
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "5dede2049e4b0040c1f45b25f2f8cb6cd1db9a8609034cac0e0306350f3c691f"
     }
   ],
   "logs": {
@@ -478,6 +547,15 @@
       "lines": 2179,
       "gzip_bytes": null,
       "cutId": "9245121235f4aac0b391cf31d0424cca4e2177039ffc37cef145a31590a64651",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "5dede2049e4b0040c1f45b25f2f8cb6cd1db9a8609034cac0e0306350f3c691f": {
+      "url": null,
+      "bytes": 13098868,
+      "lines": 2989,
+      "gzip_bytes": null,
+      "cutId": "aed25c95d82cba0b32bdefddf8b7b1a801b702f6601535d080d5fd8783638ca7",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

@@ -1,0 +1,92 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like you to look into how we can operationalize one process enhancement. It has been very hard for us to complete a set of work (sometimes known as a \"campaign\", but could also be ad hoc) through ",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2027-01-01T17:41:38.503Z",
+  "ended": "2027-01-01T17:45:30.320Z",
+  "duration_seconds": 232,
+  "stats": {
+    "turns": 1,
+    "api_calls": 28,
+    "tool_calls": 52,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 109072,
+    "usage": {
+      "input_tokens": 99888,
+      "output_tokens": 7026,
+      "cache_read_input_tokens": 2193759,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 28,
+    "Bash": 22,
+    "apply_patch": 2
+  },
+  "files_touched": [
+    ".claude/skills/pairs/desk.md",
+    ".claude/skills/pairs/pair.md",
+    "CLAUDE.md",
+    "factory/pairs.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2027-01-01T17:41:38.503Z",
+      "ended": "2027-01-01T17:45:30.320Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 99888,
+        "output_tokens": 7026,
+        "cache_read_input_tokens": 2193759,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 109072
+    }
+  ],
+  "log": {
+    "sha256": "5eaa4727e6e67921f3d452cd3bb260eaba8d694325b5ed1276008302ee513b3e",
+    "bytes": 814417,
+    "lines": 215,
+    "gzip_bytes": null,
+    "cutId": "9685989e0afc3c33bf9588acb108b2513f0790f39b66a08e7d16dc5a0ea56db0",
+    "generation": 1,
+    "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "oytrlyttpttorrtwuyxxvpmzowqqoosq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bundle small Pairs assignments by stream as the design settles",
+      "body": "Grouping approvals alone still makes a pair hand off and review each plan row separately. Have the desk group related steps before numbering the work and prepare the next assignments during review. Apply the same rule to campaigns and ad hoc work.\n\nKeep each required check and any separate recovery commits. Review one delivery against its original base, pursue concrete faults and leave optional refinements for later. Existing approvals, holds and integration rules remain in force.\n\nChecked the shared instructions for all three clients, followed the two folder moves and separate inbox decision, and scanned 267 guides. Run 792d88e94f0d49e0afc1f16444126ce0 passed 17 changed targets with 344 tests executed, 2 skipped and all 287 selected replays matching. The slower suite was not run.\n\n- Escapes none",
+      "log_sha256": "5eaa4727e6e67921f3d452cd3bb260eaba8d694325b5ed1276008302ee513b3e"
+    }
+  ],
+  "logs": {
+    "5eaa4727e6e67921f3d452cd3bb260eaba8d694325b5ed1276008302ee513b3e": {
+      "url": null,
+      "bytes": 814417,
+      "lines": 215,
+      "gzip_bytes": null,
+      "cutId": "9685989e0afc3c33bf9588acb108b2513f0790f39b66a08e7d16dc5a0ea56db0",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
