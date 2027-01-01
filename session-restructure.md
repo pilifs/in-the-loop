@@ -25,7 +25,7 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 
 | ID | State and owner | Depends on | Exit check |
 | --- | --- | --- | --- |
-| S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](factory/clients/session_tools.py), [common comparison](engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up checks](#rechecking-the-first-comparison). Verify admission next. |
+| S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](factory/clients/session_tools.py), [common comparison](engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up](#rechecking-the-first-comparison) `0da64f40d1fe`. Verify admission next. |
 | S2 · Thread lineage | Ready · open | S1 interface | Reconcile one parent, a helper and a fork with copied calls. Keep the original positions. Attribute each new action once, including after resume. Refuse an uncertain boundary. |
 | S3 · Antigravity | Ready · open | S1 interface | Read an invented, consistent database snapshot with stable tool IDs. Omit a middle step from its JSONL companion and reverse two results. Report the gap without pairing by order. |
 | S4 · Responses and usage | Waiting · open | S2, S3 | Count each Claude message once across blocks. Keep Codex running totals separate from per-response usage. Show a missing count, a real zero, an interrupted response and two effects of one call. Compare with [turn accounting](engine/python/turns.md). |
@@ -111,8 +111,8 @@ the checkout, define the compatibility cases and register the interface and prov
 The [tests](factory/test_session_tools.py) and [four synthetic cases](replays/session-tools/) exercise
 the following review findings. Repeating each small comparison with the original modules at
 `744ebb842133` reproduced all eight. The first six changed at `3bf33fb25b12` (run
-`ae37a345d42940d1892a5f7b23123004`). All sixteen focused tests passed after the follow-up in
-`2438b058f6c542498ad8736a3c80553b`.
+`ae37a345d42940d1892a5f7b23123004`). Run `fc1dc477aa234ddabfe9e41a67a760a7` checked the series through
+`0da64f40d1fe`. All sixteen session tests passed on the first attempt and all eight guards matched.
 
 | Original observation | Check to retain |
 | --- | --- |
