@@ -13,7 +13,7 @@ See turns.md.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
@@ -82,7 +82,7 @@ KINDS = {
     # Before anything is started. A request that is tried again keeps its `turn` and gets a new `attempt`.
     "TurnReserved": ({"turn": _word, "client": _word, "session": _word, "number": _count, "observes": _facets},
                      {"model": _word, "effort": _word, "resumes": _word, "prompt": _digest}),
-    # The client's process is there. From now on the request may have arrived.
+    # The client's process is there, and the request may have arrived. Without this nobody knows, until it is settled.
     "TurnLaunched": ({}, {}),
     # The client named its conversation.
     "ConversationBound": ({"conversation": _word, "resumed": _flag}, {}),
@@ -179,25 +179,24 @@ def explain(rows: Iterable[dict], *, gaps: Iterable[dict] = ()) -> dict:
             attempt = attempts.get((source, named[1])) if named else None
             if attempt:
                 attempt["partial"] = True
-            gaps.append({"event": ident if _matches(_ID)(ident) else None,
+            gaps.append({"event": ident if _matches(_ID)(ident) else None, "client": attempt and attempt["client"],
                          "attempt": attempt and attempt["attempt"], "why": why})
         elif ident in seen:  # the same event once more changes nothing
             if seen[ident] != said:
-                gaps.append({"event": ident, "attempt": item["data"]["attempt"], "why": "another event has this ID"})
+                gaps.append({"event": ident, "client": source.removeprefix(SOURCE), "attempt": item["data"]["attempt"],
+                             "why": "another event has this ID"})
         else:
             seen[ident] = said
-            gaps += [{"event": ident, "attempt": item["data"]["attempt"], "why": why}
-                     for why in _take(attempts, source, item)]
+            gaps += [{"event": ident, "client": source.removeprefix(SOURCE), "attempt": item["data"]["attempt"],
+                      "why": why} for why in _take(attempts, source, item)]
     found = list(attempts.values())
     _ends(found)
     conversations = _conversations(found, gaps)
     for attempt in found:
         for name in [name for name in attempt if name.startswith("_")]:
             del attempt[name]
-    # An attempt that no conversation accounts for leaves the sums open.
-    placed = bool(found) and all(a["conversation"] or a["resumes"] or not a["launched"] for a in found)
     return {"schema": SCHEMA, "attempts": found, "conversations": conversations,
-            **{name: _total([c[name] for c in conversations], placed) for name in ("used", "cost")}, "gaps": gaps}
+            **{name: _total(name, [c[name] for c in conversations]) for name in ("used", "cost")}, "gaps": gaps}
 
 
 def _unusable(item, source):
@@ -321,12 +320,14 @@ def _conversations(attempts, gaps):
     """Count each conversation once, over all attempts that worked in it."""
     order = {}
     for attempt in attempts:
-        # One that was sent into a conversation and never heard of again may have worked in it.
-        if attempt["launched"] and (place := attempt["conversation"] or attempt["resumes"]):
-            order.setdefault((attempt["client"], place), []).append(attempt)
+        # Only one that is known not to have started used nothing. Any other may have worked in the conversation that it
+        # was sent into. Without a conversation it stands alone.
+        if attempt["outcome"] != "not-started":
+            place = attempt["conversation"] or attempt["resumes"]
+            order.setdefault((attempt["client"], place, None if place else attempt["attempt"]), []).append(attempt)
     return [{"client": client, "conversation": place, "attempts": [a["attempt"] for a in members],
              **{name: _measure(name, place, members, gaps) for name in ("used", "cost")}}
-            for (client, place), members in order.items()]
+            for (client, place, _), members in order.items()]
 
 
 def _measure(name, place, members, gaps):
@@ -342,7 +343,8 @@ def _measure(name, place, members, gaps):
     basis = bases.pop() if len(bases) == 1 else "estimate" if bases else None
     scopes = {scope for _, scope, *_ in reports}
     fresh = members[0]["resumed"] is False
-    whole = bool(reports) and not any(a["partial"] for a in members) and reports[-1][0] is members[-1]
+    settled = [a["outcome"] not in (None, "unknown") and not a["partial"] for a in members]
+    whole = bool(reports) and reports[-1][0] is members[-1] and settled[-1]  # a later count covers an earlier gap
     if scopes == {"conversation"}:
         before, place_of, start = ({} if fresh else None), {a["attempt"]: i for i, a in enumerate(members)}, 0
         for attempt, _, values, its in reports:
@@ -350,7 +352,8 @@ def _measure(name, place, members, gaps):
             share = {} if before is None else {k: n - before.get(k, 0) for k, n in values.items()
                                                if k in before or (fresh and start == 0)}
             if any(n < 0 for n in share.values()):
-                gaps.append({"attempt": attempt["attempt"], "why": f"the running count of its conversation fell ({name})"})
+                gaps.append({"client": attempt["client"], "attempt": attempt["attempt"],
+                             "why": f"the running count of its conversation fell ({name})"})
                 return _shown(name, {}, None, complete=False)
             attempt[name] = _shown(name, share, its, covers=[a["attempt"] for a in members[start:end]])
             before, start = values, end
@@ -359,10 +362,11 @@ def _measure(name, place, members, gaps):
         if scope == "attempt":
             attempt[name] = _shown(name, values, its, covers=[attempt["attempt"]])
     if len(scopes) > 1:
-        gaps.append({"conversation": place, "why": f"its attempts count in two ways, so their sum is unknown ({name})"})
+        gaps.append({"client": members[0]["client"], "conversation": place,
+                     "why": f"its attempts count in two ways, so their sum is unknown ({name})"})
         return _shown(name, {}, None, complete=False)
     return _shown(name, _added([values for _, _, values, _ in reports]), basis,
-                  complete=whole and fresh and len(reports) == len(members))
+                  complete=whole and fresh and all(settled) and len(reports) == len(members))
 
 
 def _added(parts):
@@ -378,10 +382,10 @@ def _shown(name, values, basis, **more):
             **more}
 
 
-def _total(parts, placed):
-    """The sum over all conversations. Without one that is complete it is what is known so far."""
-    complete = placed and all(p["complete"] for p in parts)
-    if any("usd" in p for p in parts):
+def _total(name, parts):
+    """The sum over all conversations. If one of them is open, it is what is known so far."""
+    complete = bool(parts) and all(p["complete"] for p in parts)
+    if name == "cost":
         known = [p for p in parts if p["usd"] is not None]
         bases = {p["basis"] for p in known}
         return _shown("cost", _added([{"usd": Decimal(p["usd"])} for p in known]),
@@ -403,7 +407,7 @@ def describe(report: dict) -> str:
     def least(value, words):
         return words if value["complete"] or words == "unknown" else "at least " + words
 
-    out, number = [], {a["attempt"]: a["number"] for a in report["attempts"]}
+    out, number = [], {(a["client"], a["attempt"]): a["number"] for a in report["attempts"]}
     for a in report["attempts"]:
         end = {"confirmed": a["outcome"], "missed": "nobody saw its end", "open": "no confirmed end",
                "interrupted": "no confirmed end, and another attempt followed"}[a["end"]]
@@ -411,8 +415,9 @@ def describe(report: dict) -> str:
                    + (" after a request to stop" if a["cancelRequested"] else ""))
         if a["end"] != "confirmed":
             out.append(f"  last sign    {a['last']['kind']}" + (f" at {a['last']['at']}" if a["last"]["at"] else ""))
-        place = f"{a['conversation']} · {'resumed' if a['resumed'] else 'new'}" if a["conversation"] else "never named"
-        out.append(f"  conversation {place if a['launched'] else 'none, because nothing was launched'}")
+        place = (f"{a['conversation']} · {'resumed' if a['resumed'] else 'new'}" if a["conversation"] else
+                 "never named" if a["launched"] else "none, and nothing says that it was launched")
+        out.append(f"  conversation {place}")
         for tool in a["tools"] or ():
             state = tool["outcome"] or ("not observed" if "tool-outcomes" in a["notObserved"] else "no end seen")
             out.append(f"  tool {tool['call']:<7} {tool['tool']} · {state}"
@@ -420,7 +425,7 @@ def describe(report: dict) -> str:
         for name, show in (("used", tokens), ("cost", cost)):
             if a["launched"] and name not in a["notObserved"] and (name != "used" or "usage" not in a["notObserved"]):
                 value = a[name]
-                others = [str(number[c]) for c in value["covers"] if c != a["attempt"]] if value else []
+                others = [str(number[a["client"], c]) for c in value["covers"] if c != a["attempt"]] if value else []
                 out.append(f"  {name:<12} " + (show(value) if value else "not reported")
                            + (f" · together with attempt {', '.join(others)}" if others else ""))
         if a["notObserved"]:
@@ -428,11 +433,13 @@ def describe(report: dict) -> str:
         if a["partial"]:
             out.append("  partial      some of its events are missing or unusable")
     for c in report["conversations"]:
-        out.append(f"{c['client']} conversation {c['conversation']} · {least(c['used'], tokens(c['used']))} · "
+        out.append(f"{c['client']} conversation {c['conversation'] or 'without a name'} · {least(c['used'], tokens(c['used']))} · "
                    f"{least(c['cost'], cost(c['cost']))}")
     for gap in report["gaps"]:
-        where = [f"{k} {number.get(v, v) if k == 'attempt' else v}" for k, v in gap.items() if k != "why" and v is not None]
-        out.append(" · ".join(["gap", *where, gap["why"]]))
+        named = {**gap, "attempt": number.get((gap.get("client"), gap.get("attempt")), gap.get("attempt"))}
+        where = " ".join(f"{named[k]}" if k == "client" else f"{k} {named[k]}"
+                         for k in ("client", "attempt", "conversation", "line", "event") if named.get(k) is not None)
+        out.append(" · ".join(filter(None, ["gap", where, gap["why"]])))
     return "\n".join(out) or "No events of agent turns."
 
 

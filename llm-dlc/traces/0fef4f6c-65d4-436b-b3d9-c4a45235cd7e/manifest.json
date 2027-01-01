@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T00:18:45.474Z",
-  "duration_seconds": 750119,
+  "ended": "2027-01-01T00:21:10.051Z",
+  "duration_seconds": 750264,
   "stats": {
     "turns": 128,
-    "api_calls": 2543,
-    "tool_calls": 3333,
+    "api_calls": 2549,
+    "tool_calls": 3339,
     "tool_errors": 49,
     "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5372,
-      "output_tokens": 4259211,
-      "cache_read_input_tokens": 816220694,
-      "cache_creation_input_tokens": 14970944
+      "input_tokens": 5384,
+      "output_tokens": 4272554,
+      "cache_read_input_tokens": 817699113,
+      "cache_creation_input_tokens": 14989952
     }
   },
   "tools": {
-    "Bash": 3271,
+    "Bash": 3277,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -444,24 +444,24 @@
     {
       "index": 28,
       "started": "2027-01-01T00:10:49.590Z",
-      "ended": "2027-01-01T00:18:45.474Z",
+      "ended": "2027-01-01T00:21:10.051Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 54582,
-        "cache_read_input_tokens": 2821426,
-        "cache_creation_input_tokens": 215946
+        "input_tokens": 42,
+        "output_tokens": 67925,
+        "cache_read_input_tokens": 4299845,
+        "cache_creation_input_tokens": 234954
       },
-      "peak_context_tokens": 237497
+      "peak_context_tokens": 256505
     }
   ],
   "log": {
-    "sha256": "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274",
-    "bytes": 31717946,
-    "lines": 26606,
+    "sha256": "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de",
+    "bytes": 31776212,
+    "lines": 26658,
     "gzip_bytes": null,
-    "cutId": "b406cb11537aa1be16ca2be73d3f17e6ca4e449795770c6a468fa8ce840111e3",
+    "cutId": "d553fcad5350a1456ca731ed13c1c5cabefcc205429b2496a5bd863d96303f5b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2330,6 +2330,14 @@
       "summary": "Define agent turn events and one reader for any client",
       "body": "A program that reads only ITL could not say which attempt of an agent ran, what it used and what nobody saw, because usage, compaction and a missed end had no event and each client has a stream of its own. engine/python/itl_turns.py now defines versioned events from the reservation of an attempt to its settlement, and explains them with Python alone. It counts a conversation once after a resume, names every attempt that shares a count, keeps missing apart from zero and the last sign apart from a confirmed end, and turns unusable or missing events into gaps.\n\nitl python --turns exports the file. factory/clients/turn_events.py makes the events from kept streams of Codex and Antigravity. The launcher doesn't use it, and its output and records are unchanged. Recording from a launch is the new plan row P4.2.\n\nVerified with 26 quick tests, 2 replays, the export test against a debug build, 26 broken versions of the rules that the tests notice, a throwaway journal and the two stand-ins. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274"
+    },
+    {
+      "change_id": "qlxymnnrpnltqmqytolrsqqrqpvrxtkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call a sum of agent turns complete only after a confirmed end",
+      "body": "The review of the first version found sums that looked complete although the last attempt was still open, or was reserved and nobody knew if it had been launched. An attempt without a named conversation lost its own count, an empty report gave the cost the wrong shape, and a gap didn't say which client it was about. The decoder took a step or result as its own although its two conversation IDs differed.\n\nThe reader now treats only an attempt that is known not to have started as unused. The decoder compares every conversation ID in an event, and an ID around a result binds nothing by itself, as in the launcher.\n\nVerified with 30 quick tests and with broken versions of the rules, each of which a test notices. The quick series follows on the final revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de"
     }
   ],
   "logs": {
@@ -4103,6 +4111,15 @@
       "lines": 26606,
       "gzip_bytes": null,
       "cutId": "b406cb11537aa1be16ca2be73d3f17e6ca4e449795770c6a468fa8ce840111e3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "20a4831684bc9416e1318e5cfded466d7ec46fd21f226c3c9f0b3187455225de": {
+      "url": null,
+      "bytes": 31776212,
+      "lines": 26658,
+      "gzip_bytes": null,
+      "cutId": "d553fcad5350a1456ca731ed13c1c5cabefcc205429b2496a5bd863d96303f5b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

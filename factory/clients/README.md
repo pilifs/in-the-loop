@@ -68,8 +68,8 @@ print(itl_turns.describe(itl_turns.explain(rows)))
 - **`given`** is the record beside the stream (`.given.json`). **`end`** is the exit status and the `subtype` of the
   launcher's result, `MISSED` if the miss was recorded, or nothing if no end is known.
 - **It reads and writes nothing else.** No loop uses it, and the launcher records and prints what it did before.
-- **Codex doesn't stream a compaction**, so its attempts say that none was looked for. Antigravity doesn't say how much
-  it wrote into a cache.
+- **Codex doesn't stream a compaction**, so its attempts say that none was looked for. Antigravity's count of
+  what it wrote into a cache is left out, because nobody has confirmed what it covers.
 - **A lost turn's tokens** are in the next count of its conversation. The launcher gives them to the next turn alone,
   and the reader names both.
 

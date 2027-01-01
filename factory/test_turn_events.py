@@ -62,12 +62,26 @@ class Decoding(unittest.TestCase):
     def test_another_conversation_adds_nothing(self):
         for client, events in (
                 ("codex", (started(OTHER), item("started", "1"), {"type": "turn.completed", "usage": {"output_tokens": 9}})),
-                ("agy", ({**INIT, "conversation_id": OTHER}, step(1, "ACTIVE", conversation=OTHER),
+                ("agy", ({**INIT, "conversation_id": OTHER}, step(1, "ACTIVE", conversation=OTHER), step(1, "ACTIVE", conversation=None),
                          {"event": "result", "result": {"conversation_id": OTHER, "usage": {"output_tokens": 9}}})),
                 ("agy", ({"event": "result", "result": {"conversation_id": OTHER, "usage": {"output_tokens": 9}}},))):
             found, rows, _ = read(client, *events, resumed=THREAD, end=(1, "error_mismatched_thread"))
             self.assertEqual((found["conversation"], found["resumes"], found["tools"], found["used"]), (None, THREAD, [], None))
             self.assertEqual((found["outcome"], found["basis"], len(rows)), ("mismatched", "host", 3))
+
+    def test_two_conversations_in_one_event_are_told_apart(self):
+        result = {"event": "result", "result": {"conversation_id": OTHER, "usage": {"output_tokens": 9}}, "conversation_id": THREAD}
+        found, _, _ = read("agy", INIT, {**step(1, "ACTIVE", conversation=OTHER), "conversation_id": THREAD}, step(2, "ACTIVE"), result)
+        self.assertEqual((found["conversation"], [t["call"] for t in found["tools"]], found["used"]), (THREAD, ["1"], None))
+        # The result itself names the conversation. Its envelope alone binds nothing, and then the count may hold more turns.
+        for body, bound, share in ((dict(conversation_id=THREAD), THREAD, {"output": 9}), ({}, None, {})):
+            found, _, report = read("agy", {"event": "result", "conversation_id": THREAD, "result": {**body, "usage": {"output_tokens": 9}}})
+            self.assertEqual((found["conversation"], found["used"]["tokens"]), (bound, share))
+            self.assertEqual(report["conversations"][0]["used"]["tokens"], {"output": 9})
+
+    def test_a_call_ends_under_its_own_name(self):
+        found, _, _ = read("agy", INIT, step(1, "ACTIVE", "new_tool"), step(1, "DONE", "another_tool"))
+        self.assertEqual([(t["started"], t["outcome"]) for t in found["tools"]], [(True, None), (False, "completed")])
 
     def test_a_tool_without_a_name_here_still_ran(self):
         found, _, _ = read("agy", INIT, step(1, "ACTIVE", "new_tool"), step(1, "CANCELED", "new_tool"), step(2, "DONE", "new_tool"))

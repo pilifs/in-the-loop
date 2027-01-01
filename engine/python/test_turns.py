@@ -118,6 +118,8 @@ class Counting(unittest.TestCase):
             return explain(attempt("a", bound(), used("attempt", input=5), DONE) + attempt("b", bound(True), *middle, number=2)
                            + attempt("c", bound(True), used("attempt", input=7), DONE, number=3))["used"]
         self.assertEqual((total()["tokens"], total()["complete"]), ({"input": 12}, False))
+        self.assertFalse(total(DONE)["complete"])
+        self.assertFalse(total(used("attempt", input=1))["complete"])
         whole = total(used("attempt", input=1), DONE)
         self.assertEqual((whole["tokens"], whole["complete"]), ({"input": 13}, True))
         # Attempts from before the trace may have used something as well.
@@ -139,12 +141,44 @@ class Counting(unittest.TestCase):
             report = explain(attempt("a", bound(), used(input=5), DONE) + attempt("b", bound(True), second, DONE, number=2))
             self.assertEqual((report["used"]["tokens"], report["used"]["complete"], why(report)), ({}, False, [reason]))
 
+    def test_a_sum_is_complete_only_after_a_confirmed_end(self):
+        lost = ("TurnSettled", dict(outcome="unknown", basis="reconciled"))
+        for events, complete in (((DONE,), True), ((), False), ((lost,), False)):
+            for scope in ("conversation", "attempt"):
+                total = explain(attempt("a", bound(), used(scope, input=5), *events))["used"]
+                self.assertEqual((total["tokens"], total["complete"]), ({"input": 5}, complete))
+        silent = explain(attempt("a", bound(), used(input=5), DONE) + attempt("b", bound(True), DONE, number=2))["used"]
+        self.assertEqual((silent["tokens"], silent["complete"]), ({"input": 5}, False))
+        # The trace may end before the launch was written down.
+        self.assertFalse(explain(attempt("a", bound(), used(input=5), DONE) + attempt("b", number=2, launched=False))["used"]["complete"])
+        for rows in ([], attempt("a", launched=False)):
+            report = explain(rows)
+            self.assertEqual(report["cost"], {"usd": None, "basis": None, "complete": False})
+            self.assertEqual((report["used"]["tokens"], report["used"]["complete"]), ({}, False))
+
+    def test_a_count_from_an_attempt_that_named_no_conversation_is_kept(self):
+        report = explain(attempt("a", used("attempt", input=5), DONE) + attempt("b", bound(), used(input=7), DONE, number=2))
+        self.assertEqual(report["attempts"][0]["used"]["tokens"], {"input": 5})
+        self.assertEqual((report["used"]["tokens"], report["used"]["complete"]), ({"input": 12}, False))
+        apart = explain(attempt("a", used(input=5), DONE) + attempt("b", used(input=3), DONE, number=2))
+        self.assertEqual((apart["used"]["tokens"], [c["conversation"] for c in apart["conversations"]], apart["gaps"]),
+                         ({"input": 8}, [None, None], []))
+
+    def test_two_clients_may_use_the_same_names(self):
+        rows = [row(client, "a", 0, "TurnReserved", turn="t", client=client, session="s", number=n, observes=ALL)
+                for client, n in (("one", 1), ("two", 2))]
+        report = explain([*rows, row("one", "a", 2, "TurnLaunched")])
+        self.assertEqual([(gap["client"], gap["attempt"]) for gap in report["gaps"]], [("one", "a")])
+        self.assertIn("\ngap · one attempt 1 event ", describe(report))
+
     def test_an_attempt_that_named_no_conversation_leaves_the_sum_open(self):
         known = attempt("a", bound(), used(input=5), DONE)
         self.assertTrue(explain(known)["used"]["complete"])
         self.assertFalse(explain(known + attempt("b", number=2))["used"]["complete"])
         # One that was sent into the conversation may have worked there.
         self.assertFalse(explain(known + attempt("b", number=2, resumes="c"))["used"]["complete"])
+        later = attempt("d", bound(True), used(input=9), DONE, number=3)
+        self.assertEqual(explain(known + attempt("b", number=2, resumes="c") + later)["attempts"][2]["used"]["covers"], ["b", "d"])
         unsent = attempt("b", ("TurnSettled", dict(outcome="not-started", basis="host")), number=2, resumes="c", launched=False)
         self.assertTrue(explain(known + unsent)["used"]["complete"])
 
@@ -172,6 +206,8 @@ class Endings(unittest.TestCase):
         report = explain(rows[:3] + rows[4:])
         self.assertEqual(why(report), ["events of its attempt are missing before it"])
         self.assertEqual((report["attempts"][0]["partial"], report["used"]["complete"]), (True, False))
+        later = attempt("b", bound(True), used(input=9), DONE, number=2)  # its count holds what was lost
+        self.assertTrue(explain(rows[:3] + rows[4:] + later)["used"]["complete"])
         self.assertEqual(set(why(explain(rows[1:]))), {"its attempt has no reservation here"})
         self.assertIn("it comes after a later event of its attempt", why(explain([*rows[:2], rows[3], rows[2]])))
 

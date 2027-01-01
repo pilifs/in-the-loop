@@ -41,7 +41,8 @@ class Trace:
             raise ValueError(f"no decoder for the stream of {client}")
         self.client, self.attempt, self.resumed = client, attempt, given.get("resumed")
         self.rows: list[dict] = []
-        self.conversation = None
+        self.conversation = None  # bound by the client's own word
+        self.named = self.resumed  # the one that this turn belongs to, as far as anything said so
         self.messages = self.calls = 0
         self.open: dict[tuple, tuple[str, str] | None] = {}
         self.closed = False  # the client has said how its turn ended
@@ -80,14 +81,18 @@ class Trace:
     def missed(self) -> None:
         self.add("TurnSettled", outcome="unknown", basis="reconciled")
 
+    def _ours(self, *conversations) -> bool:
+        """Whether all these names, as far as they are there, are the one conversation of this turn."""
+        for conversation in filter(None, conversations):
+            if conversation != (self.named or conversation):
+                return False
+            self.named = conversation
+        return True
+
     def _bind(self, conversation) -> None:
-        if not isinstance(conversation, str) or conversation == self.conversation:
-            return
-        if (self.conversation or self.resumed) not in (None, conversation):  # the launcher stops such a turn
-            self.strange = True
-            return
-        self.add("ConversationBound", conversation=conversation, resumed=self.resumed is not None)
-        self.conversation = conversation
+        if conversation and conversation != self.conversation:
+            self.add("ConversationBound", conversation=conversation, resumed=self.resumed is not None)
+            self.conversation = conversation
 
     def _spoke(self) -> None:
         self.messages += 1
@@ -120,7 +125,9 @@ class Trace:
     def _codex(self, event: dict) -> None:
         kind, item = event.get("type"), event.get("item")
         if kind == "thread.started":
-            self._bind(event.get("thread_id"))
+            self.strange = not self._ours(event.get("thread_id"))  # the launcher stops such a turn
+            if not self.strange:
+                self._bind(event.get("thread_id"))
         elif kind in ("item.started", "item.completed") and isinstance(item, dict):
             what, ident = item.get("type"), item.get("id")
             if what in client_events.TOOLS:
@@ -139,18 +146,22 @@ class Trace:
         body = event.get(kind) if kind in ("init", "step_update", "result") else None
         if not isinstance(body, dict):
             body = {}
-        named = event.get("conversation_id") or body.get("conversation_id")
-        if kind in ("init", "result"):
-            self._bind(named)
-        if self.strange:
+        envelope, inner = event.get("conversation_id"), body.get("conversation_id")
+        if not self._ours(envelope, inner):
+            # A step of another conversation isn't ours. A turn that begins or ends as another one is none that we know.
+            self.strange = kind != "step_update"
             return
-        if kind == "result":
-            # It gives no count of what it wrote into a cache.
+        if kind == "init":
+            self._bind(envelope or inner)
+        elif kind == "result":
+            self._bind(inner)  # its envelope alone binds nothing (agy_client._read_agy_stream)
+            # Nobody has confirmed that its count of cache writes runs on like the others, so that one is left out.
             self._used(body.get("usage"), fresh="input_tokens", cache_read="cache_read_tokens", output="output_tokens",
                        reasoning="thinking_tokens")
-        elif kind == "step_update" and named in (None, self.conversation):  # another conversation's step isn't ours
-            what, index = body.get("step_type"), body.get("step_index")
-            handle = (what, index) if type(index) is int else None
+        elif kind == "step_update":
+            what, index, info = body.get("step_type"), body.get("step_index"), body.get("tool_info")
+            tool = body.get("tool_name") or (info.get("name") if isinstance(info, dict) else None)
+            handle = (str(tool), index) if type(index) is int else None
             if step := client_events.agy_step(body):
                 name, state, outcome = step
                 self._tool(client_events.AGY_TOOLS[name], handle, state == "ACTIVE", outcome)
