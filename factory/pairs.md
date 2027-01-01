@@ -326,6 +326,41 @@ list of seats, clients and session IDs. The ordinary build includes no such list
 always identifies its own signer. Neither the source tree nor a configured rehearsal directory
 selects the installation.
 
+### Compact an idle conversation
+
+From your own foreground terminal, use the installed dispatcher and the exact
+Pairs seat. Check the route first. Once you have verified that the client is
+idle at an empty prompt with no queued work, send the request once.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch compact Birch-W --dry-run
+/usr/local/lib/itl-pairs/dispatch compact Birch-W --idle
+```
+
+`--idle` is your confirmation. Keep the client free of other input until
+it finishes. A completed workstream or a mailbox stop alone cannot establish
+that the client is idle. No report, close, wait or timer triggers compaction.
+The last confirmed close still identifies an editor while the same session
+owns the seat. Reassignment, a workspace move or stopping dispatch during
+the check invalidates the request.
+
+* For a dedicated Claude Code, Antigravity or Codex client on the current
+  tmux server, dispatch matches the session against the foreground process.
+  It checks the cursor row for an empty prompt, types only `/compact` and
+  checks for that exact command before sending Enter. It keeps no screen
+  text. An unfamiliar prompt, multiple open conversations in one terminal
+  or an ambiguous match can prevent delivery.
+* For a Codex thread without a dedicated match, dispatch asks the running
+  local Codex daemon for that thread's status. Only an exact idle match can
+  receive `thread/compact/start`. Dispatch never resumes or launches a client.
+
+A successful submission still needs a completion check in the client.
+If interrupted or unconfirmed, inspect the conversation and any partial
+input before doing anything else. Never retry an uncertain request.
+Compaction has no mailbox, assignment, approval or acknowledgment effect.
+Ordinary messages, standing work and blanket permission cannot invoke it.
+Follow the [usual return checks](mailbox.md#participant-procedure) after compaction.
+
 ### Submit a final draft
 
 The active Claude actions advisor can work from the integration checkout without an editor
@@ -420,7 +455,7 @@ Here is the shape of a refresh. Replace the deadline before using it.
     "sections": [{"members": ["Birch-W", "Birch-R"], "text": "Describe its color."}],
     "expires": "2026-12-26T18:00:00Z"
   }],
-  "yours": ["Compact window 8."]
+  "yours": ["Check Birch-W for idle compaction."]
 }
 ```
 

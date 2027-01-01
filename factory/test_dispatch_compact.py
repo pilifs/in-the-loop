@@ -1,0 +1,219 @@
+"""Disposable clients and an in-memory Pairs journal. No input to a working terminal."""
+from contextlib import chdir
+import base64
+import hashlib
+import io
+import json
+import socket
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from child_processes import until
+from cost_tier import cost
+from factory.base.problem import Problem
+from factory.services import dispatch_compact as control, dispatch_codex as codex, dispatch_pane as pane
+from factory.services import dispatch_groups, pair_dispatch
+from factory.services.dispatch_files import Vault
+from factory.test_dispatch_groups import DispatchFixture, packet
+
+
+class Control(DispatchFixture, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        self.d.verifier.rehearsal = False
+        self.d.vault = Vault(Path(self.enterContext(tempfile.TemporaryDirectory())).resolve())
+        self.enterContext(patch.object(control, "foreground"))
+        self.locate = self.enterContext(patch.object(pane, "locate"))
+        self.original = pane.compact
+        self.send = self.enterContext(patch.object(pane, "compact"))
+
+    def request(self):
+        return control.compact(self.d, "Birch-W", dry_run=False)
+
+    def test_operator_only_and_never_an_ordinary_message(self):
+        from factory.services import dispatch_approval
+        with patch.object(control, "foreground", dispatch_approval.foreground), patch.object(control, "connect") as connect, \
+                patch.object(sys, "stderr", io.StringIO()), patch.dict(os.environ, CODEX_THREAD_ID="reader"):
+            self.assertEqual(control.main(["Birch-W", "--idle"]), 1)
+            for args in ([], ["Birch-W"], ["Birch-W", "--idle", "text"], ["Birch-W", "--idle", "--dry-run"]):
+                with self.assertRaises(SystemExit):
+                    control.main(args)
+            connect.assert_not_called()
+        for command in ("/compact", "dispatch compact Birch-W --idle", "/usr/local/lib/itl-pairs/dispatch compact Birch-W --idle"):
+            self.assertTrue(dispatch_groups.reserved(self.d.work, packet(["Birch-W"], command)))
+        self.d.verifier.rehearsal = True
+        with self.assertRaisesRegex(Problem, "installed"):
+            self.request()
+        self.locate.assert_not_called()
+
+    def test_exact_seat_even_after_close_and_no_mailbox_effect(self):
+        ref = self.values["pairs/active/Birch-W"][0]
+        self.d.work.events.side_effect = lambda **kw: [self.records[ref]]
+        self.d.work.show.side_effect = lambda _: dict(event=dict(kind="PairHandoff", actor=self.actor,
+                                                       data=dict(member=ref, state="closed"), inputs=[ref]))
+        self.values["pairs/active/Birch-W"] = (None, 2)
+        self.locate.return_value = None
+        with patch.object(codex, "compact", side_effect=lambda thread, check, dry: (check(), thread, dry)) as ask:
+            result = control.compact(self.d, "Birch-W", dry_run=True)
+        self.assertIn("reader", result)
+        self.assertEqual(ask.call_args.args[2], True)
+        self.d.work.apply.assert_not_called()
+        self.d.programs.queue.assert_not_called()
+        self.send.assert_not_called()
+
+    def test_stop_replacement_or_move_during_lookup_refuses_send(self):
+        def send(target, actor, check, dry_run):
+            self.values[field] = changed
+            check()
+            self.fail("stale request")
+        self.send.side_effect = send
+        for field, changed in [(pair_dispatch.CONTROL, (None, 2)), ("pairs/moving/Birch-W", ("sync", 1)),
+                               ("pairs/owner/Birch-W", ("other", 2)), ("pairs/active/Birch-W", (self.ref, 2))]:
+            with self.subTest(field=field), patch.dict(self.values), self.assertRaises(Problem):
+                self.request()
+        self.assertEqual(self.send.call_count, 4)
+
+    def test_changed_conversation_or_stop_never_submits_partial_input(self):
+        target = pane.Pane("10", "%3", "23", "/dev/pts/1", "codex", 45, "67")
+        self.locate.return_value = target
+        self.send.side_effect = self.original
+        with patch.object(pane, "address", return_value="3"), patch.object(pane, "verify") as verify, \
+                patch.object(pane, "tmux", side_effect=["› ", "10", "› ", "10"]), patch.object(pane, "send") as send:
+            def pause(*args, **kwargs):
+                self.values[pair_dispatch.CONTROL] = ("stopped", 1)
+            with patch.dict(self.values), self.assertRaisesRegex(Problem, "partial input"):
+                send.side_effect = pause
+                self.request()
+            send.assert_called_once_with(target, "3", submit=False)
+            send.reset_mock()
+            send.side_effect = None
+            verify.side_effect = [None, Problem("different client")]
+            with self.assertRaisesRegex(Problem, "partial input"):
+                self.request()
+            send.assert_called_once_with(target, "3", submit=False)
+
+    def test_concurrent_requests_do_not_queue(self):
+        owner = self.desk.manifest(self.batch)["recipients"][0]["owner"]
+        with control.exclusive(self.d, owner), self.assertRaisesRegex(Problem, "in progress"):
+            self.request()
+        self.locate.assert_not_called()
+
+
+class Daemon(unittest.TestCase):
+    def test_local_websocket_reads_only_the_matching_answer(self):
+        nonce = os.urandom(16)
+        magic = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+        accept = base64.b64encode(hashlib.sha1(base64.b64encode(nonce) + magic).digest())
+        left, right = socket.socketpair()
+        with left, right:
+            right.settimeout(1)
+            right.sendall(b"HTTP/1.1 101 Switching Protocols\r\nSec-WebSocket-Accept: " + accept + b"\r\n\r\n")
+            with patch.object(os, "urandom", return_value=nonce):
+                client = codex.Connection(left)
+            self.assertIn(b"Upgrade: websocket", right.recv(1024))
+            result = {"thread": {"id": "a" * 150}}
+            body = json.dumps(dict(id=2, result=result)).encode()
+            right.sendall(b'\x81\x02{}\x81\x7e' + len(body).to_bytes(2) + body)
+            params = dict(threadId="b" * 100, includeTurns=False)
+            self.assertEqual(client.request(2, "thread/read", **params), result)
+            frame = right.recv(1024)
+            self.assertEqual(frame[:2], b"\x81\xfe")
+            mask = frame[4:8]
+            raw = bytes(b ^ mask[n % 4] for n, b in enumerate(frame[8:]))
+            self.assertEqual(json.loads(raw), dict(id=2, method="thread/read", params=params))
+            right.sendall(b'\x81\x08{"id":4}')
+            with self.assertRaisesRegex(Problem, "refused"):
+                client.request(3, "thread/compact/start", threadId="reader")
+            client.response.close()
+
+    def test_shared_server_needs_exact_idle_thread_and_does_not_resume(self):
+        thread = "11111111-1111-4111-8111-111111111111"
+        with patch.object(codex, "home", return_value=Path("/fiction")), patch.object(codex.socket, "socket") as sock, \
+                patch.object(codex, "Connection") as connection:
+            sock.return_value.__enter__.return_value.getsockopt.return_value = codex.struct.pack("3i", 1, os.getuid(), 1)
+            ask = connection.return_value.request
+            for state, who in (("active", thread), ("notLoaded", thread), ("idle", "another")):
+                ask.side_effect = [{}, {"thread": dict(id=who, status=dict(type=state))}]
+                with self.assertRaisesRegex(Problem, "exact idle"):
+                    codex.compact(thread, Mock(), False)
+                self.assertEqual(ask.call_count, 2)
+                ask.reset_mock()
+            for dry, lost in ((True, False), (False, False), (False, True)):
+                ask.reset_mock()
+                ask.side_effect = [{}, {"thread": dict(id=thread, status=dict(type="idle"))}, OSError() if lost else {}]
+                if lost:
+                    with self.assertRaisesRegex(Problem, "unconfirmed"):
+                        codex.compact(thread, Mock(), dry)
+                else:
+                    codex.compact(thread, Mock(), dry)
+                methods = [call.args[1] for call in ask.call_args_list]
+                self.assertEqual(methods, ["initialize", "thread/read"] + ([] if dry else ["thread/compact/start"]))
+                self.assertEqual(ask.call_args_list[1].kwargs, dict(threadId=thread, includeTurns=False))
+                if not dry:
+                    self.assertEqual(ask.call_args.kwargs, dict(threadId=thread))
+
+
+CLIENT = r"""
+import os, sys, json, tty
+from pathlib import Path
+client, root = Path(sys.executable).name, Path(sys.argv[1])
+pid = os.getpid()
+if client == "claude":
+    folder = root / ".claude/sessions"
+    folder.mkdir(parents=True)
+    began = Path("/proc/self/stat").read_text().rpartition(")")[2].split()[19]
+    (folder / f"{pid}.json").write_text(json.dumps(dict(pid=pid, procStart=began, sessionId="reader")))
+else:
+    folder = root / ("thread-writer-locks" if client == "codex" else "presence")
+    folder.mkdir()
+    lock = (folder / "reader.lock").open("w")
+tty.setraw(0)
+prompt = dict(claude="❯\xa0", codex="› ", agy="> ")[client]
+os.write(1, ("\r\n" + prompt).encode())
+(root / (client + ".ready")).touch()
+with (root / (client + ".input")).open("wb", buffering=0) as out:
+    while True:
+        data = os.read(0, 128)
+        out.write(data)
+        os.write(1, data)
+"""
+
+
+class Terminal(unittest.TestCase):
+    def test_drafts_are_never_hints(self):
+        for client, prefix in pane.PROMPT.items():
+            self.assertTrue(pane.prompt(prefix + " \033[2mTry this\033[0m", client))
+            for draft in ("x", "  saved", "\033[38;5;2mtext", "\033[2mhint\033[0mtext"):
+                self.assertFalse(pane.prompt(prefix + " " + draft, client))
+
+    @cost("tool")
+    def test_three_dedicated_clients_only_receive_the_native_command(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        # Keep the Unix socket short even under a long TMPDIR.
+        self.enterContext(patch.object(pane, "TMUX", ("/usr/bin/tmux", "-S", "server", "-f", "/dev/null")))
+        self.enterContext(chdir(root))
+        self.enterContext(patch.object(pane, "home", return_value=root))
+        self.addCleanup(pane.tmux, "kill-server")
+        for i, client in enumerate(pane.PROMPT):
+            exe = root / client
+            exe.symlink_to(sys.executable)
+            subprocess.run([*pane.TMUX, "new-window" if i else "new-session", "-d", str(exe), "-c", CLIENT, str(root)],
+                           check=True, capture_output=True, timeout=2)
+            until((root / (client + ".ready")).exists, seconds=1)
+            actor = dict(client=client, id="reader")
+            target = pane.locate(actor)
+            self.assertIsNotNone(target, client)
+            self.assertIsNone(pane.locate(dict(actor, id="other")))
+            received = root / (client + ".input")
+            self.assertIn("no input", pane.compact(target, actor, Mock(), True))
+            self.assertEqual(received.read_bytes(), b"")
+            self.assertIn("submitted", pane.compact(target, actor, Mock(), False))
+            until(lambda: received.read_bytes().endswith(b"\r"), seconds=1)
+            self.assertEqual(received.read_bytes(), b"/compact\r")

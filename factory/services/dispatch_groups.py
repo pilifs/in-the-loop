@@ -25,7 +25,7 @@ RESERVED = re.compile(
     r"(?:^|[.!?;]\s+|\n)\s*(?:[-*]\s*)?(?:(?:please|run|now|then|you may|go ahead and)\s+)*[`]*"
     r"(?:(?:python3\s+)?(?:factory\s+)?(?:change\s+land|dispatch\s+(?:approve|open|close|stop|restart))"
     r"|(?:git|jj git)\s+push|push|land|promote|publish|grant\s+permissions?|permission granted"
-    r"|sudo|/compact|/orchestrate-run|/review-findings|dispatch-approve)\b", re.I)
+    r"|(?:/usr/local/lib/itl-pairs/|\./)?dispatch\s+compact|sudo|/compact|/orchestrate-run|/review-findings|dispatch-approve)\b", re.I)
 
 
 def group_id(number):

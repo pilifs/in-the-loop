@@ -50,6 +50,14 @@ A new report can change the timing. It cannot add work. The sender checks the pe
 at delivery, and the reader reconstructs the approved fields. Otherwise changing a report
 or moving a seat could silently expand the operator's decision.
 
+A [Pairs compact request](../factory/pairs.md#compact-an-idle-conversation)
+controls a running client. Ordinary message authority covers text alone.
+The operator confirms an idle prompt and dispatch rechecks the session
+before acting. A window number can be reused and even an unchanged client
+can switch conversations. Sending Enter without checking the displayed
+command could submit someone else's draft. Submission gives no evidence
+of compaction completing or of a work boundary.
+
 A [watcher merge request](../factory/mailbox.md#watcher-merge-requests)
 is a view of two current editor reports. A completed review can still have
 blockers. Automatic admission requires explicit reviewer clearance for the

@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2d249-186c-7130-93f2-4ddf1ad90395",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like you to implement one enhancement in a new workspace. Our current `pairs` execution and communication system does not allow for externally initiated compact commands. I'd like each CLI harness",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2027-01-01T17:31:03.732Z",
+  "ended": "2027-01-01T17:44:37.003Z",
+  "duration_seconds": 813,
+  "stats": {
+    "turns": 2,
+    "api_calls": 73,
+    "tool_calls": 136,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 176811,
+    "usage": {
+      "input_tokens": 161242,
+      "output_tokens": 25336,
+      "cache_read_input_tokens": 7988407,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 73,
+    "Bash": 63
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2027-01-01T17:31:03.732Z",
+      "ended": "2027-01-01T17:44:37.003Z",
+      "turns": 2,
+      "api_calls": 73,
+      "usage": {
+        "input_tokens": 161242,
+        "output_tokens": 25336,
+        "cache_read_input_tokens": 7988407,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 176811
+    }
+  ],
+  "log": {
+    "sha256": "a24d21c7f371b7ef639f91a8bd7b3cc988ee2e2b1e1ddb15946d05eee07cb089",
+    "bytes": 1459994,
+    "lines": 562,
+    "gzip_bytes": null,
+    "cutId": "e1d45fbc64c0c55b35e4d2c2aa9fff26ef90ab5ba4c7a13e3f5c140b59d1aaf2",
+    "generation": 1,
+    "stream": "01a2d249-186c-7130-93f2-4ddf1ad90395"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "pzkvlwlymwqslppwpsmquxnqvvnmwokp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a Pairs operator request native compaction by seat",
+      "body": "Keep compaction separate from ordinary delivery. A person can check the route and request one compact after verifying the client is idle. Recheck the current owner, dispatch controls and conversation before submission, including between typing /compact and pressing Enter. Address a shared Codex daemon by exact idle thread ID. Leave scheduling and mailbox boundaries unchanged.\n\nExercised the three dedicated client routes on an isolated tmux server and the shared Codex protocol with synthetic replies. An isolated stock Codex server also completed the WebSocket handshake and listed its empty runtime. No live seat was compacted. Changed quick run 2de3d0519b63424bb094dfe627d72749 passed 3,620 tests with 13 skips and all 287 selected replays agreed. The slower suite has not run.\n\n- Escapes esc-17c5afdf58cf4825b0a9863e20ed1166 esc-2222bbcefe0747b7926ad0aa833e0777 esc-28b79e63c7234543a775d22cad9ee664 esc-2ddbaf767e9949a18af2a25bda31e6a5 esc-65c0c4f577db43b898d392a58b9abfd2 esc-808bb4d6b0934541bd878225b9702e22 esc-881a24ab715949e39b88ccf5cc564936 esc-956a18a252e248199be0319b0f048106 esc-9576bd8117954564918cfaf29f8f4b06 esc-9e464d8ee2c94e9eaf676c994e0c2548 esc-addf3860e3b841f3baf8cd293f1ec02e esc-d0e707e0ef2a458dab24c03a54bd6715 esc-d5ffcd4a05324b39b42cbcda8014e27d esc-e41a476162324be680cec482a7121125. Twelve linked guards matched, esc-808bb4d6b0934541bd878225b9702e22 was time-filtered and esc-28b79e63c7234543a775d22cad9ee664 has no registered guard. Checked the tmux test is registered as tool.",
+      "log_sha256": "a24d21c7f371b7ef639f91a8bd7b3cc988ee2e2b1e1ddb15946d05eee07cb089"
+    }
+  ],
+  "logs": {
+    "a24d21c7f371b7ef639f91a8bd7b3cc988ee2e2b1e1ddb15946d05eee07cb089": {
+      "url": null,
+      "bytes": 1459994,
+      "lines": 562,
+      "gzip_bytes": null,
+      "cutId": "e1d45fbc64c0c55b35e4d2c2aa9fff26ef90ab5ba4c7a13e3f5c140b59d1aaf2",
+      "stream": "01a2d249-186c-7130-93f2-4ddf1ad90395",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-pairs-compact"
+}

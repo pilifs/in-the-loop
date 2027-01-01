@@ -1,0 +1,58 @@
+{
+  "id": "dispatch-compact",
+  "behavior": "Can an operator ask just the registered live Pairs conversation to compact?",
+  "paths": [
+    "factory/services/dispatch_compact.py",
+    "factory/services/dispatch_pane.py",
+    "factory/services/dispatch_codex.py",
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_entry.py",
+    "factory/dispatch_bundle.py"
+  ],
+  "blocker": "Pairs records neither the foreground process and its prompt at each keystroke nor the daemon socket responses. The dispatcher deliberately retains no terminal content. Synthetic clients cover these effects. Confirm provider completion separately in an attended trial.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an operator can select one current seat, including a closed editor. A changed assignment, dispatch control or client stops the operation before submission.",
+      "tests": [
+        "factory/test_dispatch_compact.py::Control.test_operator_only_and_never_an_ordinary_message",
+        "factory/test_dispatch_compact.py::Control.test_exact_seat_even_after_close_and_no_mailbox_effect",
+        "factory/test_dispatch_compact.py::Control.test_stop_replacement_or_move_during_lookup_refuses_send",
+        "factory/test_dispatch_compact.py::Control.test_changed_conversation_or_stop_never_submits_partial_input",
+        "factory/test_dispatch_compact.py::Terminal.test_drafts_are_never_hints"
+      ],
+      "reason": "Change each reported observation and count effects, including the gap between typing and Enter. This cannot model a provider changing its prompt.",
+      "alternative": "factory/test_dispatch_compact.py::Terminal.test_three_dedicated_clients_only_receive_the_native_command"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Concurrent attempts contend for the same session and only the exact command reaches each dedicated client.",
+      "tests": [
+        "factory/test_dispatch_compact.py::Control.test_concurrent_requests_do_not_queue",
+        "factory/test_dispatch_compact.py::Terminal.test_three_dedicated_clients_only_receive_the_native_command"
+      ],
+      "reason": "Use kernel locks and compare the bytes at the receiving end of a real tmux terminal. A mocked subprocess would assume tmux interpreted the guard correctly.",
+      "alternative": "factory/test_dispatch_compact.py::Control.test_changed_conversation_or_stop_never_submits_partial_input",
+      "shrink": "Use two descriptors and three tiny clients on a disposable socket. Leave provider behavior for the attended check."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A shared Codex daemon receives a compact request only for the exact idle thread, with no resume or repeat on uncertainty.",
+      "tests": [
+        "factory/test_dispatch_compact.py::Daemon.test_shared_server_needs_exact_idle_thread_and_does_not_resume"
+      ],
+      "reason": "Inspect the entire sequence of RPC methods for each response. This assumes the client transmits the selected arguments.",
+      "alternative": "factory/test_dispatch_compact.py::Daemon.test_local_websocket_reads_only_the_matching_answer"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The isolated reader can exchange masked requests and matching responses over a local WebSocket.",
+      "tests": [
+        "factory/test_dispatch_compact.py::Daemon.test_local_websocket_reads_only_the_matching_answer"
+      ],
+      "reason": "Verify the bytes on a socket pair including an extended length, interleaved notification and wrong response ID. A mocked method skips the HTTP upgrade and stream lifetime.",
+      "alternative": "factory/test_dispatch_compact.py::Daemon.test_shared_server_needs_exact_idle_thread_and_does_not_resume",
+      "shrink": "One local socket pair and synthetic replies need no server installation."
+    }
+  ]
+}
