@@ -17,6 +17,7 @@ from factory.clients.turn_ledger import Ledger, LedgerError, evidence, judge
 
 THREAD = "11111111-2222-4333-8444-555555555555"
 GONE = dict(processes.identity(), boot="another boot")  # a process of a machine that was started again since
+ENDED = dict(processes.identity(), started=processes.identity()["started"] - 1)  # one that ended since the machine was started
 
 
 class Disposable(unittest.TestCase):
@@ -149,8 +150,13 @@ class TheProof(Disposable):
         attempt.with_suffix(".stderr").touch()
         mark(None)
         self.assertEqual(state(), "uncertain")
-        mark(None, processes.identity())
-        self.assertEqual(state(), "running")
+        for client in ("starting", None):  # None was written until 2027-01-01
+            mark(client, ENDED)
+            self.assertEqual(judge(evidence(self.state, self.session, intent)), ("uncertain", "its client was being started, and nobody knows if it runs"))
+            mark(client)  # the machine was started again since, so that client has ended
+            self.assertEqual(judge(evidence(self.state, self.session, intent)), ("uncertain", "it may have arrived, and no end is on record"))
+            mark(client, processes.identity())
+            self.assertEqual(state(), "running")
         mark(processes.identity())
         self.assertEqual(state(), "running")
         mark(GONE)
@@ -268,7 +274,7 @@ class TheProof(Disposable):
         with (patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)), patch.object(agent_client, "root_of", side_effect=lambda cwd: cwd),
               patch.object(agent_client.subprocess, "Popen", side_effect=popen), self.assertRaisesRegex(agent_client.Problem, "could not start")):
             agent_client.launch(turn, 1, None, ["/made-up"], {}, lambda *args: None, {})
-        self.assertEqual(seen, [(True, True, False, None)])
+        self.assertEqual(seen, [(True, True, False, "starting")])
         self.assertEqual([path.name for path in sorted(attempt.parent.iterdir())], ["001-x.given.json", "001-x.stderr"])
 
     def setUp(self):
@@ -369,14 +375,19 @@ class TheNextHost(Disposable):
         self.intent(rehearsal)
         attempt = self.given()
         attempt.with_suffix(".stderr").touch()
-        mark = dict(client="codex", attempts=1, attempt=str(attempt), pending=dict(host=GONE, client=None))
-        attempt.with_name("first-turn.json").write_text(json.dumps(mark))
-        with patch.object(rehearsal, "_ask", side_effect=AssertionError("asked")):
-            for _ in range(2):
-                self.assertEqual(rehearsal.settle(self.session)["state"], "uncertain")
-            self.refused(lambda: rehearsal.recover(self.session), "nobody knows if that one runs")
-            self.refused(lambda: rehearsal.start(self.session, "Do it.", *self.request), "is unsettled")
-        mark["pending"]["client"] = GONE
+        mark = dict(client="codex", attempts=1, attempt=str(attempt), pending=dict(host=ENDED, client="starting"))
+        for client in ("starting", None):  # None was written until 2027-01-01
+            mark["pending"]["client"] = client
+            attempt.with_name("first-turn.json").write_text(json.dumps(mark))
+            with patch.object(rehearsal, "_ask", side_effect=AssertionError("asked")):
+                for _ in range(2):
+                    self.assertEqual(rehearsal.settle(self.session)["state"], "uncertain")
+                self.refused(lambda: rehearsal.recover(self.session), "nobody knows if that one runs")
+                self.refused(lambda: rehearsal.start(self.session, "Do it.", *self.request), "is unsettled")
+            with (patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)), patch.object(agent_client, "in_sight", return_value=None),
+                  self.assertRaisesRegex(agent_client.Problem, "nobody noted whether that client runs")):  # the launcher says the same
+                agent_client.cmd_reconcile("codex", self.session, rehearsal.work)
+        mark["pending"]["host"] = GONE  # the machine was started again, which ended the client too
         attempt.with_name("first-turn.json").write_text(json.dumps(mark))
         def reconcile(*args, **env):
             with patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)), patch.object(agent_client, "print", create=True):
@@ -417,7 +428,7 @@ class TheCommand(unittest.TestCase):
         for bad, code in ((None, 0), ("fails", 1)):
             with patch.object(harness_rehearsal, "rehearse", side_effect=rehearse), patch("builtins.print"):
                 self.assertEqual(harness_rehearsal.main([]), code)
-        self.assertEqual(len(cases), 2 * (4 * 7 + 3 * 2 + 6 + 5 + 2))
+        self.assertEqual(len(cases), 2 * (4 * 7 + 2 * 4 + 3 * 2 + 6 + 5 + 2))
         with patch.object(harness_rehearsal, "_rehearse", side_effect=execution.HarnessError("made up")):
             self.assertFalse(harness_rehearsal.rehearse("codex", "before send")["good"])
 
