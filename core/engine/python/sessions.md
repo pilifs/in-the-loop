@@ -108,3 +108,17 @@ Each key in `actions` identifies one thread and one call. Its observations retai
 one-based physical rows and block positions. Check `gaps` for conflicting phases and uncertain
 history. A copied prefix adds no actions. An identical cut can be supplied twice. Conflicting
 cuts for one thread require resolution by the caller.
+
+### Recheck the lineage boundaries
+
+At `04ba570c9f81` three invented controls in [the lineage tests](test_lineage.py)
+failed in run `d0eb82272dea4fdfb2bca50905e1069b`. All nine methods passed after the
+corrections in run `35aa497d8ad646cfbfb9aae55919a789`. Start a fresh thread reading
+after upgrading the trial cursor to version 2.
+
+- One source could be counted under a parent and a child, or under two siblings.
+  Compare `Thread.stream` within the root family. Keep the session-specific cursor too.
+- An identical root cut supplied by a second read was rejected. Compare cuts across
+  distinct objects and refuse a conflicting root.
+- A Claude fork marker with explicit `isSidechain=false` lost its new actions.
+  The absent flag and false now agree. Numeric zero still leaves an ownership gap.

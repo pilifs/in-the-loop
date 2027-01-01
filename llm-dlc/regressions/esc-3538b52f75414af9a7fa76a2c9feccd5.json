@@ -1,0 +1,42 @@
+{
+  "id": "esc-3538b52f75414af9a7fa76a2c9feccd5",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "04ba570c9f8183ddcc0fc5457aada7c6d7a2401f",
+  "firstFailure": "04ba570c9f8183ddcc0fc5457aada7c6d7a2401f",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_claude.py",
+    "core/engine/python/test_lineage.py"
+  ],
+  "symptom": "An explicit false sidechain flag hid a valid fork action.",
+  "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries",
+  "next": "Compare a false flag against omitted, true and integer zero.",
+  "expected": "Accept false like an absent sidechain flag and refuse other explicit values.",
+  "invariant": "Accept false like an absent sidechain flag and refuse other explicit values.",
+  "cause": "The fork marker check excluded every non-null sidechain field.",
+  "miss": "missing scenario",
+  "whyMissed": "Only the omitted flag appeared on a valid fork.",
+  "lesson": "Compare a false flag against omitted, true and integer zero.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_lineage.py::Lineage.test_fork_marker_distinguishes_false_from_numeric_zero",
+      "strategy": "unit",
+      "claim": "Accept false like an absent sidechain flag and refuse other explicit values.",
+      "control": "Compare a false flag against omitted, true and integer zero.",
+      "reason": "Vary one ownership or retry condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries",
+    "failure": "An explicit false sidechain flag hid a valid fork action.",
+    "fixed": "Accept false like an absent sidechain flag and refuse other explicit values."
+  }
+}

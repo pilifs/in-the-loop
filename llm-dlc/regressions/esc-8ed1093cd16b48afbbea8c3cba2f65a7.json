@@ -1,0 +1,42 @@
+{
+  "id": "esc-8ed1093cd16b48afbbea8c3cba2f65a7",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "04ba570c9f8183ddcc0fc5457aada7c6d7a2401f",
+  "firstFailure": "04ba570c9f8183ddcc0fc5457aada7c6d7a2401f",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_lineage.py",
+    "core/engine/python/test_lineage.py"
+  ],
+  "symptom": "A fork and a helper could reuse the physical stream of another family member.",
+  "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries",
+  "next": "Compare parent and sibling collisions against distinct stream names.",
+  "expected": "Compare the stream within the family before assigning it to a child.",
+  "invariant": "Compare the stream within the family before assigning it to a child.",
+  "cause": "The stream handle included the child session, hiding collisions with another session.",
+  "miss": "missing scenario",
+  "whyMissed": "The first examples gave every child a distinct stream.",
+  "lesson": "Compare parent and sibling collisions against distinct stream names.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_lineage.py::Lineage.test_each_thread_has_a_distinct_physical_stream",
+      "strategy": "unit",
+      "claim": "Compare the stream within the family before assigning it to a child.",
+      "control": "Compare parent and sibling collisions against distinct stream names.",
+      "reason": "Vary one ownership or retry condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries",
+    "failure": "A fork and a helper could reuse the physical stream of another family member.",
+    "fixed": "Compare the stream within the family before assigning it to a child."
+  }
+}

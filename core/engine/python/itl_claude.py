@@ -71,7 +71,8 @@ def decode(session_id, rows, previous=None, *, copied=0, parent=None, agent=None
         role, msg = row.get("type"), row.get("message")
         if parent is not None and number == copied + 1:
             if (role != "derived-from" or row.get("sessionId") != session_id
-                    or row.get("isSidechain") is not None or row.get("agentId") is not None
+                    or (row.get("isSidechain") is not None and row.get("isSidechain") is not False)
+                    or row.get("agentId") is not None
                     or row.get("parent_tool_use_id") is not None
                     or native_handle("session", "claude", row.get("parentSessionId")) != parent):
                 gaps.append((number, "uncertain-history"))

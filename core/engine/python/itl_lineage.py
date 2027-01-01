@@ -21,6 +21,7 @@ else:
 class Thread:
     """Replace this private projection on refresh. Positions remain in the original stream."""
     thread: str
+    stream: str
     kind: str
     parent: str | None
     copied: int
@@ -30,7 +31,7 @@ class Thread:
     @property
     def cut(self):
         r = self._reading
-        return native_handle("thread-cut", r.stream, str(r.generation), r.policy, r.sha256, r.decoder)
+        return native_handle("thread-cut", self.thread, r.stream, str(r.generation), r.policy, r.sha256, r.decoder)
 
     @property
     def snapshot(self) -> Snapshot:
@@ -67,6 +68,7 @@ def read_thread(client: str, session_id: str, data: bytes, *, stream: str, gener
     session = session_handle(client, session_id)
     thread = session
     owner = None
+    physical = native_handle("stream", session, stream)
     copied = 0
     binding = None
     if parent is not None:
@@ -74,8 +76,11 @@ def read_thread(client: str, session_id: str, data: bytes, *, stream: str, gener
             raise itl_jsonl.ReadGap("unknown-parent")
         source = parent._reading
         owner = parent.thread
+        # Scope all physical streams to the root. The JSONL cursor instead
+        # scopes its stream to the session, which can change across a fork.
+        physical = native_handle("stream", owner, stream)
         if (source.snapshot.client != client or source.policy != native_handle("policy", policy)
-                or not source.offset or source.pending_bytes or source.stream == native_handle("stream", session, stream)
+                or not source.offset or source.pending_bytes or parent.stream == physical
                 or any(why in ("different-session", "uncertain-history") for _, why in source.snapshot.gaps)):
             raise itl_jsonl.ReadGap("uncertain-parent")
         if agent_id is not None:
@@ -102,25 +107,33 @@ def read_thread(client: str, session_id: str, data: bytes, *, stream: str, gener
     else:
         reader = itl_codex
         decode = partial(reader.decode, copied=copied, parent=owner, helper=kind == "helper")
-    version = f"thread/v1/{reader.VERSION}/{kind}/{binding}"
+    version = f"thread/v2/{reader.VERSION}/{kind}/{binding}"
     reading = itl_jsonl._read(client, session_id, data, stream, generation, policy, prior, version, decode)
     if kind == "fork" and reading.snapshot.rows == copied:
         raise itl_jsonl.ReadGap("missing-fork-marker")
-    return Thread(thread, kind, owner, copied, binding, reading)
+    return Thread(thread, physical, kind, owner, copied, binding, reading)
 
 
 def reconcile(root: Thread, *children: Thread) -> dict:
     """One current cut per thread. Retrying the same cut adds no actions or gaps."""
-    if root.kind != "root":
+    if type(root) is not Thread or root.kind != "root":
         raise itl_jsonl.ReadGap("expected-root")
-    cuts, actions, gaps = {}, {}, []
+    cuts, actions, gaps, streams = {}, {}, [], set()
     for item in (root, *children):
-        if item is not root and (item.parent != root.thread or item.parent_cut != root.cut):
+        if type(item) is not Thread:
+            raise itl_jsonl.ReadGap("expected-thread")
+        if item.kind == "root":
+            if item.cut != root.cut:
+                raise itl_jsonl.ReadGap("conflicting-root")
+        elif item.parent != root.thread or item.parent_cut != root.cut:
             raise itl_jsonl.ReadGap("different-parent")
         if item.thread in cuts:
             if item.cut != cuts[item.thread]:
                 raise itl_jsonl.ReadGap("conflicting-thread")
             continue
+        if item.stream in streams:
+            raise itl_jsonl.ReadGap("conflicting-stream")
+        streams.add(item.stream)
         cuts[item.thread] = item.cut
         gaps.extend((item.thread, row, why) for row, why in item.snapshot.gaps)
         for call, observations in item.actions.items():
@@ -133,7 +146,7 @@ def reconcile(root: Thread, *children: Thread) -> dict:
 
 def claude_helper_events(thread: Thread, report: dict, events) -> dict[str, str]:
     """Check both tool events at the supplied report's exact head before using its agent binding."""
-    if thread.kind != "helper" or thread.snapshot.client != "claude":
+    if type(thread) is not Thread or thread.kind != "helper" or thread.snapshot.client != "claude":
         raise ValueError("expected a Claude helper")
     if __package__:
         from .itl_sessions import compare

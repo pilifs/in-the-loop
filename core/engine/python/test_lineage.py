@@ -159,3 +159,40 @@ class Lineage(unittest.TestCase):
         for name, counts in [("old", {"conflict": 1}), ("inner", {"hook-only": 1, "native-only": 1})]:
             patch = read(lines(meta("main"), effect(name, "FileChange")))
             self.assertEqual(compare(patch.snapshot, report)["counts"], counts)
+
+    # guards: esc-8ed1093cd16b48afbbea8c3cba2f65a7
+    def test_each_thread_has_a_distinct_physical_stream(self):
+        root = read(PARENT)
+        for data, name, kind in [(FORK, "fork", "fork"), (HELPER, "side", "helper")]:
+            with self.subTest(kind=kind), self.assertRaises(ReadGap):
+                read(data, name, kind=kind, parent=root, stream="main")
+        side = read(HELPER, "side", kind="helper", parent=root)
+        child = read(FORK, "fork", kind="fork", parent=root, stream="side")
+        with self.assertRaises(ReadGap):
+            reconcile(root, side, child)
+        self.assertEqual(len(reconcile(root, side, read(FORK, "fork", kind="fork", parent=root))["cuts"]), 3)
+
+    # guards: esc-8c52226a4ffc4df5b59557e37b87f143
+    def test_root_retry_is_independent_of_object_identity(self):
+        root = read(PARENT)
+        self.assertEqual(reconcile(root, root), reconcile(root, read(PARENT)))
+        for bad in [None, 1, read(PARENT + lines(effect("late"))), read(lines(meta("other")), "other")]:
+            with self.assertRaises(ReadGap):
+                reconcile(root, bad)
+        with self.assertRaises(ReadGap):
+            reconcile(None)
+        with self.assertRaises(ValueError):
+            claude_helper_events(None, {}, None)
+
+    # guards: esc-3538b52f75414af9a7fa76a2c9feccd5
+    def test_fork_marker_distinguishes_false_from_numeric_zero(self):
+        data = lines(message("main", start("old")))
+        root = read(data, client="claude")
+        def fork(**fields):
+            header = dict(type="derived-from", parentSessionId="main", sessionId="child", **fields)
+            return read(data + lines(header, message("child", start("new"))), "child", "claude",
+                        kind="fork", parent=root)
+        self.assertEqual(len(fork().actions), 1)
+        self.assertEqual(fork(isSidechain=False).snapshot, fork().snapshot)
+        for flag in [True, 0, 1, "false"]:
+            self.assertEqual(fork(isSidechain=flag).snapshot.gaps, ((2, "uncertain-history"),))
