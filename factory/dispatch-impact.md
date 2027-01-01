@@ -39,8 +39,10 @@ A changed owner inherits nothing. A moving recipient needs another check.
 An entry describes the effect of the window change alone. Only a [verified
 read](dispatch-mailbox.md) can establish current access. Other approvals,
 chat and standing lists retain their own authority. A landing hold can
-outlast expiry or replacement when a start was offered. Check the actual
-holds independently. No impact output permits a landing.
+outlast expiry or replacement when a start was offered. For unattended
+work an accepted notice or offered paste alone cannot start work once the
+window ends. A verified read, an attempt in progress or an unknown outcome
+keeps the hold. Check the actual holds independently. No impact output permits a landing.
 
 ## Confirmation and limits
 

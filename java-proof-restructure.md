@@ -3,7 +3,8 @@
 **On hold at Filip's word since 1 January 2027. Nobody starts a row here until Filip says so.**
 
 This is the part of the [restructure](restructure.md) that moves the checker, the examples and the active Java
-workflow to `projects/java-proof-workflow/`. Until then everything stays where it is, and the current paths are the right ones.
+workflow to `projects/java-proof-workflow/`. Until then these stay where they are, and the current paths are the right ones.
+The Java side of the job tools [has moved already](restructure.md#a23-the-java-side-moves-and-its-keys-stay), with A2.3.
 This plan grants no permission to move folders, start runs or change operational authority.
 
 ## What has to be on the line first
@@ -25,7 +26,7 @@ Move one at a time, each with its [rehearsal](restructure.md#before-a-move) on a
 
 1. **The checker**, from `lib/` to `jvmcontract/`.
 2. **The examples**, from `examples/` to `examples/` in the project.
-3. **The active Java workflow**: the loop, the domain rules, the case readers and the verification adapter.
+3. **The active Java workflow**: the loop, the domain rules, the case readers and what the job tools left behind in `jobs/`.
 
 Records, job specifications and results stay where they are.
 
@@ -35,7 +36,7 @@ Records, job specifications and results stay where they are.
 | `projects/java-proof-workflow/examples/` | [Numbered catalog](examples/README.md), generators, schemas, controls and qualification. Find, validate and reproduce by case ID. | Checker and case-specific tools. Preserve pinned evidence and recorded input identities. |
 | `projects/java-proof-workflow/verification/` | Java case data in `verification/projects/`, campaigns, case readers, findings and review logic from `llm-dlc/tools/`. Expose claims and verdict evidence. | Pinned upstream revisions, case data and job receipts. Preserve historical readers before changing any output destination. |
 | `projects/java-proof-workflow/workflow/` | [Java loop](loops/java-formal-verification/README.md), Java rules and the domain part of [project registration](factory/briefs/project_register.py). Expose review and registration over verified setup and run IDs. | Public clients, project evidence and job contracts. Keep queue ownership with the host. |
-| `projects/java-proof-workflow/workloads/` | [Verification adapter](jobs/workloads/verification.py), Java profiles, classpaths and case setup logic. Declare tool requirements, preparation and interpretation of step evidence. | Narrow runner API and task-specific JDK, build and checker tools. The runner controls limits, permissions and receipt collection. |
+| `projects/java-proof-workflow/workloads/` | Here since A2.3: the [verification adapter](projects/java-proof-workflow/workloads/verification.py), class paths and case setup. Still to move: [`lean`](jobs/lean.py), [`project_inputs`](jobs/project_inputs.py) and the [profiles](jobs/profiles/README.md). | The bytes of the two modules at their present path are in the keys of registered proofs. Give these a key that reads both places first. The runner controls limits, permissions and receipt collection. |
 
 ## Before the checker moves
 

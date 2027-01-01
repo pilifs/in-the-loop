@@ -50,15 +50,19 @@ def assignment(d, team, number):
     return members
 
 
-def latest(d, member):
+def latest(d, member, *, allow_initial=False):
     assignment = member["event"]
+    seen = False
     for row in d.work.events(kind="PairHandoff", member=assignment["id"], newest=True):
+        seen = True
         event = row["event"]
         require(event["actor"] == assignment["actor"] and row["seq"] > member["seq"]
                 and event["inputs"] == [assignment["id"]] and event["data"]["member"] == assignment["id"],
                 "a different session reported on the assignment")
         if event["data"]["state"] != "closed":
             return row
+    if allow_initial and not seen:
+        return None
     raise Problem("no report for that round")
 
 
@@ -216,13 +220,13 @@ def queue_pages(d, grant, number, queue, info, seats):
     return [(page["path"], d.vault.read(page["digest"])) for page in item["pages"]]
 
 
-def evidence(d, req, info, seats, grant, ref, save):
+def evidence(d, req, info, seats, grant, ref, save, *, recipient=None):
     cat, value = req["category"], req["reference"]
     pages = []
     delegated = policy.unattended(grant)
     if delegated and cat != "queue":
         from .dispatch_unattended import scope
-        pages = scope(d, grant, ref, req, info, seats)
+        pages = scope(d, grant, ref, req, info, seats, recipient=recipient)
     if cat == "queue":
         number = req.get("list") or (grant or {}).get("list")
         require(number, "no queue list named at opening")
@@ -327,7 +331,8 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
         if not page["digest"]:
             targets.append((tracked_page(d, page), page["members"]))
             continue
-        require(not delegated, "use only the signed work pages")
+        if delegated:
+            continue  # Compare with each affected section's own signed pages below.
         lists.intact(d, dict(pages=[page]))
         wording(d.vault.read(page["digest"]).decode(), "the attachment " + page["path"])
     details = []
@@ -338,10 +343,10 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
         if delegated and req.get("category") in ("answer", "direction"):
             for text in (pkt["message"], pkt["everybody"], section["text"]):
                 policy.same_round(text)
-        if req.get("category") in ("answer", "close"):
+        elif req.get("category") in ("answer", "close"):
             for text in (pkt["message"], pkt["everybody"], section["text"]):
                 policy.context(text)
-                if req["category"] == "answer" and not delegated:
+                if req["category"] == "answer":
                     policy.check_answer(text)
             for page in group["pages"]:
                 if page["digest"] and set(page["members"]).intersection(section["members"]):
@@ -360,7 +365,12 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
             for seat in seats:
                 require(not d.work.show(key(["assignment", seat["name"], info["team"], info["round"]])),
                         "target round already used")
-        info["pages"] = evidence(d, req, info, seats, grant, ref, save)
+        info["pages"] = evidence(d, req, info, seats, grant, ref, save, recipient=member)
+        if delegated:
+            signed = {(p["name"], p["digest"]) for p in info["pages"] if p["name"] != "Question"}
+            for page in group["pages"]:
+                if page["digest"] and set(page["members"]).intersection(section["members"]):
+                    require((page["path"], page["digest"]) in signed, "use only the signed work pages")
         info.pop("issued", None)
         details.append(info)
     return details

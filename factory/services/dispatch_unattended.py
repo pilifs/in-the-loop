@@ -33,7 +33,16 @@ def prior_start(d, ref, batch, *, queue=None, current=None):
     return part["queue"], members
 
 
-def scope(d, grant, ref, req, info, seats):
+def report_pin(d, row):
+    """An empty journal tail after join is distinct from a failed read."""
+    latest = sources.latest(d, row, allow_initial=True)
+    if latest is None:
+        return None, None
+    event = latest["event"]
+    return event["id"], event["data"]["state"]
+
+
+def scope(d, grant, ref, req, info, seats, *, recipient=None):
     """Resolve only the signed pages. No new task, team or permission comes from an attachment."""
     category, value = req["category"], req["reference"]
     team, number = info["team"], info["round"]
@@ -53,10 +62,11 @@ def scope(d, grant, ref, req, info, seats):
             member = row["event"]
             name = member["data"]["seat"]
             require(d.work.value(pairing.active(name))[0] == member["id"], "the commissioned pair is no longer active")
-            if category == "direction" and any(s["name"] == name for s in seats):
-                latest = sources.latest(d, row)["event"]
-                info.setdefault("reports", {})[name] = latest["id"]
-                require(latest["data"]["state"] not in ("waiting", "blocked"),
+            if (category == "direction" and (recipient is None or recipient == name)
+                    and any(s["name"] == name for s in seats)):
+                report_id, state = report_pin(d, row)
+                info.setdefault("reports", {})[name] = report_id
+                require(state not in ("waiting", "blocked"),
                         "use an answer with the exact waiting report")
     return sources.queue_pages(d, grant, grant["list"], queue, info, seats)
 
@@ -100,12 +110,12 @@ def retired(d, m, seat):
             if not member:
                 return False
             return sources.latest(d, member)["event"]["id"] != question_id
-        by_name = {r["event"]["data"]["seat"]: r for r in members.values()}
-        for name, report_id in part.get("reports", {}).items():
-            if name not in by_name:
-                return False
-            if sources.latest(d, by_name[name])["event"]["id"] != report_id:
-                return True
+        member = members[seat["role"]]
+        if member["event"]["id"] != seat["assignment"]:
+            return False
+        report_id, _ = report_pin(d, member)
+        # Only a later report proves supersession. A missing earlier record is an evidence gap.
+        return report_id is not None and report_id != part["reports"][seat["name"]]
     except (Problem, itl.WorkError, KeyError, TypeError, ValueError):
         return False
     return False

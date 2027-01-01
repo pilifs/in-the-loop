@@ -789,6 +789,12 @@ Only the person signs this in their own foreground terminal.
 
 The opening names the exact list, sender, seats, deadline, exclusions,
 limits and landing policy. Use `--hold-queue` and `--hold-landings` as usual.
+Each round allows two directions by default, shared by both members.
+A lower `--per-source` also lowers that default. Add `--directions 6`, for
+example, to allow six directions per round. The operator can choose from
+one through the total message cap. The signed message, start, follow-up
+and answer limits still apply independently.
+
 Held landings still require a person. The ordinary dispatcher requires a
 fixed list for this mode. The separate enrolled queue trial has its own
 policy. Earlier drafts stay outside this window. The installed dispatcher,
@@ -815,20 +821,33 @@ message per pair. Each section has one of the following sources.
 |---|---|
 | `queue` | Use `"reference":"Q1","round":"birch-q1"` to start both members of an eligible free pair. Use the exact team spelling. |
 | `direction` | Use `"reference":"Q1"` for a correction or sequencing instruction to one or both active members of this work. Omit the round. A waiting or blocked member needs an answer. |
-| `answer` | Use `"reference":{"queue":"Q1","question":"REPORT_ID"}`. Include the waiting member and omit the round. Answer the exact current question once. A routine choice such as “Use option two” is allowed. |
+| `answer` | Use `"reference":{"queue":"Q1","question":"REPORT_ID"}`. Include the waiting member and omit the round. Answer the exact current question once. A routine choice such as “Fix the parser first” is allowed. Keep it within the current assignment. |
 | `followup` | Use `"reference":"Q1","round":"birch-index-review"` for a correction or further independent review within Q1. Give both members of a free eligible pair a fresh round. Each follow-up consumes a start and counts against the follow-up limit for that Q. |
 | `close` | Use the ordinary verified close after matching reports and landing. The round must have started in this window. |
 
 Both members must read the start before joining their round. The dispatcher
 checks that history for further work. The selected pages must remain unchanged.
-Extra attachments cannot extend the scope. An offer needs a valid window and
-current evidence through the first verified read. A recipient who already
+A section may mention one of its signed work pages by name. Its path and
+contents must both match. A shared mention must match every affected Q.
+The reader shows the page once. Extra attachments cannot extend the scope.
+
+A direction can reach a newly joined pair before the first progress report.
+At issue the dispatcher checks both addressed reports. At first read the
+reader checks only that recipient’s report and that the pair is still active.
+A member’s first report supersedes their own unread direction from before
+that report. A new report from the worker leaves the reviewer’s copy intact.
+An obsolete answer or direction leaves the mailbox and frees that seat.
+Missing evidence or a changed page still requires investigation.
+
+An offer needs a valid window and current evidence through the first verified read. A recipient who already
 read the message can recover it by the original ID under the usual checks.
 
 After sending, handle relay lines and check receipts as usual. A temporary
 wait names the condition. Recheck it and retry `dispatch release 12-1` on
 the original number. After an interruption inspect `dispatch window B1 --group 12`
-and `dispatch show 12` first. Never repeat an uncertain notice. A paste-only
+and `dispatch show 12` first. If the group was saved but release was
+interrupted, use the saved group number to check individual receipts.
+Never repeat an uncertain notice or resubmit the file. A paste-only
 client without an active collector can still require a person.
 
 Direct items in `yours` and lasting release refusals go into `dispatch decisions B1`

@@ -48,8 +48,9 @@ log_max_bytes = "2M"
 poll_seconds = 30
 # Paths outside git that jobs need, linked into every export (none: the JDK models now ship with jvmcontract).
 link = []
-# Run at the repo root after collect has applied outputs: one example table for every example collected.
-after_collect = ["python3 examples/tools/build.py --index-only"]
+# Commands for the repo root after collect has applied outputs. Left out, each job type of this checkout names its own (COLLECT_HOOKS
+# in its file). A list here or in an override replaces those, and [] runs none.
+# after_collect = []
 
 [defaults]
 # For a job that leaves a resource out.

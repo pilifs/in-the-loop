@@ -15,7 +15,7 @@ from factory.base import layout  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
 from factory.clients import managed_worker, offline_policy  # noqa: E402
 from factory.operational import pairs_checkpoint, revision  # noqa: E402
-from factory.services import pairs_unit, rehearse_engine_host, rehearse_move  # noqa: E402
+from factory.services import pairs_unit, rehearse_engine_host, rehearse_move, rehearse_workloads, writer_service  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 INIT = "from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n"
@@ -81,6 +81,14 @@ class Lists(unittest.TestCase):
                                capture_output=True, text=True).stdout
         targets = re.findall(r"Moved to (\S+)[.]", found)
         self.assertEqual([path for path in targets if under(path, pairs_unit.SOURCES) and not (ROOT / path).is_file()], [])
+
+    # guards: esc-1be34fe37fb94d728277ce976a8fdbe9
+    def test_a_copy_that_takes_an_old_name_takes_the_code_behind_it(self):
+        for copied in (rehearse_move.COPIED, rehearse_workloads.COPIED, writer_service.FOLDERS, pairs_unit.SOURCES):
+            files = [file for path in copied for file in ((ROOT / path).rglob("*.py") if (ROOT / path).is_dir() else [ROOT / path]) if file.suffix == ".py" and file.is_file()]
+            moved = {file: found[1].decode() for file in files if (found := pairs_unit.MOVED.match(file.read_bytes()[:400]))}
+            self.assertTrue(moved)
+            self.assertEqual(sorted(str(file) for file, place in moved.items() if not under(place, copied)), [])
 
 
 class Follower(Tree):

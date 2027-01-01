@@ -818,7 +818,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         profiles = self.no_toolchains()
         proposal = {"schema": template.PROFILE, "repository": "made-up/app", "note": "why", "tool": "gradle", "jdk": 25, "settings": [], "jdkRules": [{"when": {"gradleMatches": "x"}, "jdk": 17}]}
         (folder / "profile-proposal.json").write_text(json.dumps([proposal, {**proposal, "repository": "made-up/other"}]))
-        with unittest.mock.patch.object(template, "HERE", self.dir / "jobs"):
+        with unittest.mock.patch.object(template, "ROOT", self.dir):
             where = "verification/setups/earlier/profile-proposal.json"
             self.assertEqual(template.open_proposals("made-up/app", profiles), [{"key": "jdkRules", "value": proposal["jdkRules"][0], "from": where}])
             (profiles / "declined.json").write_text(json.dumps({where: "one pin alone"}))

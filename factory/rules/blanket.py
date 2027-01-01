@@ -223,13 +223,32 @@ def describe(req, seats, *, delegated=False):
     return dict(category=cat, source=cat + " " + source, team=team, round=number)
 
 
-def limits(values):
-    require(isinstance(values, dict) and values.keys() == MAXIMUM.keys())
+def limits(values, *, delegated=False):
+    require(isinstance(values, dict))
+    extra = {"directions"} if delegated and "directions" in values else set()
+    require(values.keys() == MAXIMUM.keys() | extra, "only unattended windows can set --directions")
+    if extra:
+        n = values["directions"]
+        require(type(n) is int and type(values["messages"]) is int and 1 <= n <= values["messages"],
+                "--directions must be between 1 and the window message cap")
     for name, maximum in MAXIMUM.items():
         n = values[name]
         require(type(n) is int and 1 <= n <= maximum, f"{name} must be between 1 and {maximum}")
         if name not in ("messages", "rounds", "perSource"):
             require(n == maximum)
+
+
+def source_limit(limits, source):
+    if source.startswith("direction "):
+        return limits.get("directions", limits["perSource"])
+    return limits["perSource"]
+
+
+def source_summary(grant):
+    cap = grant["limits"]
+    if unattended(grant):
+        return f"{source_limit(cap, 'direction ')} directions per round · {cap['perSource']} per other source"
+    return f"{cap['perSource']} per source"
 
 
 def budget(limits, earlier, sections):
@@ -241,7 +260,8 @@ def budget(limits, earlier, sections):
             rounds[part["team"]] += 1
         sources[part["source"]] += 1
     require(max(rounds.values(), default=0) <= limits["rounds"], "pair round limit reached")
-    require(max(sources.values(), default=0) <= limits["perSource"], "source section limit reached")
+    for source, count in sources.items():
+        require(count <= source_limit(limits, source), "source section limit reached · " + source)
 
 
 def open_defect(ref, record):

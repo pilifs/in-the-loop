@@ -32,6 +32,18 @@ class Shift(unittest.TestCase):
         self.d.clock = lambda: 100
         self.desk = Deliveries(self.d)
         self.work = self.d.work
+        # This fixture has one writer. Reuse identical read responses only between journal writes.
+        # Cache bytes so callers still decode a fresh result on every read.
+        run, reads = self.work._run, {}
+        def transport(args, text, directory, timeout):
+            if args[2] not in ("ask", "list", "show"):
+                reads.clear()
+                return run(args, text, directory, timeout)
+            lookup = tuple(args), text
+            if lookup not in reads:
+                reads[lookup] = run(args, text, directory, timeout)
+            return reads[lookup]
+        self.work._run = transport
         self.seats = ["Birch-W", "Birch-R"]
         self.author = lab.actors[dispatch_lab.ADVISOR]
         self.page = lab.packet.parent / "album.md"
@@ -46,8 +58,10 @@ class Shift(unittest.TestCase):
         self.book = lists.freeze(self.d, self.author, lab.packet)
         self.members = {s: self.work.value(pairing.active(s))[0] for s in self.seats}
 
-    def open(self, unattended=True, *, hold=False, hold_queue=("Q2",)):
+    def open(self, unattended=True, *, hold=False, hold_queue=("Q2",), directions=None):
         options = ["--unattended"] if unattended else []
+        if directions is not None:
+            options.extend(["--directions", str(directions)])
         if hold:
             options.append("--hold-landings")
         if hold_queue:
@@ -57,8 +71,9 @@ class Shift(unittest.TestCase):
         self.assertEqual(policy.unattended(self.grant), unattended)
         # A separately packaged reader must also recognize the signed format after the window ends.
         archive = self.lab.packet.parent / "dispatch"
-        if not archive.exists():
-            dispatch_bundle.build(archive)
+        if archive.exists():
+            return
+        dispatch_bundle.build(archive)
         result = subprocess.run([archive, "decisions", self.grant["number"]], text=True, capture_output=True,
                                 env=dict(PATH=os.environ["PATH"], CLAUDE_CODE_SESSION_ID=self.author["id"]), timeout=4)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -87,7 +102,7 @@ class Shift(unittest.TestCase):
         for name in self.seats:
             self.report(name, "closed")
 
-    def join(self, number):
+    def join(self, number, *, report=True):
         for name in self.seats:
             member = key(["assignment", name, "Birch", number])
             marker = pairing.active(name)
@@ -96,7 +111,8 @@ class Shift(unittest.TestCase):
                                        actor=self.lab.actors[name], inputs=[]),
                             itl.put(marker, member, self.work.value(marker)[1]))
             self.members[name] = member
-            self.report(name, "working")
+            if report:
+                self.report(name, "working")
 
     def packet(self, category="queue", reference="Q1", number="Birch-q1", text="Prepare the index.", seats=None):
         seats = seats or self.seats
@@ -335,7 +351,10 @@ class Shift(unittest.TestCase):
             fresh_group = self.send(close_packet).data["group"]
             docs, _, _ = groups.prepare(self.d, f"{fresh_group}-1")
             self.assertEqual(len(docs), 1)
-        # An uncertain delivery in an unattended window with a hold must still keep its hold and block reuse.
+
+    @cost("tool")
+    def test_an_unknown_offer_keeps_the_hold_across_window_replacement(self):
+        from factory.services import dispatch_blanket_audit as audit, dispatch_impact
         self.close()
         self.open(hold=True, hold_queue=())
         self.d.programs.queue.return_value = False
@@ -385,7 +404,83 @@ class Shift(unittest.TestCase):
         self.assertEqual(len(released), 1)
 
 
+    @cost("tool")
+    def test_direction_tracks_each_recipient_from_join_through_first_read(self):
+        from factory.services import dispatch_blanket_limits as limits, dispatch_recipient as recipient
+        self.close()
+        self.open(directions=6)
+        self.assertEqual(self.grant["limits"]["directions"], 6)
+        self.collect(self.released(self.send(self.packet())))
+        self.join("Birch-q1", report=False)
+        message = self.released(self.send(self.packet("direction", "Q1", None, "Adjust the legend.")))
+        worker, reviewer = message["recipients"]
+        self.assertEqual(message["group"]["checked"]["sections"][0]["reports"], dict.fromkeys(self.seats))
+        self.assertIn("Adjust the legend.", self.desk.read(worker["delivery"], self.lab.actors["Birch-W"]))
+        self.desk.read(worker["delivery"], self.lab.actors["Birch-W"], acknowledge=True)
+        self.report("Birch-W", "waiting", "Which colors?")
+        self.assertEqual(set(limits.inspect(self.d, self.grant, self.ref)[2]), {"Birch-R"})
+        actor = self.lab.actors["Birch-R"]
+        self.assertIn("Adjust the legend.", self.desk.read(reviewer["delivery"], actor))
+        self.desk.read(reviewer["delivery"], actor, acknowledge=True)
+        self.report("Birch-W", "working")
+        later = self.released(self.send(self.packet("direction", "Q1", None, "Use green.")))
+        self.report("Birch-R", "testing")
+        self.assertTrue(recipient.mailbox(self.desk, actor)["empty"])
+        self.assertEqual(set(limits.inspect(self.d, self.grant, self.ref)[2]), {"Birch-W"})
+        self.assertIn("Use green.", self.desk.read(later["recipients"][0]["delivery"], self.lab.actors["Birch-W"]))
+
+    @cost("tool")
+    def test_answers_allow_routine_work_and_only_the_signed_page(self):
+        self.start()
+        report = self.report("Birch-W", "waiting", "Which option?")
+        def answer(text):
+            return self.packet("answer", dict(question=report, queue="Q1"), None, text, ["Birch-W"])
+        other = self.page.with_name("other.md")
+        other.write_bytes(self.page.read_bytes())
+        bad = self.send(answer("Read other.md."), answer("Start a new round."), answer("Skip the review."))
+        self.assertFalse(bad.data["batches"])
+        reasons = notes.latest(self.d, self.grant, self.ref)
+        self.assertIn("signed work pages", reasons["2-1"]["reason"])
+        self.assertIn("separate start", reasons["2-2"]["reason"])
+        text = "Implement option two and create a helper. Fix the index in album.md."
+        msg = self.released(self.send(answer(text)))
+        reply, = self.collect(msg)
+        self.assertIn(text, reply)
+        self.assertEqual(reply.count(self.page.read_text()), 1)
+
+    @cost("tool")
+    def test_a_window_ending_after_freeze_preserves_the_group_number(self):
+        self.close()
+        self.open()
+        original = window.release
+        def cutoff(*args):
+            self.d.clock = lambda: self.grant["until"]
+            return original(*args)
+        with patch.object(window, "release", side_effect=cutoff):
+            result = self.send(self.packet())
+        self.assertEqual(result.code, dispatch.LATER)
+        self.assertEqual(result.data["group"], 1)
+        self.assertIn("dispatch show 1", " ".join(result.lines))
+        self.assertEqual(list(self.work.events(kind=policy.APPROVAL)), [])
+        self.d.programs.queue.assert_not_called()
+
+
 class Terms(unittest.TestCase):
+    def test_the_direction_allowance_does_not_expand_other_limits(self):
+        cap = dict(policy.LIMITS, directions=4)
+        policy.limits(cap, delegated=True)
+        with self.assertRaises(Problem):
+            policy.limits(cap)
+        for count in (True, 0, 61):
+            with self.assertRaises(Problem):
+                policy.limits(dict(cap, directions=count), delegated=True)
+        part = dict(category="direction", team="A", source="direction A/first")
+        policy.budget(cap, [[part]]*3, [part])
+        for limits, section, count in ((policy.LIMITS, part, 2), (cap, part, 4),
+                                       (cap, dict(part, category="followup", source="followup Q1"), 2)):
+            with self.assertRaisesRegex(Problem, "source section limit"):
+                policy.budget(limits, [[section]]*count, [section])
+
     def test_delegation_needs_a_list_and_an_explicit_window(self):
         d = Mock()
         with patch.object(terminal, "foreground"), patch.object(window.permission, "signed") as sign:

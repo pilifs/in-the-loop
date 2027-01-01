@@ -549,12 +549,13 @@ class HistoricalCode(unittest.TestCase):
     def test_a_moved_engine_and_the_viewers_policy_come_from_the_requested_revision(self):
         _, tree = self.repository()
         client, moved, policy = "engine/python/itl_events.py", "core/engine/python/itl_events.py", "llm-dlc/site/policy.json"
+        setup = "projects/java-proof-workflow/workloads/setup.py"    # where an old name in jobs/ leads
         before = tree({client: "the client", policy: "old"})
-        after = tree({client: "a forward", moved: "the client", policy: "new"})
+        after = tree({client: "a forward", moved: "the client", policy: "new", setup: "the setup tool"})
         for revision, expected in ((before, {client: "the client", policy: "old"}),
-                                   (after, {client: "a forward", moved: "the client", policy: "new"})):
+                                   (after, {client: "a forward", moved: "the client", policy: "new", setup: "the setup tool"})):
             with replay.code_of(revision) as code:
-                self.assertEqual({name: (code / name).read_text() for name in (client, moved, policy) if (code / name).exists()}, expected)
+                self.assertEqual({name: (code / name).read_text() for name in (client, moved, policy, setup) if (code / name).exists()}, expected)
 
     @cost("tool")
     def test_a_fresh_process_answers_with_the_requested_module_and_not_with_its_own(self):

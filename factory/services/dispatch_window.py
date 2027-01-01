@@ -303,7 +303,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     lines = [title, *decisions.mode(d, grant, ref, view.active, seen=recorded)]
     if view.active:
         lines.append(f"Messages remaining {view.remaining}/{cap['messages']} · "
-                     f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source")
+                     f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {policy.source_summary(grant)}")
         lines.append(brief("Rounds by team", (f"{name} {n}" for name, n in sorted(left.items())), 6))
         lines.extend(pending)
         try:

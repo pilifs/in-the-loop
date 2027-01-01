@@ -408,7 +408,7 @@ What a job's output replaced is in the job's own result, under `collected.before
 
 ## Interface and dependencies
 
-Factory owns [the command table](run.py). Give a command name and the inputs in its help.
+Factory owns [the command table](../build/commands/run.py). Give a command name and the inputs in its help.
 Use `python3 factory change explain build/libs/headings.py` for the area's rules, or see [the command tests](test_run.py).
 Python's standard library reads the declarations. Answers are text or `--json` with an exit code.
 Check the command's kind and help before acting. Factory keeps [a record of the call](calls.py).
@@ -442,7 +442,17 @@ This describes the working files. Keep using `change explain PATH` for restricti
 
 ## Add a command
 
-A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
+The [runner](../build/commands/run.py), [loader](../build/commands/areas.py),
+[words](../build/commands/words.py) and [call recorder](../build/commands/calls.py) live in
+`build.commands`. The old imports in `factory` share those modules. Loading the package alone
+registers no command, so the standalone dispatcher can select its own adapters.
+
+Both `python3 factory` and `python3 build` use the [same entry point](../build/__main__.py).
+Keep using `python3 factory` in examples and in recorded commands.
+Import each new adapter in the [catalogue](../build/commands/catalog.py) and give it its place
+in `ADAPTERS`. This keeps help in order even when someone imports a command early.
+
+A command is a function in [build/commands](../build/commands/). Its name, its first line of text and its parameters are the help.
 
 ```python
 @command("job show", replaces=["pipeline.py status ID"])
@@ -580,6 +590,26 @@ Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --r
 [rehearsal](services/rehearse_projects.py) tries the move on a revision before it, and compares the moving commit with its parent or
 `--before BASE`. It imports the old folder in both orders, compares commands, scripted decisions and source pins, and lets each layout
 read a report that the other one saved. It calls no model and starts no test.
+
+Run `python3 factory/services/rehearse_move.py projects/java-proof-workflow/workloads --rev REV` for the commit that moved the Java side of `jobs/`, with
+`--before BASE` for a later one. The [rehearsal](services/rehearse_workloads.py) computes the key of every task of the committed setups on both sides.
+They must agree, or a prepared task would be made again. It fetches nothing and submits no job.
+
+#### Rehearse the command move
+
+Run `python3 factory/services/rehearse_move.py factory/commands --rev REV --json` with the prepared
+parent or the actual move. In [disposable copies](services/rehearse_commands.py) each adapter
+loads first in turn. Both launchers must keep the original help order, exit status and call records.
+A stand-in supplies the same quick selection and replay result. A streaming command receives
+an interrupt and, on a separate start, a kill signal. The standalone dispatcher keeps its own table.
+
+#### Rehearse the rule move
+
+Run `python3 factory/services/rehearse_move.py factory/deprecations --rev REV --json` with
+the parent or the moving commit. The [comparison](services/rehearse_rules.py) checks that
+[one rules folder](../build/checks/deprecations/) holds the same files and decisions. It uses
+identical caller edits to compare findings, gaps and the number of callers checked. A second
+copy must stop admission. Test the next public repair with both isolated checkers.
 
 #### Rehearse the checks move
 
