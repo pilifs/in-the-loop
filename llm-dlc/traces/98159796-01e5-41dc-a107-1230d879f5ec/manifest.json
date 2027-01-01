@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T15:54:55.036Z",
-  "duration_seconds": 933312,
+  "ended": "2027-01-01T15:55:11.592Z",
+  "duration_seconds": 933328,
   "stats": {
     "turns": 151,
-    "api_calls": 4549,
-    "tool_calls": 6883,
+    "api_calls": 4550,
+    "tool_calls": 6884,
     "tool_errors": 85,
     "compactions": 60,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9434,
-      "output_tokens": 9896771,
-      "cache_read_input_tokens": 1539067591,
-      "cache_creation_input_tokens": 31138121
+      "input_tokens": 9436,
+      "output_tokens": 9897745,
+      "cache_read_input_tokens": 1539301719,
+      "cache_creation_input_tokens": 31139119
     }
   },
   "tools": {
-    "Bash": 6700,
+    "Bash": 6701,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 28,
@@ -936,24 +936,24 @@
     {
       "index": 60,
       "started": "2027-01-01T15:49:14.068Z",
-      "ended": "2027-01-01T15:54:55.036Z",
+      "ended": "2027-01-01T15:55:11.592Z",
       "turns": 0,
-      "api_calls": 18,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 31163,
-        "cache_read_input_tokens": 3349408,
-        "cache_creation_input_tokens": 212579
+        "input_tokens": 38,
+        "output_tokens": 32137,
+        "cache_read_input_tokens": 3583536,
+        "cache_creation_input_tokens": 213577
       },
-      "peak_context_tokens": 234130
+      "peak_context_tokens": 235128
     }
   ],
   "log": {
-    "sha256": "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b",
-    "bytes": 64152322,
-    "lines": 53371,
+    "sha256": "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0",
+    "bytes": 64158492,
+    "lines": 53381,
     "gzip_bytes": null,
-    "cutId": "a76e66e002bfdd0982096ae70bc8ab13045a08ec3bad1d7d56be5857189c8439",
+    "cutId": "4bbeeea611dfddef15c1002263caa8849d29be0517883c501125e31e5db87d80",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3760,6 +3760,14 @@
       "summary": "Find the engine at both places in replays and records",
       "body": "The plan moves engine/ to core/engine/. This prepares the remaining readers and moves no folder (row C1.2.3, Q310). Replay with --code takes the engine's Python clients from each place where the requested revision has them. A regression record or strategy keeps the path it was written with, and lookup, guard checks, strategies and run results find its test where the inventory has it now. Eleven Python tests and tools of the engine work out their checkout for both places and never take one further up.\n\nTwo defects in replay --code are recorded and repaired. It left out the brief path cases of every revision, because the viewer's policy file was not copied. Five adapters replaced the requested code with the working tree's, so an earlier revision always seemed to agree. The runner now refuses an adapter that does that.\n\nVerified on a disposable move: all 533 links of records to tests and 167 strategies resolve in both trees, all saved cases agree with the code of each, and one client call is recorded once. Faults planted in the changed readers were noticed by the new tests or the new saved case. Changed test files passed in quick run 5f6e502c9a294c108128b9c0eb6fa93a. No slow suite and no release test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "59bad4d84edeba146d444034d427209322730599d38b3a88e96fe64bf92fa07b"
+    },
+    {
+      "change_id": "qollqxpnyxnnpzltpwvwozmkukxyntop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the two records of replay --code",
+      "body": "Both records now point to the commit that repaired them. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0"
     }
   ],
   "logs": {
@@ -6010,6 +6018,15 @@
       "lines": 53371,
       "gzip_bytes": null,
       "cutId": "a76e66e002bfdd0982096ae70bc8ab13045a08ec3bad1d7d56be5857189c8439",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d0acdcffca816460dd0f4068998749a306fb66876bdc1498d4a9cb740fb1d7e0": {
+      "url": null,
+      "bytes": 64158492,
+      "lines": 53381,
+      "gzip_bytes": null,
+      "cutId": "4bbeeea611dfddef15c1002263caa8849d29be0517883c501125e31e5db87d80",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
