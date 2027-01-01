@@ -41,7 +41,8 @@ AGY_MAX_EFFORT = {
 
 def agy_effort(model: str, effort: str) -> str:
     """Clamp EFFORT to the highest level MODEL supports in `agy models` (e.g. max/xhigh -> high on Carbon)."""
-    return harness_rule.lowered(model, effort, AGY_MAX_EFFORT)
+    named = AGY_EFFORT_SUFFIX.match(model)  # without one line break after it, which the rule takes for a part of the name
+    return harness_rule.lowered(named[0] if named else model, effort, AGY_MAX_EFFORT)
 
 
 def agy_turn_tokens(reported: dict, before: dict | None) -> tuple[dict, dict]:

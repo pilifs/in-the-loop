@@ -1,0 +1,43 @@
+{
+  "id": "esc-1d39c5ffa71e47db9048d5b2b513f3f0",
+  "date": "2027-01-01",
+  "head": "033b9bbe00e53f0ff18376010ad953e1fc905a1b",
+  "firstFailure": "033b9bbe00e53f0ff18376010ad953e1fc905a1b",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "factory/clients/agy_client.py",
+    "factory/clients/harness_rule.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "component": "Model and effort of agent clients",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#see-what-a-client-declares",
+  "symptom": "For the Antigravity model name gemini-4-carbon-max with a line break after it, the launcher kept the effort max. Before, it had lowered it to high.",
+  "next": "Nothing is left to observe. The saved answers and the guard cover it.",
+  "expected": "Every request gets the same turn as from the launcher that had its own rule.",
+  "invariant": "A launcher that asks the shared rule answers every request as before.",
+  "cause": "The old pattern ended in $, which also matches before one final line break. The shared rule matches the whole name.",
+  "miss": "missing scenario",
+  "whyMissed": "The comparison of old and new answers had no model name with a line break.",
+  "lesson": "When one pattern replaces another, compare them on the inputs in which the two patterns can differ, such as a final line break.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#see-what-a-client-declares",
+    "failure": "plan and run gave the effort max.",
+    "fixed": "They give high, as at c77530f76e31."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agy.py::AgyAgentClientTests.test_a_line_break_after_the_effort_in_a_models_name_changes_no_cap",
+      "strategy": "unit",
+      "claim": "The cap of a model holds with and without one line break after the effort in its name.",
+      "control": "A lower effort stays, and a name without an effort in it has no cap with the line break.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#see-what-a-client-declares"
+      }
+    }
+  ]
+}

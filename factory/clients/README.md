@@ -20,7 +20,8 @@ which stays the same through another CLI. A refusal gives its reasons and exits 
 and `authorized` are separate answers, and the last two stay `unknown`: no tool is looked for and no permission is given.
 
 `agent_client.py` decides every turn and the offline workers theirs, both by [the same rule](harness_rule.py) and [the same
-tables](harness_policy.py) as the plan. Only the words of a refusal are their own. [Saved cases](../../replays/harness-plans/)
+tables](harness_policy.py) as the plan. The words of a refusal are their own, and so is one old case. If a line break follows the effort in
+the name of an Antigravity model, as in `gemini-4-carbon-max`, the launcher still lowers the effort, and the plan doesn't. [Saved cases](../../replays/harness-plans/)
 keep what the launcher answered while it had a rule of its own. A new name for a model or another highest effort is no change
 of the rule. Edit the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`.
 

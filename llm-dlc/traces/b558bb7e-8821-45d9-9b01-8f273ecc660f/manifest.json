@@ -12,51 +12,52 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T17:46:58.520Z",
-  "duration_seconds": 5560,
+  "ended": "2027-01-01T17:50:51.435Z",
+  "duration_seconds": 5793,
   "stats": {
-    "turns": 10,
-    "api_calls": 99,
-    "tool_calls": 128,
+    "turns": 12,
+    "api_calls": 109,
+    "tool_calls": 138,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 495120,
+    "peak_context_tokens": 513872,
     "usage": {
-      "input_tokens": 216,
-      "output_tokens": 136263,
-      "cache_read_input_tokens": 31224104,
-      "cache_creation_input_tokens": 471862
+      "input_tokens": 240,
+      "output_tokens": 146726,
+      "cache_read_input_tokens": 36249668,
+      "cache_creation_input_tokens": 490614
     }
   },
   "tools": {
-    "Bash": 127,
-    "Write": 1
+    "Bash": 136,
+    "Write": 2
   },
   "files_touched": [
-    "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md"
+    "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md",
+    "~/.cache/in-the-loop/reports/ink-q322-handoff-2027-01-01.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-01T17:46:58.520Z",
-      "turns": 10,
-      "api_calls": 99,
+      "ended": "2027-01-01T17:50:51.435Z",
+      "turns": 12,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 216,
-        "output_tokens": 136263,
-        "cache_read_input_tokens": 31224104,
-        "cache_creation_input_tokens": 471862
+        "input_tokens": 240,
+        "output_tokens": 146726,
+        "cache_read_input_tokens": 36249668,
+        "cache_creation_input_tokens": 490614
       },
-      "peak_context_tokens": 495120
+      "peak_context_tokens": 513872
     }
   ],
   "log": {
-    "sha256": "0bb6c03dbebf2937287e16b5b43c62e9e88a17f84c7c1a54b37a6ea5a85b115a",
-    "bytes": 1372778,
-    "lines": 1009,
+    "sha256": "8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026",
+    "bytes": 1438579,
+    "lines": 1095,
     "gzip_bytes": null,
-    "cutId": "4fda21f9763fc7776662b4b63dc7ac2238f46417c0ac110b97a09db848d4d81a",
+    "cutId": "0baec00eb9bfe62ffae8e5c33f319f22e5677357e06c8bbd17c7435ea66b2180",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -101,6 +102,14 @@
       "summary": "Let every launcher ask the one rule for model and effort",
       "body": "agent_client.py, agy_client.py and managed_worker.py each had a copy of the rule that says which model and effort a client runs. They now ask harness_rule.decide, as the plugin catalog does. The tables stay where the operator edits them, and harness_policy.py gives them to the rule without loading the catalog. Each launcher keeps its own words for a refusal.\n\nThe launcher before this change and the new one gave the same 10,612 answers, with the words of each refusal and the command line of each client, also for missing values. A new saved case keeps 180 of them, confirmed by the old launcher.\n\nNine test files pass in quick run 2ff0b3aff2a14582ad514680f7c50ee8. One rehearsal of the offline worker goes wrong in 2 of 100 tries under load, before this change as well.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0bb6c03dbebf2937287e16b5b43c62e9e88a17f84c7c1a54b37a6ea5a85b115a"
+    },
+    {
+      "change_id": "sovvmqxnxmskptsumlsukuqyuospnkwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the effort cap for a model name with a line break",
+      "body": "in-r found one request that changed when the launchers began to ask the shared rule. For an Antigravity model with an effort in its name and one line break after it, the launcher passed the effort on uncapped. Its old pattern ignored that line break, and the rule takes it for a part of the name.\n\nThe Antigravity client now gives the rule the name without the line break. The rule stays as it is, so kept decisions can still be worked out again. The launcher from before and the new one agree on 47,375 requests, now also with line breaks, spaces and efforts after the names. Five test files pass in quick run c6e48c11e75947698738d41a8326142c.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026"
     }
   ],
   "logs": {
@@ -146,6 +155,15 @@
       "lines": 1009,
       "gzip_bytes": null,
       "cutId": "4fda21f9763fc7776662b4b63dc7ac2238f46417c0ac110b97a09db848d4d81a",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026": {
+      "url": null,
+      "bytes": 1438579,
+      "lines": 1095,
+      "gzip_bytes": null,
+      "cutId": "0baec00eb9bfe62ffae8e5c33f319f22e5677357e06c8bbd17c7435ea66b2180",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

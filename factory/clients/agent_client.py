@@ -191,7 +191,7 @@ def plan(client: str, model: str, effort: str) -> dict:
             raise Problem(f"{effort!r} is an effort of Codex's alone: {client} has {', '.join(e for e in EFFORTS if e not in CODEX_ONLY_EFFORTS)}")
         raise Problem(f"{effort!r} is not an effort ({', '.join(EFFORTS)})")
     resolved = resolve(client, model)
-    return {"client": client, "model": resolved, "effort": ask(client, model=model, effort=effort)["effort"], **({"for": model} if resolved != model else {})}
+    return {"client": client, "model": resolved, "effort": agy_effort(resolved, effort) if client == "agy" else effort, **({"for": model} if resolved != model else {})}
 
 
 def root_of(cwd: Path) -> Path:
@@ -1706,7 +1706,7 @@ def _need_agy_client():
 
 
 def agy_effort(model: str, effort: str) -> str:
-    return harness_rule.lowered(model, effort, AGY_MAX_EFFORT)
+    return (agy_client.agy_effort if agy_client else lambda *asked: harness_rule.lowered(*asked, AGY_MAX_EFFORT))(model, effort)
 
 
 def agy_turn_tokens(reported: dict, before: dict | None) -> tuple[dict, dict]:
