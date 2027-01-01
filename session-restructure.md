@@ -241,7 +241,7 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 | --- | --- | --- | --- |
 | S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](core/engine/python/sessions.md#use-already-decoded-rows), [common comparison](core/engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up](#rechecking-the-first-comparison) `0da64f40d1fe`. Verify admission next. |
 | S1.1 · Repeat a live comparison | Prepared · `session-foundation` on `c967be264876` | S1 | [Two references](#check-live-capture-evidence) repeated unchanged at `1ce6af595519` and after review `de54b05f96c0`. [Tests](factory/test_session_comparison.py) include equal-count drift and unavailable evidence. Verify admission next. |
-| S1.2 · Portable root readers | Prepared · main:4 in `session-foundation` on `de54b05f96c0` and `c2bb08d70954` | S1, S1.1 | Change `kqvyvkrk` · [export](core/engine/cli/tests/adoption.rs) and [resume](core/engine/python/test_sessions.py) without hooks. Both live references unchanged, including the Claude split. Six replays agree. Focused run `01d7c7601e5345878da36ef2e5aeef1d` passed 39 tests. Verify admission next. |
+| S1.2 · Portable root readers | Prepared · main:4 in `session-foundation` on `de54b05f96c0` and `c2bb08d70954` | S1, S1.1 | `e54e957aec05` · [export](core/engine/cli/tests/adoption.rs) and [resume](core/engine/python/test_sessions.py) without hooks. Both live references unchanged, including the Claude split. [Checks and handoff](#parallel-handoff). Verify admission next. |
 | S1.3 · Source discovery | Ready · open | S1.2 | In a disposable project find allowed root streams without callbacks. Include an excluded session, a non-committer, a rotation, unknown retention and two worktrees. Show the same selection with and without a hook hint. |
 | S2 · Thread lineage | Ready · open | S1.2 | Reconcile one parent, a helper and a fork with copied calls. Keep the original positions. Attribute each new action once, including after resume. Refuse an uncertain boundary. |
 | S3 · Antigravity | Ready · open | S1.2 types | Read an invented, consistent database snapshot with stable tool IDs. Omit a middle step from its JSONL companion and reverse two results. Report the gap without pairing by order. |
@@ -252,8 +252,11 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 
 ### Parallel handoff
 
-Start each workspace from the same revision containing S1.2. Use its own binary for the export
-test. An older installed binary may lack the flag. Keep ordinary examples synthetic. Each owner
+Use `e54e957aec05` or the same admitted descendant for each workspace. Focused run
+`01d7c7601e5345878da36ef2e5aeef1d` passed 39 tests. Merge run `701b2c20a0c743f19f0cd50bf2d4f652`
+passed all 31 session methods on the first attempt and all 293 saved replays agreed. The slower
+suite has not run. Use the workspace's own binary for the export test. An older installed binary
+may lack the flag. Keep ordinary examples synthetic. Each owner
 adds a separate test file and fixtures. Recheck the [six cases](replays/session-tools/) and both
 [fixed comparisons](#check-live-capture-evidence) before handoff. Record any missing evidence.
 
