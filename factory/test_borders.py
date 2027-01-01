@@ -68,7 +68,10 @@ class Borders(unittest.TestCase):
                 self.assertIn(("factory.base.illegal", writer), borders.wrong(root))
                 put(commands + "/peer.py", "from jobs.old import commit as save\nsave()\n")
                 put(intake + "/deep/peer.py", "from .. import intake_delivery as d\nd.finish()\nd._apply()\n")
-                self.assertEqual(borders.wrong(root), {("factory.base.illegal", writer)})
+                # Landing's own two links to submission are on the real tree's list of known ones.
+                submission = commands.replace("/", ".") + ".sync_commands.writer"
+                self.assertEqual(borders.wrong(root), {("factory.base.illegal", writer), (writer, submission),
+                                                       (landing.replace("/", ".") + ".writer_workspace", submission)})
                 errors = borders.callers(root)["errors"]
                 self.assertEqual(len(errors), 3, errors)
                 for operation in ("old.commit", "intake_delivery.finish", "intake_delivery._apply"):
