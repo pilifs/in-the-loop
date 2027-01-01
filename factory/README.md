@@ -584,6 +584,22 @@ with the moved code. The loader has to copy the package whole, an edit or a miss
 bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
 cover the same readers on small trees.
 
+#### Rehearse one place of a split folder
+
+Run `python3 factory/services/rehearse_move.py factory/rules:build/landing/rules --rev REV` for the files that one place of a split
+folder gets. The [table](../build/libs/layout.py) names them one by one. For a folder that moves whole give just its name.
+Use the parent to try the move, or the moving commit to compare it with its parent.
+
+An old name that forwards helps an import only. So for every folder under `factory/` the rehearsal also asks
+[what an import doesn't show](services/rehearse_readers.py):
+
+- whether the queue, the job runner, the writer service and the Pairs follower still watch the files they watched
+- whether `python3 -m OLD.NAME` and a start by the old path still start the module. A plain forward does nothing there and exits zero
+- whether the recording check, the viewer's snapshot and a kept client plan find the code and the declarations
+- whether the small checkouts of the tests get the moved code
+
+It doesn't read shell scripts, guides that copy a file by its old path, or programs installed outside the checkout.
+
 #### Rehearse the moves to projects
 
 Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --rev REV`, or the same with `loops/discovery`. The

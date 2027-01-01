@@ -1,0 +1,67 @@
+"""An old name has to do more than import, and the rehearsal of a move has to notice when it doesn't."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.services import rehearse_readers as readers  # noqa: E402
+from cost_tier import cost  # noqa: E402
+
+OLD, NEW = "factory/services/tool.py", "build/orchestration/pairs/tool.py"
+CODE = 'import sys\n\nVALUE = []\n\nif __name__ == "__main__":\n    print("started", sys.argv[1:])\n    sys.exit(3)\n'
+
+
+class Forward(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for name, text in ((NEW, CODE), (OLD, readers.forward(OLD, NEW, CODE)), *((f"{Path(name).parent}/__init__.py", "") for name in (OLD, NEW))):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(text)
+
+    def run_python(self, *args, cwd=None):
+        done = subprocess.run([sys.executable, "-B", *args], cwd=cwd or self.root, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=10)
+        return done.returncode, done.stdout, done.stderr
+
+    @cost("tool")
+    def test_an_old_name_starts_the_module_as_a_module_and_as_a_file_and_imports_it_once(self):
+        for args, cwd in ((("-m", "factory.services.tool", "a"), None), ((str(self.root / OLD), "a"), "/")):
+            with self.subTest(args):
+                self.assertEqual(self.run_python(*args, cwd=cwd), (3, "started ['a']\n", ""))
+        both = "from factory.services import tool as old; from build.orchestration.pairs import tool as new; print(old is new, old.VALUE is new.VALUE)"
+        self.assertEqual(self.run_python("-c", both), (0, "True True\n", ""))
+
+    @cost("tool")
+    def test_a_module_that_just_ends_runs_once(self):
+        code = 'print("loaded as", __name__)\nif __name__ == "__main__":\n    print("started")\n'
+        (self.root / NEW).write_text(code)
+        (self.root / OLD).write_text(readers.forward(OLD, NEW, code))
+        self.assertEqual(self.run_python("-m", "factory.services.tool"), (0, "loaded as __main__\nstarted\n", ""))
+
+    def test_both_forms_hand_out_the_module_in_the_same_lines(self):
+        plain = readers.forward(OLD, NEW, "VALUE = []\n")
+        handed = "\nfrom build.orchestration.pairs import tool\n\nsys.modules[__name__] = tool\n"
+        for text in (plain, readers.forward(OLD, NEW, CODE)):
+            self.assertTrue(text.endswith(handed), text)
+        self.assertNotIn("runpy", plain)
+        self.assertTrue(plain.startswith(f'"""Moved to {NEW}.'))
+        self.assertTrue(readers.forward(OLD, NEW, CODE).startswith(f'"""Moved to {NEW}.'))
+
+    def test_the_rehearsal_names_what_an_import_does_not_show(self):
+        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
+
+        def ask(code, there, question, asked=None):
+            if question == readers.RECORDS:
+                return ["events"] if code == "before" else ["clients", "events"]
+            return {} if question == readers.KEEP else answers[question]
+
+        (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
+        said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], ["clients"], True, answers[readers.KEPT]])
+        (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
+        self.assertIs(list(readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW}).values())[1], True)
+
+
+if __name__ == "__main__":
+    unittest.main()

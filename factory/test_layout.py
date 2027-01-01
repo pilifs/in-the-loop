@@ -67,8 +67,9 @@ class Places(unittest.TestCase):
         self.assertEqual(layout.planned("lib/tools/replay.py"), "build/checks/replay.py")
         self.assertEqual(layout.planned("lib/src/lib.rs"), "projects/java-proof-workflow/jvmcontract/src/lib.rs")
         self.assertIsNone(layout.planned("library/x.py"))
-        self.assertIsNone(layout.planned("factory/briefs/run_record.py"))
-        self.assertEqual(layout.places("factory/briefs/run_record.py")[:2], ("factory/briefs/run_record.py", "build/orchestration/queue/run_record.py"))
+        self.assertEqual(layout.planned("factory/briefs/run_record.py"), "build/orchestration/runs/run_record.py")
+        self.assertIsNone(layout.planned("factory/briefs/without_a_row.py"))
+        self.assertEqual(layout.places("factory/briefs/without_a_row.py")[:2], ("factory/briefs/without_a_row.py", "build/orchestration/queue/without_a_row.py"))
         self.assertEqual(layout.places("verification/jobs/2026/a.json"), ("verification/jobs/2026/a.json",))
         self.assertEqual(layout.planned("jobs/workloads/verification.py"), "projects/java-proof-workflow/workloads/verification.py")
         self.assertEqual(layout.places("jobs/workloads/generic.py")[1:],

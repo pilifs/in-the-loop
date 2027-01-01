@@ -110,6 +110,17 @@ class Changed(unittest.TestCase):
         self.assertFalse(decisions.recover(self.saved, self.root)["exact"])
         self.assertTrue(decisions.recover(self.saved, self.root, moved={decisions.RULE: "rule.py"})["exact"])
 
+    def test_a_decision_from_before_the_move_is_worked_out_again_after_it(self):
+        home = "build/orchestration/clients/"
+        (self.root / home).parent.mkdir(parents=True)
+        (self.root / decisions.RECORDED).rename(self.root / home)
+        with patch.multiple(decisions, HOME=home, RULE=home + "harness_rule.py"):
+            self.assertEqual(decisions.recover(self.saved, self.root)["gaps"], [])
+            self.assertEqual(decisions.recover(self.saved, self.root)["basis"]["code"][0]["path"], "factory/clients/harness_rule.py")    # as recorded
+            rule = self.root / decisions.RULE
+            rule.write_bytes(rule.read_bytes() + b"\n")
+            self.assertEqual([row["kind"] for row in decisions.recover(self.saved, self.root)["gaps"]], ["code"])
+
     def test_a_program_that_still_has_another_rule_neither_keeps_nor_confirms_a_decision(self):
         with patch.object(decisions, "LOADED", "0" * 64), patch.object(harness_rule, "decide", side_effect=FAIL):
             found = decisions.recover(self.saved)

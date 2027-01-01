@@ -12,28 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T20:05:15.912Z",
-  "duration_seconds": 13857,
+  "ended": "2027-01-01T21:26:24.963Z",
+  "duration_seconds": 18726,
   "stats": {
-    "turns": 19,
-    "api_calls": 203,
-    "tool_calls": 244,
-    "tool_errors": 1,
-    "compactions": 1,
-    "peak_context_tokens": 565576,
+    "turns": 24,
+    "api_calls": 323,
+    "tool_calls": 398,
+    "tool_errors": 3,
+    "compactions": 2,
+    "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 462,
-      "output_tokens": 274416,
-      "cache_read_input_tokens": 65048031,
-      "cache_creation_input_tokens": 885336
+      "input_tokens": 728,
+      "output_tokens": 439659,
+      "cache_read_input_tokens": 106902470,
+      "cache_creation_input_tokens": 1515740
     }
   },
   "tools": {
-    "Bash": 236,
-    "SendMessage": 3,
-    "TaskStop": 2,
+    "Bash": 379,
+    "SendMessage": 7,
+    "TaskStop": 5,
+    "ToolSearch": 3,
     "Write": 2,
-    "ToolSearch": 1
+    "ListAgents": 1,
+    "Read": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/ink-q321-handoff-2027-01-01.md",
@@ -57,24 +59,38 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T20:05:15.912Z",
-      "turns": 4,
-      "api_calls": 77,
+      "ended": "2027-01-01T20:41:28.691Z",
+      "turns": 6,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 106495,
-        "cache_read_input_tokens": 19803034,
-        "cache_creation_input_tokens": 343018
+        "input_tokens": 252,
+        "output_tokens": 149461,
+        "cache_read_input_tokens": 34617988,
+        "cache_creation_input_tokens": 543374
       },
-      "peak_context_tokens": 365916
+      "peak_context_tokens": 566272
+    },
+    {
+      "index": 2,
+      "started": "2027-01-01T20:41:41.499Z",
+      "ended": "2027-01-01T21:26:24.963Z",
+      "turns": 3,
+      "api_calls": 88,
+      "usage": {
+        "input_tokens": 194,
+        "output_tokens": 122277,
+        "cache_read_input_tokens": 27039485,
+        "cache_creation_input_tokens": 430048
+      },
+      "peak_context_tokens": 452291
     }
   ],
   "log": {
-    "sha256": "1d2b5b719ec1e16b8c60a2c82a19a95cd748c101e0db179fc278ea422f87bc18",
-    "bytes": 2374355,
-    "lines": 2001,
+    "sha256": "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b",
+    "bytes": 3934175,
+    "lines": 3262,
     "gzip_bytes": null,
-    "cutId": "a62b941d77d2c1c4ac260b1267fe624a1eb3985d3d5bbb5797f0f82ba1cad581",
+    "cutId": "0770f7d257d0cdd1a59f494bd860993a26bc243168d4d3b1d35ab4dcc6f43ee5",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -223,6 +239,14 @@
       "summary": "Stop relying on a late stop of OpenCode in two tests",
       "body": "The watcher's full run saw a new test fail once and pass on the second try. It expected every late stop of an offline OpenCode worker to succeed, and about 1 of 100 gets lost (VF-NEW-lost-stop-of-an-offline-worker). A missed stop also takes 10 seconds longer, too long for such a test.\n\nThe test still checks that OpenCode's held turn works after a second, and then kills it. Pi is stopped late as before, without an exception. The test that leads an OpenCode conversation through its life had the same weakness, also before this round. It no longer stops a turn, and its name says so. Both name the finding.\n\nOnly tests and their records change. The same steps went as expected in 200 of 200 tries under load. The renamed test passes in quick run 778ad31939f542c586bca9d6c3a42a7d.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1d2b5b719ec1e16b8c60a2c82a19a95cd748c101e0db179fc278ea422f87bc18"
+    },
+    {
+      "change_id": "suomnxrwypmprmzupzwrxzmopyouzxrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the readers for the moves of H2",
+      "body": "The queue, runs, clients, pairs, campaigns, landing, publication and observations are about to move below build/. This commit moves nothing. It lets the tools that list, copy or read these files by path find them at both places.\n\nThe table of moves names every file of the split folders. Rules get a folder of their own, because 21 names exist in both rules and services. Without that the queue and the job runner would no longer notice changes in 31 rule files. The Pairs follower watches each package on the way to a moved file and reads a schema where it is. The recording check, kept client plans, the viewer's snapshot, the workflow replay and the small checkouts of the tests follow a move too. The viewer's snapshot also missed a file that moved with the planning code, so a half-finished snapshot starts over once.\n\nThe rehearsal takes one place of a split folder (FOLDER:PLACE) and asks what an import doesn't show. An old name of a module with a start of its own now starts it. A plain forward does nothing there and exits zero. The check of the callers (operation_callers.py) is unchanged.\n\nVerified in a disposable clone: with the imports of H2.2 prepared, 13 moves in a row pass the rehearsal. After all of them the queue and the job runner still list all 315 and 55 files, the workflow replay matches its 24 cases and all 294 saved cases agree. In the workspace the affected quick test files pass, lint and guide links are clean. The quick series did not run: its preview refused over a drawn slow test of another tool. test_borders.py, test_architecture.py and the recorded baseline in test_workflow_replay.py have slow methods and were not run as suites. The workflow replay itself ran and matches.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b"
     }
   ],
   "logs": {
@@ -376,6 +400,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "84212c505b2ae90b993dd845e5111c5c109248922483ed82b29b6a29b9615ac7",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "3b1d256eaf79055853648f62c684e0611746bf8f05946884f306ea517fe5d17b": {
+      "url": null,
+      "bytes": 3934175,
+      "lines": 3262,
+      "gzip_bytes": null,
+      "cutId": "0770f7d257d0cdd1a59f494bd860993a26bc243168d4d3b1d35ab4dcc6f43ee5",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

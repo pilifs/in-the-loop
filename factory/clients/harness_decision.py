@@ -21,7 +21,9 @@ from factory.clients import agent_client, harness_plan, harness_plugins, harness
 
 SCHEMA = "harness-decision/v1"
 ROOT = harness_plugins.ROOT
-RULE = "factory/clients/harness_rule.py"
+RECORDED = "factory/clients/"    # where the rule and the declarations lay when the first decisions were kept
+HOME = Path(harness_rule.__file__).resolve().parent.relative_to(ROOT).as_posix() + "/"
+RULE = HOME + "harness_rule.py"
 # The rule that this program runs, as it was when the program started. The file can change under a long-lived one, or ROOT
 # can be another checkout. Then the digest of that file says nothing about an answer given here.
 LOADED = sha256(Path(harness_rule.__file__).read_bytes()).hexdigest()
@@ -89,6 +91,15 @@ def again(saved: dict, policy: dict, operation=harness_rule.decide) -> dict:
     return operation(provider, asked["model"], asked["effort"], asked["requires"], policy)
 
 
+def _places(selection) -> dict:
+    """Where the files that SELECTION names by their earlier place are now. A record keeps the path of its time."""
+    if isinstance(selection, dict):
+        path = selection.get("path")
+        here = {path: HOME + path.removeprefix(RECORDED)} if isinstance(path, str) and path.startswith(RECORDED) else {}
+        return here | _places(list(selection.values()))
+    return {path: here for item in selection for path, here in _places(item).items()} if isinstance(selection, list) else {}
+
+
 def _recorded(saved):
     """The policy is in the decision itself (`read` has compared it), so it is there as long as the decision is."""
     return dict(interface=harness_plan.SCHEMA, identify=saved["call"]["inputs"].get)
@@ -102,8 +113,10 @@ def recover(saved: dict, root: Path = ROOT, *, moved: dict | None = None) -> dic
     saved = read(saved)
     call, plan = saved["call"], saved["plan"]
     selection, gaps = call["selection"], []
+    moved = _places(selection) | (moved or {})
+    rule = next((row["path"] for row in selection.get("code") or ()), RULE)
     try:
-        chosen = itl_plugins.replay(root, call, implementations((moved or {}).get(RULE, RULE)), moved=moved, **_recorded(saved))
+        chosen = itl_plugins.replay(root, call, implementations(moved.get(rule, rule)), moved=moved, **_recorded(saved))
         if (pinned := selection["code"][0]["sha256"]) != LOADED:
             gaps = [dict(kind="code", name=RULE, recorded=pinned, found=LOADED, reason=f"this program runs another {RULE}")]
         elif itl_plugins.fingerprint(again(saved, saved["policy"], chosen.operations["plan"])) != call["result"]:
