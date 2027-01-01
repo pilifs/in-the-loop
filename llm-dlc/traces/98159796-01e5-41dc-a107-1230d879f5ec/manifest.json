@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T15:23:05.346Z",
-  "duration_seconds": 931402,
+  "ended": "2027-01-01T15:25:35.888Z",
+  "duration_seconds": 931552,
   "stats": {
-    "turns": 148,
-    "api_calls": 4484,
-    "tool_calls": 6804,
+    "turns": 149,
+    "api_calls": 4492,
+    "tool_calls": 6811,
     "tool_errors": 84,
     "compactions": 59,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9290,
-      "output_tokens": 9809299,
-      "cache_read_input_tokens": 1515639137,
-      "cache_creation_input_tokens": 30712115
+      "input_tokens": 9308,
+      "output_tokens": 9816993,
+      "cache_read_input_tokens": 1518504488,
+      "cache_creation_input_tokens": 30726193
     }
   },
   "tools": {
-    "Bash": 6621,
+    "Bash": 6628,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 28,
@@ -922,24 +922,24 @@
     {
       "index": 59,
       "started": "2027-01-01T01:05:27.742Z",
-      "ended": "2027-01-01T15:23:05.346Z",
-      "turns": 2,
-      "api_calls": 63,
+      "ended": "2027-01-01T15:25:35.888Z",
+      "turns": 3,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 70594,
-        "cache_read_input_tokens": 12025319,
-        "cache_creation_input_tokens": 470290
+        "input_tokens": 154,
+        "output_tokens": 78288,
+        "cache_read_input_tokens": 14890670,
+        "cache_creation_input_tokens": 484368
       },
-      "peak_context_tokens": 352904
+      "peak_context_tokens": 366982
     }
   ],
   "log": {
-    "sha256": "ffeae86dad3bc25d542b76a301b5b96eb6d5d4e2747fb746f33d898761e6ee97",
-    "bytes": 63251582,
-    "lines": 52717,
+    "sha256": "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a",
+    "bytes": 63309259,
+    "lines": 52779,
     "gzip_bytes": null,
-    "cutId": "6c9857358ce92de9f1bc60e1dec4437800b19d624bea058e748e69b35c243fa5",
+    "cutId": "0b669123f28823cebb7b937454f259473115ea84a1e0fbd5a38edf729317dfd1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3722,6 +3722,14 @@
       "summary": "Read accepted briefs at both places in the remaining readers",
       "body": "Row B1.2 of the restructure plan. Jobs after a brief, the viewer and its refresh, the watcher's check, the operational follower, lint, the guide scan and the Java reports now know briefs/ and planning/. All but the Java reports ask the path rules that intake and delivery already use. The Java reader runs without Factory code, so it lists the two folders and a test compares them.\n\nA job after a brief reads each commit at the place where that commit keeps the brief, so a move keeps the source an earlier landing gave. A commit with two copies supplies nothing. The viewer shows a pinned copy or none, never a namesake, and refuses private notes and attachments at either place. The follower restarts when the path rules change.\n\nNew admissions, the one watched inbox, old records and the approval and publication rules are unchanged. The exclusions in ruff.toml wait for the cutover, because lint refuses a folder that does not exist.\n\nVerified with a new saved case, the quick tests of the six changed test files and the static checks. The quick series of everything this reaches follows on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ffeae86dad3bc25d542b76a301b5b96eb6d5d4e2747fb746f33d898761e6ee97"
+    },
+    {
+      "change_id": "oxrnusptrmzqnuortkurpwzppvqzrzzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a job waiting when a commit of its history can't be read",
+      "body": "A job after a brief looks through the history for the first delivered copy. If Git failed to list or show one commit, the search took the brief for absent there and could select a later commit, and so later code. Both reads now use the checked Git call, and a failure keeps the job waiting. sp-r found this in review. Two new trees in the saved case give the later commit on the earlier code and wait on this one.\n\nThe plan also says that a missing pin can leave the viewer's coverage partial or unavailable.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a"
     }
   ],
   "logs": {
@@ -5945,6 +5953,15 @@
       "lines": 52717,
       "gzip_bytes": null,
       "cutId": "6c9857358ce92de9f1bc60e1dec4437800b19d624bea058e748e69b35c243fa5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a": {
+      "url": null,
+      "bytes": 63309259,
+      "lines": 52779,
+      "gzip_bytes": null,
+      "cutId": "0b669123f28823cebb7b937454f259473115ea84a1e0fbd5a38edf729317dfd1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

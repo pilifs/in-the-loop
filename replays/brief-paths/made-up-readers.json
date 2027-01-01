@@ -1,6 +1,6 @@
 {
  "id": "made-up/readers",
- "why": "A job after a brief takes the first commit that holds one delivered copy, at whichever place that commit keeps it. A commit with two copies qualifies for nothing. The viewer, its refresh, the watcher's check and lint treat both places alike, and private notes and attachments stay out of the viewer at both.",
+ "why": "A job after a brief takes the first commit that holds one delivered copy, at whichever place that commit keeps it. A commit with two copies qualifies for nothing. One that can't be read keeps the job waiting, so later code is never taken for it. The viewer, its refresh, the watcher's check and lint treat both places alike, and private notes and attachments stay out of the viewer at both.",
  "input": {
   "trees": {
    "stays": [
@@ -88,6 +88,30 @@
     {
      "planning/accepted/sample.md": 2
     }
+   ],
+   "ls-tree fails where it landed": [
+    {
+     "briefs/accepted/sample.md": null
+    },
+    {
+     "briefs/accepted/sample.md": 0,
+     "fails": "ls-tree"
+    },
+    {
+     "planning/accepted/sample.md": 0
+    }
+   ],
+   "show fails where it landed": [
+    {
+     "briefs/accepted/sample.md": null
+    },
+    {
+     "briefs/accepted/sample.md": 0,
+     "fails": "show"
+    },
+    {
+     "planning/accepted/sample.md": 0
+    }
    ]
   },
   "paths": [
@@ -112,7 +136,9 @@
    "both copies for a while before the move": 2,
    "no copy now": null,
    "the remaining copy has no landing": null,
-   "the named landing joins this history with the move": 2
+   "the named landing joins this history with the move": 2,
+   "ls-tree fails where it landed": null,
+   "show fails where it landed": null
   },
   "paths": {
    "briefs/accepted/sample.md": {

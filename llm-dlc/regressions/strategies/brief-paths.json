@@ -82,7 +82,7 @@
       "strategy": "replay",
       "rule": "jobs/brief_source.py::first_source",
       "claim": "Give a job after a brief one source across the move.",
-      "expected": "Each commit is read at its own place. The first one with a single delivered copy is the source. Two copies, no copy or an undelivered remaining copy at the head keep the job waiting.",
+      "expected": "Each commit is read at its own place. The first one with a single delivered copy is the source. Two copies, no copy or an undelivered remaining copy at the head keep the job waiting, and so does a commit that can't be read.",
       "origin": "synthetic",
       "tests": [
         "replay:brief-paths:made-up/readers"

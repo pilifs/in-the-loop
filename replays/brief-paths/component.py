@@ -26,9 +26,14 @@ def _page(name, landed):
 
 
 def source(trees):
-    """The commit a job after the brief `sample` gets. Each tree maps a copy to the commit its landing names, or to null."""
+    """The commit a job after the brief `sample` gets. Each tree maps a copy to the commit its landing names, or to null.
+    `fails` in a tree is the Git command that can't read this commit."""
     def git(command, *args, check=True):
         out, code = "", 0
+        if command in ("ls-tree", "show") and trees[int(args[command == "ls-tree"][:40], 16)].get("fails") == command:
+            if check:
+                raise RuntimeError("cannot read this commit")
+            return SimpleNamespace(stdout="", returncode=128)
         if command == "ls-tree":
             commit, paths = args[1], args[3:]
             out = "\n".join(p for p in paths if p in trees[int(commit, 16)])

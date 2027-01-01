@@ -399,8 +399,8 @@ of a pinned copy.
 
 | Reader | One copy at either place | Missing pin | Two copies |
 | --- | --- | --- | --- |
-| [Jobs after a brief](jobs/brief_source.py) | Each commit is read at its own place, so a move keeps an earlier source | The job waits | That commit supplies nothing, and the job waits while the head has two |
-| [Viewer paths](llm-dlc/tools/viewer_export/readers.py) | The pinned copy is shown. Notes, attachments and guides are not | A note and partial coverage | The pinned one. Two pins of one name are refused |
+| [Jobs after a brief](jobs/brief_source.py) | Each commit is read at its own place, so a move keeps an earlier source | The job waits, also when a commit can't be read | That commit supplies nothing, and the job waits while the head has two |
+| [Viewer paths](llm-dlc/tools/viewer_export/readers.py) | The pinned copy is shown. Notes, attachments and guides are not | A note and partial or unavailable coverage | The pinned one. Two pins of one name are refused |
 | [Viewer refresh](llm-dlc/tools/viewer_invalidations.py) and the [follower](factory/operational/local_inputs.py) | A change is noticed | The removal is noticed | Both are noticed |
 | [Watcher check](factory/services/watcher_gate_git.py) | An overlap needs judgment | Needs judgment | Any touched copy is outside the paths of the pilot |
 | [Java reports](loops/java-formal-verification/runs/java_runs.py) | Named as a hint | No hint | Both are hints |
