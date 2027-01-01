@@ -10,7 +10,7 @@ import time
 import uuid
 
 from factory.base.refs import encoded, key
-from . import database, pairs_policy as policy, pairs_wire as wire
+from factory.operational import database, pairs_policy as policy, pairs_wire as wire
 
 CHUNK = 9 * 1024
 MAX_PARTS = (wire.MAX_BYTES + CHUNK - 1) // CHUNK
@@ -124,7 +124,7 @@ def starting(db, cfg, permit):
 
 def reading(db, cfg, permit, instance, epoch, serial, checkpoint):
     """Save only verified facts. Preserve the sequence of actual publications."""
-    from . import pairs_checkpoint
+    from factory.operational import pairs_checkpoint
 
     require(checkpoint and "implementation" in checkpoint[0])
     fields = dict(format=FORMAT, contract=wire.CONTRACT, instance=instance, binding=permit.stamp,
@@ -160,7 +160,7 @@ def _commit(db, cfg, fields, checkpoint, parts):
         db.execute("BEGIN IMMEDIATE")
         require(fields["instance"] == database.instance(db))
         if checkpoint:
-            from . import pairs_checkpoint
+            from factory.operational import pairs_checkpoint
             pairs_checkpoint.save(db, checkpoint)
         db.execute("DELETE FROM pair_fragment")
         db.executemany("INSERT INTO pair_fragment VALUES(?,?)", parts)

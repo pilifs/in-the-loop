@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-from .watcher_gates import Refusal, digest, fields, name, number, require, version
+from factory.rules.watcher_gates import Refusal, digest, fields, name, number, require, version
 
 COMMAND = ["/usr/local/lib/itl-pairs/dispatch", "holds", "--json"]
 IDENTITY = ("window", "team", "round", "batch")

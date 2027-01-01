@@ -313,7 +313,7 @@ def one_pass(here: Path, before: dict) -> dict:
         # A failed replacement must leave the old form due for replacement on the next pass.
         status["form"] = dark_box.FORM
         older = older_side()
-        done = subprocess.run(box(at, sys.executable, "-m", "factory.services.dark_box", str(at), str(dark_box.REPO)),
+        done = subprocess.run(box(at, sys.executable, "-m", dark_box.__name__, str(at), str(dark_box.REPO)),
                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])

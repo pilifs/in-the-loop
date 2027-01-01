@@ -1,7 +1,7 @@
 """Compare only facts shared by Work updates and a permitted board. No ingestion or socket calls."""
 from factory.base.refs import key
 from factory.services import pair_updates
-from . import pairs_board, pairs_read, pairs_wire
+from factory.operational import pairs_board, pairs_read, pairs_wire
 
 
 def _matches(row, editors, update, labels):

@@ -481,7 +481,7 @@ def one_pass(here: Path, before: dict) -> dict:
         tries = attempts(root) if any(row["decision"] == "jobs/start" for _, _, row in new) else []
         (at / "facts.json").write_text(json.dumps({"attempts": tries, "passes": [
             {"id": id_, "place": behind, "part": PARTS[row["decision"]], "look": look_of(row)} for behind, id_, row in new]}))
-        done = subprocess.run(dark_run.box(at, sys.executable, "-m", "factory.services.dark_queue", str(at), str(root),
+        done = subprocess.run(dark_run.box(at, sys.executable, "-m", __spec__.name, str(at), str(root),
                                            hidden=(root / ".jj", root / "verification/.state")), capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if done.returncode:
             raise Problem((done.stderr.strip().splitlines() or [f"the box ended with {done.returncode}"])[-1][:400])

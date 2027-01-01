@@ -11,7 +11,7 @@ import subprocess
 import git_objects
 from local_tree import blobs
 from records import layout
-from . import source
+from factory.operational import source
 
 MAX_BYTES = 4 << 20  # Includes older receipts above today's limit.
 MAX_OBJECTS = 512

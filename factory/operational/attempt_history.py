@@ -13,7 +13,7 @@ import stat
 import attempts
 import attempt_observer as observer
 from factory.base.refs import encoded, key
-from . import catalog, database, local_views, project
+from factory.operational import catalog, database, local_views, project
 
 TABLES = ("attempts", "attempt_events")
 UNKNOWN = {"state": "unknown", "reason": "unreadable-attempt"}

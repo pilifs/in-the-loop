@@ -7,7 +7,7 @@ import time
 
 from factory.base.refs import LINE
 import git_objects
-from . import database
+from factory.operational import database
 
 # Only code in the follower's path and its declaration. Unrelated edits in the main checkout are normal.
 FILES = (".itl/operational-store.toml", "factory/__init__.py", "factory/__main__.py", "factory/run.py",
@@ -159,7 +159,7 @@ def _code(root, tip, files):
 
 
 def _itl():
-    from .pairs_policy import Denied, tool
+    from factory.operational.pairs_policy import Denied, tool
     try:
         return tool()
     except (Denied, OSError, TypeError, ValueError, RuntimeError):

@@ -17,7 +17,7 @@ from factory.base.places import scratch
 from factory.base.refs import key, encoded
 from factory.services import session_events as events, session_journal, session_records as records
 from factory.services.session_redaction import Seal, State
-from .session_sources import Providers, stamp
+from factory.services.session_sources import Providers, stamp
 
 
 def opaque():

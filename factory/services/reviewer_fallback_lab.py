@@ -22,7 +22,7 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import encoded, key
 from factory.rules import pair_verdicts as rule, pairs as overview
-from . import dispatch_sources, pair_evidence, pair_moves, pair_verdicts as verdicts, pairs
+from factory.services import dispatch_sources, pair_evidence, pair_moves, pair_verdicts as verdicts, pairs
 
 
 @dataclass(frozen=True)

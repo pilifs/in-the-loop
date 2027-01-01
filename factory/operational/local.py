@@ -9,7 +9,7 @@ import sqlite3
 import time
 
 from factory.base.refs import encoded, key
-from . import attempt_history, catalog, database, disclosure, local_inputs, local_views as views, observe, project, source
+from factory.operational import attempt_history, catalog, database, disclosure, local_inputs, local_views as views, observe, project, source
 
 
 def scope_of(root, repo):
@@ -86,7 +86,7 @@ class Session:
         self.briefing, self.activity_stamp = briefing, None
         self.order = None
         if briefing:
-            from .job_order import Order
+            from factory.operational.job_order import Order
             self.order = Order(self.scope)
         self.withheld = None  # why the last pass left the briefing's own records out
         self.max_age = max_age
@@ -120,7 +120,7 @@ class Session:
             return self._refresh(db, check)
 
     def _events(self, db, check):
-        from . import activity_events
+        from factory.operational import activity_events
         try:
             activity_events.catch_up(db, self.root, self.repo, project.get(db, "positions", self.repo), check=check)
         except source.Gap:
@@ -141,13 +141,13 @@ class Session:
 
     def _stamp(self):
         def ask():
-            from . import activity  # only when asked for: nothing watches its code for a follower of the jobs alone
+            from factory.operational import activity  # only when asked for: nothing watches its code for a follower of the jobs alone
             return activity.stamp(self.root)
         return self._records(ask)
 
     def _documents(self, stamp):
         def ask():
-            from . import activity, briefing
+            from factory.operational import activity, briefing
             docs = briefing.prepare(self.root, self.scope, self.last, self.tracker.result_owners)
             docs["job_order"] = self.order.rows
             if activity.stamp(self.root) != stamp:
@@ -157,7 +157,7 @@ class Session:
 
     def _paths(self, cut, jobs):
         def ask():
-            from . import activity
+            from factory.operational import activity
             return activity.paths(self.root)
         return [*cut.paths, *attempt_history.paths(cut.state, jobs), *(self._records(ask) or ())]
 
@@ -183,7 +183,7 @@ class Session:
                         self.tried_anchor, self.tried_at = anchor, at
                         self._reread(db, previous, at, stamp, check, cut.fixed_inputs)
                 elif stamp and self.follow:
-                    from . import briefing
+                    from factory.operational import briefing
                     check()
                     briefing.rechecked(db, scope, previous, stamp, at, self.max_age)
                 self.paths = self._paths(cut, self.jobs)
@@ -204,7 +204,7 @@ class Session:
 
     def _reread(self, db, previous, at, stamp, check, fixed_inputs):
         """Join new brief and run records to the job observation that still holds. Records that move meanwhile wait for the next look."""
-        from . import briefing
+        from factory.operational import briefing
         docs = self._documents(stamp)
         if docs is None:
             return
@@ -251,7 +251,7 @@ class Session:
                 raise project.Moved
             views.replace(db, before, after)
             if docs is not None and not self.withheld:
-                from . import briefing
+                from factory.operational import briefing
                 briefing.publish(db, scope, docs, header, stamp, fixed_inputs=cut.fixed_inputs)
             attempts.apply(db)
             db.execute("INSERT OR REPLACE INTO workspaces VALUES (?,?)", (scope + ":", header))
