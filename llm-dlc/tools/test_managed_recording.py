@@ -117,6 +117,20 @@ class Recording(unittest.TestCase):
                 moved.write_text(text)
                 self.assertEqual(m.capabilities(self.root), missing)
         client.write_text("observed_launch")
+        rel, marker = m.TOOLS["compactions"]
+        target = self.root / m.RECORDERS[rel]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (self.root / rel).write_text(f'"""Moved to {m.RECORDERS[rel]}. This file keeps the old name working."""\n')
+        self.assertEqual(m.capabilities(self.root), ["compactions"])
+        target.write_text(marker + ' "LoopTurnResult"')
+        (launcher.parent / "loop-common.sh").write_text("recording.result(")
+        self.assertEqual(m.capabilities(self.root), [])
+        self.assertTrue(m.worker_features(self.root)["loopResults"])
+        self.assertIn(m.RECORDERS[rel], m.WORKER_SOURCES)
+        (self.root / rel).write_text('"""Moved to unrelated.py."""\n')
+        self.assertEqual(m.capabilities(self.root), ["compactions"])
+        self.assertFalse(m.worker_features(self.root)["loopResults"])
+        (self.root / rel).write_text(marker)
         for name in ("jobs", "batch", "attempts", "events"):
             with self.subTest(name=name):
                 path = self.root / m.TOOLS[name][0]

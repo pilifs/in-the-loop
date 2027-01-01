@@ -26,8 +26,8 @@ from factory.base import brief_paths, git_pinned
 from . import ledger_reader, coverage_policy, finding_records
 from . import wire
 
-TOOLS_DIR = Path(__file__).resolve().parent.parent
-REPO_ROOT_GUESS = TOOLS_DIR.parent.parent
+TOOLS_DIR = wire.TOOLS_DIR
+REPO_ROOT_GUESS = wire.CHECKOUT
 for _p in (TOOLS_DIR, REPO_ROOT_GUESS / "jobs", REPO_ROOT_GUESS / "verification"):
     if _p.exists() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))

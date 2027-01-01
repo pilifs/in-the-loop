@@ -112,7 +112,7 @@ def main(argv=None):
     for cmd in ("capture", "inventory", "build", "compare", "verify", "migrate"):
         p = sub.add_parser(cmd)
         p.add_argument("--out", required=True, type=Path, help="private run directory outside all checkouts")
-        p.add_argument("--repo", type=path, default=Path(__file__).resolve().parents[3])
+        p.add_argument("--repo", type=path, default=wire.CHECKOUT)
         p.add_argument("--rev", help="full factory commit SHA, required for initial capture")
         p.add_argument("--epoch", help="fresh 32-hex stream identity, required for initial capture")
         p.add_argument("--schema", choices=[wire.SCHEMA], default=wire.SCHEMA)

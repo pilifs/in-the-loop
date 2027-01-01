@@ -1,12 +1,11 @@
 """Shared evidence checks for initial and incremental records. Private diagnostics stay local."""
 import json
-from pathlib import Path
 import re
 
 from . import wire
 
 COPY = "llm-dlc/site/copy.json"
-POLICY = json.loads((Path(__file__).resolve().parents[2] / "site/policy.json").read_bytes())
+POLICY = json.loads((wire.CHECKOUT / "llm-dlc/site/policy.json").read_bytes())
 
 
 def metrics_gap(sid, manifest, metrics):

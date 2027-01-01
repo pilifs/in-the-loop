@@ -357,7 +357,8 @@ class StudyArena:
                 if p.name == "test_costs.py"
                 or (not p.name.startswith("test_") and p.name != "tests_leave_nothing.py")
             ),
-            "llm-dlc/tools/git_objects.py",
+            "llm-dlc/tools/git_objects.py", "llm-dlc/tools/measure.py",
+            *(name for name in ("build/libs/git_objects.py", "build/libs/measure.py") if (REPO_ROOT / name).is_file()),
             "verification/layout.py",
             "jobs/immutable.py",
             "jobs/script_inventory.py",

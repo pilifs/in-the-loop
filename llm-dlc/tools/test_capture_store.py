@@ -371,6 +371,7 @@ class Cuts(unittest.TestCase):
             self.assertEqual(capture_store.capture_pending(None, authority, "fixture")["state"], "covered")
             self.assertEqual(worker.call_count, 2)
 
+    # guards: esc-ac5d42cfa23041b2946befb237b4adb9
     def test_metrics_read_only_the_affected_session_and_match_the_complete_input(self):
         traces = self.source.parent / "traces"
         policy = self.policy
@@ -399,6 +400,11 @@ class Cuts(unittest.TestCase):
         sessions = writer_projections.metric_sessions(changed)
         self.assertEqual(sessions, ["second"])
         self.assertIsNone(writer_projections.metric_sessions([*changed, "llm-dlc/pricing.json"]))
+        for folder in ("llm-dlc/tools", "build/publication/archive"):
+            for name in ("metrics", "trace_publisher", "session_table", "codex_rollout", "agy_transcript"):
+                with self.subTest(folder=folder, name=name):
+                    self.assertIsNone(writer_projections.metric_sessions([*changed, f"{folder}/{name}.py"]))
+            self.assertEqual(writer_projections.metric_sessions([*changed, f"{folder}/unrelated.py"]), sessions)
         trace_publisher.render_sessions(services, set(sessions))
         complete = {**manifest, "logs": {sha: {**log, "gzip_bytes": size}}}
         reader.gzip_size.assert_called_once_with("second", sha, manifest["logs"])
