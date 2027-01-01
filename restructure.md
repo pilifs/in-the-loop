@@ -456,6 +456,7 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 - **What stays in `jobs/`.** [`archives`](jobs/archives.py), [`lean`](jobs/lean.py) and [`project_inputs`](jobs/project_inputs.py), whose content is in the keys of prepared tasks and registered proofs.
   The [schemas](jobs/schema/job-format.json) and the [storage policy](jobs/storage-policy.json). A runner that started on older code still reads them there, and a data file leaves no old name behind.
   [`door`](jobs/door.py), which a sandbox shows with its folder alone. A job that runs during the landing would find only an old name there.
+  Two places show this folder, the setup that is prepared and the job that uses it. The first repair missed the second. The rehearsal now runs both, and a quick check refuses a file named by another module's folder.
   The units in `jobs/systemd/`, the guides, the profiles and the tests.
 - **Services.** The units start old names. The installed copy changes only when the operator installs again.
 

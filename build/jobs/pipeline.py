@@ -3186,7 +3186,7 @@ class Runner:
                 # The runner's own wrapper runs inside it, and writes the step's counters beside its log.
                 doors = entry.get("doors") or []
                 box, tmp = sandbox.alone(entry["alone"] / "box" / str(i), [work, log.parent],
-                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.HERE] if doors else [])],
+                                         [self.wrapper, entry["alone"] / "readiness", *entry.get("readonly", []), *([readiness.DOOR.parent] if doors else [])],
                                          hidden=[Path(self.runner[k]).expanduser() for k in ("data_root", "storage_journal")] if self.runner.get("data_root") else [],
                                          network_isolated=network == "none", empty_effective_home=not result.get("readiness"))
                 if not box:

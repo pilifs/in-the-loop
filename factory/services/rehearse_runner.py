@@ -41,13 +41,16 @@ import pathlib, pipeline
 print(json.dumps(pipeline.code_digest(pathlib.Path(sys.argv[1]))))
 """
 ABOUT = "A made-up job for the rehearsal of the runner's move. It writes one line into a file, which the collector applies."
+NOBODY = "http://127.0.0.1:9/"    # a repository that is named and never asked
 
 
 def landing(before, after, tmp):
     """A runner on the code before, a job that runs while the move lands, one after it, and the way back."""
     root = before
+    (tmp / "base").mkdir()
     settings = tmp / "settings.toml"
     settings.write_text('[runner]\nisolation = "none"\nlink = []\nmemory_floor = "0"\ndisk_mode = "off"\npoll_seconds = 1\nafter_collect = []\n'
+                        f'fetch_allow = ["{NOBODY}"]\n'
                         f'readiness_dir = "{root}/verification/.state/readiness"\n[defaults]\nmemory = "64M"\n')
     env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp), "TMPDIR": str(tmp), "VERIFY_CONFIG": str(settings), "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1",
            "ITL_HOOKS": "off", "PYTHONDONTWRITEBYTECODE": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
@@ -70,9 +73,27 @@ def landing(before, after, tmp):
         commit(title)
         return found[0]
 
+    def prepared(name):
+        """Setup that a resolution job proves behind a repository door. A job that needs it runs its steps behind the same door, closed."""
+        (root / f"{name}.json").write_text(json.dumps({
+            "schema": "itl-readiness-operation/v1", "title": f"Made-up setup, {name}", "consumer": "T01", "level": "builds",
+            "describes": {"project": "made-up", "revision": "0123abcd", "module": "app", "task": name, "toolchain": {"tool": "1"}},
+            "base": {"path": str(tmp / "base")}, "view": {"env": "MADE_UP_VIEW"}, "layout": {"maven": "m2"}, "repositories": [NOBODY], "door": {"tools": ["maven"]},
+            "task": {"steps": [{"name": "build", "run": 'echo made > "$ITL_READINESS_OUT/built.txt"'}]}, "outputs": [{"path": "built.txt"}],
+            "resources": {"cpus": 1, "memory": "64M", "duration": "1m"}}))
+        return ("--needs-readiness", f"{name}.json", "--network", "none")
+
+    def resolve():
+        say("resolve")
+        commit("The setup is admitted")
+
+    def behind(job):
+        """The steps of this job that ran behind a door which was shown to be closed."""
+        return [step["status"] for step in job["steps"] if step["network"].get("door", {}).get("enforced")]
+
     def lay(source):
         for path in git("ls-files").splitlines():
-            if not path.startswith("verification/") and path != ".gitignore":
+            if not path.startswith(("verification/", "setup-")) and path != ".gitignore":
                 (root / path).unlink()
         subprocess.run(["cp", "-a", *(str(path) for path in source.iterdir() if path.name != "verification"), str(root)], check=True)
 
@@ -106,13 +127,17 @@ def landing(before, after, tmp):
         runner = subprocess.Popen([sys.executable, str(root / "jobs/pipeline.py"), "run", "--rev", "HEAD", "--watch"], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         first = wait("the runner's record", record)
-        during = submit("During", f"touch {tmp}/started; sleep 4; echo made > during.txt", "--output", "during.txt")
-        wait("the job to start", (tmp / "started").exists)
+        across = prepared("setup-before")
+        during = submit("During", "echo made > during.txt", "--run", "touch started; until test -e landed; do sleep 0.1; done", *across, "--output", "during.txt")
+        resolve()
+        begun = wait("the job to start", lambda: next(state.rglob("started"), None))
         lay(after)
         commit("The move lands")
+        begun.with_name("landed").touch()    # its next step starts on the changed files
         ended = wait("the job that ran during the landing", lambda: result(during))
         second = wait("the handover", lambda: (now := record()) and now["code"]["digest"] != first["code"]["digest"] and now)
-        later = submit("Later", "echo made > later.txt", "--output", "later.txt")
+        later = submit("Later", "echo made > later.txt", *prepared("setup-after"), "--output", "later.txt")
+        resolve()
         fresh = wait("the job after it", lambda: result(later))
         started = Path(f"/proc/{runner.pid}/cmdline").read_bytes().decode().split("\0")
         handed = [json.loads(line) for line in read("runner-handovers.jsonl")]
@@ -123,7 +148,7 @@ def landing(before, after, tmp):
         lay(kept)
         commit("The move is taken back")
         wait("the way back", lambda: record()["code"]["digest"] == first["code"]["digest"])
-        last = submit("Back", "true")
+        last = submit("Back", "true", *across)
         back = wait("the job after the way back", lambda: result(last))
     finally:
         runner.terminate()
@@ -132,9 +157,11 @@ def landing(before, after, tmp):
         "a running runner hands over by itself, once, as the same process": (first["pid"], second["pid"], [("to" in row) for row in handed]) == (runner.pid, runner.pid, [True]) or handed,
         "it is still known by its old name": started[1].endswith("/jobs/pipeline.py") and not started[1].endswith("/build/jobs/pipeline.py") or started[1:3],
         "a job that runs during the landing ends on the old code": (ended["status"], ended["runner"]["code"]["digest"]) == ("passed", first["code"]["digest"]) or ended["status"],
+        "so does a step of it that starts after the landing, behind its door": behind(ended) == ["passed"] * 2 or ended["attention"],
         "the next job runs on the new code": (fresh["status"], fresh["runner"]["code"]["digest"]) == ("passed", second["code"]["digest"]) or fresh["status"],
+        "its setup is prepared there, and its step runs behind the closed door": behind(fresh) == ["passed"] or fresh["attention"],
         "jobs of both formats are found by ID": set(found.values()) == {"passed"} and not shown or found,
-        "it hands over again when the move is taken back": back["status"] == "passed" or back["status"],
+        "it hands over again when the move is taken back": (back["status"], behind(back)) == ("passed", ["passed"]) or back["attention"],
     }
 
 

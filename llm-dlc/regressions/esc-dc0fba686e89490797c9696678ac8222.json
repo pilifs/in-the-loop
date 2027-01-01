@@ -1,0 +1,41 @@
+{
+  "id": "esc-dc0fba686e89490797c9696678ac8222",
+  "date": "2027-01-01",
+  "head": "45c8cb2796c9a90b414b32aa57d2fa7823faa306",
+  "firstFailure": "f3176cf40db864efcef27ec615e114e9fd39aaf5",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Job tooling maintainers",
+  "component": "Runner sandbox",
+  "paths": [
+    "build/jobs/pipeline.py",
+    "build/jobs/readiness.py",
+    "jobs/door.py"
+  ],
+  "evidence": "restructure.md#a24-the-runner-moves-and-hands-over",
+  "symptom": "A job that runs its steps behind a prepared repository door ended with an error before its first step.",
+  "expected": "A prepared job runs its steps behind the closed door, as before the move.",
+  "invariant": "The sandbox of a job shows the folder from which its door is started.",
+  "cause": "run_steps showed the folder of the readiness module, which had moved. The door had stayed in jobs/, and only the module that starts it named the new constant.",
+  "miss": "missing scenario",
+  "whyMissed": "The repair changed the preparing side and was rehearsed there only. I didn't look for other modules that use this module's folder. The two tests of such a job are too slow for a quick run, and the handoff didn't name them.",
+  "lesson": "When a file stays behind, look for every use of the moved module's folder from outside it, and rehearse both who prepares and who uses.",
+  "gap": "The quick guard sees one form of this fault, the folder of another module. Whether the door opens is shown by the rehearsal and by the slower tests.",
+  "next": "Run jobs/test_delayed_setup.py and llm-dlc/tools/test_release_check.py in full on the merged revision. The tests that failed are test_a_job_on_an_operation_with_a_door_runs_behind_the_same_door_closed and test_the_programs_run_on_what_the_readiness_fetched_and_on_what_the_setup_built.",
+  "settledBy": "Both files pass in full on the merged revision.",
+  "guards": [
+    {
+      "selector": "build/checks/test_moved_checks.py::Places.test_a_runner_module_names_no_file_by_the_folder_of_another_module",
+      "strategy": "deterministic test",
+      "claim": "No module of the runner names a file by the folder of another module.",
+      "control": "On the version before the fix the test names pipeline.py and readiness.HERE.",
+      "reason": "It reads the source of the runner's modules and takes a few milliseconds. The rehearsal runs such a job before, during and after the landing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#a24-the-runner-moves-and-hands-over"
+      }
+    }
+  ]
+}

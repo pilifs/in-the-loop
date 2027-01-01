@@ -54,6 +54,14 @@ class Places(unittest.TestCase):
         self.assertIn("build/jobs/pipeline.py", named)
         self.assertEqual({file: new for file in named for new in layout.places(file)[1:] if (root / new).is_file()}, {})    # an old name holds no function
 
+    # guards: esc-dc0fba686e89490797c9696678ac8222
+    def test_a_runner_module_names_no_file_by_the_folder_of_another_module(self):
+        root, found = Path(__file__).resolve().parents[2], []
+        for folder in ("build/jobs", "build/jobs/workloads", "projects/java-proof-workflow/workloads"):
+            for path in sorted((root / folder).glob("*.py")):
+                found += [(path.name, use) for use in re.findall(r"\b[a-z_]+\.HERE\b", path.read_text())]
+        self.assertEqual(found, [])    # a module moves, and a file that it opens can stay
+
 
 class Recorded(unittest.TestCase):
     """The times and the inventory of a test from before its move."""
