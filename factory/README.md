@@ -141,7 +141,7 @@ The [optional pairs observation](operational/README.md#observe-pairs) has a sepa
 After [operator approval](operational/pairs.md#before-any-live-use), the optional
 [user service template](services/itl-pairs@.service) can supervise the sole follower and
 the listener separately. Install the template and its [launcher](services/pairs_unit.py)
-from one landed revision. The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
+from one landed revision, and replace the launcher by [these steps](operational/pairs.md#replace-the-installed-launcher). The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
 code from the writer line and leaves data and permission checks with the integrated checkout.
 Use `systemctl --user status itl-pairs@follower.service itl-pairs@listener.service` to check
 both processes. Substitute `start` or `stop` for `status` to control them. Stop any previous
@@ -548,6 +548,11 @@ The [tests](test_build_bootstrap.py) also exercise an occupied destination and m
 Exit 1 reports a failed check. Exit 2 means the rehearsal could not finish. Inspect `byHand` even on success.
 Keep the current checkout layout until the [other readers and installed loader](../restructure.md#readers-before-the-first-build-move)
 are ready. This rehearsal starts no live service and exercises no installed program.
+
+For every folder under `factory/` the rehearsal also asks the [readers around the Pairs services](services/rehearse_engine_host.py)
+with the moved code. The loader has to copy the package whole, an edit or a missing part has to restart the follower, the dispatcher
+bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
+cover the same readers on small trees.
 
 #### Rehearse the engine move
 

@@ -55,7 +55,7 @@ class Lists(Tree):
         self.put(WORK, "one")
         self.assertEqual(read(), [WORK])
         new = self.move()
-        self.assertEqual(read(), [WORK, new])
+        self.assertEqual(read(), [new, WORK])
         (self.root / new).unlink()
         self.assertRaises(FileNotFoundError, read)    # the old name leads to nothing
         self.put(new, "one")
@@ -150,7 +150,7 @@ class Bundle(Tree):
 
         def members(**files):
             at = {WORK: files.get("old"), moved + ".py": files.get("new")}
-            return dispatch_bundle.members(at.get)
+            return dispatch_bundle.members(lambda path: at[path] if path in at else b"")
 
         self.assertEqual(members(old=old), dispatch_bundle.MODULES)
         self.assertEqual(set(members(old=new, new=old)) - set(dispatch_bundle.MODULES), {moved})

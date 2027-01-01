@@ -8,6 +8,7 @@ from contextlib import closing
 from io import BytesIO
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -16,8 +17,15 @@ from threading import Event, Thread
 
 
 LINE = "refs/itl/writer/v1/line"
-SOURCES = ("factory", "jobs", "llm-dlc/tools", "lib/tools", "engine/python", "core/engine/python",  # before and after its move
-           "verification/layout.py", "verification/capture.py", "verification/schema")
+# The folders of today, and the places that their files get in the restructure (factory/base/layout.py). A place that isn't there yet
+# adds nothing. Left out are the two project folders with applications and evidence. This copy is installed by hand, so that
+# the moves need no other one. Python files can move there one at a time and leave their old name as a forward.
+SOURCES = ("factory", "jobs", "llm-dlc/tools", "lib/tools", "engine/python",
+           "verification/layout.py", "verification/capture.py", "verification/schema",
+           "core/engine/python", "build/__init__.py", "build/__main__.py", "build/checks", "build/commands", "build/jobs",
+           "build/landing", "build/libs", "build/observability", "build/orchestration", "build/publication",
+           "planning/briefs", "planning/intake", "projects/java-proof-workflow/workloads")
+MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
 
 
 def landed(root, directory):
@@ -41,15 +49,21 @@ def landed(root, directory):
         if (path.is_absolute() or ".." in path.parts or mode not in (b"100644", b"100755") or kind != b"blob"):
             raise ValueError("indirect source")
         files[path] = oid
+    targets = set()
     blobs = BytesIO(git("cat-file", "--batch", data=b"".join(oid+b"\n" for oid in files.values())))
     for path, oid in files.items():
         found, kind, size = blobs.readline().split()
         content = blobs.read(int(size))
         if (found, kind, len(content), blobs.read(1)) != (oid, b"blob", int(size), b"\n"):
             raise ValueError("incomplete source")
+        if moved := MOVED.match(content):
+            targets.add(Path(os.fsdecode(moved[1])))
         target = directory / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
+    # A forward without its code would fail at the first import, which can come long after the start.
+    if any(path not in files and any(path.is_relative_to(source) for source in SOURCES) for path in targets):
+        raise ValueError("incomplete package")
     return tip
 
 
@@ -92,6 +106,11 @@ def start(role, root, tip):
     code = revision.Code(root, local=briefing or "local" in cfg.sources, briefing=briefing, pairs=True)
     if code.revision != tip:
         raise ValueError("line moved during startup")
+    if role == "check":    # for the operator, before an installation. It serves nothing and writes nothing
+        from factory.operational import follow, pairs_capture, pairs_read  # noqa: F401
+        from factory.services import pairs_provider  # noqa: F401
+        print(f"ready at {tip}")
+        return
     if role == "listener":
         path = Path.home() / ".cache/in-the-loop/pairs-provider/board.sock"
         if path.is_relative_to(cfg.path.parent):
@@ -124,6 +143,8 @@ if __name__ == "__main__":
         main(sys.argv[1])
     except KeyboardInterrupt:
         pass
-    except Exception:
-        # No checkout details, authorization inputs or producer output in service logs.
+    except Exception as error:
+        # No checkout details, authorization inputs or producer output in service logs. The check runs in the operator's terminal.
+        if sys.argv[1:] == ["check"]:
+            print("not ready:", type(error).__name__, error, file=sys.stderr)
         sys.exit(os.EX_TEMPFAIL)

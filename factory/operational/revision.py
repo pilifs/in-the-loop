@@ -1,6 +1,7 @@
 """Limit supervisor restarts to changes in the landed follower and the inputs to its decisions."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -32,25 +33,50 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
               "factory/contracts/pairs_board_v2.sha256", "factory/services/pairs_provider.py")
 
 
+# Where the listed files of a folder that moves whole will be (factory/base/layout.py, compared in factory/test_service_places.py).
+# The files of factory/briefs, rules and services, jobs and llm-dlc/tools go to several places. The change that moves one names it here.
+PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/libs/"), ("factory/commands/", "build/commands/"),
+          ("factory/landing/", "build/landing/"), ("factory/operational", "build/observability"), ("factory/run.py", "build/commands/run.py"),
+          ("verification/layout.py", "build/jobs/layout.py"))
+FOLDERS = ("factory/operational", "build/observability")
+BUILD = ("build/__init__.py", "build/__main__.py")
+MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
+
+
 def both(files):
-    """Name an engine file at its place before the move and after it. Either reader then watches the same list."""
-    return tuple(place for file in files for place in ((file, "core/" + file) if file.startswith("engine/") else (file,)))
+    """Each file at its place before the move and after it. Readers on either side of a move then watch the same list."""
+    return tuple(dict.fromkeys((*(place for file in files for place in (file, *(new + file.removeprefix(old) for old, new in PLACES
+                                                                              if file.startswith(old)))), *BUILD)))
 
 
 def present(root, files):
-    """The files to read, with the ones in the package's folder. Reading one that should be there and isn't fails.
-    Imports use the engine's old names. So those stay, and the new place may be empty only while no old name leads there."""
-    for file in files:
-        path = root / file
-        if file == "factory/operational":
-            yield from path.glob("*.py")
-        elif not file.startswith("core/") or os.path.lexists(path) or _forwards(root, file):
-            yield path
+    """The files to read, with the ones in a listed folder. Reading one that should be there and isn't fails.
+    Imports use the old names. So those stay, and a new place may be empty only while no old name leads there."""
+    def found(file):
+        return (root / file).glob("*.py") if file in FOLDERS else (root / file,)
+
+    read = {path for file in files for path in found(file) if not file.startswith(("build/", "core/")) or os.path.lexists(path)}
+    return sorted(read | {root / file for file in behind(files, filter(None, map(forward, read)))})
 
 
-def _forwards(root, new):
-    with (root / new.removeprefix("core/")).open("rb") as old:
-        return old.readline().startswith(f'"""Moved to {new}.'.encode())
+def behind(files, targets):
+    """The files that have to be there because old names lead to TARGETS. Refuse one that FILES don't name: nobody would notice
+    an edit of the code there."""
+    needed = set(targets)
+    if any(target.startswith("build/") for target in needed):
+        needed.add(BUILD[0])
+    if unlisted := [file for file in sorted(needed) if file not in files and file.rpartition("/")[0] not in files]:
+        raise FileNotFoundError(f"moved to a place that no list names: {', '.join(unlisted)}")
+    return needed
+
+
+def forward(path):
+    """The file that an old name leads to, or None."""
+    if path.suffix == ".py":
+        with path.open("rb") as file:
+            if target := MOVED.match(file.read(4096)):
+                return target[1].decode()
+    return None
 
 
 def _git(root, *args):
@@ -80,7 +106,7 @@ def _code(root, tip, files):
 
     def relevant(name):
         return not (Path(name).name.startswith("test_") or
-                    name.startswith("factory/operational/pairs") and PAIR_FILES[1] not in files)
+                    name.startswith(tuple(folder + "/pairs" for folder in FOLDERS)) and PAIR_FILES[1] not in files)
 
     landed = {}
     for row in _git(root, "ls-tree", "-r", tip, "--", *files).splitlines():

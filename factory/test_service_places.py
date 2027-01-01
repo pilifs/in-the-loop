@@ -1,0 +1,252 @@
+"""The Pairs services, their bundle and the offline worker find code at its old and its planned place (base/layout.py)."""
+from pathlib import Path
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import ROOT, dispatch_bundle  # noqa: E402
+from factory.base import layout  # noqa: E402
+from factory.base.problem import Problem  # noqa: E402
+from factory.clients import managed_worker, offline_policy  # noqa: E402
+from factory.operational import revision  # noqa: E402
+from factory.services import pairs_unit, rehearse_move  # noqa: E402
+from cost_tier import cost  # noqa: E402
+
+INIT = "from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n"
+JAVA = layout.JAVA
+
+
+def under(path, folders):
+    return any(path == folder or path.startswith(folder + "/") for folder in folders)
+
+
+class Tree(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+
+    def put(self, name, text=""):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
+
+    def move(self, *names):
+        """What a moving commit leaves for these files of factory/base."""
+        self.put("build/__init__.py", INIT)
+        self.put("build/libs/__init__.py")
+        for name in names:
+            old = self.root / f"factory/base/{name}.py"
+            self.put(f"build/libs/{name}.py", old.read_text())
+            old.write_text(rehearse_move.FORWARD.format(path=f"build/libs/{name}.py", package="build.libs", name=name))
+
+    def land(self, message="one"):
+        if not (self.root / ".git").exists():
+            rehearse_move.git(self.root, "init", "-q")
+        tip = rehearse_move.commit(self.root, message)
+        rehearse_move.git(self.root, "update-ref", pairs_unit.LINE, tip)
+        return tip
+
+
+class Lists(unittest.TestCase):
+    def test_the_loader_reads_the_planned_places_of_its_folders_and_nothing_else(self):
+        today = [path for path in pairs_unit.SOURCES if not path.startswith(tuple(f"{root}/" for root in layout.ROOTS))]
+        rows = [path for path in (*layout.PLANNED, *layout.SPLIT, *today) if under(path, today)]
+        # Applications and evidence. A tool of these services that goes there needs its own row, and a new launcher.
+        outside = (f"{JAVA}/verification", f"{JAVA}/workflow")
+        planned = {place for row in rows for place in layout.places(row)[1:] if place not in outside} | set(layout.BUILD_ENTRIES)
+        new = set(pairs_unit.SOURCES) - set(today)
+        self.assertEqual({place for place in planned if not under(place, new)}, set())
+        self.assertEqual({source for source in new if not any(under(place, [source]) for place in planned)}, set())
+
+    def test_the_follower_names_every_place_that_the_table_gives_its_files(self):
+        listed = revision._paths(local=True, briefing=True, pairs=True)
+        self.assertLessEqual({place for path in listed if (place := layout.planned(path))}, set(listed))
+        self.assertLessEqual(set(layout.BUILD_ENTRIES), set(listed))
+        # No edit elsewhere restarts it.
+        self.assertEqual({path for path in listed if path.startswith(("build/", "core/"))} - {layout.planned(path) for path in listed},
+                         set(layout.BUILD_ENTRIES))
+
+    @cost("tool")
+    def test_every_old_name_in_this_checkout_leads_to_code_that_its_reader_has(self):
+        revision.present(ROOT, revision._paths(local=True, briefing=True, pairs=True))
+        managed_worker.mounted(ROOT, offline_policy.SOURCES)
+        found = subprocess.run(["git", "grep", "-hoE", r'^"""Moved to [A-Za-z0-9_./-]+[.]py[.]', "--", *pairs_unit.SOURCES], cwd=ROOT,
+                               capture_output=True, text=True).stdout
+        targets = re.findall(r"Moved to (\S+)[.]", found)
+        self.assertEqual([path for path in targets if under(path, pairs_unit.SOURCES) and not (ROOT / path).is_file()], [])
+
+
+class Follower(Tree):
+    def test_a_move_an_edit_a_missing_part_and_a_move_back(self):
+        files = ("factory/__init__.py", "factory/base/refs.py", "factory/operational")
+        self.put("factory/__init__.py", INIT)
+        self.put("factory/base/refs.py", "LINE = 1\n")
+        self.put("factory/operational/pairs.py")
+        self.put("build/__main__.py")    # new code can land before any old name leads there
+
+        def ready(tip):
+            try:
+                revision._code(self.root, tip, revision.both(files))
+                return True
+            except revision.database.Error:
+                return False
+
+        first = self.land()
+        self.assertTrue(ready(first))
+        self.move("refs")
+        self.assertFalse(ready(first))    # not landed
+        moved = self.land()
+        self.assertTrue(ready(moved))
+        for name in ("build/__init__.py", "build/libs/refs.py", "factory/base/refs.py"):
+            with self.subTest(name):
+                path = self.root / name
+                text = path.read_text()
+                path.write_text(text + "# edited\n")
+                self.assertFalse(ready(moved))
+                path.unlink()
+                self.assertFalse(ready(self.land("gone")))    # the checkout agrees with it and could still not start
+                path.write_text(text)
+                moved = self.land("back")
+                self.assertTrue(ready(moved))
+        self.put("build/libs/other.py")
+        self.put("build/reports/made.py")
+        self.assertTrue(ready(moved))
+        rehearse_move.git(self.root, "checkout", "-q", first)
+        self.assertTrue(ready(first))    # taken back, with the code that knows both places
+        self.put("factory/base/refs.py", '"""Moved to build/elsewhere/refs.py. This file keeps the old name working."""\n')
+        self.put("build/elsewhere/refs.py")
+        self.put("build/__init__.py", INIT)
+        self.assertFalse(ready(self.land("unlisted")))    # an edit there would restart nothing
+
+
+class Loader(Tree):
+    def copied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pairs_unit.landed(self.root, Path(tmp))
+            return {path.relative_to(tmp).as_posix() for path in Path(tmp).rglob("*.py")}
+
+    def test_it_takes_a_moved_package_whole_or_not_at_all(self):
+        self.put("factory/base/refs.py", "LINE = 1\n")
+        self.land()
+        self.assertEqual(self.copied(), {"factory/base/refs.py"})
+        self.move("refs")
+        for name in ("build/reports/made.py", "build/libs/test_refs.py", f"{JAVA}/verification/proof.py"):
+            self.put(name)
+        self.put("factory/base/gone_elsewhere.py", '"""Moved to loops/tool.py. This file keeps the old name working."""\n')    # not its business
+        self.land()
+        self.assertEqual(self.copied(), {"factory/base/refs.py", "factory/base/gone_elsewhere.py", "build/__init__.py",
+                                         "build/libs/__init__.py", "build/libs/refs.py"})
+        (self.root / "build/libs/refs.py").unlink()
+        self.land()
+        self.assertRaisesRegex(ValueError, "incomplete package", self.copied)
+
+
+class Copies(Tree):
+    @cost("tool")
+    def test_a_bundle_takes_the_moved_file_and_its_package_and_nothing_beside_it(self):
+        entry = "factory/services/dispatch_entry"
+        for module in dispatch_bundle.MODULES:
+            self.put(module + ".py")
+        self.put(entry + ".py", "def main():\n    from build import ROOT\n    from factory.base import refs\n    print(refs.__file__.removeprefix(str(ROOT)))\n")
+        self.move("refs")
+        self.put("build/libs/secret.py")
+        made = self.root / "dispatch"
+        with patch.object(dispatch_bundle, "ROOT", self.root):
+            dispatch_bundle.build(made)
+            done = subprocess.run([sys.executable, "-ISB", str(made)], cwd="/", capture_output=True, text=True)
+            self.assertEqual((done.stdout, done.stderr), ("/build/libs/refs.py\n", ""))
+            (self.root / "build/libs/refs.py").unlink()
+            self.assertRaisesRegex(ValueError, "refs.py needs its code", dispatch_bundle.build, self.root / "other")
+        self.assertNotIn(b"secret", made.read_bytes())
+
+    def test_an_offline_worker_sees_one_more_file_for_an_approved_one_that_moved(self):
+        approved = ("factory/__init__.py", "factory/base/problem.py")
+        for name in approved:
+            self.put(name)
+        self.assertEqual(managed_worker.mounted(self.root, approved), list(approved))
+        self.move("problem")
+        self.put("build/libs/refs.py")
+        self.assertEqual(managed_worker.mounted(self.root, approved),
+                         [*approved, "build/libs/problem.py", "build/libs/__init__.py", "build/__init__.py"])
+        # The older trial shows whole folders. There it is the folder's planned place, and no output beside it.
+        self.put("build/reports/made.py")
+        self.put(f"{JAVA}/workflow/rules.py")
+        self.assertEqual(managed_worker.mounted(self.root, ("factory",)), ["factory", "build/libs", "build/__init__.py"])
+        (self.root / "build/libs/problem.py").unlink()
+        self.assertRaisesRegex(Problem, "problem.py is missing", managed_worker.mounted, self.root, approved)
+        self.put("factory/base/problem.py", '"""Moved to build/libs/refs.py. This file keeps the old name working."""\n')
+        self.assertRaisesRegex(Problem, "not its own", managed_worker.mounted, self.root, approved)
+
+
+class Replacement(Tree):
+    """The commands for the operator, as they stand in the guide. A made-up home folder and a stand-in for systemctl."""
+    def setUp(self):
+        super().setUp()
+        self.home, self.root = self.root, self.root / "code/in-the-loop"
+        guide = (ROOT / "factory/operational/pairs.md").read_text().partition("## Replace the installed launcher\n")[2].partition("\n## ")[0]
+        self.compare, self.install, self.check, self.back = re.findall(r"```sh\n(.*?)```", guide, re.S)
+        for name, text in {"factory/__init__.py": INIT, "factory/base/refs.py": f"LINE = {pairs_unit.LINE!r}\n", "jobs/job_events.py": "",
+                           "factory/operational/__init__.py": "", "factory/services/__init__.py": "", "factory/operational/follow.py": "",
+                           "factory/operational/pairs_read.py": "", "factory/operational/pairs_capture.py": "", "factory/services/pairs_provider.py": "",
+                           "factory/operational/database.py": "from types import SimpleNamespace\nconfig = lambda root: SimpleNamespace(sources=())\n",
+                           "factory/operational/revision.py": "import subprocess\nclass Code:\n    def __init__(self, root, **_):\n"
+                           "        from factory.base.refs import LINE\n        self.revision = subprocess.check_output(['git', 'rev-parse', LINE], text=True).strip()\n",
+                           "factory/__main__.py": "print('store')\n"}.items():
+            self.put(name, text)
+        for name in ("pairs_unit.py", "itl-pairs@.service"):
+            shutil.copyfile(ROOT / "factory/services" / name, self.put("factory/services/" + name))
+        self.tip = self.land()
+        self.installed = self.home / ".local/lib/itl/pairs_unit.py"
+        self.old = (ROOT / "factory/services/pairs_unit.py").read_text().replace('"build/libs", ', "") + "# the older copy\n"
+        for path, text in ((self.installed, self.old),
+                           (self.home / ".config/systemd/user/itl-pairs@.service", (ROOT / "factory/services/itl-pairs@.service").read_text()),
+                           (self.home / "bin/sleep", "#!/bin/sh\n"),
+                           # Starts nothing that stays. It loads the code as a start would, and says what came of it.
+                           (self.home / "bin/systemctl", '#!/bin/sh\necho "$@" >> ~/asked\n[ "$2" = restart ] || { cat ~/state; exit; }\n'
+                            'cd ~/code/in-the-loop && RUNTIME_DIRECTORY="$XDG_RUNTIME_DIR" python3 -IB ~/.local/lib/itl/pairs_unit.py check > ~/state 2>&1 || :\n')):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            path.chmod(0o700)
+        (self.home / "run").mkdir()
+
+    def type(self, *blocks):
+        env = dict(HOME=str(self.home), PATH=f"{self.home}/bin:/usr/bin:/bin", XDG_RUNTIME_DIR=str(self.home / "run"),
+                   GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+        return subprocess.run(["bash", "-c", "".join(blocks)], cwd=self.home, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=10)
+
+    @cost("tool")
+    def test_compare_install_check_and_go_back(self):
+        said = self.type(self.compare)
+        self.assertEqual((said.returncode, said.stderr), (0, ""))
+        self.assertIn("# the older copy", said.stdout)
+        self.assertEqual(said.stdout.splitlines()[-2:], ["same unit", f"ready at {self.tip}"])
+        self.assertEqual(self.installed.read_text(), self.old)
+        self.assertFalse((self.home / "asked").exists())
+        said = self.type(self.compare, self.install, self.install, self.check)
+        self.assertEqual((said.returncode, said.stderr, said.stdout.count(f"ready at {self.tip}\n")), (0, "", 3))
+        self.assertEqual(self.installed.read_text(), (ROOT / "factory/services/pairs_unit.py").read_text())
+        self.assertEqual(oct(self.installed.stat().st_mode & 0o777), "0o600")
+        # A second installation by mistake has not replaced the copy to go back to.
+        self.assertEqual(self.type(self.back, self.check).stdout.count("ready at"), 2)
+        self.assertEqual(self.installed.read_text(), self.old)
+
+    @cost("tool")
+    def test_the_new_copy_starts_after_a_move_and_the_old_one_says_that_it_cannot(self):
+        self.type(self.compare, self.install)
+        self.move("refs")
+        moved = self.land()
+        self.assertIn(f"ready at {moved}", self.type("systemctl --user restart\n", self.check).stdout)
+        said = self.type(self.back, self.check)
+        self.assertNotIn("ready at", said.stdout)
+        self.assertIn("not ready: ModuleNotFoundError", said.stdout)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    unittest.main()

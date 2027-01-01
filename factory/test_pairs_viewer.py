@@ -43,14 +43,14 @@ def launch(options):
                    ITL_HOOKS="off", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1", PYTHONDONTWRITEBYTECODE="1")
         subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
         files = subprocess.check_output(["git", "ls-files", "-z", "--", "factory", "llm-dlc/tools", "jobs",
-                                         "engine/python", "core/engine/python", "lib/tools", "verification/*.py", ".itl"], cwd=ROOT, env=env)
+                                         "engine/python", "core/engine/python", "build", "lib/tools", "verification/*.py", ".itl"], cwd=ROOT, env=env)
         for name in set(files.decode().split("\0")) | {"factory/test_pairs_viewer.py"}:
             p = Path(name)
             if not (name in (".itl/operational-store.toml", ".itl/events/pairs.toml", "factory/contracts/pairs_board_v2.sha256",
                              "factory/test_pairs_viewer.py", "factory/operational/test_pairs_wire.py")
                     or name.startswith("factory/contracts/pairs_board_v2/")
                     or (p.suffix == ".py" and not p.name.startswith("test_")
-                        and (name.startswith("factory/") or p.parent.as_posix() in
+                        and (name.startswith(("factory/", "build/")) or p.parent.as_posix() in
                              ("llm-dlc/tools", "jobs", "engine/python", "core/engine/python", "lib/tools", "verification")))):
                 continue
             require((ROOT / name).resolve() == ROOT / name, "source redirect")

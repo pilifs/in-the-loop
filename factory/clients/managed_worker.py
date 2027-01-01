@@ -5,6 +5,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import select
 import shutil
 import signal
@@ -29,6 +30,29 @@ PINS = {
 }
 
 
+MOVED = re.compile(r'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
+
+
+def mounted(root, listed):
+    """LISTED, and the places that its files have moved to. For a file that is the one place the table of moves gives it, with the
+    package around it. For a whole folder it is what the table gives its tools under build/. Nothing else becomes visible."""
+    from factory.base import layout    # on the host only. A worker has neither this table nor another folder to mount
+
+    found = list(listed)
+    for name in listed:
+        if (root / name).is_dir():
+            places = {place for row in (*layout.PLANNED, *layout.SPLIT) if f"{row}/".startswith(name + "/") for place in layout.places(row)[1:]}
+            found += sorted(place for place in places if place.startswith("build/") and (root / place).is_dir())
+        elif name.endswith(".py") and (moved := MOVED.match((root / name).read_text())):
+            require(moved[1] == layout.planned(name), f"{name} moved to a place that is not its own")
+            found += [moved[1], f"{moved[1].rpartition('/')[0]}/__init__.py"]
+    if any(place.startswith("build/") for place in found):
+        found.append(layout.BUILD_ENTRIES[0])
+    for name in found[len(listed):]:
+        require((root / name).exists(), f"{name} is missing for the offline worker")
+    return list(dict.fromkeys(found))
+
+
 def box(scratch, archive=None, *, managed=False):
     """Common process and filesystem isolation for both offline entry points."""
     args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
@@ -47,7 +71,7 @@ def box(scratch, archive=None, *, managed=False):
     args.extend(["--dir", "/lab/home", "--dir", "/lab/a", "--dir", "/lab/home/.cache/in-the-loop", "--chdir", "/lab/a",
             "--setenv", "HOME", "/lab/home", "--setenv", "TMPDIR", "/lab/home/.cache/in-the-loop",
             "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LANG", "C.UTF-8"])
-    for folder in sources:
+    for folder in mounted(ROOT, sources):
         args.extend(["--ro-bind", str(ROOT / folder), "/src/" + folder])
     if archive:
         args.extend(["--ro-bind", str(archive.resolve(strict=True)), "/stock.tar.gz"])

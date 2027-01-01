@@ -32,8 +32,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if __name__ == "__main__":
     sys.path[:0] = [str(ROOT), str(ROOT / "llm-dlc/tools")]
 
+from factory import dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
+from factory.base.refs import LINE
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
@@ -188,12 +190,13 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
             else:
                 (root / path).write_text(FORWARD.format(path=layout.planned(path), package=package, name=inside.stem))
                 names[path] = layout.planned(path)
-    if folder == "factory/base":
+    if place.startswith("build/"):    # it comes with the first package there, and every later one relies on it
         init = root / "build/__init__.py"
         if init.is_symlink():
             raise ValueError("indirect build initializer")
         if not init.exists():
             init.write_text("from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n")
+    if folder == "factory/base":
         old = root / "factory/__init__.py"
         old.write_text(old.read_text().replace("ROOT = Path(__file__).resolve().parents[1]", "from build import ROOT"))
         for path in git(root, "ls-files", RULES).splitlines():
@@ -289,6 +292,20 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             "admission accepts the move": check(first, lambda said: not said["ok"] and said["why"]),
             "the next admission still refuses a closed module": check(second, lambda said: (said["ok"] or "dependencies" not in said["why"]) and said),
         }
+        if folder.startswith("factory/"):
+            from factory.operational import revision
+            from factory.services import rehearse_engine_host as host
+            # The folder's modules that the services and the bundle use today, by their old names.
+            git(after, "update-ref", LINE, moved)
+            used = [path for path in names if path in revision._paths(local=True, briefing=True, pairs=True) or Path(path).parent.as_posix() in revision.FOLDERS]
+            carried = [path for path in names if path.removesuffix(".py") in dispatch_bundle.MODULES]
+
+            def loaded_from(paths):
+                return {path.removesuffix(".py").replace("/", "."): names[path] for path in paths}
+
+            checks.update(host.answers(after, host.services(
+                after, "after", loads=loaded_from(used), watched=[place for path in used for place in (path, names[path])][:12],
+                bundled=loaded_from(carried), problem=names.get("factory/base/problem.py", "factory/base/problem.py"))))
         if folder == "factory/base":
             for side, answer in (("old", old), ("new", new)):
                 checks[f"the {side} service lists cover both build entry points"] = check(answer, lambda said: said["unwatched"])

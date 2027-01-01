@@ -1,6 +1,7 @@
 """Bundle the Pairs reader and its small dependency set for an isolated Python interpreter."""
 from pathlib import Path
 import json
+import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,26 +36,32 @@ raise SystemExit(main())
 """
 
 
-def members(read):
-    """The modules to bundle, given a reader that answers None for a missing file. Before the engine moves they are MODULES.
-    Afterwards the old name only forwards, so the file it names has to come along or the program stops at its first import."""
+MOVED = re.compile(rb'(?:#!.*\n)?"""Moved to ([\w./-]+\.py)\.')
+
+
+def members(read, modules=MODULES):
+    """The modules to bundle, given a reader that answers None for a missing file. After a move an old name only forwards, so
+    the one file that it names has to come along or the program stops at an import. Nothing beside these files is added."""
     found = []
-    for module in MODULES:
-        found.append(module)
-        if module.startswith("engine/"):
-            old, moved = read(module + ".py"), read(f"core/{module}.py")
-            forwards = old is not None and old.startswith(f'"""Moved to core/{module}.py.'.encode())
-            if old is None or forwards != (moved is not None):
-                raise ValueError(f"{module}.py needs its code there, or a forward to the code in core/")
-            found += ["core/" + module] * forwards
+    for module in modules:
+        code = read(module + ".py")
+        moved = MOVED.match(code or b"")
+        target = moved and moved[1].decode().removesuffix(".py")
+        if code is None or moved and read(target + ".py") is None or module.startswith("engine/") and not moved and read(f"core/{module}.py") is not None:
+            raise ValueError(f"{module}.py needs its code there, or a forward to the code at its new place")
+        found += [module, target] if moved else [module]
     return tuple(found)
 
 
 def build(path, *, trial=None):
     """Include no working directory, client settings, journal or key in the executable."""
     path = Path(path)
-    modules = members(lambda name: (ROOT / name).read_bytes() if (ROOT / name).is_file() else None)
-    packages = (*PACKAGES, *(("core", "core/engine", "core/engine/python") if len(modules) > len(MODULES) else ()))
+    def read(name):
+        return (ROOT / name).read_bytes() if (ROOT / name).is_file() else None
+
+    modules, entry = members(read), members(read, ("factory/services/dispatch_entry",))
+    moved = [Path(name) for name in (*modules, *entry) if name not in MODULES and name not in entry[:1]]
+    packages = dict.fromkeys((*PACKAGES, *(folder.as_posix() for name in moved for folder in reversed(name.parents[:-1]))))
     with path.open("xb") as output:
         output.write(b"#!/usr/bin/python3 -ISB\n")
         with zipfile.ZipFile(output, "w") as archive:
@@ -64,10 +71,11 @@ def build(path, *, trial=None):
             put("__main__", (ENTRY % (tuple(name.replace("/", ".") for name in modules),)).encode("ascii"))
             if trial is not None:
                 archive.writestr(zipfile.ZipInfo("trial.json"), json.dumps(trial).encode())
-            put("factory/__init__", b"from pathlib import Path\nROOT = Path(__file__).parents[1]\n")
+            root = b"from pathlib import Path\nROOT = Path(__file__).parents[1]\n"
+            put("factory/__init__", root)
             for package in packages:
-                put(package + "/__init__", b"")
-            for module in (*modules, "factory/services/dispatch_entry"):
+                put(package + "/__init__", root if package == "build" else b"")
+            for module in (*modules, *entry):
                 put(module, (ROOT / (module + ".py")).read_bytes())
     path.chmod(0o700)
 
