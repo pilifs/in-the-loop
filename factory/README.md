@@ -567,6 +567,25 @@ The [questions](services/rehearse_checks.py) start no test. So run one test thro
 The last line names the files that the moving commit edits: those that name a test, a script or a data file, which leave no old
 name. Then run `python3 lib/tools/test_costs.py estimate`. A test keeps its recorded times and exceptions under its new path.
 
+#### Rehearse the planning moves
+
+Three commands, one for each move. None of them moves anything in the checkout.
+
+```sh
+python3 factory/services/rehearse_move.py planning/briefs --rev REV
+python3 factory/services/rehearse_move.py planning/intake --rev REV
+python3 factory/services/rehearse_move.py briefs --rev REV
+```
+
+The first two move the files of `factory/briefs` that the [table](base/layout.py) sends there, each with the questions of any folder under
+`factory/`. They end with what the moved code still uses of the queue and the clients.
+
+The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Two copies of the code differ
+in two lines, the watched inbox and the folder of new definitions. They take turns as they would at the cutover and on the way back. It checks the
+private drafts in Git, manual and automatic drafts, stale previews, one decision for each approved revision, and whether maintenance and the queue
+restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. Give it a revision from before the cutover. The
+[tests](test_rehearse_planning.py) run the same steps in one process.
+
 #### Rehearse the engine move
 
 Run `python3 factory/services/rehearse_move.py engine --rev REV --json` from the

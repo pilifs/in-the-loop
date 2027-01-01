@@ -5,6 +5,7 @@
     "factory/base/brief_paths.py",
     "factory/briefs/brief_artifacts.py",
     "factory/briefs/brief_authoring.py",
+    "factory/briefs/brief_inbox.py",
     "factory/briefs/brief_intake.py",
     "factory/briefs/brief_queue.py",
     "factory/briefs/brief_read.py",
@@ -13,6 +14,7 @@
     "factory/older/doc_links.py",
     "factory/operational/local_inputs.py",
     "factory/operational/revision.py",
+    "factory/services/rehearse_planning.py",
     "factory/services/watcher_gate_git.py",
     "jobs/brief_source.py",
     "lib/tools/source_lint.py",
@@ -119,6 +121,18 @@
       "reason": "The replay invents Git's answers and never watches a folder.",
       "alternative": "replay:brief-paths:made-up/readers",
       "shrink": "One temporary repository each, a few commits and no queue, runner or service."
+    },
+    {
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_rehearse_planning.py::Data.test_the_cutover_and_the_way_back_keep_every_approval",
+        "factory/test_rehearse_planning.py::Data.test_half_a_switch_is_noticed",
+        "factory/test_rehearse_planning.py::Data.test_a_private_draft_that_git_would_add_is_noticed"
+      ],
+      "claim": "Code from before and after the cutover takes turns on one queue. Approvals, places and the one watched inbox survive the cutover and the way back.",
+      "reason": "A replay of paths has no drafts, no reservation and no second version of the code that finds them.",
+      "alternative": "replay:brief-paths:made-up/move",
+      "shrink": "One made-up checkout with five small drafts, in one process. Only the delivery's own commit is replaced. The rehearsal command runs the same steps with two copies of a revision."
     }
   ]
 }

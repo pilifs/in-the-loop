@@ -25,7 +25,9 @@ ENGINE_PREFIXES = ("engine/", "core/engine/")
 # Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
 MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
          ("factory/commands/", "build/commands/"), ("factory/deprecations/", "build/checks/deprecations/"), ("factory/landing/", "build/landing/"),
-         ("factory/operational/", "build/observability/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")))
+         ("factory/operational/", "build/observability/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")),
+         *((f"factory/briefs/{name}.py/", f"planning/briefs/{name}.py/") for name in ("brief_artifacts", "brief_authoring", "brief_read", "durable_brief")),
+         *((f"factory/briefs/{name}.py/", f"planning/intake/{name}.py/") for name in ("brief_inbox", "brief_intake", "intake_delivery")))
 
 
 def engine_prefix(path):

@@ -1,6 +1,8 @@
 """Rehearse the move of one folder to its planned place, in a disposable copy (restructure.md#before-a-move).
 
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py planning/briefs|planning/intake [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py briefs [--rev REV] [--json]
   python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
   python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--before BASE] [--json]
   python3 factory/services/rehearse_move.py loops --rev REV [--before BASE] [--json]
@@ -13,6 +15,8 @@ including a Pelican call from before the adapter move. No live queue is needed.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling. Then ask the host's
 Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
+For planning/briefs and planning/intake, move only the files of factory/briefs that the table sends there.
+For briefs, move no file. Try the cutover of the inbox and of new definitions, and the way back, on a made-up checkout.
 For lib/tools, leave a launcher at each old name. Start a made-up test, its child and the help of every launcher.
 For factory/base, leave the rules at their old location and retarget them in the copy.
 Check startup from the tool folders, a small test copy, and both import orders.
@@ -46,7 +50,7 @@ from factory.services import rehearse_checks
 # A path that a revision lacks is left out.
 COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py",
-          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands")
+          *layout.BUILD_ENTRIES, "build/libs", "build/checks", "build/commands", "planning/briefs", "planning/intake")
 RULES = "factory/deprecations"
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 
@@ -112,6 +116,15 @@ from factory import borders
 say = dict(wrong=sorted(borders.wrong(there)), known=sorted(borders.KNOWN), homeless=sorted(n for n, (area, _) in borders.modules(there).items() if area is None),
            areas={n: area for n, (area, _) in borders.modules(there).items()})
 """
+# ASKED gives every module, the ones that move and all that planning gets. What it uses elsewhere stays a dependency on the host.
+USES = """
+from factory import borders
+say = {}
+for user, used in borders.links(there):
+    if user in asked[1] and used in asked[0] and used not in asked[2] and not borders.modules(there)[used][0] == "base":
+        say.setdefault(user, []).append(used)
+say = {user: sorted(set(used)) for user, used in sorted(say.items())}
+"""
 
 
 def ask(code: Path, there: Path, question: str, asked=None):
@@ -151,11 +164,13 @@ def closed(root: Path) -> set[str]:
     return {path for rule in rules if rule["mode"] == "visibility" for path in rule["targets"].get("files", ())}
 
 
-def by_hand(root: Path, folder: str) -> list[str]:
-    """The tools that name a file of the folder in a string. A list of exact files doesn't follow a move by itself."""
-    found = subprocess.run(["git", "-C", str(root), "grep", "-cE", f"""["']{folder}/""", "--", "*.py", ":!*/test_*"], capture_output=True, text=True)
+def by_hand(root: Path, folder: str, part: list[str] | None = None) -> list[str]:
+    """The tools that name a file of the folder in a string. A list of exact files doesn't follow a move by itself.
+    PART gives the files if only some of them move."""
+    names = f"({'|'.join(Path(path).name.replace('.', '[.]') for path in part)})" if part else ""
+    found = subprocess.run(["git", "-C", str(root), "grep", "-cE", f"""["']{folder}/{names}""", "--", "*.py", ":!*/test_*"], capture_output=True, text=True)
     todo = [f"{path} ({count})" for path, _, count in (line.rpartition(":") for line in found.stdout.splitlines()) if path != "factory/base/layout.py"]
-    if folder.count("/") != layout.PLANNED[folder].count("/"):    # a module that finds the checkout by counting folders finds another one
+    if folder in layout.PLANNED and folder.count("/") != layout.PLANNED[folder].count("/"):    # a module that finds the checkout by counting folders finds another one
         deeper = subprocess.run(["git", "-C", str(root), "grep", "-lE", r"parents\[[0-9]+\]", "--", folder], capture_output=True, text=True)
         todo += [f"{path} (it counts the folders above it)" for path in deeper.stdout.splitlines()]
     return todo
@@ -175,13 +190,18 @@ def name_of(path: str) -> str:
     return area_map.module(folder, stem)
 
 
+def chosen(root: Path, folder: str, place: str) -> list[str]:
+    """The tracked files of the folder that go to this place. A folder that is split moves one place at a time."""
+    return [path for path in git(root, "ls-files", folder).splitlines() if (layout.planned(path) or "").startswith(place + "/")]
+
+
 def move(root: Path, folder: str, place: str) -> dict[str, str]:
     """Return each old name left behind with its new file. Only edit the disposable tree."""
     names, dotted, inner = {}, (folder.replace("/", "."), place.replace("/", ".")), closed(root)
     if (root / place).resolve() != root / place:
         raise ValueError(f"indirect destination: {place}")
     (root / place).mkdir(parents=True, exist_ok=True)
-    for path in sorted(p for p in git(root, "ls-files", folder).splitlines()):
+    for path in sorted(chosen(root, folder, place)):
         new = root / layout.planned(path)
         if new.resolve() != new or new.exists() or new.is_symlink():
             raise ValueError(f"already occupied: {new.relative_to(root)}")
@@ -200,6 +220,8 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
             else:
                 (root / path).write_text(FORWARD.format(path=layout.planned(path), package=package, name=inside.stem))
                 names[path] = layout.planned(path)
+    if place.startswith("planning/"):    # a part of a package gets its own. The root folder holds data and needs none
+        (root / place / "__init__.py").write_text(f'"""Moved here from {folder}, which keeps the old names (restructure.md#planning)."""\n')
     if place.startswith("build/"):    # it comes with the first package there, and every later one relies on it
         init = root / "build/__init__.py"
         if init.is_symlink():
@@ -243,6 +265,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         return rehearse_review.rehearse(ROOT, rev, before_rev)
     if before_rev:
         raise ValueError("--before is only for review moves")
+    if folder == "briefs":
+        from factory.services import rehearse_planning
+        return rehearse_planning.rehearse(ROOT, rev)
     if folder == "engine":
         from factory.services import rehearse_engine, rehearse_engine_host
         said = rehearse_engine.rehearse(ROOT, rev)
@@ -250,6 +275,8 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         said["checks"].update(host)
         return {**said, "names": names, "ok": all(answer is True for answer in said["checks"].values())}
     place = layout.PLANNED.get(folder)
+    if folder in ("planning/briefs", "planning/intake"):
+        folder, place = "factory/briefs", folder
     if not place or folder.endswith(".py") or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
@@ -258,11 +285,11 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         git(before, "init", "-q")
         base = commit(before, "Before")
         subprocess.run(["git", "clone", "-q", str(before), str(after)], check=True, capture_output=True)
-        held = git(after, "ls-files", folder).splitlines()
+        held = chosen(after, folder, place)
         if not held:
             raise ValueError(f"no tracked files in {folder} at {rev}")
         was = ask(before, before, BORDERS)
-        todo = by_hand(before, folder)
+        todo = by_hand(before, folder, held if folder in layout.SPLIT else None)
         names = move(after, folder, place)
         moved = commit(after, "Move")
         checker = "build.libs" if (after / "build/libs/dependencies.py").is_file() else "factory.base"
@@ -320,7 +347,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 return {path.removesuffix(".py").replace("/", "."): names[path] for path in paths}
 
             checks.update(host.answers(after, host.services(
-                after, "after", loads=loaded_from(used), watched=["build/__init__.py", f"{place}/__init__.py", *[at for path in used for at in (path, names[path])][:12]],
+                after, "after", loads=loaded_from(used),
+                watched=["build/__init__.py", f"{place}/__init__.py", *[at for path in used for at in (path, names[path])][:12]] if used
+                else [next(path for path in reversed(layout.places("factory/base/refs.py")) if (after / path).is_file())],    # it lists none of them
                 bundled=loaded_from(carried),
                 problem=next(path for path in reversed(layout.places("factory/base/problem.py")) if (after / path).is_file()))))
         if folder == "factory/base":
@@ -339,13 +368,17 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         renamed = sum(new_name.get(name, name) != name for link in was["known"] for name in link)
         if renamed:
             todo.append(f"factory/borders.py ({renamed} old names in KNOWN)")
-        return {"folder": folder, "place": place, "rev": rev, "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
+        said = {"folder": folder, "place": place, "rev": rev, "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
+        if folder in layout.SPLIT:
+            said["uses"] = ask(before, before, USES, [sorted(was["areas"]), [name_of(path) for path in held],
+                                                      [name_of(old) for old, new in layout.PLANNED.items() if new.startswith("planning/")]])
+        return said
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", help="a whole tool folder, engine, loops (shared review only) or loops/pelican-swarm-benchmark/runs")
+    parser.add_argument("folder", help="a whole tool folder, planning/briefs, planning/intake, briefs (data), engine, loops (shared review only) or loops/pelican-swarm-benchmark/runs")
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--before", help="unmoved revision for a series moving review files")
     parser.add_argument("--json", action="store_true")
@@ -363,6 +396,8 @@ def main(argv=None) -> int:
             print(f"  {'ok  ' if answer is True else 'STOP'}  {name}" + ("" if answer is True else f": {answer if isinstance(answer, str) else json.dumps(answer)[:600]}"))
         if said["byHand"]:
             print("  The moving commit also edits: " + ", ".join(said["byHand"]))
+        for user, used in said.get("uses", {}).items():
+            print(f"  {user} still uses: " + ", ".join(used))
     return 0 if said["ok"] else 1
 
 

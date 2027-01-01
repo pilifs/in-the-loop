@@ -66,8 +66,12 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | MAT · Q269 · preparation only · keep the watched inbox and every approved record in place |
 | B1.1 | Prepared | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · [intake rehearsal](llm-dlc/tools/test_brief_intake.py), [Git checks](factory/test_brief_paths.py) and [replay](replays/brief-paths/made-up-move.json) · verify admission |
-| B1.2 | Prepared | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | SPY and sp-r, spy-q305 · B1.1 landed as `a5eaebdd766c` · [what each reader does](#planning) · [job source](jobs/brief_source.py), [watcher check](factory/services/watcher_gate_git.py), [viewer](llm-dlc/tools/viewer_export/readers.py) and [follower](factory/operational/local_inputs.py) · [replay](replays/brief-paths/made-up-readers.json) and [Git checks](factory/test_brief_paths.py) · old records, approval and publication rules unchanged · no switch · next verify admission |
-| B1.3 | Waiting | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | Unassigned · split by folder before moving · retain public entry points and every committed input at its recorded path · change `ruff.toml`, the intake guide and the skills with the data, see [what stays for the cutover](#planning) |
+| B1.2 | Done | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | SPY and sp-r, spy-q305 · landed as `e03b710a78c6` · [what each reader does](#planning) · [job source](jobs/brief_source.py), [watcher check](factory/services/watcher_gate_git.py), [viewer](llm-dlc/tools/viewer_export/readers.py) and [follower](factory/operational/local_inputs.py) · [replay](replays/brief-paths/made-up-readers.json) and [Git checks](factory/test_brief_paths.py) · old records, approval and publication rules unchanged · no switch |
+| B1.3 | Active | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | SPY and sp-r · Q311 · split by folder into B1.3.1 to B1.3.4 · retain public entry points and every committed input at its recorded path |
+| B1.3.1 | Prepared | B1.2 | [Rehearse the three moves](factory/README.md#rehearse-the-planning-moves), each by itself: the code of `planning/briefs/`, the code of `planning/intake/`, and the data with the way back. Move nothing. | SPY and sp-r · Q311 · [data rehearsal](factory/services/rehearse_planning.py) and [tests](factory/test_rehearse_planning.py) · [what it found](#planning) · verify admission |
+| B1.3.2 | Waiting | B1.3.1, H1.4 | Move only the definition code to `planning/briefs/`, four files of the [table](factory/base/layout.py). Leave the old names. Repeat its rehearsal on the line first. | Unassigned · rename its one known link in `factory/borders.py` in the same commit, or the next rehearsal stops there · done when the rehearsal passes on the moving commit's parent, both names load one module and the next admission is accepted |
+| B1.3.3 | Waiting | B1.3.2 | Move only the intake code to `planning/intake/`, three files of the table. Leave the old names. | Unassigned · `factory/borders.py` names four of its links · done as B1.3.2 |
+| B1.3.4 | Waiting | B1.3.1 | Cut over the data: one commit for the watched inbox and the folder of new definitions, the drafts carried over in the same stop. Existing definitions and attachments stay. | Filip decides when · [steps and limits](#planning) · doesn't depend on B1.3.2 or B1.3.3 · done when a made-up draft was previewed from the new inbox, the old one is empty and the way back was rehearsed on that line |
 | A1 | Active | M1, P2.1, P2.2 | Move Pelican and shared review support [one folder at a time](#projects). Keep project IDs and reproduce a saved comparison at each step. | MAT and ma-r, mat-q270 · close after A1.1 to A1.5. Records stay in place throughout. |
 | A1.1 | Done | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r, mat-q270 · admitted as `7fd9e59f154d` and [comparison fix](llm-dlc/regressions/esc-5d6b0e548f094f768a0948c019df1dcd.json) `24297ef8d1e8` · [rehearsal](factory/services/rehearse_review.py) 15 checks · [pin checks](loops/test_plugin_review.py) and [offline case](replays/pelican-review/) in `94779e34978f4dd0808acfd01124ad70` · old launcher retained |
 | A1.2 | Prepared | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | MAT and ma-r, mat-q303 · [rehearsal](#projects), [three readers](loops/test_review_contract.py) and [saved pins](loops/test_plugin_review.py) · Java still owns its launcher and queue input · verify admission before A1.3 |
@@ -458,12 +462,37 @@ and the [guide scan](factory/older/doc_links.py) know both places too. The [even
 the one watched inbox and compares the admission with its receipt. Historical jobs and saved checks keep the paths and revisions
 they name. [Isolated copies](factory/copies.py) take code and no briefs.
 
-**What stays for the cutover.** Lint refuses a setting for a folder that doesn't exist, so the exclusions of
-`briefs/artifacts` and `briefs/inbox` in [ruff.toml](ruff.toml) change with the data. The [intake guide](briefs/README.md) and the
-skills describe where new admissions go today. The [move rehearsal](factory/services/rehearse_move.py) currently handles
-whole Python tool folders and the Rust workspace. It cannot split `factory/briefs` or relocate
-the watched inbox. Keep authoring and intake separate from execution prompts, and keep the old
-inbox authoritative until all readers agree.
+**B1.3 · Three separate moves.** The [rehearsal](factory/README.md#rehearse-the-planning-moves) tries each one in disposable copies.
+
+| Move | What goes | What it still uses |
+| --- | --- | --- |
+| `planning/briefs/` | `durable_brief`, `brief_authoring`, `brief_artifacts`, `brief_read` | The queue's settings, run records, the change log, and the check of client, model and effort in `agent_client` |
+| `planning/intake/` | `brief_inbox`, `brief_intake`, `intake_delivery` | The queue's state and order, early setup, runs and the writer's workspace |
+| The data | The watched inbox and the folder of new definitions, two lines of code | Nothing of an admitted brief. Its queue entry pins every path |
+
+Both code moves keep the area of each module, so they can come before the code is freed from the queue. Separating
+parsing from the client launch and the queue remains a task of its own. The [record reader](factory/base/brief_record.py) goes to `build/libs/` with
+the rest of `factory/base`, because the runner reads it too.
+
+**The cutover of the data.** These steps come from the rehearsal. They are for the operator, and nobody has taken them on the real inbox.
+
+1. Change `INBOX` and `ACCEPTED` in one commit. With only the inbox changed, a draft that was carried over keeps its old preview.
+   In the same commit let [`add`](factory/briefs/brief_queue.py) refuse a file from either inbox. Today it knows only the watched one.
+2. Once the new code is there, carry every draft over in the same stop, with its note and its attachments. Look for a name that is in
+   both inboxes first, and compare the two before anything moves. A draft left behind or dropped there later is watched by nobody,
+   and no message says so. Git ignores both inboxes.
+3. Preview each draft again. Earlier previews are stale. A manual draft is named once more.
+4. Let a wait that was already running end. It still looks at the old, empty inbox. It can't admit anything from there.
+5. Resume an admission that was cut off by its queue name. It ends at the place that was approved, under either version of the code.
+
+The way back is the same with the folders exchanged. What was admitted in between stays under `planning/` and can still be amended.
+[Maintenance](factory/services/writer_service.py) takes over each version of the code once. If nothing else has landed since, the way back is a version that it
+has had already. It then pauses and reports `restart-limit` until the operator starts it afresh.
+Accepted definitions and attachments never move.
+
+Three things change with the data. Lint refuses a setting for a folder that doesn't exist, so [ruff.toml](ruff.toml) gets the new folders then.
+The skills describe where drafts go. The [intake guide](briefs/README.md) has to keep its path and its headings, or leave a short page
+with them, because `CLAUDE.md` links to two of them and its edit stays with Filip. The rehearsal prints the other files that name the old places.
 
 ### Paths with continuing obligations
 
