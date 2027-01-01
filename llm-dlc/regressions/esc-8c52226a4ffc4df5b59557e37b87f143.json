@@ -1,0 +1,43 @@
+{
+  "id": "esc-8c52226a4ffc4df5b59557e37b87f143",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "04ba570c9f8183ddcc0fc5457aada7c6d7a2401f",
+  "firstFailure": "04ba570c9f8183ddcc0fc5457aada7c6d7a2401f",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_lineage.py",
+    "core/engine/python/test_lineage.py"
+  ],
+  "symptom": "A fresh read of the same root cut failed reconciliation while the original object succeeded.",
+  "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries",
+  "next": "Repeat the original object, then supply an equal fresh reading and a different cut.",
+  "expected": "Compare repeated root cuts by value and reject competing cuts.",
+  "invariant": "Compare repeated root cuts by value and reject competing cuts.",
+  "cause": "The check depended on Python object identity.",
+  "miss": "missing scenario",
+  "whyMissed": "The retry examples repeated only child cuts.",
+  "lesson": "Repeat the original object, then supply an equal fresh reading and a different cut.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_lineage.py::Lineage.test_root_retry_is_independent_of_object_identity",
+      "strategy": "unit",
+      "claim": "Compare repeated root cuts by value and reject competing cuts.",
+      "control": "Repeat the original object, then supply an equal fresh reading and a different cut.",
+      "reason": "Vary one ownership or retry condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/engine/python/sessions.md#recheck-the-lineage-boundaries",
+    "failure": "A fresh read of the same root cut failed reconciliation while the original object succeeded.",
+    "fixed": "Compare repeated root cuts by value and reject competing cuts."
+  },
+  "fix": "6c848677e197af3a97979d3491a7dc7edcd283e2"
+}
