@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:15.606Z",
-  "ended": "2026-12-27T23:54:25.655Z",
-  "duration_seconds": 86230,
+  "ended": "2027-01-01T23:22:22.399Z",
+  "duration_seconds": 516307,
   "stats": {
-    "turns": 24,
-    "api_calls": 1065,
-    "tool_calls": 1898,
-    "tool_errors": 21,
-    "compactions": 2,
+    "turns": 26,
+    "api_calls": 1140,
+    "tool_calls": 2035,
+    "tool_errors": 26,
+    "compactions": 3,
     "peak_context_tokens": 550086,
     "usage": {
-      "input_tokens": 2443185,
-      "output_tokens": 396537,
-      "cache_read_input_tokens": 323847086,
+      "input_tokens": 2779454,
+      "output_tokens": 418135,
+      "cache_read_input_tokens": 330126950,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1040,
-    "Bash": 853,
+    "exec": 1112,
+    "Bash": 918,
     "apply_patch": 5
   },
   "files_touched": [
@@ -69,24 +69,38 @@
     {
       "index": 2,
       "started": "2026-12-27T23:43:35.068Z",
-      "ended": "2026-12-27T23:54:25.655Z",
-      "turns": 0,
-      "api_calls": 78,
+      "ended": "2026-12-31T23:25:47.554Z",
+      "turns": 1,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 97561,
-        "output_tokens": 20102,
-        "cache_read_input_tokens": 5256319,
+        "input_tokens": 327198,
+        "output_tokens": 25336,
+        "cache_read_input_tokens": 7119994,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 101338
+      "peak_context_tokens": 121144
+    },
+    {
+      "index": 3,
+      "started": "2026-12-31T23:25:47.566Z",
+      "ended": "2027-01-01T23:22:22.399Z",
+      "turns": 1,
+      "api_calls": 56,
+      "usage": {
+        "input_tokens": 106632,
+        "output_tokens": 16364,
+        "cache_read_input_tokens": 4416189,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 115574
     }
   ],
   "log": {
-    "sha256": "b2ab043b64faab5929c33f41d94149992aab6d84cf2985f5f26d7fd2961b4604",
-    "bytes": 10851106,
-    "lines": 8470,
+    "sha256": "0610c9470177845f403df6939c9bef54d9fc6371a62b66d78ae6fb5d64003dcb",
+    "bytes": 11906789,
+    "lines": 9025,
     "gzip_bytes": null,
-    "cutId": "8d45fbc2bcc8708ccbeed0c08adb230ad754b836ebf1ca68d4f1225389dae01a",
+    "cutId": "9b35036483e8add2b8e50ac84300b71c7dbdb57ce80b5afc9e6b0a192625cb04",
     "generation": 1,
     "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7"
   },
@@ -267,6 +281,14 @@
       "summary": "Search for script callers with one literal Git expression",
       "body": "Combine the writer's script basenames in one POSIX extended expression. Git still chooses the leftmost, longest match. Retain the fixed-string arguments for embedded newlines and large patterns. Keep failed and interrupted searches visible.\n\nAll 19,708 hits and both inventory files agreed byte for byte on acd0da2a3587. The new search took 4.628 seconds and the complete offline projection took 26.954 seconds. The results page gives the separate baseline timings and limits.\n\nVerified 3,224 quick checks and 240 saved replay cases. Fifteen tests were skipped. The slower tests did not run.",
       "log_sha256": "b2ab043b64faab5929c33f41d94149992aab6d84cf2985f5f26d7fd2961b4604"
+    },
+    {
+      "change_id": "txruklruwppytrntqooszvqoooqvklps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check an invented Antigravity database against its JSONL companion",
+      "body": "Read an immutable SQLite image in Core and join calls to results by session-scoped tool ID. Keep the database step, matching companion line and covered byte prefix separate. Surface missing or inconsistent evidence without filling gaps from file order.\n\nThe invented S3 fixture drops step 11 and reverses two results. Quick Python run 4264c062562b4322bc24eaafc1185e9f passed 62 tests and matched 295 saved cases. The slower suite, Rust workspace and live comparisons remain unchecked. Export integration is separate.",
+      "log_sha256": "0610c9470177845f403df6939c9bef54d9fc6371a62b66d78ae6fb5d64003dcb"
     }
   ],
   "logs": {
@@ -465,6 +487,15 @@
       "lines": 8470,
       "gzip_bytes": null,
       "cutId": "8d45fbc2bcc8708ccbeed0c08adb230ad754b836ebf1ca68d4f1225389dae01a",
+      "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7",
+      "generation": 1
+    },
+    "0610c9470177845f403df6939c9bef54d9fc6371a62b66d78ae6fb5d64003dcb": {
+      "url": null,
+      "bytes": 11906789,
+      "lines": 9025,
+      "gzip_bytes": null,
+      "cutId": "9b35036483e8add2b8e50ac84300b71c7dbdb57ce80b5afc9e6b0a192625cb04",
       "stream": "01a2b4a7-cc08-7353-afeb-972e204de7f7",
       "generation": 1
     }
