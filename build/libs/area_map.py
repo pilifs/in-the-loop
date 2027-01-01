@@ -60,19 +60,25 @@ MOVED = re.compile(r'"""Moved to ((?:build|factory|planning)/[\w/]+)\.py\.')
 FORWARDS = ("llm-dlc/tools/", "factory/", "jobs/", "lib/tools/")    # a file that moved can leave its old name behind here
 BARE = (FLAT, "jobs", "build/jobs", "lib/tools", "build/checks")
 PACKAGES = ("factory", "build", "planning")
+# A folder that a move of a split folder will fill. Its area is for the files in it. A new folder below it needs an entry of its own.
+ALONE = ("build/orchestration", "build/orchestration/pairs", "build/orchestration/pairs/rules", "build/orchestration/campaigns", "build/orchestration/campaigns/rules",
+         "build/landing/rules", "build/landing/service", "build/observability/recording", "build/publication/archive", "build/publication/sessions",
+         "build/publication/viewer")
 # Walk source roots only. In particular, verification/ also holds project records and job outputs.
 RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jobs", "lib/tools")
 PREFIXES = tuple(root + "/" for root in RECURSIVE)
 
 
 def owner(folder, folders):
-    """A nested package inherits its nearest declared area. Top-level host scripts own no subtrees."""
+    """A nested package inherits its nearest declared area, but none from a folder in ALONE. Top-level host scripts own no subtrees."""
     if folder in folders:
         return folders[folder]
     if not folder.startswith(PREFIXES):
         return None
     while folder:
         folder = folder.rpartition("/")[0]
+        if folder in ALONE:
+            return None
         if folder in folders and folder not in PACKAGES:
             return folders[folder]
     return None

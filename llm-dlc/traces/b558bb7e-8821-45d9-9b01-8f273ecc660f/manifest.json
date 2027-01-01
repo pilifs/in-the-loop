@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T21:34:38.379Z",
-  "duration_seconds": 19220,
+  "ended": "2027-01-01T21:50:54.160Z",
+  "duration_seconds": 20195,
   "stats": {
     "turns": 24,
-    "api_calls": 339,
-    "tool_calls": 417,
-    "tool_errors": 3,
+    "api_calls": 359,
+    "tool_calls": 439,
+    "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 566272,
     "usage": {
-      "input_tokens": 762,
-      "output_tokens": 464291,
-      "cache_read_input_tokens": 114454147,
-      "cache_creation_input_tokens": 1558369
+      "input_tokens": 806,
+      "output_tokens": 497625,
+      "cache_read_input_tokens": 124907851,
+      "cache_creation_input_tokens": 1612628
     }
   },
   "tools": {
-    "Bash": 397,
-    "SendMessage": 8,
+    "Bash": 418,
+    "SendMessage": 9,
     "TaskStop": 5,
     "ToolSearch": 3,
     "Write": 2,
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2027-01-01T20:41:41.499Z",
-      "ended": "2027-01-01T21:34:38.379Z",
+      "ended": "2027-01-01T21:50:54.160Z",
       "turns": 3,
-      "api_calls": 104,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 228,
-        "output_tokens": 146909,
-        "cache_read_input_tokens": 34591162,
-        "cache_creation_input_tokens": 472677
+        "input_tokens": 272,
+        "output_tokens": 180243,
+        "cache_read_input_tokens": 45044866,
+        "cache_creation_input_tokens": 526936
       },
-      "peak_context_tokens": 494920
+      "peak_context_tokens": 549179
     }
   ],
   "log": {
-    "sha256": "87018c70bc1c7c93c7d3045b98ddb2a5fb84e5d0d5c27c5a4f8d439591bb1064",
-    "bytes": 4084092,
-    "lines": 3415,
+    "sha256": "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06",
+    "bytes": 4266848,
+    "lines": 3598,
     "gzip_bytes": null,
-    "cutId": "63c05cb23f1ca49180105daa7fe9e3835333e24af4ac961a4f9f3c8a0dabad8d",
+    "cutId": "a3827385b40e0755aa296b4f9b340824c93056810a9a3544c71879cf6556b9c5",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -263,6 +263,14 @@
       "summary": "Name the package in the imports of pairs and campaigns",
       "body": "Their files go to four folders: build/orchestration/pairs and campaigns, each with a folder for its rules. A relative import would then look in the wrong one. So the 459 relative imports in these 125 files name the full package. Nothing else changes.\n\nVerified by comparing the syntax trees of all 125 files with the commit before: with the package written out they are the same. 55 test files of pairs, dispatch, campaigns and planning pass, all saved cases agree, and the border check finds no new link. In a disposable clone the seven moves H2.3 to H2.9 pass the rehearsal one after the other on exactly these imports. The quick series did not run, because its preview refused over drawn slow tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "87018c70bc1c7c93c7d3045b98ddb2a5fb84e5d0d5c27c5a4f8d439591bb1064"
+    },
+    {
+      "change_id": "xylqtvtkzoxrtxkzqsqoquluuynrolvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report new folders below the planned ones again",
+      "body": "The preparation for the moves of H2 gave build/orchestration and ten more folders an area, so that the moved files keep theirs. A declared folder passes its area on to everything below it. So a new folder that nobody had planned, such as build/orchestration/unknown, silently belonged to an area, where the border check used to report it. The watcher found this in the integration (esc-624f258cef7f4aff80564f911fc2495d). It fails since a35a897ca7b0.\n\nA planned folder now gives its area only to the files directly in it. Below it a new folder needs an entry of its own. That is stricter than before for six of the eleven, where an area further up used to apply. The expectation of the existing test is unchanged, and a new test asks about all eleven folders.\n\nThe record was written before the repair. Both tests failed on the unrepaired code. After the repair a probe that asks the same questions gives the expected answers. The test run itself is still open here: the preview of the quick series refused over a drawn slow test of another file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06"
     }
   ],
   "logs": {
@@ -443,6 +451,15 @@
       "lines": 3415,
       "gzip_bytes": null,
       "cutId": "63c05cb23f1ca49180105daa7fe9e3835333e24af4ac961a4f9f3c8a0dabad8d",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "389bc6cf23cfca6f8c1aac49317e3e26bc7fbed28474a99e890ae211edfd1b06": {
+      "url": null,
+      "bytes": 4266848,
+      "lines": 3598,
+      "gzip_bytes": null,
+      "cutId": "a3827385b40e0755aa296b4f9b340824c93056810a9a3544c71879cf6556b9c5",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

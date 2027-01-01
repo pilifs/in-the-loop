@@ -1,0 +1,45 @@
+{
+  "id": "esc-624f258cef7f4aff80564f911fc2495d",
+  "date": "2027-01-01",
+  "head": "fc21d329c8f76c13b1c0728292e7354f4b671cf7",
+  "firstFailure": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Area map",
+  "paths": [
+    "build/libs/area_map.py"
+  ],
+  "evidence": "factory/README.md#the-areas-behind-the-commands",
+  "symptom": "A new folder build/orchestration/unknown silently belonged to the area commands. The watcher's run of the integration stopped at the test for it.",
+  "expected": "A new folder that nobody has given an area is reported.",
+  "invariant": "Preparing a place for a planned move gives no area to a folder that nobody planned.",
+  "cause": "The change gave build/orchestration and ten folders below build/ an area, so that the moved files keep theirs. A declared folder passes its area on to everything below it.",
+  "miss": "test left out",
+  "whyMissed": "The quick-only preview refused the series, and I skipped test_borders.py as a suite because of its slow methods. I asked the border check only about the real files, and there is no unknown folder among them.",
+  "lesson": "When a map gets a new parent folder, ask it about a folder that doesn't exist yet. Name the quick methods of a skipped suite in the handoff as not run.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard and the older test beside it pass on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#the-areas-behind-the-commands",
+    "failure": "Below all eleven planned folders an unknown folder had an area. On the line before, five of them gave none.",
+    "fixed": "None of the eleven gives one. The files directly in them keep theirs."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_borders.py::Borders.test_a_folder_below_a_planned_one_needs_an_owner_of_its_own",
+      "strategy": "deterministic test",
+      "claim": "Below each of the eleven planned folders a new folder has no area until somebody gives it one.",
+      "control": "A file directly in a planned folder has the area of that folder.",
+      "reason": "It asks the map about folders that don't exist in this checkout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#the-areas-behind-the-commands"
+      }
+    }
+  ]
+}

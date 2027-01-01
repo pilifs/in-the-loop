@@ -470,6 +470,9 @@ def show(job, *more):
 
 Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
 
+The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`,
+which wait for the moves of the split folders. There a new folder is reported until it has an entry of its own.
+
 | Area | Answers for |
 |---|---|
 | base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
