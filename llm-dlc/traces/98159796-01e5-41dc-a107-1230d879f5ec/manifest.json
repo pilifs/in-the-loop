@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T18:04:47.871Z",
-  "duration_seconds": 941104,
+  "ended": "2027-01-01T20:11:27.291Z",
+  "duration_seconds": 948704,
   "stats": {
-    "turns": 159,
-    "api_calls": 4729,
-    "tool_calls": 7099,
+    "turns": 163,
+    "api_calls": 4854,
+    "tool_calls": 7258,
     "tool_errors": 86,
-    "compactions": 61,
+    "compactions": 62,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9842,
-      "output_tokens": 10157538,
-      "cache_read_input_tokens": 1602788091,
-      "cache_creation_input_tokens": 31934650
+      "input_tokens": 10128,
+      "output_tokens": 10286299,
+      "cache_read_input_tokens": 1648548803,
+      "cache_creation_input_tokens": 32528433
     }
   },
   "tools": {
-    "Bash": 6906,
+    "Bash": 7052,
     "Write": 53,
     "Read": 35,
-    "ToolSearch": 31,
+    "ToolSearch": 33,
+    "TaskStop": 23,
     "Agent": 21,
-    "TaskStop": 21,
-    "SendMessage": 12,
+    "SendMessage": 20,
     "WebSearch": 10,
-    "ListAgents": 3,
+    "ListAgents": 4,
     "Monitor": 3,
     "Skill": 2,
     "mcp__easel__chart": 2
@@ -950,24 +950,38 @@
     {
       "index": 61,
       "started": "2027-01-01T16:31:50.571Z",
-      "ended": "2027-01-01T18:04:47.871Z",
-      "turns": 6,
-      "api_calls": 104,
+      "ended": "2027-01-01T19:10:14.156Z",
+      "turns": 8,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 129434,
-        "cache_read_input_tokens": 34984091,
-        "cache_creation_input_tokens": 464931
+        "input_tokens": 292,
+        "output_tokens": 148338,
+        "cache_read_input_tokens": 44108421,
+        "cache_creation_input_tokens": 531745
       },
-      "peak_context_tokens": 486668
+      "peak_context_tokens": 553480
+    },
+    {
+      "index": 62,
+      "started": "2027-01-01T19:10:13.798Z",
+      "ended": "2027-01-01T20:11:27.291Z",
+      "turns": 2,
+      "api_calls": 107,
+      "usage": {
+        "input_tokens": 238,
+        "output_tokens": 109857,
+        "cache_read_input_tokens": 36636382,
+        "cache_creation_input_tokens": 526969
+      },
+      "peak_context_tokens": 549131
     }
   ],
   "log": {
-    "sha256": "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a",
-    "bytes": 66274543,
-    "lines": 55071,
+    "sha256": "7f0d65e96aeed6cf1f7e781196e02f21d6a3b4e0a4ab5f1089430315426d24d9",
+    "bytes": 67942553,
+    "lines": 56388,
     "gzip_bytes": null,
-    "cutId": "38b18733fc9136f7bf47681a3748c66355e57810ea03afabac062428f6f20a7a",
+    "cutId": "36ad6e840aa488a795345215bd3aa54ecf83ed99fcd17492b14425b06da4094b",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3846,6 +3860,38 @@
       "summary": "Give the launcher test a recording with its attempt",
       "body": "Since 98c1147d093e the launcher reads the attempt's name from the recording of a turn. A real recording always has it. The stand-in in this test returned nothing, so the launcher dropped the selection and the test failed on the line. Only the stand-in changes.\n\nThe record esc-95d734901aed48228fef9c49e6f937f6 was written before the repair. A script that calls the launcher in the same way shows the selection dropped with the old stand-in and kept with the new one, for Codex and Antigravity. The test itself is over the limit of a quick-only round and hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a"
+    },
+    {
+      "change_id": "lkysvztmywykrwozrlwlvywtposxusuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare copies and checks for the planning code",
+      "body": "Two folders of planning code are about to move from factory/briefs to planning/briefs and planning/intake. Each old name stays as a forward. Five tools copy, mount or list folders and would have missed the code behind it: the replay of an earlier revision, the sandbox of the workflow replay, the copy for the metrics page, the small test copies, and the check of who reads the storage credentials and writes the queue file. They now name the two new places. The last one had also lost build/, which came with the move of the shared helpers. It reads only the two code folders of planning/, never the drafts beside them.\n\nThe rehearsal of a planning move also judges a commit that has made the move, and checks two more things: a small test copy brings the moved code, and the flat old names in llm-dlc/tools load from their own folder. The link and retirement checks know java-proof-restructure.md, which comes with the plan update in this series.\n\nThe escape record of the launcher test names its fix. The watcher reported a pass of the whole file before the landing, without a run ID, so the gap stays open until a recorded run names the test.\n\nChecked: the credential and queue check finds the same three readers and no error, and found planted ones on a made-up tree. The workflow replay matches its baseline. Lint and the test register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba5d593b121b6073ab953f35fc6f15ef78316b8f3e3513d6c99c409536fd64d6"
+    },
+    {
+      "change_id": "vwkzsuznsxzwynmqwzwyyworlttmoytq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the brief definition code to planning/briefs",
+      "body": "Four files move from factory/briefs to planning/briefs: durable_brief, brief_authoring, brief_artifacts and brief_read. They define a brief, prepare it and read it. Each old name leads to the same module, so imports, commands and saved paths keep working. Nothing in the code changes.\n\nWith the files go their known link in factory/borders.py, the links in their guide and the place where the viewer hashes its reader.\n\nChecked: the rehearsal passes on the parent, 14 of 14. The workflow replay matches its baseline. Guide links, lint and the test register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a"
+    },
+    {
+      "change_id": "ywvymswmmusopsvmswqsrqqlqzwzywts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the brief intake code to planning/intake",
+      "body": "Three files move from factory/briefs to planning/intake: brief_inbox, brief_intake and intake_delivery. They watch the inbox, preview a draft and admit it. Each old name leads to the same module, so imports, commands and saved paths keep working. Nothing in the code changes, and the watched inbox stays at briefs/inbox.\n\nWith the files go their known links in factory/borders.py and the paths in the list of actions.\n\nChecked: the rehearsal passes on the parent, 14 of 14. The workflow replay matches its baseline. Guide links, lint and the test register are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a"
+    },
+    {
+      "change_id": "zvmvpolutktxlnqktsqromkvlxrkmwzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring the restructure plan up to date",
+      "body": "The plan now says what is true on the line at 6c6fa14a3a66 together with this series: the engine, the shared helpers, the checks, the planning code, and the Pelican and discovery folders have moved. Finished rows are shorter and name the round, the revision and one link. The opening says what runs, what comes next, what is on hold and what waits for a decision.\n\nThe handoff rule changes: a pair writes its row as it will be true on the line, and the plan is compared with the line at least once a day while work is running.\n\nThe checker, the examples and the Java workflow (A3) are on hold and get a plan of their own, java-proof-restructure.md. Nothing of them moves. R1 no longer waits for A3.\n\nChecked: every revision the new text names is on the line, the rows of other pairs are unchanged, and all guide links resolve.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7f0d65e96aeed6cf1f7e781196e02f21d6a3b4e0a4ab5f1089430315426d24d9"
     }
   ],
   "logs": {
@@ -6168,6 +6214,33 @@
       "lines": 55071,
       "gzip_bytes": null,
       "cutId": "38b18733fc9136f7bf47681a3748c66355e57810ea03afabac062428f6f20a7a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ba5d593b121b6073ab953f35fc6f15ef78316b8f3e3513d6c99c409536fd64d6": {
+      "url": null,
+      "bytes": 67926806,
+      "lines": 56372,
+      "gzip_bytes": null,
+      "cutId": "63e9f18b444178509ee311e157bd4bce28a9ea7e61c5beac9556954311251700",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "73e22f1227b9ed8f49cb7f28f61432f15048f5b402112888a5819f4d481fa72a": {
+      "url": null,
+      "bytes": 67935371,
+      "lines": 56379,
+      "gzip_bytes": null,
+      "cutId": "eaa5f9deeef929024a0e64205f0c6caa0b60e7a23630481f6e1e679918cd01b5",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7f0d65e96aeed6cf1f7e781196e02f21d6a3b4e0a4ab5f1089430315426d24d9": {
+      "url": null,
+      "bytes": 67942553,
+      "lines": 56388,
+      "gzip_bytes": null,
+      "cutId": "36ad6e840aa488a795345215bd3aa54ecf83ed99fcd17492b14425b06da4094b",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
