@@ -1473,6 +1473,112 @@ class HeldWork(View):
         (results / "result.json").write_text(json.dumps({"id": pin, "status": "passed", "summary": "passed: a stand-in"}))
         self.assertEqual(repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "0", check=False).returncode, 0)
 
+    def test_a_priority_hold_blocks_execution_and_readiness_resolution_until_cleared(self):
+        repo = self.repo()
+        op = {
+            "schema": "itl-readiness-operation/v1", "title": "Made-up release check", "consumer": "tools",
+            "describes": {"project": "example/tool", "version": "1.0", "platform": "linux-x86_64", "task": "list"},
+            "level": "readable", "base": {"path": "/usr/share/base-files", "why": "empty base"},
+            "view": {"env": "TOOL_VIEW"}, "repositories": [],
+            "pinned": [{"path": "tool.tar.gz", "url": "https://example.invalid/tool.tar.gz", "sha256": "0" * 64}],
+            "task": {"steps": [{"name": "list", "run": "true"}]}, "outputs": ["out.txt"],
+            "resources": {"cpus": 1, "memory": "256M", "duration": "1m"},
+        }
+        import readiness
+        key = readiness.key(op)
+        op_path = repo.dir / "verification/readiness" / f"{key}.json"
+        op_path.parent.mkdir(parents=True, exist_ok=True)
+        op_path.write_text(json.dumps(op, indent=2) + "\n")
+        plain = repo.submit2("Plain maintenance job", "maintenance", "--run", "true")
+        need_job = repo.submit2("Needs made-up readiness", "maintenance", "--needs-readiness", str(op_path), "--network", "none", "--run", "true")
+        repo.commit("jobs with readiness")
+        self.assertNotEqual(repo.pipeline("prioritize", need_job, "--hold", check=False).returncode, 0)
+        self.assertNotEqual(repo.pipeline("prioritize", need_job, "--clear", "--hold", "--reason", "bad", check=False).returncode, 0)
+        repo.pipeline("prioritize", plain, need_job, "--hold", "--reason", "dropped in test")
+        self.assertIn("uncommitted changes", repo.pipeline("status", "--rev", "HEAD").stdout)
+        repo.commit("hold both jobs")
+        listed = repo.pipeline("prioritize").stdout
+        self.assertIn(f"HELD  {plain}  dropped in test", listed)
+        self.assertIn(f"HELD  {need_job}  dropped in test", listed)
+        view = json.loads(repo.pipeline("view", "--rev", "HEAD").stdout)
+        jobs = {job["id"]: job for job in view["jobs"]}
+        for jid in (plain, need_job):
+            self.assertEqual(jobs[jid]["state"], "held")
+            self.assertEqual(jobs[jid]["heldFor"], {"kind": "priority-hold", "reason": "dropped in test"})
+            self.assertEqual(jobs[jid]["why"], "held in verification/priorities.json: dropped in test")
+        self.assertIs(view["idle"], True)
+        self.assertEqual(view["sources"]["asked"], [])
+        req = next(r for r in view["readiness"] if r["key"] == key)
+        self.assertIs(req["unanswered"], False)
+        status = repo.pipeline("status", "--rev", "HEAD").stdout
+        self.assertIn(f"[held]  {need_job}", status)
+        self.assertIn("; held: held in verification/priorities.json: dropped in test", status)
+        one_status = repo.pipeline("status", need_job, "--rev", "HEAD").stdout
+        self.assertIn(f"{need_job}  held  held in verification/priorities.json: dropped in test", one_status)
+        waited = repo.pipeline("wait", "--collected", need_job, "--rev", "HEAD", "--timeout", "0", "--json", check=False)
+        self.assertEqual(waited.returncode, 5, waited.stdout + waited.stderr)
+        self.assertEqual(json.loads(waited.stdout)["outcome"], "held")
+        # Readiness is neither resolved automatically nor via --again (even with --source) when all requesters are held.
+        resolved = json.loads(repo.pipeline("resolve", "--rev", "HEAD", "--json").stdout)
+        self.assertEqual((resolved["written"], resolved["skipped"]), ([], []))
+        resolved_again = json.loads(repo.pipeline("resolve", key[:12], "--again", "--rev", "HEAD", "--json").stdout)
+        self.assertEqual(resolved_again["written"], [])
+        self.assertIn("held in verification/priorities.json", resolved_again["skipped"][0]["why"])
+        resolved_forced = json.loads(repo.pipeline("resolve", key[:12], "--again", "--source", "HEAD", "--rev", "HEAD", "--json").stdout)
+        self.assertEqual(resolved_forced["written"], [])
+        self.assertIn("held in verification/priorities.json", resolved_forced["skipped"][0]["why"])
+        # Even when a held consumer is unschedulable on this host, its readiness stays held out of unanswered and sources.asked.
+        too_big = repo.submit2("Oversized held job", "maintenance", "--needs-readiness", str(op_path), "--network", "none",
+                               "--memory", "64G", "--run", "true")
+        repo.commit("oversized job")
+        repo.pipeline("prioritize", too_big, "--hold", "--reason", "oversized and dropped")
+        repo.commit("hold oversized job")
+        view_big = json.loads(repo.pipeline("view", "--rev", "HEAD").stdout)
+        big_row = next(j for j in view_big["jobs"] if j["id"] == too_big)
+        self.assertEqual((big_row["state"], big_row.get("priorityHeld")), ("unschedulable", True))
+        self.assertEqual(view_big["sources"]["asked"], [])
+        self.assertIs(next(r for r in view_big["readiness"] if r["key"] == key)["unanswered"], False)
+        # Neither default run, negative min-priority nor named run starts a held job.
+        repo.pipeline("run", "--rev", "HEAD")
+        repo.pipeline("run", "--rev", "HEAD", "--min-priority", "-100")
+        named_out = repo.pipeline("run", "--rev", "HEAD", plain).stdout
+        self.assertIn(f"{plain}: held: held in verification/priorities.json: dropped in test", named_out)
+        self.assertFalse((repo.dir / "verification/.state/results" / plain).exists())
+        self.assertFalse((repo.dir / "verification/.state/results" / need_job).exists())
+        # Adding a non-held consumer for the same readiness key makes it unanswered and resolvable (including with --source).
+        shared_active = repo.submit2("Active consumer", "maintenance", "--needs-readiness", str(op_path), "--network", "none", "--run", "true")
+        repo.commit("active consumer shares readiness")
+        view_shared = json.loads(repo.pipeline("view", "--rev", "HEAD").stdout)
+        self.assertEqual(next(j for j in view_shared["jobs"] if j["id"] == shared_active)["state"], "waiting")
+        self.assertIs(next(r for r in view_shared["readiness"] if r["key"] == key)["unanswered"], True)
+        dry_shared = json.loads(repo.pipeline("resolve", key[:12], "--again", "--source", "HEAD", "--dry-run", "--rev", "HEAD", "--json").stdout)
+        self.assertEqual(len(dry_shared["written"]), 1)
+        # Ordinary forced-source route still works when no non-superseded consumer remains (superseded-only key).
+        sup_op = {**op, "title": "Superseded forced-source check"}
+        sup_key = readiness.key(sup_op)
+        sup_path = repo.dir / "verification/readiness" / f"{sup_key}.json"
+        sup_path.write_text(json.dumps(sup_op, indent=2) + "\n")
+        old_need = repo.submit2("Old superseded need", "maintenance", "--needs-readiness", str(sup_path), "--network", "none", "--run", "true")
+        repo.commit("old need")
+        rep = repo.submit2("Replacement without need", "maintenance", "--run", "true")
+        rep_path = next((repo.dir / "verification/jobs").rglob(f"{rep}.json"))
+        rep_doc = json.loads(rep_path.read_text())
+        rep_doc["supersedes"] = old_need
+        rep_path.write_text(json.dumps(rep_doc, indent=2) + "\n")
+        repo.commit("superseding job")
+        repo.pipeline("run", "--rev", "HEAD", rep)
+        repo.pipeline("collect")
+        repo.commit("collected replacement")
+        dry_forced = json.loads(repo.pipeline("resolve", sup_key[:12], "--again", "--source", "HEAD", "--dry-run", "--rev", "HEAD", "--json").stdout)
+        self.assertEqual(len(dry_forced["written"]), 1)
+        # Clearing the hold lets the job run normally again.
+        repo.pipeline("prioritize", plain, "--clear")
+        repo.commit("release plain job")
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertTrue((repo.dir / "verification/.state/results" / plain / "result.json").is_file())
+        self.assertFalse((repo.dir / "verification/.state/results" / need_job).exists())
+        self.assertFalse((repo.dir / "verification/.state/results" / too_big).exists())
+
     def test_a_resolver_whose_result_another_head_records_has_ended_for_the_job_that_waits_for_its_receipt(self):
         """Two landed-tests jobs read `waiting: resolution job ... has not finished` for a day on the run's line while
         their resolvers had failed and been collected on the watcher's: the status of a result on another head was

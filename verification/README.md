@@ -448,10 +448,12 @@ python3 jobs/pipeline.py run --workers 3 --cpus 6 --memory 6G --job-memory-max 4
   start in order of priority, then submission time; a job waiting for room is not overtaken.
 - **Priorities.** A job's own `priority` (`submit --priority`) is fixed when it is committed. To move a job later,
   when work turns out to wait on its result or it was superseded, use `prioritize ID... --priority N --reason TEXT`
-  (`--clear` drops the entry, no ids lists them). It writes `priorities.json`, which overrides the job's own priority
-  and is read at the same commit as the jobs, so commit it before running; `status` says when it is not committed,
-  and lists the pending jobs in the order they would start, with their priorities. `run --min-priority N` runs only
-  the jobs at N or above and leaves the rest pending.
+  (`--clear` drops the entry, no ids lists them). To hold a job so no runner starts it (even without `--min-priority`
+  or when named directly) and no readiness request is resolved for it alone, use `prioritize ID... --hold --reason TEXT`
+  (`--clear` or a later `--priority` without `--hold` releases it). It writes `priorities.json`, which overrides the
+  job's own priority and is read at the same commit as the jobs, so commit it before running; `status` says when it is
+  not committed, and lists the pending jobs in the order they would start, with their priorities. `run --min-priority N`
+  runs only the jobs at N or above and leaves the rest pending.
 - `max_timeout`, `stall_window`: the hard ceiling on any step, working or not, and how long a step past its timeout
   must be idle and silent to count as hung (see Estimates).
 - `job_memory_max`: no job's limit is above it. A bigger job is unschedulable here, and stays pending for a bigger runner.

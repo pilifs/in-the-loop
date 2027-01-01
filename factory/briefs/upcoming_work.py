@@ -386,6 +386,8 @@ def job_rows(root, view, now, owners, runs, service):
         decision = bool(request.get("sourcesNotAllowed"))
         waiting = request.get("wantedBy") or []
         held = bool(view.get("drain") or waiting and all(i in index and (index[i].get("supersededBy")
+                    or index[i].get("priorityHeld")
+                    or (index[i].get("heldFor") or {}).get("kind") == "priority-hold"
                     or keeper.job_batch.setup_permits.held(view.get("setupPermits"), index[i])) for i in waiting))
         rows.append(item("readiness/" + op, "attention" if decision else "waiting" if held else "next",
                          "person" if decision else actor("resolve", waiting), "blocked" if decision else "unanswered",

@@ -866,5 +866,32 @@ class KeeperDecisions(unittest.TestCase):
         self.assertNotIn("boot", keeper_receipts.read(self.root)["mail"])
 
 
+class PriorityHoldProposals(unittest.TestCase):
+    def test_priority_held_job_proposes_neither_runner_nor_readiness_resolution(self):
+        held_job = {"id": "20261231-211122-held", "state": "held", "priorityHeld": True,
+                    "heldFor": {"kind": "priority-hold", "reason": "dropped"}}
+        unsched_held = {"id": "20261231-211122-big", "state": "unschedulable", "priorityHeld": True}
+        active_job = {"id": "20261231-211123-active", "state": "waiting"}
+        key = "ab" * 32
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            only_held = {
+                "jobs": [held_job, unsched_held],
+                "readiness": [{"key": key, "unanswered": True, "resolvers": [], "wantedBy": [held_job["id"], unsched_held["id"]]}],
+                "drain": None, "collectedNotCommitted": [], "stagedForRelease": [],
+            }
+            self.assertEqual(queue_keeping.runnable_jobs(only_held), [])
+            self.assertEqual(queue_keeping.proposals(root, only_held), [])
+            shared = {
+                **only_held,
+                "jobs": [held_job, unsched_held, active_job],
+                "readiness": [{"key": key, "unanswered": True, "resolvers": [],
+                               "wantedBy": [held_job["id"], unsched_held["id"], active_job["id"]]}],
+            }
+            plans = queue_keeping.proposals(root, shared)
+            self.assertEqual([p["action"] for p in plans], ["resolve"])
+            self.assertEqual(plans[0]["keys"], [key])
+
+
 if __name__ == "__main__":
     unittest.main()
