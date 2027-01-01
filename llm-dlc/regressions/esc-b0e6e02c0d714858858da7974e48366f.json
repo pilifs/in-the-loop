@@ -1,0 +1,21 @@
+{
+  "id": "esc-b0e6e02c0d714858858da7974e48366f",
+  "date": "2027-01-01",
+  "head": "12c2ea26a87c42c2277d8a71ac744978e0e6edaa",
+  "firstFailure": "12c2ea26a87c42c2277d8a71ac744978e0e6edaa",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Pairs services maintainers",
+  "paths": [
+    "factory/services/rehearse_engine_host.py",
+    "factory/operational/revision.py"
+  ],
+  "component": "Folder move rehearsal",
+  "evidence": "factory/README.md#rehearse-the-base-move",
+  "symptom": "The rehearsal of factory/base stops with 'an unfinished reading survives an edit' for brief_paths.py and layout.py, although nothing is wrong. Two changes met on the line, one that named the exceptions by hand and one that added three files to the restart list.",
+  "gap": "The repair is not committed yet.",
+  "settledBy": "The rehearsal of factory/base passes, and a test asks about a file of each kind.",
+  "next": "Ask the restart list which files belong to an unfinished reading."
+}

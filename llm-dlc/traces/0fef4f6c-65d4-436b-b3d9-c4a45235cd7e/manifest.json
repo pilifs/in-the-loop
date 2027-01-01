@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T15:42:49.652Z",
-  "duration_seconds": 805563,
+  "ended": "2027-01-01T16:14:50.955Z",
+  "duration_seconds": 807485,
   "stats": {
-    "turns": 148,
-    "api_calls": 2838,
-    "tool_calls": 3676,
-    "tool_errors": 52,
+    "turns": 153,
+    "api_calls": 2877,
+    "tool_calls": 3725,
+    "tool_errors": 53,
     "compactions": 31,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6018,
-      "output_tokens": 4720730,
-      "cache_read_input_tokens": 914979799,
-      "cache_creation_input_tokens": 16331715
+      "input_tokens": 6110,
+      "output_tokens": 4765475,
+      "cache_read_input_tokens": 923710780,
+      "cache_creation_input_tokens": 16539448
     }
   },
   "tools": {
-    "Bash": 3612,
+    "Bash": 3661,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -486,24 +486,24 @@
     {
       "index": 31,
       "started": "2027-01-01T15:40:44.433Z",
-      "ended": "2027-01-01T15:42:49.652Z",
-      "turns": 0,
-      "api_calls": 6,
+      "ended": "2027-01-01T16:14:50.955Z",
+      "turns": 5,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 7038,
-        "cache_read_input_tokens": 796347,
-        "cache_creation_input_tokens": 145030
+        "input_tokens": 104,
+        "output_tokens": 51783,
+        "cache_read_input_tokens": 9527328,
+        "cache_creation_input_tokens": 352763
       },
-      "peak_context_tokens": 166581
+      "peak_context_tokens": 374314
     }
   ],
   "log": {
-    "sha256": "6a5961e035636457f8f62f2c9990bd9f71f9b77adc60ef1e876cf68825c8e8c5",
-    "bytes": 34984688,
-    "lines": 29388,
+    "sha256": "a4280a0be476c6ab998a2ddf2bccd03ad592a31838ac668c807ca8c4e4beb364",
+    "bytes": 35598921,
+    "lines": 29773,
     "gzip_bytes": null,
-    "cutId": "e5aa92adb08aaad28b849e85cf511f7283af10c996f18653c0bba8a490f84e08",
+    "cutId": "5c12f0f308ecb0051c0c22d3e59c86caa04625bb4d00b09d685f2ffd939d3b3e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2532,6 +2532,14 @@
       "summary": "Complete the record of the hidden Git calls",
       "body": "Adds the repair, its cause and the open rest. Two landed tests in factory/test_engine_host.py have the same fault. They stay open, because one of them is over the limit of this quick-only round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6a5961e035636457f8f62f2c9990bd9f71f9b77adc60ef1e876cf68825c8e8c5"
+    },
+    {
+      "change_id": "pmkxxrxromuuqspttlyzmvonnoszzxkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a false stop in the rehearsal of the base move",
+      "body": "Found by la-r on 12c2ea26a87c after lab-q306 landed. Two changes that met on the line make the rehearsal of factory/base refuse a move that is fine. Recorded before the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a4280a0be476c6ab998a2ddf2bccd03ad592a31838ac668c807ca8c4e4beb364"
     }
   ],
   "logs": {
@@ -4476,6 +4484,15 @@
       "lines": 29388,
       "gzip_bytes": null,
       "cutId": "e5aa92adb08aaad28b849e85cf511f7283af10c996f18653c0bba8a490f84e08",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "a4280a0be476c6ab998a2ddf2bccd03ad592a31838ac668c807ca8c4e4beb364": {
+      "url": null,
+      "bytes": 35598921,
+      "lines": 29773,
+      "gzip_bytes": null,
+      "cutId": "5c12f0f308ecb0051c0c22d3e59c86caa04625bb4d00b09d685f2ffd939d3b3e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
