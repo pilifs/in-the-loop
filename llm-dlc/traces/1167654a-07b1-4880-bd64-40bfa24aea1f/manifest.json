@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2027-01-01T17:48:27.491Z",
-  "duration_seconds": 693558,
+  "ended": "2027-01-01T20:26:09.249Z",
+  "duration_seconds": 703020,
   "stats": {
-    "turns": 287,
-    "api_calls": 2491,
-    "tool_calls": 3280,
-    "tool_errors": 45,
-    "compactions": 24,
+    "turns": 295,
+    "api_calls": 2605,
+    "tool_calls": 3417,
+    "tool_errors": 46,
+    "compactions": 25,
     "peak_context_tokens": 566934,
     "usage": {
-      "input_tokens": 5664,
-      "output_tokens": 2966608,
-      "cache_read_input_tokens": 734945901,
-      "cache_creation_input_tokens": 12949157
+      "input_tokens": 5950,
+      "output_tokens": 3097221,
+      "cache_read_input_tokens": 777401290,
+      "cache_creation_input_tokens": 13543383
     }
   },
   "tools": {
-    "Bash": 3184,
+    "Bash": 3310,
+    "TaskStop": 26,
     "Monitor": 23,
-    "TaskStop": 23,
-    "ToolSearch": 19,
-    "SendMessage": 10,
+    "ToolSearch": 21,
+    "SendMessage": 16,
     "Write": 6,
     "CronCreate": 5,
     "CronDelete": 5,
@@ -388,24 +388,38 @@
     {
       "index": 24,
       "started": "2027-01-01T16:26:22.427Z",
-      "ended": "2027-01-01T17:48:27.491Z",
-      "turns": 10,
-      "api_calls": 86,
+      "ended": "2027-01-01T19:16:58.275Z",
+      "turns": 15,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 216,
-        "output_tokens": 70969,
-        "cache_read_input_tokens": 21888672,
-        "cache_creation_input_tokens": 363038
+        "input_tokens": 348,
+        "output_tokens": 119347,
+        "cache_read_input_tokens": 46088033,
+        "cache_creation_input_tokens": 534408
       },
-      "peak_context_tokens": 384867
+      "peak_context_tokens": 556239
+    },
+    {
+      "index": 25,
+      "started": "2027-01-01T19:16:59.491Z",
+      "ended": "2027-01-01T20:26:09.249Z",
+      "turns": 3,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 154,
+        "output_tokens": 82235,
+        "cache_read_input_tokens": 18256028,
+        "cache_creation_input_tokens": 422856
+      },
+      "peak_context_tokens": 444407
     }
   ],
   "log": {
-    "sha256": "7f9b8028c43ae8fef8a400f63a948fb05fbde0eb647facbd6beb3bb1b4c7e7c0",
-    "bytes": 28147869,
-    "lines": 27234,
+    "sha256": "13525fe49eb403762d8759f18f3d29209eed8425c7b153422637ea0a5393fc5d",
+    "bytes": 29606847,
+    "lines": 28445,
     "gzip_bytes": null,
-    "cutId": "bf57252c5210db208c1438cc9f45405d691bd9f7e96aaaebabc2e553d5d2d4ce",
+    "cutId": "82d124cf831104e6011c9a8e9a4d02e3aad30e901a621771698506c58773be67",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -1474,6 +1488,14 @@
       "summary": "Say how bundled rounds change over and land",
       "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7f9b8028c43ae8fef8a400f63a948fb05fbde0eb647facbd6beb3bb1b4c7e7c0"
+    },
+    {
+      "change_id": "kqmolkrqzrspxltsqkswvoqrpsqqxxor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): citations of ids numbered before were brought up to their numbers. The ids were rewritten in 4 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "13525fe49eb403762d8759f18f3d29209eed8425c7b153422637ea0a5393fc5d"
     }
   ],
   "logs": {
@@ -2437,6 +2459,15 @@
       "lines": 27234,
       "gzip_bytes": null,
       "cutId": "bf57252c5210db208c1438cc9f45405d691bd9f7e96aaaebabc2e553d5d2d4ce",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "13525fe49eb403762d8759f18f3d29209eed8425c7b153422637ea0a5393fc5d": {
+      "url": null,
+      "bytes": 29606847,
+      "lines": 28445,
+      "gzip_bytes": null,
+      "cutId": "82d124cf831104e6011c9a8e9a4d02e3aad30e901a621771698506c58773be67",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

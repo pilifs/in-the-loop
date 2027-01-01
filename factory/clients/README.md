@@ -103,7 +103,7 @@ A missing file never proves that a turn wasn't sent, because it can be lost. So 
 never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
 
 An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. That also happens
-if OpenCode's worker misses its stop, in about 1 of 100 late stops (VF-NEW-lost-stop-of-an-offline-worker). The launcher
+if OpenCode's worker misses its stop, in about 1 of 100 late stops (VF-219). The launcher
 of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` and the
 launcher's own `reconcile` both refuse, since that client may be running. [A person settles
 it](#when-nobody-knows-if-a-client-runs), and `settle` then finds the turn `missed`.

@@ -161,7 +161,7 @@ class Turns(unittest.TestCase):
         self.refused(self.resume, str(uuid.uuid4()), reason="and not ready with")
         self.assertEqual((self.resume(thread).finish()["thread"], rehearsal.launches()), (thread, 2))
         # OpenCode isn't stopped here. Its worker misses about 1 of 100 stops and is then cut off after 10 seconds, which holds the
-        # session (VF-NEW-lost-stop-of-an-offline-worker). Once that is repaired, it belongs here again.
+        # session (VF-219). Once that is repaired, it belongs here again.
         if stops := client != "opencode":
             rehearsal.script = "hold" if client in agent_client.OFFLINE_CLIENTS else "hang"
             waiting = self.resume(thread, "Wait.")
@@ -329,7 +329,7 @@ class Turns(unittest.TestCase):
                 self.assertTrue(turn.saw(lambda event: event.get("type") == "assistant"))
                 time.sleep(1)  # as on a busy machine, where the stop comes late
                 self.assertIsNone(turn.process.poll())
-                if client == "opencode":  # its worker misses about 1 of 100 stops (VF-NEW-lost-stop-of-an-offline-worker)
+                if client == "opencode":  # its worker misses about 1 of 100 stops (VF-219)
                     os.killpg(turn.process.pid, signal.SIGKILL)
                     self.assertEqual(turn.finish()["outcome"], "incomplete")  # so it had not answered by then
                     continue
