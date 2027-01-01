@@ -1,0 +1,45 @@
+{
+  "id": "esc-47b6c49d4df84bf48d67b51a7c6e5dd9",
+  "paths": [
+    "factory/actions.md"
+  ],
+  "component": "Action inventory",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "The worker command still points at engine/cli after the workspace move.",
+  "expected": "Resolve the worker staging function at its current source path.",
+  "evidence": "factory/actions.md",
+  "next": "Resolve the worker staging function at its current source path.",
+  "integrated": "c2bb08d7095435fba72b7b6e93bd6a71d9681179",
+  "guards": [
+    {
+      "selector": "factory/test_commands.py::Parity.test_every_action_on_the_list_names_a_function_that_exists",
+      "claim": "Resolve the worker staging function at its current source path.",
+      "control": "Check the actual declaration in every listed file.",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/actions.md"
+      }
+    }
+  ],
+  "invariant": "Resolve the worker staging function at its current source path.",
+  "lesson": "Check the actual declaration in every listed file.",
+  "cause": "The action list retained the old Rust path.",
+  "miss": "test left out",
+  "sightings": [
+    {
+      "run": "764b524773584a3790a8e3d95c6ae444",
+      "stage": "automated checks",
+      "evidence": "factory/actions.md",
+      "head": "f94c3510107f6b9ca67477b88ee873a78a9dc985",
+      "symptom": "The lint and toolchain entries still pointed at forwarding modules after the checks moved."
+    }
+  ],
+  "whyMissed": "The quick selection can omit the slower method when a change reaches its file without editing that method."
+}

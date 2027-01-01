@@ -1,0 +1,56 @@
+{
+  "id": "esc-7a35058f5bf549b6ab31486dc1fd96bc",
+  "paths": [
+    "llm-dlc/tools/test_writer_staging.py"
+  ],
+  "component": "Writer staging fixture",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "escape",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "All three private staging scenarios stopped before workload preparation because the runner stand-in lacked services_for.",
+  "expected": "Export the pinned inputs through real workload services and recheck staged model reuse.",
+  "evidence": "llm-dlc/tools/test_writer_staging.py",
+  "next": "Export the pinned inputs through real workload services and recheck staged model reuse.",
+  "integrated": "653d354f82898625d6f381468773c1c51456fd5e",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_staging.py::PrivateResults.test_export_reopens_the_selected_receipt_without_overwriting_the_consumer",
+      "claim": "Export the pinned inputs through real workload services and recheck staged model reuse.",
+      "control": "Check exported provenance, conflict bytes and the fresh and reused model separately.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/tools/test_writer_staging.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_staging.py::PrivateResults.test_five_conflicts_recover_in_the_export_and_the_setup_reader",
+      "claim": "Export the pinned inputs through real workload services and recheck staged model reuse.",
+      "control": "Check exported provenance, conflict bytes and the fresh and reused model separately.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/tools/test_writer_staging.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_staging.py::PrivateReviews.test_stage_reuse_and_publish_both_cases_from_their_collectors",
+      "claim": "Export the pinned inputs through real workload services and recheck staged model reuse.",
+      "control": "Check exported provenance, conflict bytes and the fresh and reused model separately.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/tools/test_writer_staging.py"
+      }
+    }
+  ],
+  "invariant": "Export the pinned inputs through real workload services and recheck staged model reuse.",
+  "lesson": "Check exported provenance, conflict bytes and the fresh and reused model separately.",
+  "cause": "The staging test simulated a runner but lacked the new service binding method.",
+  "miss": "test left out",
+  "whyMissed": "The quick selection can omit the slower method when a change reaches its file without editing that method."
+}

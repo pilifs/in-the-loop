@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T19:54:30.372Z",
-  "duration_seconds": 7972,
+  "ended": "2027-01-01T20:00:45.986Z",
+  "duration_seconds": 8347,
   "stats": {
     "turns": 4,
-    "api_calls": 184,
-    "tool_calls": 357,
-    "tool_errors": 3,
+    "api_calls": 231,
+    "tool_calls": 446,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 343613,
+    "peak_context_tokens": 383150,
     "usage": {
-      "input_tokens": 336522,
-      "output_tokens": 60751,
-      "cache_read_input_tokens": 40124807,
+      "input_tokens": 376811,
+      "output_tokens": 71544,
+      "cache_read_input_tokens": 57119468,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 182,
-    "Bash": 173,
+    "exec": 229,
+    "Bash": 215,
     "apply_patch": 2
   },
   "files_touched": [
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2027-01-01T17:41:38.503Z",
-      "ended": "2027-01-01T19:54:30.372Z",
+      "ended": "2027-01-01T20:00:45.986Z",
       "turns": 4,
-      "api_calls": 184,
+      "api_calls": 231,
       "usage": {
-        "input_tokens": 336522,
-        "output_tokens": 60751,
-        "cache_read_input_tokens": 40124807,
+        "input_tokens": 376811,
+        "output_tokens": 71544,
+        "cache_read_input_tokens": 57119468,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 343613
+      "peak_context_tokens": 383150
     }
   ],
   "log": {
-    "sha256": "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb",
-    "bytes": 3178365,
-    "lines": 1434,
+    "sha256": "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369",
+    "bytes": 3553703,
+    "lines": 1823,
     "gzip_bytes": null,
-    "cutId": "2f62b381c2a9e4db2578cc8474e06a45792eb720638227a1120f413929799657",
+    "cutId": "966828c915012bf2611ab3e16c128201829b1573cd4ce9b3324736aef6bc4538",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -105,6 +105,14 @@
       "summary": "Carry timing history across the move to build/checks",
       "body": "Keep the compatibility launcher at lib/tools and apply the tested change to the moved implementation and test. The merge check 85508060b0fc40dbab2afc1a3f003d6f passed the Rust checks but its long temporary root exceeded the Pairs socket limit by one byte. With a shorter root, 19e18b4f17ba4c62bd0bc7cdebca63c4 passed all 433 selected Python targets and 288 replays on the same tree.",
       "log_sha256": "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb"
+    },
+    {
+      "change_id": "koxqvpzuxqnzzvqkvlrmowwonsquuwsl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repair the slower audit fixtures and replay readers",
+      "body": "Use real runner defaults and services, assert that the selected input pins survive export, and decouple move rehearsal from an incidental literal. Retain nested output coverage in the existing projection check and remove the obsolete script reader expectation. Check all seven moved action references. When two couriers race, reconcile a stale ticket before any send and keep rejecting unexplained reservations.",
+      "log_sha256": "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369"
     }
   ],
   "logs": {
@@ -150,6 +158,15 @@
       "lines": 1434,
       "gzip_bytes": null,
       "cutId": "2f62b381c2a9e4db2578cc8474e06a45792eb720638227a1120f413929799657",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "7b907bd26e00203bdcc4b3e40abbcb1c754dadb41f2b195f657b7fe9dafb2369": {
+      "url": null,
+      "bytes": 3553703,
+      "lines": 1823,
+      "gzip_bytes": null,
+      "cutId": "966828c915012bf2611ab3e16c128201829b1573cd4ce9b3324736aef6bc4538",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }

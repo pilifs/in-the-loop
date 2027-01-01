@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -35,12 +34,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def export(host, job, revision, name):
-    runner = SimpleNamespace(runner={"link": []}, lay_readiness=lambda *_: True)
+    runner = pipeline.Runner({"runner": {"link": [], "state_dir": host.root.parent / "runner", "build_memory": 1024 ** 3}},
+                             isolation="none")
+    runner.lay_readiness = lambda *_: True
     destination = host.root.parent / name
     preparation = {}
     with patch.object(pipeline, "ROOT", host.root):
-        pipeline.Runner.prepare(runner, job, revision, destination, {"runnerRoles": {"preparation": preparation}},
-                                {"attempt": Mock()})
+        runner.prepare(job, revision, destination, {"runnerRoles": {"preparation": preparation}}, {"attempt": Mock()})
     host.case.assertEqual(preparation.get("resultInputsExported"), True if job.get("resultInputs") else None)
     return destination
 
@@ -56,6 +56,7 @@ def collect(host, files):
 
 
 class PrivateResults(unittest.TestCase):
+    # guards: esc-7a35058f5bf549b6ab31486dc1fd96bc
     @cost("tool")
     def test_export_reopens_the_selected_receipt_without_overwriting_the_consumer(self):
         host = Outage(self, baseline_files={"sample/pin.json": "unrelated"})
@@ -82,6 +83,7 @@ class PrivateResults(unittest.TestCase):
         self.assertTrue(result_inputs.admission(host.root, [{**pin, "receiptSha256": "0" * 64}]))
         work = export(host, spec, host.base, "downstream")
         summary = kernel.load(work / "verification/.state/result-inputs/fixture.json")
+        self.assertEqual(summary["canonicalCommit"], tip)
         self.assertEqual(summary["outputs"], {"sample/pin.json": "patch", "applied.txt": "applied", "retained.txt": "retained"})
         for name, expected in data.items():
             self.assertEqual((work / folder / "outputs" / name).read_bytes(), expected)
@@ -98,6 +100,7 @@ class PrivateResults(unittest.TestCase):
             result_inputs.export(host.root, host.base, work, [{**pin, "canonicalCommit": other}])
 
 
+    # guards: esc-7a35058f5bf549b6ab31486dc1fd96bc
     @cost("tool")
     def test_five_conflicts_recover_in_the_export_and_the_setup_reader(self):
         import setup
@@ -118,6 +121,7 @@ class PrivateResults(unittest.TestCase):
         spec = {"schema": pipeline.JOB_SCHEMA_V2, "resultInputs": pins}
         work = export(host, spec, host.base, "export")
         provenance = kernel.load(work / "verification/.state/result-inputs" / (job + ".json"))
+        self.assertEqual(provenance["canonicalCommit"], tip)
         self.assertEqual(list(provenance["outputs"].values()).count("patch"), 4)
         self.assertEqual(provenance["outputs"][paths[0]], "retained")
         row = {"id": job, "result": {"where": "other-head", "commit": tip}}
@@ -237,6 +241,7 @@ class PrivateReviews(unittest.TestCase):
         (private / staged["report"]).with_name("review.json").write_text("{}")
         return case, staged
 
+    # guards: esc-7a35058f5bf549b6ab31486dc1fd96bc
     @cost("tool")
     def test_stage_reuse_and_publish_both_cases_from_their_collectors(self):
         pin = kernel.load(kernel.PIN)
@@ -268,6 +273,7 @@ class PrivateReviews(unittest.TestCase):
             review = project_lean.reopen(host.root, host.root / case)
             self.assertEqual(review["model"]["sha256"], staged["reuseModel"]["modelReceiptSha256"])
         self.assertEqual(review["attempts"][-1]["kernelExecutions"], 0)
+        self.assertNotEqual(first, second, "reuse must leave both assessments available")
 
 
 if __name__ == "__main__":
