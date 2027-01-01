@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-31T23:57:28.883Z",
-  "duration_seconds": 748843,
+  "ended": "2027-01-01T00:18:45.474Z",
+  "duration_seconds": 750119,
   "stats": {
-    "turns": 126,
-    "api_calls": 2504,
-    "tool_calls": 3272,
-    "tool_errors": 48,
-    "compactions": 27,
+    "turns": 128,
+    "api_calls": 2543,
+    "tool_calls": 3333,
+    "tool_errors": 49,
+    "compactions": 28,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5286,
-      "output_tokens": 4165946,
-      "cache_read_input_tokens": 802513639,
-      "cache_creation_input_tokens": 14627221
+      "input_tokens": 5372,
+      "output_tokens": 4259211,
+      "cache_read_input_tokens": 816220694,
+      "cache_creation_input_tokens": 14970944
     }
   },
   "tools": {
-    "Bash": 3212,
-    "TaskStop": 23,
-    "ToolSearch": 16,
+    "Bash": 3271,
+    "TaskStop": 24,
+    "ToolSearch": 17,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -430,24 +430,38 @@
     {
       "index": 27,
       "started": "2026-12-31T23:25:37.762Z",
-      "ended": "2026-12-31T23:57:28.883Z",
-      "turns": 4,
-      "api_calls": 55,
+      "ended": "2027-01-01T00:10:48.564Z",
+      "turns": 6,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 106009,
-        "cache_read_input_tokens": 16670194,
-        "cache_creation_input_tokens": 402912
+        "input_tokens": 172,
+        "output_tokens": 144692,
+        "cache_read_input_tokens": 27555823,
+        "cache_creation_input_tokens": 530689
       },
-      "peak_context_tokens": 424463
+      "peak_context_tokens": 552240
+    },
+    {
+      "index": 28,
+      "started": "2027-01-01T00:10:49.590Z",
+      "ended": "2027-01-01T00:18:45.474Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 54582,
+        "cache_read_input_tokens": 2821426,
+        "cache_creation_input_tokens": 215946
+      },
+      "peak_context_tokens": 237497
     }
   ],
   "log": {
-    "sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450",
-    "bytes": 31005212,
-    "lines": 26132,
+    "sha256": "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274",
+    "bytes": 31717946,
+    "lines": 26606,
     "gzip_bytes": null,
-    "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
+    "cutId": "b406cb11537aa1be16ca2be73d3f17e6ca4e449795770c6a468fa8ce840111e3",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2308,6 +2322,14 @@
       "summary": "Let a broken job type stop only its own jobs everywhere",
       "body": "la-r found that an adapter that can't be loaded still broke commit-paths and collect where a hook is configured, as it is here. Only the start of a runner handled it.\n\nThe common loader handles it now: it says so once on stderr, and the job type counts as absent. A broken generic adapter still raises, because the others fall back on it. A test asks for the hook's files with a broken adapter before and in the place of the one that knows it. la-r's reproduction passes in its five cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a77768d42252bb6fb854891fec262c8ca9f0f741afcd070e9d566441bfeb9450"
+    },
+    {
+      "change_id": "zzousyuywtqrslvyozzqmyxtyqmwsnou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Define agent turn events and one reader for any client",
+      "body": "A program that reads only ITL could not say which attempt of an agent ran, what it used and what nobody saw, because usage, compaction and a missed end had no event and each client has a stream of its own. engine/python/itl_turns.py now defines versioned events from the reservation of an attempt to its settlement, and explains them with Python alone. It counts a conversation once after a resume, names every attempt that shares a count, keeps missing apart from zero and the last sign apart from a confirmed end, and turns unusable or missing events into gaps.\n\nitl python --turns exports the file. factory/clients/turn_events.py makes the events from kept streams of Codex and Antigravity. The launcher doesn't use it, and its output and records are unchanged. Recording from a launch is the new plan row P4.2.\n\nVerified with 26 quick tests, 2 replays, the export test against a debug build, 26 broken versions of the rules that the tests notice, a throwaway journal and the two stand-ins. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274"
     }
   ],
   "logs": {
@@ -4072,6 +4094,15 @@
       "lines": 26132,
       "gzip_bytes": null,
       "cutId": "19d2d1234c914359a2f4445d44838453d54e62274f594171acf69e076e8b7888",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "fb4516678db3a9b1025619b9690d3149dd1f0b239afa5deaf3babeeb116e8274": {
+      "url": null,
+      "bytes": 31717946,
+      "lines": 26606,
+      "gzip_bytes": null,
+      "cutId": "b406cb11537aa1be16ca2be73d3f17e6ca4e449795770c6a468fa8ce840111e3",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -53,6 +53,26 @@ second = home.resume(session, first["thread"], "Go on.", "claude-opus-5-6", "hig
 - **`recover` starts no client.** An offline worker's records say how a turn ended without its host, and one that was cut
   off stays blocked. For Codex and Antigravity it [records the miss](#after-a-killed-host-or-a-damaged-binding).
 
+## Explain a kept stream
+
+`agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Codex or
+Antigravity into [agent turn events](../../engine/python/turns.md), which say the same for every client.
+
+```python
+from factory.clients.turn_events import decode, itl_turns
+
+rows = decode("codex", stream.splitlines(), session="s", number=1, attempt="a1", given=given, end=(0, "success"))
+print(itl_turns.describe(itl_turns.explain(rows)))
+```
+
+- **`given`** is the record beside the stream (`.given.json`). **`end`** is the exit status and the `subtype` of the
+  launcher's result, `MISSED` if the miss was recorded, or nothing if no end is known.
+- **It reads and writes nothing else.** No loop uses it, and the launcher records and prints what it did before.
+- **Codex doesn't stream a compaction**, so its attempts say that none was looked for. Antigravity doesn't say how much
+  it wrote into a cache.
+- **A lost turn's tokens** are in the next count of its conversation. The launcher gives them to the next turn alone,
+  and the reader names both.
+
 ## After a killed host or a damaged binding
 
 `agent_client.py` keeps what a session is bound to in `agent-sessions/SESSION.json`. These rules hold for the turns of the

@@ -153,6 +153,7 @@ const HELP: &str = "itl  ·  local agent history
   itl python --support DIRECTORY   Add itl_support.py for use with itl_inference.py
   itl python --questions DIRECTORY Add itl_questions.py for use with itl_inference.py
   itl python --plugins DIRECTORY   Add itl_plugins.py to resolve this repository's plugins
+  itl python --turns DIRECTORY     Add itl_turns.py to explain the turns of recorded agents
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
   itl inference --source ID         Which later attempts list this input directly?
@@ -324,8 +325,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             [_, flag, dir] if flag == "--support" => (dir, "itl_support.py", include_bytes!("../../python/itl_support.py")),
             [_, flag, dir] if flag == "--questions" => (dir, "itl_questions.py", include_bytes!("../../python/itl_questions.py")),
             [_, flag, dir] if flag == "--plugins" => (dir, "itl_plugins.py", include_bytes!("../../python/itl_plugins.py")),
+            [_, flag, dir] if flag == "--turns" => (dir, "itl_turns.py", include_bytes!("../../python/itl_turns.py")),
             [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
-            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support | --plugins] DIRECTORY".into()),
+            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support | --plugins | --turns] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {
@@ -339,6 +341,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             "itl_events.py" => "from itl_events import Events, event",
             "itl_work.py" => "from itl_work import Work, claim, settle",
             "itl_plugins.py" => "from itl_plugins import load",
+            "itl_turns.py" => "from itl_turns import explain",
             "itl.py" => "from itl import History",
             "itl_inference.py" => "from itl_inference import Ledger",
             "itl_support.py" => "from itl_support import Projection, Study · also export --inference",
