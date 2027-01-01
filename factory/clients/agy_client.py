@@ -344,8 +344,8 @@ def _bind_conv(ac, conv: str, session: str, cwd: Path, model: str, effort: str, 
     return None
 
 
-def kept_events(child, attempt: Path):
-    """The client's events as they come, each line first kept in the attempt's file."""
+def kept_events(child, attempt: Path, tell=lambda *_: None):
+    """The client's events as they come, each line first kept in the attempt's file. TELL hears each of them (Turn.tell)."""
     with open(attempt, "w") as raw:
         for line in child.stdout:
             raw.write(line)
@@ -355,6 +355,7 @@ def kept_events(child, attempt: Path):
             except ValueError:
                 continue
             if isinstance(event, dict):
+                tell("hear", event)
                 yield event
 
 
@@ -464,7 +465,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     signal.signal(signal.SIGINT, stop)
     observe("supplied")
     mismatch, final_response = _read_agy_stream(
-        ac, kept_events(child, attempt), attempt, session, cwd, model, effort, n, before, parent, turn, observe)
+        ac, kept_events(child, attempt, turn.tell), attempt, session, cwd, model, effort, n, before, parent, turn, observe)
     if mismatch:
         child.terminate()
     code = child.wait()

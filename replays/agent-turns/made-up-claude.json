@@ -1,0 +1,306 @@
+{
+ "id": "made-up/claude",
+ "why": "Claude Code counts the tokens of each turn, and the loop works out what each one cost. The second attempt lost its host, so its tokens and its cost stay unknown and both sums are open. A subagent's own call is none of the turn's.",
+ "input": {
+  "client": "claude",
+  "attempts": [
+   {
+    "about": {
+     "session": "11111111-2222-4333-8444-555555555555",
+     "number": 1,
+     "attempt": "claude-attempt-1",
+     "turn": "made-up-turn-1",
+     "given": {
+      "prompt": {
+       "sha256": "80ee168a4cba4f0878a2c671384b9c4b1c55d947b188873e65646348b8f648d1"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": null,
+      "started": "2027-01-01T01:10:00Z"
+     }
+    },
+    "lines": [
+     "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"t1\", \"name\": \"Bash\", \"input\": {\"command\": \"make page\"}}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"user\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"t1\", \"content\": \"made up\", \"is_error\": false}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Done.\"}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Done.\", \"usage\": {\"input_tokens\": 900, \"cache_creation_input_tokens\": 100, \"cache_read_input_tokens\": 600, \"output_tokens\": 40}, \"total_cost_usd\": 0.5, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}"
+    ],
+    "end": [
+     0,
+     "success"
+    ],
+    "usd": 0.5
+   },
+   {
+    "about": {
+     "session": "11111111-2222-4333-8444-555555555555",
+     "number": 2,
+     "attempt": "claude-attempt-2",
+     "turn": "made-up-turn-2",
+     "given": {
+      "prompt": {
+       "sha256": "80ee168a4cba4f0878a2c671384b9c4b1c55d947b188873e65646348b8f648d1"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": "11111111-2222-4333-8444-555555555555",
+      "started": "2027-01-01T02:10:00Z"
+     }
+    },
+    "lines": [
+     "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"t2\", \"name\": \"Edit\", \"input\": {\"file_path\": \"page\"}}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"t3\", \"name\": \"Bash\", \"input\": {\"command\": \"make page\"}}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}"
+    ],
+    "end": "missed",
+    "usd": null
+   },
+   {
+    "about": {
+     "session": "11111111-2222-4333-8444-555555555555",
+     "number": 3,
+     "attempt": "claude-attempt-3",
+     "turn": "made-up-turn-3",
+     "given": {
+      "prompt": {
+       "sha256": "80ee168a4cba4f0878a2c671384b9c4b1c55d947b188873e65646348b8f648d1"
+      },
+      "model": "made-up-model",
+      "effort": "high",
+      "resumed": "11111111-2222-4333-8444-555555555555",
+      "started": "2027-01-01T03:10:00Z"
+     }
+    },
+    "lines": [
+     "{\"type\": \"system\", \"subtype\": \"init\", \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"t4\", \"name\": \"Agent\", \"input\": {\"prompt\": \"look\"}}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"s1\", \"name\": \"Bash\", \"input\": {\"command\": \"ls\"}}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\", \"parent_tool_use_id\": \"t4\"}",
+     "{\"type\": \"user\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"t4\", \"content\": \"made up\", \"is_error\": false}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"system\", \"subtype\": \"compact_boundary\", \"compact_metadata\": {\"trigger\": \"auto\"}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Done.\"}]}, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}",
+     "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"result\": \"Done.\", \"usage\": {\"input_tokens\": 300, \"cache_creation_input_tokens\": 0, \"cache_read_input_tokens\": 900, \"output_tokens\": 60}, \"total_cost_usd\": 1.75, \"session_id\": \"11111111-2222-4333-8444-555555555555\"}"
+    ],
+    "end": [
+     0,
+     "success"
+    ],
+    "usd": 0.75
+   }
+  ]
+ },
+ "answer": {
+  "schema": "itl-agent-turns/v1",
+  "attempts": [
+   {
+    "attempt": "claude-attempt-1",
+    "turn": "made-up-turn-1",
+    "client": "claude",
+    "session": "11111111-2222-4333-8444-555555555555",
+    "number": 1,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": null,
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": false,
+    "messages": 1,
+    "compactions": 0,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": "completed",
+      "exit": null
+     }
+    ],
+    "used": {
+     "tokens": {
+      "input": 1000,
+      "cache_read": 600,
+      "cache_write": 100,
+      "output": 40
+     },
+     "missing": [
+      "reasoning"
+     ],
+     "covers": [
+      "claude-attempt-1"
+     ]
+    },
+    "cost": {
+     "usd": "0.5",
+     "basis": "client",
+     "covers": [
+      "claude-attempt-1"
+     ]
+    },
+    "cancelRequested": false,
+    "end": "confirmed",
+    "outcome": "answered",
+    "basis": "client",
+    "exit": 0,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [],
+    "partial": false,
+    "evidence": [],
+    "next": 9
+   },
+   {
+    "attempt": "claude-attempt-2",
+    "turn": "made-up-turn-2",
+    "client": "claude",
+    "session": "11111111-2222-4333-8444-555555555555",
+    "number": 2,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": "11111111-2222-4333-8444-555555555555",
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": true,
+    "messages": 0,
+    "compactions": 0,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "file_change",
+      "started": true,
+      "outcome": null,
+      "exit": null
+     },
+     {
+      "call": "2",
+      "tool": "command_execution",
+      "started": true,
+      "outcome": null,
+      "exit": null
+     }
+    ],
+    "used": null,
+    "cost": null,
+    "cancelRequested": false,
+    "end": "missed",
+    "outcome": "unknown",
+    "basis": "reconciled",
+    "exit": null,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [],
+    "partial": false,
+    "evidence": [],
+    "next": 6
+   },
+   {
+    "attempt": "claude-attempt-3",
+    "turn": "made-up-turn-3",
+    "client": "claude",
+    "session": "11111111-2222-4333-8444-555555555555",
+    "number": 3,
+    "model": "made-up-model",
+    "effort": "high",
+    "resumes": "11111111-2222-4333-8444-555555555555",
+    "launched": true,
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "resumed": true,
+    "messages": 1,
+    "compactions": 1,
+    "tools": [
+     {
+      "call": "1",
+      "tool": "agent_call",
+      "started": true,
+      "outcome": "completed",
+      "exit": null
+     }
+    ],
+    "used": {
+     "tokens": {
+      "input": 300,
+      "cache_read": 900,
+      "cache_write": 0,
+      "output": 60
+     },
+     "missing": [
+      "reasoning"
+     ],
+     "covers": [
+      "claude-attempt-3"
+     ]
+    },
+    "cost": {
+     "usd": "0.75",
+     "basis": "client",
+     "covers": [
+      "claude-attempt-3"
+     ]
+    },
+    "cancelRequested": false,
+    "end": "confirmed",
+    "outcome": "answered",
+    "basis": "client",
+    "exit": 0,
+    "last": {
+     "kind": "TurnSettled",
+     "at": null
+    },
+    "notObserved": [],
+    "partial": false,
+    "evidence": [],
+    "next": 10
+   }
+  ],
+  "conversations": [
+   {
+    "client": "claude",
+    "conversation": "11111111-2222-4333-8444-555555555555",
+    "attempts": [
+     "claude-attempt-1",
+     "claude-attempt-2",
+     "claude-attempt-3"
+    ],
+    "used": {
+     "tokens": {
+      "input": 1300,
+      "cache_read": 1500,
+      "cache_write": 100,
+      "output": 100
+     },
+     "missing": [
+      "reasoning"
+     ],
+     "complete": false
+    },
+    "cost": {
+     "usd": "1.25",
+     "basis": "client",
+     "complete": false
+    }
+   }
+  ],
+  "used": {
+   "tokens": {
+    "input": 1300,
+    "cache_read": 1500,
+    "cache_write": 100,
+    "output": 100
+   },
+   "missing": [
+    "reasoning"
+   ],
+   "complete": false
+  },
+  "cost": {
+   "usd": "1.25",
+   "basis": "client",
+   "complete": false
+  },
+  "gaps": []
+ }
+}

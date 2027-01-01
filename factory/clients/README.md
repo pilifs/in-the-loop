@@ -115,7 +115,7 @@ python3 -m factory.clients.harness_rehearsal
 
 ## Explain a kept stream
 
-`agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Codex,
+`agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Claude Code, Codex,
 Antigravity or an offline worker into [agent turn events](../../engine/python/turns.md), which say the same for every client.
 
 ```python
@@ -127,11 +127,43 @@ print(itl_turns.describe(itl_turns.explain(rows)))
 
 - **`given`** is the record beside the stream (`.given.json`). **`end`** is the exit status and the `subtype` of the
   launcher's result, `MISSED` if the miss was recorded, or nothing if no end is known.
-- **It reads and writes nothing else.** Only the rehearsal uses it, and the launcher records and prints what it did before.
-- **Codex doesn't stream a compaction**, so its attempts say that none was looked for. Antigravity's count of
+- **It reads and writes nothing else.** The rehearsal uses it, and a launch [if you ask for it](#record-the-turns-of-a-launch).
+- **Codex doesn't stream a compaction**, so these attempts say that none was looked for. Antigravity's count of
   what it wrote into a cache is left out, because nobody has confirmed what it covers.
+- **Claude Code's running cost isn't used**, because the share of a killed turn may be missing there. Give what the turn
+  itself cost as `usd`. If the agent went on after a result, the tokens stay unknown, and only a result of that part ends the turn.
 - **A lost turn's tokens** are in the next count of its conversation. The launcher gives them to the next turn alone,
   and the reader names both.
+
+### Record the turns of a launch
+
+The launchers can write the same events into the worktree's journal as a turn runs, beside [what they record
+today](../../llm-dlc/tools/client_events.py). **This is off, and nothing sets it.** Only the operator turns it on for a live client.
+Name the clients in the environment of the loop or of `agent_client.py`.
+
+```sh
+ITL_AGENT_TURNS=codex,agy itl run --events -- python3 llm-dlc/tools/agent_client.py run --client codex ...
+```
+
+It needs the journal of a launch that is observed already (`ITL_EVENT_CLI`). Without one nothing is recorded. The client
+never gets the variable. What the launcher prints, its records and its costs stay the same. Both records give an attempt
+the same name.
+
+| Client | When its events are recorded |
+|---|---|
+| Codex, Antigravity | As they come, in groups. A compaction of Codex comes from its own log. Without that log the attempt is `partial` |
+| OpenCode, Pi | The same, and `compact` is an attempt as well |
+| Claude Code | The loop runs it directly. So the attempt is reserved before it, and the rest follows from the stream that the loop kept. That stream counts only if ITL has observed the same bytes for this launch, since the loop writes every turn into one file |
+
+- **Every attempt is reserved first.** Until its end is recorded, a note lies in `agent-sessions/turn-events/SESSION/`.
+- **A missed end is recorded by the next turn** of that session. It reads the stream that the launcher kept, adds what the
+  journal lacks and settles the attempt as `unknown`. It does the same with the real end if only the journal had failed.
+  What it can't find again is marked as missing. That includes Codex's compactions if something else was launched since. An attempt whose host may still run is left alone.
+- **A failing journal delays a turn and changes nothing else.** Each call gets five seconds. After one failure the rest of
+  the turn is left to the next one, and a line on standard error says so.
+- **Not recorded:** a compaction of Codex between two turns. Its tokens are in the next count of the conversation.
+
+[`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
 
 ## After a killed host or a damaged binding
 

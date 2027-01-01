@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T16:00:10.535Z",
-  "duration_seconds": 933627,
+  "ended": "2027-01-01T16:26:35.877Z",
+  "duration_seconds": 935212,
   "stats": {
-    "turns": 151,
-    "api_calls": 4567,
-    "tool_calls": 6902,
+    "turns": 153,
+    "api_calls": 4617,
+    "tool_calls": 6971,
     "tool_errors": 85,
     "compactions": 60,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9470,
-      "output_tokens": 9915536,
-      "cache_read_input_tokens": 1543621754,
-      "cache_creation_input_tokens": 31178192
+      "input_tokens": 9582,
+      "output_tokens": 10016081,
+      "cache_read_input_tokens": 1563347395,
+      "cache_creation_input_tokens": 31451365
     }
   },
   "tools": {
-    "Bash": 6719,
+    "Bash": 6785,
     "Write": 53,
     "Read": 35,
-    "ToolSearch": 28,
+    "ToolSearch": 29,
     "Agent": 21,
-    "TaskStop": 17,
+    "TaskStop": 19,
     "WebSearch": 10,
     "SendMessage": 9,
     "ListAgents": 3,
@@ -936,24 +936,24 @@
     {
       "index": 60,
       "started": "2027-01-01T15:49:14.068Z",
-      "ended": "2027-01-01T16:00:10.535Z",
-      "turns": 0,
-      "api_calls": 36,
+      "ended": "2027-01-01T16:26:35.877Z",
+      "turns": 2,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 49928,
-        "cache_read_input_tokens": 7903571,
-        "cache_creation_input_tokens": 252650
+        "input_tokens": 184,
+        "output_tokens": 150473,
+        "cache_read_input_tokens": 27629212,
+        "cache_creation_input_tokens": 525823
       },
-      "peak_context_tokens": 274201
+      "peak_context_tokens": 547374
     }
   ],
   "log": {
-    "sha256": "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0",
-    "bytes": 64289007,
-    "lines": 53507,
+    "sha256": "de9fe2c230b2aa23e5f3b6a84af250776801de93d53c6af91fd93e900cf25c13",
+    "bytes": 65093135,
+    "lines": 54005,
     "gzip_bytes": null,
-    "cutId": "c64a0fdb470c260d47abb390afcb445ea0acc7e9c9bba63dd87bd4733c4ebd4b",
+    "cutId": "ed78fa7f45d54e2e3a7986b8e16be5cacd3377b17e7e7932e4c297a82dd93850",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3784,6 +3784,14 @@
       "summary": "Leave the review reader to the move of the engine",
       "body": "The Java receipt inventory holds the path and bytes of review_order.py, and the quick series noticed the edit. The file is back to what the line has. Its one parent count and the inventory's new digest are now named for row C1.5, because the move changes both.\n\nQuick run e0e502f975ab4ddf841e443eb77caf0e on c70770b420e8 passed 349 of 350 files and failed in test_writer_receipts.py for this reason. Run c34a42b400e144ff9f72495e98deeff4 passes that file now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9928e445417824eebe3330dac82ec9599691ddecffa569e095e11b9fb69d40f0"
+    },
+    {
+      "change_id": "trowknlwmtntullosruwrmxuprwnstsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record agent turn events from a launch, off by default",
+      "body": "The launchers can now write the events that explain an agent's turns for any client into the worktree's journal, beside today's record (row P4.2, Q304). ITL_AGENT_TURNS names the clients. Nothing sets it, and the clients never get it. Without it nothing is written, and with it the printed stream, the launcher's records and the costs are the same.\n\nAn attempt is reserved before its client starts, and a note stays until its end is recorded. If the host was killed or the journal failed, the next turn of the session adds the rest from the stream that the launcher kept, and a missed end is recorded as unknown. What can't be found again is marked as missing. Codex's compactions come from its own log. Claude Code's turn is recorded from the loop's stream, but only if ITL observed the same bytes. Its cost is the figure the loop already works out.\n\nTried with stand-ins and a throwaway journal of the installed program: two clients with a killed host, both offline workers with a failed command and a compaction, and Claude Code's route with a made-up program. Both offline rehearsals pass. Planted faults were noticed. Quick run 02168e744d45490695a381de680ae5b6 passed. No live client, slow suite or release test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "de9fe2c230b2aa23e5f3b6a84af250776801de93d53c6af91fd93e900cf25c13"
     }
   ],
   "logs": {
@@ -6061,6 +6069,15 @@
       "lines": 53507,
       "gzip_bytes": null,
       "cutId": "c64a0fdb470c260d47abb390afcb445ea0acc7e9c9bba63dd87bd4733c4ebd4b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "de9fe2c230b2aa23e5f3b6a84af250776801de93d53c6af91fd93e900cf25c13": {
+      "url": null,
+      "bytes": 65093135,
+      "lines": 54005,
+      "gzip_bytes": null,
+      "cutId": "ed78fa7f45d54e2e3a7986b8e16be5cacd3377b17e7e7932e4c297a82dd93850",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
