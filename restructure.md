@@ -63,8 +63,16 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | A3.1 | Prepared | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | Workspace `build-name` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged · next verify admission, then close |
-| H1 | Waiting | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | Unassigned |
+| H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · no move yet |
 | H1.1 | Waiting | M1 | [Adopt two existing Python checks](#build) as named script targets. Compare their plans and results with the current commands. Keep the five required preflight checks unchanged. | Unassigned |
+| H1.2 | Prepared | M1, N1 | Choose the checkout root, command loader and check imports. Rehearse both import orders in [disposable copies](#one-name-for-each-build-module). Move nothing. | MAT · Q273 · `a8788af60a2a` · 39 check modules and 133 command entries compared · next verify admission |
+| H1.3 | Waiting | H1.2 | [Prepare readers](#readers-before-the-first-build-move) for both layouts. Rehearse the actual forwards, isolated copies, service handover and admission. Move nothing. | Unassigned · keep startup independent of the new paths until H1.4 |
+| H1.4 | Blocked | H1.3 | Confirm installed readers can start from either layout. Exercise the same source selection on stand-ins and retain a way back. | Filip · replace the Pairs loader after H1.3 or verify an already compatible installation · coordinate with C1.4 |
+| H1.5 | Waiting | H1.4 | Move only [factory/base](factory/base/) to `build/libs/`. Add the path initializer. Preserve public aliases, restrict internal imports and keep rules at their current paths. Verify isolated admission of this move and the next change. | Unassigned · test an allowed repair and a forbidden import with both checkers |
+| H1.6 | Waiting | H1.5, H1.1 | Move only [lib/tools](lib/tools/) to `build/checks/`. Keep script entry points and [one module per check](#one-name-for-each-build-module). | Unassigned · compare the inventory, selection, attempts, guards and replays, including a historical run |
+| H1.7 | Waiting | H1.6 | Prepare command support in `build/commands/`. Give the [runner](factory/run.py), [loader](factory/areas.py), [words](factory/words.py) and [call recorder](factory/calls.py) one implementation each and retain their old imports. Keep the adapters in place. | Unassigned · verify one table, one call record and unchanged help through Factory |
+| H1.8 | Waiting | H1.7 | Move only [factory/commands](factory/commands/) into the prepared `build/commands/`. Compare [both entry points](#one-name-for-each-build-module) before a default changes. | Unassigned · retain `python3 factory` and the standalone dispatcher |
+| H1.9 | Waiting | H1.8 | Move only [factory/deprecations](factory/deprecations/) to `build/checks/deprecations/`. Compare policy digests, findings and coverage on both sides of the move. | Unassigned · require exactly one rules folder and verify the next admission before closing H1 |
 | H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
 | R1 | Waiting | A3, H2, M2, H1.1 | Account for remaining callers. Retire obsolete paths individually. Verify [historical references](#paths-with-continuing-obligations) after removing a forwarder and record any permanent compatibility routes. | Unassigned |
 
@@ -181,6 +189,84 @@ dry runs and result reporting. In [the target reader](lib/tools/script_targets.p
 set of allowed actions from the five required by `preflight` before extending it. Match the old
 scope, findings and exit codes on clean and failing inputs. Verify a standalone check cannot replace
 a required check or publish. Keep shell text out of declarations. Leave one-off scripts local.
+
+#### One name for each build module
+
+**H1.2 decision.** Define `ROOT = Path(__file__).resolve().parents[1]` in `build/__init__.py`.
+Keep this initializer limited to paths. It must work before importing
+any command, including through the [examples launcher](examples/tools/build.py). Re-export the same
+root from `factory`. A caller's working directory never selects the checkout.
+
+Put the lazy area loader and subprocess adapter in `build.commands.areas` and keep the single
+`TABLE`, decorator, answer types and dispatch function in `build.commands.run`.
+Keep `build.commands.__init__` inert. Both launchers import `build.commands.catalog` to register the
+ordinary commands once. The old `factory.commands` import does the same. Preserve the
+[declaration order](factory/commands/__init__.py), including `dispatch` immediately before `pairs`.
+Have the catalogue order the existing table in place by declaring module, keeping definition
+order within each module. Importing an adapter early must not reorder help. Keep duplicate
+command rejection. The [standalone dispatcher](factory/dispatch_bundle.py) must still load only
+its own commands without the catalogue. Replace parent-relative imports of base helpers with
+`build.libs` and name still-unmoved owners explicitly, including `factory.services`, `factory.rules`
+and `factory.operational`. Recheck imports inside functions as well as the ones run on startup.
+
+**Checks.** Use `build.checks.NAME` for each implementation. The old bare `NAME` and
+`lib.tools.NAME` routes forward to that module object via `sys.modules`. Keep old file launchers
+calling the same entry function exactly once, including the recording and exit handling of
+[test_costs.py](lib/tools/test_costs.py). Never add `build/checks` to the module search path.
+Use qualified or sibling imports inside it. A path launcher must remove the implementation
+directory from the search path before its first sibling import. Retain `lib/tools` for old
+bare callers while they need it. The [area map](factory/base/area_map.py) can still compare
+edges by their historical short identifiers. Those identifiers do not select runtime modules.
+Keep stored test and job names intact and resolve them at the requested revision.
+
+**What to repeat.** At `a8788af60a2a`, the [ordinary rehearsal](factory/services/rehearse_move.py)
+lost `ROOT` for commands. For checks, 37 of its 38 aliases loaded the same file twice.
+The first import of `case_selection` put its new folder first. The rehearsal also skipped
+`test_costs.py` as if it were a test. In a disposable comparison, keeping the old directory
+for bare imports and forwarding to qualified implementations gave one object and shared writes
+in both import orders for all 39 modules, including the runner and `test_uses.sitecustomize`.
+Repeat with the implementation first and with each old spelling first in fresh interpreters.
+Include a test child with the real startup path and made-up recording inputs. Require one
+monitor and one attribution per use.
+
+In the command trial, importing `changes`, `pairs` or `tools` before the catalogue changed the
+order. Explicit catalogue order restored all 133 entries when each of the 23 adapters was
+imported first. Compare names, kinds, usage, replacements and full help against the parent.
+Both trial launchers agreed on output, errors and status for no arguments, `--help`,
+`--help --full`, `pairs --help`, `test run --help` and an unknown command, including
+from another directory with an unrelated `build` on the search path.
+This did not exercise operational commands. At H1.8 compare the same pinned quick selection
+and replay results, a refusal and an interrupted stream on stand-ins. Keep Factory as the
+default on any difference.
+
+#### Readers before the first build move
+
+- **Bootstrap and copies.** Starting in `jobs/`, `llm-dlc/tools/` or `lib/tools/` without the
+  checkout root on the search path failed in the trial. Resolve the local root in their
+  compatibility shims before importing `build`. Check the [job](jobs/factory/__init__.py) and
+  [tool](llm-dlc/tools/factory/__init__.py) shims, [small copies](factory/copies.py), managed
+  [offline sources](factory/clients/offline_policy.py) and the isolated dispatcher bundle.
+  Require a complete local package before handing off. Do not broaden an
+  approved source list or change an installed program as part of a move.
+- **Services.** The [Pairs loader](factory/services/pairs_unit.py) copies `factory` and
+  `lib/tools` but omits `build`. Old forwarders alone would fail on restart. Verify
+  [revision checks](factory/operational/revision.py), [writer inputs](factory/services/writer_service.py),
+  [queue and runner lists](factory/base/own_code.py) and the watcher exclusions for the exact
+  new files, including `build/__init__.py` and `build/__main__.py`. Require matching lists from
+  old and new readers. Keep a working old tree through the operator handover.
+- **Admission.** Classify the new root files without giving unknown subfolders a default owner.
+  Teach the [reference reader](factory/base/references.py) both loader spellings and cover both
+  adapter trees in the caller rules. Check the [writer's isolated copy](factory/landing/writer_checks.py)
+  with only the selected checker folder, independent of parent initializers. The current base rehearsal moves the rules folder too.
+  Instead retarget rules in place at H1.5 and leave no forwards for `dependencies`,
+  `deprecation_rules` or `references`. Verify the same refusal after the rules move at H1.9.
+- **Tools.** Include earlier destinations in later rehearsals. Cover the real runner, script
+  launchers, test guards, module imports in both orders and packages whose destination already
+  exists. Check the [checkpoint invocation](factory/services/checkpoint_scripts.py), the job
+  runner's test command recognition and estimate hook, lint, guide and retirement globs, historical
+  selectors and replay inputs. Keep the five preflight checks and all recorded evidence in place.
+  On failure restore the preceding layout before retiring any route. Preserve the installed
+  dual reader until the previous sources and imports have been verified again.
 
 ### Projects
 
@@ -684,11 +770,9 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   use, a partial commit, a stale merge and the next admission after the move. Check restart after changing
   just a manifest as well as after changing code.
 - **Rehearse.** Run `python3 factory/services/rehearse_move.py FOLDER` for a Python folder that moves whole. Leave no old name for a
-  module that a visibility rule keeps inside its folder. Three results so far need a decision from the row that moves them.
-  `factory/commands` takes `ROOT` and its loader from the package above it, so H1 has to give those a home first.
+  module that a visibility rule keeps inside its folder. Apply the [H1 import decisions](#one-name-for-each-build-module).
   `factory/clients` goes one level deeper, and its modules find the checkout by counting folders.
-  The modules of `lib/tools` would load twice, by their bare names and as `build.checks`, so H1 has to choose one name.
-  The rehearsal says nothing about shell scripts, services outside the checkout, Rust, Java or pinned jobs.
+  The Python rehearsal says nothing about shell scripts, services outside the checkout, Rust, Java or pinned jobs.
 - **Switch in stages.** Add the supported interface and its compatibility tests. Compare old and new answers
   before switching defaults. Use [visibility and deprecation](factory/deprecation.md) to keep internals private,
   observe old routes, block new uses and close old folders to additions. A long-running program hands over only to code
