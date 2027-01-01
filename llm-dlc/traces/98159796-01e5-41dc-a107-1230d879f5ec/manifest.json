@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T20:43:52.989Z",
-  "duration_seconds": 950650,
+  "ended": "2027-01-01T21:18:38.511Z",
+  "duration_seconds": 952735,
   "stats": {
-    "turns": 166,
-    "api_calls": 4901,
-    "tool_calls": 7318,
+    "turns": 170,
+    "api_calls": 4968,
+    "tool_calls": 7403,
     "tool_errors": 86,
-    "compactions": 63,
+    "compactions": 64,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10238,
-      "output_tokens": 10354894,
-      "cache_read_input_tokens": 1662153305,
-      "cache_creation_input_tokens": 32832059
+      "input_tokens": 10394,
+      "output_tokens": 10453136,
+      "cache_read_input_tokens": 1689793849,
+      "cache_creation_input_tokens": 33232345
     }
   },
   "tools": {
-    "Bash": 7107,
+    "Bash": 7186,
     "Write": 53,
     "Read": 35,
-    "ToolSearch": 34,
-    "SendMessage": 24,
-    "TaskStop": 23,
+    "ToolSearch": 35,
+    "SendMessage": 28,
+    "TaskStop": 24,
     "Agent": 21,
     "WebSearch": 10,
     "ListAgents": 4,
@@ -978,24 +978,38 @@
     {
       "index": 63,
       "started": "2027-01-01T20:14:00.845Z",
-      "ended": "2027-01-01T20:43:52.989Z",
-      "turns": 3,
-      "api_calls": 41,
+      "ended": "2027-01-01T21:17:22.522Z",
+      "turns": 7,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 61006,
-        "cache_read_input_tokens": 10260524,
-        "cache_creation_input_tokens": 286143
+        "input_tokens": 242,
+        "output_tokens": 153925,
+        "cache_read_input_tokens": 37410114,
+        "cache_creation_input_tokens": 541942
       },
-      "peak_context_tokens": 307696
+      "peak_context_tokens": 563495
+    },
+    {
+      "index": 64,
+      "started": "2027-01-01T21:17:25.027Z",
+      "ended": "2027-01-01T21:18:38.511Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5323,
+        "cache_read_input_tokens": 490954,
+        "cache_creation_input_tokens": 144487
+      },
+      "peak_context_tokens": 166038
     }
   ],
   "log": {
-    "sha256": "65a96a796053b08302750dd85f6c5868a413fc0fb438d685bfba3a112532acfa",
-    "bytes": 68499521,
-    "lines": 56910,
+    "sha256": "e758e7349e96060e9022ca31568bc4ef8764f611cdccbf9c697923de79c8cd8d",
+    "bytes": 69351167,
+    "lines": 57628,
     "gzip_bytes": null,
-    "cutId": "cd98e9998c3a2d1c01b9379c42f74368fab96d00f996d35be1f6458ef19b140b",
+    "cutId": "9356bb6bce9357671da369ed1c2c7672b4ea84468ae55b32cc6523d0b8cc482e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3922,6 +3936,14 @@
       "summary": "Switch the planning inbox and new definitions to planning/",
       "body": "New drafts now go to planning/inbox/, and newly accepted briefs to planning/accepted/ with their attachments in planning/artifacts/. Briefs that were accepted earlier stay where they were approved, also when they are amended. An admission that was cut off ends at its approved place. Every preview from before the switch is stale.\n\nNobody reads the old inbox anymore. So that no draft is forgotten there, intake list and the watcher's notice say how many files still lie in briefs/inbox/, without their names. brief_queue.py add refuses a file from either inbox. Git ignores both.\n\nThe commit moves no draft. Git has no copy of the real ones, and the watcher carries them over around the landing.\n\nThe rehearsal of the data move now compares the commit that makes the switch with its first parent, where it used to edit two lines of a copy.\n\nChecked: the rehearsal passed on the base, 29 of 29, and on the draft, 30 of 30, both with the way back and with made-up drafts only. The focused quick tests pass. Four slower intake tests had to be edited and haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "65a96a796053b08302750dd85f6c5868a413fc0fb438d685bfba3a112532acfa"
+    },
+    {
+      "change_id": "xzxwuxknmksmxytpqvnywmusqpozwsmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Split the second part of H2 into ordered moves",
+      "body": "Merge the line with INK's rows H2.1 to H2.10 and add H2.11 to H2.23 below them: landing, the session files, the tools of llm-dlc/tools, and the observations. The only conflict was between neighbouring rows of the table. H1.7 to H1.9 keep the line's text, and H2.1 to H2.10 keep INK's.\n\nEach row names its rehearsal. A section says what a plain move would break although the rehearsal passes: modules that a service starts by name, the restart check of the Pairs follower, restart lists and fixed paths. It also says which code judges the commit that moves the writer. Six of the moves were tried in a disposable clone. H2.23 waits for a decision, and no other H2 row needs it.\n\nWords only. Links and retired names were checked. Nothing moves, and no service was touched.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e758e7349e96060e9022ca31568bc4ef8764f611cdccbf9c697923de79c8cd8d"
     }
   ],
   "logs": {
@@ -6289,6 +6311,15 @@
       "lines": 56910,
       "gzip_bytes": null,
       "cutId": "cd98e9998c3a2d1c01b9379c42f74368fab96d00f996d35be1f6458ef19b140b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e758e7349e96060e9022ca31568bc4ef8764f611cdccbf9c697923de79c8cd8d": {
+      "url": null,
+      "bytes": 69351167,
+      "lines": 57628,
+      "gzip_bytes": null,
+      "cutId": "9356bb6bce9357671da369ed1c2c7672b4ea84468ae55b32cc6523d0b8cc482e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
