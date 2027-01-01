@@ -858,6 +858,9 @@ and nobody does yet. The launcher writes the end of an attempt down before it te
 complete an attempt that the journal or its host lost. Claude Code's own running cost isn't used. The loop's
 [figure for the turn](factory/briefs/session_costs.py) is, since a killed turn may be missing in the other.
 
+For [session history](session-restructure.md#work-log), compare named operations in native records
+and hook reports alongside P4.2. Only the launcher can attest to reservation and settlement.
+
 ### P4 Rehearse execution separately
 
 Split the stateful operations from planning. Exercise instruction verification, fresh launch, resume,

@@ -287,6 +287,11 @@ session ID or invocation ID after `show` to select another. The
 [Python example](../python/events.md#build-a-check-from-one-recorded-turn)
 uses `history.tools(step)` to make a checklist from failed tools.
 
+Run `itl python --sessions .` to [read a supplied native history](../python/sessions.md)
+without hooks or compare it with the saved report. This creates an `itl_sessions/` package
+in the chosen directory. ITL publishes all modules together and refuses to replace an
+existing package or shadow an `itl_sessions.py` entry, including a dangling symlink.
+
 The `itl-tools/v1` report gives the journal `head`, local `session` and
 `invocations` in start order. Use `--offline DIR` and `--at HEAD` for a
 saved view. With no recorded session the default selection returns a null

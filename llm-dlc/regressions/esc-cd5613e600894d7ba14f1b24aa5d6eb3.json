@@ -1,0 +1,43 @@
+{
+  "id": "esc-cd5613e600894d7ba14f1b24aa5d6eb3",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "firstFailure": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "originalRun": "4724ae849e894d6f99836777cc24c4b4",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/cli/src/main.rs",
+    "core/engine/cli/tests/adoption.rs"
+  ],
+  "symptom": "A failed export left a partial itl_sessions directory visible and prevented a clean retry.",
+  "evidence": "session-restructure.md#rechecking-resume-and-export",
+  "next": "Test a short write and termination while a module is being written.",
+  "expected": "Expose a new package only after all its modules have been written.",
+  "invariant": "Expose a new package only after all its modules have been written.",
+  "cause": "The public directory was created before the first module write.",
+  "miss": "missing scenario",
+  "whyMissed": "All initial export checks reached normal completion.",
+  "lesson": "Test a short write and termination while a module is being written.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/cli/tests/adoption.rs::an_interrupted_session_export_never_exposes_a_partial_package",
+      "strategy": "tool",
+      "claim": "Expose a new package only after all its modules have been written.",
+      "control": "A retry in the same directory can export a complete package without replacing any existing entry.",
+      "reason": "Only the CLI writing in a disposable directory exercises the filesystem boundary.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-resume-and-export"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-resume-and-export",
+    "failure": "A failed export left a partial itl_sessions directory visible and prevented a clean retry.",
+    "fixed": "Expose a new package only after all its modules have been written."
+  }
+}
