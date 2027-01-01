@@ -138,8 +138,14 @@ built tool, and running a command before the steps under the runner's limits. A 
 permission to fetch. What an adapter needs beyond that is a new field there, with its reason. The checks that decide over
 the machine stay in the runner, among them who may start a release rehearsal.
 
+**The runner works without the Java project.** The [table of folders](../factory/base/layout.py) names the modules of this folder that belong to
+it (`JAVA_JOBS`). The runner imports one of them, the reader of registered project inputs, and a job that needs it waits where it is missing. The
+project's adapter may lie here or at its planned place in `projects/`. [One test](test_runner_alone.py) runs the real commands with all
+of this left out.
+
 A checkout can lack an adapter, or hold one that can't be loaded. Its jobs then wait, and `status` says why. Everything else goes on, up to the commit of
-the results. `commit-paths` names what the commands of `after_collect` wrote for the results that wait for a commit, as the
+the results. Each adapter names the commands to run after a collect, unless a list under `after_collect` in the settings replaces them.
+`commit-paths` names what these commands wrote for the results that wait for a commit, as the
 adapters state it (`COLLECT_HOOKS`). Where no adapter knows a command, it and `collect` say so on stderr. A runner loads all adapters when it starts, so a landing never puts
 a newer one beside its older code.
 

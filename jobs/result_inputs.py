@@ -6,6 +6,7 @@ import re
 import sys
 
 import immutable
+import result_diff
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
 from factory.landing.commit_writer import Authority
@@ -111,8 +112,6 @@ def install(work, name, data):
 
 def export(root, source, work, inputs):
     """Keep applied, retained and reconstructed bytes under the receipt. Never patch the consumer's sources."""
-    import setup
-
     authority = Authority(root)
     for pin in inputs:
         job = pin["job"]
@@ -152,7 +151,7 @@ def export(root, source, work, inputs):
                             base = authority.call("cat-file", "blob", f"{original}:{name}")
                             if immutable.digest(base) != item["sourceSha256"]:
                                 raise ValueError(f"{job} has a different collector patch base at {name}")
-                        data, origin = setup.from_diff(change, name, raw, base=base), "patch"
+                        data, origin = result_diff.from_diff(change, name, raw, base=base), "patch"
                 if data is None or immutable.digest(data) != item["sha256"] or len(data) != item["bytes"]:
                     raise ValueError(f"{job} lacks verified output bytes for {name}")
                 install(stage, target, data)

@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T17:52:10.079Z",
-  "duration_seconds": 813324,
+  "ended": "2027-01-01T18:02:50.862Z",
+  "duration_seconds": 813965,
   "stats": {
-    "turns": 163,
-    "api_calls": 3013,
-    "tool_calls": 3872,
+    "turns": 164,
+    "api_calls": 3040,
+    "tool_calls": 3907,
     "tool_errors": 53,
-    "compactions": 32,
+    "compactions": 33,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6422,
-      "output_tokens": 4959593,
-      "cache_read_input_tokens": 976269692,
-      "cache_creation_input_tokens": 17161004
+      "input_tokens": 6482,
+      "output_tokens": 4998740,
+      "cache_read_input_tokens": 987730955,
+      "cache_creation_input_tokens": 17423214
     }
   },
   "tools": {
-    "Bash": 3803,
+    "Bash": 3837,
     "TaskStop": 26,
-    "ToolSearch": 20,
+    "ToolSearch": 21,
     "Write": 7,
     "Read": 4,
     "SendMessage": 4,
@@ -500,24 +500,38 @@
     {
       "index": 32,
       "started": "2027-01-01T17:12:20.310Z",
-      "ended": "2027-01-01T17:52:10.079Z",
-      "turns": 6,
-      "api_calls": 75,
+      "ended": "2027-01-01T18:00:45.848Z",
+      "turns": 7,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 178,
-        "output_tokens": 102017,
-        "cache_read_input_tokens": 22780272,
-        "cache_creation_input_tokens": 432225
+        "input_tokens": 226,
+        "output_tokens": 131972,
+        "cache_read_input_tokens": 33412711,
+        "cache_creation_input_tokens": 543469
       },
-      "peak_context_tokens": 453776
+      "peak_context_tokens": 565020
+    },
+    {
+      "index": 33,
+      "started": "2027-01-01T18:00:46.953Z",
+      "ended": "2027-01-01T18:02:50.862Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 9192,
+        "cache_read_input_tokens": 828824,
+        "cache_creation_input_tokens": 150966
+      },
+      "peak_context_tokens": 172517
     }
   ],
   "log": {
-    "sha256": "d8361bd904d4ad38df360de6847e17567bf76bdc135d5e8d7da79c347182b5e4",
-    "bytes": 37102709,
-    "lines": 30995,
+    "sha256": "d1a4ff5448ba9eb6a7ccd9d7539d69502344cb34f32ec7f14bbe48d2076370c7",
+    "bytes": 37511191,
+    "lines": 31296,
     "gzip_bytes": null,
-    "cutId": "a760e28d5730d2aab3fd381eef3ca5cbeee08a6d24ed263a28eca00502be2899",
+    "cutId": "55acbd8d55610d62d0e9ce048fe5dbd201ff0028c85482e7e6b0832758036836",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2618,6 +2632,14 @@
       "summary": "Move the discovery reader to projects/",
       "body": "Row A1.5 of restructure.md. The reader, its page, its script and its test move. The seven pinned packets stay in loops/discovery, where reports and two tests read them, and a short page there leads to the new place. The old command and import keep working.\n\nThe rehearsal now counts live-view.md as a guide. On the commit before this one it stopped only because a link in that page had been updated.\n\nChecked with the rehearsal against the parent, with both project examples and their page, and with the saved comparisons of A1.1 and A1.2.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d8361bd904d4ad38df360de6847e17567bf76bdc135d5e8d7da79c347182b5e4"
+    },
+    {
+      "change_id": "srrnowylvqwpzxsnpzlnslmqpnnwvpwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the job runner work without the Java project",
+      "body": "Row A2.2. The table of folders names the eleven modules of jobs/ that belong to the Java project. The runner reads files back from a result's diff with a module of its own, looks for the project's adapter at either place, and asks the adapters for the commands to run after a collect. A job that names registered project inputs waits where their reader is missing.\n\nA new test runs the real commands in a checkout without those modules and without a JDK: a generic job is submitted, run, collected, named for its commit and reported, a proof waits with its reason, and a receipt of the first format is found by ID. The tests of the adapters, both formats, the setup tool, the views, the table and the services that list these files pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d1a4ff5448ba9eb6a7ccd9d7539d69502344cb34f32ec7f14bbe48d2076370c7"
     }
   ],
   "logs": {
@@ -4634,6 +4656,15 @@
       "lines": 30995,
       "gzip_bytes": null,
       "cutId": "a760e28d5730d2aab3fd381eef3ca5cbeee08a6d24ed263a28eca00502be2899",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d1a4ff5448ba9eb6a7ccd9d7539d69502344cb34f32ec7f14bbe48d2076370c7": {
+      "url": null,
+      "bytes": 37511191,
+      "lines": 31296,
+      "gzip_bytes": null,
+      "cutId": "55acbd8d55610d62d0e9ce048fe5dbd201ff0028c85482e7e6b0832758036836",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

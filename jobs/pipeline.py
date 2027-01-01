@@ -115,6 +115,7 @@ runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 from factory.base import decided, own_code
+from factory.base import layout as folders    # where each folder goes. `layout` here is where a job and its result are
 from factory.base.person import at_terminal as person_at_terminal
 import storage
 import storage_cli
@@ -123,13 +124,19 @@ import storage_capacity
 import claim_owner
 import staged_workspaces
 import source_grants
-import project_inputs
 import step_tools
 import admission_history
 import admission_look
 import brief_source
 import workload_services
 import held_back
+
+try:
+    import project_inputs    # the Java project's reader of registered inputs
+except ModuleNotFoundError as missing:    # a runner without that project goes on, and a job that names such inputs waits
+    if missing.name != "project_inputs":
+        raise
+    project_inputs = None
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which early setups the brief queue permits now: a job of any other one waits.
@@ -237,7 +244,7 @@ DEFAULTS = {
         # An operation's own `fetch.unlisted` says the same for it alone (readiness.FETCH_RULE).
         "fetch_unlisted": "warn",
         "readiness_dir": "~/.cache/in-the-loop/readiness",   # bundles and receipts (jobs/readiness.py), for every checkout
-        "after_collect": [],          # commands run at the repo root after outputs are applied
+        "after_collect": None,        # commands run at the repo root after outputs are applied. None: what the job types here name
     },
     # disk: what a job that names none (`resources.disk`) is taken to write at its peak, for the free-disk floor.
     "defaults": {"cpus": 1, "memory": "2G", "duration": "10m", "disk": "2G"},
@@ -615,9 +622,9 @@ def workload(name):
     """The adapter of that name, or None when this checkout has none or it can't be loaded: its job is then not run here, and every
     other one goes on. Asked once in a process."""
     if name not in _WORKLOADS:
-        path = Path(__file__).resolve().parent / "workloads" / f"{name}.py"
+        path = workload_files().get(name)
         adapter = None
-        if re.fullmatch(r"[a-z][a-z0-9_]*", name or "") and path.is_file():
+        if path:
             try:
                 adapter = records.load(f"jobs_workload_{name}", path)
                 adapter.services = SERVICES
@@ -625,7 +632,7 @@ def workload(name):
                 if name == "generic":       # the others fall back on it, so nothing works without it
                     raise
                 adapter = None
-                print(f"jobs/workloads/{name}.py can't be loaded, and its jobs wait: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+                print(f"{path.relative_to(CODE)} can't be loaded, and its jobs wait: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         _WORKLOADS[name] = adapter
     return _WORKLOADS[name]
 
@@ -637,8 +644,19 @@ def load_workloads():
         workload(name)
 
 
+# A project can keep its own job type in its folder, where other modules lie too. So the runner is told each of those names.
+PROJECT_WORKLOADS = ("verification",)
+
+
+def workload_files():
+    """The file of each job type by its name: the runner's own, and those of a project at the place that the table of folders gives them."""
+    files = {path.stem: path for path in (Path(__file__).resolve().parent / "workloads").glob("*.py") if re.fullmatch(r"[a-z][a-z0-9_]*", path.stem)}
+    there = {name: CODE / folders.planned(f"jobs/workloads/{name}.py") for name in PROJECT_WORKLOADS}
+    return files | {name: path for name, path in there.items() if path.is_file()}
+
+
 def workload_names():
-    return sorted(path.stem for path in (Path(__file__).resolve().parent / "workloads").glob("*.py"))
+    return sorted(workload_files())
 
 
 # What every adapter gets of this module, and for one job `Runner.services_for`. Each name is looked up when it is used.
@@ -1327,6 +1345,8 @@ def project_problems(job, source):
         import result_inputs
         if errors := result_inputs.admission(ROOT, job["resultInputs"]):
             return errors
+    if project_inputs is None:
+        return ["it names registered project inputs, and this checkout lacks jobs/project_inputs.py, which reads them"] if job.get("projectWork") else []
     return project_inputs.admission(job, source, show_many, list_files)
 
 
@@ -6292,8 +6312,10 @@ def hook_outputs(commands):
 
 
 def collect_hooks(config, applied):
-    hooks = []
-    for command in config["runner"]["after_collect"]:
+    hooks, named = [], config["runner"]["after_collect"]
+    if named is None:
+        named = [command for name in workload_names() if (adapter := workload(name)) for command in adapter.COLLECT_HOOKS]
+    for command in dict.fromkeys(named):
         elsewhere = (collect_hook(command) or {}).get("notFor", ())
         if not applied or not all(path.startswith(elsewhere) for path in applied):
             hooks.append(command)

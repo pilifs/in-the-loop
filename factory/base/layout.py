@@ -8,6 +8,10 @@ move has happened.
 from __future__ import annotations
 
 JAVA = "projects/java-proof-workflow"
+# What of the flat folder jobs/ belongs to the Java project: how a case is set up and built, its class paths and its theorems.
+# Every other module there is the runner's and goes to build/jobs. The runner works without these (jobs/test_runner_alone.py).
+JAVA_JOBS = ("case_task", "catalog_inputs", "classpath", "jdk", "lean", "project_inputs", "rebuild", "setup", "setup_prepare", "template",
+             "workloads/verification")
 BUILD_ENTRIES = ("build/__init__.py", "build/__main__.py")
 # What moves whole. The job records stay in verification/, and so does verification/schema: records of the first format name it
 # by a relative path, and its two files have the names of the second format's in jobs/schema.
@@ -28,6 +32,7 @@ PLANNED = {
     "factory/deprecations": "build/checks/deprecations",
     "factory/landing": "build/landing",
     "factory/operational": "build/observability",
+    **{f"jobs/{name}.py": f"{JAVA}/workloads/{name.rpartition('/')[2]}.py" for name in JAVA_JOBS},
     "jobs/profiles": f"{JAVA}/workloads/profiles",
     "jobs/schema": "build/jobs/schema",
     "jobs/systemd": "build/jobs/systemd",
@@ -45,7 +50,7 @@ SPLIT = {    # folders whose files go to several places
     "factory/older": ("build/publication", "build/commands"),
     "factory/rules": ("build/orchestration/campaigns", "build/orchestration/pairs", f"{JAVA}/workflow"),
     "factory/services": ("build/landing", "build/observability", "build/orchestration/campaigns", "build/orchestration/pairs"),
-    # The runner stays general. What knows of Java goes to the project: the verification workload, class paths and case setup.
+    # The runner's modules, and the tests and guides of both sides. JAVA_JOBS names what goes to the project.
     "jobs": ("build/jobs", f"{JAVA}/workloads"),
     "jobs/workloads": ("build/jobs/workloads", f"{JAVA}/workloads"),
     "llm-dlc/tools": ("build/libs", "build/observability", "build/publication", "build/commands", f"{JAVA}/verification"),

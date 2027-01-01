@@ -37,6 +37,22 @@ class WhichWorkload(unittest.TestCase):
         self.assertIsNone(pipeline.workload("no_such_adapter"))
         self.assertIsNone(pipeline.workload("../pipeline"))                          # a name, never a path
 
+    def test_a_project_keeps_its_job_type_in_its_own_folder_and_nothing_else_there_becomes_one(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(pipeline, "CODE", Path(tmp)), mock.patch.object(pipeline, "_WORKLOADS", {}):
+            folder = Path(tmp) / "projects/java-proof-workflow/workloads"
+            folder.mkdir(parents=True)
+            for name in ("verification", "setup"):
+                (folder / f"{name}.py").write_text(f"NAME = {name!r}\n")
+            self.assertEqual(pipeline.workload_names(), ["generic", "release_rehearsal", "resolution", "verification"])
+            self.assertEqual(Path(pipeline.workload("verification").__file__).parent, folder)
+            self.assertIsNone(pipeline.workload("setup"))
+
+    def test_a_job_with_registered_project_inputs_waits_where_their_reader_is_missing(self):
+        with mock.patch.object(pipeline, "project_inputs", None):
+            self.assertEqual(pipeline.project_problems({}, "HEAD"), [])
+            said, = pipeline.project_problems({"projectWork": {"key": "made up"}}, "HEAD")
+        self.assertIn("lacks jobs/project_inputs.py", said)
+
     def test_both_adapters_answer_everything_the_pipeline_asks(self):
         generic, verification = pipeline.workload("generic"), pipeline.workload("verification")
         asked = ["NAME", "SIGNALS", "SUSPICIOUS", "COLLECT_HOOKS", "tools", "missing", "reservation", "prepare", "step_env",
@@ -86,8 +102,11 @@ class WhichWorkload(unittest.TestCase):
                                ([timing], [table, other, pipeline.COSTS_HOOK])):
             with self.subTest(applied):
                 self.assertEqual(pipeline.collect_hooks(config, applied), hooks)
+        unset = {"runner": {"after_collect": None}}
+        self.assertEqual(pipeline.collect_hooks(unset, ["out.txt"]), [table])
         with mock.patch.dict(pipeline._WORKLOADS, {"verification": None}):    # as where the checkout lacks it: the hook runs, and nobody knows its files
             self.assertEqual((list(pipeline.hook_outputs([table])), pipeline.collect_hooks(config, [project])), ([], [table, other]))
+            self.assertEqual(pipeline.collect_hooks(unset, ["out.txt"]), [])
             self.assertEqual(pipeline.unclaimed([table, other, pipeline.COSTS_HOOK]), [table, other])
         self.assertEqual(pipeline.unclaimed([table, other, pipeline.COSTS_HOOK]), [other])
 

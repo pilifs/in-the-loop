@@ -79,7 +79,10 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | A1.4 | Prepared | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | LAB and la-r, `lab-q277` · [moved files](projects/pelican-swarm-benchmark/README.md) · [rehearsal](#a13-what-moves-and-who-keeps-the-old-route) against the parent · studies, job records and results in place |
 | A1.5 | Prepared | A1.4 | Rehearse and move [discovery](projects/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | LAB and la-r, `lab-q277` · [rehearsal](#a13-what-moves-and-who-keeps-the-old-route) against the parent · the pinned packets stay |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | `b3c07315b742` · run `18a769cbed404c4b910e832399971069` · LAB and la-r, `lab-q265` · [contracts](jobs/workload_services.py) · [adapters and runner](jobs/test_workloads.py) · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
-| A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
+| A2 | Active | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | LAB and la-r, `lab-q277` · close after A2.2 to A2.4 |
+| A2.2 | Prepared | A2.1 | [Let the runner work without the Java project](#a22-the-runner-without-the-java-project), in today's layout. Name its modules in the table, and find its adapter at either place. | LAB and la-r, `lab-q277` · [the real commands without any Java file or JDK](jobs/test_runner_alone.py), with a generic job, a proof that waits and a receipt of the first format |
+| A2.3 | Waiting | A2.2 | Move the Java side of `jobs/` to `projects/java-proof-workflow/workloads/`. Keep the old commands and the work keys of pinned jobs. | Rehearse on the commit of the move |
+| A2.4 | Waiting | A2.3, H1 | Move the runner to `build/jobs/`. Keep the old commands, and let a running runner hand over. | Needs `build/` as a package from H1. The installed runner and storage service stay with the operator |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
 | A3.1 | Prepared | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | Workspace `build-name` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged · next verify admission, then close |
 | H1 | Active | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | [Order and import decisions](#one-name-for-each-build-module) · M1.6 landed as `d71458cdc176`, N1 in `b399862724ca` · no move yet |
@@ -434,14 +437,23 @@ Now an adapter sees [two contracts](jobs/workload_services.py), and a test compa
   that ran for the results at hand. `collect` and `commit-paths` report a command that no adapter knows.
 - **Loading.** A runner loads all adapters at its start. Before, it could meet a newer one after a landing.
 
-Left for A2:
+#### A2.2: the runner without the Java project
 
-- `after_collect` in [pipeline.toml](verification/pipeline.toml) names the examples command. The hook goes to the project with its adapter.
-- The runner knows three adapters by name. `verification` is the one of the first job format and of `submit --example`. `resolution` and
+`JAVA_JOBS` in the [table](factory/base/layout.py) names eleven modules of `jobs/` that go to the project. Every other module there is the runner's.
+
+| The runner needed | Now |
+| --- | --- |
+| The setup tool, to read a file back from a result's diff | That reader is [a module of the runner](jobs/result_diff.py), and the setup tool uses it too |
+| The reader of registered project inputs | It goes to the project. Without it a job that names such inputs waits, and every other job goes on |
+| The project's adapter in the folder beside it | The runner is told the adapter's name and also looks at its planned place. Nothing else in that folder becomes a job type |
+| The examples command in [pipeline.toml](verification/pipeline.toml) | The adapter names it (`COLLECT_HOOKS`). A list in the settings still replaces what the adapters name |
+
+- **These stay with the runner:** [`network_tests`](jobs/network_tests.py), which [the evidence of any job](jobs/evidence.py) reads, and [`step_tools`](jobs/step_tools.py), which finds
+  a declared tool for a step. [Readiness](jobs/readiness.py) keeps its Maven and Gradle doors. They are formats that it reads, and no project code.
+- **Three adapters are known by name.** `verification` is the one of the first job format and of `submit --example`. `resolution` and
   `release_rehearsal` carry permissions, so their names stay in the runner's checks.
-- Adapters are found in one folder beside the runner. The project's adapter needs a second place that the runner is told of.
-- The tests in `verification/test_pipeline.py` copy only the job tools and `factory/base`. An adapter that needs another file when it loads
-  breaks every submission there.
+- **Left for A2.3:** the tests in `verification/test_pipeline.py` copy only the job tools and `factory/base`. An adapter that needs another file
+  when it loads breaks every submission there.
 
 ### Planning
 
