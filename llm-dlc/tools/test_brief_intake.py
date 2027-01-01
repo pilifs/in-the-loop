@@ -48,6 +48,7 @@ class Intake(unittest.TestCase):
         self.commit = self.enterContext(patch.object(q, "commit"))
         # This temporary queue models its watcher even when the suite runs in a feature loop.
         self.loop = self.enterContext(patch.object(q.run_common, "enclosing_loop", return_value=None))
+        self.verify_files = delivery.verify
         self.verify = self.enterContext(patch.object(delivery, "verify", return_value="a"*40))
 
     def parsed(self, *words):
@@ -531,6 +532,130 @@ class Intake(unittest.TestCase):
         delivery.finish(q, self.root, "sample")
         self.assertEqual(first, state.journal_bytes(self.root))
         self.assertTrue(delivery.finish(q, self.root, "sample")["alreadyAdmitted"])
+
+    @cost("tool")
+    def test_pending_admission_keeps_its_paths_across_cutover_and_amendment(self):
+        import intake_events
+
+        def git(*words):
+            return subprocess.check_output(["git", "-c", "user.name=Trial", "-c", "user.email=test@example.invalid",
+                                            *words], cwd=self.root, stderr=subprocess.PIPE)
+
+        git("init", "-q")
+        line = SimpleNamespace(commit=None)
+
+        def publish(root, paths, title, body):
+            git("add", "--", *paths)
+            parents = ["-p", line.commit] if line.commit else []
+            line.commit = git("commit-tree", git("write-tree").decode().strip(), "-m", title, *parents).decode().strip()
+
+        # Substitute the publishing service. Verify the real committed bytes and file inventory.
+        reader = SimpleNamespace(Landed=lambda root: line,
+                                 landed_bytes=lambda root, path, rev: git("show", f"{rev}:{path}"))
+        self.commit.side_effect = publish
+        self.verify.side_effect = lambda api, *args: self.verify_files(reader, *args)
+        folder = self.file.with_suffix(".artifacts")
+        folder.mkdir()
+        item = folder / "input.txt"
+        item.write_bytes(b"reviewed")
+        args = self.args("--artifacts", "yes")
+        original = self.preview(args)
+        self.assertEqual(original["copy"], "briefs/accepted/sample.md")
+        args.confirm = original["preview"]
+        with patch.object(delivery.artifacts, "install", side_effect=RuntimeError("interrupted")):
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                delivery.apply(q, self.root, args, intake.prepare)
+        pending, = q.read(self.root)["entries"]
+        held = delivery.stored(self.root, args.confirm).read_bytes()
+        self.assertEqual(db.sha256_bytes(held), pending["intake"]["documentSha256"])
+        self.assertTrue(pending["intake"]["pending"])
+        self.commit.assert_not_called()
+        self.file.unlink()
+        item.unlink()
+        folder.rmdir()
+        with patch.object(intake, "ACCEPTED", "planning/accepted"):
+            # An unrelated copy cannot complete the pending reservation.
+            peer = self.root / "planning/accepted/sample.md"
+            peer.parent.mkdir(parents=True)
+            peer.write_bytes(held)
+            with self.assertRaisesRegex(q.Problem, "already exists"):
+                delivery.finish(q, self.root, "sample")
+            peer.unlink()
+            first = delivery.finish(q, self.root, "sample")
+            self.assertEqual((self.root / first["copy"]).read_bytes(), held)
+            self.assertEqual(first["definitionSha256"], original["definitionSha256"])
+            self.assertEqual((self.root / "briefs/artifacts/sample/input.txt").read_bytes(), b"reviewed")
+            self.assertEqual(delivery.apply(q, self.root, args, intake.prepare)["revision"], first["commit"])
+            update = self.args("--artifact-note", "See input.", "--reason", "Explain", operation="update")
+            second = self.approve(update)
+            self.assertEqual(second["copy"], first["copy"])
+            self.assertNotEqual(second["definitionSha256"], first["definitionSha256"])
+            self.assertEqual(delivery.apply(q, self.root, update, intake.prepare)["revision"], second["commit"])
+            entry, = q.read(self.root)["entries"]
+            self.assertEqual(entry["durableBrief"]["revision"], 2)
+            self.assertEqual(entry["durableBrief"]["artifacts"]["router"], original["artifacts"]["router"])
+            self.assertFalse(peer.exists())
+            self.assertFalse((self.root / "planning/artifacts/sample").exists())
+            other = self.file.with_name("later.md")
+            other.write_text("# Another objective\n\n## Stopping point\nDone.\n")
+            other.with_suffix(".artifacts").mkdir()
+            (other.with_suffix(".artifacts") / "data").write_text("other")
+            later = self.args("--artifacts", "yes", name="later")
+            third = self.approve(later)
+            self.assertEqual(third["copy"], "planning/accepted/later.md")
+            self.assertEqual((self.root / "planning/artifacts/later/data").read_text(), "other")
+            self.assertEqual(delivery.finish(q, self.root, "later")["revision"], third["commit"])
+            reviewed = [row["definitionSha256"] for row in state.journal_rows(self.root) if "definitionSha256" in row]
+            self.assertEqual(reviewed, [r["definitionSha256"] for r in (first, second, third)])
+            self.assertEqual(self.commit.call_count, 3)
+            self.assertEqual(self.verify.call_count, 3)
+            self.assertEqual(queue_history.replay(state.journal_rows(self.root), q.read(self.root))["differences"], [])
+            for receipt in (first, second, third):
+                tree = intake_events.local_tree(self.root, receipt["commit"])
+                group = intake_events.Group(None)
+                intake_events.observe(group, tree, receipt["name"], receipt=receipt)
+                self.assertEqual([row["kind"] for row in group.rows], ["BriefDecisionRecorded", "BriefAdmitted"])
+                history = intake_events.Group(None)
+                intake_events.observe(history, tree, receipt["name"])
+                self.assertEqual(history.rows[-1]["data"]["copy"], receipt["copy"])
+
+    def test_only_one_inbox_and_a_changed_destination_needs_a_new_preview(self):
+        other = self.root / "planning/inbox/auto/ghost.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("not watched")
+        self.assertEqual(list(inbox.paths(self.root)), [("manual", self.file)])
+        args = self.args()
+        args.confirm = self.preview(args)["preview"]
+        with patch.object(intake, "ACCEPTED", "planning/accepted"):
+            with self.assertRaisesRegex(q.Problem, "stale"):
+                delivery.apply(q, self.root, args, intake.prepare)
+            paths = ["planning/accepted/sample.md", "planning/artifacts/sample/README.md"]
+            with patch.object(q.run_common, "jj", return_value=SimpleNamespace(returncode=0, stdout="\n".join(paths))) as jj:
+                self.assertEqual(q.changed(self.root, paths), paths)
+                jj.assert_called_once()
+                self.assertIn("snapshot.max-new-file-size=16MiB", jj.call_args.args)
+        self.commit.assert_not_called()
+
+    def test_an_imported_router_survives_disabling_attachments(self):
+        incoming = self.file.with_suffix(".artifacts")
+        incoming.mkdir()
+        (incoming / "README.md").write_text("pinned")
+        with patch.object(intake, "ACCEPTED", "planning/accepted"), \
+             patch.object(intake.brief_paths, "artifact_base", return_value="briefs/artifacts"):
+            self.approve(self.args("--artifacts", "yes"))
+        self.approve(self.args("--artifacts", "no", "--reason", "hold", operation="update"))
+        original = self.root / "briefs/artifacts/sample"
+        peer = self.root / "planning/artifacts/sample"
+        peer.parent.mkdir(parents=True)
+        original.rename(peer)
+        enable = self.args("--artifacts", "yes", "--reason", "restore", operation="update")
+        with self.assertRaisesRegex(q.Problem, "pinned artifact folder"):
+            self.preview(enable)
+        peer.rename(original)
+        self.approve(enable)
+        entry, = q.read(self.root)["entries"]
+        self.assertEqual(entry["copy"], "planning/accepted/sample.md")
+        self.assertEqual(entry["durableBrief"]["artifacts"]["router"], "briefs/artifacts/sample/README.md")
 
     def test_update_moves_once_and_cannot_replay_over_another_revision(self):
         self.approve(self.args())

@@ -59,7 +59,10 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | C1.4 | Blocked | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip · decide and perform the switch after C1.3 · the current installed loader needs the old Python path |
 | C1.5 | Waiting | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Keep old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | Unassigned · keep the old route until all checks agree · verify the admitted copy before closing C1 |
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
-| B1 | Waiting | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | Unassigned |
+| B1 | Active | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | MAT · Q269 · preparation only · keep the watched inbox and every approved record in place |
+| B1.1 | Prepared | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · [intake rehearsal](llm-dlc/tools/test_brief_intake.py), [Git checks](factory/test_brief_paths.py) and [replay](replays/brief-paths/made-up-move.json) · verify admission |
+| B1.2 | Waiting | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | Unassigned · preserve old records, approval and publication rules · no switch |
+| B1.3 | Waiting | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | Unassigned · split by folder before moving · retain public entry points and every committed input at its recorded path |
 | A1 | Waiting | M1, P2.1, P2.2 | Move Pelican and shared review support first. Keep project IDs and reproduce a saved comparison across the move using the public reader contract. | Unassigned |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | `b3c07315b742` · run `18a769cbed404c4b910e832399971069` · LAB and la-r, `lab-q265` · [contracts](jobs/workload_services.py) · [adapters and runner](jobs/test_workloads.py) · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
 | A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
@@ -328,6 +331,28 @@ existing approved artifacts at their recorded paths. Use the new root for new de
 cutover. Teach [historical reads](factory/briefs/brief_read.py), [queue snapshots](factory/briefs/brief_queue.py)
 and [merge checks](factory/landing/writer_workspace.py) both layouts first. Check conflicting edits to
 the same brief across roots. Refuse a missing pinned file even if a namesake exists under the other root.
+
+**Q269 rehearsal.** The [authoring reader](factory/briefs/brief_authoring.py) consumes draft
+directives and builds a durable definition from the supplied settings, placement and artifact
+inventory. Intake still owns reading attachments, previewing the queue and requesting confirmation.
+The [host](factory/briefs/intake_delivery.py) retains the locks, staging, commit, verification and
+receipt. New definitions still use `briefs/accepted`. No second inbox, switch or live data move.
+
+The disposable test interrupts after reservation and before installing attachments. It removes the
+draft, changes the destination for future definitions and resumes from staging. The old definition
+and its artifact router keep their approved bytes. An amendment and a new submission produce
+three revisions in total. Retries leave exactly three queue decisions and confirmations.
+The test substitutes the publisher and verifies the bytes in temporary Git commits.
+The [path rules](factory/base/brief_paths.py) distinguish an exact pin from a name lookup.
+Two branches changing one name under different roots require reconciliation.
+
+Before cutover, check [jobs after a brief](jobs/brief_source.py), [local inventories](factory/operational/local_inputs.py),
+[viewer invalidation](llm-dlc/tools/viewer_invalidations.py), [viewer paths](llm-dlc/tools/viewer_export/readers.py)
+and [watcher checks](factory/services/watcher_gate_git.py). Include isolated copies, guide and skill
+callers, and historical jobs. The [move rehearsal](factory/services/rehearse_move.py) currently handles
+whole Python tool folders and the Rust workspace. It cannot split `factory/briefs` or relocate
+the watched inbox. Keep authoring and intake separate from execution prompts, and keep the old
+inbox authoritative until all readers agree.
 
 ### Paths with continuing obligations
 

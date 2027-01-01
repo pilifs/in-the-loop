@@ -14,10 +14,11 @@ import stat
 import tempfile
 
 import git_objects
+from factory.base import brief_paths
 from factory.briefs.queue_settings import Problem
 from factory.briefs.run_record import NAME
 
-BASE = "briefs/artifacts"
+BASE = brief_paths.ARTIFACTS[0]
 START = "<!-- brief-artifacts:start -->"
 END = "<!-- brief-artifacts:end -->"
 
@@ -42,7 +43,8 @@ def validate(metadata):
     if set(metadata) != {"enabled", "router", "text", "pins"}:
         raise Problem("enabled artifacts require router, text and pins")
     router, text, pins = metadata["router"], metadata["text"], metadata["pins"]
-    if not isinstance(router, str) or not re.fullmatch(rf"{BASE}/{NAME.pattern}/README\.md", router):
+    if not isinstance(router, str) or not any(re.fullmatch(rf"{base}/{NAME.pattern}/README\.md", router)
+                                               for base in brief_paths.ARTIFACTS):
         raise Problem("invalid brief artifact router")
     if not isinstance(text, str) or any(token in text for token in ("\0", START, END, "<!-- durable-brief:")):
         raise Problem("invalid brief artifact guidance")
@@ -141,7 +143,7 @@ def _digest(files):
     return {name: hashlib.sha256(data).hexdigest() for name, data in files}
 
 
-def plan(source: Path, name: str, enabled: bool = False, text: str = "") -> dict:
+def plan(source: Path, name: str, enabled: bool = False, text: str = "", *, base=BASE) -> dict:
     """Read-only admission preview. Ignore a disabled sibling directory completely."""
     if type(enabled) is not bool:
         raise Problem("artifacts.enabled must be a boolean")
@@ -149,7 +151,7 @@ def plan(source: Path, name: str, enabled: bool = False, text: str = "") -> dict
         return {"enabled": False}
     if not NAME.fullmatch(name):
         raise Problem("invalid brief artifact owner")
-    meta = {"enabled": True, "router": f"{BASE}/{name}/README.md", "text": text,
+    meta = {"enabled": True, "router": f"{base}/{name}/README.md", "text": text,
             "pins": _digest(_files(_source(source), generate=True))}
     validate(meta)
     return meta
@@ -242,12 +244,12 @@ def install(staged: Path, root: Path, metadata: dict) -> list[str]:
     return _install_files(_files(staged / folder), root, metadata)
 
 
-def reuse_existing(root: Path, name: str, text: str = "") -> dict:
-    """Re-pin an already-committed artifact directory under briefs/artifacts/NAME."""
-    if not NAME.fullmatch(name):
+def reuse_existing(root: Path, name: str, text: str = "", *, base=BASE) -> dict:
+    """Re-pin an already-committed artifact directory at its recorded location."""
+    if base not in brief_paths.ARTIFACTS or not NAME.fullmatch(name):
         raise Problem("invalid brief artifact owner")
-    folder = root / BASE / name
-    meta = {"enabled": True, "router": f"{BASE}/{name}/README.md", "text": text,
+    folder = root / base / name
+    meta = {"enabled": True, "router": f"{base}/{name}/README.md", "text": text,
             "pins": _digest(_files(folder, generate=False))}
     validate(meta)
     return meta

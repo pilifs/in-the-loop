@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from factory.base import brief_paths
 from factory.landing import change_log
 from factory.briefs import durable_brief
 from factory.briefs import queue_settings
@@ -28,7 +29,13 @@ def _history(root, source, at):
         report = f"llm-dlc/loops/{name}-results.md"
         if not run_record.NAME.fullmatch(name) or report not in note["evidence"]:
             raise ValueError("change note does not cite its brief’s named report")
-        return git, commit, f"briefs/accepted/{name}.md", note["evidence"][report]
+        pins = set(brief_paths.copies(name)) & note["evidence"].keys()
+        if len(pins) > 1:
+            raise ValueError("change note cites competing accepted briefs")
+        path = _accepted(root, git, commit, name, next(iter(pins), None))
+        if pins and change_log.digest(_file(root, git, commit, path)) != note["evidence"][path]:
+            raise ValueError("brief differs from the change note’s evidence digest")
+        return git, commit, path, note["evidence"][report]
     if at is None:
         return None, None, source, None
     if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", at):
@@ -54,6 +61,22 @@ def _file(root, git, commit, name):
     return raw
 
 
+def _accepted(root, git, commit, name, pinned=None):
+    paths = brief_paths.copies(name)
+    if commit:
+        listed = git("--literal-pathspecs", "ls-tree", "-z", "--name-only", commit, "--", *paths)
+        present = listed.decode().split("\0")
+    else:
+        present = []
+        for path in paths:
+            try:
+                (root / path).lstat()
+                present.append(path)
+            except FileNotFoundError:
+                pass
+    return brief_paths.select(name, present, pinned=pinned)
+
+
 def open_page(root: Path, source: str, *, result: bool, at: str | None) -> tuple[str, str, str]:
     """Return a checked path, readable text and provenance. Never display the delivery ledger."""
     try:
@@ -68,13 +91,13 @@ def open_page(root: Path, source: str, *, result: bool, at: str | None) -> tuple
                 raise ValueError("retained brief differs from its filename digest")
             retained = durable_brief.parse(raw.decode())
             name = retained["header"].get("briefId", "")
-        elif local.parent == root / "briefs/accepted" and local.suffix == ".md":
+        elif local.parent in (root / folder for folder in brief_paths.ACCEPTED) and local.suffix == ".md":
             name = local.stem
         else:
-            raise ValueError("expected briefs/accepted/NAME.md, a retained run-inputs/DIGEST brief or a change note")
+            raise ValueError("expected briefs/accepted/NAME.md, planning/accepted/NAME.md, a retained run-inputs/DIGEST brief or a change note")
         if not run_record.NAME.fullmatch(name):
             raise ValueError("expected an ordinary brief name")
-        named = f"briefs/accepted/{name}.md"
+        named = path if expected else _accepted(root, git, commit, name, None if retained else local.relative_to(root).as_posix())
         accepted = durable_brief.parse(_file(root, git, commit, named).decode())
         header = accepted["header"]
         if accepted["kind"] != "durable" or header["briefId"] != name or header["recordKind"] != "runnable":

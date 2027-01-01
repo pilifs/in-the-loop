@@ -1,0 +1,72 @@
+{
+  "id": "brief-paths",
+  "behavior": "Keep reviewed definitions and attachments at their approved locations across the planning move.",
+  "paths": [
+    "factory/base/brief_paths.py",
+    "factory/briefs/brief_authoring.py",
+    "factory/briefs/brief_artifacts.py",
+    "factory/briefs/brief_intake.py",
+    "factory/briefs/brief_queue.py",
+    "factory/briefs/brief_read.py",
+    "factory/briefs/intake_delivery.py",
+    "factory/landing/writer_workspace.py",
+    "factory/older/doc_links.py",
+    "llm-dlc/tools/intake_events.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "rule": "factory/base/brief_paths.py::select",
+      "claim": "Find one accepted copy without redirecting a pin.",
+      "expected": "An explicit copy cannot change roots. Name-only lookups require exactly one location. Two branches editing the same name across roots conflict even with no common path.",
+      "origin": "synthetic",
+      "tests": [
+        "replay:brief-paths:made-up/move"
+      ]
+    },
+    {
+      "strategy": "replay",
+      "rule": "factory/base/brief_paths.py::conflicts",
+      "claim": "Refuse competing edits at different accepted paths.",
+      "expected": "An explicit copy cannot change roots. Name-only lookups require exactly one location. Two branches editing the same name across roots conflict even with no common path.",
+      "origin": "synthetic",
+      "tests": [
+        "replay:brief-paths:made-up/move"
+      ]
+    },
+    {
+      "strategy": "replay",
+      "rule": "factory/briefs/brief_authoring.py::parse",
+      "claim": "Separate queue directives from authored text.",
+      "expected": "Only the queue key is a setting. The title and body remain part of the draft.",
+      "origin": "synthetic",
+      "tests": [
+        "replay:brief-paths:made-up/move"
+      ]
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_brief_paths.py::Paths.test_authoring_preserves_body_without_a_queue_or_inbox",
+        "llm-dlc/tools/test_brief_intake.py::Intake.test_only_one_inbox_and_a_changed_destination_needs_a_new_preview",
+        "llm-dlc/tools/test_brief_intake.py::Intake.test_an_imported_router_survives_disabling_attachments"
+      ],
+      "claim": "Reject duplicate directives and a stale preview. Preserve a different router through disable and restore.",
+      "reason": "The replay has no queue defaults, source tree or prior amendment. Temporary files supply both roots, the one watched inbox and an imported router.",
+      "alternative": "replay:brief-paths:made-up/move"
+    },
+    {
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_brief_paths.py::Paths.test_reads_by_name_and_exact_pins_follow_the_selected_tree",
+        "factory/test_brief_paths.py::Paths.test_a_namesake_cannot_replace_a_pinned_attachment",
+        "factory/test_brief_paths.py::Paths.test_writer_routes_same_path_edits_and_refuses_split_edits",
+        "llm-dlc/tools/test_brief_intake.py::Intake.test_pending_admission_keeps_its_paths_across_cutover_and_amendment"
+      ],
+      "claim": "Verify exact Git objects, reject split edits and recover one receipt per revision after a staging interruption.",
+      "reason": "A path replay assumes the pinned listing, staged files, journal, merges and receipt checks.",
+      "alternative": "replay:brief-paths:made-up/move",
+      "shrink": "Temporary Git objects and an isolated queue. Substitute the publisher, verify its committed bytes, compare reconstructed decisions and never start a run."
+    }
+  ]
+}
