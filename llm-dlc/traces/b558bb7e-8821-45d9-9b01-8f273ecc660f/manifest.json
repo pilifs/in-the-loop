@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T23:51:05.808Z",
-  "duration_seconds": 27407,
+  "ended": "2027-01-01T23:51:59.308Z",
+  "duration_seconds": 27461,
   "stats": {
     "turns": 26,
-    "api_calls": 535,
-    "tool_calls": 657,
+    "api_calls": 536,
+    "tool_calls": 659,
     "tool_errors": 9,
     "compactions": 4,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1212,
-      "output_tokens": 745286,
-      "cache_read_input_tokens": 182553479,
-      "cache_creation_input_tokens": 2410353
+      "input_tokens": 1214,
+      "output_tokens": 746363,
+      "cache_read_input_tokens": 182812078,
+      "cache_creation_input_tokens": 2413667
     }
   },
   "tools": {
-    "Bash": 618,
+    "Bash": 620,
     "SendMessage": 25,
     "TaskStop": 5,
     "ToolSearch": 5,
@@ -101,24 +101,24 @@
     {
       "index": 4,
       "started": "2027-01-01T23:21:51.632Z",
-      "ended": "2027-01-01T23:51:05.808Z",
+      "ended": "2027-01-01T23:51:59.308Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 57460,
-        "cache_read_input_tokens": 7974226,
-        "cache_creation_input_tokens": 237050
+        "input_tokens": 94,
+        "output_tokens": 58537,
+        "cache_read_input_tokens": 8232825,
+        "cache_creation_input_tokens": 240364
       },
-      "peak_context_tokens": 258601
+      "peak_context_tokens": 261915
     }
   ],
   "log": {
-    "sha256": "37865724b131b3c0bc801ca1081d0c2c50444c5ce467b0856521acecc0122b3c",
-    "bytes": 6139920,
-    "lines": 5505,
+    "sha256": "900a7594ddc25460154a683697beb3a887695f86d521bcddae77ed61d2de012d",
+    "bytes": 6147963,
+    "lines": 5518,
     "gzip_bytes": null,
-    "cutId": "3b5e16c05e5f46d7ff9d95702c88547b58e61b5a8b3cda51eb288c9c9137ec9c",
+    "cutId": "a574cbf916694a8bb974b7213d3e9c1228d28eb87d84df5e92307e024e5b07c0",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -387,6 +387,14 @@
       "summary": "Copy the cycle rule in the rehearsals of moves",
       "body": "SPY found that the rehearsal of H2.5, the move of the run files, stops with NOT READY. The cycle rule moved to core/orchestration, and its old file imports it from there. The rehearsal works in a copy of the checkout, and that copy lacked the file (esc-01930e2876ba4296bc862a62a404db15, recorded before the repair).\n\nBoth lists of copied files lacked it, the one for moves and the one for the Java side of the jobs. They now take it from the list that the small test copies use already, so there is one place to name such a file.\n\nA new test reads the imports of all copied files. Every module of build, core and planning that they use has to be in the same list. An older test compares the two places of the engine in these lists. It counted everything below core, and now it counts core/engine, as its list of old places does.\n\nVerified with the new test, which failed before, 46 affected test files and all saved cases. The older test still fails when core/engine/python is taken out of the list.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "37865724b131b3c0bc801ca1081d0c2c50444c5ce467b0856521acecc0122b3c"
+    },
+    {
+      "change_id": "lmrlskyulvntqrnlrlymurkntmxymuwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the old names of moved programs short",
+      "body": "The border check allows at most 13 lines in a file that only keeps an old name. The form that the rehearsal writes for a module with a start of its own had 13, and a file that is started by its path gets one more for its first line. So two old names of H2.3 had 14 lines, and the move failed in the watcher's full run (esc-c5ee7ccad25d4ddca19a4cb4ac408227, recorded before the repair).\n\nThe form has one empty line less now. What it does is unchanged. The limit of the border check is unchanged too.\n\nA new fast test asks for the length of all four forms, because the border check is too slow for a quick run.\n\nVerified with the new test, which failed before, 46 affected test files and all saved cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "900a7594ddc25460154a683697beb3a887695f86d521bcddae77ed61d2de012d"
     }
   ],
   "logs": {
@@ -675,6 +683,15 @@
       "lines": 5505,
       "gzip_bytes": null,
       "cutId": "3b5e16c05e5f46d7ff9d95702c88547b58e61b5a8b3cda51eb288c9c9137ec9c",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "900a7594ddc25460154a683697beb3a887695f86d521bcddae77ed61d2de012d": {
+      "url": null,
+      "bytes": 6147963,
+      "lines": 5518,
+      "gzip_bytes": null,
+      "cutId": "a574cbf916694a8bb974b7213d3e9c1228d28eb87d84df5e92307e024e5b07c0",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
