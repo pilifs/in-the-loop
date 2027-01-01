@@ -282,11 +282,12 @@ def overtaken(session: str) -> Problem:
 
 def claim(session: str, cwd: Path, seen: dict, *, look=binding, **fields) -> dict:
     """Write FIELDS into a binding that is still as this command has SEEN it. Otherwise another one was faster. LOOK is the
-    function that it was seen with."""
+    function that it was seen with. `claims` counts up and is never taken back, so a session that was used in between looks
+    different even if the other command has finished in the same second."""
     with alone(session, cwd):
         if look(session, cwd) != seen:
             raise overtaken(session)
-        return bind(session, cwd, **fields)
+        return bind(session, cwd, claims=seen.get("claims", 0) + 1, **fields)
 
 
 def claim_first(session: str, cwd: Path, record: dict) -> None:

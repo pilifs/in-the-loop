@@ -1312,6 +1312,30 @@ class TheBinding(unittest.TestCase):
                     self.assertFalse(agent_client.first_turn(self.session, self.cwd).exists())
         self.popen.assert_not_called()
 
+    # guards: esc-f915007f730a4762b1e4163713a832cf
+    def test_a_command_is_overtaken_as_well_if_the_other_one_has_finished_in_the_same_second(self):
+        alone = agent_client.alone
+        self.enterContext(mock.patch.object(agent_client, "root_of", return_value=self.cwd))  # it asks jj
+        self.enterContext(mock.patch.object(agent_client, "now", return_value="this second"))
+
+        @contextlib.contextmanager
+        def late(session, cwd):  # a whole compaction passes between the look of this command and its claim
+            with mock.patch.object(agent_client, "alone", alone):
+                agent_client.claim(session, cwd, agent_client.binding(session, cwd), pending=dict(host=self.me, client="starting", compaction="kept/002.compact.jsonl"))
+            left.append(agent_client.bind(session, cwd, compacted="this second", pending=None))
+            with alone(session, cwd):
+                yield
+        for command in ("compact", "run"):
+            with self.subTest(command), mock.patch.object(agent_client, "alone", late):
+                left = []
+                self.bound(updated="this second", compacted="this second", session=self.session)
+                before = json.loads(self.path.read_text())
+                code, _, err = self.ask(command)
+                self.assertEqual((code, json.loads(self.path.read_text())), (2, left[0]))
+                self.assertIn("another command has used session", err)
+                self.assertEqual({**left[0], "claims": None}, {**before, "claims": None}, "only the counter tells")
+        self.popen.assert_not_called()
+
     def test_a_client_that_cannot_be_given_its_text_leaves_nothing_behind(self):
         for error in (ValueError("embedded null byte"), OSError(7, "Argument list too long")):
             def popen(argv, error=error, **__):

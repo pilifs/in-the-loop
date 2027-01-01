@@ -1,0 +1,41 @@
+{
+  "id": "esc-f915007f730a4762b1e4163713a832cf",
+  "date": "2027-01-01",
+  "head": "ce4487c9529b51ebc698281313b12543790f48e8",
+  "firstFailure": "ce4487c9529b51ebc698281313b12543790f48e8",
+  "paths": [
+    "factory/clients/agent_client.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "component": "Open turns of agent clients",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+  "symptom": "Of two compactions that had both looked at a session, the slower one still started a server after the faster one had finished within the same second.",
+  "next": "Nothing is left to observe. The guard lets a whole compaction pass between the look and the claim.",
+  "expected": "A command that looked at a session before another one used it starts nothing.",
+  "invariant": "A session that was used in between never looks unused.",
+  "cause": "The command compared the contents of the binding. A finished compaction left the same contents, because its times have whole seconds.",
+  "miss": "missing scenario",
+  "whyMissed": "The race was rehearsed only with a faster command that was still at work.",
+  "lesson": "To see that something was used in between, compare a counter that every use raises. Contents can return to what they were.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+    "failure": "Both compactions exited 0 and two servers started.",
+    "fixed": "The slower one exits 2 and starts nothing."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_command_is_overtaken_as_well_if_the_other_one_has_finished_in_the_same_second",
+      "strategy": "unit",
+      "claim": "A compaction that began and ended between the look and the claim makes the slower command start nothing.",
+      "control": "The binding has the same contents as before apart from the counter.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    }
+  ]
+}

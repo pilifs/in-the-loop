@@ -180,7 +180,8 @@ loops as well as for the rehearsal.
 - **A compaction of Codex is marked in the same way**, from just before its server starts until that one has ended. Until
   2027-01-01 a turn could start beside it. If its end was missed, the last turn keeps the end that it had.
 - **Of two commands that start in the same moment one wins.** Each looks at the session, and then takes it under the lock
-  `SESSION.lock` if nothing has changed since. The other exits 2, starts nothing and says that another command was faster. Until
+  `SESSION.lock` if nothing has changed since. Each use counts up `claims` in the binding, so one that has already ended is seen
+  as well. The other exits 2, starts nothing and says that another command was faster. Until
   2027-01-01 a turn and a compaction, or two of either, could both start on a conversation that was already known.
 - **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it
   beside the first. A process on another host counts as running, since nobody can see from here that it has ended.
