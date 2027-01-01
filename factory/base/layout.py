@@ -8,6 +8,7 @@ move has happened.
 from __future__ import annotations
 
 JAVA = "projects/java-proof-workflow"
+BUILD_ENTRIES = ("build/__init__.py", "build/__main__.py")
 # What moves whole. The job records stay in verification/, and so does verification/schema: records of the first format name it
 # by a relative path, and its two files have the names of the second format's in jobs/schema.
 PLANNED = {
@@ -17,6 +18,10 @@ PLANNED = {
     "factory/base": "build/libs",
     "factory/clients": "build/orchestration/clients",
     "factory/commands": "build/commands",
+    "factory/areas.py": "build/commands/areas.py",
+    "factory/calls.py": "build/commands/calls.py",
+    "factory/run.py": "build/commands/run.py",
+    "factory/words.py": "build/commands/words.py",
     "factory/deprecations": "build/checks/deprecations",
     "factory/landing": "build/landing",
     "factory/operational": "build/observability",

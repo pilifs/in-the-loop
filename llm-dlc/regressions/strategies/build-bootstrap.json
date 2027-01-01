@@ -1,0 +1,36 @@
+{
+  "id": "build-bootstrap",
+  "behavior": "Can the first build package load through a previous checkout's entry points and be seen by its readers?",
+  "paths": ["factory/copies.py", "factory/services/rehearse_move.py", "jobs/factory/__init__.py",
+            "llm-dlc/tools/factory/__init__.py", "factory/base/layout.py", "factory/base/own_code.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "The shared lists see both root entry points and both library locations without claiming a generated subtree.",
+      "rule": "factory/base/own_code.py::belongs",
+      "origin": "synthetic",
+      "tests": ["replay:build-boundaries:made-up/bootstrap"],
+      "expected": "Both root entries and both helper paths are shared. Generated outputs are outside the lists. Command modules have precise destinations."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep private modules closed, preserve existing files and rules, require complete local copies and check writer and watcher coverage.",
+      "tests": [
+        "factory/test_build_bootstrap.py::Bootstrap.test_rules_stay_where_the_old_checker_looks_and_private_names_disappear",
+        "factory/test_build_bootstrap.py::Bootstrap.test_an_occupied_destination_is_not_overwritten",
+        "factory/test_build_bootstrap.py::Bootstrap.test_a_small_copy_excludes_outputs_and_requires_local_forward_targets",
+        "factory/test_build_bootstrap.py::Bootstrap.test_both_entry_points_are_seen_without_claiming_other_build_folders"
+      ],
+      "reason": "The replay has only path names. A small disposable package also exposes missing files, linked destinations, collisions and misplaced rules.",
+      "alternative": "replay:build-boundaries:made-up/bootstrap"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An isolated interpreter finds the checkout, including from a small test copy or the old check runner's import path.",
+      "tests": ["factory/test_build_bootstrap.py::Bootstrap.test_the_job_tool_and_check_paths_prefer_their_own_checkout"],
+      "reason": "The test process already imported Factory. Only a fresh interpreter can show whether an unrelated build package wins.",
+      "alternative": "factory/test_build_bootstrap.py::Bootstrap.test_a_small_copy_excludes_outputs_and_requires_local_forward_targets",
+      "shrink": "Import a stand-in helper and the job and tool shims in a small source tree, then check one write through both names."
+    }
+  ]
+}

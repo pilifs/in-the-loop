@@ -1,0 +1,19 @@
+{
+ "id": "made-up/bootstrap",
+ "why": "Keep root entry points visible through handover without assigning every generated subfolder an owner.",
+ "input": {
+  "bootstrap": [
+   "build/__init__.py", "build/__main__.py", "build/out/check.py", "build/libs/refs.py",
+   "factory/base/refs.py", "factory/run.py", "factory/commands/guide.py"
+  ]
+ },
+ "answer": {
+  "build/__init__.py": ["commands", true, null],
+  "build/__main__.py": ["commands", true, null],
+  "build/out/check.py": [null, false, null],
+  "build/libs/refs.py": ["base", true, null],
+  "factory/base/refs.py": ["base", true, "build/libs/refs.py"],
+  "factory/run.py": ["commands", false, "build/commands/run.py"],
+  "factory/commands/guide.py": ["commands", false, "build/commands/guide.py"]
+ }
+}
