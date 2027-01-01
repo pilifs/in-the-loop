@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T20:54:13.572Z",
-  "duration_seconds": 824247,
+  "ended": "2027-01-01T20:58:43.183Z",
+  "duration_seconds": 824517,
   "stats": {
     "turns": 166,
-    "api_calls": 3184,
-    "tool_calls": 4089,
+    "api_calls": 3190,
+    "tool_calls": 4095,
     "tool_errors": 55,
     "compactions": 34,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6794,
-      "output_tokens": 5174338,
-      "cache_read_input_tokens": 1032984377,
-      "cache_creation_input_tokens": 18089184
+      "input_tokens": 6806,
+      "output_tokens": 5181579,
+      "cache_read_input_tokens": 1036145788,
+      "cache_creation_input_tokens": 18105119
     }
   },
   "tools": {
-    "Bash": 4008,
+    "Bash": 4014,
     "TaskStop": 29,
     "ToolSearch": 22,
     "SendMessage": 11,
@@ -528,24 +528,24 @@
     {
       "index": 34,
       "started": "2027-01-01T19:10:55.310Z",
-      "ended": "2027-01-01T20:54:13.572Z",
+      "ended": "2027-01-01T20:58:43.183Z",
       "turns": 0,
-      "api_calls": 102,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 216,
-        "output_tokens": 126509,
-        "cache_read_input_tokens": 33630220,
-        "cache_creation_input_tokens": 497411
+        "input_tokens": 228,
+        "output_tokens": 133750,
+        "cache_read_input_tokens": 36791631,
+        "cache_creation_input_tokens": 513346
       },
-      "peak_context_tokens": 518962
+      "peak_context_tokens": 534897
     }
   ],
   "log": {
-    "sha256": "a4f56911fea0b9a9911279ccfb975005d9a06e026b3e5e4a26ab5f298ec82d35",
-    "bytes": 39321589,
-    "lines": 32729,
+    "sha256": "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3",
+    "bytes": 39374886,
+    "lines": 32785,
     "gzip_bytes": null,
-    "cutId": "7d5dadaf6c09fbc9f36155ef407d5303b76d6d940ca083ea421179d036b7644e",
+    "cutId": "197484cdf96911510f579426353bcc58209f5f498aa540ad37de41037ca97528",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2766,6 +2766,14 @@
       "summary": "Prepare the job runner for a second place",
       "body": "In a trial move to build/jobs/, 14 of the runner's modules no longer loaded and five loaded twice. They counted the folders above them, or put their own folder on the search path. Each now finds the checkout from either place and asks for its neighbours by the one name in jobs/. In the same trial every module loads as one object under both names. Nothing moves here.\n\nFour programs load or read a runner file by its path. They now follow an old name to the file behind it: the follower's observation, the allow-list check, the check of a worker's sources and the dark run of the script inventory. The follower's list, the rehearsals and the workflow replay know the new folder.\n\nA handover restarts the runner by its public name jobs/pipeline.py. The memory limiter recognizes it by that name, and a landing can be taken back.\n\njobs/archives.py is unchanged and stays. Its syntax is in the key of every prepared task.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a4f56911fea0b9a9911279ccfb975005d9a06e026b3e5e4a26ab5f298ec82d35"
+    },
+    {
+      "change_id": "vklrxpxytwrslxrrpxonmtypzsuzloun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the job runner to build/jobs",
+      "body": "59 modules, three job types and the storage policy, with unchanged bytes. Every old name and command in jobs/ stays. The schemas, units, guides, profiles and tests stay in jobs/, and so do archives, lean and project_inputs, whose content is in the keys of prepared tasks and registered proofs. Job specifications, results and records don't move.\n\nA rehearsal comes with it: python3 factory/services/rehearse_move.py jobs. It compares the bytes, the keys of all committed setups, both names of each module and the commands. A stand-in runner lives through the landing in a throwaway repository. It hands over by itself as the same process, finishes the job it was running on the old code and runs the next one on the new code. It finds jobs of both formats by ID and hands over again when the move is taken back.\n\nThe table of moves now finds lessons and tests of the runner under both names. One saved answer changes with it, because that list had no row for verification/layout.py.\n\nNobody started or restarted the real runner, a service or a queued job.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3"
     }
   ],
   "logs": {
@@ -4917,6 +4925,15 @@
       "lines": 32729,
       "gzip_bytes": null,
       "cutId": "7d5dadaf6c09fbc9f36155ef407d5303b76d6d940ca083ea421179d036b7644e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5222094e1576e521ce015351250218daf7a07dfa140422bafce5f9592e6f1da3": {
+      "url": null,
+      "bytes": 39374886,
+      "lines": 32785,
+      "gzip_bytes": null,
+      "cutId": "197484cdf96911510f579426353bcc58209f5f498aa540ad37de41037ca97528",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -391,8 +391,8 @@ to their old names again. Nothing else depends on the new place.
 
 **A2 · Exercise the entire job.** Workloads use [narrow services](jobs/workload_services.py) since A2.1.
 Keep resource limits, execution and output approval with the runner. A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.
-Restore it and check both formats. Preserve the host checks for [resolution](jobs/workloads/resolution.py)
-and [release rehearsal](jobs/workloads/release_rehearsal.py).
+Restore it and check both formats. Preserve the host checks for [resolution](build/jobs/workloads/resolution.py)
+and [release rehearsal](build/jobs/workloads/release_rehearsal.py).
 
 #### A2.1: what a job type gets from the runner
 
@@ -405,7 +405,7 @@ Now an adapter sees [two contracts](jobs/workload_services.py), and a test compa
 | `host`, for one job | The state folder and the memory of a build. For a job that has started: run a command before the steps, let the steps read a path. For a resolution job: the permission to fetch |
 
 - **With the runner now:** the permission to fetch, the limits of a build before the steps, and every host check of a
-  [release rehearsal](jobs/workloads/release_rehearsal.py). That adapter only says which job is one and which command it becomes.
+  [release rehearsal](build/jobs/workloads/release_rehearsal.py). That adapter only says which job is one and which command it becomes.
 - **Without the verification adapter** a generic job reaches `commit-paths`. A job of the first format and `submit --example` say what is
   missing. Before, `collectors_own()` failed there for every job.
 - **Hooks.** An adapter states what its command of `after_collect` writes (`COLLECT_HOOKS`). `commit-paths` names the files of the hooks
@@ -943,7 +943,7 @@ calls or an explicit argument.
 
 | Priority | Opportunity | Smallest useful contract and control |
 | --- | --- | --- |
-| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](jobs/workloads/generic.py) and [verification](projects/java-proof-workflow/workloads/verification.py), which use [explicit host services](jobs/workload_services.py). Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
+| Next build integration | [Job workloads](jobs/pipeline.py) | Start with [generic](build/jobs/workloads/generic.py) and [verification](projects/java-proof-workflow/workloads/verification.py), which use [explicit host services](jobs/workload_services.py). Preserve both job formats, the generic default and execution without Java. Keep fetch and release permissions with the runner. |
 | Next reusable library rule | [Cycle decisions](factory/briefs/cycle_decision.py) | Return a disposition and its basis from supplied facts. Exercise [saved cycles](replays/cycles/) under two policies. Keep clocks, thresholds and dispatch in the host. |
 | When adding a test format | [Evidence readers](jobs/evidence.py) | Parse a supplied report or summary into counts and named outcomes. Keep the promise and pass decision with the runner. Check malformed reports, double counts and successful steps with zero tests. |
 | When adding an independent replay suite | [Replay components](replays/README.md) | Describe the existing `answer` function and its input schema separately from history access. Keep case IDs and reviewed digests stable. Preserve automatic coverage of repository tests. |

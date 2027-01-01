@@ -63,5 +63,56 @@
   "build/jobs/layout.py": [
    "build/jobs/layout.py"
   ]
+ },
+ "now": {
+  "answer": {
+   "lib/tools": [
+    "lib/tools",
+    "build/checks"
+   ],
+   "lib/tools/test_a.py::A.test_b": [
+    "lib/tools/test_a.py::A.test_b",
+    "build/checks/test_a.py::A.test_b"
+   ],
+   "build/checks/test_a.py": [
+    "build/checks/test_a.py",
+    "lib/tools/test_a.py"
+   ],
+   "build/checks/deprecations/a.json": [
+    "build/checks/deprecations/a.json",
+    "factory/deprecations/a.json"
+   ],
+   "factory/deprecations/a.json": [
+    "factory/deprecations/a.json",
+    "build/checks/deprecations/a.json"
+   ],
+   "factory/run.py::load": [
+    "factory/run.py::load",
+    "build/commands/run.py::load"
+   ],
+   "build/commands/run.py": [
+    "build/commands/run.py",
+    "factory/run.py"
+   ],
+   "factory/commands/run.py": [
+    "factory/commands/run.py",
+    "build/commands/run.py"
+   ],
+   "factory/base": [
+    "factory/base",
+    "build/libs"
+   ],
+   "lib/toolsmith.py": [
+    "lib/toolsmith.py"
+   ],
+   "lib/tests/tiers.rs": [
+    "lib/tests/tiers.rs"
+   ],
+   "build/jobs/layout.py": [
+    "build/jobs/layout.py",
+    "verification/layout.py"
+   ]
+  },
+  "why": "The runner's move gives the list a row for build/jobs/layout.py, the planned place of verification/layout.py."
  }
 }
