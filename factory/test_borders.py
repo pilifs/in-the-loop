@@ -15,6 +15,30 @@ from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 
 
+def production(root, landing, commands, intake):
+    """The designated callers of every consequential operation, and nothing else."""
+    def put(path, source):
+        file = root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(source)
+        return file
+
+    wrapper, writer = (folder.replace("/", ".") for folder in (commands + "/sync_commands", landing + "/writer_commit"))
+    put(landing + "/writer_commit.py", f"def commit():\n    from {wrapper}.writer import submit\n    submit()\n"
+        f"def after_plain_commit():\n    from {wrapper}.writer import submit\n    submit()\n")
+    put(landing + "/writer_workspace.py", f"from {wrapper} import writer as w\n"
+        "def land(): w.submit()\ndef land_candidate(): w.submit()\n")
+    put(commands + "/sync_commands/commit.py", f"import {writer} as w\ndef run():\n    w.commit()\n    w.commit()\n")
+    put(commands + "/sync_commands/hook_commit.py",
+        f"def run():\n    from {writer} import after_plain_commit\n    after_plain_commit()\n")
+    put(commands + "/sync_commands/writer.py", "def submit(): pass\ndef run(): submit()\n")
+    put(intake + "/intake_delivery.py", "def apply(): _apply()\ndef _apply(): _finish()\n"
+        "def finish(): _finish()\ndef _finish(): pass\n")
+    put(intake + "/brief_intake.py", "def _cli():\n    from .intake_delivery import apply as send, finish\n"
+        "    send()\n    finish()\n")
+    return put
+
+
 class Borders(unittest.TestCase):
     def test_consequential_operations_have_their_designated_callers(self):
         report = borders.callers()
@@ -25,21 +49,8 @@ class Borders(unittest.TestCase):
                                           ("build/landing", "build/commands", "planning/intake")):
             with self.subTest(landing=landing), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-
-                def put(path, source):
-                    file = root / path
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_text(source)
-                    return file
-
-                writer = landing.replace("/", ".") + ".writer_commit"
-                put(landing + "/writer_commit.py", "def commit(): pass\n")
-                command = put(commands + "/sync_commands/commit.py",
-                              f"import {writer} as w\ndef run():\n    w.commit()\n    w.commit()\n")
-                put(intake + "/intake_delivery.py", "def apply(): _apply()\ndef _apply(): _finish()\n"
-                    "def finish(): _finish()\ndef _finish(): pass\n")
-                put(intake + "/brief_intake.py", "def _cli():\n    from .intake_delivery import apply as send, finish\n"
-                    "    send()\n    finish()\n")
+                put = production(root, landing, commands, intake)
+                writer, command = landing.replace("/", ".") + ".writer_commit", root / commands / "sync_commands/commit.py"
                 if landing == "build/landing":
                     put("factory/landing/writer_commit.py", '"""Moved to build/landing/writer_commit.py."""')
                 put("jobs/old.py", '"""Moved to factory/landing/writer_commit.py."""')
@@ -57,7 +68,10 @@ class Borders(unittest.TestCase):
                 self.assertIn(("factory.base.illegal", writer), borders.wrong(root))
                 put(commands + "/peer.py", "from jobs.old import commit as save\nsave()\n")
                 put(intake + "/deep/peer.py", "from .. import intake_delivery as d\nd.finish()\nd._apply()\n")
-                self.assertEqual(borders.wrong(root), {("factory.base.illegal", writer)})
+                # Landing's own two links to submission are on the real tree's list of known ones.
+                submission = commands.replace("/", ".") + ".sync_commands.writer"
+                self.assertEqual(borders.wrong(root), {("factory.base.illegal", writer), (writer, submission),
+                                                       (landing.replace("/", ".") + ".writer_workspace", submission)})
                 errors = borders.callers(root)["errors"]
                 self.assertEqual(len(errors), 3, errors)
                 for operation in ("old.commit", "intake_delivery.finish", "intake_delivery._apply"):
@@ -68,6 +82,49 @@ class Borders(unittest.TestCase):
                 self.assertIn("other -> " + writer + ".commit: unexpected direct caller", str(errors))
                 command.unlink()
                 self.assertIn("expected one implementation, found []", str(borders.callers(root)["errors"]))
+
+    def test_the_plain_hook_and_submission_keep_their_callers_across_a_move(self):
+        for landing, commands, services in (("factory/landing", "factory/older", "factory/services"),
+                                            ("build/landing", "build/commands", "build/orchestration/campaigns")):
+            with self.subTest(landing=landing), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                put = production(root, landing, commands, "factory/briefs")
+                wrapper = commands.replace("/", ".") + ".sync_commands"
+                if landing == "build/landing":
+                    put("factory/older/sync_commands/writer.py", f'"""Moved to {commands}/sync_commands/writer.py."""')
+                old = ('"""Moved to factory/older/sync_commands/writer.py."""\nimport sys\n'
+                       f"from {wrapper} import writer\nsys.modules[__name__] = writer\n")
+                put("llm-dlc/tools/sync_commands/writer.py", old)
+                exercise = put(services + "/campaign_admission.py", f"from {wrapper} import writer as w\n"
+                               "class Admission:\n    def submit(self): w.submit()\n")
+                self.assertEqual(borders.callers(root), {"errors": [], "gaps": []})
+                exercise.write_text("class Admission: pass\n")
+                self.assertIn("listed exercise makes no direct call", str(borders.callers(root)["errors"]))
+                exercise.unlink()
+
+                # Nobody else may call, whichever way the module is named, and replacing oneself needs a declared old name.
+                put(commands + "/sync_commands/peer.py", "from . import writer\nfrom .writer import submit as send\n"
+                    "def run():\n    writer.submit()\n    send()\n")
+                put(landing + "/peer.py", "from .writer_commit import after_plain_commit\nafter_plain_commit()\n")
+                put("llm-dlc/tools/peer.py", "from sync_commands.writer import submit\nsubmit()\n")
+                put(commands + "/undeclared.py", old.partition("\n")[2])
+                report = borders.callers(root)
+                self.assertEqual(len(report["errors"]), 4, report)
+                self.assertTrue(all("unexpected direct caller" in e for e in report["errors"]), report)
+                self.assertEqual(len(report["gaps"]), 1, report)
+                self.assertIn("undeclared.py", report["gaps"][0])
+
+                # Each production caller is required by itself, and so are the operation and readable code.
+                for path, gone in ((commands + "/sync_commands/hook_commit.py", "after_plain_commit: missing"),
+                                   (landing + "/writer_workspace.py", "submit: missing"),
+                                   (commands + "/sync_commands/writer.py", "submit: expected one operation definition")):
+                    file = root / path
+                    before = file.read_text()
+                    file.write_text("def run(): pass\n")
+                    self.assertIn(gone, str(borders.callers(root)["errors"]))
+                    file.write_text("def run(:\n")
+                    self.assertIn(path + ": cannot check callers", str(borders.callers(root)["errors"]))
+                    file.write_text(before)
 
     def test_dynamic_uses_do_not_supply_a_missing_direct_call(self):
         with tempfile.TemporaryDirectory() as tmp:

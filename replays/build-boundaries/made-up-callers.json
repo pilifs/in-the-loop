@@ -3,12 +3,15 @@
  "why": "A second writer caller in the same area is still a second caller. An exercise and a dynamic choice cannot establish production ownership.",
  "input": {
   "sources": {
-   "build/landing/writer_commit.py": "def commit(): pass",
+   "build/landing/writer_commit.py": "from factory.older.sync_commands.writer import submit\ndef commit(): submit()\ndef after_plain_commit(): submit()",
    "factory/older/sync_commands/commit.py": "def run():\n    from old import commit as write\n    write()",
    "factory/older/sync_commands/peer.py": "from build.landing import writer_commit as w\nw.commit()",
    "factory/briefs/intake_delivery.py": "def apply(): _apply()\ndef _apply(): _finish()\ndef finish(): _finish()\ndef _finish(): pass",
    "factory/briefs/brief_intake.py": "from . import intake_delivery as d\ndef _cli():\n    d.finish()\n    getattr(d, action)()",
-   "factory/older/event_demo.py": "from factory.briefs.intake_delivery import apply\ndef intake(): apply()"
+   "factory/older/event_demo.py": "from factory.briefs.intake_delivery import apply\ndef intake(): apply()",
+   "build/landing/writer_workspace.py": "from factory.older.sync_commands.writer import submit\ndef land(): submit()\ndef land_candidate(): submit()",
+   "factory/older/sync_commands/writer.py": "def submit(): pass\ndef run(): submit()",
+   "factory/older/sync_commands/hook_commit.py": "def run():\n    from old import after_plain_commit\n    after_plain_commit()"
   },
   "aliases": {
    "old": "build.landing.writer_commit"

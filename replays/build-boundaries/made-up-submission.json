@@ -1,0 +1,33 @@
+{
+ "id": "made-up/submission",
+ "why": "A hook that hands the operation on makes no direct call, and a second submitter in the same package is still a second one. An exercise replaces no production caller, and an old name that hands out the real module calls nothing.",
+ "input": {
+  "sources": {
+   "build/landing/writer_commit.py": "from factory.older.sync_commands.writer import submit\ndef commit(): submit()\ndef after_plain_commit(): submit()",
+   "factory/older/sync_commands/commit.py": "def run():\n    from old import commit\n    commit()",
+   "factory/briefs/intake_delivery.py": "def apply(): _apply()\ndef _apply(): _finish()\ndef finish(): _finish()\ndef _finish(): pass",
+   "factory/briefs/brief_intake.py": "from . import intake_delivery as d\ndef _cli():\n    d.apply()\n    d.finish()",
+   "build/landing/writer_workspace.py": "from factory.older.sync_commands.writer import submit\ndef land(): submit()",
+   "factory/older/sync_commands/writer.py": "def submit(): pass\ndef run(): submit()",
+   "factory/older/sync_commands/hook_commit.py": "from build.landing import writer_commit as w\ndef run():\n    later = w.after_plain_commit\n    later()",
+   "factory/older/sync_commands/peer.py": "from .writer import submit\ndef run(): submit()",
+   "build/orchestration/campaigns/campaign_admission.py": "from factory.older.sync_commands.writer import submit\nclass Admission:\n    def submit(self): submit()",
+   "llm-dlc/tools/sync_commands/writer.py": "import sys\nfrom factory.older.sync_commands import writer\nsys.modules[__name__] = writer"
+  },
+  "aliases": {
+   "old": "build.landing.writer_commit",
+   "sync_commands.writer": "factory.older.sync_commands.writer",
+   "llm-dlc.tools.sync_commands.writer": "factory.older.sync_commands.writer"
+  }
+ },
+ "answer": {
+  "errors": [
+   "factory/landing/writer_commit.py::after_plain_commit: missing direct caller factory/older/sync_commands/hook_commit.py::run",
+   "factory/older/sync_commands/peer.py:2 run -> factory.older.sync_commands.writer.submit: unexpected direct caller",
+   "factory/older/sync_commands/writer.py::submit: missing direct caller factory/landing/writer_workspace.py::land_candidate"
+  ],
+  "gaps": [
+   "factory/older/sync_commands/hook_commit.py:3 run -> build.landing.writer_commit.after_plain_commit: indirect use"
+  ]
+ }
+}
