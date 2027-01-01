@@ -16,6 +16,19 @@ from factory.base import area_map, deprecation, layout, own_code  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 
+TAKEN = re.compile(rf"^\s*(import ({'|'.join(layout.ROOTS)})(\s*,|\s*$|\s*#|\s+as\b)|from ({'|'.join(layout.ROOTS)}) import)", re.M)
+TOPS = ("examples/tools", "factory", "jobs", "lib/tools", "llm-dlc/tools", "loops", "engine/python", *sorted(layout.ROOTS))    # the old places and the new
+
+
+def taking(root):
+    """How many Python files of the live tools there are, and which import a module by the name of a planned root folder."""
+    live = sorted({path for top in TOPS for path in (root / top).rglob("*.py")})
+    text = {path.relative_to(root).as_posix(): path.read_text() for path in live}
+    if "factory/__init__.py" in text:
+        text["factory/__init__.py"] = text["factory/__init__.py"].replace("from build import ROOT\n", "")
+    return len(live), sorted(path for path, source in text.items() if TAKEN.search(source))
+
+
 class Ignores(unittest.TestCase):
     def setUp(self):
         # Only the rules of this checkout. The machine's own excludes must not decide.
@@ -240,20 +253,22 @@ class Rehearsal(unittest.TestCase):
 
     def test_no_live_tool_imports_a_module_by_the_name_of_a_planned_root_folder(self):
         """Once such a module is loaded, Python finds nothing below the folder of that name in the same process."""
-        taken = re.compile(rf"^\s*(import ({'|'.join(layout.ROOTS)})(\s*,|\s*$|\s*#|\s+as\b)|from ({'|'.join(layout.ROOTS)}) import)", re.M)
         for text, hit in (("    import build  # noqa", True), ("from build import x", True), ("import example_build as build", False), ("import build.libs.x", False)):
-            self.assertEqual(bool(taken.search(text)), hit, text)
-        live = [path for top in ("examples/tools", "factory", "jobs", "lib/tools", "llm-dlc/tools", "loops", "engine/python") for path in (ROOT / top).rglob("*.py")]
-        self.assertGreater(len(live), 900)
-        conflicts = []
-        for path in live:
-            text = path.read_text()
-            if path == ROOT / "factory/__init__.py":
-                text = text.replace("from build import ROOT\n", "")
-            if taken.search(text):
-                conflicts.append(path.relative_to(ROOT).as_posix())
-        self.assertEqual(conflicts, [])
+            self.assertEqual(bool(TAKEN.search(text)), hit, text)
+        read, found = taking(ROOT)
+        self.assertGreater(read, 900)
+        self.assertEqual(found, [])
 
+    # guards: esc-56037ffba49a404491e35fdd193d1fa2
+    def test_a_planted_import_by_the_name_of_a_root_folder_is_found_at_every_place(self):
+        folders = ("factory/briefs", "factory/commands", "jobs", "engine/python", "lib/tools", "loops/discovery", "examples/tools", "llm-dlc/tools")
+        planted = sorted({f"{place}/planted.py" for folder in folders for place in layout.places(folder)})
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in planted:
+                (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / path).write_text("import build\n")
+            self.assertEqual(taking(Path(tmp))[1], planted)
+        self.assertEqual({path.partition("/")[0] for path in planted} & layout.ROOTS, layout.ROOTS, "a place below every new root folder")
 
 
 class NoOwner(unittest.TestCase):

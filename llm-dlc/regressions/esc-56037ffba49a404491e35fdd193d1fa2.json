@@ -1,0 +1,45 @@
+{
+  "id": "esc-56037ffba49a404491e35fdd193d1fa2",
+  "date": "2027-01-01",
+  "head": "06fa742389793eb01b409e5036881557ac4d7f42",
+  "firstFailure": "5844b52b2cbee90387cbe0883f7fb4279319af8a",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Layout test",
+  "paths": [
+    "factory/test_layout.py"
+  ],
+  "evidence": "restructure.md#before-a-move",
+  "symptom": "The scan for modules that take the name of a new root folder did not read build/, core/, planning/ or projects/. A file there could break every import below such a folder and nobody reported it.",
+  "expected": "The scan reads every folder with live tools, also after a file has moved.",
+  "invariant": "A move never takes a file out of a check.",
+  "cause": "The scan lists the old folders by name.",
+  "miss": "missing check",
+  "whyMissed": "The count of files it reads has a lower limit only, and the forwards left behind keep it high.",
+  "lesson": "Derive the folders of a scan from the table of moves, and plant a violation in each of them.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "Both tests of the scan pass on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "restructure.md#before-a-move",
+    "failure": "Of the planted imports only those in the old folders were found.",
+    "fixed": "All are found, below each of build, core, planning and projects. The real tree has none there."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_layout.py::Rehearsal.test_a_planted_import_by_the_name_of_a_root_folder_is_found_at_every_place",
+      "strategy": "deterministic test",
+      "claim": "A planted import is found in each of eight folders and in every place that the table gives them, below every new root folder.",
+      "control": "The test of the real tree finds none, and an import of a submodule or under another name is allowed.",
+      "reason": "It reads a made-up tree only, so it also runs in a quick selection.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#before-a-move"
+      }
+    }
+  ]
+}
