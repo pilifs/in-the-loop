@@ -71,7 +71,7 @@ now closes each call by ID before the answer, without copying command output.
 The transcript also lacked a count for handover. A turn total would include
 earlier calls and could trigger an unnecessary compaction.
 
-The [role exercise](../../factory/clients/README.md#exercise-the-four-queue-roles-offline)
+The [role exercise](../../build/orchestration/clients/README.md#exercise-the-four-queue-roles-offline)
 passed in both directions. All eight cases stopped during a command, stayed
 at the same queue step and answered after an explicit continuation on the
 same thread. Both entries ended held. The numbers below are tokens in the

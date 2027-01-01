@@ -4,7 +4,7 @@ On `8bbd2967a178`, a cancellation, a model error and an empty reply all
 left the session pending. A stop that arrived after the answer left the
 latest checkpoint at `running`. So did an empty OpenCode reply.
 
-The [adapter](../../factory/clients/README.md#an-interrupted-attempt)
+The [adapter](../../build/orchestration/clients/README.md#an-interrupted-attempt)
 now keeps the caller's result separate from the saved turn. The client
 has to confirm the end of this delivery. The host checks the resulting
 receipt against the attempt, prompt and private checkpoint before reusing
@@ -38,7 +38,7 @@ and a new prompt. In a separate check the host was interrupted after the
 client had completed both commands. Both results stayed on record and
 the next prompt succeeded.
 
-The [release reports](../../factory/clients/README.md#checks-with-the-pinned-releases)
+The [release reports](../../build/orchestration/clients/README.md#checks-with-the-pinned-releases)
 added in this round cover command failures on `e45e26a5058f`. The new
 turn recovery checks used scripted clients only. Live use and queue
 dispatch remain off.

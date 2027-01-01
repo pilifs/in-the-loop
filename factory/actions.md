@@ -209,15 +209,15 @@ An action changes something: a file, a store, a process or something outside thi
 | Tell a person to sign in | `factory/briefs/single_run.py` `tell_person` | nowhere | missing |
 | Record the end of a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
 | Start a turn | `llm-dlc/tools/claude_events.py` `launch` | run folder | itself |
-| Run an isolated OpenCode or Pi turn | `factory/clients/managed_worker.py` `run` | private session binding | in part |
-| Compact an isolated OpenCode or Pi session | `factory/clients/managed_worker.py` `run` | private session binding | missing |
-| Reconcile an interrupted offline attempt | `factory/clients/managed_worker.py` `reconcile` | private session binding and completion | missing |
+| Run an isolated OpenCode or Pi turn | `build/orchestration/clients/managed_worker.py` `run` | private session binding | in part |
+| Compact an isolated OpenCode or Pi session | `build/orchestration/clients/managed_worker.py` `run` | private session binding | missing |
+| Reconcile an interrupted offline attempt | `build/orchestration/clients/managed_worker.py` `reconcile` | private session binding and completion | missing |
 | Confirm a worker checkpoint and its tool pairs | `llm-dlc/tools/client_events.py` `worker_checkpoint` | private checkpoint and session binding | in part |
-| Capture a verified offline transcript prefix | `factory/clients/offline_transcript.py` `capture` | private transcript and session binding | missing |
+| Capture a verified offline transcript prefix | `build/orchestration/clients/offline_transcript.py` `capture` | private transcript and session binding | missing |
 | Write the closing summary | `llm-dlc/tools/feature-loop.sh` `summarize` | run folder | itself |
 | Stop a turn | `llm-dlc/tools/feature-loop.sh` `interrupted` | nowhere | in part |
 | Compact a session | `llm-dlc/tools/feature-loop.sh` `compact_session` | run folder | itself |
-| Run the hooks after a turn | `factory/clients/agent_client.py` `after_turn` | run folder | missing |
+| Run the hooks after a turn | `build/orchestration/clients/agent_client.py` `after_turn` | run folder | missing |
 | Work in a session | `core/engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
 | Record the watcher's decision | `factory/briefs/conductor.py` `record_decision` | decision files | missing |
 | Record the user's review or answer | `llm-dlc/tools/decisions.py` `cmd_review` | decision files | missing |

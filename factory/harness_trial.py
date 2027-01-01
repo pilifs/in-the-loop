@@ -78,7 +78,7 @@ def sandbox(client, archive=None):
 def executable(client, archive):
     version, expected = PINS[client]
     if archive is None:
-        script = ROOT / "factory/clients/harness_standin.py"
+        script = ROOT / "build/orchestration/clients/harness_standin.py"
         return [sys.executable, "-I", str(script)], dict(kind="stand-in", sha256=sha256(script.read_bytes()))
     with archive.open("rb") as source:
         require(hashlib.file_digest(source, "sha256").hexdigest() == expected, "wrong stock archive")

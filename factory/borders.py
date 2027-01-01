@@ -220,7 +220,7 @@ KNOWN = {(user, name) for line in """
     factory.briefs.single_run: factory.older.sync recording_archive run_events
     factory.briefs.upcoming_work: queue_events
     factory.briefs.writer_upcoming: factory.services.writer_backlog
-    factory.clients.agent_client: client_events factory.briefs.tool_time loop_events
+    build.orchestration.clients.agent_client: client_events factory.briefs.tool_time loop_events
     factory.landing.commit_writer: writer_events
     factory.landing.landing: factory.briefs.queue_state
     factory.landing.merge_resolution: factory.briefs.queue_state

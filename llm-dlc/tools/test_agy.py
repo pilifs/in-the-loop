@@ -47,7 +47,7 @@ from factory.briefs import tool_time  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
-STANDIN = ROOT / "factory/clients/agy_standin.py"
+STANDIN = ROOT / "build/orchestration/clients/agy_standin.py"
 CONV_ID = "11111111-2222-4333-8444-555555555555"
 SUB_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
 
@@ -775,7 +775,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                 "FEATURE_LOOP_FIRST": str(first),
                 "FEATURE_LOOP_CONTINUE": str(cont),
                 "LOOP_CONDUCTOR": str(run_dir),
-                "AGENT_CLIENT_AGY": str(repo / "factory/clients/agy_standin.py"),
+                "AGENT_CLIENT_AGY": str(repo / "build/orchestration/clients/agy_standin.py"),
                 "AGENT_CLIENT_HOOKS": "off",
                 "AGY_STANDIN_STATE": str(Path(tmp) / "standin"),
                 "AGY_STANDIN_LOG": str(Path(tmp) / "standin.jsonl"),
@@ -841,7 +841,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                 "FEATURE_LOOP_FIRST": str(first),
                 "FEATURE_LOOP_CONTINUE": str(cont),
                 "LOOP_CONDUCTOR": str(run_dir),
-                "AGENT_CLIENT_AGY": str(repo / "factory/clients/agy_standin.py"),
+                "AGENT_CLIENT_AGY": str(repo / "build/orchestration/clients/agy_standin.py"),
                 "AGENT_CLIENT_HOOKS": "off",
                 "AGY_STANDIN_STATE": str(Path(tmp) / "standin"),
                 "AGY_STANDIN_LOG": str(log_file),

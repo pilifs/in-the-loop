@@ -87,14 +87,14 @@ class Changed(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        for name in (decisions.RULE, "factory/clients/harness-plan.toml", "factory/clients/codex/component.toml"):
+        for name in (decisions.RULE, "build/orchestration/clients/harness-plan.toml", "build/orchestration/clients/codex/component.toml"):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.root / name)
 
     def test_another_rule_or_declaration_is_a_gap_and_nothing_is_run(self):
         self.assertTrue(decisions.recover(self.saved, self.root)["exact"])
-        for name, kind in ((decisions.RULE, "code"), ("factory/clients/codex/component.toml", "manifest"),
-                           ("factory/clients/harness-plan.toml", "contract")):
+        for name, kind in ((decisions.RULE, "code"), ("build/orchestration/clients/codex/component.toml", "manifest"),
+                           ("build/orchestration/clients/harness-plan.toml", "contract")):
             path = self.root / name
             kept = path.read_bytes()
             for change in (lambda path=path, kept=kept: path.write_bytes(kept + b"\n"), path.unlink):
@@ -111,15 +111,15 @@ class Changed(unittest.TestCase):
         self.assertTrue(decisions.recover(self.saved, self.root, moved={decisions.RULE: "rule.py"})["exact"])
 
     def test_a_decision_from_before_the_move_is_worked_out_again_after_it(self):
-        home = "build/orchestration/clients/"
-        (self.root / home).parent.mkdir(parents=True)
-        (self.root / decisions.RECORDED).rename(self.root / home)
-        with patch.multiple(decisions, HOME=home, RULE=home + "harness_rule.py"):
-            self.assertEqual(decisions.recover(self.saved, self.root)["gaps"], [])
-            self.assertEqual(decisions.recover(self.saved, self.root)["basis"]["code"][0]["path"], "factory/clients/harness_rule.py")    # as recorded
-            rule = self.root / decisions.RULE
-            rule.write_bytes(rule.read_bytes() + b"\n")
-            self.assertEqual([row["kind"] for row in decisions.recover(self.saved, self.root)["gaps"]], ["code"])
+        self.assertEqual((decisions.HOME, decisions.RECORDED), ("build/orchestration/clients/", "factory/clients/"))
+        kept = json.loads(json.dumps(self.saved).replace(decisions.HOME, decisions.RECORDED))    # as it was written before the move
+        kept.pop("sha256")
+        kept = decisions._sealed(kept)
+        self.assertEqual(decisions.recover(kept, self.root)["gaps"], [])
+        self.assertEqual(decisions.recover(kept, self.root)["basis"]["code"][0]["path"], "factory/clients/harness_rule.py")    # as recorded
+        rule = self.root / decisions.RULE
+        rule.write_bytes(rule.read_bytes() + b"\n")
+        self.assertEqual([row["kind"] for row in decisions.recover(kept, self.root)["gaps"]], ["code"])
 
     # guards: esc-0e74c97db9bc43fbae93400f673bc830
     def test_a_saved_decision_without_a_readable_rule_is_refused_and_not_a_crash(self):

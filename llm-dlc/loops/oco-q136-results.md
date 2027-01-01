@@ -1,7 +1,7 @@
 # First launch
 
 The [recovery guards](../tools/test_managed_worker.py) use invented prompts and a disposable
-store for each client and interruption. They exercise [admission and reconciliation](../../factory/clients/managed_worker.py)
+store for each client and interruption. They exercise [admission and reconciliation](../../build/orchestration/clients/managed_worker.py)
 through the adapter. The earlier [withdrawal tests](../tools/test_offline_transcript.py) cover
 an existing session with a previous binding. A first launch has no such binding.
 

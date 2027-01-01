@@ -39,7 +39,7 @@ the permission left the terminal approval route usable. The trial servers were c
 ## Compaction
 
 Codex exposes `thread/compact/start` through its app server. The
-[existing adapter](../../factory/clients/agent_client.py) requests that operation.
+[existing adapter](../../build/orchestration/clients/agent_client.py) requests that operation.
 Queueing text cannot substitute for it. A separate Claude resume did not compact the
 open interactive window. Antigravity's `agy conversations compact` addresses idle saved
 conversations. Leave compaction on the personal list. The dispatcher starts none.

@@ -31,7 +31,7 @@ from factory.briefs import single_run
 import trace_publisher
 
 TOOLS = Path(__file__).resolve().parent
-CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
+CODEX_STANDIN = str(TOOLS.parents[1] / "build/orchestration/clients/codex_standin.py")
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 from child_processes import ends_with, until  # noqa: E402

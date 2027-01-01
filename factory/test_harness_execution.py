@@ -77,7 +77,7 @@ class Declared(unittest.TestCase):
         self.assertNotIn("/live", json.dumps(env))
         self.assertNotIn("CLAUDE_CODE_SESSION_ID", env)
         for name in ("CODEX", "AGY"):
-            self.assertEqual(Path(env[f"AGENT_CLIENT_{name}"]).parent, ROOT / "factory/clients")
+            self.assertEqual(Path(env[f"AGENT_CLIENT_{name}"]).parent, ROOT / "build/orchestration/clients")
         for extra in ({"AGENT_CLIENT_CODEX": "/live/codex"}, {"PATH": "/live"}):
             with self.assertRaisesRegex(execution.HarnessError, "no setting of a stand-in"):
                 execution.Rehearsal("codex", self.base / "two", extra=extra)

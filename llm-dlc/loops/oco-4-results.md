@@ -3,7 +3,7 @@
 The worker can finish a turn after a command fails. It still needs the
 client's final reply and settlement before another prompt can use the
 session. Calls in one model message keep separate results and share the
-step's token counts. The [offline profile](../../factory/clients/README.md)
+step's token counts. The [offline profile](../../build/orchestration/clients/README.md)
 stays outside queue dispatch.
 
 Pi repeats the conversation on its JSON-mode `agent_end` line.
@@ -16,10 +16,10 @@ the limit itself.
 
 The merge joins the reviewed worker `100ba3add669` and the line at
 `60532d27d239`, including SHA's `26a3d5be5da4`. In the
-[worker](../../factory/clients/managed_worker.py), a confirmed result
+[worker](../../build/orchestration/clients/managed_worker.py), a confirmed result
 can still show progress when optional transcript capture has a gap.
 Only the results read back from the verified transcript count toward
-[linking the tools to the attempt](../../factory/clients/offline_transcript.py).
+[linking the tools to the attempt](../../build/orchestration/clients/offline_transcript.py).
 A missing or reassigned call cannot establish that link.
 
 Each scripted client ran these three prompts in one temporary session
@@ -41,5 +41,5 @@ The [client tests](../tools/test_client_continuity.py) cover calls whose
 arguments are still arriving and cancellation before a command starts.
 
 These checks used made-up inputs. Live use and automatic publication
-remain off. The earlier [release checks](../../factory/clients/README.md#checks-with-the-pinned-releases)
+remain off. The earlier [release checks](../../build/orchestration/clients/README.md#checks-with-the-pinned-releases)
 on `1bbab8a0442f` document the previous behavior.

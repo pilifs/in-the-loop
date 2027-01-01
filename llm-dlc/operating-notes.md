@@ -82,8 +82,8 @@ refused:
   2026-12-10 (CLI 2.1.341): with the user's entry, a headless `--permission-mode auto` worker in an untrusted
   folder listed the drive among its working directories and wrote, edited and ran Bash there without a denial.
   A new machine needs the user's entry set again.
-- Codex and Antigravity: their writable roots, in `factory/clients/agent_client.py` and
-  `factory/clients/agy_client.py`.
+- Codex and Antigravity: their writable roots, in `build/orchestration/clients/agent_client.py` and
+  `build/orchestration/clients/agy_client.py`.
 
 The bind mounts carry `nofail`: if the drive is not mounted at boot, the two cache folders are there but empty,
 and a job that finds no receipt or mirror fetches again onto `/`. When the readiness store or the mirrors look
@@ -1212,7 +1212,7 @@ then commit: `sync.py commit` from it is refused the same way, part of the way t
 and not yet closed; the same command from a clean shell finishes it, as happened on 2026-12-04). The runner also gives every test a
 state folder and a Codex folder of the run's own (`XDG_STATE_HOME`, `CODEX_HOME`) and puts
 `build/checks/test_guards/` first on `PATH`, where `claude`, `codex` and `agy` fail with the reason: a test that needs a
-client names its stand-in (`AGENT_CLIENT_CODEX=factory/clients/codex_standin.py`, `AGENT_CLIENT_AGY=factory/clients/agy_standin.py`,
+client names its stand-in (`AGENT_CLIENT_CODEX=build/orchestration/clients/codex_standin.py`, `AGENT_CLIENT_AGY=build/orchestration/clients/agy_standin.py`,
 a script of its own for Claude Code). Such a name inherited from the machine is emptied. To see what a test run leaves where a commit looks, run
 `python3 lib/tools/tests_leave_nothing.py` when nobody commits in the checkout (`--all` for every Python test
 file): it exits 0 only when no trace file, transcript or sync cache of the checkout differs afterwards, and

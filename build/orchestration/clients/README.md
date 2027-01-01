@@ -3,7 +3,7 @@
 Only Claude Code, Codex and Antigravity are available for queue dispatch. The
 OpenCode and Pi workers use a local fixture provider. They have no live
 billing profiles and cannot replace a missing client in an existing binding.
-The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
+The [terminal recording proposal](../../../docs/opencode-pi-terminal-recording.md)
 describes a separate decision. No terminal recorder is installed by these workers.
 
 ## Interface and dependencies
@@ -12,14 +12,14 @@ The `clients` area owns agent CLI planning ([harness_rule.py](harness_rule.py), 
 [harness_decision.py](harness_decision.py)), turn event decoding and recording ([turn_events.py](turn_events.py),
 [turn_recording.py](turn_recording.py)), the rehearsal ledger ([turn_ledger.py](turn_ledger.py),
 [harness_execution.py](harness_execution.py)) and the launchers ([agent_client.py](agent_client.py),
-[managed_worker.py](managed_worker.py)). All five provider descriptors are declared in [`.itl/plugins.toml`](../../.itl/plugins.toml)
+[managed_worker.py](managed_worker.py)). All five provider descriptors are declared in [`.itl/plugins.toml`](../../../.itl/plugins.toml)
 for `harness-plan/v1` only. Execution and recovery use Python interfaces. Live launches require the configured
 client binary and authorization from the operator or queue. Offline planning and rehearsals use Python 3.11 or later and the standard library
-(see [test_harness_plan.py](../test_harness_plan.py) and [test_turn_ledger.py](../test_turn_ledger.py)).
+(see [test_harness_plan.py](../../../factory/test_harness_plan.py) and [test_turn_ledger.py](../../../factory/test_turn_ledger.py)).
 
 ## See what a client declares
 
-All five clients are in the [catalog](../../.itl/plugins.toml). They declare only [planning](harness-plan.toml).
+All five clients are in the [catalog](../../../.itl/plugins.toml). They declare only [planning](harness-plan.toml).
 `itl plugins explain harness.codex` shows what one declares. To see what it would run for a request, ask for a plan.
 
 ```sh
@@ -32,7 +32,7 @@ and `authorized` are separate answers, and the last two stay `unknown`: no tool 
 
 `agent_client.py` decides every turn and the offline workers theirs, both by [the same rule](harness_rule.py) and [the same
 tables](harness_policy.py) as the plan. The words of a refusal are their own, and so is one old case. If a line break follows the effort in
-the name of an Antigravity model, as in `gemini-4-carbon-max`, the launcher still lowers the effort, and the plan doesn't. [Saved cases](../../replays/harness-plans/)
+the name of an Antigravity model, as in `gemini-4-carbon-max`, the launcher still lowers the effort, and the plan doesn't. [Saved cases](../../../replays/harness-plans/)
 keep what the launcher answered while it had a rule of its own. A new name for a model or another highest effort is no change
 of the rule. Edit the tables `MODELS`, `AGY_MODELS` or `AGY_MAX_EFFORT`.
 
@@ -129,7 +129,7 @@ python3 -m factory.clients.harness_rehearsal
 ## Explain a kept stream
 
 `agent_client.py` keeps what a client streams. [`turn_events.py`](turn_events.py) turns such a stream of Claude Code, Codex,
-Antigravity or an offline worker into [agent turn events](../../engine/python/turns.md), which say the same for every client.
+Antigravity or an offline worker into [agent turn events](../../../engine/python/turns.md), which say the same for every client.
 
 ```python
 from factory.clients.turn_events import decode, itl_turns
@@ -151,7 +151,7 @@ print(itl_turns.describe(itl_turns.explain(rows)))
 ### Record the turns of a launch
 
 The launchers can write the same events into the worktree's journal as a turn runs, beside [what they record
-today](../../llm-dlc/tools/client_events.py). **This is off, and nothing sets it.** Only the operator turns it on for a live client.
+today](../../../llm-dlc/tools/client_events.py). **This is off, and nothing sets it.** Only the operator turns it on for a live client.
 Name the clients in the environment of the loop or of `agent_client.py`.
 
 ```sh
@@ -176,15 +176,15 @@ the same name.
   the turn is left to the next one, and a line on standard error says so.
 - **Not recorded:** a compaction of Codex between two turns. Its tokens are in the next count of the conversation.
 
-[`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
+[`turn_recording.py`](turn_recording.py) does this, and [its tests](../../../factory/test_turn_recording.py) use made-up clients and a made-up journal.
 
 ## Compare session tools offline
 
-Use [Core's Claude and Codex readers](../../core/engine/python/sessions.md) on supplied root records.
+Use [Core's Claude and Codex readers](../../../core/engine/python/sessions.md) on supplied root records.
 [`session_tools`](session_tools.py) keeps both import names and reads Factory's normalized Codex cuts.
-Pass the snapshot and a saved ITL tool report to [`compare`](../../core/engine/python/itl_sessions.py).
-The [worked example](../../session-restructure.md#try-the-first-comparison) shows a failed command
-whose hook saw only that it ended. [Scope and gaps](../../session-restructure.md#what-the-comparison-proves)
+Pass the snapshot and a saved ITL tool report to [`compare`](../../../core/engine/python/itl_sessions.py).
+The [worked example](../../../session-restructure.md#try-the-first-comparison) shows a failed command
+whose hook saw only that it ended. [Scope and gaps](../../../session-restructure.md#what-the-comparison-proves)
 explain when the readers withhold results. No launcher or live capture uses this comparison.
 
 ## After a killed host or a damaged binding
@@ -259,13 +259,13 @@ required source leaves the check incomplete and the command exits nonzero.
 - `codex` uses the local prompt renderer to check the root markers, skill links and visibility.
   The separate `projectTextMatches` flag requires the full UTF-8 text of `CLAUDE.md` on consecutive
   lines in one rendered value. It accepts CRLF and ignores surrounding blank lines. The ordinary
-  preflight still checks markers. For the [Pairs comparison](../../verification/experiments/pairs-adoption/README.md#review-the-saved-rehearsals-together)
+  preflight still checks markers. For the [Pairs comparison](../../../verification/experiments/pairs-adoption/README.md#review-the-saved-rehearsals-together)
   the flag must also be true. Two editions can share both markers.
 - `agy` reports `verification=sources-only`. It checks `GEMINI.md`, its references to both
   shared files, skill links, hooks and exclusions in the checkout. The same problems stop the
   Antigravity preflight before a managed worker starts.
 
-An existing conversation can still have older instructions. At a [Pairs switch](../mailbox.md#operator-checks-and-rollback)
+An existing conversation can still have older instructions. At a [Pairs switch](../../../factory/mailbox.md#operator-checks-and-rollback)
 verify the role pages, actual client loads and shared reader separately.
 
 ## Exercise the four queue roles offline
@@ -294,7 +294,7 @@ model family, so the reviewer must be explicit.
 Every role stops during a fixed inspection. The exercise checks the stop
 and explicitly continues that run on the same thread. A fresh final start
 is refused. Missing evidence blocks progress. See the
-[checks and limits](../../llm-dlc/loops/oco-6-results.md) for error handling.
+[checks and limits](../../../llm-dlc/loops/oco-6-results.md) for error handling.
 
 The exercise uses the queue's settings resolution, steps, session history
 and handover checks with temporary worker state. It simulates controller
@@ -398,7 +398,7 @@ The fixture checks that the failure reached the next model request.
 A final reply and a confirmed settlement let the same session
 continue. For example, `fail,ok` records the failure before the next command
 in that turn. OpenCode supplies the exit code. Pi reports only an error flag.
-[Permission tests](../../llm-dlc/tools/test_offline_policy.py) exercise the
+[Permission tests](../../../llm-dlc/tools/test_offline_policy.py) exercise the
 same mounts with a pseudo-terminal and no client process.
 
 `instructions` checks the sources and rejects shadowing files. On the first
@@ -434,7 +434,7 @@ native session ID, file path or compaction summary. A changed binding, missing
 prefix or mismatched hash stops the read. An incomplete later write cannot
 change the answer for an earlier checkpoint.
 
-- [OpenCode](../../llm-dlc/tools/opencode_transcript.py) appends verified
+- [OpenCode](../../../llm-dlc/tools/opencode_transcript.py) appends verified
   messages to a private JSONL file beside the native binding. It records
   the running command and later result separately so the first record stays
   unchanged. Further calls in the same step extend it with new rows that
@@ -446,7 +446,7 @@ change the answer for an earlier checkpoint.
   whole conversation. The client includes the retained prompt, shell command,
   result and reply beside the summary when it reopens the session. This
   fixture covers exchanges that fit the retention budget.
-- [Pi](../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
+- [Pi](../../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
   source. Each checkpoint records the exact byte range that agreed with
   RPC and the selected leaf. The assistant message lists the calls before
   they start. Pi can save their results together after all have ended.
@@ -479,7 +479,7 @@ python3 llm-dlc/tools/sync.py writer capture "$session" --client "$client" --cut
 python3 llm-dlc/tools/sync.py writer capture "$session" --client "$client"
 ```
 
-The [capture store](../../llm-dlc/tools/capture_store.py) checks the
+The [capture store](../../../llm-dlc/tools/capture_store.py) checks the
 binding, native prefix and checkpoint. It uses the writer line's redaction
 policy for every included record, including shell input, output, diagnostic
 text and summaries. It stores chronological history once. A turn retained
@@ -545,7 +545,7 @@ that is still running only if it will not continue. Its finished form is
 refused afterwards. The digest that names a turn comes from random IDs and
 reveals neither.
 
-For saved command-line output, use the [native JSON stream import](../../engine/cli/README.md#read-saved-opencode-and-pi-streams).
+For saved command-line output, use the [native JSON stream import](../../../engine/cli/README.md#read-saved-opencode-and-pi-streams).
 Pi RPC replies and raw session files do not have that format.
 
 ### Verify a worker action
@@ -559,7 +559,7 @@ and exported turn digest. An incomplete fallback result cannot close
 that chain. The receipt supports up to 256 commands in one prompt.
 A failure of the observer leaves the worker result alone.
 
-For [commit and job queries](../../engine/cli/README.md#trace-an-opencode-or-pi-action)
+For [commit and job queries](../../../engine/cli/README.md#trace-an-opencode-or-pi-action)
 import that prompt with `--last-turn`. An action recorder needs the
 specific durable start ID returned by the host observer, supplied as
 `ITL_EVENT_INPUT` for that action under the same launch. Never forward
@@ -612,7 +612,7 @@ or output counts. `steps_without_usage` counts those with no counters at all.
   Neither reader admits copied history from a fork as new work.
 
 Each record separates `reported_cost_usd` from the estimate calculated
-with [the existing prices](../../llm-dlc/pricing.json). Pi flags a provider
+with [the existing prices](../../../llm-dlc/pricing.json). Pi flags a provider
 amount explicitly. Its catalog amounts and OpenCode's unclassified amounts
 are shown separately from any confirmed price. The turn amount uses the
 provider total when confirmed for every step, otherwise a complete list-price
@@ -690,16 +690,16 @@ conversation. Each run used the read-only fixture with `brief` and
 
 | Client | ITL revision | Evidence |
 |---|---|---|
-| Pi 1.11.0 | `d1328ce63bea` | [All three steps passed](../../verification/experiments/harness-continuity/pi-worker-d1328ce63bea.json) |
-| OpenCode 2.6.7 | `d0cd4059846b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-d0cd4059846b.json) |
-| Pi 1.11.0 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/pi-worker-8525b864819b.json) |
-| OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
-| OpenCode 2.6.7 | `1bbab8a0442f` | [Two commands, exit 0 then 17](../../verification/experiments/harness-continuity/opencode-worker-1bbab8a0442f.json) |
-| Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
-| OpenCode 2.6.7 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/opencode-worker-e45e26a5058f.json) |
-| Pi 1.11.0 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/pi-worker-e45e26a5058f.json) |
-| OpenCode 2.6.7 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../verification/experiments/harness-continuity/opencode-worker-821bcc8c6522.json) |
-| Pi 1.11.0 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../verification/experiments/harness-continuity/pi-worker-821bcc8c6522.json) |
+| Pi 1.11.0 | `d1328ce63bea` | [All three steps passed](../../../verification/experiments/harness-continuity/pi-worker-d1328ce63bea.json) |
+| OpenCode 2.6.7 | `d0cd4059846b` | [All three steps passed](../../../verification/experiments/harness-continuity/opencode-worker-d0cd4059846b.json) |
+| Pi 1.11.0 | `8525b864819b` | [All three steps passed](../../../verification/experiments/harness-continuity/pi-worker-8525b864819b.json) |
+| OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
+| OpenCode 2.6.7 | `1bbab8a0442f` | [Two commands, exit 0 then 17](../../../verification/experiments/harness-continuity/opencode-worker-1bbab8a0442f.json) |
+| Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
+| OpenCode 2.6.7 | `e45e26a5058f` | [Completed after two failed commands](../../../verification/experiments/harness-continuity/opencode-worker-e45e26a5058f.json) |
+| Pi 1.11.0 | `e45e26a5058f` | [Completed after two failed commands](../../../verification/experiments/harness-continuity/pi-worker-e45e26a5058f.json) |
+| OpenCode 2.6.7 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../../verification/experiments/harness-continuity/opencode-worker-821bcc8c6522.json) |
+| Pi 1.11.0 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../../verification/experiments/harness-continuity/pi-worker-821bcc8c6522.json) |
 
 The two runs at 19:11 UTC on 25 December 2026 used `--offline-commands ok,fail`.
 Both captured the two results and all three checkpoints without a gap.
@@ -710,30 +710,30 @@ At 22:05 UTC the same day, both releases ran `--offline-commands fail,ok+fail+ok
 on `e45e26a5058f`. Each continued after the first failure, handled three calls
 in one message, kept all four results in order and left the session ready.
 ITL recorded ten new events on first import and zero on repeat. The
-[scripted checks](../../llm-dlc/tools/test_offline_transcript.py) also cover
+[scripted checks](../../../llm-dlc/tools/test_offline_transcript.py) also cover
 compaction and resume after a failed command.
 
-On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
+On `d1328ce63bea`, the [first OpenCode check](../../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
 stopped at compaction. The compaction finished between message pages. An early page
 showed it running while a later one already showed the idle marker.
 The [message reader](opencode_messages.py) in `d0cd4059846b` rereads the
 pages until the ordered IDs agree. The adapter now refuses a changed prefix
 and stops requesting more pages at the deadline.
-The [regression test](../../llm-dlc/tools/test_client_continuity.py)
+The [regression test](../../../llm-dlc/tools/test_client_continuity.py)
 reproduces this timing independently of the release check.
 
 The later checks on `0a5bbc5bbe9b` ran **two turns before compaction**.
 The linked summaries retain counts and the original report digests.
 
-- [OpenCode 2.6.7](../../verification/experiments/harness-continuity/opencode-worker-0a5bbc5bbe9b.json)
+- [OpenCode 2.6.7](../../../verification/experiments/harness-continuity/opencode-worker-0a5bbc5bbe9b.json)
   completed compaction and a third turn. All seven checkpoints replayed.
   The context after compaction contained the summary and the second turn.
-- [Pi 1.11.0](../../verification/experiments/harness-continuity/pi-worker-0a5bbc5bbe9b.json)
+- [Pi 1.11.0](../../../verification/experiments/harness-continuity/pi-worker-0a5bbc5bbe9b.json)
   completed two turns and replayed four checkpoints. The local provider
   refused Pi's second request during compaction. The third turn did not run.
   The fixture in `efd49ebf3e4b` handles the earlier history and the start
   of the latest turn separately, and refuses an unfinished pair.
-- [Pi 1.11.0 on `ead6aa8ffb56`](../../verification/experiments/harness-continuity/pi-worker-ead6aa8ffb56.json),
+- [Pi 1.11.0 on `ead6aa8ffb56`](../../../verification/experiments/harness-continuity/pi-worker-ead6aa8ffb56.json),
   which contains that change, completed compaction and a third turn. All
   seven checkpoints replayed.
 
@@ -748,12 +748,12 @@ The retry then got HTTP 400, so no run has shown a retry that succeeds.
 The release checks did not exercise `workspace-write`, `reconcile` or a stop
 during a compaction.
 
-During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
-and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)
+During development both [OpenCode](../../../verification/experiments/harness-continuity/opencode-worker.json)
+and [Pi](../../../verification/experiments/harness-continuity/pi-worker.json)
 completed these three operations with the pinned releases on the full checkout's
 instructions. Those earlier checks predate the current recovery, skill and
 permission policy.
-The scripted [adapter tests](../../llm-dlc/tools/test_managed_worker.py)
+The scripted [adapter tests](../../../llm-dlc/tools/test_managed_worker.py)
 also check interrupted delivery, conflicting requests and changed instructions.
 
 ## What survives a restart
@@ -805,7 +805,7 @@ python3 -I factory/harness_trial.py pi
 The default commands launch [scripted clients](harness_standin.py). Each gets
 a fresh home, an empty environment apart from fixture settings, two linked Git
 worktrees, a private store and only loopback networking. The trial refuses to
-run without isolation. A [local model](../harness_fixture.py) serves exactly
+run without isolation. A [local model](../../../factory/harness_fixture.py) serves exactly
 four responses. The second prompt must reach it with the summary returned by
 the compaction request. A missing acknowledgement never causes another send.
 Direct launches use Bubblewrap. The prepared jobs already run in the runner's
@@ -853,20 +853,20 @@ job receipt and the refusals observed in that run.
 
 | Stock client | ITL revision tested | Protocol | Evidence |
 |---|---|---|---|
-| OpenCode 2.6.7 | `c087cb38d98b` | HTTP session messages and outcome | [Passing report, six refusals](../../verification/experiments/harness-continuity/opencode-stock.json) |
-| Pi 1.11.0 | `ecd6c3cadd6e` | JSONL RPC and version 3 file | [Passing report, nine refusals](../../verification/experiments/harness-continuity/pi-stock.json) |
+| OpenCode 2.6.7 | `c087cb38d98b` | HTTP session messages and outcome | [Passing report, six refusals](../../../verification/experiments/harness-continuity/opencode-stock.json) |
+| Pi 1.11.0 | `ecd6c3cadd6e` | JSONL RPC and version 3 file | [Passing report, nine refusals](../../../verification/experiments/harness-continuity/pi-stock.json) |
 
 Only OpenCode ran on the later revision. It changed the provider's response
 to a requested summary template. Each report's `base` and `commit` identify
 the disposable Git history. The table identifies the ITL source that ran.
 
-The original [OpenCode job](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-opencode-214467a3.json)
-and [Pi job](../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5.json)
-failed on an earlier revision. The [OpenCode log fixture](../../verification/experiments/harness-continuity/opencode-standin.json)
-and [Pi RPC fixture](../../verification/experiments/harness-continuity/pi-standin.json)
+The original [OpenCode job](../../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-opencode-214467a3.json)
+and [Pi job](../../../verification/jobs/2026/12/24/20261224-185456-harness-continuity-pi-4a0728d5.json)
+failed on an earlier revision. The [OpenCode log fixture](../../../verification/experiments/harness-continuity/opencode-standin.json)
+and [Pi RPC fixture](../../../verification/experiments/harness-continuity/pi-standin.json)
 also predate the changes that made the stock trials pass.
 
-The [stock batch](../../verification/experiments/harness-continuity/manifest.json)
+The [stock batch](../../../verification/experiments/harness-continuity/manifest.json)
 asks readiness for the Linux x64 archives by their published
 [OpenCode](https://github.com/anomalyco/opencode/releases/expanded_assets/v2.6.7)
 and [Pi](https://github.com/earendil-works/pi/releases/expanded_assets/v1.11.0)
