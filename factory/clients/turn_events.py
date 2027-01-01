@@ -15,13 +15,12 @@ import json
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-for folder in ("engine/python", "llm-dlc/tools"):
-    if str(ROOT / folder) not in sys.path:
-        sys.path.append(str(ROOT / folder))
+from engine.python import itl_turns
 
+TOOLS = str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")
+if TOOLS not in sys.path:
+    sys.path.append(TOOLS)
 import client_events  # noqa: E402
-import itl_turns  # noqa: E402
 
 # Codex prints nothing about a compaction in the middle of a turn. Its own log has it, which isn't read here.
 OBSERVES = {"codex": ["progress", "tools", "tool-outcomes", "usage", "cost"],
