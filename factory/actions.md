@@ -90,7 +90,7 @@ An action changes something: a file, a store, a process or something outside thi
 | End a runner | `jobs/pipeline.py` `cmd_run` | nowhere | missing |
 | Remove a dead runner's claim | `jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
 | Hold, block, postpone or refuse a job | `jobs/pipeline.py` `cmd_run` | decision files | in part |
-| Bind a returned job to a guarded worker command | `engine/cli/src/events/worker/jobs.rs` `stage` | submission and returned job | in part |
+| Bind a returned job to a guarded worker command | `core/engine/cli/src/events/worker/jobs.rs` `stage` | submission and returned job | in part |
 | Admit a job | `jobs/pipeline.py` `permit_claim` | attempt file | copied |
 | Open an attempt | `jobs/attempts.py` `begin` | attempt file | in part |
 | Allocate and lease the attempt's storage | `jobs/storage.py` `allocate` | storage journal | missing |
@@ -192,7 +192,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Make or move a workspace | `factory/briefs/single_run.py` `workspace_folder` | nowhere | missing |
 | Reserve a session on the machine | `factory/briefs/machine_budget.py` `reserve` | nowhere | missing |
 | Answer whether a run goes on | `factory/briefs/single_run.py` `cmd_answer` | decision files | in part |
-| Decide after a cycle, including silence | `core/orchestration/cycle_decision.py` `decide` / `evaluate` (wrapper `factory/briefs/cycle_decision.py`) | decision files and decided event | itself |
+| Decide after a cycle, including silence | `core/orchestration/cycle_decision.py` `decide` | decision files and decided event | itself |
 | Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
 | End a turn at a compaction | `llm-dlc/tools/loop_events.py` `check_compaction` | decision files | in part |
 | Change the continue message | `factory/briefs/single_run.py` `cmd_message` | run folder | missing |
@@ -218,7 +218,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Stop a turn | `llm-dlc/tools/feature-loop.sh` `interrupted` | nowhere | in part |
 | Compact a session | `llm-dlc/tools/feature-loop.sh` `compact_session` | run folder | itself |
 | Run the hooks after a turn | `factory/clients/agent_client.py` `after_turn` | run folder | missing |
-| Work in a session | `engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
+| Work in a session | `core/engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
 | Record the watcher's decision | `factory/briefs/conductor.py` `record_decision` | decision files | missing |
 | Record the user's review or answer | `llm-dlc/tools/decisions.py` `cmd_review` | decision files | missing |
 | Select a run's parent | `factory/briefs/writer_runs.py` `select_parent` | ledger | copied |
@@ -335,9 +335,9 @@ An action changes something: a file, a store, a process or something outside thi
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
-| Switch ordinary Git recording on or off | `engine/cli/src/agents/git.rs` `run` | Git hooks and private manifest | missing |
-| Observe an ordinary Git commit | `engine/cli/src/events/observations.rs` `commit` | Git object | in part |
-| Record an amend or rebase mapping | `engine/cli/src/events/observations.rs` `rewrite` | Git rewrite notification | in part |
+| Switch ordinary Git recording on or off | `core/engine/cli/src/agents/git.rs` `run` | Git hooks and private manifest | missing |
+| Observe an ordinary Git commit | `core/engine/cli/src/events/observations.rs` `commit` | Git object | in part |
+| Record an amend or rebase mapping | `core/engine/cli/src/events/observations.rs` `rewrite` | Git rewrite notification | in part |
 | Ask to land a commit, or prepare a private one | `factory/landing/commit_writer.py` `request` | landing record | in part |
 | Relay prepared commits and landing outcomes after the writer releases its lock | `factory/landing/landing_relay.py` `deliver` | landing record and shared journal cursor | copied |
 | Bind a commit operation to its recorded caller or managed attempt | `factory/landing/commit_origin.py` `observe` | landing record | in part |

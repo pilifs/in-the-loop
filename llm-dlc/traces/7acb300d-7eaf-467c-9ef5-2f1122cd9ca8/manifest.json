@@ -13,29 +13,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T18:58:00Z",
-  "duration_seconds": 470848,
+  "ended": "2027-01-01T19:13:21Z",
+  "duration_seconds": 471769,
   "stats": {
     "turns": 5,
-    "api_calls": 1242,
-    "tool_calls": 1826,
-    "tool_errors": 172,
-    "compactions": 10,
+    "api_calls": 1308,
+    "tool_calls": 1925,
+    "tool_errors": 188,
+    "compactions": 11,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 11186457,
-      "output_tokens": 2004407,
-      "cache_read_input_tokens": 321653397,
+      "input_tokens": 11472345,
+      "output_tokens": 2057190,
+      "cache_read_input_tokens": 332402708,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 755,
-    "Read": 657,
-    "Edit": 184,
+    "Bash": 802,
+    "Read": 703,
+    "Edit": 188,
     "Write": 93,
     "update_steps": 83,
-    "manage_task": 53,
+    "manage_task": 55,
     "schedule": 1
   },
   "files_touched": [
@@ -66,6 +66,7 @@
     "jobs/test_view.py",
     "lib/tests/paired_loops.rs",
     "lib/tests/replay_arrays.rs",
+    "lib/tools/replay.py",
     "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
     "llm-dlc/regressions/strategies/cycle-stop.json",
     "llm-dlc/regressions/strategies/priority-hold.json",
@@ -272,24 +273,38 @@
     {
       "index": 10,
       "started": "2027-01-01T17:31:39Z",
-      "ended": "2027-01-01T18:58:00Z",
+      "ended": "2027-01-01T19:01:03Z",
       "turns": 0,
-      "api_calls": 151,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 634270,
-        "output_tokens": 149190,
-        "cache_read_input_tokens": 37896035,
+        "input_tokens": 658781,
+        "output_tokens": 152389,
+        "cache_read_input_tokens": 40846025,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 483877
+      "peak_context_tokens": 501936
+    },
+    {
+      "index": 11,
+      "started": "2027-01-01T19:01:03Z",
+      "ended": "2027-01-01T19:13:21Z",
+      "turns": 0,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 261377,
+        "output_tokens": 49584,
+        "cache_read_input_tokens": 7799321,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 204779
     }
   ],
   "log": {
-    "sha256": "318b270f1334f96dc266eee602aae5894cdd75e657d942c862ea3f5f513d211a",
-    "bytes": 14104634,
-    "lines": 3321,
+    "sha256": "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d",
+    "bytes": 14725892,
+    "lines": 3492,
     "gzip_bytes": null,
-    "cutId": "0acda707f8fb1f1090903d57a520bb023188aee0fbead5cce36ed568ca27f89c",
+    "cutId": "4c6899e5d01a89c16b12b801985d7f418dc88273a647f5955ff508bdd0110da9",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -494,6 +509,14 @@
       "summary": "Extract reusable cycle decision into core/orchestration and add minimal distribution check",
       "body": "Implement restructure row C2: extract pure versioned cycle decision rule (core/orchestration/cycle_decision.py), contract (cycle-decision.toml), separate contract cases (cycle_cases.py), guide, and tests; wire factory/briefs/cycle_decision.py, llm-dlc/tools/feature-loop.sh, replays/cycles/component.py, cycle-stop strategy, and factory/actions.md to it; add minimal external distribution test in core/engine/cli/tests/adoption.rs; mark C2 Prepared in restructure.md.",
       "log_sha256": "318b270f1334f96dc266eee602aae5894cdd75e657d942c862ea3f5f513d211a"
+    },
+    {
+      "change_id": "mymmkwpmlolslpqmsnxovowtzryooypz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix action parity paths, historical cycle replay, and namespace packaging",
+      "body": "Restore exact single-entry syntax on the cycle_decision row and update five pre-C1.5 engine/cli/src paths in factory/actions.md so every action resolves to its declared function. Add core/orchestration to replay.py code_of and fall back to factory/briefs/cycle_decision.py in replays/cycles/component.py on pre-C2 revisions so replay.py run cycles --code works before and after C2; resolve default code=ROOT dynamically in replay.components and replay.run. Remove the empty core/orchestration/__init__.py to match core/ and projects/ namespace packages. Verified with parity scan (311/311 rows), replay cycles on current tree and base 5a6bb5b17f3c, Ruff/docs/retired/costs lint, and focused quick-only run fc2c6e32a1124174b9342a9f64cb43d8.",
+      "log_sha256": "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d"
     }
   ],
   "logs": {
@@ -710,6 +733,15 @@
       "lines": 3321,
       "gzip_bytes": null,
       "cutId": "0acda707f8fb1f1090903d57a520bb023188aee0fbead5cce36ed568ca27f89c",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "ca613c7744cf11b38d5336cbb2c3093889a3a8c791879f3779993a5cf4572b1d": {
+      "url": null,
+      "bytes": 14725892,
+      "lines": 3492,
+      "gzip_bytes": null,
+      "cutId": "4c6899e5d01a89c16b12b801985d7f418dc88273a647f5955ff508bdd0110da9",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

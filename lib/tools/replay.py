@@ -189,8 +189,9 @@ def _short(value):
 
 # --- components and their saved cases -----------------------------------------------------------------------------
 
-def components(names=(), code=ROOT):
+def components(names=(), code=None):
     """The components by name, importing the tools of the checkout CODE."""
+    code = ROOT if code is None else code
     sys.dont_write_bytecode = True  # an import inside an answer writes nothing
     sys.path[:0] = [p for folder in CODE if (p := str(Path(code) / folder)) not in sys.path]
     found = {path.parent.name: path for path in sorted(REPLAYS.glob("*/component.py"))}
@@ -501,8 +502,9 @@ def notices(component, saved, change):
 
 # --- the commands -------------------------------------------------------------------------------------------------
 
-def run(names=(), code=ROOT, *, outcomes=None):
+def run(names=(), code=None, *, outcomes=None):
     """Ask every saved case. Returns the lines to print and whether every component could be asked."""
+    code = ROOT if code is None else code
     began, asked, differ, problems, loaded = time.perf_counter(), 0, [], [], True
     every = list(components(names, code))
     linked, checked = guards(), []
@@ -876,7 +878,7 @@ def code_of(revision):
         # Some adapters also load helpers, the result schema or the viewer's policy by checkout-relative path. Older revisions can predate them.
         # Once the engine or a tool has moved, its old names lead to the new place, and both come along. Import no helper for that:
         # the adapters would then find today's module in place of the requested one.
-        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "build", "engine/python", "core/engine/python", "lib/python",
+        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "build", "engine/python", "core/engine/python", "core/orchestration", "lib/python",
                                 "examples/schema/result.schema.json", "llm-dlc/site/policy.json"],
                                capture_output=True, check=True, text=True)
         packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],
