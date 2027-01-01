@@ -50,7 +50,12 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | M3 | Waiting | M1.6 | Extend [the caller check](factory/base/operation_callers.py) to the [plain commit hook](factory/older/sync_commands/hook_commit.py) and [writer submission](factory/older/sync_commands/writer.py). Require the hook caller of `after_plain_commit` and the existing production callers of `submit`. Reject an extra peer and a missing caller in both layouts. | Unassigned · these routes remain outside M1.6 · distinguish disposable exercises from production callers without changing hooks or admission |
 | N1 | Prepared | M1.4 | Free the import name `build` before the first move into `build/`. The [command](examples/tools/build.py) keeps its path, and its code is in [example_build.py](examples/tools/example_build.py). Imported as `build`, the command file becomes the package at the root and runs its `__init__.py`. Older code still reads and patches the names it knew. | Workspace `build-name` · [both uses of the name in one process](examples/tools/test_build.py) · [no live tool takes it](factory/test_layout.py) · next verify admission, then close |
 | M2 | Waiting | M1 | [Find an interface](#finding-an-interface) from a path or command. Demonstrate a plain Python feature, a script target and a selectable adapter. Only the adapter needs catalog exposure. | Unassigned |
-| C1 | Waiting | M1 | Move the Rust workspace intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Unassigned |
+| C1 | Active | M1 | Move the [Rust workspace](#core) intact. Check the installed CLI, Python exports, release fixture and a minimal downstream crate without host or project dependencies. | Q268 · M1.6 landed as `d71458cdc176` · [rehearsal findings](#engine-move-checks) require readers first · no folder moved yet |
+| C1.1 | Prepared | M1 | [Rehearse the move](factory/README.md#rehearse-the-engine-move) on a pinned tree and on a proposed moving commit. Show which readers would lose coverage. | MAT · Q268 · [controls](factory/test_rehearse_engine.py) and [replay](replays/build-boundaries/made-up-engine.json) · next verify admission |
+| C1.2 | Waiting | C1.1 | Teach test inventory, tier selection, replay, evidence, lint and guide readers both layouts. Compare all nine packages and selectors before and after a disposable move, including a saved pre-move run and a change only under the new root. Reject two manifests. | Unassigned · [test discovery](lib/tools/rust_test_run.py) currently loses every crate |
+| C1.3 | Waiting | C1.1 | Teach host imports, bundle assembly and service source lists both paths. Verify restart decisions, old journal and revision reads, and the listener and follower on made-up inputs before and after the move. | Unassigned · keep installed programs and dispatch unchanged · check [service inputs](#engine-move-checks) |
+| C1.4 | Blocked | C1.3 | Operator handover of the Pairs reader. Confirm the installed copy can load either tree and restore the old copy while the old layout still works. | Filip · decide and perform the switch after C1.3 · the current installed loader needs the old Python path |
+| C1.5 | Waiting | C1.2, C1.3, C1.4 | Move only `engine/` to `core/engine/` in one commit. Keep old entry points and resolve [path edits](#engine-move-checks) with the release owner. Repeat the candidate rehearsal, downstream compile, CLI comparison, link checks and service checks. | Unassigned · keep the old route until all checks agree · verify the admitted copy before closing C1 |
 | C2 | Waiting | C1, P2.1, P2.2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | Unassigned |
 | A1 | Waiting | M1, P2.1, P2.2 | Move Pelican and shared review support first. Keep project IDs and reproduce a saved comparison across the move using the public reader contract. | Unassigned |
@@ -113,6 +118,35 @@ Review [timeout](engine/src/timeout.rs) and [turns](engine/src/turns.rs) individ
 under the engine's `factory` feature. Keep the [Python timeout comparison](engine/timeout_oracle.py)
 with the host. Extract the reusable rule only after its inputs and behavior can be tested separately.
 The host continues to own thresholds, operator choices and actual dispatch.
+
+#### Engine move checks
+
+On `d71458cdc176` the [unedited rehearsal](factory/README.md#rehearse-the-engine-move) keeps all 341 files
+visible, with identical Cargo metadata and feature edges. Three checks fail. Discovery goes from nine crates
+to none. [The collaboration fixture](engine/cli/tests/agents/collaboration.rs) still counts four parents
+to reach [the event declarations](.itl/events/pairs.toml), one short. The [release fixture](engine/release-test/release_test.py)
+names `engine/install.md` and the old sparse checkout at lines 27 and 240. Its
+[offline test](engine/release-test/test_release_test.py) counts parents at line 16.
+The [install page](engine/install.md) selects `engine` and installs from `engine/cli`. Keep a working route
+for existing links and sparse checkouts. Agree the path changes with Filip before changing the release fixture.
+The live release test remains a separate decision.
+
+- **Consumer check.** A scratch CLI built offline from the relocated files exported all eight Python clients
+  byte for byte. Installed `804ed2845e2e` agreed on six. It lacked the plugins export and its inference
+  module matched its own revision. Both differences predate the move. A fresh downstream crate using
+  `itl_engine::Event` with default features disabled compiled offline with only the engine and its local
+  SHA crate. Compare each executable with its own sources again at C1.5.
+- **Test and history readers.** Check [selection](lib/tools/test_costs.py), [inventory](lib/tools/cost_inventory.py),
+  [landing observations](factory/rules/landings.py), [recorded inputs](lib/tools/replay.py), guard selectors,
+  the Rust linter, `ruff.toml`, `toolchains.toml` and the guide and retirement globs. Keep original paths on
+  stored records and select by the revision being read. Check imports that count parents in the Python tests,
+  inbox lab, ledger tools and timeout oracle.
+- **Service inputs.** [Pairs](factory/services/pairs_unit.py) copies regular blobs from the writer line.
+  Its source list omits `core/engine/python`. A directory link supplies no blobs and old Python forwarders
+  alone omit their destinations. Check [restart comparisons](factory/operational/revision.py),
+  [bundle inputs](factory/dispatch_bundle.py), late imports in the queue, runner and sync command, and the
+  [historical reader](llm-dlc/tools/managed_recording.py). Exercise both clean workspaces and ones with
+  ignored `engine/target` and Python caches. Never discard those files to make a link fit.
 
 ### Build
 

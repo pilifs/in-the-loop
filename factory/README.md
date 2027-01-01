@@ -494,6 +494,33 @@ the same command without `--dry-run`.
 Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
 without starting Cargo.
 
+#### Rehearse the engine move
+
+Run `python3 factory/services/rehearse_move.py engine --rev REV --json` from the
+checkout containing the readers you want to exercise. Give it the pre-move revision
+to try an unedited move or the moving commit itself to compare it with its first
+parent. The [engine rehearsal](services/rehearse_engine.py) reads committed files.
+It keeps ignored build and Python cache files at the old location in scratch.
+It requires regular files for compatibility routes. A directory link cannot
+replace a directory containing those outputs.
+
+The result names the input revisions, the checks on each side and edits to inspect
+by hand under the two engine paths. Exit 1 means at least one check failed.
+Exit 2 means the rehearsal could not be completed. Compare the two Cargo workspace
+descriptions after removing the location difference. Check the current test
+runner's crate list against Cargo, the crate boundaries, lockfile, Python client
+sources, paths visible to Git, literal Rust includes and sparse installation routes.
+The downstream consumer uses offline Cargo metadata with default features disabled.
+Its only dependencies should be `itl-engine` and `itl-sha`.
+
+This is a source rehearsal. It neither compiles the selected code nor runs the release
+fixture. It recognizes ordinary quoted includes in Rust source, checked against
+the workspace and repository event declarations, and the current literal release
+commands. Review generated paths, dynamic imports, service copies, public links and
+the contents of any forwarders separately. [C1](../restructure.md#core) also needs
+a scratch CLI build, a comparison with installed exports and a compiled downstream
+consumer. Keep the installed programs in place.
+
 #### Rechecking Cargo workspace selection
 
 On `e9aa5b65a11e`, a simulated Cargo timeout or missing executable interrupted the suite.

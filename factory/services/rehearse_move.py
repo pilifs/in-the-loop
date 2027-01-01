@@ -1,8 +1,11 @@
 """Rehearse the move of one folder to its planned place, in a disposable copy (restructure.md#before-a-move).
 
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
 
-It copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
+For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling.
+Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
+For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
 before the move and the code after it. It ends with what the moving commit has to edit by hand. Nothing outside the copy
 changes, and the copy is deleted at the end.
 """
@@ -157,6 +160,9 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
 
 
 def rehearse(folder: str, rev: str) -> dict:
+    if folder == "engine":
+        from factory.services import rehearse_engine
+        return rehearse_engine.rehearse(ROOT, rev)
     place = layout.PLANNED.get(folder)
     if not place or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
@@ -217,14 +223,14 @@ def rehearse(folder: str, rev: str) -> dict:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", help="a folder of today's layout that moves whole (factory/base/layout.py)")
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         said = rehearse(args.folder.rstrip("/"), args.rev)
-    except (ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+    except (ValueError, RuntimeError, OSError, SyntaxError, subprocess.SubprocessError) as exc:
         print(f"the rehearsal could not be made: {exc}", file=sys.stderr)
         return 2
     if args.json:
