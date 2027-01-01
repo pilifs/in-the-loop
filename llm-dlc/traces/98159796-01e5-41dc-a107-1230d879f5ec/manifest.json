@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T17:45:09.971Z",
-  "duration_seconds": 939927,
+  "ended": "2027-01-01T18:04:47.871Z",
+  "duration_seconds": 941104,
   "stats": {
-    "turns": 158,
-    "api_calls": 4706,
-    "tool_calls": 7071,
+    "turns": 159,
+    "api_calls": 4729,
+    "tool_calls": 7099,
     "tool_errors": 86,
     "compactions": 61,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9786,
-      "output_tokens": 10129185,
-      "cache_read_input_tokens": 1592391401,
-      "cache_creation_input_tokens": 31871777
+      "input_tokens": 9842,
+      "output_tokens": 10157538,
+      "cache_read_input_tokens": 1602788091,
+      "cache_creation_input_tokens": 31934650
     }
   },
   "tools": {
-    "Bash": 6881,
+    "Bash": 6906,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 31,
     "Agent": 21,
-    "TaskStop": 20,
-    "SendMessage": 10,
+    "TaskStop": 21,
+    "SendMessage": 12,
     "WebSearch": 10,
     "ListAgents": 3,
     "Monitor": 3,
@@ -950,24 +950,24 @@
     {
       "index": 61,
       "started": "2027-01-01T16:31:50.571Z",
-      "ended": "2027-01-01T17:45:09.971Z",
-      "turns": 5,
-      "api_calls": 81,
+      "ended": "2027-01-01T18:04:47.871Z",
+      "turns": 6,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 101081,
-        "cache_read_input_tokens": 24587401,
-        "cache_creation_input_tokens": 402058
+        "input_tokens": 244,
+        "output_tokens": 129434,
+        "cache_read_input_tokens": 34984091,
+        "cache_creation_input_tokens": 464931
       },
-      "peak_context_tokens": 423793
+      "peak_context_tokens": 486668
     }
   ],
   "log": {
-    "sha256": "1b1bc49902abbaee262580a8669a8863b1db4b9f77666bd7ea215d01f5d9dab8",
-    "bytes": 66057434,
-    "lines": 54851,
+    "sha256": "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a",
+    "bytes": 66274543,
+    "lines": 55071,
     "gzip_bytes": null,
-    "cutId": "6f089193604b71904015523db6465dab8f76229c44c167fdc0f88f976a4527eb",
+    "cutId": "38b18733fc9136f7bf47681a3748c66355e57810ea03afabac062428f6f20a7a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3838,6 +3838,14 @@
       "summary": "Say how bundled rounds change over and land",
       "body": "Four gaps showed up in the first bundled rounds on 1 January 2027. Two pairs had a refused preview for the final quick run and the guide didn't say what comes next. A note that arrived after a stop and a partner who had already joined the next round each held up a close. The watcher asked how a delivery of several commits can land in part. And it was unclear whether a decision inside a group counts.\n\nThe guide now says to hand over without a refused run, to keep every commit loadable and name those that can land alone, to close both seats before the next start, and that a decision stated in a message counts once the user approves that message personally. Requests to the watcher stay separate.\n\nGuide text only, asked for by the user. Checked the links in 267 guides. Quick-only run 6be0f60b9f9b4e64a5709c033136150f passed 6 targets with 64 tests, and its 287 selected replays matched. The slower suite was not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1b1bc49902abbaee262580a8669a8863b1db4b9f77666bd7ea215d01f5d9dab8"
+    },
+    {
+      "change_id": "kpkwxswzsmxsrpqkyxkzopukzlmprryk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the launcher test a recording with its attempt",
+      "body": "Since 98c1147d093e the launcher reads the attempt's name from the recording of a turn. A real recording always has it. The stand-in in this test returned nothing, so the launcher dropped the selection and the test failed on the line. Only the stand-in changes.\n\nThe record esc-95d734901aed48228fef9c49e6f937f6 was written before the repair. A script that calls the launcher in the same way shows the selection dropped with the old stand-in and kept with the new one, for Codex and Antigravity. The test itself is over the limit of a quick-only round and hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a"
     }
   ],
   "logs": {
@@ -6151,6 +6159,15 @@
       "lines": 54851,
       "gzip_bytes": null,
       "cutId": "6f089193604b71904015523db6465dab8f76229c44c167fdc0f88f976a4527eb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "2773443cca7198f2ad85c204725ead97b1e874ffb592a31218145400cac0423a": {
+      "url": null,
+      "bytes": 66274543,
+      "lines": 55071,
+      "gzip_bytes": null,
+      "cutId": "38b18733fc9136f7bf47681a3748c66355e57810ea03afabac062428f6f20a7a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

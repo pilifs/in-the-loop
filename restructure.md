@@ -75,10 +75,10 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | B1.3.4 | Waiting | B1.3.1 | Cut over the data: one commit for the watched inbox and the folder of new definitions, the drafts carried over in the same stop. Existing definitions and attachments stay. | Filip decides when · [steps and limits](#planning) · doesn't depend on B1.3.2 or B1.3.3 · done when a made-up draft was previewed from the new inbox, the old one is empty and the way back was rehearsed on that line |
 | A1 | Active | M1, P2.1, P2.2 | Move Pelican and shared review support [one folder at a time](#projects). Keep project IDs and reproduce a saved comparison at each step. | MAT and ma-r, mat-q270 · close after A1.1 to A1.5. Records stay in place throughout. |
 | A1.1 | Done | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r, mat-q270 · admitted as `7fd9e59f154d` and [comparison fix](llm-dlc/regressions/esc-5d6b0e548f094f768a0948c019df1dcd.json) `24297ef8d1e8` · [rehearsal](factory/services/rehearse_review.py) 15 checks · [pin checks](loops/test_plugin_review.py) and [offline case](replays/pelican-review/) in `94779e34978f4dd0808acfd01124ad70` · old launcher retained |
-| A1.2 | Prepared | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | MAT and ma-r, mat-q303 · [rehearsal](#projects), [three readers](loops/test_review_contract.py) and [saved pins](loops/test_plugin_review.py) · Java still owns its launcher and queue input · verify admission before A1.3 |
-| A1.3 | Waiting | A1.2 | Prepare Pelican callers for both layouts. Classify active source, study inputs and retained evidence. Check guide links, example and test discovery, lint, scripts and pinned jobs against an offline trial move. | Unassigned · publish a file list and record every caller that needs the old route |
-| A1.4 | Waiting | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | Unassigned · leave historical studies, job records and results in place |
-| A1.5 | Waiting | A1.4 | Rehearse and move [discovery](loops/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | Unassigned |
+| A1.2 | Done | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | MAT and ma-r, mat-q303 · [rehearsal](#projects), [three readers](loops/test_review_contract.py) and [saved pins](loops/test_plugin_review.py) · Java still owns its launcher and queue input · landed as `bc3383121a79` |
+| A1.3 | Prepared | A1.2 | Prepare Pelican callers for both layouts. Classify active source, study inputs and retained evidence. Check guide links, example and test discovery, lint, scripts and pinned jobs against an offline trial move. | LAB and la-r, `lab-q277` · [files and callers](#a13-what-moves-and-who-keeps-the-old-route) · [trial move](factory/services/rehearse_projects.py) |
+| A1.4 | Prepared | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | LAB and la-r, `lab-q277` · [moved files](projects/pelican-swarm-benchmark/README.md) · [rehearsal](#a13-what-moves-and-who-keeps-the-old-route) against the parent · studies, job records and results in place |
+| A1.5 | Prepared | A1.4 | Rehearse and move [discovery](projects/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | LAB and la-r, `lab-q277` · [rehearsal](#a13-what-moves-and-who-keeps-the-old-route) against the parent · the pinned packets stay |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | `b3c07315b742` · run `18a769cbed404c4b910e832399971069` · LAB and la-r, `lab-q265` · [contracts](jobs/workload_services.py) · [adapters and runner](jobs/test_workloads.py) · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
 | A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
@@ -366,8 +366,8 @@ The four command support files now have individual [destinations](factory/base/l
 | `projects/java-proof-workflow/verification/` | Java case data in `verification/projects/`, campaigns, case readers, findings and review logic from `llm-dlc/tools/`. Expose claims and verdict evidence. | Pinned upstream revisions, case data and job receipts. Preserve historical readers before changing any output destination. |
 | `projects/java-proof-workflow/workflow/` | [Java loop](loops/java-formal-verification/README.md), Java rules and the domain part of [project registration](factory/briefs/project_register.py). Expose review and registration over verified setup and run IDs. | Public clients, project evidence and job contracts. Keep queue ownership with the host. |
 | `projects/java-proof-workflow/workloads/` | [Verification adapter](jobs/workloads/verification.py), Java profiles, classpaths and case setup logic. Declare tool requirements, preparation and interpretation of step evidence. | Narrow runner API and task-specific JDK, build and checker tools. The runner controls limits, permissions and receipt collection. |
-| `projects/pelican-swarm-benchmark/` | [Pelican](loops/pelican-swarm-benchmark/README.md), its reviews, scripted rehearsals and production workflow. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
-| `projects/` shared support | [Run review](projects/run_review.py), [HTML renderer](projects/run_html.py) and [discovery examples](loops/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
+| `projects/pelican-swarm-benchmark/` | [Pelican's workflow](projects/pelican-swarm-benchmark/README.md) and its reviews. The [guide, studies and records](loops/pelican-swarm-benchmark/README.md) stay in `loops/`. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
+| `projects/` shared support | [Run review](projects/run_review.py), [HTML renderer](projects/run_html.py) and [discovery examples](projects/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
 
 **A1 · Preserve saved calls.** For a trusted moving commit `REV`, run
 `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV`.
@@ -385,6 +385,32 @@ for a series. Compare a pre-A1.1 Pelican call and both pre-A1.2 calls in scratch
 uses two made-up reports without a queue. Check the exported reader separately with the
 [independent consumer](loops/test_review_contract.py). To go back, restore the host, modules
 and catalog together and reverse the shared path map for calls saved after the move.
+
+#### A1.3: what moves and who keeps the old route
+
+| Kind | Files | Place |
+| --- | --- | --- |
+| Active workflow | The 17 modules behind the commands of the [guide](loops/pelican-swarm-benchmark/README.md), their four pages and ten tests. The [rehearsal](factory/services/rehearse_projects.py) lists them. | [projects/pelican-swarm-benchmark/](projects/pelican-swarm-benchmark/README.md) |
+| Discovery reader | `review.py`, its page and script, its test | [projects/discovery/](projects/discovery/README.md) |
+| Studies | The 28 `*-study` folders with their reports, modules, pages and tests, and the shared study modules such as `rooms.py`, `desk.py`, `focus.py` and `paired_review.py` | stay |
+| Retained evidence | `runs/`, `dialogue-batch.json`, `ballots.py` and the seven pinned packets in `loops/discovery/` | stay |
+
+The moved files keep their bytes, so the source pins in receipts and saved reviews stay the same. Both folders keep their depth.
+
+**These use the old route.** An old module loads the new file under its old name, and an old command starts it.
+
+- Most studies and their tests import `providers`, `packet`, `production`, `replay` and `workshop` from their own folder.
+- [verify_dialogue.py](.itl/tests/verify_dialogue.py) and the [rebuild of the discovery examples](projects/discovery/README.md#recheck-and-challenge) import `dialogue`.
+- The [dialogue batch](loops/pelican-swarm-benchmark/dialogue-batch.json), change notes and finished results name old commands. Queued jobs of that
+  batch are pinned to their own commit.
+- The examples in `.itl/examples/` and `.itl/projects/pelican/` read study files only, which stay.
+
+**These had to learn both places.** The page reader in `replay.py` serves the studies' pages. The [Pool trial](loops/java-formal-verification/pool_trial.py)
+loads the provider by its file. The discovery reader found its neighbours and packets beside itself. Without these changes the trial move stops.
+
+For A1.4 run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --rev REV`, and for A1.5 the same with `loops/discovery`.
+Before the move it tries it in a copy. On the moving commit it compares with the parent, or with `--before BASE`. To go back, move the files of its list
+to their old names again. Nothing else depends on the new place.
 
 **A2 · Exercise the entire job.** Workloads use [narrow services](jobs/workload_services.py) since A2.1.
 Keep resource limits, execution and output approval with the runner. A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.

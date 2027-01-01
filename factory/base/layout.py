@@ -33,6 +33,7 @@ PLANNED = {
     "jobs/systemd": "build/jobs/systemd",
     "lib": f"{JAVA}/jvmcontract",
     "lib/tools": "build/checks",
+    "loops/discovery": "projects/discovery",
     "loops/java-formal-verification": f"{JAVA}/workflow",
     "loops/pelican-swarm-benchmark": "projects/pelican-swarm-benchmark",
     "verification/capture.py": "build/jobs/capture.py",

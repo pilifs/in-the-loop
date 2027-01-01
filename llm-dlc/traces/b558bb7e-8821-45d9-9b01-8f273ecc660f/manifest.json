@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-01T18:18:10.640Z",
-  "duration_seconds": 7432,
+  "ended": "2027-01-01T18:18:40.250Z",
+  "duration_seconds": 7462,
   "stats": {
     "turns": 15,
-    "api_calls": 142,
-    "tool_calls": 177,
+    "api_calls": 143,
+    "tool_calls": 178,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 565576,
     "usage": {
-      "input_tokens": 314,
-      "output_tokens": 197828,
-      "cache_read_input_tokens": 47849419,
-      "cache_creation_input_tokens": 728219
+      "input_tokens": 316,
+      "output_tokens": 198408,
+      "cache_read_input_tokens": 48056869,
+      "cache_creation_input_tokens": 730778
     }
   },
   "tools": {
-    "Bash": 175,
+    "Bash": 176,
     "Write": 2
   },
   "files_touched": [
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2027-01-01T18:10:16.487Z",
-      "ended": "2027-01-01T18:18:10.640Z",
+      "ended": "2027-01-01T18:18:40.250Z",
       "turns": 0,
-      "api_calls": 16,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 29907,
-        "cache_read_input_tokens": 2604422,
-        "cache_creation_input_tokens": 185901
+        "input_tokens": 34,
+        "output_tokens": 30487,
+        "cache_read_input_tokens": 2811872,
+        "cache_creation_input_tokens": 188460
       },
-      "peak_context_tokens": 207452
+      "peak_context_tokens": 210011
     }
   ],
   "log": {
-    "sha256": "38ea3090367c2174ccbfb069390661a1800898a480fc47c9e7b7dff69ed08330",
-    "bytes": 1850236,
-    "lines": 1442,
+    "sha256": "c4174794932254d9e61d7f7db340365c383c16e2f36de753e8e3fd1b9a35e8ee",
+    "bytes": 1856873,
+    "lines": 1449,
     "gzip_bytes": null,
-    "cutId": "6fb4d5fadd36a5c8e52e616001c0d25431fa0409874ed8248b813e4d8f1ab3e8",
+    "cutId": "0ae431cb069b58227a0c311239bc3fea2a14c46b1d9c43ef92e5155e6c2bcded",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -148,6 +148,14 @@
       "summary": "Let one of two simultaneous commands take a conversation",
       "body": "A later turn and a compaction looked at the binding of a session and then marked it, in two steps. Two commands that started in the same moment could both pass the look and start two clients on one conversation. Shown with two launchers that wait for each other after the look: both started a client before.\n\nEach command now takes the session under a lock, and only if nothing has changed since its look. The other one exits 2, starts nothing and says so. This holds for turns of Codex and Antigravity, compactions, first turns and reconcile. The offline workers already held a lock for the whole turn.\n\nA compaction that ends now writes its time and the end of its mark at once, so that the next command isn't overtaken by it.\n\nThe plan marks P2.1, P2.2, P3.2, P4.0, P4.2 and P4.4 as done, after checking that each is on the line and its tests pass. Live switches stay with the user.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "38ea3090367c2174ccbfb069390661a1800898a480fc47c9e7b7dff69ed08330"
+    },
+    {
+      "change_id": "uvvqopwmmzpqnvpttkmurpnpnypmmmwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the repaired launcher test",
+      "body": "It has the repair of the test that runs the launcher with a made-up recording, and the move of two projects. No file needed a choice. The launcher's tests pass on the merged version in quick run a70b9b53b43243bbb9f7f99d7ca37c81.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c4174794932254d9e61d7f7db340365c383c16e2f36de753e8e3fd1b9a35e8ee"
     }
   ],
   "logs": {
@@ -229,6 +237,15 @@
       "lines": 1442,
       "gzip_bytes": null,
       "cutId": "6fb4d5fadd36a5c8e52e616001c0d25431fa0409874ed8248b813e4d8f1ab3e8",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "c4174794932254d9e61d7f7db340365c383c16e2f36de753e8e3fd1b9a35e8ee": {
+      "url": null,
+      "bytes": 1856873,
+      "lines": 1449,
+      "gzip_bytes": null,
+      "cutId": "0ae431cb069b58227a0c311239bc3fea2a14c46b1d9c43ef92e5155e6c2bcded",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
