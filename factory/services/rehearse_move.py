@@ -2,7 +2,10 @@
 
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
+  python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--json]
 
+For the Pelican reader, use the pre-move revision to try today's host on relocated sources,
+or the moving commit to check both launchers. Use only trusted local revisions.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
@@ -160,6 +163,9 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
 
 
 def rehearse(folder: str, rev: str) -> dict:
+    if folder == "loops/pelican-swarm-benchmark/runs":
+        from factory.services import rehearse_review
+        return rehearse_review.rehearse(ROOT, rev)
     if folder == "engine":
         from factory.services import rehearse_engine
         return rehearse_engine.rehearse(ROOT, rev)
@@ -224,7 +230,7 @@ def rehearse(folder: str, rev: str) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", help="a folder of today's layout that moves whole (factory/base/layout.py)")
+    parser.add_argument("folder", help="a whole tool folder, engine or loops/pelican-swarm-benchmark/runs")
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)

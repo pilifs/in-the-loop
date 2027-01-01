@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T00:57:33.096Z",
-  "duration_seconds": 705996,
+  "ended": "2027-01-01T01:15:32.127Z",
+  "duration_seconds": 707076,
   "stats": {
-    "turns": 77,
-    "api_calls": 6210,
-    "tool_calls": 11542,
+    "turns": 79,
+    "api_calls": 6280,
+    "tool_calls": 11683,
     "tool_errors": 151,
-    "compactions": 14,
+    "compactions": 15,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 9682033,
-      "output_tokens": 1914043,
-      "cache_read_input_tokens": 1758610306,
+      "input_tokens": 9824669,
+      "output_tokens": 1942634,
+      "cache_read_input_tokens": 1780834586,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5541,
-    "Bash": 5294,
-    "apply_patch": 395,
+    "exec": 5608,
+    "Bash": 5362,
+    "apply_patch": 401,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -188,6 +188,7 @@
     "~/code/in-the-loop-factory-views/factory/services/queue_installation.py",
     "~/code/in-the-loop-factory-views/factory/services/rehearse_engine.py",
     "~/code/in-the-loop-factory-views/factory/services/rehearse_move.py",
+    "~/code/in-the-loop-factory-views/factory/services/rehearse_review.py",
     "~/code/in-the-loop-factory-views/factory/services/reviewer_fallback_lab.py",
     "~/code/in-the-loop-factory-views/factory/services/selection-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/selection_review.py",
@@ -255,6 +256,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-restart.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pelican-review.json",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/intake_events.py",
@@ -272,10 +274,16 @@
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_writer_publication.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
+    "~/code/in-the-loop-factory-views/loops/README.md",
+    "~/code/in-the-loop-factory-views/loops/pelican-swarm-benchmark/runs/README.md",
+    "~/code/in-the-loop-factory-views/loops/plugin_review.py",
+    "~/code/in-the-loop-factory-views/loops/test_plugin_review.py",
     "~/code/in-the-loop-factory-views/replays/build-boundaries/component.py",
     "~/code/in-the-loop-factory-views/replays/compactions/component.py",
     "~/code/in-the-loop-factory-views/replays/cycles/component.py",
     "~/code/in-the-loop-factory-views/replays/drain/component.py",
+    "~/code/in-the-loop-factory-views/replays/pelican-review/component.py",
+    "~/code/in-the-loop-factory-views/replays/pelican-review/made-up-cover.json",
     "~/code/in-the-loop-factory-views/replays/spans/component.py",
     "~/code/in-the-loop-factory-views/restructure.md",
     "~/code/in-the-loop-inventory-next/factory/README.md",
@@ -513,24 +521,38 @@
     {
       "index": 14,
       "started": "2026-12-31T23:25:42.673Z",
-      "ended": "2027-01-01T00:57:33.096Z",
-      "turns": 7,
-      "api_calls": 359,
+      "ended": "2027-01-01T01:11:26.367Z",
+      "turns": 9,
+      "api_calls": 399,
       "usage": {
-        "input_tokens": 726990,
-        "output_tokens": 101375,
-        "cache_read_input_tokens": 96221282,
+        "input_tokens": 794858,
+        "output_tokens": 122319,
+        "cache_read_input_tokens": 116640991,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 482184
+      "peak_context_tokens": 549874
+    },
+    {
+      "index": 15,
+      "started": "2027-01-01T01:11:26.375Z",
+      "ended": "2027-01-01T01:15:32.127Z",
+      "turns": 0,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 74768,
+        "output_tokens": 7647,
+        "cache_read_input_tokens": 1804571,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 79180
     }
   ],
   "log": {
-    "sha256": "d658fb87861450c7ced94e68a3a3e355e6de3807ba3f2a93d3f99e3f20366f0a",
-    "bytes": 60748206,
-    "lines": 49473,
+    "sha256": "d9ea19d72de4885afacca132670d70b1a13ad42904e24f5056e4499b9ce2dcf3",
+    "bytes": 61852594,
+    "lines": 49991,
     "gzip_bytes": null,
-    "cutId": "314af40c3396bd92ceae6ca2aedc221032a7d7e3817c9b030d097e13252f7a3e",
+    "cutId": "9e39e9a7d74de8074aad5dcfe199068b595d717e4e3e97a1c41b0a048ed7981c",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1855,6 +1877,14 @@
       "summary": "Check recovery, amendments and brief history independently",
       "body": "Separate the three approval scenarios and check each journal and set of committed files against the corresponding receipts. Include refusal before reserving a namesake, a mismatched digest and conflicting citations in a change note. Preserve the earlier timing history. No production behavior changed after review.\n\nQuick series 2066f7c58bb74ec4b61a85d8d368b957 from e5abc76ff0d4 passed all 331 targets with 269 matching replays. Nine regression guards were filtered. The slow suite was not run.",
       "log_sha256": "d658fb87861450c7ced94e68a3a3e355e6de3807ba3f2a93d3f99e3f20366f0a"
+    },
+    {
+      "change_id": "nkuonkqpomorxlrnlvlqsssqpswtolwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the Pelican review adapter while preserving saved calls",
+      "body": "Keep the reader and declaration byte-identical in projects. Translate their earlier locations through the public replay API, leave every observation at its original path and keep the old launcher and import usable. Split the remaining A1 moves so shared support, active production code and discovery can be verified separately.\n\nRehearse the scripted covers before moving and on the proposed revision. Both launchers reproduced the original comparison. Changed code stopped replay before import. Quick series 42ab0f7ff1e5428a9c7ff010ec7dd5ca passed 33 targets and matched 272 saved cases. No slow suite ran.",
+      "log_sha256": "d9ea19d72de4885afacca132670d70b1a13ad42904e24f5056e4499b9ce2dcf3"
     }
   ],
   "logs": {
@@ -3214,6 +3244,15 @@
       "lines": 49473,
       "gzip_bytes": null,
       "cutId": "314af40c3396bd92ceae6ca2aedc221032a7d7e3817c9b030d097e13252f7a3e",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "d9ea19d72de4885afacca132670d70b1a13ad42904e24f5056e4499b9ce2dcf3": {
+      "url": null,
+      "bytes": 61852594,
+      "lines": 49991,
+      "gzip_bytes": null,
+      "cutId": "9e39e9a7d74de8074aad5dcfe199068b595d717e4e3e97a1c41b0a048ed7981c",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

@@ -1,13 +1,7 @@
-"""Open the public live report or compare two scripted editorial rehearsals offline."""
+"""Keep the original command for links and saved instructions."""
 from pathlib import Path
-import sys
+import runpy
 
 if __name__ == "__main__":
-    sys.dont_write_bytecode = True
-    here = Path(__file__).resolve().parent
-    sys.path[:0] = [str(here), str(here.parents[1])]
-    import pelican_runs
-    import run_review
-
-    run_review.main(here.parents[2], "pelican-swarm-benchmark", pelican_runs.catalog,
-                    pelican_runs.compare, ("cover-only", "cover-and-title"))
+    runpy.run_path(str(Path(__file__).resolve().parents[3] / "projects/pelican-swarm-benchmark/runs/review.py"),
+                   run_name="__main__")

@@ -64,7 +64,12 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | B1.1 | Prepared | M1 | Separate [authoring](factory/briefs/brief_authoring.py) from queue delivery. Read both accepted paths and rehearse a destination change while admission is pending. | MAT · [intake rehearsal](llm-dlc/tools/test_brief_intake.py), [Git checks](factory/test_brief_paths.py) and [replay](replays/brief-paths/made-up-move.json) · verify admission |
 | B1.2 | Waiting | B1.1 | Check remaining consumers in [both layouts](#planning). Compare job source selection, watcher checks, viewer disclosure and service refresh with a missing pin, duplicate name and a historical revision. | Unassigned · preserve old records, approval and publication rules · no switch |
 | B1.3 | Waiting | B1.2 | Rehearse the planning code and data moves separately. Verify private file ignores, manual and automatic routing, stale previews, writer restart and rollback with a single watched inbox. | Unassigned · split by folder before moving · retain public entry points and every committed input at its recorded path |
-| A1 | Waiting | M1, P2.1, P2.2 | Move Pelican and shared review support first. Keep project IDs and reproduce a saved comparison across the move using the public reader contract. | Unassigned |
+| A1 | Active | M1, P2.1, P2.2 | Move Pelican and shared review support [one folder at a time](#projects). Keep project IDs and reproduce a saved comparison at each step. | MAT and ma-r, mat-q270 · close after A1.1 to A1.5. Records stay in place throughout. |
+| A1.1 | Prepared | M1, P2.1, P2.2 | Move only the [Pelican reader](projects/pelican-swarm-benchmark/runs/pelican_runs.py) and declaration. Reproduce a saved cover comparison through both launchers and the public replay API. Reject changed code before import. | MAT and ma-r, mat-q270 · [rehearsal](factory/services/rehearse_review.py) · [pin checks](loops/test_plugin_review.py) · [offline case](replays/pelican-review/) |
+| A1.2 | Waiting | A1.1 | Move shared review modules and contracts from the root of `loops/` to `projects/`. Keep one identity for shared types, imports and old commands. Rehearse both projects and the independent reader. Reproduce calls saved before each move. | Unassigned · preserve the Java launcher and queue boundary |
+| A1.3 | Waiting | A1.2 | Prepare Pelican callers for both layouts. Classify active source, study inputs and retained evidence. Check guide links, example and test discovery, lint, scripts and pinned jobs against an offline trial move. | Unassigned · publish a file list and record every caller that needs the old route |
+| A1.4 | Waiting | A1.3 | Rehearse and move the active Pelican workflow only. Keep the old commands. Compare scripted decisions and review identities without a provider, and verify the previous layout still reads its inputs. | Unassigned · leave historical studies, job records and results in place |
+| A1.5 | Waiting | A1.4 | Rehearse and move [discovery](loops/discovery/README.md) separately. Keep old routes and match both project examples on offline fixtures. Check the saved comparisons again before releasing A2. | Unassigned |
 | A2.1 | Done | — | [Give job types a small set of runner functions](#a21-what-a-job-type-gets-from-the-runner) in place of the whole pipeline module, in today's layout. A generic job must reach `commit-paths` with the verification adapter absent. | `b3c07315b742` · run `18a769cbed404c4b910e832399971069` · LAB and la-r, `lab-q265` · [contracts](jobs/workload_services.py) · [adapters and runner](jobs/test_workloads.py) · [a generic job without the adapter](jobs/test_formats.py) `WithoutTheVerificationAdapter` |
 | A2 | Waiting | A1, A2.1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
 | A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
@@ -286,6 +291,14 @@ default on any difference.
 | `projects/pelican-swarm-benchmark/` | [Pelican](loops/pelican-swarm-benchmark/README.md), its reviews, scripted rehearsals and production workflow. | Public ITL clients and project fixtures. Keep live provider use separate from offline review. |
 | `projects/` shared support | [Run review](loops/run_review.py), [HTML renderer](loops/run_html.py) and [discovery examples](loops/discovery/README.md). Share the review types and presentation. | Explicit project adapters. Move a shared interface into the product only when an independent consumer can use it. |
 
+**A1 · Preserve saved calls.** For a trusted moving commit `REV`, run
+`python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV`.
+It records the scripted comparison at the first parent, checks the new catalog and both launchers,
+then changes the relocated source in scratch. Exact replay must refuse it before import.
+Use the unmoved parent as `REV` to simulate relocation with today's host before the move.
+Keep input paths fixed. To undo A1.1, revert the source move, launchers and catalog together.
+Keep the reverse location map for saved calls made under `projects/` and repeat the comparison.
+
 **A2 · Exercise the entire job.** Workloads use [narrow services](jobs/workload_services.py) since A2.1.
 Keep resource limits, execution and output approval with the runner. A missing verification adapter must leave old receipts readable and refuse execution of a v1 job.
 Restore it and check both formats. Preserve the host checks for [resolution](jobs/workloads/resolution.py)
@@ -501,7 +514,7 @@ host = true
 manifest = "loops/java-formal-verification/runs/component.toml"
 
 [providers."pelican.run-review"]
-manifest = "loops/pelican-swarm-benchmark/runs/component.toml"
+manifest = "projects/pelican-swarm-benchmark/runs/component.toml"
 
 [defaults."loop-review/v1"]
 page_size = 12

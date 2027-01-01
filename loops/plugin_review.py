@@ -32,6 +32,10 @@ import run_review  # noqa: E402
 
 INTERFACE = "loop-review/v1"
 OWN = {"loops/plugin_review.py", "engine/python/itl_plugins.py"}  # this application, which every request goes through
+PELICAN = "pelican-swarm-benchmark"
+PELICAN_RUNS = f"projects/{PELICAN}/runs"
+# Only the code and declaration changed location. The recorded inputs have not moved.
+MOVED = {f"loops/{PELICAN}/runs/{name}": f"{PELICAN_RUNS}/{name}" for name in ("component.toml", "pelican_runs.py")}
 
 
 @dataclass(frozen=True)
@@ -42,12 +46,21 @@ class Adapter:
     helpers: tuple
     featured: tuple
     queue: str | None = None  # the module whose `history` this application supplies as the adapter's optional input
+    directory: str | None = None
+
+    @property
+    def source(self):
+        return self.directory or f"loops/{self.loop}/runs"
 
     def load(self):
-        folder = str(HERE / self.loop / "runs")
+        folder = str(ROOT / self.source)
         if folder not in sys.path:
             sys.path.insert(0, folder)
         module = importlib.import_module(self.module)
+        if self.directory:
+            actual = getattr(module, "__file__", None)
+            itl_plugins.require(actual and Path(actual).resolve() == ROOT / self.source / (self.module + ".py"),
+                                f"loaded {self.module} outside its declared location")
         found = dict(catalog=module.catalog, compare=module.compare)
         if self.queue:
             history = importlib.import_module(self.queue).history
@@ -56,13 +69,13 @@ class Adapter:
 
     def implementation(self):
         names = (self.module, *self.helpers, *filter(None, [self.queue]))
-        return itl_plugins.Implementation(self.load, ("loops/run_review.py", *(f"loops/{self.loop}/runs/{name}.py" for name in names)))
+        return itl_plugins.Implementation(self.load, ("loops/run_review.py", *(f"{self.source}/{name}.py" for name in names)))
 
 
 ADAPTERS = {
     "java.run-review": Adapter("java-formal-verification", "java_runs", ("sweeps",),
                                ("proof-backlog-sweep-2", "proof-backlog-sweep-3"), queue="queue_reader"),
-    "pelican.run-review": Adapter("pelican-swarm-benchmark", "pelican_runs", (), ("cover-only", "cover-and-title")),
+    "pelican.run-review": Adapter(PELICAN, "pelican_runs", (), ("cover-only", "cover-and-title"), directory=PELICAN_RUNS),
 }
 
 
@@ -91,7 +104,7 @@ def saved_call(path):
 
 def replay(root, path):
     saved = saved_call(path)
-    selection = itl_plugins.replay(root, saved, implementations(), interface=INTERFACE,
+    selection = itl_plugins.replay(root, saved, implementations(), interface=INTERFACE, moved=MOVED,
                                    identify=lambda name: run_review.identity(root, name))
     text, seen = answer(root, selection, saved["request"])
     itl_plugins.require(seen == saved["inputs"] and itl_plugins.fingerprint(text) == saved["result"],
@@ -106,7 +119,7 @@ def compare(root, path, choice):
     before = saved.get("selection") if isinstance(saved, dict) else None
     if isinstance(before, dict):
         choice = dict(choice, **{key: choice[key] or before.get(key) for key in ("project", "workflow")})
-    selection, changed = itl_plugins.compare(itl_plugins.load(root), saved, implementations(), **choice,
+    selection, changed = itl_plugins.compare(itl_plugins.load(root), saved, implementations(), moved=MOVED, **choice,
                                              identify=lambda name: run_review.identity(root, name))
     text, _ = answer(root, selection, saved["request"])
     for row in changed:
@@ -137,7 +150,7 @@ def main(argv=None, root=ROOT):
                             "a saved call brings its own request")
         itl_plugins.require(not (any(choice.values()) and (args.inspect or args.replay)), "a replay takes no other choice of its own")
         if args.inspect:
-            found = itl_plugins.inspect(root, saved_call(args.inspect), implementations(), interface=INTERFACE,
+            found = itl_plugins.inspect(root, saved_call(args.inspect), implementations(), interface=INTERFACE, moved=MOVED,
                                         identify=lambda name: run_review.identity(root, name))
             print(json.dumps(found, indent=2, allow_nan=False))
             return int(not found["exact"])

@@ -55,44 +55,83 @@ class PluginReview(unittest.TestCase):
         self.assertIn("3 of 3 entries", self.through("--project", "pelican", "list")[0])
         self.assertIn("3 of 3 entries", self.through("--project", "pelican", "--set", "page_size=1", "list", "--all")[0])
 
-    def test_a_saved_selection_is_replayed_with_its_own_settings(self):
-        saved = self.through("--project", "pelican", "--set", "page_size=2", "--selection")[0]
-        report = json.loads(saved)
+    def saved_list(self):
+        # A standalone list imports only the two declared files and its host. Exclude unrelated test modules.
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name, "saved.json")
+        files = ["loops/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"]
+        with patch.object(host.itl_plugins, "loaded", return_value=files):
+            text, _, code = self.through("--project", "pelican", "--set", "page_size=2", "--record", "list")
+        self.assertEqual(code, 0)
+        path.write_text(text)
+        return path, json.loads(text)
+
+    def test_the_catalog_pins_the_reader_instead_of_its_forwarder(self):
+        _, call = self.saved_list()
+        report = json.loads(self.through("--project", "pelican", "--set", "page_size=2", "--selection")[0])
+        self.assertEqual(call["selection"], report)
+        self.assertEqual(call["code"], [])
         self.assertEqual(report["settings"]["page_size"]["source"], "invocation")
+        self.assertEqual(report["manifest"]["path"], "projects/pelican-swarm-benchmark/runs/component.toml")
         self.assertEqual([row["path"] for row in report["code"]],
-                         ["loops/run_review.py", "loops/pelican-swarm-benchmark/runs/pelican_runs.py"])
+                         ["loops/run_review.py", "projects/pelican-swarm-benchmark/runs/pelican_runs.py"])
         java = json.loads(self.through("--project", "java", "--selection")[0])
         self.assertEqual([Path(row["path"]).name for row in java["code"]], ["run_review.py", "java_runs.py", "sweeps.py", "queue_reader.py"])
-        call = self.through("--project", "pelican", "--set", "page_size=2", "--record", "list")[0]
-        self.assertEqual(json.loads(call)["selection"], report)
-        with TemporaryDirectory() as folder:
-            path = Path(folder, "saved.json")
-            path.write_text(call)
-            self.assertIn("2 of 3 entries", self.through("--replay", str(path))[0])
-            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
-                self.assertEqual([host.main([how, str(path)]) for how in ("--inspect", "--replay", "--compare")], [0, 0, 0])
-            self.assertEqual(json.loads(self.through("--inspect", str(path))[0])["gaps"], [])
-            self.assertIn("no other choice", self.through("--project", "java", "--replay", str(path))[1])
-            self.assertIn("brings its own request", self.through("--replay", str(path), "list")[1])
-            again, notes, _ = self.through("--set", "page_size=1", "--compare", str(path))
-            self.assertIn("1 of 3 entries", again)
-            self.assertEqual(notes, "Changed · setting page_size · 2 → 1\nAnswer · different from the recorded one\n")
-            self.assertIn("Answer · the same as", self.through("--set", "page_size=2", "--compare", str(path))[1])
-            path.write_text(saved)  # the choice alone explains, and proves no answer
+
+    def test_old_and_current_pins_use_the_saved_settings(self):
+        path, call = self.saved_list()
+        report = call["selection"]
+        for folder in ("projects", "loops"):
+            report["manifest"]["path"] = f"{folder}/pelican-swarm-benchmark/runs/component.toml"
+            report["code"][1]["path"] = f"{folder}/pelican-swarm-benchmark/runs/pelican_runs.py"
+            path.write_text(json.dumps(call))
+            found, _, code = self.through("--inspect", str(path))
+            self.assertEqual((code, json.loads(found)["gaps"]), (0, []))
+            text, _, code = self.through("--replay", str(path))
+            self.assertEqual(code, 0)
+            self.assertIn("2 of 3 entries", text)
+            self.assertEqual(self.through("--set", "page_size=2", "--compare", str(path))[::2], (text, 0))
+
+    def test_mapping_an_old_location_never_waives_its_digest(self):
+        path, call = self.saved_list()
+        report = call["selection"]
+        for pin in (report["manifest"], report["code"][1]):
+            original = pin.copy()
+            pin.update(path=pin["path"].replace("projects/", "loops/"), sha256="0" * 64)
+            path.write_text(json.dumps(call))
+            with patch.object(host.Adapter, "load", side_effect=AssertionError("loaded")):
+                found, _, code = self.through("--inspect", str(path))
+                self.assertEqual((code, json.loads(found)["gaps"][0]["name"]), (1, pin["path"]))
+                self.assertEqual(self.through("--replay", str(path))[::2], ("", 2))
+            pin.update(original)
+
+    def test_only_comparison_accepts_an_override(self):
+        path, _ = self.saved_list()
+        self.assertIn("no other choice", self.through("--project", "java", "--replay", str(path))[1])
+        self.assertIn("brings its own request", self.through("--replay", str(path), "list")[1])
+        again, notes, _ = self.through("--set", "page_size=1", "--compare", str(path))
+        self.assertIn("1 of 3 entries", again)
+        self.assertEqual(notes, "Changed · setting page_size · 2 → 1\nAnswer · different from the recorded one\n")
+        self.assertIn("Answer · the same as", self.through("--set", "page_size=2", "--compare", str(path))[1])
+
+    def test_replay_requires_a_call_and_its_matching_answer(self):
+        path, call = self.saved_list()
+        for saved, reason in ((call["selection"], "only the choice was saved"), (dict(call, result="0"), "gave another answer")):
+            path.write_text(json.dumps(saved))
             text, message, code = self.through("--replay", str(path))
             self.assertEqual((text, code), ("", 2))
-            self.assertIn("only the choice was saved", message)
-            for request in (["browse", str(Path(folder, "page.html"))], [], "list", [1]):
-                path.write_text(json.dumps(dict(json.loads(call), request=request)))
-                for how in ("--inspect", "--replay", "--compare"):
-                    text, message, code = self.through(how, str(path))
-                    self.assertEqual((text, code), ("", 2))
-                    self.assertIn("is not list, show or compare", message)
-            self.assertEqual([entry.name for entry in Path(folder).iterdir()], ["saved.json"])
-            path.write_text(json.dumps(dict(json.loads(call), result="0")))
-            text, message, code = self.through("--replay", str(path))
-            self.assertEqual((text, code), ("", 2))
-            self.assertIn("gave another answer", message)
+            self.assertIn(reason, message)
+
+    def test_saved_requests_cannot_write_or_replace_the_command(self):
+        path, call = self.saved_list()
+        for request in (["browse", str(path.with_name("page.html"))], [], "list", [1]):
+            path.write_text(json.dumps(dict(call, request=request)))
+            for how in ("--inspect", "--replay", "--compare"):
+                text, message, code = self.through(how, str(path))
+                self.assertEqual((text, code), ("", 2))
+                self.assertIn("is not list, show or compare", message)
+        self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_a_saved_comparison_of_java_runs_is_repeated_or_refused_before_its_adapter_loads(self):
         argv = ["compare", "proof-backlog-sweep-2", "proof-backlog-sweep-3", "--json"]

@@ -1,0 +1,29 @@
+{
+  "id": "pelican-review",
+  "behavior": "Can a saved comparison survive moving the Pelican adapter?",
+  "paths": ["factory/services/rehearse_review.py", "loops/plugin_review.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Require a complete scripted pair and all seven observations at their original locations.",
+      "rule": "factory/services/rehearse_review.py::complete_comparison",
+      "origin": "synthetic",
+      "tests": ["replay:pelican-review:made-up/cover"],
+      "expected": "Only the complete pair passes. Reject a partial or reversed comparison, a missing digest or relocated evidence."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The host pins the moved code, checks old pins before loading, and preserves the saved settings and read-only request.",
+      "tests": [
+        "loops/test_plugin_review.py::PluginReview.test_the_catalog_pins_the_reader_instead_of_its_forwarder",
+        "loops/test_plugin_review.py::PluginReview.test_old_and_current_pins_use_the_saved_settings",
+        "loops/test_plugin_review.py::PluginReview.test_mapping_an_old_location_never_waives_its_digest",
+        "loops/test_plugin_review.py::PluginReview.test_only_comparison_accepts_an_override",
+        "loops/test_plugin_review.py::PluginReview.test_replay_requires_a_call_and_its_matching_answer",
+        "loops/test_plugin_review.py::PluginReview.test_saved_requests_cannot_write_or_replace_the_command"
+      ],
+      "reason": "The replay checks the comparison envelope. It cannot exercise catalog binding, adapter loading or the command parser. Use the scripted covers with a standalone process import list.",
+      "alternative": "replay:pelican-review:made-up/cover"
+    }
+  ]
+}
