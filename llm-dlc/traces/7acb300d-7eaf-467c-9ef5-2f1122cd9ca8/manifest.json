@@ -13,28 +13,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-01T15:24:43Z",
-  "duration_seconds": 458051,
+  "ended": "2027-01-01T15:36:02Z",
+  "duration_seconds": 458730,
   "stats": {
     "turns": 5,
-    "api_calls": 1006,
-    "tool_calls": 1445,
-    "tool_errors": 91,
+    "api_calls": 1034,
+    "tool_calls": 1477,
+    "tool_errors": 100,
     "compactions": 9,
     "peak_context_tokens": 511660,
     "usage": {
-      "input_tokens": 9796174,
-      "output_tokens": 1723671,
-      "cache_read_input_tokens": 255139926,
+      "input_tokens": 9912348,
+      "output_tokens": 1757970,
+      "cache_read_input_tokens": 261830491,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 578,
-    "Read": 522,
-    "Edit": 157,
-    "Write": 80,
-    "update_steps": 58,
+    "Bash": 598,
+    "Read": 531,
+    "Edit": 158,
+    "Write": 81,
+    "update_steps": 59,
     "manage_task": 49,
     "schedule": 1
   },
@@ -105,6 +105,7 @@
     "~/.cache/in-the-loop/reports/lc-2-q141-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q205-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q208-L-C-2.md",
+    "~/.cache/in-the-loop/reports/lc-2-q261-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q261-plan-note.md"
   ],
   "context_windows": [
@@ -237,24 +238,24 @@
     {
       "index": 9,
       "started": "2027-01-01T15:12:15Z",
-      "ended": "2027-01-01T15:24:43Z",
+      "ended": "2027-01-01T15:36:02Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 234100,
-        "output_tokens": 40057,
-        "cache_read_input_tokens": 5018236,
+        "input_tokens": 350274,
+        "output_tokens": 74356,
+        "cache_read_input_tokens": 11708801,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194723
+      "peak_context_tokens": 284262
     }
   ],
   "log": {
-    "sha256": "15def9294d535091c177e51c031e2c70a8f226c37a4a91c39db2504598580d85",
-    "bytes": 11872289,
-    "lines": 2669,
+    "sha256": "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754",
+    "bytes": 12098099,
+    "lines": 2733,
     "gzip_bytes": null,
-    "cutId": "ae2e12bf77198630c31856592e2b63be02d2fef9246fc56f992b56dfff62f659",
+    "cutId": "6c54cc75bff0519c7c6f66fa6aa5e0e0642c5943d8e66c739122ca5a106a71dd",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -395,6 +396,14 @@
       "summary": "Hold Q261 Nextest job and update landed restructure rows",
       "body": "Add --hold to jobs/pipeline.py prioritize and enforce unconditional priority holds across scheduling, queue view, readiness resolution, open-job reporting, and queue keeping so held jobs never run (even with negative --min-priority or named selection) and held-only readiness keys stay suppressed (including under --again --source and unschedulable host states) without blocking shared active consumers or ordinary forced-source routes. Hold 20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315 in verification/priorities.json without resolving readiness 9bcd05af26df or altering either record. Update restructure.md on base 139b34d9bed8 to close T3 with the explicit real-release Nextest gap, mark all 17 verified landed rows Done (P2.1, P2.2, P4.0, T3, M1, M1.6, M3, N1, M2, C1.1, C1.3, B1.1, A1.1, A3.1, H1.1, H1.3.1, H1.3.3), update T4/C1.4 notes, and flip newly unblocked Waiting rows Ready (C1.2, B1.2, A1.2, H1.3.2). Verified on base 139b34d9bed8 with isolated quick-only run 2abb5ac3565842bbaff1eef3aef309f8 (341/341 quick Python targets, 280/280 saved replays, guides, retired names, Ruff lint, test register, deprecations, and sync.py scan); the slower suite has not run.",
       "log_sha256": "15def9294d535091c177e51c031e2c70a8f226c37a4a91c39db2504598580d85"
+    },
+    {
+      "change_id": "kyxklnzpwwxyrrzmukqopolxtltkuyuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge develop 10b682f74888 into Q261 candidate and update C1.2 rows",
+      "body": "Merge landed C1.2.1 (10b682f74888) with the Q261 priority-hold and restructure update (845266764705). Resolve the single conflict in restructure.md by keeping C1.2 Active, marking landed C1.2.1 Done (10b682f74888), marking newly unblocked C1.2.2 and C1.2.3 Ready, and retaining all Q261 updates to C1.1, C1.3, C1.4, T3, T4, and the other 17 landed rows. Verified across both parents with isolated quick-only Python run a3c2a8072503403292c544bb8cfa58cb (342/342 quick Python targets, 281/281 saved replays, guides, retired names, Ruff + Clippy lint, test register, deprecations, and sync.py scan); lib/tests/tiers.rs (changed only in landed parent 10b682f74888) and the slower suite did not run.",
+      "log_sha256": "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754"
     }
   ],
   "logs": {
@@ -539,6 +548,15 @@
       "lines": 2669,
       "gzip_bytes": null,
       "cutId": "ae2e12bf77198630c31856592e2b63be02d2fef9246fc56f992b56dfff62f659",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "db021beccf5713f41064b16a81aa93511b3fba20a506d1232c62a558f0a4b754": {
+      "url": null,
+      "bytes": 12098099,
+      "lines": 2733,
+      "gzip_bytes": null,
+      "cutId": "6c54cc75bff0519c7c6f66fa6aa5e0e0642c5943d8e66c739122ca5a106a71dd",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

@@ -129,11 +129,12 @@ def project(root, frozen, tests, aggregate, *, timings=None):
 
 def collect_raw(root, raw, attempt, tree, source, ci):
     """Use actual nextest attempts, including failures before success, and measured unittest cases."""
+    from run_evidence import engine_prefix
     rust, packages = {}, {}
     for t in ci.rust_tests(root):
         binary = t["binary"]
         name = "jvmcontract"
-        if binary.startswith("engine/"):
+        if engine_prefix(binary):
             crate = Path(binary).parents[1]
             if crate not in packages:
                 packages[crate] = tomllib.loads((root / crate / "Cargo.toml").read_text())["package"]["name"]

@@ -1,0 +1,44 @@
+{
+  "id": "esc-462a1f6ddf9243d5bd85b129f1beabe2",
+  "date": "2027-01-01",
+  "head": "58fbc46afcb74cb6f63deb339b125aae7a17d78f",
+  "firstFailure": "58fbc46afcb74cb6f63deb339b125aae7a17d78f",
+  "fix": "72b64f092288672011b898428c0fd8f8566fbbb6",
+  "owner": "Test inventory maintainers",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "c6f1c9fde1a4409585c3371650533dfd",
+  "detectingRun": "unknown",
+  "paths": [
+    "lib/tests/tiers.rs",
+    "lib/tools/test_engine_paths.py"
+  ],
+  "component": "Rust inventory cross-check",
+  "evidence": "lib/README.md#check-the-inventory",
+  "symptom": "After the disposable engine move, the native tier check saw none of the 230 engine sources. Its inventory still listed 473 Rust tests.",
+  "expected": "Both inventory readers discover the same engine sources at the only location with a manifest.",
+  "cause": "The independent Rust reader joined the old folder name directly.",
+  "invariant": "Moving an engine workspace must preserve the independent inventory check.",
+  "miss": "missing integration",
+  "whyMissed": "Comparing two Python discovery passes left the native reader untested.",
+  "lesson": "Compare the native and Python source rosters on the same disposable tree.",
+  "next": "Repeat the comparison at the actual C1.5 move.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/README.md#check-the-inventory",
+    "failure": "Run 1c4154f92efb4021a7301064bac23696 found no sources after the move.",
+    "fixed": "Run 050771a6be7c4a5f8a0e6cae75738700 matched both source lists and rejected duplicate manifests."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_engine_paths.py::EnginePaths.test_native_inventory_sees_the_same_sources_in_both_layouts",
+      "strategy": "tool",
+      "claim": "The native inventory selects the same relocated sources as the Python reader.",
+      "control": "Compare the old location first and reject two manifests at the end.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "lib/README.md#check-the-inventory"
+      }
+    }
+  ]
+}

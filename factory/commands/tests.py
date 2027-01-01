@@ -6,9 +6,11 @@ import time
 from pathlib import Path
 
 from ..areas import ROOT, Said, load, tool
+from ..base import layout
 from ..run import CHANGE, LINES, NO, START, WRONG, Answer, Refused, command
 
 RUNNER = "lib/tools/test_costs.py"
+RUST_TEST_ROOTS = ("lib/src/", "lib/tests/", *(place + "/" for place in layout.places("engine")))
 
 
 @command("test", group=True)
@@ -731,14 +733,14 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
 def can_hold_tests(file: str) -> bool:
     """Rust tests also live in source modules. The test register decides which ones actually have tests."""
     path = Path(file)
-    return path.match("test_*.py") or (path.suffix == ".rs" and path.as_posix().startswith(("lib/src/", "lib/tests/", "engine/")))
+    return path.match("test_*.py") or (path.suffix == ".rs" and path.as_posix().startswith(RUST_TEST_ROOTS))
 
 
 @command("test add", CHANGE, replaces=["test_costs.py estimate --reuse", "test_costs.py tag"])
 def add(*files: "FILE"):
     """Enter new, renamed or changed tests in the register, with their cost.
 
-    Give repository-relative paths to Python test files or Rust files containing tests in lib or engine.
+    Give repository-relative paths to Python test files or Rust files containing tests in lib, engine or core/engine.
     The estimate reuses analysis of unchanged files in the working tree. Only the named files get tagged."""
     if wrong := [f for f in files if not can_hold_tests(f)] or not files:
         raise Refused(f"not a test file: {', '.join(wrong)}" if files else "give the test files", WRONG)

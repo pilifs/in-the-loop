@@ -352,8 +352,13 @@ def planned(root, changed, inventory, reached, runs, replays):
         if link["kind"] == "replay":
             return "planned" if replays else "file not reached"
         # A Cargo workspace is one target here. Its --test names say which files it takes.
-        label = target if link["kind"] == "python" else "cargo test (engine)" if target.startswith("engine/") else "cargo test"
+        prefix = run_evidence.engine_prefix(target)
+        label = target if link["kind"] == "python" else "cargo test (engine)" if prefix else "cargo test"
         argv, env = commands.get(label, ((), {}))
+        if link["kind"] == "rust" and prefix and "--manifest-path" in argv:
+            at = argv.index("--manifest-path") + 1
+            if at == len(argv) or argv[at] != prefix + "Cargo.toml":
+                return "file not reached"
         only = [argv[i + 1] for i, word in enumerate(argv) if word == "--test"]
         if not argv or only and Path(target).stem not in only:
             return "file not reached"
