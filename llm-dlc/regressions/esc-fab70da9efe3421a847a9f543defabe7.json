@@ -1,0 +1,44 @@
+{
+  "id": "esc-fab70da9efe3421a847a9f543defabe7",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "firstFailure": "869e35504d75545e2c8acd8510df27ece5e2766e",
+  "originalRun": "4724ae849e894d6f99836777cc24c4b4",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_jsonl.py",
+    "core/engine/python/test_sessions.py"
+  ],
+  "symptom": "Rechecking an unchanged prefix after lowering the row limit bypassed the new limit.",
+  "evidence": "session-restructure.md#rechecking-resume-and-export",
+  "next": "Exercise a lowered limit with an unchanged input.",
+  "expected": "Apply the current row limit on every read including a resume with no complete additions.",
+  "invariant": "Apply the current row limit on every read including a resume with no complete additions.",
+  "cause": "The no-new-rows return preceded the row limit check.",
+  "miss": "missing scenario",
+  "whyMissed": "Prior tests exceeded the limit by appending a row.",
+  "lesson": "Exercise a lowered limit with an unchanged input.",
+  "strategy": "session-tools",
+  "fix": "f288bed679bfdab68939607af0e8ea67f33375bc",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_sessions.py::CatchUp.test_bounds_stop_even_on_a_tail_and_never_advance_an_earlier_read",
+      "strategy": "unit",
+      "claim": "Apply the current row limit on every read including a resume with no complete additions.",
+      "control": "A prefix at the current limit is valid.",
+      "reason": "Use small invented input and vary only the resume condition.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "session-restructure.md#rechecking-resume-and-export"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "session-restructure.md#rechecking-resume-and-export",
+    "failure": "Rechecking an unchanged prefix after lowering the row limit bypassed the new limit.",
+    "fixed": "Apply the current row limit on every read including a resume with no complete additions."
+  }
+}

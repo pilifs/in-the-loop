@@ -448,10 +448,12 @@ python3 jobs/pipeline.py run --workers 3 --cpus 6 --memory 6G --job-memory-max 4
   start in order of priority, then submission time; a job waiting for room is not overtaken.
 - **Priorities.** A job's own `priority` (`submit --priority`) is fixed when it is committed. To move a job later,
   when work turns out to wait on its result or it was superseded, use `prioritize ID... --priority N --reason TEXT`
-  (`--clear` drops the entry, no ids lists them). It writes `priorities.json`, which overrides the job's own priority
-  and is read at the same commit as the jobs, so commit it before running; `status` says when it is not committed,
-  and lists the pending jobs in the order they would start, with their priorities. `run --min-priority N` runs only
-  the jobs at N or above and leaves the rest pending.
+  (`--clear` drops the entry, no ids lists them). To hold a job so no runner starts it (even without `--min-priority`
+  or when named directly) and no readiness request is resolved for it alone, use `prioritize ID... --hold --reason TEXT`
+  (`--clear` or a later `--priority` without `--hold` releases it). It writes `priorities.json`, which overrides the
+  job's own priority and is read at the same commit as the jobs, so commit it before running; `status` says when it is
+  not committed, and lists the pending jobs in the order they would start, with their priorities. `run --min-priority N`
+  runs only the jobs at N or above and leaves the rest pending.
 - `max_timeout`, `stall_window`: the hard ceiling on any step, working or not, and how long a step past its timeout
   must be idle and silent to count as hung (see Estimates).
 - `job_memory_max`: no job's limit is above it. A bigger job is unschedulable here, and stays pending for a bigger runner.
@@ -542,3 +544,17 @@ directory. To run jobs elsewhere:
   `collect` does not overwrite them: it keeps them under `outputs/` and says to rerun the job on the newer commit.
 - The whole logs stay on the runner, in each attempt's `run/` folder, which nothing cleans up yet. The result says where.
 - Claims are local files. Two runners on different machines need disjoint jobs until there is a shared claim store.
+
+### Priority holds and superseded requesters
+
+`prioritize ID --hold --reason TEXT` sets `held: true` (alongside `priority: -1` for older runners) in
+`verification/priorities.json`. Held jobs are excluded from `scheduling.selected()` regardless of `--min-priority` or
+explicit job IDs, and `lifecycle_view` marks their readiness requests as answered (`unanswered: false`) and suppresses
+`sources.asked` even when a held job is `unschedulable` on the current host.
+
+Review on `82f5c8b06949516346ae2e2064ebcecc615a0004` found that `cmd_resolve` dropped `supersededBy` jobs before
+checking priority holds: when a sole priority-held requester had a queued replacement that did not need the key,
+`resolve KEY --again --source REV` treated the key as an ordinary non-held superseded request and proposed a resolver
+wanted only by the held job. `cmd_resolve` now checks whether every original requester in `wantedBy` is priority-held
+before filtering superseded entries: a held-only key is skipped even under `--again --source REV`, while a shared
+active unheld requester or an ordinary non-held superseded-only key continues to resolve.

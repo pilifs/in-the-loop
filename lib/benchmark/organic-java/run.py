@@ -44,7 +44,12 @@ INVENTORIES = {
                    "lib/Cargo.toml", "lib/Cargo.lock", "lib/tools", "verification/layout.py")},
 }
 INVENTORIES[3] = {**INVENTORIES[2], "files": (*INVENTORIES[2]["files"], "examples/tools/example_build.py")}
-CURRENT_INVENTORY = 3  # what a new baseline is pinned with
+# A new export needs the process accounting helper behind the old lib/tools import.
+ACCOUNTING = ("build/__init__.py", "build/checks/process_usage.py")
+INVENTORIES[4] = {**INVENTORIES[3],
+                  "files": (*INVENTORIES[3]["files"], "lib/tools/process_usage.py", *ACCOUNTING),
+                  "export": (*INVENTORIES[3]["export"], *ACCOUNTING)}
+CURRENT_INVENTORY = 4  # what a new baseline is pinned with
 
 
 def inventory_of(pin):

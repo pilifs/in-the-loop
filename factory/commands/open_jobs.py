@@ -27,6 +27,7 @@ REASON = {
     "format-handover": "waiting for the runner to switch versions",
     "job-format": "the runner cannot read the job format",
     "operator-rehearsal": "operator rehearsal hold",
+    "priority-hold": "held in the queue priorities",
     "runner-notice": "the local runner reported this decision",
     "remote-notice": "another workspace's runner reported this decision",
     "last-refusal": "the last runner refused the registered inputs",

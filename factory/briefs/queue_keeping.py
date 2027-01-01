@@ -519,8 +519,10 @@ def proposals(root, status, *, automatic=True, looked=None):
             if not request.get("unanswered"):
                 continue
             wanted = sorted(request.get("wantedBy") or [])
-            if wanted and all(i in rows and (rows[i].get("supersededBy") or
-                              job_batch.setup_permits.held(status.get("setupPermits"), rows[i])) for i in wanted):
+            if wanted and all(i in rows and (rows[i].get("supersededBy")
+                              or rows[i].get("priorityHeld")
+                              or (rows[i].get("heldFor") or {}).get("kind") == "priority-hold"
+                              or job_batch.setup_permits.held(status.get("setupPermits"), rows[i])) for i in wanted):
                 continue
             asks[request["key"]] = wanted
         if asks:

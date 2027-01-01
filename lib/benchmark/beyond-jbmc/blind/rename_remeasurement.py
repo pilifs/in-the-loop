@@ -7,7 +7,7 @@ import zipfile
 
 from calibration import input_pair
 from packets import BASE
-from run_operator import CODE, JDK, ROOT, launch, sha
+from run_operator import CODE, JDK, ROOT, guest as guest_path, launch, sha
 from scaffold_first import DEST, HERE, OUTPUT, compressed, encoded, read, registered, save, scratch
 
 
@@ -79,7 +79,7 @@ def locked_candidates(work, pair, checker, missing):
            "--setenv", "PATH", "/opt/jdk/bin:/usr/bin:/bin", "--setenv", "HOME", "/scratch",
            "--setenv", "TMPDIR", "/scratch", "--setenv", "LANG", "C.UTF-8", "--setenv", "TZ", "UTC", "--chdir", "/scratch"]
     for file in CODE:
-        cmd += ["--ro-bind", str(ROOT / file), "/tool/" + file]
+        cmd += ["--ro-bind", str(ROOT / file), guest_path(file)]
     cmd += ["--ro-bind", str(HERE / "repeat_locked.py"), guest, "/usr/bin/python3", "-B", guest]
     subprocess.run(cmd, check=True)
     return read(raw / "locked-report.json")
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     freeze = read(HERE.parent / "freeze.json")
     checker = Path(os.environ.get("JVMCONTRACT", ROOT / "lib/target/release/jvmcontract")).resolve()
-    if any(sha(ROOT / name) != freeze["operatorFiles"][name] for name in CODE) or sha(JDK / "bin/java") != freeze["jdkJavaSha256"]:
+    if any(sha(ROOT / name) != freeze["operatorFiles"].get(name) for name in CODE) or sha(JDK / "bin/java") != freeze["jdkJavaSha256"]:
         raise ValueError("operator or JDK differs from the freeze")
     policy = {**freeze, "checkerSha256": sha(checker)}
     for slot in args.slots:

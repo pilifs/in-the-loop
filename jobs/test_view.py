@@ -1861,5 +1861,144 @@ class ARunnersCode(View):
         self.assertEqual({row["id"]: row["state"] for row in view["jobs"]}[job], "queued")
 
 
+class PriorityHoldDecisions(unittest.TestCase):
+    # guards: esc-8fc2d2d0e92549399ce53c6307338abf
+    def test_priority_hold_lifecycle_and_superseded_resolve_decisions(self):
+        from types import SimpleNamespace
+        import pipeline as p
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        op = {"title": "Made-up release check"}
+        key = p.readiness.key(op)
+        op_file = root / p.readiness.FOLDER / f"{key}.json"
+        op_file.parent.mkdir(parents=True, exist_ok=True)
+        op_file.write_text(json.dumps(op))
+        config = {"runner": {"machine_name": "fixture", "state_dir": root / "state", "fetch_allow": []}}
+        facts = dict(
+            collected_index={}, recorded_on_heads={}, runner_pid=None, workspace_elsewhere=None,
+            runner_record={}, format_read={"level": 1, "handsOver": False}, drain_mark=None,
+            permits_now=None, originals=None, repo_store=None, validate=[], project_problems=[],
+            format_needed=(1, []), disk_view={}, job_format={"level": 1}, code_digest="fixture",
+            readiness_answer=lambda k: dict(state="waiting", why="mock"),
+            sources_not_allowed=[], load_config=config, submitted_by={"at": "2027-01-01T00:00:00Z"},
+            stamp_format=None, proposed_sources=[],
+        )
+        need_row = lambda i, rev="b" * 40: (dict(id=i, priority=1, needs=[dict(readiness=key)], purpose="maintenance"), f"{i}.json", rev)
+        rep_row = lambda target: (dict(id="replacement", supersedes=target, purpose="maintenance"), "replacement.json", "c" * 40)
+
+        def call_resolve(view, *, keys, again=False, source=None, dry_run=True):
+            args = SimpleNamespace(keys=keys, again=again, source=source, json=True, dry_run=dry_run)
+            buf = io.StringIO()
+            with mock.patch.object(p, "view_of", return_value=view), \
+                    mock.patch.object(p, "request_operation", return_value=op) as lookup, \
+                    contextlib.redirect_stdout(buf):
+                p.cmd_resolve(args)
+            return json.loads(buf.getvalue()), lookup.call_count
+
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(p, "ROOT", root))
+            for name, value in facts.items():
+                stack.enter_context(mock.patch.object(p, name, return_value=value))
+            stack.enter_context(mock.patch.object(p, "committed_jobs", return_value=[need_row("frozen"), need_row("free"), need_row("old_need")]))
+            stack.enter_context(mock.patch.object(p, "default_rev", return_value="b" * 40))
+            stack.enter_context(mock.patch.object(p, "resolve", side_effect=lambda r: r))
+            stack.enter_context(mock.patch.object(p, "show", side_effect=lambda r, path: (root / path).read_bytes()))
+            # Argument validation and persistence for prioritize --hold.
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                p.cmd_prioritize(SimpleNamespace(ids=["frozen"], hold=True, clear=False, priority=None, reason=None))
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                p.cmd_prioritize(SimpleNamespace(ids=["frozen"], hold=True, clear=True, priority=None, reason="bad"))
+            with contextlib.redirect_stdout(io.StringIO()):
+                p.cmd_prioritize(SimpleNamespace(ids=["frozen"], hold=True, clear=False, priority=None, reason="fixture hold"))
+            listed = io.StringIO()
+            with contextlib.redirect_stdout(listed):
+                p.cmd_prioritize(SimpleNamespace(ids=[], hold=False, clear=False, priority=None, reason=None))
+            self.assertIn("HELD  frozen  fixture hold", listed.getvalue())
+            # Sole held job (normal and oversized) suppresses unanswered, sources.asked, and all resolve routes.
+            for unsuitable in (False, True):
+                plan = dict(cpus=1, memoryEstimate=1, memoryLimit=1, durationEstimate=1, timeout=1,
+                            cannotRun=["too small"] if unsuitable else [])
+                with mock.patch.object(p, "queued_jobs", return_value=[need_row("frozen")]), \
+                        mock.patch.object(p, "plan", return_value=plan), \
+                        mock.patch.object(p, "sources_not_allowed", return_value=[{"url": "https://example.invalid", "for": "tool"}]):
+                    view = p.lifecycle_view(config, ["b" * 40])
+                row = next(j for j in view["jobs"] if j["id"] == "frozen")
+                self.assertEqual((row["state"], row.get("priorityHeld")), ("unschedulable" if unsuitable else "held", True))
+                self.assertEqual(view["sources"]["asked"], [])
+                self.assertIs(view["readiness"][0]["unanswered"], False)
+                if not unsuitable:
+                    self.assertEqual(row["heldFor"], {"kind": "priority-hold", "reason": "fixture hold"})
+                    self.assertIs(view["idle"], True)
+                    self.assertIn("[held]  frozen", "\n".join(p.legacy_rows(view)["pending"]))
+                    status_out = io.StringIO()
+                    with mock.patch.object(p, "view_of", return_value=view), contextlib.redirect_stdout(status_out):
+                        p.cmd_status(SimpleNamespace(json=False, all=False, ids=["frozen"]))
+                    self.assertIn("frozen  held  held in verification/priorities.json: fixture hold", status_out.getvalue())
+                auto_res, auto_calls = call_resolve(view, keys=[], again=False, source=None)
+                self.assertEqual((auto_res["written"], auto_res["skipped"], auto_calls), ([], [], 0))
+                for source in (None, "c" * 40):
+                    res, calls = call_resolve(view, keys=[key[:12]], again=True, source=source)
+                    self.assertEqual((res["written"], calls), ([], 0))
+                    self.assertIn("held in verification/priorities.json", res["skipped"][0]["why"])
+            # Held requester with a queued replacement stays suppressed under --again --source in normal and oversized hosts,
+            # while adding an active unheld consumer re-enables unanswered and resolution.
+            for shared in (False, True):
+                for unsuitable in (False, True):
+                    plan = dict(cpus=1, memoryEstimate=1, memoryLimit=1, durationEstimate=1, timeout=1,
+                                cannotRun=["too small"] if unsuitable else [])
+                    jobs_in = [need_row("frozen"), rep_row("frozen")] + ([need_row("free")] if shared else [])
+                    with mock.patch.object(p, "queued_jobs", return_value=jobs_in), mock.patch.object(p, "plan", return_value=plan):
+                        view = p.lifecycle_view(config, ["b" * 40])
+                    self.assertIs(view["readiness"][0]["unanswered"], shared)
+                    res, calls = call_resolve(view, keys=[key[:12]], again=True, source="c" * 40)
+                    if shared:
+                        self.assertEqual((len(res["written"]), calls), (1, 1))
+                    else:
+                        self.assertEqual((res["written"], calls), ([], 0))
+                        self.assertIn("held in verification/priorities.json", res["skipped"][0]["why"])
+            # Superseded-only positive control (unheld old_need) works under --again --source, and holding old_need stops it.
+            plan_ok = dict(cpus=1, memoryEstimate=1, memoryLimit=1, durationEstimate=1, timeout=1, cannotRun=[])
+            with mock.patch.object(p, "queued_jobs", return_value=[need_row("old_need"), rep_row("old_need")]), \
+                    mock.patch.object(p, "plan", return_value=plan_ok):
+                view_unheld = p.lifecycle_view(config, ["b" * 40])
+            no_src, no_src_calls = call_resolve(view_unheld, keys=[key[:12]], again=True, source=None)
+            self.assertEqual((no_src["written"], no_src_calls), ([], 0))
+            self.assertIn("no active consumer", no_src["skipped"][0]["why"])
+            with_src, with_src_calls = call_resolve(view_unheld, keys=[key[:12]], again=True, source="c" * 40)
+            self.assertEqual((len(with_src["written"]), with_src_calls), (1, 1))
+            with contextlib.redirect_stdout(io.StringIO()):
+                p.cmd_prioritize(SimpleNamespace(ids=["old_need"], hold=True, clear=False, priority=None, reason="hold old"))
+            with mock.patch.object(p, "queued_jobs", return_value=[need_row("old_need"), rep_row("old_need")]), \
+                    mock.patch.object(p, "plan", return_value=plan_ok):
+                view_held = p.lifecycle_view(config, ["b" * 40])
+            held_src, held_src_calls = call_resolve(view_held, keys=[key[:12]], again=True, source="c" * 40)
+            self.assertEqual((held_src["written"], held_src_calls), ([], 0))
+            self.assertIn("held in verification/priorities.json", held_src["skipped"][0]["why"])
+            # Clearing releases the hold cleanly.
+            with contextlib.redirect_stdout(io.StringIO()):
+                p.cmd_prioritize(SimpleNamespace(ids=["frozen"], hold=False, clear=True, priority=None, reason=None))
+            self.assertIsNone(p.scheduling.hold_of({"id": "frozen"}, p.load_priorities("b" * 40)))
+
+
+class PriorityHoldCli(View):
+    # guards: esc-a49275bcda38454496df1cf12db598ad
+    @cost("tool")
+    def test_priority_hold_cli_blocks_run_until_cleared(self):
+        repo = self.repo()
+        plain = repo.submit2("Plain maintenance job", "maintenance", "--run", "true")
+        repo.commit("plain job")
+        repo.pipeline("prioritize", plain, "--hold", "--reason", "dropped in cli test")
+        repo.commit("hold plain job")
+        pinned = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo.dir)
+        repo.pipeline("run", "--rev", "HEAD", "--min-priority", "-100")
+        named = repo.pipeline("run", "--rev", "HEAD", plain).stdout
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo.dir), pinned)
+        self.assertIn(f"{plain}: held: held in verification/priorities.json: dropped in cli test", named)
+        self.assertFalse((repo.dir / "verification/.state/results" / plain).exists())
+        repo.pipeline("prioritize", plain, "--clear")
+        repo.commit("release plain job")
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertTrue((repo.dir / "verification/.state/results" / plain / "result.json").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

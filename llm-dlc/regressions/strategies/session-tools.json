@@ -1,0 +1,132 @@
+{
+  "id": "session-tools",
+  "behavior": "Which native tool operations can we identify in ITL's hook report, and what did each source observe?",
+  "paths": ["core/engine/python/itl_sessions.py", "core/engine/python/itl_session_types.py", "core/engine/python/itl_jsonl.py",
+            "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
+            "factory/services/session_comparison.py", "factory/commands/sessions.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "A pending tool can gain its native result after a late newline without double counting.",
+      "rule": "core/engine/python/itl_jsonl.py::read_jsonl",
+      "origin": "synthetic",
+      "tests": ["replay:session-tools:made-up/resume"],
+      "expected": "Before the LF there is only the independently observed hook. The completed record reproduces the Codex example with exit 7. A repeated read and clean read agree."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Extend only a matching complete prefix. Reconsider the tail, start hints and late lineage evidence.",
+      "tests": [
+        "core/engine/python/test_sessions.py::CatchUp.test_every_byte_split_agrees_with_a_clean_read_including_utf8_and_crlf",
+        "core/engine/python/test_sessions.py::CatchUp.test_revisit_the_tail_and_decode_only_new_records",
+        "core/engine/python/test_sessions.py::CatchUp.test_late_fork_evidence_withholds_prior_and_subsequent_effects",
+        "core/engine/python/test_sessions.py::CatchUp.test_the_old_boundary_survives_rewrites_truncation_and_source_changes",
+        "core/engine/python/test_sessions.py::CatchUp.test_malformed_lines_keep_their_positions_without_disclosing_content",
+        "core/engine/python/test_sessions.py::CatchUp.test_bounds_stop_even_on_a_tail_and_never_advance_an_earlier_read"
+      ],
+      "reason": "Split both short examples at every byte and compare with the full sequence. Alter one input at a time and count JSON decodes. The caller must still authorize and stabilize the source.",
+      "alternative": "replay:session-tools:made-up/resume"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The export publishes a complete package under a vacant name. It reads both clients and matches hook IDs outside a project.",
+      "tests": [
+        "core/engine/cli/tests/adoption.rs::exported_session_readers_work_without_a_checkout_hooks_or_a_provider",
+        "core/engine/cli/tests/adoption.rs::an_interrupted_session_export_never_exposes_a_partial_package"
+      ],
+      "reason": "Checkout imports cannot detect an incomplete bundle or a collision. A returned error alone cannot demonstrate what remains after termination.",
+      "alternative": "replay:session-tools:made-up/resume",
+      "shrink": "Run the CLI in a fresh directory with a 64-byte file limit. Retry after an error and a signal. Give isolated Python an empty PATH and invented records."
+    },
+    {
+      "strategy": "replay",
+      "claim": "The aggregate preserves the failure and commits to the complete comparison behind the counters.",
+      "rule": "factory/services/session_comparison.py::summarize",
+      "origin": "synthetic",
+      "tests": ["replay:session-tools:made-up/capture"],
+      "expected": "One Codex effect matches the independent hook IDs. Only the cut records a failure. No exit code can be recovered from that flag."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use the actual redacted representation, preserve call identity and leave unavailable facts unknown.",
+      "tests": [
+        "factory/test_session_comparison.py::ProjectedEffects.test_the_actual_capture_normalizer_preserves_the_expected_identity",
+        "factory/test_session_comparison.py::ProjectedEffects.test_a_sealed_codex_effect_cannot_supply_a_missing_exit_or_invent_an_id"
+      ],
+      "reason": "Check both normalizers on invented provider rows and reject generated IDs. The saved example starts after normalization.",
+      "alternative": "replay:session-tools:made-up/capture"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Create a private reference once and detect changed results even at identical counts.",
+      "tests": [
+        "factory/test_session_comparison.py::LiveInputs.test_recheck_pins_both_inputs_and_keeps_no_content",
+        "factory/test_session_comparison.py::LiveInputs.test_a_changed_decision_cannot_pass_even_with_equal_totals",
+        "factory/test_session_comparison.py::LiveInputs.test_no_empty_success_or_overwriting_references"
+      ],
+      "reason": "Reference creation, reopening, permissions, immutable names and CLI exit codes require an actual file.",
+      "shrink": "Use a temporary directory, one small operation and stand-ins for Git, the sealed cut and ITL. No private captures in tests.",
+      "alternative": "replay:session-tools:made-up/capture"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed selection, missing evidence or new restriction cannot pass as unchanged.",
+      "tests": [
+        "factory/test_session_comparison.py::LiveInputs.test_wrong_cut_or_session_is_unavailable_without_echoing_private_errors",
+        "factory/test_session_comparison.py::LiveInputs.test_a_resume_disagreement_cannot_pass_or_create_a_reference",
+        "factory/test_session_comparison.py::LiveInputs.test_withdrawn_and_superseded_evidence_is_rechecked_before_and_after_use",
+        "factory/test_session_comparison.py::LiveInputs.test_ambiguous_traces_and_damaged_manifests_stop_before_restore"
+      ],
+      "reason": "Change a single input at a time including after the read. A recording alone cannot test the current custody decision.",
+      "alternative": "factory/test_session_comparison.py::LiveInputs.test_recheck_pins_both_inputs_and_keeps_no_content"
+    },
+    {
+      "strategy": "replay",
+      "claim": "Compare the two projections by event ID, preserving a command failure even when the hook gives no result.",
+      "rule": "core/engine/python/itl_sessions.py::compare",
+      "origin": "synthetic",
+      "tests": ["replay:session-tools:made-up/claude", "replay:session-tools:made-up/codex"],
+      "expected": "Disposable ITL hooks independently supplied the session and both event IDs. Claude's false is_error agrees with completion. Codex's null hook status cannot corroborate exit 7."
+    },
+    {
+      "strategy": "replay",
+      "claim": "A helper belongs outside the root comparison. A late result can still belong to the same named call.",
+      "rule": "core/engine/python/itl_sessions.py::compare",
+      "origin": "synthetic",
+      "tests": ["replay:session-tools:made-up/helper", "replay:session-tools:made-up/cancelled"],
+      "expected": "The marked Codex turn contributes one excluded tool and no unmatched root call. The Claude result and its hook both explicitly report interruption despite the different prompt positions."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Separate named operations, locate their evidence and withhold uncertain outcomes, copied history and private content.",
+      "tests": [
+        "factory/test_session_tools.py::NativeReaders.test_claude_pairs_parallel_calls_by_id_and_keeps_original_positions",
+        "factory/test_session_tools.py::NativeReaders.test_codex_counts_effects_without_turning_the_outer_exec_into_another_command",
+        "factory/test_session_tools.py::NativeReaders.test_a_fork_or_a_different_rollout_withholds_the_whole_prefix",
+        "factory/test_session_tools.py::NativeReaders.test_unknowns_do_not_turn_into_success",
+        "factory/test_session_tools.py::NativeReaders.test_private_values_and_unreadable_records_stay_out_of_both_views",
+        "factory/test_session_tools.py::NativeReaders.test_snapshot_checks_gap_shapes_and_source_order",
+        "factory/test_session_tools.py::NativeReaders.test_metadata_does_not_hide_unknown_records_or_unsupported_calls",
+        "factory/test_session_tools.py::NativeReaders.test_explicit_cancellation_is_distinct_from_an_exit_code"
+      ],
+      "reason": "Deliberately reverse parallel results, vary types, mix known and unknown metadata and add conflicting identity evidence late in the input. The replays lack these combinations.",
+      "alternative": "replay:session-tools:made-up/codex"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A different report, a missing end or a conflicting identity cannot supply agreement.",
+      "tests": [
+        "factory/test_session_tools.py::Comparison.test_missing_reports_and_capture_gaps_are_visible_even_without_calls",
+        "factory/test_session_tools.py::Comparison.test_declarations_do_not_match_and_different_ids_do_not_pair_by_order",
+        "factory/test_session_tools.py::Comparison.test_both_hook_ends_must_agree_even_if_one_alone_would_match",
+        "factory/test_session_tools.py::Comparison.test_disagreements_and_duplicate_identities_never_give_two_successes",
+        "factory/test_session_tools.py::Comparison.test_unrelated_or_malformed_reports_are_refused_without_repeating_values",
+        "factory/test_session_tools.py::Comparison.test_flagged_helper_cannot_match_a_root_tool",
+        "factory/test_session_tools.py::Comparison.test_a_late_result_keeps_both_turns_and_checks_the_outcome",
+        "factory/test_session_tools.py::Comparison.test_intercepted_patch_does_not_turn_into_a_confirmed_command"
+      ],
+      "reason": "Alter one field of the known hook comparison and check that an incomplete or inconsistent answer is distinguishable from a match. This assumes an independently selected journal head.",
+      "alternative": "replay:session-tools:made-up/claude"
+    }
+  ]
+}

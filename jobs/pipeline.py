@@ -1517,7 +1517,9 @@ def load_priorities(rev=None, *, strict=False):
             raise
         print(f"warn  {PRIORITIES}: not JSON{f' at {rev[:12]}' if rev else ''}: {e}", file=sys.stderr)
         return {}
-    return {k: v for k, v in (document.get("jobs") or {}).items() if isinstance(v, dict) and isinstance(v.get("priority"), int)}
+    return {k: v for k, v in (document.get("jobs") or {}).items()
+            if isinstance(v, dict) and ((isinstance(v.get("priority"), int) and not isinstance(v.get("priority"), bool))
+                                        or v.get("held") is True)}
 # Schemas
 
 
@@ -2454,7 +2456,8 @@ class Runner:
         """Publish what this runner decided about each job it has not started (STATE/scheduling.json), for the
         views: a state and a reason, as only a runner at work knows them (no room, a priority it was told to
         leave). Written when it changes; gone when the runner ends."""
-        document = {"pid": os.getpid(), "jobs": {**{i: {"state": "deferred", "why": why} for i, why in getattr(self, "held", {}).items()},
+        document = {"pid": os.getpid(), "jobs": {**{i: {"state": "held" if str(why).startswith("held in verification/priorities.json:") else "deferred", "why": why}
+                                                    for i, why in getattr(self, "held", {}).items()},
                                                  **decisions}}
         if observed := self.early_observations(document["jobs"]):
             document["earlySetup"] = observed
@@ -4135,6 +4138,7 @@ def cmd_resolve(args):
     and a resolution job committed without it runs on a tree that has no operation to resolve (it did, 2026-11-29:
     `FileNotFoundError` in its first step)."""
     view, config = view_of(args), load_config(args)
+    priorities = load_priorities(view["snapshot"]["revision"]) if (view.get("snapshot") or {}).get("revision") else {}
     keeper = getattr(args, "keeper", None)
     if keeper:
         if (args.again or not args.keys or getattr(args, "source", None)
@@ -4166,8 +4170,11 @@ def cmd_resolve(args):
         # The job that asks may have been committed in another workspace, and its operation with it: it is then read
         # at that job's commit (a row's `source`) or at the queue's head, and written here, so that the commit which
         # admits the resolution job carries what it resolves.
-        consumers = [j for j in reversed(view["jobs"]) if j["id"] in request["wantedBy"]
-                     and not j.get("supersededBy") and j["state"] != "superseded"]
+        requesters = [j for j in reversed(view["jobs"]) if j["id"] in request["wantedBy"]]
+        is_held = lambda j: bool(scheduling.hold_of(j, priorities) or j.get("priorityHeld")
+                                 or (j.get("heldFor") or {}).get("kind") == "priority-hold")
+        all_consumers = [j for j in requesters if not j.get("supersededBy") and j["state"] != "superseded"]
+        consumers = [j for j in all_consumers if not is_held(j)]
         # The resolution belongs to the first eligible requester. Preserve the
         # existing order when none of them is an early setup.
         marked = any(setup_permits.tagged(j) for j in consumers)
@@ -4179,8 +4186,10 @@ def cmd_resolve(args):
         forced = getattr(args, "source", None)
         asking = [resolve(forced)] if forced else list(dict.fromkeys(
             j["source"] for j in consumers if isinstance(j.get("source"), str)))
-        if not consumers and not forced:
-            skipped.append({"key": key, "why": "no active consumer requests this operation"})
+        held_only = not consumers and (bool(all_consumers) or (bool(requesters) and all(is_held(j) for j in requesters)))
+        if not consumers and (not forced or held_only):
+            skipped.append({"key": key, "why": "all consumers are held in verification/priorities.json" if held_only
+                            else "no active consumer requests this operation"})
             continue
         # Whoever admits the job commits this file with it, so another operation in it is not passed over here.
         if here not in (None, key):
@@ -4875,6 +4884,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                "submitted": job.get("submitted") or {}, "supersedes": job.get("supersedes"),
                "supersededBy": sorted(known.superseders.get(job_id, [])), "source": source, "state": None, "why": None,
                "priority": scheduling.priority_of(job, priorities), "priorityReason": (priorities.get(job_id) or {}).get("reason"),
+               **({"priorityHeld": True} if scheduling.hold_of(job, priorities) else {}),
                "needs": [], "plan": None, "claim": None, "attempts": [], "result": None,
                **({"resultInputs": job["resultInputs"]} if job.get("resultInputs") else {})}
         if job_id in timed:
@@ -4949,8 +4959,13 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
             reason_code = "staging-unreadable"
             row.update(state="held", why=staging_reason(staging_holds[job_id]), stagingWorkspace=staging_holds[job_id])
         elif brief_source.requested(job) and not source:
-            row.update(state="invalid" if brief_source.problem(job) else "waiting", why=brief_source.waiting(job))
-            reason_code = "invalid-brief" if row["state"] == "invalid" else "brief-wait"
+            if not brief_source.problem(job) and (priority_hold := scheduling.hold_of(job, priorities)):
+                reason_code = "priority-hold"
+                row.update(state="held", why=f"held in verification/priorities.json: {priority_hold}",
+                           heldFor={"kind": "priority-hold", "reason": priority_hold})
+            else:
+                row.update(state="invalid" if brief_source.problem(job) else "waiting", why=brief_source.waiting(job))
+                reason_code = "invalid-brief" if row["state"] == "invalid" else "brief-wait"
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -4975,7 +4990,11 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
             # A runner that published a decision about the job read it, whatever a record says of its level: only
             # its own refusal (`invalid`) or its own `held` leaves the question of the format open.
             read_it = verdict == "queued" and any(said and said.get("state") not in ("invalid", "held") for said in (decided.get(job_id), decided_away.get(job_id)))
-            if verdict in ("queued", "waiting") and needed > reads["level"] and not read_it:
+            if verdict in ("queued", "waiting", "blocked") and (priority_hold := scheduling.hold_of(job, priorities)):
+                reason_code = "priority-hold"
+                verdict, why = "held", f"held in verification/priorities.json: {priority_hold}"
+                row["heldFor"] = {"kind": "priority-hold", "reason": priority_hold}
+            elif verdict in ("queued", "waiting") and needed > reads["level"] and not read_it:
                 fields = list(dict.fromkeys([*fields, *readiness_features(job), *requested_readers(job)]))
                 names = f"it needs job format level {needed}" + (f" ({', '.join(fields)})" if fields else "") + f", and {reads['of']} reads level {reads['level']}"
                 if reads["handsOver"] and needed <= reads["landedLevel"]:
@@ -5064,6 +5083,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
         rows.append({"id": job_id, "title": title, "path": path.relative_to(ROOT).as_posix() if path else None, "state": "uncommitted",
                      "why": "its file is in the working copy and in no commit of the queue: commit it to queue it", "attempts": [], "result": None})
     # The readiness requests: each key some job that has not started asks for, with who asks and who resolves it.
+    by_id = {row["id"]: row for row in rows}
+    active_requester = lambda job_id: not scheduling.hold_of({"id": job_id}, priorities) and by_id.get(job_id, {}).get("state") != "superseded"
     requests = {}
     for row in rows:
         for need in row.get("needs") or []:
@@ -5074,14 +5095,15 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                 entry["wantedBy"].append(row["id"])
     for entry in requests.values():
         # Unanswered: nothing is ready, nothing is on its way, and nothing has failed. Someone has to admit a resolution.
-        entry["unanswered"] = entry["state"] == "waiting" and not entry["resolvers"]
+        entry["unanswered"] = entry["state"] == "waiting" and not entry["resolvers"] and any(active_requester(i) for i in entry["wantedBy"])
     # A request whose operation asks for a source this machine has not been allowed to fetch from: no resolution is
     # admitted for it, and the jobs that wait say what is asked for. Allowing a source is a person's (`sources`).
     asked, commit_of = {}, {row["id"]: row.get("source") for row in rows}       # a row's source: the commit its job was written at
     for entry in requests.values():
-        if entry["state"] == "satisfied":
+        active = [i for i in entry["wantedBy"] if active_requester(i)]
+        if entry["state"] == "satisfied" or not active:
             continue
-        operation = request_operation(entry["key"], [*(commit_of.get(i) for i in entry["wantedBy"]), *revs])
+        operation = request_operation(entry["key"], [*(commit_of.get(i) for i in active), *revs])
         lacking = sources_not_allowed(config, entry["key"], operation)
         if not lacking:
             continue
@@ -5089,7 +5111,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
         for ask in lacking:
             row = asked.setdefault(ask["url"], {"url": ask["url"], "for": ask["for"], "readiness": [], "wantedBy": []})
             row["readiness"].append({"key": entry["key"], "title": (operation or {}).get("title")})
-            row["wantedBy"] += [i for i in entry["wantedBy"] if i not in row["wantedBy"]]
+            row["wantedBy"] += [i for i in active if i not in row["wantedBy"]]
     for row in rows:
         for need in row.get("needs") or []:
             entry = requests.get(need.get("readiness")) or {}
@@ -5101,7 +5123,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                               "`python3 jobs/pipeline.py sources` lists what is asked for, and no resolution is admitted until then")
     # A job that waits for one that cannot start here is not going to start either: it is blocked, and its reason
     # goes back to the first cause. Until nothing changes, for a chain of them.
-    by_id, changed = {row["id"]: row for row in rows}, True
+    changed = True
     while changed:
         changed = False
         for row in rows:
@@ -5332,7 +5354,8 @@ def legacy_rows(view, *, as_json=False):
                    "blocked": "; cannot run here: blocked: ", "waiting": "; waiting: ", "deferred": "; deferred: ", "held": "; held: ",
                    "queued": "; " if job.get("why") else None}.get(state)
             level, why = job.get("priority"), job.get("priorityReason")
-            mark = f"[priority {level}{': ' + why if why else ''}]  " if level else ""
+            mark = "[held]  " if (job.get("heldFor") or {}).get("kind") == "priority-hold" else (
+                f"[priority {level}{': ' + why if why else ''}]  " if level else "")
             asked = (f"  ({p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, ~{fmt_seconds(p['durationEstimate'])}"
                      f" at {(job.get('source') or '?')[:12]})") if p else ""
             # The original JSON response embeds these lines as strings. Only human output changes wording.
@@ -5686,15 +5709,18 @@ def cmd_view(args):
 
 
 def cmd_prioritize(args):
-    """Set, clear or list the queue's priorities in verification/priorities.json (committed, read by the runner at
-    the same commit as the jobs). A priority set here overrides the job's own."""
+    """Set, hold, clear or list the queue's priorities in verification/priorities.json (committed, read by the runner at
+    the same commit as the jobs). A priority or hold set here overrides the job's own."""
     path = ROOT / PRIORITIES
     document = json.loads(path.read_text()) if path.exists() else {}
     jobs = document.setdefault("jobs", {})
     if not args.ids:
-        for job_id, entry in sorted(jobs.items(), key=lambda kv: (-kv[1]["priority"], kv[0])):
-            print(f"{entry['priority']:>4}  {job_id}  {entry.get('reason', '')}")
+        for job_id, entry in sorted(jobs.items(), key=lambda kv: (kv[1].get("held") is True, -kv[1].get("priority", 0), kv[0])):
+            mark = "HELD" if entry.get("held") is True else f"{entry['priority']:>4}"
+            print(f"{mark}  {job_id}  {entry.get('reason', '')}")
         return 0
+    if args.clear and (getattr(args, "hold", False) or args.priority is not None):
+        sys.exit("use either --clear or --priority/--hold")
     known = {j.get("id") for j, _, _ in committed_jobs(default_rev(), lambda _: False)} | set(layout.jobs(ROOT))
     unknown = [i for i in args.ids if i not in known]
     if unknown and not args.clear:
@@ -5702,15 +5728,20 @@ def cmd_prioritize(args):
     for job_id in args.ids:
         if args.clear:
             jobs.pop(job_id, None)
+        elif getattr(args, "hold", False):
+            if not args.reason:
+                sys.exit("give --reason TEXT with --hold")
+            jobs[job_id] = {"priority": -1 if args.priority is None else args.priority, "held": True, "reason": args.reason, "at": iso(now())}
         else:
             if args.priority is None or not args.reason:
-                sys.exit("give --priority N and --reason TEXT, or --clear")
+                sys.exit("give --priority N and --reason TEXT, --hold and --reason TEXT, or --clear")
             jobs[job_id] = {"priority": args.priority, "reason": args.reason, "at": iso(now())}
     document["jobs"] = dict(sorted(jobs.items()))
     write_json(path, {"description": "The verification queue's priorities, by job id; higher runs first, and a "
                       "priority here overrides the job's own. Set with: python3 jobs/pipeline.py prioritize",
                       "jobs": document["jobs"]})
-    print(f"{'cleared' if args.clear else 'set'} {len(args.ids)} job(s) in {PRIORITIES}; commit it so the runner sees it")
+    action = "cleared" if args.clear else "held" if getattr(args, "hold", False) else "set"
+    print(f"{action} {len(args.ids)} job(s) in {PRIORITIES}; commit it so the runner sees it")
     return 0
 
 
@@ -7583,10 +7614,11 @@ def main(argv=None):
     p.add_argument("ids", nargs="*", help="only these jobs")
     p.set_defaults(func=cmd_run)
 
-    p = sub.add_parser("prioritize", help="move jobs up or down the queue (verification/priorities.json); no ids lists it")
+    p = sub.add_parser("prioritize", help="move jobs up or down the queue or hold them (verification/priorities.json); no ids lists it")
     p.add_argument("ids", nargs="*")
     p.add_argument("--priority", type=int, help="higher runs first; the default for every job is 0")
-    p.add_argument("--reason", help="why: what waits on these jobs, or why they can wait")
+    p.add_argument("--hold", action="store_true", help="hold these jobs so no runner starts them and no readiness is resolved; requires --reason")
+    p.add_argument("--reason", help="why: what waits on these jobs, or why they are held or can wait")
     p.add_argument("--clear", action="store_true", help="drop these jobs' entries, back to their own priority")
     p.set_defaults(func=cmd_prioritize)
 

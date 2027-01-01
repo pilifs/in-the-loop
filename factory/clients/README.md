@@ -102,7 +102,8 @@ print(itl_turns.describe(home.history(session)))  # every attempt, and each toke
 A missing file never proves that a turn wasn't sent, because it can be lost. So once the launcher has marked a turn, it is
 never called `unsent`. A client that could not be started therefore holds its session too, as `damaged`.
 
-An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. The launcher
+An offline worker that was cut off with its turn stays `uncertain`, because nobody else can say what it did. That also happens
+if OpenCode's worker misses its stop, in about 1 of 100 late stops (VF-NEW-lost-stop-of-an-offline-worker). The launcher
 of Codex and Antigravity notes a client's process just after it starts it. If it dies between the two, `recover` and the
 launcher's own `reconcile` both refuse, since that client may be running. [A person settles
 it](#when-nobody-knows-if-a-client-runs), and `settle` then finds the turn `missed`.
@@ -165,6 +166,15 @@ the same name.
 - **Not recorded:** a compaction of Codex between two turns. Its tokens are in the next count of the conversation.
 
 [`turn_recording.py`](turn_recording.py) does this, and [its tests](../test_turn_recording.py) use made-up clients and a made-up journal.
+
+## Compare session tools offline
+
+Use [Core's Claude and Codex readers](../../core/engine/python/sessions.md) on supplied root records.
+[`session_tools`](session_tools.py) keeps both import names and reads Factory's normalized Codex cuts.
+Pass the snapshot and a saved ITL tool report to [`compare`](../../core/engine/python/itl_sessions.py).
+The [worked example](../../session-restructure.md#try-the-first-comparison) shows a failed command
+whose hook saw only that it ended. [Scope and gaps](../../session-restructure.md#what-the-comparison-proves)
+explain when the readers withhold results. No launcher or live capture uses this comparison.
 
 ## After a killed host or a damaged binding
 

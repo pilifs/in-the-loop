@@ -50,6 +50,40 @@ A new test checks that a turn whose client was never noted records nothing while
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Mark a compaction of Codex like a turn
+
+change `lrlwsunmnqnl` · [log `cc88da1fa1cf`](https://terminalvalue.net/raw-traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/cc88da1fa1cf755857ce7eb11cb1dfb0566fce2bfb8c2f3a24fa3cfe1fdcd2bd.jsonl.gz)
+
+compact started the app server on a bound conversation and left no mark. A turn could start beside it, and after a killed launcher nobody saw whether the server still worked.
+
+The binding now names the launcher and the server from just before the start until the server has ended, and the compaction's own file. A turn, another compaction and reconcile refuse in the meantime, by the rules of an open turn. If the end was missed, the last turn keeps its own end. A compaction that is stopped with SIGTERM now ends its server and its mark before it exits with 143.
+
+Found by reading the code. Three killed launchers in the rehearsal and a stopped one in the tests show it with the stand-in. Row P4.5 is new: two commands that start in the same moment can both pass the check.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Let every launcher ask the one rule for model and effort
+
+change `lnyltyptowvm` · [log `0bb6c03dbebf`](https://terminalvalue.net/raw-traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/0bb6c03dbebf2937287e16b5b43c62e9e88a17f84c7c1a54b37a6ea5a85b115a.jsonl.gz)
+
+agent_client.py, agy_client.py and managed_worker.py each had a copy of the rule that says which model and effort a client runs. They now ask harness_rule.decide, as the plugin catalog does. The tables stay where the operator edits them, and harness_policy.py gives them to the rule without loading the catalog. Each launcher keeps its own words for a refusal.
+
+The launcher before this change and the new one gave the same 10,612 answers, with the words of each refusal and the command line of each client, also for missing values. A new saved case keeps 180 of them, confirmed by the old launcher.
+
+Nine test files pass in quick run 2ff0b3aff2a14582ad514680f7c50ee8. One rehearsal of the offline worker goes wrong in 2 of 100 tries under load, before this change as well.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Keep the effort cap for a model name with a line break
+
+change `sovvmqxnxmsk` · [log `8ecc943ce6de`](https://terminalvalue.net/raw-traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/8ecc943ce6de39ed653cdda24b81fd4578d716c9851ec0ae3f51d99e89a69026.jsonl.gz)
+
+in-r found one request that changed when the launchers began to ask the shared rule. For an Antigravity model with an effort in its name and one line break after it, the launcher passed the effort on uncapped. Its old pattern ignored that line break, and the rule takes it for a part of the name.
+
+The Antigravity client now gives the rule the name without the line break. The rule stays as it is, so kept decisions can still be worked out again. The launcher from before and the new one agree on 47,375 requests, now also with line breaks, spaces and efforts after the names. Five test files pass in quick run c6e48c11e75947698738d41a8326142c.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Say how bundled rounds change over and land
 
 change `sqrtpkxlnolp` · [log `3fc6aaa81c70`](https://terminalvalue.net/raw-traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/3fc6aaa81c70847a0520f16b8530d6d8d35ab88c30bf389889ee5a022b8a14cd.jsonl.gz)
