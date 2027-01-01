@@ -620,7 +620,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2027-01-01 18:12 UTC | [a2deb5ad-82a1-469d-8a93-acd245147166](traces/a2deb5ad-82a1-469d-8a93-acd245147166/summary.md) | 1 | 1 | open |
 | 2027-01-01 17:41 UTC | [01a2d256-1dfe-7443-a8a5-6f099f298f9b](traces/01a2d256-1dfe-7443-a8a5-6f099f298f9b/summary.md) | 4 | 8 | open |
 | 2027-01-01 17:31 UTC | [01a2d249-186c-7130-93f2-4ddf1ad90395](traces/01a2d249-186c-7130-93f2-4ddf1ad90395/summary.md) | 6 | 6 | open |
-| 2027-01-01 16:14 UTC | [Agent_client launcher kill gap](traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/summary.md) | 19 | 18 | open |
+| 2027-01-01 16:14 UTC | [Agent_client launcher kill gap](traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/summary.md) | 21 | 19 | open |
 | 2027-01-01 15:32 UTC | [205d2f91-8fe0-47b7-8d6a-22d5b4043858](traces/205d2f91-8fe0-47b7-8d6a-22d5b4043858/summary.md) | 3 | 5 | open |
 | 2026-12-31 21:33 UTC | [06025ab5-2625-4da2-b4ca-02c2b6ca54b9](traces/06025ab5-2625-4da2-b4ca-02c2b6ca54b9/summary.md) | 3 | 2 | open |
 | 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 16 | 14 | open |
@@ -722,7 +722,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-22 01:15 UTC | [48fe74fc-51da-4bb8-ad49-791394cfdd40](traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 5 | 3 | open |
 | 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 50 | 87 | open |
 | 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 170 | 194 | open |
-| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 166 | 289 | open |
+| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 172 | 293 | open |
 | 2026-12-21 18:15 UTC | [01a299d0-80c4-7242-85d3-e73c0f342578](traces/01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 5 | 32 | open |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 1 | 6 | open |
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 29 | 28 | open |
