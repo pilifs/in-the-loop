@@ -408,7 +408,7 @@ What a job's output replaced is in the job's own result, under `collected.before
 
 ## Interface and dependencies
 
-Factory owns [the command table](run.py). Give a command name and the inputs in its help.
+Factory owns [the command table](../build/commands/run.py). Give a command name and the inputs in its help.
 Use `python3 factory change explain build/libs/headings.py` for the area's rules, or see [the command tests](test_run.py).
 Python's standard library reads the declarations. Answers are text or `--json` with an exit code.
 Check the command's kind and help before acting. Factory keeps [a record of the call](calls.py).
@@ -441,6 +441,11 @@ This describes the working files. Keep using `change explain PATH` for restricti
 `change callers PATH` for observed uses and gaps. A name or an example in a guide grants no access.
 
 ## Add a command
+
+The [runner](../build/commands/run.py), [loader](../build/commands/areas.py),
+[words](../build/commands/words.py) and [call recorder](../build/commands/calls.py) live in
+`build.commands`. The old imports in `factory` share those modules. Loading the package alone
+registers no command, so the standalone dispatcher can select its own adapters.
 
 A command is a function in `commands/`. Its name, its first line of text and its parameters are the help.
 

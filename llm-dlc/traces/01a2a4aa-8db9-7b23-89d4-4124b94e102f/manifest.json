@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T20:05:19.376Z",
-  "duration_seconds": 774863,
+  "ended": "2027-01-01T20:07:23.516Z",
+  "duration_seconds": 774987,
   "stats": {
     "turns": 96,
-    "api_calls": 7628,
-    "tool_calls": 14495,
+    "api_calls": 7643,
+    "tool_calls": 14529,
     "tool_errors": 194,
     "compactions": 17,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 11359417,
-      "output_tokens": 2249068,
-      "cache_read_input_tokens": 2145734375,
+      "input_tokens": 11367257,
+      "output_tokens": 2252107,
+      "cache_read_input_tokens": 2150114178,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 6867,
-    "Bash": 6789,
+    "exec": 6880,
+    "Bash": 6808,
     "apply_patch": 457,
     "followup_task": 120,
     "send_message": 105,
-    "wait": 70,
+    "wait": 72,
     "spawn_agent": 53,
     "list_agents": 11,
     "send_message_to_user_async": 10,
@@ -627,24 +627,24 @@
     {
       "index": 17,
       "started": "2027-01-01T18:13:39.800Z",
-      "ended": "2027-01-01T20:05:19.376Z",
+      "ended": "2027-01-01T20:07:23.516Z",
       "turns": 0,
-      "api_calls": 370,
+      "api_calls": 385,
       "usage": {
-        "input_tokens": 286791,
-        "output_tokens": 64031,
-        "cache_read_input_tokens": 62883671,
+        "input_tokens": 294631,
+        "output_tokens": 67070,
+        "cache_read_input_tokens": 67263474,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 288626
+      "peak_context_tokens": 296344
     }
   ],
   "log": {
-    "sha256": "057ec9fa5b26f74cec951e7a64da2bd79b790966162d9533389a990169784063",
-    "bytes": 74091298,
-    "lines": 60076,
+    "sha256": "d7f4a88015d5b98c08f668c79f8a0d1b23f7869949015d0a234ea8d751306167",
+    "bytes": 74183639,
+    "lines": 60183,
     "gzip_bytes": null,
-    "cutId": "073976546e4188028a2be2039d73829091fb6d1a6280b8e333fc9443e7f335af",
+    "cutId": "08e879233d722ccbcd938ea0fdff801a316fcda0c08d769f2ce7f1150432ea0a",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2121,6 +2121,14 @@
       "summary": "Include the build initializer in the Pairs launcher fixture",
       "body": "The fixture uses the real factory initializer in a temporary repository. Include the source defining ROOT too, so importing the landed files works without access to the surrounding checkout. The launcher itself is unchanged.\n\nThe isolated import failed without build and succeeded with the copied file. Two focused cases and all 42 selected quick tests passed. All 294 saved cases matched. Three launch scenarios were filtered, including both affected guards.",
       "log_sha256": "057ec9fa5b26f74cec951e7a64da2bd79b790966162d9533389a990169784063"
+    },
+    {
+      "change_id": "kruomzwkxwmsquwkqkmpoxlxrzlzqnwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move command support to build/commands with shared module identity",
+      "body": "Keep registration in the existing adapters. The command runner, loader, wording and call recorder now have one implementation each. Carry the forwards and their targets into small checkouts. Record the admitted copies of the previous moves in the regression register.\n\nThe trial preserved 135 command descriptions and one call record in both import orders. Fourteen focused quick cases passed and four were filtered. Ruff and guide links passed. The full quick-only preview belongs at the end of the delivery.",
+      "log_sha256": "d7f4a88015d5b98c08f668c79f8a0d1b23f7869949015d0a234ea8d751306167"
     }
   ],
   "logs": {
@@ -3651,6 +3659,15 @@
       "lines": 60076,
       "gzip_bytes": null,
       "cutId": "073976546e4188028a2be2039d73829091fb6d1a6280b8e333fc9443e7f335af",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "d7f4a88015d5b98c08f668c79f8a0d1b23f7869949015d0a234ea8d751306167": {
+      "url": null,
+      "bytes": 74183639,
+      "lines": 60183,
+      "gzip_bytes": null,
+      "cutId": "08e879233d722ccbcd938ea0fdff801a316fcda0c08d769f2ce7f1150432ea0a",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
