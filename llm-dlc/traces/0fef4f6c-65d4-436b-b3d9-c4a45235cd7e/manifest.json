@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T15:35:27.560Z",
-  "duration_seconds": 805121,
+  "ended": "2027-01-01T15:41:32.063Z",
+  "duration_seconds": 805486,
   "stats": {
-    "turns": 146,
-    "api_calls": 2820,
-    "tool_calls": 3656,
+    "turns": 148,
+    "api_calls": 2836,
+    "tool_calls": 3674,
     "tool_errors": 52,
-    "compactions": 30,
+    "compactions": 31,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5978,
-      "output_tokens": 4697490,
-      "cache_read_input_tokens": 907576852,
-      "cache_creation_input_tokens": 16158970
+      "input_tokens": 6014,
+      "output_tokens": 4718450,
+      "cache_read_input_tokens": 914653699,
+      "cache_creation_input_tokens": 16326677
     }
   },
   "tools": {
-    "Bash": 3592,
+    "Bash": 3610,
     "TaskStop": 25,
     "ToolSearch": 18,
     "Write": 7,
@@ -472,24 +472,38 @@
     {
       "index": 30,
       "started": "2027-01-01T02:25:06.795Z",
-      "ended": "2027-01-01T15:35:27.560Z",
-      "turns": 7,
-      "api_calls": 119,
+      "ended": "2027-01-01T15:40:43.372Z",
+      "turns": 9,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 258,
-        "output_tokens": 181489,
-        "cache_read_input_tokens": 39811398,
-        "cache_creation_input_tokens": 516616
+        "input_tokens": 286,
+        "output_tokens": 197691,
+        "cache_read_input_tokens": 46417998,
+        "cache_creation_input_tokens": 544331
       },
-      "peak_context_tokens": 538167
+      "peak_context_tokens": 565884
+    },
+    {
+      "index": 31,
+      "started": "2027-01-01T15:40:44.433Z",
+      "ended": "2027-01-01T15:41:32.063Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 4758,
+        "cache_read_input_tokens": 470247,
+        "cache_creation_input_tokens": 139992
+      },
+      "peak_context_tokens": 161543
     }
   ],
   "log": {
-    "sha256": "3eaaf6cba32fa8798bf83b333bddbfa4b223821bd4cdf501561e6f98884f471d",
-    "bytes": 34813111,
-    "lines": 29192,
+    "sha256": "695c988c69ef991831abac614a60a7f3d19b33a3b6c444a4b8d205e60ee816a9",
+    "bytes": 34969547,
+    "lines": 29374,
     "gzip_bytes": null,
-    "cutId": "918bb7baf65603ca17a640aea55d6f0555989fe0948365527a5d6612d628a603",
+    "cutId": "054903b00b2608c6cb3e6471214fe329ffa0be310a68f722fed51005d1dfc362",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2494,6 +2508,14 @@
       "summary": "Require a moved file's package and gate each replacement step",
       "body": "Found by la-r in the first candidate. A move without build/libs/__init__.py was copied and called ready, and an edit of that file restarted nothing, although every import runs it. The launcher and the follower now need and watch the packages around a moved file.\n\nAn old name that leads to another module's place is refused by the follower and the dispatcher bundle, not only by the offline worker. The bundle also refuses code at both places of a file that moves whole.\n\nIn the operator's commands a failed copy no longer leads to an installation without a way back, or to a restart. Each part runs only after the one before it, and copies get their name when they are whole. A test breaks each copy halfway.\n\nA rehearsal after the base move looks for the offline worker's file where it is by then.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3eaaf6cba32fa8798bf83b333bddbfa4b223821bd4cdf501561e6f98884f471d"
+    },
+    {
+      "change_id": "vunovkxkxtrmwotzxpruxrukzytptrol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record two tests whose tier hides that they start Git",
+      "body": "Found by la-r after the handoff of 05a8e908b0ee. Two tests of the Pairs service places are registered as in-process unit tests but start Git through an imported helper, which the estimate does not follow. Recorded before the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "695c988c69ef991831abac614a60a7f3d19b33a3b6c444a4b8d205e60ee816a9"
     }
   ],
   "logs": {
@@ -4411,6 +4433,15 @@
       "lines": 29192,
       "gzip_bytes": null,
       "cutId": "918bb7baf65603ca17a640aea55d6f0555989fe0948365527a5d6612d628a603",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "695c988c69ef991831abac614a60a7f3d19b33a3b6c444a4b8d205e60ee816a9": {
+      "url": null,
+      "bytes": 34969547,
+      "lines": 29374,
+      "gzip_bytes": null,
+      "cutId": "054903b00b2608c6cb3e6471214fe329ffa0be310a68f722fed51005d1dfc362",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

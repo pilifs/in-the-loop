@@ -1,0 +1,21 @@
+{
+  "id": "esc-28b79e63c7234543a775d22cad9ee664",
+  "date": "2027-01-01",
+  "head": "05a8e908b0ee4ead1aaf8e165ad3d2166d6f1377",
+  "firstFailure": "05a8e908b0ee4ead1aaf8e165ad3d2166d6f1377",
+  "originalRun": "3d97767c2c2843dda0433282758072c1",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Pairs services maintainers",
+  "paths": [
+    "factory/test_service_places.py",
+    "lib/tests/costs.json"
+  ],
+  "component": "Test tiers of the Pairs services",
+  "evidence": "lib/README.md#tests",
+  "symptom": "Follower.test_a_move_an_edit_a_missing_part_and_a_move_back and Loader.test_it_takes_a_moved_package_whole_or_not_at_all are registered as unit tests, but both start Git. A run of the unit tier alone would start those processes.",
+  "gap": "No check notices a test that starts a process through an imported helper.",
+  "settledBy": "Both tests are registered as tool tests.",
+  "next": "Make the real Git call visible in the test file, so that the estimate finds it."
+}
