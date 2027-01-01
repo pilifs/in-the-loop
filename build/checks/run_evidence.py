@@ -28,7 +28,10 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
          ("factory/operational/", "build/observability/"), ("loops/discovery/", "projects/discovery/"),
          ("loops/pelican-swarm-benchmark/", "projects/pelican-swarm-benchmark/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")),
          *((f"factory/briefs/{name}.py/", f"planning/briefs/{name}.py/") for name in ("brief_artifacts", "brief_authoring", "brief_read", "durable_brief")),
-         *((f"factory/briefs/{name}.py/", f"planning/intake/{name}.py/") for name in ("brief_inbox", "brief_intake", "intake_delivery")))
+         *((f"factory/briefs/{name}.py/", f"planning/intake/{name}.py/") for name in ("brief_inbox", "brief_intake", "intake_delivery")),
+         # The Java side of jobs/ (layout.JAVA_JOBS). Two of them are still at the old place, which a reader finds too.
+         *((f"jobs/{name}.py/", f"projects/java-proof-workflow/workloads/{name.rpartition('/')[2]}.py/") for name in (
+             "case_task", "catalog_inputs", "classpath", "jdk", "lean", "project_inputs", "rebuild", "setup", "setup_prepare", "template", "workloads/verification")))
 
 
 def engine_prefix(path):
