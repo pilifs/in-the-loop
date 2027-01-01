@@ -18,6 +18,15 @@ When assigned to schedule work, [group the remaining items by stream](../../../f
 before each dispatch, including after a restart. Give each pair one outcome covering the related
 small items. Prepare the next bundles while reviews finish. Surface only decisions the user needs to make.
 
+When scheduling through the installed dispatcher, check `dispatch window` on
+entry and return. Only when it says **Unattended**, follow the
+[signed list procedure](../../../factory/pairs.md#run-a-signed-list-unattended).
+Decide routine implementation and sequencing within the signed pages.
+Use `dispatch group FILE --window B1` with the actual number. It sends eligible
+messages immediately. Check receipts, keep one landing wait, park exceptions
+with reasons, continue independent work and give one closing summary.
+Keep reserved decisions and the watcher's authority separate.
+
 ## Overview on demand
 
 1. **Needs you.** Give the agent, outstanding decision, consequences, recommendation and evidence. Identify actual client failures separately from idle, waiting or background work.

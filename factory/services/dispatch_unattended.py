@@ -1,0 +1,89 @@
+"""Ordinary decisions within the operator's signed list, attributed to the actions advisor."""
+from factory.base import pairing
+from factory.base.problem import Problem
+from factory.rules.pair_dispatch import canonical, require
+from . import dispatch_blanket_limits as limits, dispatch_history as history
+from . import dispatch_sources as sources
+from .pair_dispatch import slot
+
+
+def prior_start(d, ref, batch, *, queue=None, current=None):
+    """Trace a follow-up to the original Q or an instruction to this exact round."""
+    from .dispatch_delivery import Deliveries
+    require(batch, "no recorded start for this work")
+    message = Deliveries(d).manifest(batch)
+    require(message.get("blanket", {}).get("grant") == ref
+            and d.work.value(slot(message["draft"])) == (batch, 2), "start outside this window or cancelled")
+    matches = []
+    for part, section in zip(message["group"]["checked"]["sections"], message["sections"], strict=True):
+        if current:
+            match = part["category"] in ("queue", "followup") and (part["team"], part["round"]) == current
+        else:
+            match = part["category"] == "queue" and part["queue"] == queue
+        if match:
+            matches.append((part, section))
+    require(len(matches) == 1, "no unique commissioned start")
+    (part, section), = matches
+    require(not queue or part["queue"] == queue, "this round belongs to a different Q")
+    members = sources.assignment(d, part["team"], part["round"])
+    by_name = {r["event"]["data"]["seat"]: r for r in members.values()}
+    require(set(section["members"]) == by_name.keys(), "different commissioned members")
+    sources.verify_reads(d, by_name, message, part["team"], d.work.show(batch)["seq"])
+    return part["queue"], members
+
+
+def scope(d, grant, ref, req, info, seats):
+    """Resolve only the signed pages. No new task, team or permission comes from an attachment."""
+    category, value = req["category"], req["reference"]
+    team, number = info["team"], info["round"]
+    if category == "followup":
+        queue = value
+        batch = d.work.value(history.taken(queue))[0]
+        prior_start(d, ref, batch, queue=queue)
+        info["authorizedBy"] = batch
+    else:
+        batch = d.work.value(limits.lock("round", [team, number]))[0]
+        expected = value["queue"] if category == "answer" else value if category == "direction" else None
+        queue, members = prior_start(d, ref, batch, queue=expected, current=(team, number))
+        info["authorizedBy"] = batch
+        if category == "close":
+            return []
+        for row in members.values():
+            member = row["event"]
+            name = member["data"]["seat"]
+            require(d.work.value(pairing.active(name))[0] == member["id"], "the commissioned pair is no longer active")
+            if category == "direction" and any(s["name"] == name for s in seats):
+                latest = sources.latest(d, row)["event"]
+                info.setdefault("reports", {})[name] = latest["id"]
+                require(latest["data"]["state"] not in ("waiting", "blocked"),
+                        "use an answer with the exact waiting report")
+    return sources.queue_pages(d, grant, grant["list"], queue, info, seats)
+
+
+def available(d, grant, ref, doc, parts):
+    """Called under the issue head fence. A parked question cannot silently become an answer."""
+    from . import dispatch_decisions as decisions, dispatch_groups as groups
+    recorded = decisions.latest(d, grant, ref)
+    require(groups.label(doc) not in recorded, "already parked")
+    for part, section in zip(parts, doc["packet"]["sections"], strict=True):
+        if part["category"] in ("queue", "followup"):
+            for name in section["members"]:
+                require(not d.work.value(pairing.active(name))[0], "pair still active · " + name)
+        elif part["category"] == "answer":
+            require(part["source"].split()[1] not in recorded, "question parked for the person")
+
+
+def defer(d, actor, grant, ref, source, why):
+    """Use the existing durable question history, including direct items with no draft."""
+    from . import dispatch_decisions as decisions
+    from .dispatch_delivery import reconcile
+    if source in decisions.latest(d, grant, ref):
+        return f"{source} · already parked · dispatch decisions {grant['number']}"
+    note = dict(source=source, reason=" ".join(why.split()).encode()[:512].decode(errors="ignore"),
+                decision="Does this need separate review or a change of scope?",
+                resume="Check dispatch show " + source.split("-")[0] + " and the original evidence.")
+    try:
+        result = reconcile(decisions.record)(d, actor, grant, ref, decisions.parse(canonical(note)))
+    except Problem as exc:
+        return f"{source} · {why} · could not record ({exc}) · check dispatch window and park separately"
+    return f"{result} · {why}"

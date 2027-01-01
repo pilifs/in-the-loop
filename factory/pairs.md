@@ -728,8 +728,9 @@ given by the operator, for example `./dispatch`, for every command.
 
 A window allows the enrolled Claude actions advisor (main:18) to assign ordinary
 work from specified evidence. The person has not seen its messages. The text can
-be wrong even if the source is genuine. Authority, standing rules, permissions,
-product direction and decisions between alternatives stay with the person.
+be wrong even if the source is genuine. Authority, standing rules, permissions and product direction stay with the
+person. By default the person also decides between alternatives. To delegate
+routine choices on an exact list, [open an unattended window](#run-a-signed-list-unattended).
 
 Before signing, the person or enrolled actions advisor can run
 `dispatch ready --file FILE` on a proposed queue, then
@@ -768,6 +769,81 @@ The person may lower `--rounds 3` per pair or `--per-source 2` sections. Check t
 sender, seats, end, list, waiting group and limits on screen before signing.
 The window may cover more than 32 seats. Each message can reach at most 32.
 Replacing a window ends its pending offers. It never extends a prior decision.
+
+#### Run a signed list unattended
+
+Use this when main:18 should finish ordinary work without stopping for
+routine choices. Prepare the [work list](#sign-a-standing-work-list) first.
+Give each Q an outcome, allowed pairs, boundaries, checks and stopping
+conditions in its pages. Include the corrections and further review that
+belong to that outcome. Use a fresh Q for independent work. Check the
+frozen pages, seats, earlier rounds and transport with `dispatch show L1`
+and `dispatch ready L1 --full`. Arrange the [watcher](mailbox.md#watcher-merge-requests)
+separately. A conditional review or conflict can still require attention.
+
+Only the person signs this in their own foreground terminal.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch open --blanket --unattended --list L1 --hours 12
+```
+
+The opening names the exact list, sender, seats, deadline, exclusions,
+limits and landing policy. Use `--hold-queue` and `--hold-landings` as usual.
+Held landings still require a person. The ordinary dispatcher requires a
+fixed list for this mode. The separate enrolled queue trial has its own
+policy. Earlier drafts stay outside this window. The installed dispatcher,
+the actions session and the readers must understand the new signed format
+`pairs.dispatch.blanket/3` before first use. End this window before rolling
+back to an older reader. Older readers cannot verify its history or holds.
+
+**Actions advisor.** On entry or return check `dispatch window` and
+`dispatch decisions B1`, using the actual window number. Keep the usual
+single landing wait. Choose eligible pairs, order, implementation details and
+corrections within the signed pages. Check dependencies and reviews. Keep
+the original terms. Give decisions in your own voice. The person has not
+read your messages. A matching Q cannot establish that every sentence is in
+scope. Both sender and recipient must check the work against the frozen pages.
+
+**Sending is immediate.** Use `dispatch group FILE --window B1` to require
+this exact unattended window. Even without the pin, `group` in an unattended
+window attempts release of its eligible messages. Inspect the file before
+running it. Use the [usual group shape](#for-main18-during-the-window),
+including absolute expiry, windows, members and `"sensitive":"no"`. Use one
+message per pair. Each section has one of the following sources.
+
+| Category | Reference and action |
+|---|---|
+| `queue` | Use `"reference":"Q1","round":"birch-q1"` to start both members of an eligible free pair. Use the exact team spelling. |
+| `direction` | Use `"reference":"Q1"` for a correction or sequencing instruction to one or both active members of this work. Omit the round. A waiting or blocked member needs an answer. |
+| `answer` | Use `"reference":{"queue":"Q1","question":"REPORT_ID"}`. Include the waiting member and omit the round. Answer the exact current question once. A routine choice such as “Use option two” is allowed. |
+| `followup` | Use `"reference":"Q1","round":"birch-index-review"` for a correction or further independent review within Q1. Give both members of a free eligible pair a fresh round. Each follow-up consumes a start and counts against the follow-up limit for that Q. |
+| `close` | Use the ordinary verified close after matching reports and landing. The round must have started in this window. |
+
+Both members must read the start before joining their round. The dispatcher
+checks that history for further work. The selected pages must remain unchanged.
+Extra attachments cannot extend the scope. An offer needs a valid window and
+current evidence through the first verified read. A recipient who already
+read the message can recover it by the original ID under the usual checks.
+
+After sending, handle relay lines and check receipts as usual. A temporary
+wait names the condition. Recheck it and retry `dispatch release 12-1` on
+the original number. After an interruption inspect `dispatch window B1 --group 12`
+and `dispatch show 12` first. Never repeat an uncertain notice. A paste-only
+client without an active collector can still require a person.
+
+Direct items in `yours` and lasting release refusals go into `dispatch decisions B1`
+with a reason. If a note failed, record it separately. Use [dispatch park](#defer-interactive-decisions-for-one-window)
+for unresolved reports and give the reason and what would allow work to resume.
+Leave parked work waiting and continue independent assignments. Never
+substitute personal approval for an unattended draft. Product direction,
+rule changes, permissions, installation, security holds, review exceptions,
+landing, publication and client settings keep their existing procedures.
+
+At the end give one summary using `dispatch window B1`, `dispatch decisions B1`
+and `dispatch show B1`. Separate delivered work, actual landings, remaining
+work and exceptions. The operator can close or replace the window early.
+A replacement cannot inherit the earlier scope. `dispatch resume` applies
+only to the ordinary collection preference below.
 
 #### Defer interactive decisions for one window
 
@@ -846,6 +922,9 @@ may sign `dispatch lift B1 TEAM ROUND` in their terminal for that exact hold.
 This removes no review requirement and performs no landing.
 
 #### For main:18 during the window
+
+If `dispatch window` says **Unattended**, use the [signed list procedure](#run-a-signed-list-unattended)
+for scope, decisions and automatic release. The steps below describe ordinary blanket windows.
 
 1. Use `dispatch window` for counts, active rounds, available entries and
    missing evidence. Check `dispatch window B1 --group 12` for the individual

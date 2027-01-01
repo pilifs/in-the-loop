@@ -54,6 +54,10 @@ def verify(d, ref, *, historical=False):
                 "invalid signed queue terms")
         if not historical:
             _context(d, g)
+    elif policy.unattended(g):
+        require(g.keys() == (policy.ADDITIVE_FIELDS - {"additions"}) | {"collectDecisions"}
+                and g["collectDecisions"] is True and g["list"] and identity(g["book"]) and g["waiting"] is None,
+                "invalid unattended terms")
     else:
         require(g.get("format") == policy.FORMAT and "additions" not in g, "invalid blanket window or activation")
     require(g["authority"] == SCOPE and identity(g["scope"])
@@ -117,6 +121,8 @@ def opening(d, grant, book, waiting, previous=None, *, impact=None):
     additive = grant.get("format") == policy.ADDITIVE
     later = ("Later queue additions · only editions Filip selects for assignment at the attended queue command."
              if additive else "Later sources need a verified start approved by you, a signed list or this window. Otherwise they wait.")
+    if policy.unattended(grant):
+        later = "Only the signed list and rounds started here qualify. Other work waits."
     lines = [f"Blanket {grant['number']} · main:18 may release ordinary messages you have not read",
              f"Until {utc(grant['until'])} · {grant['origin']['name']} · Claude session {grant['origin']['owner']}",
              "Seats · " + ", ".join(f"{name} ({s['team']}, {s['client']})" for name, s in grant["seats"].items()),
@@ -127,16 +133,22 @@ def opening(d, grant, book, waiting, previous=None, *, impact=None):
              later,
              f"Writer line {grant['line']} · journal sequence {grant['seq']}",
              f"Landings for blanket starts only · {hold}. Typed approvals and signed lists keep their own rules.",
-             "Your decisions, authority, rules, permissions and product direction stay with you.",
+             ("Only ordinary work choices are delegated." if policy.unattended(grant) else
+              "Your decisions, authority, rules, permissions and product direction stay with you."),
              "No watcher, landing, push, publication, installation, slow tests or exceptions to holds or reviews.",
              "A misleading report can still cause unwanted work. The shared administrator account is trusted."]
-    if additive:
+    if policy.unattended(grant):
+        lines.extend(["UNATTENDED · dispatch group immediately releases eligible messages from this list.",
+                      "main:18 chooses pairs, sequence, implementation, corrections, further review and routine answers.",
+                      "Recipients check the signed work pages. Scope in prose requires their judgment.",
+                      "Product direction, security holds and all reserved actions stay with you. Other questions wait."])
+    elif additive:
         lines.extend(["Other later sources need a verified start approved by you, a signed list or this window. Otherwise they wait.",
                       "The opening list stays frozen. Additions share the same seats, limits, deadline and landing holds.",
                       "Intake alone gives no permission to start. Use --fixed for an opening list only."])
     else:
         lines.append("Fixed queue · only the list at opening can supply queue entries.")
-    if grant.get("collectDecisions"):
+    if grant.get("collectDecisions") and not policy.unattended(grant):
         lines.extend(["Collect decisions · main:18 defers interactive questions only for this window.",
                       "Leave the affected work waiting. No implied answers. Resume interactive review at the end.",
                       "To restore it earlier use dispatch resume " + grant["number"]])
@@ -194,10 +206,13 @@ def targets(d, requested):
     return result, checks
 
 
-def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False, fixed=False):
+def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False,
+              fixed=False, unattended=False):
     from . import dispatch_approval as terminal, dispatch_groups as groups, dispatch_impact
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 24, "open a blanket window for 1 to 24 hours")
+    require(type(unattended) is bool and (not unattended or (number and not intake(d))),
+            "unattended mode requires --blanket --list L1 on the ordinary Pairs dispatcher")
     limits = policy.LIMITS if limits is None else limits
     policy.limits(limits)
     try:
@@ -237,7 +252,12 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
     control = d.work.value(CONTROL)[1]
     _, count = d.work.value(COUNT)
     name = f"B{count+1}"
-    group, latest, waiting = waiting_group(d, origin)
+    if unattended:
+        # Never import a draft that preceded this scope or its automatic release policy.
+        group, waiting = None, []
+        _, latest = d.work.value(groups.latest(origin["name"]))
+    else:
+        group, latest, waiting = waiting_group(d, origin)
     with permission.signer(d, GRANT, generation, "blanket-", BlanketKey) as (path, public):
         start = int(d.clock())
         grant = dict(format=policy.FORMAT, authority=SCOPE, scope=d.scope, number=name, origin=origin,
@@ -247,6 +267,8 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
                      excluded=sorted(set(excluded)), omitted=omitted)
         if additions:
             grant.update(format=policy.ADDITIVE, additions=additions)
+        if unattended:
+            grant.update(format=policy.UNATTENDED, collectDecisions=True)
         if collect:
             grant["collectDecisions"] = True
         impact = dispatch_impact.inspect(d, previous) if previous else None
@@ -288,7 +310,7 @@ def deferred(d, doc):
     """Only an explicit ordinary approval can give an expired, unsigned draft a fresh deadline."""
     from factory.rules.pair_dispatch import deadline
     old = deadline(doc["packet"])
-    if old > d.clock() or intake(d):
+    if old > d.clock() or intake(d) or doc["group"].get("unattended"):
         return old
     ref = d.work.value(keep(doc["group"]["number"]))[0]
     if not ref:
@@ -300,13 +322,13 @@ def deferred(d, doc):
     return end if d.clock() < end else max(old, end + 86400)
 
 
-def details(doc, name=None):
+def details(doc, name=None, *, delegated=False):
     requests = doc["group"]["requests"]
     selected = []
     for s, req in zip(doc["packet"]["sections"], requests, strict=True):
         if not name or name in s["members"]:
             seats = [seat for seat in doc["recipients"] if seat["name"] in s["members"]]
-            selected.append(policy.describe(req, seats))
+            selected.append(policy.describe(req, seats, delegated=delegated))
     return selected
 
 
@@ -328,7 +350,9 @@ def verify_message(d, raw, proof, ref):
             and len(expected) == len(m["sections"]), "wrong blanket approval")
     for seat in m["recipients"]:
         binding(grant, seat)
-    for part, basic in zip(expected, details(doc), strict=True):
+    delegated = policy.unattended(grant)
+    require(doc["group"].get("unattended") == (ref if delegated else None), "wrong unattended scope")
+    for part, basic in zip(expected, details(doc, delegated=delegated), strict=True):
         require(all(part[k] == v for k, v in basic.items()), "blanket section mismatch")
         if "selection" in part:
             require(grant["format"] == policy.ADDITIVE and part["category"] == "queue" and identity(part["selection"]),
@@ -388,7 +412,7 @@ def release_one(d, actor, doc, g, ref):
     expires = deadline(doc["packet"])
     d.expiry(expires)
     checks.extend(guards(d.check_source(doc, doc["recipients"])))
-    parts = details(doc)
+    parts = details(doc, delegated=policy.unattended(g))
     checks.extend(limits.available(d, g, ref, parts, doc["recipients"], releasing=True))
     entries, snap = roster(d.work, [s["name"] for s in doc["recipients"]])
     checks.extend(guards(snap))
@@ -402,6 +426,9 @@ def release_one(d, actor, doc, g, ref):
     # source or a journal decision that changed across the actual signature.
     before = d.work.ask({"status": {}})["head"]
     checked = check_sections(d, doc, g, ref)
+    if policy.unattended(g):
+        from .dispatch_unattended import available
+        available(d, g, ref, doc, checked)
     at = int(d.clock())
     require(at < g["until"], ENDED)
     m["blanket"] = dict(grant=ref, at=at, until=g["until"], hold=g["hold"])
@@ -446,6 +473,11 @@ def release(desk, actor, selector):
             "group outside this window")
     require(all(i <= len(docs) for i in indices), "no such message in this group")
     lines, batches, watching = [], [], False
+    if policy.unattended(g):
+        from .dispatch_unattended import defer
+        require(group.get("unattended") == ref, "group from another window")
+        for i, _ in enumerate(group["yours"], 1):
+            lines.append(defer(d, actor, g, ref, f"{number}-direct-{i}", "direct channel only"))
     for i, doc in enumerate(docs, 1):
         if indices and i not in indices:
             continue
@@ -470,6 +502,12 @@ def release(desk, actor, selector):
             if isinstance(exc, itl.Refused) or any(word in why for word in (
                     "moved", "moving", "unconfirmed message", "changed during lookup")):
                 lines.append(f"{name} · not now, try again · {why}")
+                continue
+            if policy.unattended(g):
+                if why.startswith("pair still active"):
+                    lines.append(f"{name} · retry release after both close · {why}")
+                else:
+                    lines.append(defer(d, actor, g, ref, name, why))
                 continue
             if intake(d) or has_selection(doc):
                 lines.append(f"{name} · held · {why}")
@@ -546,6 +584,10 @@ def reader(d, m, seat, confirmation, pages):
              f"For {seat['name']} · {part['team']}/{part['round']} · Delivery {seat['delivery']}",
              f"{terms} No landing, push, publication, installation, permission, rule change or exception.",
              "If a step needs a user decision, leave it and ask the user."]
+    delegated = m["group"].get("unattended")
+    if delegated:
+        lines[-1] = ("main:18 may choose implementation and sequencing within the signed work pages. "
+                     "Report out-of-scope choices as waiting for later review. Preserve holds and stricter terms.")
     if part["category"] in policy.WORK:
         lines.append(f"Start round {part['round']} · " +
                      ("Landing waits for the user's release." if info["hold"] else "Normal develop landing by window 0."))
@@ -556,6 +598,8 @@ def reader(d, m, seat, confirmation, pages):
         if confirmation:
             lines.append(confirmation.rstrip())
         return "\n".join(lines)
+    elif delegated:
+        lines.append("Routine instruction from main:18 for this round only. Start no new work.")
     else:
         lines.append("This only answers the question. It starts no new work and decides nothing.")
     if confirmation:

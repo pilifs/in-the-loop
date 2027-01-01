@@ -114,14 +114,23 @@ def send(desk, actor, file):
 
 @command("dispatch group", CHANGE)
 @participant
-def group(desk, actor, file, *, single=False):
+def group(desk, actor, file, *, single=False, window=""):
     """Freeze a refresh of messages and windows or add one separate --single message.
 
     Give each unrelated close its own numbered message. For a blanket
     close name both original seats. Only members still open receive it.
+    In an unattended window this immediately releases checked messages and
+    records exceptions. Use --window B1 to require that unattended window.
+    Check the original group before retrying.
     """
-    from ..services.dispatch_groups import listing, submit
-    number = submit(desk.d, actor, file, single=single)
+    from ..services.dispatch_groups import frozen, listing, submit
+    from ..services.dispatch_blanket import release
+    number = submit(desk.d, actor, file, single=single, expected_window=window)
+    group, _ = frozen(desk.d, number)
+    if group.get("unattended"):
+        lines, batches = release(desk, actor, f"{number}-all")
+        lines.insert(0, f"Unattended group {number} · inspect with dispatch show {number}")
+        return Answer(lines, dict(group=number, lines=lines, batches=batches), whole=True)
     lines = listing(desk.d, number, drafting=True)
     return Answer(lines, dict(group=number, lines=lines), whole=True)
 

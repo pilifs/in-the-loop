@@ -83,7 +83,7 @@ def required_fields(packets):
                 require(name in section, f"section {j} of message {i} needs {name}")
 
 
-def submit(d, actor, file, *, single=False, fallback=None):
+def submit(d, actor, file, *, single=False, fallback=None, expected_window=""):
     from . import dispatch_blanket as blanket, dispatch_sources as sources
     from factory.rules import blanket as policy
     path = Path(file).absolute()
@@ -121,6 +121,10 @@ def submit(d, actor, file, *, single=False, fallback=None):
         changes.append(itl.put(latest(author), number, d.work.value(latest(author))[1]))
     refs = []
     grant, window = blanket.current(d)
+    unattended = policy.unattended(grant)
+    require(not expected_window or (unattended and grant["number"] == expected_window),
+            "expected unattended window is not active · check dispatch window")
+    require(not unattended or not fallback, "standing fallback cannot enter an unattended window")
     if window:
         changes.extend([itl.check(name=blanket.GRANT, generation=grant["generation"]),
                         itl.put(blanket.keep(number), window, 0)])
@@ -147,6 +151,8 @@ def submit(d, actor, file, *, single=False, fallback=None):
             doc["intake"] = stamps[index]
         pages = [] if gate else fallback.pages if fallback else freeze_pages(d, packet, path.parent)
         doc.update(origin=origin, group=dict(number=number, index=len(refs)+1, windows=labels, pages=pages))
+        if unattended:
+            doc["group"]["unattended"] = window
         if any(requests) or window and not gate:
             doc["group"]["requests"] = requests
             doc["group"]["checked"] = sources.freeze(d, doc, grant, window)
@@ -154,6 +160,8 @@ def submit(d, actor, file, *, single=False, fallback=None):
         changes.extend([event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)])
         refs.append(ref)
     group = dict(number=number, refs=refs, origin=origin, scope=d.scope, single=single, yours=manual)
+    if unattended:
+        group["unattended"] = window
     if fallback:
         require(refs, "use the direct channel for this request")
         changes.append(itl.put(fallback.marker, number, fallback.generation))
@@ -224,6 +232,8 @@ def personal_rounds(d, doc, checks=None):
 
 
 def personal_status(d, doc):
+    if doc["group"].get("unattended"):
+        return "Unattended window only. Check dispatch decisions.", False
     try:
         if (gate := intake(d)) and gate.delegated(doc):
             return "Requires the recorded source and its window.", False
@@ -257,14 +267,14 @@ def describe(d, doc, *, personal=None):
         for req in info["requests"]:
             lines.append("Declared source · " + quoted(canonical(req).decode()))
         if why := review_reason(d, doc) if d.work.value(slot(doc["draft"]))[0] == "open" else None:
-            lines.append(("Held · " if gate else "Needs your approval · ") + why)
+            lines.append(("Held · " if gate or info.get("unattended") else "Needs your approval · ") + why)
         for part in info["checked"].get("sections", []):
             for page in part["pages"]:
                 raw = d.vault.read(page["digest"]).decode().expandtabs()
                 text = "".join(c if c.isprintable() or c == "\n" else " " for c in raw)
                 lines.append("Frozen source · " + page["name"] + " · " + page["digest"])
                 lines.append(quoted(text) if len(text) <= 16000 else "Verified copy · " + str(d.vault.folder / page["digest"]))
-    if rules.deadline(packet) <= d.clock() and d.work.value(slot(doc["draft"]))[0] == "open":
+    if not info.get("unattended") and rules.deadline(packet) <= d.clock() and d.work.value(slot(doc["draft"]))[0] == "open":
         from .dispatch_blanket import deferred
         from .dispatch_permission import utc
         until = deferred(d, doc)
@@ -290,7 +300,7 @@ def needs_start_fields(doc):
     from factory.rules import blanket as policy
     for i, part in enumerate(doc["packet"]["sections"]):
         req = doc["group"]["requests"][i] if "requests" in doc["group"] else {}
-        if (len(part["members"]) == 2 and req.get("category") not in ("answer", "close")
+        if (len(part["members"]) == 2 and req.get("category") not in ("answer", "close", "direction")
                 and (req.get("category") not in policy.WORK or not req.get("round"))):
             return True
     return False
@@ -398,6 +408,7 @@ def prepare(d, selector, *, checks=None):
     group_guard(d, group)
     eligible, messages = [], []
     for doc in selected:
+        require(not doc["group"].get("unattended"), "unattended group · check dispatch decisions, no personal fallback")
         if gate := intake(d):
             require(not gate.delegated(doc), "use the evidence-checked grant for this source")
         expires = deferred(d, doc)

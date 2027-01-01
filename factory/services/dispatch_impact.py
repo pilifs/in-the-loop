@@ -165,8 +165,7 @@ def _effect(state, selected, expired, status, gated, retired):
         return "read retained · original ID subject to checks"
     if retired:
         return "close already settled or superseded"
-    # A prior offer normally survives. The enrolled intake also gates the
-    # first read after an offer, unlike an ordinary blanket delivery.
+    # Intake and unattended windows also gate the first read after an offer.
     if state == "pending" or gated:
         return ("ends on replacement" if status == "current" else "window ended") + " · fresh request needed"
     return "prior attempt survives · original ID subject to checks"
@@ -235,7 +234,8 @@ def _message(d, reader, result, ref, grant, batch, now, owners, conditions, gene
                 result.gaps.append(hold)
             holds[index] = hold
         retired = name in displaced or closing.retired(d.work, message, seat)
-        effect = _effect(state, selected, expired, result.status, intake(d) is not None, retired)
+        effect = _effect(state, selected, expired, result.status,
+                         intake(d) is not None or policy.unattended(grant), retired)
         entries.append(Delivery(seat["delivery"], f"{groups.label(message)} / {index} · {name} ({label(seat['role'])})",
                                 state, state == "pending" and selected and not expired, effect, condition, owner,
                                 holds.get(index, "")))

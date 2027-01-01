@@ -30,7 +30,7 @@ paths and raw verification errors.
 | Recorded evidence | Effect of replacement |
 | --- | --- |
 | Pending, including a missing landing | The old permission cannot deliver it. Obtain a fresh request if the work is still needed. A later landing alone cannot restore the grant. |
-| In progress, uncertain, client acceptance or paste offered | There is no verified read. Never resend an uncertain notice. Ordinary prior attempts can retain their original read path. An enrolled intake still checks the grant at first read. |
+| In progress, uncertain, client acceptance or paste offered | There is no verified read. Never resend an uncertain notice. Ordinary prior attempts can retain their original read path. Enrolled intake and unattended windows still check the grant at first read. |
 | Read | The receipt remains. Use the original conversation and delivery ID, subject to the original checks. Acknowledge separately. |
 | Acknowledged | The receipt remains. No new assignment follows. |
 | Cancelled, withdrawn, expired or retired | Opening a different window cannot revive this work. |

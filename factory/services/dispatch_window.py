@@ -201,6 +201,9 @@ def unsigned(d, doc, view):
         return "expired unsigned"
     try:
         parts = window.check_sections(d, doc, g, ref)
+        if policy.unattended(g):
+            from .dispatch_unattended import available
+            available(d, g, ref, doc, parts)
         policy.budget(g["limits"], view.earlier, parts)
         for seat in doc["recipients"]:
             window.binding(g, seat)

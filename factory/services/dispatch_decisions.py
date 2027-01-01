@@ -1,4 +1,4 @@
-"""Advisor notes about deferred decisions. No delivery or permission path reads these notes."""
+"""Advisor notes about deferred decisions. An unattended release respects parked work. Notes never authorize it."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -163,6 +163,11 @@ def park(d, actor, number, file):
     require(grant, "no such window")
     if "followup" in note:
         return followup(d, actor, grant, ref, note)
+    return record(d, actor, grant, ref, note)
+
+
+def record(d, actor, grant, ref, note):
+    number = grant["number"]
     who, checks = window.active(d, ref, grant)
     require(actor == who, "only the enrolled actions advisor records a question")
     before = d.work.ask({"status": {}})["head"]
@@ -202,6 +207,7 @@ def followup(d, actor, grant, ref, note):
 def resume(d, actor, number):
     audit.access(d, actor)
     grant, ref = view.lookup(d, number)
+    require(not policy.unattended(grant), "close or replace the unattended window to restore interactive review")
     require(grant and grant.get("collectDecisions") is True, "no collection preference in this window")
     if actor.get("kind") != "person":
         require(permission.origin(d)[0] == grant["origin"], "only this window's advisor can restore review")
@@ -263,7 +269,9 @@ def newer(d, number):
 
 def mode(d, grant, ref, running, *, seen=None, full=False):
     number = grant["number"]
-    if collecting(d, grant, ref, running):
+    if running and policy.unattended(grant):
+        state = f"Unattended · {grant['list']} · group releases checked work · park exceptions and continue"
+    elif collecting(d, grant, ref, running):
         state = f"Collect decisions until {permission.utc(grant['until'])} · continue independent work"
     else:
         state = "Interactive review · check earlier questions now"
