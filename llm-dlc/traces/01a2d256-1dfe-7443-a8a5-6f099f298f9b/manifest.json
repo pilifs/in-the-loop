@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T19:41:37.754Z",
-  "duration_seconds": 7199,
+  "ended": "2027-01-01T19:44:24.107Z",
+  "duration_seconds": 7366,
   "stats": {
     "turns": 4,
-    "api_calls": 101,
-    "tool_calls": 194,
+    "api_calls": 119,
+    "tool_calls": 230,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 248336,
+    "peak_context_tokens": 273154,
     "usage": {
-      "input_tokens": 240524,
-      "output_tokens": 34786,
-      "cache_read_input_tokens": 15396277,
+      "input_tokens": 265578,
+      "output_tokens": 40656,
+      "cache_read_input_tokens": 20050729,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 99,
-    "Bash": 93,
+    "exec": 117,
+    "Bash": 111,
     "apply_patch": 2
   },
   "files_touched": [
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2027-01-01T17:41:38.503Z",
-      "ended": "2027-01-01T19:41:37.754Z",
+      "ended": "2027-01-01T19:44:24.107Z",
       "turns": 4,
-      "api_calls": 101,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 240524,
-        "output_tokens": 34786,
-        "cache_read_input_tokens": 15396277,
+        "input_tokens": 265578,
+        "output_tokens": 40656,
+        "cache_read_input_tokens": 20050729,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 248336
+      "peak_context_tokens": 273154
     }
   ],
   "log": {
-    "sha256": "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d",
-    "bytes": 2164705,
-    "lines": 789,
+    "sha256": "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979",
+    "bytes": 2435896,
+    "lines": 942,
     "gzip_bytes": null,
-    "cutId": "16bf2fb37caf55585c12e2f075b61c50488d0726b99ed6978301c38853d17bf0",
+    "cutId": "734b3920008973c064bfa9d324118c1fb3da607e354f4551268ba50b8f10ff02",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -89,6 +89,14 @@
       "summary": "Preserve test timing samples across failures and skips",
       "body": "A complete test file reports all methods, but only passing attempts measure them. Prune history by the roster and append only successful samples. This preserves quick selection after a failed attempt without inventing history for a new test. A disposable timing file reproduced the loss and preserved the old times after the fix. Run b170e2a70a2942909938f6f2fd12f2a7 passed all 343 selected targets, with one retry in test_turn_recording, and 288 saved replays matched. The timing regression passed first time.",
       "log_sha256": "32108604b27bbac84aac9fa78d99388aa1d1ca91559e214ec329019454b83d6d"
+    },
+    {
+      "change_id": "orvwlxrzyoxvtnzmztxlplkpvsrtpzqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write JVM class origins to a file before debugger attachment",
+      "body": "The debugger cannot drain output until the VM connects. A bounded fixture blocked before attachment with 8192-byte pipes on JDK 8 and 21. Both now report the expected JAR, call site and result with the same limit. Use the VM log alone for origins. Keep the original observation timeout and require a real caller invocation. Run 3a2c807a5c5e4d35a22e47cc9d1d3b5a passed 383 targets including the narrow pipe guard and 288 saved replays. The full slower suite was not run.",
+      "log_sha256": "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979"
     }
   ],
   "logs": {
@@ -116,6 +124,15 @@
       "lines": 789,
       "gzip_bytes": null,
       "cutId": "16bf2fb37caf55585c12e2f075b61c50488d0726b99ed6978301c38853d17bf0",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979": {
+      "url": null,
+      "bytes": 2435896,
+      "lines": 942,
+      "gzip_bytes": null,
+      "cutId": "734b3920008973c064bfa9d324118c1fb3da607e354f4551268ba50b8f10ff02",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }

@@ -1,0 +1,43 @@
+{
+  "id": "esc-c6003677b2494c97890973133ec26c0c",
+  "paths": [
+    "examples/tools/targets/java/UpgradeTrace.java",
+    "examples/tools/targets/upgrade_replay.py"
+  ],
+  "component": "Upgrade replay",
+  "date": "2027-01-01",
+  "head": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "firstFailure": "5a6bb5b17f3c6555b0bee5402c4a141569a83025",
+  "stage": "automated checks",
+  "classification": "pre-existing",
+  "originalRun": "unknown",
+  "detectingRun": "7c5ee08f7f9a457b8ef0054bebc2392f",
+  "symptom": "Five live observations timed out while the launching connector waited for the target VM with an 8 KiB output pipe.",
+  "expected": "Keep class origins separate from application output and allow the JVM to connect before its output pipes can fill.",
+  "evidence": "examples/tools/targets/java/UpgradeTrace.java",
+  "next": "Keep class origins separate from application output and allow the JVM to connect before its output pipes can fill.",
+  "guards": [
+    {
+      "selector": "examples/tools/targets/test_upgrade_review.py::UpgradeReviewTest.test_loading_a_caller_and_referencing_an_unexecuted_call_cannot_qualify_an_input",
+      "claim": "Keep class origins separate from application output and allow the JVM to connect before its output pipes can fill.",
+      "control": "Start a real JVM with a small pipe. Distinguish class load messages from identical application text and a reference from an invocation.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "examples/tools/targets/java/UpgradeTrace.java"
+      }
+    }
+  ],
+  "invariant": "Keep class origins separate from application output and allow the JVM to connect before its output pipes can fill.",
+  "lesson": "Start a real JVM with a small pipe. Distinguish class load messages from identical application text and a reference from an invocation.",
+  "cause": "The launching connector waits for a debugger connection before returning the Process whose pipes need draining.",
+  "miss": "missing scenario",
+  "strategy": "upgrade-trace",
+  "whyMissed": "A pipe with the usual free capacity can hold the startup log until the first drain.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "examples/tools/targets/java/UpgradeTrace.java",
+    "failure": "With stdout and stderr capped at 8192 bytes, a one-call fixture on JDKs 8 and 21 timed out before producing any marks.",
+    "fixed": "Both JDKs completed with the same pipe limit, reported the original JAR and call site and returned the expected text."
+  }
+}
