@@ -156,13 +156,34 @@ class Counting(unittest.TestCase):
             self.assertEqual(report["cost"], {"usd": None, "basis": None, "complete": False})
             self.assertEqual((report["used"]["tokens"], report["used"]["complete"]), ({}, False))
 
+    def test_a_gap_without_a_known_attempt_leaves_the_sums_open(self):
+        rows = attempt("a", bound(), used(input=5), DONE)
+        _, cut = load('{"source": "agent-tu')
+        other = attempt("b", number=2)
+        for more, gaps in (([], cut), ([{**other[0], "version": 2}], []), (other[1:], [])):
+            report = explain(rows + more, gaps=gaps)
+            self.assertEqual((report["used"]["complete"], report["conversations"][0]["used"]["complete"]), (False, True))
+
     def test_a_count_from_an_attempt_that_named_no_conversation_is_kept(self):
         report = explain(attempt("a", used("attempt", input=5), DONE) + attempt("b", bound(), used(input=7), DONE, number=2))
         self.assertEqual(report["attempts"][0]["used"]["tokens"], {"input": 5})
         self.assertEqual((report["used"]["tokens"], report["used"]["complete"]), ({"input": 12}, False))
-        apart = explain(attempt("a", used(input=5), DONE) + attempt("b", used(input=3), DONE, number=2))
+        apart = explain(attempt("a", used("attempt", input=5), DONE) + attempt("b", used("attempt", input=3), DONE, number=2))
         self.assertEqual((apart["used"]["tokens"], [c["conversation"] for c in apart["conversations"]], apart["gaps"]),
                          ({"input": 8}, [None, None], []))
+
+    def test_a_running_count_of_an_unnamed_conversation_enters_no_sum(self):
+        # The second count may hold the first one already.
+        report = explain(attempt("a", used(input=10), DONE) + attempt("b", bound(True), used(input=15), DONE, number=2))
+        self.assertEqual((report["attempts"][0]["used"]["tokens"], report["used"]["tokens"], report["used"]["complete"]),
+                         ({}, {"input": 15}, False))
+        self.assertEqual(why(report), ["a running count without a named conversation can't be placed (used)"])
+
+    def test_a_count_that_falls_is_noticed_across_a_report_without_it(self):
+        report = explain(attempt("a", bound(), used(output=10), DONE) + attempt("b", bound(True), used(input=7), DONE, number=2)
+                         + attempt("c", bound(True), used(output=3), DONE, number=3))
+        self.assertEqual((report["used"]["tokens"], report["used"]["complete"]), ({}, False))
+        self.assertEqual(why(report), ["the running count of its conversation fell (used)"])
 
     def test_two_clients_may_use_the_same_names(self):
         rows = [row(client, "a", 0, "TurnReserved", turn="t", client=client, session="s", number=n, observes=ALL)
@@ -246,7 +267,9 @@ class Strange(unittest.TestCase):
                 self.assertNotIn(secret, json.dumps(report) + describe(report))
                 self.assertEqual(report["attempts"][0]["messages"], 0)
         changed = {**good[2], "data": {**good[2]["data"], "conversation": "other"}}
-        self.assertEqual(why(explain([*good, changed])), ["another event has this ID"])
+        twice = explain([*good, changed])
+        self.assertEqual((why(twice), twice["attempts"][0]["partial"]), (["another event has this ID"], True))
+        self.assertEqual(why(explain([good[2], changed])), ["its attempt has no reservation here", "another event has this ID"])
 
     def test_a_launcher_cannot_build_an_unusable_event(self):
         for kind, position, facts in (("TurnLaunched", 0, {}), ("Strange", 1, {}), ("TurnProgressed", 1, dict(messages=1.5)),

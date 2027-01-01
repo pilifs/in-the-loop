@@ -48,7 +48,7 @@ for attempt in report["attempts"]:
 | The last thing heard of it | `last`. It never counts as an end |
 | What a tool did | `tools`, each with its `outcome`. `null` means that no end was seen |
 | What an attempt used or cost | `used` and `cost`. `covers` names every attempt whose share is in the number |
-| What everything used or cost | `used` and `cost` of the report. With `complete` false the true number can be higher |
+| What everything used or cost | `used` and `cost` of the report. `complete` is true if every attempt ended and was counted. Otherwise the true number can be higher |
 | What the client didn't count | `missing`. It is never given as zero |
 | What nobody looked for | `notObserved` |
 | What is wrong with the trace | `gaps`, and `partial` on the attempt |

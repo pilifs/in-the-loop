@@ -13,9 +13,10 @@ from types import SimpleNamespace
 
 from factory.clients import agent_client
 from factory.clients import agy_client
+from factory.clients import tool_steps
 import client_events
 
-WATCH = [agent_client, agy_client, client_events]
+WATCH = [agent_client, agy_client, tool_steps, client_events]
 KEEP = ("subtype",)  # a shortened turn still ends in the same way
 OUTSIDE_GIT = True
 

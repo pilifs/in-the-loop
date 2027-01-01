@@ -12,15 +12,9 @@ from __future__ import annotations
 from collections.abc import Iterable
 from decimal import Decimal
 import json
-from pathlib import Path
-import sys
 
 from engine.python import itl_turns
-
-TOOLS = str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")
-if TOOLS not in sys.path:
-    sys.path.append(TOOLS)
-import client_events  # noqa: E402
+from factory.clients import tool_steps
 
 # Codex prints nothing about a compaction in the middle of a turn. Its own log has it, which isn't read here.
 OBSERVES = {"codex": ["progress", "tools", "tool-outcomes", "usage", "cost"],
@@ -129,7 +123,7 @@ class Trace:
                 self._bind(event.get("thread_id"))
         elif kind in ("item.started", "item.completed") and isinstance(item, dict):
             what, ident = item.get("type"), item.get("id")
-            if what in client_events.TOOLS:
+            if what in tool_steps.TOOLS:
                 self._tool(what, (what, ident) if isinstance(ident, str) and ident else None, kind == "item.started",
                            item.get("status"), item.get("exit_code"))
             elif kind == "item.completed" and what == "agent_message":
@@ -161,9 +155,9 @@ class Trace:
             what, index, info = body.get("step_type"), body.get("step_index"), body.get("tool_info")
             tool = body.get("tool_name") or (info.get("name") if isinstance(info, dict) else None)
             handle = (str(tool), index) if type(index) is int else None
-            if step := client_events.agy_step(body):
+            if step := tool_steps.agy_step(body):
                 name, state, outcome = step
-                self._tool(client_events.AGY_TOOLS[name], handle, state == "ACTIVE", outcome)
+                self._tool(tool_steps.AGY_TOOLS[name], handle, state == "ACTIVE", outcome)
             elif what == "tool":  # a tool that we have no name for still ran
                 self._tool("other", handle, body.get("state") == "ACTIVE", AGY_ENDS.get(body.get("state")))
             elif what == "agent_response" and body.get("state") == "DONE":

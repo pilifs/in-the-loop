@@ -183,6 +183,8 @@ def explain(rows: Iterable[dict], *, gaps: Iterable[dict] = ()) -> dict:
                          "attempt": attempt and attempt["attempt"], "why": why})
         elif ident in seen:  # the same event once more changes nothing
             if seen[ident] != said:
+                if attempt := attempts.get((source, item["data"]["attempt"])):
+                    attempt["partial"] = True  # nobody knows which one is right
                 gaps.append({"event": ident, "client": source.removeprefix(SOURCE), "attempt": item["data"]["attempt"],
                              "why": "another event has this ID"})
         else:
@@ -191,12 +193,14 @@ def explain(rows: Iterable[dict], *, gaps: Iterable[dict] = ()) -> dict:
                       "why": why} for why in _take(attempts, source, item)]
     found = list(attempts.values())
     _ends(found)
+    # A gap that belongs to no attempt here may hide another one.
+    hidden = any((gap.get("client"), gap.get("attempt")) not in {(a["client"], a["attempt"]) for a in found} for gap in gaps)
     conversations = _conversations(found, gaps)
     for attempt in found:
         for name in [name for name in attempt if name.startswith("_")]:
             del attempt[name]
     return {"schema": SCHEMA, "attempts": found, "conversations": conversations,
-            **{name: _total(name, [c[name] for c in conversations]) for name in ("used", "cost")}, "gaps": gaps}
+            **{name: _total(name, [c[name] for c in conversations], hidden) for name in ("used", "cost")}, "gaps": gaps}
 
 
 def _unusable(item, source):
@@ -339,6 +343,10 @@ def _measure(name, place, members, gaps):
     for attempt in members:  # a report without a single count says only that nothing is known
         if name in attempt["_reports"]:
             attempt[name] = _shown(name, {}, None, covers=[attempt["attempt"]])
+    if place is None and any(scope == "conversation" for _, scope, *_ in reports):  # another count may hold it already
+        gaps.append({"client": members[0]["client"], "attempt": members[0]["attempt"],
+                     "why": f"a running count without a named conversation can't be placed ({name})"})
+        return _shown(name, {}, None, complete=False)
     bases = {basis for *_, basis in reports}
     basis = bases.pop() if len(bases) == 1 else "estimate" if bases else None
     scopes = {scope for _, scope, *_ in reports}
@@ -347,16 +355,18 @@ def _measure(name, place, members, gaps):
     whole = bool(reports) and reports[-1][0] is members[-1] and settled[-1]  # a later count covers an earlier gap
     if scopes == {"conversation"}:
         before, place_of, start = ({} if fresh else None), {a["attempt"]: i for i, a in enumerate(members)}, 0
+        highest = {}
         for attempt, _, values, its in reports:
             end = place_of[attempt["attempt"]] + 1
             share = {} if before is None else {k: n - before.get(k, 0) for k, n in values.items()
                                                if k in before or (fresh and start == 0)}
-            if any(n < 0 for n in share.values()):
+            if any(n < highest.get(k, 0) for k, n in values.items()):  # also if the last report lacked it
                 gaps.append({"client": attempt["client"], "attempt": attempt["attempt"],
                              "why": f"the running count of its conversation fell ({name})"})
                 return _shown(name, {}, None, complete=False)
             attempt[name] = _shown(name, share, its, covers=[a["attempt"] for a in members[start:end]])
             before, start = values, end
+            highest |= values
         return _shown(name, before, basis, complete=whole)
     for attempt, scope, values, its in reports:
         if scope == "attempt":
@@ -382,9 +392,9 @@ def _shown(name, values, basis, **more):
             **more}
 
 
-def _total(name, parts):
+def _total(name, parts, hidden):
     """The sum over all conversations. If one of them is open, it is what is known so far."""
-    complete = bool(parts) and all(p["complete"] for p in parts)
+    complete = bool(parts) and not hidden and all(p["complete"] for p in parts)
     if name == "cost":
         known = [p for p in parts if p["usd"] is not None]
         bases = {p["basis"] for p in known}

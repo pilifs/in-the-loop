@@ -77,7 +77,7 @@ class Decoding(unittest.TestCase):
         for body, bound, share in ((dict(conversation_id=THREAD), THREAD, {"output": 9}), ({}, None, {})):
             found, _, report = read("agy", {"event": "result", "conversation_id": THREAD, "result": {**body, "usage": {"output_tokens": 9}}})
             self.assertEqual((found["conversation"], found["used"]["tokens"]), (bound, share))
-            self.assertEqual(report["conversations"][0]["used"]["tokens"], {"output": 9})
+            self.assertEqual(report["used"]["tokens"], share)
 
     def test_a_call_ends_under_its_own_name(self):
         found, _, _ = read("agy", INIT, step(1, "ACTIVE", "new_tool"), step(1, "DONE", "another_tool"))
