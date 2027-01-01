@@ -7,7 +7,8 @@
 For the Pelican reader, use the pre-move revision to try today's host on relocated sources,
 or the moving commit to check both launchers. For a series supply its unmoved base with --before.
 Use only trusted local revisions.
-For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling.
+For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling. Then ask the host's
+Python readers, with the code of that revision.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
 before the move and the code after it. It ends with what the moving commit has to edit by hand. Nothing outside the copy
@@ -33,7 +34,8 @@ from factory.base import area_map, layout
 from factory.base.places import scratch
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
-COPIED = (".gitignore", ".itl", "engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
+# A path that a revision lacks is left out.
+COPIED = (".gitignore", ".itl", "engine/python", "core/engine/python", "factory", "jobs", "lib/tools", "llm-dlc/tools", "llm-dlc/retired.md",
           "verification/capture.py", "verification/layout.py", "verification/pipeline.py")
 RULES = "factory/deprecations"
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
@@ -100,6 +102,14 @@ def git(root: Path, *args: str) -> str:
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
     return subprocess.run(["git", "-C", str(root), "-c", "user.name=Rehearsal", "-c", "user.email=rehearsal@example.invalid", *args],
                           check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+
+def export(repo: Path, rev: str, into: Path) -> None:
+    """The tools of a revision, without its history."""
+    there = git(repo, "ls-tree", "--name-only", rev, "--", *COPIED).splitlines()
+    exported = subprocess.run(["git", "-C", str(repo), "archive", rev, *there], check=True, capture_output=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(exported)) as tar:
+        tar.extractall(into, filter="data")
 
 
 def commit(root: Path, message: str) -> str:
@@ -170,17 +180,17 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     if before_rev:
         raise ValueError("--before is only for the Pelican review move")
     if folder == "engine":
-        from factory.services import rehearse_engine
-        return rehearse_engine.rehearse(ROOT, rev)
+        from factory.services import rehearse_engine, rehearse_engine_host
+        said = rehearse_engine.rehearse(ROOT, rev)
+        host, names = rehearse_engine_host.rehearse(ROOT, said["base"], said["rev"])
+        said["checks"].update(host)
+        return {**said, "names": names, "ok": all(answer is True for answer in said["checks"].values())}
     place = layout.PLANNED.get(folder)
     if not place or folder != "lib/tools" and (not folder.startswith("factory/") or folder == RULES):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
-        before.mkdir()
-        exported = subprocess.run(["git", "-C", str(ROOT), "archive", rev, *COPIED], check=True, capture_output=True).stdout
-        with tarfile.open(fileobj=io.BytesIO(exported)) as tar:
-            tar.extractall(before, filter="data")
+        export(ROOT, rev, before)
         git(before, "init", "-q")
         base = commit(before, "Before")
         subprocess.run(["git", "clone", "-q", str(before), str(after)], check=True, capture_output=True)

@@ -16,7 +16,7 @@ from threading import Event, Thread
 
 
 LINE = "refs/itl/writer/v1/line"
-SOURCES = ("factory", "jobs", "llm-dlc/tools", "lib/tools", "engine/python",
+SOURCES = ("factory", "jobs", "llm-dlc/tools", "lib/tools", "engine/python", "core/engine/python",  # before and after its move
            "verification/layout.py", "verification/capture.py", "verification/schema")
 
 

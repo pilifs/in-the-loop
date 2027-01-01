@@ -31,7 +31,8 @@ from engine.python import itl_plugins  # noqa: E402
 import run_review  # noqa: E402
 
 INTERFACE = "loop-review/v1"
-OWN = {"loops/plugin_review.py", "engine/python/itl_plugins.py"}  # this application, which every request goes through
+# This application, which every request goes through. The engine counts at its place before the move and after it.
+OWN = {"loops/plugin_review.py", "engine/python/itl_plugins.py", "core/engine/python/itl_plugins.py"}
 PELICAN = "pelican-swarm-benchmark"
 PELICAN_RUNS = f"projects/{PELICAN}/runs"
 # Only the code and declaration changed location. The recorded inputs have not moved.

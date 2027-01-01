@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T01:25:27.792Z",
-  "duration_seconds": 754121,
+  "ended": "2027-01-01T14:11:52.562Z",
+  "duration_seconds": 800106,
   "stats": {
-    "turns": 137,
-    "api_calls": 2686,
-    "tool_calls": 3495,
-    "tool_errors": 49,
-    "compactions": 29,
+    "turns": 139,
+    "api_calls": 2731,
+    "tool_calls": 3557,
+    "tool_errors": 51,
+    "compactions": 30,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5686,
-      "output_tokens": 4506123,
-      "cache_read_input_tokens": 862443773,
-      "cache_creation_input_tokens": 15620719
+      "input_tokens": 5780,
+      "output_tokens": 4571377,
+      "cache_read_input_tokens": 873447035,
+      "cache_creation_input_tokens": 15892496
     }
   },
   "tools": {
-    "Bash": 3433,
+    "Bash": 3495,
     "TaskStop": 24,
     "ToolSearch": 17,
     "Write": 7,
@@ -458,24 +458,38 @@
     {
       "index": 29,
       "started": "2027-01-01T01:04:09.699Z",
-      "ended": "2027-01-01T01:25:27.792Z",
-      "turns": 5,
-      "api_calls": 56,
+      "ended": "2027-01-01T01:30:15.764Z",
+      "turns": 7,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 72398,
-        "cache_read_input_tokens": 13359287,
-        "cache_creation_input_tokens": 321106
+        "input_tokens": 158,
+        "output_tokens": 82276,
+        "cache_read_input_tokens": 18680968,
+        "cache_creation_input_tokens": 342741
       },
-      "peak_context_tokens": 342657
+      "peak_context_tokens": 364292
+    },
+    {
+      "index": 30,
+      "started": "2027-01-01T02:25:06.795Z",
+      "ended": "2027-01-01T14:11:52.562Z",
+      "turns": 0,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 55376,
+        "cache_read_input_tokens": 5681581,
+        "cache_creation_input_tokens": 250142
+      },
+      "peak_context_tokens": 271693
     }
   ],
   "log": {
-    "sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce",
-    "bytes": 33331880,
-    "lines": 27931,
+    "sha256": "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b",
+    "bytes": 33982043,
+    "lines": 28423,
     "gzip_bytes": null,
-    "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
+    "cutId": "c6556682a7f7138a07114e1379cd1cd93631d3bc63ac1aa5d8e240ee7c1fdaf7",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2440,6 +2454,14 @@
       "summary": "Offer two checks of change check as script targets",
       "body": "The links of changed guides and the retired names could only be asked through change check, which also runs the tests, or by the path of an older tool.\n\nscripts run guides and scripts run retired now ask exactly that. The target reader holds the commands, and change check reads them from there too, so the two routes can't drift apart. The reader keeps the five actions that preflight requires apart from these checks of files. Neither kind can stand in for the other or share a group with it, and the new runner has no way to publish. Options that such a target would ignore are refused, also for a dry run.\n\nIn the plan H1.1 is prepared. P3.1 and P4 are done, as their revisions are on the line, and P3.2 is ready with that. Switching a live client stays the user's decision.\n\nVerified with the 12 tests of the targets, a comparison of the old and the new route on clean files and on made-up faults (same text, findings and exit codes in 8 of 8 cases), all saved replays and 23 broken versions, each of which a test notices. The quick series follows on this revision. The slower suite was not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dcafc9193e4c36e49f1dc00064ae0590d94fe27bd1321dde6fcad3b7d3b7ebce"
+    },
+    {
+      "change_id": "upwrmxosqrtyllmrwmnxrtyqynsonsly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the engine's Python clients before and after its move",
+      "body": "Row C1.3 of restructure.md. The engine will move to core/engine/. The host's own readers now accept both places, so that the moving commit breaks none of them: the Pairs loader, the follower's restart list, the saved reading of a journal, the dispatcher bundle, the check whether a worker can record, and the review host. Nothing moves here, and today's bundle keeps its bytes.\n\nA disposable move showed two silent failures. With the forward that other tool folders use, jobs/pipeline.py, project_plan.py and merge_discovery.py went on without recording, because the checkout is not on their import path and they take a failed import for a checkout without a recorder. A new forward finds the checkout itself. And a saved part of a journal reading would have survived a change of the moved client. A bundle is now refused when an old name leads to no code.\n\nrehearse_move.py engine asks these readers before and after the move, each in a fresh process. Nine quick tests and a saved replay case cover the decisions. The real listener and follower gave the same answers on an invented journal on both sides, and a journal written before the move was read and continued after it. Test discovery, one Rust include and the release routes still stop the move. They belong to C1.2 and C1.5.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b"
     }
   ],
   "logs": {
@@ -4312,6 +4334,15 @@
       "lines": 27931,
       "gzip_bytes": null,
       "cutId": "4f1d9bd2855257755516262dc7f61fb0606356be45eae4037b546c892944d575",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "56bfa81d2fab51bd4a46f0788d9f58b09391acd35c34cfa5495e19739ddc314b": {
+      "url": null,
+      "bytes": 33982043,
+      "lines": 28423,
+      "gzip_bytes": null,
+      "cutId": "c6556682a7f7138a07114e1379cd1cd93631d3bc63ac1aa5d8e240ee7c1fdaf7",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

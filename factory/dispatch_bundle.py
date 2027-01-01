@@ -26,31 +26,48 @@ MODULES = (
 PACKAGES = ("engine", "engine/python", "factory/base", "factory/commands", "factory/rules", "factory/services")
 # A wait can outlive the archive at its path. zipimport would otherwise
 # look up an offset from the old directory in the replacement file.
-ENTRY = f"""import sys
+ENTRY = """import sys
 from factory.services.dispatch_entry import main
 if sys.argv[1:2] == ["wait"]:
-    for name in {tuple(name.replace('/', '.') for name in MODULES)!r}:
+    for name in %r:
         __import__(name)
 raise SystemExit(main())
-""".encode("ascii")
+"""
+
+
+def members(read):
+    """The modules to bundle, given a reader that answers None for a missing file. Before the engine moves they are MODULES.
+    Afterwards the old name only forwards, so the file it names has to come along or the program stops at its first import."""
+    found = []
+    for module in MODULES:
+        found.append(module)
+        if module.startswith("engine/"):
+            old, moved = read(module + ".py"), read(f"core/{module}.py")
+            forwards = old is not None and old.startswith(f'"""Moved to core/{module}.py.'.encode())
+            if old is None or forwards != (moved is not None):
+                raise ValueError(f"{module}.py needs its code there, or a forward to the code in core/")
+            found += ["core/" + module] * forwards
+    return tuple(found)
 
 
 def build(path, *, trial=None):
     """Include no working directory, client settings, journal or key in the executable."""
     path = Path(path)
+    modules = members(lambda name: (ROOT / name).read_bytes() if (ROOT / name).is_file() else None)
+    packages = (*PACKAGES, *(("core", "core/engine", "core/engine/python") if len(modules) > len(MODULES) else ()))
     with path.open("xb") as output:
         output.write(b"#!/usr/bin/python3 -ISB\n")
         with zipfile.ZipFile(output, "w") as archive:
             # Deterministic members, including package markers. Do not import other Factory commands.
             def put(name, data):
                 archive.writestr(zipfile.ZipInfo(name + ".py"), data)
-            put("__main__", ENTRY)
+            put("__main__", (ENTRY % (tuple(name.replace("/", ".") for name in modules),)).encode("ascii"))
             if trial is not None:
                 archive.writestr(zipfile.ZipInfo("trial.json"), json.dumps(trial).encode())
             put("factory/__init__", b"from pathlib import Path\nROOT = Path(__file__).parents[1]\n")
-            for package in PACKAGES:
+            for package in packages:
                 put(package + "/__init__", b"")
-            for module in (*MODULES, "factory/services/dispatch_entry"):
+            for module in (*modules, "factory/services/dispatch_entry"):
                 put(module, (ROOT / (module + ".py")).read_bytes())
     path.chmod(0o700)
 

@@ -1,16 +1,33 @@
 """Replay ownership and Cargo decisions without reading a checkout or invoking Cargo."""
-from factory import borders, rust_borders
+import managed_recording
+
+from factory import borders, dispatch_bundle, rust_borders
 from factory.base import area_map, operation_callers
+from factory.operational import revision
 from factory.services import rehearse_engine
 
-WATCH = [area_map, borders, rust_borders, operation_callers, rehearse_engine]
+WATCH = [area_map, borders, dispatch_bundle, managed_recording, operation_callers, rehearse_engine, revision, rust_borders]
 
 
 def history():
     return iter(())
 
 
+def host(files):
+    """What the bundle takes along and whether a worker can record, for one made-up tree."""
+    def read(path):
+        return files[path].encode() if path in files else None
+    try:
+        bundle = [name for name in dispatch_bundle.members(read) if "engine/" in name]
+    except ValueError as exc:
+        bundle = f"refused: {exc}"
+    return {"bundle": bundle, "records": "events" not in managed_recording.missing_tools(lambda path: read(path) or b"")}
+
+
 def answer(given):
+    if "engineHost" in given:
+        return {"restartsOver": list(revision.both(given["watched"])),
+                "trees": {name: host(files) for name, files in given["engineHost"].items()}}
     if "engineMove" in given:
         return {folder: {
             "missing": rehearse_engine.missing_includes(folder, given["rust"], files),

@@ -1,0 +1,75 @@
+{
+ "id": "made-up/engine-host",
+ "why": "A list with only the old names would miss every later edit of the moved code. A forward is a few lines without the code it names, so a bundle or a worker check that reads only the old file is wrong after the move. Code at both places, or a forward to nothing, is refused.",
+ "input": {
+  "watched": [
+   ".itl/events/pairs.toml",
+   "engine/python/itl_events.py",
+   "factory/base/refs.py",
+   "engine/python/itl_work.py"
+  ],
+  "engineHost": {
+   "before the move": {
+    "engine/python/itl_work.py": "class Work: pass",
+    "engine/python/itl_events.py": "ITL_EVENT_START = 1"
+   },
+   "after the move": {
+    "engine/python/itl_work.py": "\"\"\"Moved to core/engine/python/itl_work.py. This file keeps the old name working.\"\"\"\nfrom pathlib import Path\nimport sys\n\nif (root := str(Path(__file__).resolve().parents[2])) not in sys.path:\n    sys.path.append(root)\nfrom core.engine.python import itl_work\n\nsys.modules[__name__] = itl_work\n",
+    "engine/python/itl_events.py": "\"\"\"Moved to core/engine/python/itl_events.py. This file keeps the old name working.\"\"\"\nfrom pathlib import Path\nimport sys\n\nif (root := str(Path(__file__).resolve().parents[2])) not in sys.path:\n    sys.path.append(root)\nfrom core.engine.python import itl_events\n\nsys.modules[__name__] = itl_events\n",
+    "core/engine/python/itl_work.py": "class Work: pass",
+    "core/engine/python/itl_events.py": "ITL_EVENT_START = 1"
+   },
+   "no old names": {
+    "core/engine/python/itl_work.py": "class Work: pass",
+    "core/engine/python/itl_events.py": "ITL_EVENT_START = 1"
+   },
+   "forwards without the code": {
+    "engine/python/itl_work.py": "\"\"\"Moved to core/engine/python/itl_work.py. This file keeps the old name working.\"\"\"\nfrom pathlib import Path\nimport sys\n\nif (root := str(Path(__file__).resolve().parents[2])) not in sys.path:\n    sys.path.append(root)\nfrom core.engine.python import itl_work\n\nsys.modules[__name__] = itl_work\n",
+    "engine/python/itl_events.py": "\"\"\"Moved to core/engine/python/itl_events.py. This file keeps the old name working.\"\"\"\nfrom pathlib import Path\nimport sys\n\nif (root := str(Path(__file__).resolve().parents[2])) not in sys.path:\n    sys.path.append(root)\nfrom core.engine.python import itl_events\n\nsys.modules[__name__] = itl_events\n"
+   },
+   "two copies": {
+    "engine/python/itl_work.py": "class Work: pass",
+    "engine/python/itl_events.py": "ITL_EVENT_START = 1",
+    "core/engine/python/itl_work.py": "class Work: pass",
+    "core/engine/python/itl_events.py": "ITL_EVENT_START = 1"
+   }
+  }
+ },
+ "answer": {
+  "restartsOver": [
+   ".itl/events/pairs.toml",
+   "engine/python/itl_events.py",
+   "core/engine/python/itl_events.py",
+   "factory/base/refs.py",
+   "engine/python/itl_work.py",
+   "core/engine/python/itl_work.py"
+  ],
+  "trees": {
+   "before the move": {
+    "bundle": [
+     "engine/python/itl_work"
+    ],
+    "records": true
+   },
+   "after the move": {
+    "bundle": [
+     "engine/python/itl_work",
+     "core/engine/python/itl_work"
+    ],
+    "records": true
+   },
+   "no old names": {
+    "bundle": "refused: engine/python/itl_work.py needs its code there, or a forward to the code in core/",
+    "records": false
+   },
+   "forwards without the code": {
+    "bundle": "refused: engine/python/itl_work.py needs its code there, or a forward to the code in core/",
+    "records": false
+   },
+   "two copies": {
+    "bundle": "refused: engine/python/itl_work.py needs its code there, or a forward to the code in core/",
+    "records": true
+   }
+  }
+ }
+}

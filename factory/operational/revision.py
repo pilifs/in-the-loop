@@ -1,4 +1,5 @@
 """Limit supervisor restarts to changes in the landed follower and the inputs to its decisions."""
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -30,6 +31,23 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
               "factory/contracts/pairs_board_v2.sha256", "factory/services/pairs_provider.py")
 
 
+def both(files):
+    """Name an engine file at its place before the move and after it. Either reader then watches the same list."""
+    return tuple(place for file in files for place in ((file, "core/" + file) if file.startswith("engine/") else (file,)))
+
+
+def present(root, files):
+    """The files to read, with the ones in the package's folder. An engine file can be missing at one of its two places."""
+    for file in files:
+        if file == "factory/operational":
+            yield from (root / file).glob("*.py")
+            continue
+        other = "core/" + file if file.startswith("engine/") else file.removeprefix("core/")
+        # One that is at neither place is still named. Reading it then fails like any other missing file.
+        if other == file or os.path.lexists(root / file) or not os.path.lexists(root / other):
+            yield root / file
+
+
 def _git(root, *args):
     try:
         proc = git_objects.git(root, "--no-replace-objects", *args, timeout=5)
@@ -48,7 +66,7 @@ def _paths(*, local, briefing, pairs):
         paths += BRIEFING_FILES
     if pairs:
         paths += PAIR_FILES
-    return paths
+    return both(paths)
 
 
 def _code(root, tip, files):
@@ -66,8 +84,7 @@ def _code(root, tip, files):
             landed[name] = details.split()[2]
     try:
         local = {(item.relative_to(root)).as_posix(): git_objects.git_blob_id(item.read_bytes(), len(tip))
-                 for file in files for item in ((root / file).glob("*.py") if file == "factory/operational" else [root / file])
-                 if relevant(item.relative_to(root).as_posix()) and not item.is_symlink()}
+                 for item in present(root, files) if relevant(item.relative_to(root).as_posix()) and not item.is_symlink()}
     except OSError:
         raise database.Error("restart-required") from None
     if landed != local:

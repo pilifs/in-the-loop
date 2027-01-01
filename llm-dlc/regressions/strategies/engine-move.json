@@ -3,7 +3,11 @@
   "behavior": "Which boundaries survive an intact move of the engine?",
   "paths": [
     "factory/services/rehearse_move.py",
-    "factory/services/rehearse_engine.py"
+    "factory/services/rehearse_engine.py",
+    "factory/services/rehearse_engine_host.py",
+    "factory/dispatch_bundle.py",
+    "factory/operational/revision.py",
+    "llm-dlc/tools/managed_recording.py"
   ],
   "claims": [
     {
@@ -45,6 +49,59 @@
       "reason": "The replay assumes the file lists and omits metadata and the downstream dependency resolver.",
       "alternative": "replay:build-boundaries:made-up/engine",
       "shrink": "Two empty local crates in a temporary repository. Run offline metadata and no compiler, release scripts or live services."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Watch an engine file at its old and its new place.",
+      "rule": "factory/operational/revision.py::both",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/engine-host"
+      ],
+      "expected": "A list with only the old names would miss every later edit of the moved code. A forward is a few lines without the code it names, so a bundle or a worker check that reads only the old file is wrong after the move. Code at both places, or a forward to nothing, is refused."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Bundle the code behind an old name, or refuse.",
+      "rule": "factory/dispatch_bundle.py::members",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/engine-host"
+      ],
+      "expected": "A list with only the old names would miss every later edit of the moved code. A forward is a few lines without the code it names, so a bundle or a worker check that reads only the old file is wrong after the move. Code at both places, or a forward to nothing, is refused."
+    },
+    {
+      "strategy": "replay",
+      "claim": "Call a worker able to record only if its old import leads to the code.",
+      "rule": "llm-dlc/tools/managed_recording.py::missing_tools",
+      "origin": "synthetic",
+      "tests": [
+        "replay:build-boundaries:made-up/engine-host"
+      ],
+      "expected": "A list with only the old names would miss every later edit of the moved code. A forward is a few lines without the code it names, so a bundle or a worker check that reads only the old file is wrong after the move. Code at both places, or a forward to nothing, is refused."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every literal list of the host names both places of the table of moves, and one missing place is no missing file.",
+      "tests": [
+        "factory/test_engine_host.py::Lists.test_every_list_of_the_host_names_both_places",
+        "factory/test_engine_host.py::Lists.test_a_listed_file_may_be_missing_at_one_place_only",
+        "factory/test_engine_host.py::Lists.test_an_unfinished_reading_ends_when_the_code_behind_the_old_name_changes"
+      ],
+      "reason": "The replay sees one list at a time. Another list could forget the new place without changing a saved answer.",
+      "alternative": "replay:build-boundaries:made-up/engine-host"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The old names, a made bundle and the restart decision work on real files, in processes of their own and with Git.",
+      "tests": [
+        "factory/test_engine_host.py::Forwards.test_an_old_name_finds_the_code_without_the_checkout_on_the_path_and_loads_it_once",
+        "factory/test_engine_host.py::Bundle.test_a_bundle_made_after_the_move_starts_and_loads_everything_before_a_wait",
+        "factory/test_engine_host.py::Lists.test_the_follower_restarts_over_the_move_and_over_an_edit_at_either_place"
+      ],
+      "reason": "The replay never imports a module or reads a commit. Which folder Python finds first decides whether a forward works.",
+      "alternative": "replay:build-boundaries:made-up/engine-host",
+      "shrink": "One or two one-line modules in a temporary folder. No service, store or installed program."
     }
   ]
 }
