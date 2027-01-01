@@ -2,6 +2,7 @@
   "id": "cycle-stop",
   "behavior": "When should silence stop a cycle?",
   "paths": [
+    "core/orchestration/cycle_decision.py",
     "factory/briefs/cycle_decision.py"
   ],
   "claims": [
@@ -12,7 +13,7 @@
         "replay:cycles:made-up/idle",
         "replay:cycles:made-up/unavailable"
       ],
-      "rule": "factory/briefs/cycle_decision.py::decide",
+      "rule": "core/orchestration/cycle_decision.py::decide",
       "origin": "synthetic",
       "expected": "An unavailable watcher never authorizes compaction. Preserve the difference between failure and timeout."
     },
@@ -25,7 +26,7 @@
         "replay:cycles:made-up/count",
         "replay:cycles:made-up/command"
       ],
-      "rule": "factory/briefs/cycle_decision.py::decide",
+      "rule": "core/orchestration/cycle_decision.py::decide",
       "origin": "synthetic",
       "expected": "A watcher reply resets the streak. A stop command, exhausted count or watcher stop ends it."
     },

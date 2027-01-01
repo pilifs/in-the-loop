@@ -196,7 +196,7 @@ cd "$ROOT" || exit 1
 # log, show_progress and finish_cycle
 source llm-dlc/tools/loop-common.sh
 # Read once, like the private copy of this script: the agent works in this checkout and may leave it at another revision.
-CYCLE_RULE=$(<factory/briefs/cycle_decision.py) || exit 1
+CYCLE_RULE=$(<core/orchestration/cycle_decision.py) || exit 1
 
 # Shells on WSL sit in init.scope, where an out-of-memory kill can take the whole
 # instance down, so the loop moves to a scope of its own. Everything it starts

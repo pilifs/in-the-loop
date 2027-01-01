@@ -4349,3 +4349,160 @@ fn an_exported_reader_explains_the_turns_of_two_clients_and_a_cut_trace_without_
     assert_eq!(cut["attempts"][1]["end"], "open");
     assert_eq!(cut["used"]["complete"], false);
 }
+
+#[test]
+fn minimal_distribution_exercises_list_explain_selection_replay_and_missing_provider() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = TempDir::new().unwrap();
+    let dist_bin = tmp.path().join("dist/bin");
+    let dist_py = tmp.path().join("dist/python");
+    let dist_cases = tmp.path().join("dist/cases");
+    let repo = tmp.path().join("external");
+    for dir in [&dist_bin, &dist_py, &dist_cases, &repo] {
+        fs::create_dir_all(dir).unwrap();
+    }
+    git(&repo, &["init", "-q", "-b", "main"]);
+    let binary = dist_bin.join("itl");
+    good(command(&repo, "cp").arg(env!("CARGO_BIN_EXE_itl")).arg(&binary).output().unwrap());
+    let cli = |args: &[&str]| command(&repo, binary.to_str().unwrap()).args(args).output().unwrap();
+    good(cli(&["python", "--plugins", dist_py.to_str().unwrap()]));
+    assert!(dist_py.join("itl_plugins.py").is_file());
+    fs::write(dist_cases.join("contract_cases.py"), r#"
+def problems(evaluate):
+    out = evaluate({"committed": False, "response": "none", "unwatched": 0}, {"limit": 2})
+    return [] if out == {"decision": "stop", "basis": "timeout", "unwatched": 1, "disposition": "attention"} else [f"bad: {out!r}"]
+"#).unwrap();
+    for (path, text) in [
+        (".itl/project.toml", "schema = \"itl-project/v1\"\n[projects.demo]\n"),
+        (".itl/plugins.toml", r#"schema = "itl-plugins/v1"
+[interfaces."cycle-decision/v1"]
+contract = "contracts/cycle-decision.toml"
+[providers."demo.cycle"]
+manifest = "providers/component.toml"
+[projects.demo]
+bindings = { "cycle-decision/v1" = "demo.cycle" }
+[projects.demo.defaults."cycle-decision/v1"]
+limit = 2
+"#),
+        ("contracts/cycle-decision.toml", r#"schema = "itl-interface/v1"
+id = "cycle-decision/v1"
+summary = "Cycle decision contract."
+operations = ["evaluate"]
+[settings.limit]
+type = "integer"
+summary = "Consecutive unanswered cycles."
+default = 3
+minimum = 1
+"#),
+        ("providers/component.toml", r#"schema = "itl-component/v1"
+id = "demo.cycle"
+version = "1.0.0"
+owner = "demo"
+provides = ["cycle-decision/v1"]
+public = ["rule.evaluate"]
+effects = ["read-observations"]
+"#),
+        ("providers/rule.py", r#"
+def evaluate(obs, pol):
+    unwatched = obs["unwatched"] + 1
+    if not obs["committed"]:
+        return {"decision": "stop", "basis": "timeout", "unwatched": unwatched, "disposition": "attention"}
+    end = unwatched >= pol["limit"]
+    return {"decision": "stop" if end else "continue", "basis": "timeout", "unwatched": unwatched, "disposition": "end" if end else "continue"}
+"#),
+    ] {
+        fs::create_dir_all(repo.join(path).parent().unwrap()).unwrap();
+        fs::write(repo.join(path), text).unwrap();
+    }
+    let listed = good(cli(&["plugins", "list"]));
+    assert!(listed.contains("demo.cycle"), "{listed}");
+    assert!(good(cli(&["plugins", "check"])).contains("problems 0"));
+    let explained_raw = good(cli(&["plugins", "explain", "--interface", "cycle-decision/v1", "--project", "demo", "--json"]));
+    let explained: serde_json::Value = serde_json::from_str(&explained_raw).unwrap();
+    assert_eq!(explained["id"], "demo.cycle");
+    assert_eq!(explained["settings"]["limit"]["value"], 2);
+    assert_eq!(explained["settings"]["limit"]["source"], "project");
+
+    let saved_file = tmp.path().join("saved-call.json");
+    let run_script = r#"
+import importlib.util, json, sys
+from pathlib import Path
+
+dist_py, dist_cases, repo, saved_file = sys.argv[1:]
+sys.path.insert(0, dist_py)
+import itl_plugins
+assert "contract_cases" not in sys.modules
+
+def load_rule():
+    spec = importlib.util.spec_from_file_location("demo_rule", Path(repo) / "providers/rule.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return {"evaluate": mod.evaluate}
+
+impls = {"demo.cycle": itl_plugins.Implementation(load_rule, ("providers/rule.py",))}
+catalog = itl_plugins.load(repo)
+assert catalog.check()["problems"] == []
+chosen = catalog.attach(impls, interface="cycle-decision/v1", project="demo")
+obs = {"committed": True, "response": "none", "unwatched": 1}
+(Path(repo) / "inputs").mkdir(exist_ok=True)
+(Path(repo) / "inputs/observation.json").write_text(json.dumps(obs, sort_keys=True))
+answer = chosen.operations["evaluate"](obs, chosen.settings)
+assert answer == {"decision": "stop", "basis": "timeout", "unwatched": 2, "disposition": "end"}
+saved = json.loads(json.dumps(itl_plugins.record(
+    repo, chosen, {"obs": "inputs/observation.json"},
+    inputs=itl_plugins.digests(repo, ["inputs/observation.json"]),
+    result=answer,
+)))
+Path(saved_file).write_text(json.dumps(saved))
+again = itl_plugins.replay(repo, saved, impls, interface="cycle-decision/v1")
+assert itl_plugins.fingerprint(again.operations["evaluate"](json.loads((Path(repo) / "inputs/observation.json").read_text()), again.settings)) == saved["result"]
+
+sys.path.insert(0, dist_cases)
+import contract_cases
+assert contract_cases.problems(chosen.operations["evaluate"]) == []
+"#;
+    good(command(&repo, "/usr/bin/python3")
+        .args(["-I", "-S", "-B", "-c", run_script])
+        .args([&dist_py, &dist_cases, &repo, &saved_file])
+        .output().unwrap());
+
+    // Remove the provider and verify both CLI and library diagnostics without loading anything.
+    fs::remove_file(repo.join("providers/rule.py")).unwrap();
+    fs::remove_file(repo.join("providers/component.toml")).unwrap();
+    let bad_check = cli(&["plugins", "check"]);
+    assert!(!bad_check.status.success(), "{bad_check:?}");
+    let bad_check_text = String::from_utf8_lossy(&bad_check.stdout) + String::from_utf8_lossy(&bad_check.stderr);
+    assert!(bad_check_text.contains("providers/component.toml"), "{bad_check_text}");
+    let bad_explain = cli(&["plugins", "explain", "--interface", "cycle-decision/v1", "--project", "demo", "--json"]);
+    assert!(!bad_explain.status.success(), "{bad_explain:?}");
+    let bad_doc: serde_json::Value = serde_json::from_slice(&bad_explain.stdout).unwrap();
+    assert!(bad_doc["problems"].as_array().unwrap().iter().any(|p| p.as_str().unwrap().contains("providers/component.toml")), "{bad_doc}");
+
+    let removed_script = r#"
+import json, sys
+from pathlib import Path
+
+dist_py, repo, saved_file = sys.argv[1:]
+sys.path.insert(0, dist_py)
+import itl_plugins
+
+saved = json.loads(Path(saved_file).read_text())
+loaded = []
+impls = {"demo.cycle": itl_plugins.Implementation(lambda: loaded.append(1), ("providers/rule.py",))}
+gaps = itl_plugins.inspect(repo, saved, impls, interface="cycle-decision/v1")["gaps"]
+reasons = [row["reason"] for row in gaps]
+assert any("providers/component.toml" in r for r in reasons), reasons
+assert any("providers/rule.py" in r for r in reasons), reasons
+try:
+    itl_plugins.replay(repo, saved, impls, interface="cycle-decision/v1")
+except itl_plugins.Gaps:
+    assert not loaded
+else:
+    raise AssertionError("expected Gaps after removing provider")
+"#;
+    good(command(&repo, "/usr/bin/python3")
+        .args(["-I", "-S", "-B", "-c", removed_script])
+        .args([&dist_py, &repo, &saved_file])
+        .output().unwrap());
+    assert!(!tmp.path().join("state").exists());
+}
