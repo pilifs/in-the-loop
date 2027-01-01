@@ -439,7 +439,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     """Prepare a private test evidence section from one to six saved runs, without starting work.
 
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
-    Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
+    Example: test handoff RUN_ID --rev COMMIT --test build/checks/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
     Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and Python worker limit.
     A missing filter list or a conflict with method choices or attempts leaves only recorded counts and a gap.

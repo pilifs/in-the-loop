@@ -74,10 +74,11 @@ class Inventories(unittest.TestCase):
         self.assertIs(self.run.inventory_of(pin), self.run.INVENTORIES[1])
         self.assertNotIn("lib/python", self.run.INVENTORIES[1]["trees"] + self.run.INVENTORIES[1]["export"])
         self.assertIs(self.run.inventory_of({"inputs": 2}), self.run.INVENTORIES[2])
-        self.assertEqual(self.run.CURRENT_INVENTORY, 3)
+        self.assertEqual(self.run.CURRENT_INVENTORY, 4)
         with self.assertRaises(ValueError):
-            self.run.inventory_of({"inputs": 4})
+            self.run.inventory_of({"inputs": 5})
 
+    # guards: esc-2af7b8f8e2ea4e4a9fcd02ff1ba296c4
     def test_the_new_inventory_covers_the_extracted_modules_and_changes_when_only_one_of_them_does(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = tree(Path(scratch))
@@ -95,6 +96,14 @@ class Inventories(unittest.TestCase):
             (root / "examples/tools/example_build.py").write_text("RULE = 3\n")
             self.assertEqual(self.run.baseline_inputs(2, root), changed, "a pin of the second inventory is untouched")
             self.assertNotEqual(self.run.baseline_inputs(3, root), both, "the code of the build command is an input")
+            previous = self.run.baseline_inputs(3, root)
+            for path in ("build/__init__.py", "lib/tools/process_usage.py", "build/checks/process_usage.py"):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text("VALUE = 1\n")
+            current = self.run.baseline_inputs(4, root)
+            (root / "build/checks/process_usage.py").write_text("VALUE = 2\n")
+            self.assertNotEqual(self.run.baseline_inputs(4, root), current)
+            self.assertEqual(self.run.baseline_inputs(3, root), previous)
 
     @cost("tool")
     def test_the_pinned_revision_exported_as_its_inventory_says_has_the_pins_fingerprint(self):

@@ -1980,6 +1980,7 @@ class PriorityHoldDecisions(unittest.TestCase):
 
 
 class PriorityHoldCli(View):
+    # guards: esc-a49275bcda38454496df1cf12db598ad
     @cost("tool")
     def test_priority_hold_cli_blocks_run_until_cleared(self):
         repo = self.repo()

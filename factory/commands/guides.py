@@ -10,7 +10,7 @@ def guide(page, *, interface=False):
     Without a section, the guide's headings.
 
     With --interface give a source path, Factory command name or scripts target.
-    Try guide factory/base/headings.py --interface, guide 'change explain' --interface
+    Try guide build/libs/headings.py --interface, guide 'change explain' --interface
     or guide 'scripts guides' --interface. Reads declarations in this checkout.
     No command, provider or tool probe runs. Use change callers PATH for observed uses and gaps."""
     if interface:

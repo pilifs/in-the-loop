@@ -12,34 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T17:17:29.176Z",
-  "duration_seconds": 764793,
+  "ended": "2027-01-01T19:26:44.871Z",
+  "duration_seconds": 772548,
   "stats": {
-    "turns": 95,
-    "api_calls": 7071,
-    "tool_calls": 13328,
-    "tool_errors": 185,
-    "compactions": 16,
+    "turns": 96,
+    "api_calls": 7557,
+    "tool_calls": 14359,
+    "tool_errors": 193,
+    "compactions": 17,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10885476,
-      "output_tokens": 2136407,
-      "cache_read_input_tokens": 1995192541,
+      "input_tokens": 11326892,
+      "output_tokens": 2240013,
+      "cache_read_input_tokens": 2126425513,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 6378,
-    "Bash": 6182,
-    "apply_patch": 452,
+    "exec": 6809,
+    "Bash": 6724,
+    "apply_patch": 457,
     "followup_task": 120,
     "send_message": 105,
+    "wait": 57,
     "spawn_agent": 53,
     "list_agents": 11,
     "send_message_to_user_async": 10,
     "request_user_input_async": 7,
     "interrupt_agent": 4,
-    "wait": 4,
     "wait_agent": 2
   },
   "files_touched": [
@@ -231,6 +231,7 @@
     "~/code/in-the-loop-factory-views/factory/test_dispatch_refusals.py",
     "~/code/in-the-loop-factory-views/factory/test_interfaces.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_layout.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_rehearsal.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_requests.py",
@@ -347,6 +348,8 @@
     "~/code/in-the-loop-factory-views/restructure.md",
     "~/code/in-the-loop-factory-views/ruff.toml",
     "~/code/in-the-loop-factory-views/toolchains.toml",
+    "~/code/in-the-loop-factory-views/verification/experiments/event-driven-commits/rehearse.py",
+    "~/code/in-the-loop-factory-views/verification/experiments/watcher-topology/run_study.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
     "~/code/in-the-loop-inventory-next/factory/commands/now.py",
@@ -610,24 +613,38 @@
     {
       "index": 16,
       "started": "2027-01-01T15:23:07.311Z",
-      "ended": "2027-01-01T17:17:29.176Z",
-      "turns": 7,
-      "api_calls": 349,
+      "ended": "2027-01-01T18:13:39.778Z",
+      "turns": 8,
+      "api_calls": 536,
       "usage": {
-        "input_tokens": 360390,
-        "output_tokens": 75357,
-        "cache_read_input_tokens": 73759124,
+        "input_tokens": 547540,
+        "output_tokens": 123987,
+        "cache_read_input_tokens": 161417287,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 363205
+      "peak_context_tokens": 549128
+    },
+    {
+      "index": 17,
+      "started": "2027-01-01T18:13:39.800Z",
+      "ended": "2027-01-01T19:26:44.871Z",
+      "turns": 0,
+      "api_calls": 299,
+      "usage": {
+        "input_tokens": 254266,
+        "output_tokens": 54976,
+        "cache_read_input_tokens": 43574809,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 256446
     }
   ],
   "log": {
-    "sha256": "d66a07f8f399981e789b007e88924ae4fdbb824558cf8d5137ed84dc2c1c2806",
-    "bytes": 69571201,
-    "lines": 55915,
+    "sha256": "ce2664e52c237319168d1932084ce00199acf6f9af3cd55e1e286309aecb48a5",
+    "bytes": 73727619,
+    "lines": 59589,
     "gzip_bytes": null,
-    "cutId": "5e0e0a223b554c25aa759e4cb5e49214ae01c43cb1ac22eb80658458e50fdf09",
+    "cutId": "50991f5d7fbe134075b3f8ae724e93916949a7af157c8c534848e04acd33acab",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2080,6 +2097,22 @@
       "summary": "Move the engine workspace to core/engine",
       "body": "Move the 347 tracked files as one workspace. Keep the original Python imports and commands, old guide links and the sparse checkout update instructions. Repoint the collaboration fixture and release paths. The Java receipt inventory changes only the review reader path and its digest. Historical source pins stay with their original revisions.\n\nQ300 passed the 25 rehearsal checks, the offline downstream build and nine CLI export comparisons. Quick run 500b70c6073f4644ac61c5b4ddcca78f found a stale path in the power cut selection check. After correcting it, bbaaf2ab12da4022b31b6c1171621796 passed all 403 selected Python targets and 287 replays. The integrated Rust and slow suites remain separate. No live release test or installation.",
       "log_sha256": "d66a07f8f399981e789b007e88924ae4fdbb824558cf8d5137ed84dc2c1c2806"
+    },
+    {
+      "change_id": "yqqzyylqlnwznxulxonlwoqltymvmwmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move base helpers to build/libs and carry them to partial checkouts",
+      "body": "Retain public aliases and private boundaries. Track reader bytes in the snapshot digest and provide the new package to sparse writer startup, workflow replay and the shared pipeline test checkout. Preserve project mappings and priority checks.\n\nThe focused job view run passed 26 tests including the priority hold CLI on the first attempt. One skipped and 28 were filtered. Earlier workflow and snapshot checks, guide links and Ruff passed. No redraw of the refused quick-only series.",
+      "log_sha256": "b2dcaefe4f80ae6271572e5b3299226a653100738a25fcd15803b7702447fa0e"
+    },
+    {
+      "change_id": "sqlszrwlspkqyvprsoklusquyxlqplyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move checks to build/checks and carry their code to isolated tools",
+      "body": "Keep launchers, modes and historical lookup. Qualify test fixtures, address inputs under lib and use the example builder by name. Hash and mount the same accounting implementation at the established guest path. Inventory 4 carries the new code for future baselines without altering prior inventories or frozen records.\n\nThe five previously failing files passed 104 selected cases and 55 passed after qualifying fixture imports. Three organic inventory checks passed. Isolated operator and worker imports resolved the accounting helper, and exports from inventories 3 and 4 loaded their own code. No redraw of the refused quick-only series.",
+      "log_sha256": "ce2664e52c237319168d1932084ce00199acf6f9af3cd55e1e286309aecb48a5"
     }
   ],
   "logs": {
@@ -3583,6 +3616,24 @@
       "lines": 55915,
       "gzip_bytes": null,
       "cutId": "5e0e0a223b554c25aa759e4cb5e49214ae01c43cb1ac22eb80658458e50fdf09",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b2dcaefe4f80ae6271572e5b3299226a653100738a25fcd15803b7702447fa0e": {
+      "url": null,
+      "bytes": 73311096,
+      "lines": 59255,
+      "gzip_bytes": null,
+      "cutId": "9cc7d769c809b20767890e390a5f1aac7470cc7431cfae302ed8c850779f7879",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ce2664e52c237319168d1932084ce00199acf6f9af3cd55e1e286309aecb48a5": {
+      "url": null,
+      "bytes": 73727619,
+      "lines": 59589,
+      "gzip_bytes": null,
+      "cutId": "50991f5d7fbe134075b3f8ae724e93916949a7af157c8c534848e04acd33acab",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

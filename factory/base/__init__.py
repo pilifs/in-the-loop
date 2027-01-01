@@ -1,1 +1,1 @@
-"""Small helpers for every area. Nothing here uses another area."""
+"""The old names of build/libs."""

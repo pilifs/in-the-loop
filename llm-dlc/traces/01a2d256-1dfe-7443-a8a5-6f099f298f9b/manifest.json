@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T19:44:24.107Z",
-  "duration_seconds": 7366,
+  "ended": "2027-01-01T19:54:30.372Z",
+  "duration_seconds": 7972,
   "stats": {
     "turns": 4,
-    "api_calls": 119,
-    "tool_calls": 230,
-    "tool_errors": 1,
+    "api_calls": 184,
+    "tool_calls": 357,
+    "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 273154,
+    "peak_context_tokens": 343613,
     "usage": {
-      "input_tokens": 265578,
-      "output_tokens": 40656,
-      "cache_read_input_tokens": 20050729,
+      "input_tokens": 336522,
+      "output_tokens": 60751,
+      "cache_read_input_tokens": 40124807,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 117,
-    "Bash": 111,
+    "exec": 182,
+    "Bash": 173,
     "apply_patch": 2
   },
   "files_touched": [
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2027-01-01T17:41:38.503Z",
-      "ended": "2027-01-01T19:44:24.107Z",
+      "ended": "2027-01-01T19:54:30.372Z",
       "turns": 4,
-      "api_calls": 119,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 265578,
-        "output_tokens": 40656,
-        "cache_read_input_tokens": 20050729,
+        "input_tokens": 336522,
+        "output_tokens": 60751,
+        "cache_read_input_tokens": 40124807,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 273154
+      "peak_context_tokens": 343613
     }
   ],
   "log": {
-    "sha256": "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979",
-    "bytes": 2435896,
-    "lines": 942,
+    "sha256": "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb",
+    "bytes": 3178365,
+    "lines": 1434,
     "gzip_bytes": null,
-    "cutId": "734b3920008973c064bfa9d324118c1fb3da607e354f4551268ba50b8f10ff02",
+    "cutId": "2f62b381c2a9e4db2578cc8474e06a45792eb720638227a1120f413929799657",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -97,6 +97,14 @@
       "summary": "Write JVM class origins to a file before debugger attachment",
       "body": "The debugger cannot drain output until the VM connects. A bounded fixture blocked before attachment with 8192-byte pipes on JDK 8 and 21. Both now report the expected JAR, call site and result with the same limit. Use the VM log alone for origins. Keep the original observation timeout and require a real caller invocation. Run 3a2c807a5c5e4d35a22e47cc9d1d3b5a passed 383 targets including the narrow pipe guard and 288 saved replays. The full slower suite was not run.",
       "log_sha256": "c3fc682cea88e9b44dcb1cc8f21f31625570fce8ab8afa464c98879362fca979"
+    },
+    {
+      "change_id": "zqmlzrmzrklpkqvmnkxvtqyxnnwklzts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry timing history across the move to build/checks",
+      "body": "Keep the compatibility launcher at lib/tools and apply the tested change to the moved implementation and test. The merge check 85508060b0fc40dbab2afc1a3f003d6f passed the Rust checks but its long temporary root exceeded the Pairs socket limit by one byte. With a shorter root, 19e18b4f17ba4c62bd0bc7cdebca63c4 passed all 433 selected Python targets and 288 replays on the same tree.",
+      "log_sha256": "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb"
     }
   ],
   "logs": {
@@ -133,6 +141,15 @@
       "lines": 942,
       "gzip_bytes": null,
       "cutId": "734b3920008973c064bfa9d324118c1fb3da607e354f4551268ba50b8f10ff02",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "49be72f44972a9c2d5ee8f2ea9a98c4815897f6ed2c6c7da386aefd699550ddb": {
+      "url": null,
+      "bytes": 3178365,
+      "lines": 1434,
+      "gzip_bytes": null,
+      "cutId": "2f62b381c2a9e4db2578cc8474e06a45792eb720638227a1120f413929799657",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }

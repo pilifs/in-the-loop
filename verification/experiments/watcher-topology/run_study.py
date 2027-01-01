@@ -351,7 +351,8 @@ class StudyArena:
         lib_tools_dir = REPO_ROOT / "lib/tools"
         copied_paths = [
             *(
-                f"lib/tools/{p.name}"
+                f"{place}/{p.name}"
+                for place in ("lib/tools", "build/checks")
                 for p in sorted(lib_tools_dir.glob("*.py"))
                 if p.name == "test_costs.py"
                 or (not p.name.startswith("test_") and p.name != "tests_leave_nothing.py")
@@ -363,14 +364,17 @@ class StudyArena:
             "jobs/factory/__init__.py",
             "factory/base/__init__.py",
             "factory/base/person.py",
+            "build/__init__.py",
+            "build/libs/__init__.py",
+            "build/libs/person.py",
             "factory/briefs/__init__.py",
             "factory/briefs/regression_record.py",
             ".itl/events/landings.toml",
             ".itl/events/pairs.toml",
             ".itl/events/pair-dispatch.toml",
             *(
-                f"lib/tools/test_guards/{p.name}"
-                for p in (REPO_ROOT / "lib/tools/test_guards").iterdir()
+                f"build/checks/test_guards/{p.name}"
+                for p in (REPO_ROOT / "build/checks/test_guards").iterdir()
                 if p.is_file()
             ),
         ]

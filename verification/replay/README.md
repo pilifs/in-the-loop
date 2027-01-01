@@ -8,6 +8,10 @@ The run-start scenario uses the name, session and time of a recorded admission, 
 
 The driver starts one network-isolated Bubblewrap process for the entire corpus. It mounts the source directories read-only and supplies a disposable home and working tree. It requires Linux, Bubblewrap, Python 3 and jj. No live queue or archive is mounted. To add a case, identify the source revision and record, reconstruct only the inputs the command reads, and inspect the additional observations on the reference checkout before accepting them.
 
+At `0398740ff113`, the worker could see the old forward for `factory.base.decided` but failed
+to import `build.libs` before comparing a case. The sandbox also mounts the build packages
+present in the selected checkout. Older checkouts need none of them.
+
 ### A watcher stops between launch and the queue write
 
 Run the setup recovery experiment by itself with the same isolated worker.

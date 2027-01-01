@@ -1,0 +1,41 @@
+{
+  "id": "esc-5fd9c59efd4741da8be0262edd75d1aa",
+  "date": "2027-01-01",
+  "head": "00d7fa38974baf34bb60325145542ed7d3ad75c3",
+  "firstFailure": "00d7fa38974baf34bb60325145542ed7d3ad75c3",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build checks maintainers",
+  "component": "Library inputs",
+  "paths": [
+    "build/checks/test_quick_history.py",
+    "build/checks/test_engine_paths.py",
+    "build/checks/test_java_fixtures.py"
+  ],
+  "evidence": "factory/README.md#rehearse-the-checks-move",
+  "symptom": "The preview documentation check looked for build/README.md. Inspection found the same error for the tier source and Java fixture.",
+  "expected": "Moved checks must still read their original library inputs.",
+  "invariant": "Moved checks must still read their original library inputs.",
+  "cause": "The grandparent of each test changed from lib to build.",
+  "miss": "missing scenario",
+  "whyMissed": "The launcher rehearsal omitted test imports and the quick-only preview refused before launch.",
+  "lesson": "Check each source-relative path after a move.",
+  "gap": "The integrated run is pending.",
+  "next": "Check the guard on the next integrated run.",
+  "settledBy": "The runner reports a first pass with the moved tools.",
+  "guards": [
+    {
+      "selector": "build/checks/test_quick_history.py::Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows",
+      "strategy": "deterministic test",
+      "claim": "Moved checks must still read their original library inputs.",
+      "control": "The pre-move file passed with the same runner selection.",
+      "reason": "Import resolution and local source paths require the actual runner layout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-the-checks-move"
+      }
+    }
+  ]
+}
