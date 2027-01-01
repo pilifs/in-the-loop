@@ -143,7 +143,8 @@ def live_providers():
     """Load the live adapter only for an explicit trial, without changing the import path."""
     from importlib.util import module_from_spec, spec_from_file_location
 
-    path = HERE.parent / "pelican-swarm-benchmark/providers.py"
+    # Once the adapter has moved, the old file only forwards an import by its name.
+    path = next(p for p in (HERE.parents[1] / top / "pelican-swarm-benchmark/providers.py" for top in ("projects", "loops")) if p.is_file())
     spec = spec_from_file_location("pool_live_providers", path)
     providers = module_from_spec(spec)
     spec.loader.exec_module(providers)
