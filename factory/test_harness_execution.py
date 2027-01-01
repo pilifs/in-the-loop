@@ -1,4 +1,5 @@
 """Turns with the stand-ins of this checkout. No live client can be reached from here."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -13,13 +14,13 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT / "lib/tools"))
-from child_processes import until  # noqa: E402
+from child_processes import ends_with, until  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 from engine.python import itl_plugins  # noqa: E402
 from factory.areas import load  # noqa: E402
 from factory.base import processes  # noqa: E402
-from factory.clients import agent_client, harness_execution as execution, harness_plan  # noqa: E402
+from factory.clients import agent_client, harness_execution as execution, harness_plan, harness_rehearsal  # noqa: E402
 
 session_costs = load("factory.briefs.session_costs")
 REQUEST = {"codex": ("claude-opus-5-6", "high"), "agy": ("claude-opus-5-6", "high"),
@@ -387,6 +388,33 @@ class Turns(unittest.TestCase):
                 self.assertEqual(recover(self.session), dict(status="absent", recovered=True, thread=None))
                 self.assertEqual((self.start().finish()["outcome"], self.rehearsal.launches()), ("answered", 2))
                 self.assertEqual(self.inspect(self.session)["status"], "ready")
+
+    @cost("tool")
+    def test_a_client_is_recognized_by_its_error_output_or_its_arguments(self):
+        base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        wait = [sys.executable, "-c", "import time; time.sleep(60)"]
+        with open(base / "001.stderr", "w") as errors:
+            one = ends_with(self, subprocess.Popen(wait, stderr=errors))
+        two = ends_with(self, subprocess.Popen([*wait, str(base / "002.last.md")]))
+        found = [agent_client.in_sight(attempt and str(base / attempt)) for attempt in ("001.jsonl", "002.jsonl", "003.jsonl", None)]
+        self.assertEqual(found, [one.pid, two.pid, None, None])
+        one.kill()
+        one.wait()
+        self.assertIsNone(agent_client.in_sight(str(base / "001.jsonl")))
+
+    # guards: esc-64b3da3c19ee40e2b984b3e2185ec8f2
+    @cost("tool")
+    def test_a_launcher_killed_while_it_starts_the_client_never_leads_to_a_second_client(self):
+        """The launcher is really killed just before the start and just after it, on a first turn and on a later one."""
+        names = [name for name, (point, _) in harness_rehearsal.CASES.items() if point in ("marked", "started")]
+        cases = [(client, name) for client in ("codex", "agy") for name in names]
+        self.assertEqual(len(cases), 8)
+        with ThreadPoolExecutor(4) as pool:
+            for row in pool.map(lambda case: harness_rehearsal.rehearse(*case), cases):
+                with self.subTest(client=row["client"], case=row["case"]):
+                    self.assertTrue(row["good"], row)
+        self.rehearse("codex")  # and a turn that nobody kills leaves no mark
+        self.assertEqual((self.start().finish()["outcome"], self.inspect(self.session)["status"]), ("answered", "ready"))
 
     @cost("tool")
     def test_the_stream_is_the_one_the_loops_read(self):

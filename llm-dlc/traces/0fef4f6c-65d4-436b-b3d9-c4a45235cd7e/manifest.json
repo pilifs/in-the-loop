@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T17:20:30.228Z",
-  "duration_seconds": 811424,
+  "ended": "2027-01-01T17:34:04.450Z",
+  "duration_seconds": 812238,
   "stats": {
-    "turns": 157,
-    "api_calls": 2954,
-    "tool_calls": 3805,
+    "turns": 159,
+    "api_calls": 2980,
+    "tool_calls": 3829,
     "tool_errors": 53,
     "compactions": 32,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 6276,
-      "output_tokens": 4892220,
-      "cache_read_input_tokens": 956821621,
-      "cache_creation_input_tokens": 16966020
+      "input_tokens": 6344,
+      "output_tokens": 4912281,
+      "cache_read_input_tokens": 964133256,
+      "cache_creation_input_tokens": 17015596
     }
   },
   "tools": {
-    "Bash": 3741,
+    "Bash": 3763,
     "TaskStop": 25,
-    "ToolSearch": 18,
+    "ToolSearch": 19,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
     "ListAgents": 3,
-    "SendMessage": 2,
+    "SendMessage": 3,
     "AskUserQuestion": 1
   },
   "files_touched": [
@@ -500,24 +500,24 @@
     {
       "index": 32,
       "started": "2027-01-01T17:12:20.310Z",
-      "ended": "2027-01-01T17:20:30.228Z",
-      "turns": 0,
-      "api_calls": 16,
+      "ended": "2027-01-01T17:34:04.450Z",
+      "turns": 2,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 34644,
-        "cache_read_input_tokens": 3332201,
-        "cache_creation_input_tokens": 237241
+        "input_tokens": 100,
+        "output_tokens": 54705,
+        "cache_read_input_tokens": 10643836,
+        "cache_creation_input_tokens": 286817
       },
-      "peak_context_tokens": 258792
+      "peak_context_tokens": 308368
     }
   ],
   "log": {
-    "sha256": "efb367794bd82cb83d16e9a78d851cc29c19fdaa2b66914cad2e8635f6530586",
-    "bytes": 36498909,
-    "lines": 30448,
+    "sha256": "41d2de943ef5b1efe8d89ed0e54d06f3559fdd6ca8c7ae9c9374e1ec54aba8e9",
+    "bytes": 36673628,
+    "lines": 30658,
     "gzip_bytes": null,
-    "cutId": "26f23f1f51b139905d12f4e915fe6bef858c030f83c116b2e7064b142a70cb3b",
+    "cutId": "84813af0de1f9581ca6f8257765fd88197e5691aac9669a79b66a4ef903b1a86",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2586,6 +2586,14 @@
       "summary": "Read a test run from before a move of its test",
       "body": "Row H1.3.5 of restructure.md. Nothing moves yet. After a move, the guard check and the named tests looked for a test only at its new place, so every run from before the move was refused.\n\nThey now read it at its earlier place in the named commit, and look for it in the run by the path and the full name that it had there. Its bytes, its tier and its packages up to the folder that moved have to be the same, and that commit has to register it once. A commit that holds today's place is read there as before. A checkout from before a move doesn't look ahead. The recorded quick selection and its draw are matched the same way, so a conflict in them stays visible.\n\nla-r found two gaps in the draft: a package marker in the moved folder itself, and a registration at both places. Both are refused.\n\nChecked with the same made-up runs before and after a move of only the checkout, and with real runs in a disposable repository in which lib/tools and factory/operational moved. Comparing two runs across a move gets its own row, H1.3.6.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "efb367794bd82cb83d16e9a78d851cc29c19fdaa2b66914cad2e8635f6530586"
+    },
+    {
+      "change_id": "kwllowpyquxlwtzulpnpklnsyptklywn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the engine move into the reader of earlier runs",
+      "body": "The engine move and the recording of agent turns landed first. Only restructure.md conflicted. It keeps the line's new states of C1 and H1.4, and this round's rows H1.3.4 to H1.3.6.\n\nThe code of the reader is the reviewed one. The engine move is the first real move, so it was tried on saved runs from before it: two of them, read from the merged checkout, give 132 and 35 engine tests as first passes. Tests that the move edited stay refused. The plan and the reason in the test strategy say so.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "41d2de943ef5b1efe8d89ed0e54d06f3559fdd6ca8c7ae9c9374e1ec54aba8e9"
     }
   ],
   "logs": {
@@ -4566,6 +4574,15 @@
       "lines": 30448,
       "gzip_bytes": null,
       "cutId": "26f23f1f51b139905d12f4e915fe6bef858c030f83c116b2e7064b142a70cb3b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "41d2de943ef5b1efe8d89ed0e54d06f3559fdd6ca8c7ae9c9374e1ec54aba8e9": {
+      "url": null,
+      "bytes": 36673628,
+      "lines": 30658,
+      "gzip_bytes": null,
+      "cutId": "84813af0de1f9581ca6f8257765fd88197e5691aac9669a79b66a4ef903b1a86",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

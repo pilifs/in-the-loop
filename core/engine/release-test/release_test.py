@@ -24,7 +24,7 @@ from urllib.request import urlopen
 
 HERE = Path(__file__).resolve().parent
 REPOSITORY = "pilifs/in-the-loop"
-PAGE = "engine/install.md"
+PAGE = "core/engine/install.md"
 RUST = "curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"  # where the page sends people without Rust
 IMAGE = "itl-release-test"
 MODEL = "sonnet"
@@ -237,7 +237,7 @@ def unpublished(revision, folder):
         output("git", *command, cwd=whole)
     output("git", "clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch=develop",
            f"file://{whole}", served)
-    for command in ["sparse-checkout", "set", "engine"], ["config", "uploadpack.allowFilter", "true"]:
+    for command in ["sparse-checkout", "set", "core/engine"], ["config", "uploadpack.allowFilter", "true"]:
         output("git", *command, cwd=served)
     mounts = [f"--volume={served / '.git'}:/served.git:ro", f"--volume={served / PAGE}:/home/sam/install.md:ro"]
     return commit, page, mounts, "\nThe page isn't online yet. Read it on Sam's machine at /home/sam/install.md.\n"

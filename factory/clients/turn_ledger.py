@@ -183,8 +183,8 @@ def evidence(state: Path, session: str, intent: dict, *, held: bool = False) -> 
     if pending and not agent_client.marked(pending):
         return dict(facts, damaged="the mark of an open turn")
     if pending:
-        who = [pending["host"], pending.get("client")]
-        facts["mark"] = "alive" if not all(processes.gone(one) for one in who if one) else UNNAMED if not who[1] else "gone"
+        noted = [who for who in (pending["host"], pending.get("client")) if isinstance(who, dict)]
+        facts["mark"] = "alive" if not all(map(processes.gone, noted)) else UNNAMED if agent_client.unnoted(pending) else "gone"
     elif mine:
         facts["end"] = dict(exit=last.get("exit"), good=last.get("result") is True) if last.get("ended") else None
     elif facts["handed"] and not bound:

@@ -24,7 +24,7 @@ umask 077
 export TMPDIR="$HOME/.cache/in-the-loop"
 mkdir -p "$TMPDIR"
 lab=$(mktemp -d)
-itl="$PWD/engine/target/debug/itl"
+itl="$PWD/core/engine/target/debug/itl"
 python3 -IB llm-dlc/tools/evidence_demo.py --itl "$itl" --out "$lab/capture" --omit write
 python3 -IB llm-dlc/tools/evidence_coverage.py report --itl "$itl" \
   --manifest "$lab/capture/manifest.json" --out "$lab/report"
@@ -173,7 +173,7 @@ The new file then supports incremental updates. Earlier files stay untouched.
 ## Use independent sources
 
 The fixture's manifest and native JSON are working examples. Use a fresh owner-only folder
-per capture. Acquire [snapshots](../engine/cli/README.md#replay-privacy-and-removal)
+per capture. Acquire [snapshots](../core/engine/cli/README.md#replay-privacy-and-removal)
 with the trusted binary in each confirmed worktree. Save each returned path, replay it,
 record its offline head, and retain it unchanged. Check the brief, revision and digest
 against native controller receipts before including a run. A time window or reused

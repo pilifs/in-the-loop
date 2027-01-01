@@ -111,7 +111,7 @@ selections, exclusions, unknowns, changed membership and citation sources.
 The reviewer names are self-declared. The ledger remains unchanged.
 
 Run `python3 "$study/check.py"` for incremental versus fresh counts. Add
-`--binary engine/target/release/itl` for 1,600 checks of which judgments
+`--binary core/engine/target/release/itl` for 1,600 checks of which judgments
 reached the author by way of the critic and by another path. Add
 `--scale` for a million projected readings in 25 independent shards,
 including repeated copies of these cases. This measures analysis work.

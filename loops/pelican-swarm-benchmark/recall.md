@@ -111,7 +111,7 @@ would save or lose.
 ```sh
 python3 "$study/review.py" --story 211 --vote short --rule either --cap 2 --out "$HOME/pelican-variant"
 python3 "$study/challenge.py"
-python3 "$study/check.py" --binary engine/target/release/itl --scale
+python3 "$study/check.py" --binary core/engine/target/release/itl --scale
 ```
 
 **policies.json** lists 45 scenarios and each selected story. The page

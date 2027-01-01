@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -187,6 +188,32 @@ class Launcher(Base):
         self.assertEqual((after["end"], after["used"]["tokens"]["input"], after["used"]["covers"]),
                          ("confirmed", 300, [lost["attempt"], after["attempt"]]))
         self.assertEqual((self.journal.report()["gaps"], self.notes()), ([], []))
+
+    def test_a_turn_whose_client_was_never_noted_records_nothing_more_until_somebody_settled_it(self):
+        """Its launcher was killed just after the start, so nobody knows if that client runs (agent_client.unnoted)."""
+        known = agent_client.processes.identity
+
+        def identity(pid=None):
+            if pid:
+                raise Killed
+            return known()
+        for client, stream in (("codex", codex), ("agy", agy)):
+            with self.subTest(client), contextlib.ExitStack() as patched:
+                with mock.patch.object(agent_client.processes, "identity", identity), self.assertRaises(Killed):
+                    self.turn(stream(), client)
+                patched.enter_context(mock.patch.object(agent_client.processes, "gone", return_value=True))
+                patched.enter_context(mock.patch.object(agent_client, "in_sight", return_value=None))
+                kept, notes = dict(self.journal.rows), self.notes()
+                self.assertEqual(([row["kind"] for row in kept.values()], len(notes)), (["TurnReserved"], 1))
+                self.assertEqual(self.turn(stream(), client)[0], 2)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(agent_client.main(["reconcile", "--client", client, "--session", SESSION, "--cwd", str(self.cwd), "--no-client-runs"]), 0)
+                self.assertEqual((self.journal.rows, self.notes()), (kept, notes))
+                self.assertEqual(self.turn(stream(), client)[0], 0)
+                lost, after = self.journal.report()["attempts"]
+                self.assertEqual((lost["end"], lost["outcome"], lost["partial"], after["end"], self.notes()), ("missed", "unknown", True, "confirmed", []))
+                self.journal.rows.clear()
+                shutil.rmtree(self.state)  # an attempt of the same second and process has the same name
 
     def test_only_the_part_of_the_log_that_a_killed_turn_wrote_is_counted(self):
         """A compaction can be as old as the second in which the turn began, and a later turn writes into the same log."""

@@ -19,7 +19,7 @@ from factory.landing.writer_ledger import Ledger, encoded
 # One synthetic landing in fixture order. The facts pin includes event IDs,
 # revision and ordered observations from the original Python handler.
 REVISION = "c35673ddba7171b07ab15552044026c3f02862d7"
-INVENTORY = "ce273edb4dee01e63682b0ee18f1280894fabe801762da2770063b0cf2407c1f"
+INVENTORY = "f107b193a60a0a1a90bd32af02a1d4fb165ca01aaca9e5e356ade284d1492f26"
 FACTS = "c6b0f1fc3430f4218e9410db4ba9260d6236b2e47ac77ad58d77fd4a8e8d5945"
 INDIRECT = [
     "20261203-093000-verification-intake-commons-codec-455-la-71fbd946",

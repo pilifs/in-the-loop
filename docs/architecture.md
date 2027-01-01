@@ -2,7 +2,7 @@
 
 ## Replay can explain a decision without making it again
 
-A partition has one ordered history. The [engine](../engine/src/lib.rs) applies the same rule to live
+A partition has one ordered history. The [engine](../core/engine/src/lib.rs) applies the same rule to live
 inputs and recorded inputs. A rule describes work as data. If replay could dispatch it, inspecting yesterday’s
 decision could run a second job today. A comparison can tell us how the request would differ given the
 same observations. It cannot tell us what a worker would have returned to that new request.
@@ -111,18 +111,18 @@ Order matters when two classpath entries supply the same class, or when a worker
 A missing link in the [run history](../loops/README.md#review-a-run) leaves attribution open.
 It cannot establish that no work happened.
 
-[Commit reports](../engine/cli/README.md#pin-and-replay-a-commit-report) pin each journal independently.
+[Commit reports](../core/engine/cli/README.md#pin-and-replay-a-commit-report) pin each journal independently.
 A shared request can arrive before the tool start that explains it. Substituting the latest contents of one
 source during replay could turn a pending observation into a confirmed call, or revive a withdrawn assertion.
 Check the recorded boundaries and current withdrawals before reproducing an answer.
 
-A [Git commit observation](../engine/cli/README.md#trace-an-ordinary-git-commit) needs the exact
+A [Git commit observation](../core/engine/cli/README.md#trace-an-ordinary-git-commit) needs the exact
 object from the same operation. HEAD may already have moved when a hook reads it. Rewrites
 can preserve the complete tree while changing the parents or the range reviewed. Follow a
 recorded predecessor to inspect earlier work. Keep authorship and reviews on the objects
 their own evidence identifies.
 
-A [declared worker stream](../engine/cli/README.md#trace-an-opencode-or-pi-action)
+A [declared worker stream](../core/engine/cli/README.md#trace-an-opencode-or-pi-action)
 can be replayed against a different launch. To identify a producer, require the
 same invocation, the host's checked attempt and checkpoint, an exact linked
 tool pair and the action's independent receipt. Missing evidence leaves the

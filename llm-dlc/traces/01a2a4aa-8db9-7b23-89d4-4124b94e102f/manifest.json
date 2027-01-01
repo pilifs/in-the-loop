@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T16:26:01.679Z",
-  "duration_seconds": 761705,
+  "ended": "2027-01-01T17:17:29.176Z",
+  "duration_seconds": 764793,
   "stats": {
-    "turns": 92,
-    "api_calls": 6907,
-    "tool_calls": 12988,
-    "tool_errors": 178,
+    "turns": 95,
+    "api_calls": 7071,
+    "tool_calls": 13328,
+    "tool_errors": 185,
     "compactions": 16,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 10745130,
-      "output_tokens": 2102643,
-      "cache_read_input_tokens": 1945595733,
+      "input_tokens": 10885476,
+      "output_tokens": 2136407,
+      "cache_read_input_tokens": 1995192541,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 6219,
-    "Bash": 6006,
-    "apply_patch": 449,
+    "exec": 6378,
+    "Bash": 6182,
+    "apply_patch": 452,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
     "list_agents": 11,
     "send_message_to_user_async": 10,
-    "request_user_input_async": 5,
+    "request_user_input_async": 7,
     "interrupt_agent": 4,
     "wait": 4,
     "wait_agent": 2
@@ -256,11 +256,14 @@
     "~/code/in-the-loop-factory-views/lib/tools/cost_observations.py",
     "~/code/in-the-loop-factory-views/lib/tools/cost_view.py",
     "~/code/in-the-loop-factory-views/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-factory-views/lib/tools/quick_tests.py",
     "~/code/in-the-loop-factory-views/lib/tools/run_evidence.py",
     "~/code/in-the-loop-factory-views/lib/tools/rust_test_run.py",
     "~/code/in-the-loop-factory-views/lib/tools/source_lint.py",
+    "~/code/in-the-loop-factory-views/lib/tools/test_changed_selection.py",
     "~/code/in-the-loop-factory-views/lib/tools/test_costs.py",
     "~/code/in-the-loop-factory-views/lib/tools/test_engine_paths.py",
+    "~/code/in-the-loop-factory-views/lib/tools/test_quick_tests.py",
     "~/code/in-the-loop-factory-views/lib/tools/test_source_lint.py",
     "~/code/in-the-loop-factory-views/lib/tools/toolchains.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-integration-results.md",
@@ -607,24 +610,24 @@
     {
       "index": 16,
       "started": "2027-01-01T15:23:07.311Z",
-      "ended": "2027-01-01T16:26:01.679Z",
-      "turns": 4,
-      "api_calls": 185,
+      "ended": "2027-01-01T17:17:29.176Z",
+      "turns": 7,
+      "api_calls": 349,
       "usage": {
-        "input_tokens": 220044,
-        "output_tokens": 41593,
-        "cache_read_input_tokens": 24162316,
+        "input_tokens": 360390,
+        "output_tokens": 75357,
+        "cache_read_input_tokens": 73759124,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 223937
+      "peak_context_tokens": 363205
     }
   ],
   "log": {
-    "sha256": "d390813f0fd3ac0b50b6be8b214ff31b8760575ca59999f9115a5c8b23b60621",
-    "bytes": 68246712,
-    "lines": 54669,
+    "sha256": "d66a07f8f399981e789b007e88924ae4fdbb824558cf8d5137ed84dc2c1c2806",
+    "bytes": 69571201,
+    "lines": 55915,
     "gzip_bytes": null,
-    "cutId": "2ffb246df3b2a0f4744588700816f88b2b0759eb2965c3b31480e8fb1cadfdeb",
+    "cutId": "5e0e0a223b554c25aa759e4cb5e49214ae01c43cb1ac22eb80658458e50fdf09",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2069,6 +2072,14 @@
       "summary": "Guard shared review imports and commands on the current line",
       "body": "Merge the shared reader move with the latest rendered metrics. The review found that the rehearsal alone caught split types and a silent launcher. Adapt its proposed tests to check three import orders, both adapters, the old command and the Java contract mappings. Keep the interface guide discoverable from projects.\n\nQ303 quick run 5d9b0b92133f4f2eb9ff3ba906424d4b against both parents passed 345 selected Python targets with 284 matching replays and three matched guards. Inventory, changed guide links, retirement and Ruff passed. No slow suite or full application build.",
       "log_sha256": "d390813f0fd3ac0b50b6be8b214ff31b8760575ca59999f9115a5c8b23b60621"
+    },
+    {
+      "change_id": "ktnxzztusuqlvntomqkszwvzxnpqlzst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the engine workspace to core/engine",
+      "body": "Move the 347 tracked files as one workspace. Keep the original Python imports and commands, old guide links and the sparse checkout update instructions. Repoint the collaboration fixture and release paths. The Java receipt inventory changes only the review reader path and its digest. Historical source pins stay with their original revisions.\n\nQ300 passed the 25 rehearsal checks, the offline downstream build and nine CLI export comparisons. Quick run 500b70c6073f4644ac61c5b4ddcca78f found a stale path in the power cut selection check. After correcting it, bbaaf2ab12da4022b31b6c1171621796 passed all 403 selected Python targets and 287 replays. The integrated Rust and slow suites remain separate. No live release test or installation.",
+      "log_sha256": "d66a07f8f399981e789b007e88924ae4fdbb824558cf8d5137ed84dc2c1c2806"
     }
   ],
   "logs": {
@@ -3563,6 +3574,15 @@
       "lines": 54669,
       "gzip_bytes": null,
       "cutId": "2ffb246df3b2a0f4744588700816f88b2b0759eb2965c3b31480e8fb1cadfdeb",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "d66a07f8f399981e789b007e88924ae4fdbb824558cf8d5137ed84dc2c1c2806": {
+      "url": null,
+      "bytes": 69571201,
+      "lines": 55915,
+      "gzip_bytes": null,
+      "cutId": "5e0e0a223b554c25aa759e4cb5e49214ae01c43cb1ac22eb80658458e50fdf09",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

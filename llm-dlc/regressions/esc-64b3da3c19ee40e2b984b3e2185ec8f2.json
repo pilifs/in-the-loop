@@ -1,0 +1,74 @@
+{
+  "id": "esc-64b3da3c19ee40e2b984b3e2185ec8f2",
+  "date": "2027-01-01",
+  "head": "b3e8448cbf2127c1d3837dddb7db9a93b8f2d6a7",
+  "firstFailure": "b3e8448cbf2127c1d3837dddb7db9a93b8f2d6a7",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "factory/clients/turn_ledger.py",
+    "factory/clients/harness_execution.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "component": "Session bindings of agent clients",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#when-nobody-knows-if-a-client-runs",
+  "symptom": "After the launcher was killed between the start of the client and the note of its process, reconcile freed the session and a second client answered while the first still ran.",
+  "next": "Read the first session of a real run that is held with a client that nobody noted, and check that its watcher looked before it was settled.",
+  "expected": "A session stays held as long as a client may run that nobody noted.",
+  "invariant": "At most one client gets the text of a turn, also while nobody knows the conversation yet.",
+  "cause": "The mark named no client both before the start and just after it, and a missing name was read as an ended client.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests killed the host after the client's process was noted, and one of them expected that a mark without a client is settled.",
+  "lesson": "When a record is written in two steps, kill the writer between them and ask what the first step alone claims.",
+  "strategy": "turn-binding",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#when-nobody-knows-if-a-client-runs",
+    "failure": "For Codex and Antigravity, on a first and a later turn, reconcile exited 0 and two stand-ins had been launched.",
+    "fixed": "Reconcile and the next turn exit 2, and the first stand-in stays the only one."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_launcher_killed_while_it_starts_the_client_holds_a_first_turn",
+      "strategy": "unit",
+      "claim": "Killed before the start, after it or while it notes the process, the launcher leaves a mark that run, exists and reconcile refuse.",
+      "control": "A client that cannot be started leaves no mark.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#when-nobody-knows-if-a-client-runs"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_launcher_killed_while_it_starts_the_client_holds_a_later_turn",
+      "strategy": "unit",
+      "claim": "The same steps hold a bound conversation against run, compact and reconcile.",
+      "control": "A turn whose host and client have both ended goes on by itself.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#when-nobody-knows-if-a-client-runs"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_only_a_person_who_looked_settles_a_start_that_nobody_saw",
+      "strategy": "unit",
+      "claim": "Only --no-client-runs settles such a mark, a new one or an old one without a client.",
+      "control": "It is refused while the host, a noted client or a recognized process is there.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#when-nobody-knows-if-a-client-runs"
+      }
+    },
+    {
+      "selector": "factory/test_harness_execution.py::Turns.test_a_launcher_killed_while_it_starts_the_client_never_leads_to_a_second_client",
+      "strategy": "tool",
+      "claim": "With launchers that are really killed the living stand-in stays the only one until it is ended and the turn is settled.",
+      "control": "After that the next turn answers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#when-nobody-knows-if-a-client-runs"
+      }
+    }
+  ]
+}
