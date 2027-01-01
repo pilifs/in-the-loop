@@ -102,6 +102,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
 
 HERE = Path(__file__).resolve().parent
 CHECKOUT = HERE.parents[(HERE.parent / "__init__.py").is_file()]    # this file is in jobs/ or in the package build/jobs/
+DOOR = CHECKOUT / "jobs/door.py"    # stays there: a sandbox shows its folder alone, also to a job that runs while a move lands
 sys.path.insert(0, str(CHECKOUT / "jobs"))
 import archives  # noqa: E402
 import storage
@@ -2411,7 +2412,7 @@ def held_of(view: Path, operation: dict, host=False) -> list[dict]:
 
 def door_enter(port: int, *how: str) -> list[str]:
     """The command that starts a door in the task's namespace and then runs what follows it."""
-    return [sys.executable, str(HERE / "door.py"), "enter", "--port", str(port), *how, "--"]
+    return [sys.executable, str(DOOR), "enter", "--port", str(port), *how, "--"]
 
 
 def own_names(box: list[str], folder: Path, operations: list[dict]) -> tuple[list[str], list[str], list[str]]:
@@ -2585,7 +2586,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     # Prepared inputs alone: an empty home and an empty /tmp for this run, its own folders to write in, and the
     # base, what is staged and the tools the operation declares (`reads`) to read. Nothing else under the home:
     # not the attempt's other folders either (the logs, the other rounds' outputs, what a closed door is told).
-    writable, readable, discarded = [cwd, out, scratch], [view, base, *extra_ro, *reads, *([HERE] if spec else [])], None
+    writable, readable, discarded = [cwd, out, scratch], [view, base, *extra_ro, *reads, *([DOOR.parent] if spec else [])], None
     tree_is = "the task's own, as each round leaves it for the next"
     if over is not None:
         can = sandbox.overlays()

@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -137,6 +138,38 @@ def landing(before, after, tmp):
     }
 
 
+DOOR = """import json, pathlib, shutil, subprocess, sys, tempfile
+root, later = pathlib.Path.cwd(), pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(root / "jobs"))
+import readiness, sandbox
+def opens():
+    with tempfile.TemporaryDirectory() as folder:
+        folder = pathlib.Path(folder)
+        (folder / "closed.json").write_text(json.dumps({"staged": [], "held": [], "log": None}))
+        (folder / "out").mkdir()
+        enter = readiness.door_enter(18181, "--closed", str(folder / "closed.json"))
+        box, _ = sandbox.alone(folder / "box", [folder / "out"], [folder / "closed.json", pathlib.Path(enter[1]).parent])
+        done = subprocess.run([*box, *enter, "/usr/bin/echo", "inside"], capture_output=True, text=True, timeout=60)
+        return done.stdout.strip() == "inside" or done.stderr[-300:]
+answers = [opens()]
+for path in root.iterdir():
+    shutil.rmtree(path) if path.is_dir() else path.unlink()
+shutil.copytree(later, root, dirs_exist_ok=True, symlinks=True)
+print(json.dumps([*answers, opens()]))
+"""
+
+
+def door(before, after, tmp):
+    """A job behind a repository door that runs while the files change, in both directions. Its sandbox shows the folder of the door alone."""
+    found = []
+    for root, later in ((before, after), (after, before)):
+        here = tmp / "door"
+        shutil.copytree(root, here, symlinks=True)
+        found.append(rehearse_workloads._said(rehearse_workloads._ask(here, "-c", DOOR, str(later))))
+        shutil.rmtree(here)
+    return found == [[True, True]] * 2 or found
+
+
 def rehearse(repo, rev, before_rev=None):
     selected = GitPinned(repo, rev)
     base = GitPinned(repo, before_rev or selected.sha + "^")
@@ -175,6 +208,9 @@ def rehearse(repo, rev, before_rev=None):
             "each command says the same under its old name": differ(),
             "and as a service, without its folder on the path": differ("-I"),
         }
+        if before_rev:    # the bytes are the moving commit's own question. Others may have changed a module since
+            del checks["moved files keep their bytes"]
+        checks["a repository door opens in the sandbox, also while the move lands or is taken back"] = door(before, after, tmp)
         checks |= landing(before, after, tmp)
     return dict(folder="the job runner", place=NEW, rev=selected.sha, base=base.sha, files=len(moved), names=len(names), commands=len(commands), checks=checks,
                 ok=all(answer is True for answer in checks.values()), byHand=[])

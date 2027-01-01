@@ -445,7 +445,7 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 
 #### A2.4: the runner moves and hands over
 
-59 modules, three job types and the storage policy are in [`build/jobs/`](build/jobs/pipeline.py). Every old name in `jobs/` stays, as a command and as an import.
+58 modules, three job types and the storage policy are in [`build/jobs/`](build/jobs/pipeline.py). Every old name in `jobs/` stays, as a command and as an import.
 
 - **The readers came first.** A trial of `8283a08604f1` lost 14 modules and loaded five twice. They counted the folders above them, or put their own
   folder on the search path. Now each finds the checkout from either place and asks for its neighbours by the one name in `jobs/`.
@@ -454,6 +454,7 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
   by its public name `jobs/pipeline.py`, by which the memory limiter knows it. Taking the move back works the same way.
 - **What stays in `jobs/`.** [`archives`](jobs/archives.py), [`lean`](jobs/lean.py) and [`project_inputs`](jobs/project_inputs.py), whose content is in the keys of prepared tasks and registered proofs.
   The [schemas](jobs/schema/job-format.json), because a runner of an older line reads the level of the job format there, and a data file leaves no old name behind.
+  [`door`](jobs/door.py), which a sandbox shows with its folder alone. A job that runs during the landing would find only an old name there.
   The units in `jobs/systemd/`, the guides, the profiles and the tests.
 - **Services.** The units start old names. The installed copy changes only when the operator installs again.
 
