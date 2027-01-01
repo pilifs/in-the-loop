@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2027-01-01T17:41:38.503Z",
-  "ended": "2027-01-01T21:54:25.691Z",
-  "duration_seconds": 15167,
+  "ended": "2027-01-01T22:15:49.108Z",
+  "duration_seconds": 16451,
   "stats": {
-    "turns": 10,
-    "api_calls": 673,
-    "tool_calls": 1263,
-    "tool_errors": 15,
+    "turns": 11,
+    "api_calls": 748,
+    "tool_calls": 1400,
+    "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 549722,
     "usage": {
-      "input_tokens": 954691,
-      "output_tokens": 228835,
-      "cache_read_input_tokens": 190117805,
+      "input_tokens": 1045525,
+      "output_tokens": 263592,
+      "cache_read_input_tokens": 223769069,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 665,
-    "Bash": 596,
+    "exec": 739,
+    "Bash": 659,
     "apply_patch": 2
   },
   "files_touched": [
@@ -57,24 +57,24 @@
     {
       "index": 1,
       "started": "2027-01-01T20:38:08.460Z",
-      "ended": "2027-01-01T21:54:25.691Z",
-      "turns": 3,
-      "api_calls": 318,
+      "ended": "2027-01-01T22:15:49.108Z",
+      "turns": 4,
+      "api_calls": 393,
       "usage": {
-        "input_tokens": 411966,
-        "output_tokens": 106408,
-        "cache_read_input_tokens": 75978959,
+        "input_tokens": 502800,
+        "output_tokens": 141165,
+        "cache_read_input_tokens": 109630223,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 400235
+      "peak_context_tokens": 490164
     }
   ],
   "log": {
-    "sha256": "e85bb4fb2f94a6b4571eac029f1430b82d16650f55fcdd5c61b89586f0d71311",
-    "bytes": 8984273,
-    "lines": 5374,
+    "sha256": "f349f4b362308f6ff09a5132507ef1d6556afd5500cb7aadc9381c554f2a6138",
+    "bytes": 9849736,
+    "lines": 6021,
     "gzip_bytes": null,
-    "cutId": "c7c4f2f8f16c6228d84fe0313aea390499ea07f7236040f3f66ace9e05501fc1",
+    "cutId": "eb5cf4a313186a4facd7c4b4fae06f0dfe802d6f53bd4c2d01cee7649467e5f8",
     "generation": 1,
     "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b"
   },
@@ -223,6 +223,14 @@
       "summary": "Close the old base and check folders to new files",
       "body": "The moves to build/libs and build/checks are complete. Reject additions under factory/base and lib/tools while allowing maintenance of the existing files and continued external use of the supported names. Limit dependency restrictions to new links within each old tree. Mark both cleanup reviews as planned and keep all compatibility routes. The follow-up passed all 15 selected targets, all 295 replays and the remaining Factory checks in a5073e82cb5347e5a4b1a5147d72000c.",
       "log_sha256": "e85bb4fb2f94a6b4571eac029f1430b82d16650f55fcdd5c61b89586f0d71311"
+    },
+    {
+      "change_id": "kvkktkpmkookxlrkkssmormkypuuoqtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the fixture review and isolate focused test evidence",
+      "body": "Include f1161ae64e45 on top of the marking cleanup. Select Python tests through their dependencies, keep declared data paths and sibling guards visible, and reserve two test support folders outside the production inventory. Preserve actual setup charges and incomplete teardown evidence without feeding partial-class timings into ordinary selection. Both parents were checked in 6fd53b3d41a44b9c986a13ce8b9bcb45. All 366 targets passed and 295 saved cases agreed. The focused run 5e3255679b4943488b9d5f556a54e919 passed all ten fixtures without a skip.",
+      "log_sha256": "f349f4b362308f6ff09a5132507ef1d6556afd5500cb7aadc9381c554f2a6138"
     }
   ],
   "logs": {
@@ -385,6 +393,15 @@
       "lines": 5374,
       "gzip_bytes": null,
       "cutId": "c7c4f2f8f16c6228d84fe0313aea390499ea07f7236040f3f66ace9e05501fc1",
+      "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
+      "generation": 1
+    },
+    "f349f4b362308f6ff09a5132507ef1d6556afd5500cb7aadc9381c554f2a6138": {
+      "url": null,
+      "bytes": 9849736,
+      "lines": 6021,
+      "gzip_bytes": null,
+      "cutId": "eb5cf4a313186a4facd7c4b4fae06f0dfe802d6f53bd4c2d01cee7649467e5f8",
       "stream": "01a2d256-1dfe-7443-a8a5-6f099f298f9b",
       "generation": 1
     }

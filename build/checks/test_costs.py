@@ -1145,12 +1145,16 @@ def _imported(text, loaders):
     return sorted(names, key=lambda row: (row[0], row[1] or "", row[2])), sorted(loads)
 
 
-def _named_folders(path, cache):
-    """The words a file's code names in its strings, split at slashes and spaces: where a folder it puts on sys.path,
-    or joins a path from, shows (`ROOT / "jobs"`, `"lib/tools"`)."""
-    key = "folders", Path(path)
+def _named_folders(path, cache, neighbour):
+    """A local module wins over a word in a message, but a literal folder or path still counts."""
+    key = "folders", Path(path), neighbour
     if key not in cache:
-        cache[key] = set(re.split(r"[\s/\\]+", _strings(path, cache)))
+        folders = set()
+        for line in _strings(path, cache).splitlines():
+            for word in line.replace("\\", "/").split():
+                if not neighbour or "/" in word or word == line.strip():
+                    folders.update(word.split("/"))
+        cache[key] = folders
     return cache[key]
 
 
@@ -1182,7 +1186,11 @@ def _meant(path, found, cache):
     names the folder. Where neither shows, nothing is known and every file of the name is kept."""
     if len(found) < 2:
         return found
-    words = _named_folders(path, cache)
+    # A package can extend its own search path. Keep the wider lookup for packages
+    # and unresolved names. For a neighbouring file, prose such as "different checks"
+    # is not a reason to resolve import replay to build/checks/replay.py as well.
+    neighbour = any(m.parent == path.parent and m.name != "__init__.py" for m in found)
+    words = _named_folders(path, cache, neighbour)
     near = [m for m in found if _home(m) == path.parent or _home(m).name in words]
     return near or found
 
@@ -1475,14 +1483,14 @@ def changed_selection(root, doc, changed):
             why = "it changed"
         elif rel in quick_tests.EVERYWHERE:
             why = everywhere
-        elif rel in fixture_inputs:
-            why = fixture_inputs[rel]
         elif pairs_input and rel in PAIRS_TESTS:
             why = f"it checks Pairs compatibility for {pairs_input}"
         elif briefing_input and rel == "factory/test_pairs_briefing.py":
             why = f"it checks the offline Pairs briefing for {briefing_input}"
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
+        elif rel in fixture_inputs:
+            why = fixture_inputs[rel]
         elif case_of(rel) in cases:
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
@@ -1831,8 +1839,8 @@ def run_tier(
             if stop:
                 print(stop, file=sys.stderr)
             return int(bool(stop))
-        if person.in_agent_session() and any(m["timing"] == "slow" for m in fixture_selection.selected(focused)):
-            retry = False  # A named slower check is allowed once.
+        if focused.get("singleAttempt"):
+            retry = False
     elif tier == "default" and part and not slow:
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.

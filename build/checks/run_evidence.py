@@ -213,10 +213,16 @@ def fixture_outcomes(plan, rows):
                 if row["target"] != member["file"] or name not in row.get("planned", []):
                     continue
                 hits = [c for c in row["cases"] if c["name"] == name]
-                status = hits[0]["status"] if len(hits) == 1 else "missing"
-                attempts.append(dict(number=row["number"], status=status, fileSeconds=row["seconds"],
-                                     bodySeconds=hits[0].get("seconds") if hits else None,
-                                     setupShare=row.get("setup", {}).get(name.rpartition(".")[0])))
+                hit = hits[0] if len(hits) == 1 else None
+                status = hit["status"] if hit else "missing"
+                attempt = dict(number=row["number"], status=status, fileSeconds=row["seconds"],
+                               bodySeconds=hit.get("seconds") if hit else None,
+                               setupShare=row.get("setup", {}).get(name.rpartition(".")[0]) if hit else None)
+                if hit and hit.get("partialClass"):
+                    attempt["partialClass"] = True
+                if status == "passed" and (row.get("fixtureErrors") or row.get("complete") is False):
+                    attempt.update(status="incomplete", bodyStatus=status)
+                attempts.append(attempt)
             member["status"] = attempts[-1]["status"] if attempts else "missing"
 
 
@@ -465,7 +471,8 @@ class Attempt:
             try:
                 # Only the selector for this attempt can leave tests out. The caller may itself be a quick run.
                 child = {**os.environ, "ITL_TESTS_LEFT_OUT": "", "ITL_TESTS_ONLY": "", **self.env, **self.parts[part]}
-                for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE"):
+                for name in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE",
+                             "ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID"):
                     child.pop(name, None)
                 if self.python and self.run.uses:
                     path = filter(None, (str(TEST_USES), child.get("PYTHONPATH")))

@@ -209,6 +209,9 @@ python3 factory test run --strategy slow-test-restructure --mode fixture --dry-r
 
 Choose `fixture`, `real` or `both`. Omit `--dry-run` to execute within the assignment.
 A focused run starts only those methods. A missing or skipped member fails the request.
+A preview warns if the agent limit would stop the launch. For a single case, guards linked
+to the same defect in other cases are shown as deferred. A failed run keeps its ID and
+member outcomes in the short answer. Use `--full` or its saved log for the traceback.
 See [focused checks](../lib/README.md#run-a-fixture-or-its-real-check) for coverage and
 the `fixtureSelection` field of `--json`. Keep the changed check and its replays.
 

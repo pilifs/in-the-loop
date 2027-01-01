@@ -37,6 +37,14 @@ class Interfaces(unittest.TestCase):
         self.assertIn("test_base.py", data["documentation"])
         self.assertIn("section(", data["documentation"])
 
+    def test_fixture_selection_has_an_interface_but_test_helpers_do_not(self):
+        api = self.ask("build/checks/fixture_selection.py")
+        self.assertEqual(api["guide"], "build/checks/README.md#interface-and-dependencies")
+        self.assertIn("plan", api["exports"])
+        helper = interfaces.describe(ROOT, "jobs/fixtures/submission_dates.py", scripts)
+        self.assertEqual((helper["kind"], helper["owner"], helper["guide"]), ("path", None, None))
+        self.assertNotIn("exports", helper)
+
     def test_a_new_export_needs_no_catalog_or_import(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

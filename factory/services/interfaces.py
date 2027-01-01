@@ -147,6 +147,8 @@ def describe(root, subject, scripts):
                     **documentation(root, [root / "factory/scripts.md"]))
     folder = file if file.is_dir() else file.parent
     folder_rel = folder.relative_to(root).as_posix()
+    if area_map.test_support(folder_rel):
+        return dict(data, path=path, kind="path", owner=None, guide=None, documentation=None)
     pages = [parent / "README.md" for parent in (folder, *folder.parents) if root in parent.parents]
     if relative.parts[:2] == ("build", "commands"):
         pages.append(root / "factory/README.md")

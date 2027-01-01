@@ -11,16 +11,16 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import claim_strategy
-import guard_evidence
-import guard_links
-import quick_tests
-import run_evidence
-import test_costs
-from build.checks import fixture_selection
-from build.commands import tests
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
+import claim_strategy  # noqa: E402
 from cost_tier import cost  # noqa: E402
+import guard_evidence  # noqa: E402
+import guard_links  # noqa: E402
+import quick_tests  # noqa: E402
+import run_evidence  # noqa: E402
+import test_costs  # noqa: E402
+from build.checks import fixture_selection  # noqa: E402
+from build.commands import tests  # noqa: E402
 
 FILE = "test_read.py"
 FAST = "Reader.test_offline"
@@ -85,6 +85,29 @@ class Fixtures(unittest.TestCase):
         self.write({k: v for k, v in self.claim.items() if k != "fixture"})
         self.assertEqual(claim_strategy.fixture_index(claim_strategy.catalog(self.root, [])), ({}, {}))
 
+    def test_related_guards_are_visible_without_selecting_another_case(self):
+        second = dict(self.claim, fixture=dict(id="review", boundary="approval"),
+                      tests=[FILE + "::Reader.test_sibling"], alternative=FILE + "::Generator.test_review")
+        self.source.write_text(SOURCE.replace("class Reader(unittest.TestCase):",
+                                             "class Reader(unittest.TestCase):\n    def test_sibling(self): pass")
+                               .replace("class Generator(unittest.TestCase):",
+                                        "class Generator(unittest.TestCase):\n    def test_review(self): pass"))
+        for name in ("Reader.test_sibling", "Generator.test_review"):
+            self.inventory["python"].append(dict(file=FILE, name=name, tier="unit"))
+        self.write(self.claim, second)
+        guards = [dict(selector=s) for s in (self.claim["alternative"], second["alternative"], FILE+"::"+OTHER)]
+        with patch.object(fixture_selection.escapes, "records", return_value=[dict(guards=guards)]):
+            one, all_cases = [fixture_selection.plan(self.root, self.inventory, focus, self.times, quick_tests.TimingProblems())
+                              for focus in ((CASE, None, "real"), (None, "read", "both"))]
+        self.assertEqual([m["identity"] for m in fixture_selection.selected(one)], [self.claim["alternative"]])
+        self.assertEqual(one["otherCaseGuards"], [dict(case="read/review", selector=second["alternative"])])
+        self.assertEqual(all_cases["otherCaseGuards"], [])
+        all_cases["cases"][1]["members"][1]["status"] = "failed"
+        self.assertIn("read/review", list(fixture_selection.describe(all_cases))[1])
+        for plan in (one, all_cases):
+            self.assertEqual(plan["unpairedGuards"], [FILE+"::"+OTHER])
+            self.assertEqual(sum(second["alternative"] in line for line in fixture_selection.describe(plan)), 1)
+
     def test_bad_declarations_and_changed_names_fail_before_import(self):
         for fields in (dict(fixture={}), dict(fixture=dict(id="bad/id", boundary="jobs")),
                        dict(fixture=dict(id="x", boundary=" ")), dict(tests=[FILE+"::"+FAST, FILE+"::"+OTHER]),
@@ -114,9 +137,26 @@ class Fixtures(unittest.TestCase):
     def test_strategy_data_and_imported_helpers_reach_the_tests(self):
         self.source.write_text("import support\n" + SOURCE)
         (self.root / "support.py").write_text("def inputs(): return 1\n")
-        for change in (claim_strategy.FOLDER+"/read.json", "data/sample.json", "support.py"):
-            _, selected = test_costs.changed_selection(self.root, self.inventory, [change])
+        other = "test_elsewhere.py"
+        (self.root / other).write_text(SOURCE)
+        self.inventory["python"].extend({**r, "file": other} for r in list(self.inventory["python"]))
+        self.write(self.claim, dict(self.claim, fixture=dict(id="other", boundary="unrelated"),
+                                    tests=[other+"::"+FAST], alternative=other+"::"+REAL))
+        file = self.folder / "read.json"
+        doc = json.loads(file.read_text())
+        doc["paths"].extend(["support.py", "folders/inputs"])
+        file.write_text(json.dumps(doc))
+
+        def choose(*changed):
+            return test_costs.changed_selection(self.root, self.inventory, list(changed))[1]
+
+        self.assertEqual(choose("support.py"), {FILE: "it imports support.py"})
+        for change in (claim_strategy.FOLDER+"/read.json", "data/sample.json", "folders/inputs/more/data.txt"):
+            selected = choose(change)
+            self.assertEqual(set(selected), {FILE, other})
             self.assertIn(change, selected[FILE])
+            self.assertEqual(choose(change, "support.py")[FILE], "it imports support.py")
+        self.assertFalse(choose("folders/inputs-old/data.txt"))
 
     def test_quick_only_checks_exact_members_and_conflicting_scopes_never_start(self):
         with (patch.object(run_evidence, "Run", side_effect=AssertionError("started")),
@@ -141,11 +181,54 @@ class Fixtures(unittest.TestCase):
             with self.assertRaises(tests.Refused):
                 tests.run_tests(case=CASE, mode="both", slow=True)
         problems = quick_tests.TimingProblems()
+        self.times[FILE][OTHER] = ["corrupt"]
+        quick_tests.timing_path().write_text(json.dumps(self.times))
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as gap:
+            # Damaged timing on an unselected sibling must not block a valid fixture check.
+            self.assertEqual(test_costs.run_tier("default", self.path, self.root, focus=(CASE, None, "fixture"),
+                                                 dry_run=True, quick_only=True), 0)
+            self.times[FILE][FAST] = ["corrupt"]
+            quick_tests.timing_path().write_text(json.dumps(self.times))
+            self.assertEqual(test_costs.run_tier("default", self.path, self.root, focus=(CASE, None, "fixture"),
+                                                 dry_run=True, quick_only=True), 1)
+            self.assertIn(FAST, gap.getvalue())
+            self.assertNotIn(OTHER, gap.getvalue())
+        self.times[FILE][OTHER] = [1] * 3
         self.times[FILE][FAST] = [0.201] * 3
         plan = fixture_selection.plan(self.root, self.inventory, (None, "read", "both"), self.times, problems)
         self.assertTrue(plan["cases"][0]["members"][0]["repair"])
-        self.assertTrue(fixture_selection.limits(self.root, [], [], plan, self.times, problems,
-                                                agent=True, preview=False, quick_only=False))
+        self.assertIsNone(fixture_selection.limits(self.root, [], [], plan, self.times, problems,
+                                                  agent=True, preview=True, quick_only=False))
+        self.assertIn("launch would be refused", list(fixture_selection.describe(plan))[1])
+        self.assertEqual(len(fixture_selection.selected(plan)), 2)
+        self.assertEqual(fixture_selection.limits(self.root, [], [], plan, self.times, problems,
+                                                  agent=True, preview=False, quick_only=False), plan["launchBlocker"])
+        missing = quick_tests.TimingProblems(reason="missing")
+        unavailable = fixture_selection.plan(self.root, self.inventory, (None, "read", "both"), {}, missing)
+        self.assertIn("Timing history is unavailable",
+                      fixture_selection.limits(self.root, [], [], unavailable, {}, missing,
+                                               agent=True, preview=False, quick_only=False) or "")
+        single = fixture_selection.plan(self.root, self.inventory, (CASE, None, "real"), {}, missing)
+        self.assertIsNone(fixture_selection.limits(self.root, [], [], single, {}, missing,
+                                                   agent=True, preview=False, quick_only=False))
+        self.assertTrue(single["singleAttempt"])
+        # A single allowed launch cannot turn a corrupt cache into a healthy-looking
+        # one-member history, removing the limit for the very next invocation.
+        path = quick_tests.timing_path()
+        path.write_text("corrupt")
+        quick_tests.save([dict(command=["--exact"], target=FILE, leftOut=True, setup={},
+                               cases=[dict(name="test_read." + FAST, seconds=0.1, status="passed")])])
+        self.assertEqual(path.read_text(), "corrupt")
+
+    def test_duplicate_hits_never_supply_a_body_time(self):
+        plan = fixture_selection.plan(self.root, self.inventory, (CASE, None, "fixture"), self.times,
+                                      quick_tests.TimingProblems())
+        member, = fixture_selection.selected(plan)
+        hit = dict(name=member["name"], status="passed", seconds=1)
+        row = dict(target=FILE, planned=[member["name"]], cases=[hit, hit], number=1, seconds=2)
+        run_evidence.fixture_outcomes(plan, [row])
+        self.assertEqual(member["status"], "missing")
+        self.assertIsNone(member["attempts"][0]["bodySeconds"])
 
     def invoke(self, mode, code=0):
         # Keep the inner runner, its clock samples and all attempts in this disposable repository.
@@ -173,15 +256,32 @@ with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
 
     @cost("tool")
     def test_fixture_does_not_enter_real_setup_or_close_a_real_guard(self):
-        folder, doc, members = self.invoke("fixture")
+        # The outer client marker must not alter a nested worker's scheduling rules.
+        self.source.write_text("""import os
+if any(key in os.environ for key in ("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")):
+    raise AssertionError("inherited outer client")
+""" + SOURCE)
+        with patch.dict(os.environ, ANTIGRAVITY_AGENT="1", ANTIGRAVITY_CONVERSATION_ID="fixture"):
+            folder, doc, members = self.invoke("fixture")
         self.assertFalse((self.root / "started").exists())
         self.assertEqual([m["status"] for m in members], ["passed", "deferred"])
+        full = guard_evidence.read_attempt(folder, doc, doc["attempts"][0])
+        self.assertIn(FAST, quick_tests.seconds(full))
         self.assertEqual([guard_evidence.assess(folder, doc, m, doc["tree"], self.root) for m in members],
                          ["matched", "left out"])
         (self.root / "collector").write_text("2031-12-02")
         folder, doc, members = self.invoke("real")
         self.assertTrue((self.root / "started").exists())
         self.assertEqual([m["status"] for m in members], ["deferred", "passed"])
+        real = guard_evidence.read_attempt(folder, doc, doc["attempts"][0])
+        self.assertTrue(members[1]["attempts"][0]["partialClass"])
+        self.assertIsNotNone(members[1]["attempts"][0]["setupShare"])
+        # Three costly single-case observations must not reclassify a cheap class member.
+        real["setup"]["test_read.Generator"] = 0.31
+        self.times[FILE][REAL] = [0.15] * 3
+        quick_tests.timing_path().write_text(json.dumps(self.times))
+        quick_tests.save([real] * 3)
+        self.assertEqual(quick_tests.times(), self.times)
         self.assertEqual(guard_evidence.assess(folder, doc, members[1], doc["tree"], self.root), "matched")
         doc["treeVerified"] = False
         self.assertEqual(guard_evidence.assess(folder, doc, members[1], doc["tree"], self.root), "incomplete")
@@ -200,12 +300,48 @@ with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
         self.assertEqual(retry["planned"], [real["name"]])
         self.assertEqual(first["cases"][1]["exception"], "FileNotFoundError")
         self.assertEqual(doc["result"], "failed/incomplete")
+        # A focused mixed retry must still credit a recovered member without hiding the persistent failure.
+        flaky = """    def test_offline(self):
+        p = Path('flaky-once')
+        if not p.exists():
+            p.touch()
+            raise AssertionError('transient')
+"""
+        self.source.write_text(SOURCE.replace("    def test_offline(self):\n        self.assertEqual('2031-12-02'[:4], '2031')\n", flaky))
+        folder, doc, (fast, real) = self.invoke("both", 1)
+        self.assertEqual([a["status"] for a in fast["attempts"]], ["failed", "passed"])
+        self.assertEqual([a["status"] for a in real["attempts"]], ["error", "error"])
+        self.assertEqual(guard_evidence.assess(folder, doc, fast, doc["tree"], self.root), "retry-only")
+        self.assertEqual(guard_evidence.assess(folder, doc, real, doc["tree"], self.root), "mismatch")
+        self.assertEqual(guard_evidence.assess(folder, dict(doc, scope="files-quick"), fast,
+                                               doc["tree"], self.root), "incomplete")
+        summary = json.dumps({"run": doc["id"], "outcome": doc["result"], "fixtureSelection": doc["fixtureSelection"]})
+        raw = "\n".join(["FAIL test_read.py: failed", *("traceback line" for _ in range(20)),
+                         *fixture_selection.describe(doc["fixtureSelection"]),
+                         "default tier: 0 of 1 passed; failed: test_read.py",
+                         run_evidence.PREFIX + summary])
+        with patch.object(tests, "tool", return_value=tests.Said(1, raw, self.root / "fail.log")):
+            answer = tests.run_tests(case=CASE, mode="both")
+        self.assertIn(doc["id"], answer.lines[0])
+        self.assertTrue(any(CASE in line for line in answer.lines[:6]))
+        self.assertTrue(any("traceback line" in line for line in answer.details))
 
     @cost("tool")
     def test_skips_empty_discovery_and_duplicate_methods_cannot_pass(self):
         self.source.write_text(SOURCE.replace("    def test_collect", "    @unittest.skip('missing')\n    def test_collect"))
         _, _, (_, real) = self.invoke("real", 1)
         self.assertEqual(real["status"], "skipped")
+        # A class failure after a passing body must not turn into a reported pass.
+        (self.root / "collector").write_text("2031")
+        self.source.write_text(SOURCE.replace("    def test_other", """    @classmethod
+    def tearDownClass(cls):
+        raise RuntimeError("cleanup failed")
+
+    def test_other"""))
+        folder, doc, (_, real) = self.invoke("real", 1)
+        self.assertEqual(real["status"], "incomplete")
+        self.assertEqual(real["attempts"][0]["bodyStatus"], "passed")
+        self.assertEqual(guard_evidence.assess(folder, doc, real, doc["tree"], self.root), "incomplete")
         # unittest still runs class setup before noticing an individual method skip.
         (self.root / "started").unlink(missing_ok=True)
         for count in (0, 2):

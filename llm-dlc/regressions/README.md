@@ -136,9 +136,11 @@ the strategy. A selector may have one role in one pair. Other alternatives and n
 beginning with `test_mock_` have no special meaning. State the common observable result
 in `claim` and the remaining real effect in `reason`.
 
-Import test helpers normally and include otherwise invisible fixture data files in
-`paths`. Changes to the declaration or a listed input reach both test files through
-normal quick selection. [Focused checks](../../lib/README.md#run-a-fixture-or-its-real-check)
+Import test helpers normally. The test-only trees `jobs/fixtures/` and
+`build/checks/fixtures/` stay outside the production area and interface inventories.
+Declare otherwise invisible data files or folders in `paths`. A declaration change or a
+non-Python change under a listed path reaches all the pairs. A Python module listed for
+lookup reaches its consumers through normal dependency selection. [Focused checks](../../lib/README.md#run-a-fixture-or-its-real-check)
 show the two outcomes separately. Keep other guards of the same defect independent.
 
 Check `python3 factory test escapes --patterns` for two independent defects with the same

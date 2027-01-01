@@ -2021,12 +2021,21 @@ The same flags work with `python3 factory test run`. Choose either a case or a s
 and a mode of `fixture`, `real` or `both`. Omit `--dry-run` to run within permission. Leave
 out files, other selection options and `--slow`. A quick-only request refuses the whole
 selection if a required member would exceed the quick limit. It has no automatic suites
-or random draw. Respect the [one named slower method rule](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+or random draw. An agent preview reports any launch restriction in `launchBlocker`.
+Slow members and members with unavailable timing evidence count toward the same limit.
+A single such member disables retries for the request. Short histories and new methods
+in a healthy timing file retain their normal eligibility. Respect the [one named slower method rule](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
 
 The worker checks exact names before class setup. Missing, duplicate and skipped members
 fail a focused run. In `run.json` and Factory's `--json` output, `fixtureSelection` gives
 the common claim, both identities, eligibility and outcomes per attempt. Each method has
 its own history. File seconds include startup and are shared across the file's methods.
+A partial class records the actual setup share and `partialClass` on its attempts. Its
+samples stay out of the ordinary timing history. A failed class teardown leaves the
+attempt incomplete even when the body passed. Duplicate results supply no body time.
+
+A single case lists linked guards in other cases under `otherCaseGuards`. A guard with
+no pair in the strategy remains in `unpairedGuards`. Neither list expands the request.
 A focused run covers neither a changed series nor replays. Keep the independent real
 guards and require their exact evidence on the verified revision. To declare a pair,
 see [test strategies](../llm-dlc/regressions/README.md#choose-a-strategy).
@@ -2164,6 +2173,10 @@ A change reaches a Python test file in one of these ways:
 - The test file itself changed.
 - It imports a changed module, by name or by path, also through other modules, or still imports a deleted or renamed one.
 - Its code, or that of a module it imports, names the changed file.
+- Its fixture strategy changed, or a non-Python data file at or under a declared input
+  path changed. Python sources in the same strategy follow their actual dependencies.
+  With a local module beside the importer, a folder name in a sentence alone cannot add
+  a second module. An explicit folder literal or path still counts.
 - The pilot manifest names its earlier recording through `partial.file`.
   The [retained recording comparison](../llm-dlc/loops/recording-inputs-results.md)
   lists the exact recording and facts paths that reach each verifier test.

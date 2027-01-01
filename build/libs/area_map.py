@@ -61,6 +61,14 @@ RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jo
 PREFIXES = tuple(root + "/" for root in RECURSIVE)
 
 
+# These two trees contain test support. Unrelated folders named fixtures keep their ordinary owner.
+TEST_SUPPORT = ("jobs/fixtures", "build/checks/fixtures")
+
+
+def test_support(folder):
+    return any(folder == root or folder.startswith(root + "/") for root in TEST_SUPPORT)
+
+
 def host_destination(path):
     """Only a move within the host replaces the old module in its dependency graph.
 
@@ -72,6 +80,8 @@ def host_destination(path):
 
 def owner(folder, folders):
     """A nested package inherits its nearest declared area. Top-level host scripts own no subtrees."""
+    if test_support(folder):
+        return None
     if folder in folders:
         return folders[folder]
     if not folder.startswith(PREFIXES):

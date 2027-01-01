@@ -279,6 +279,22 @@ class Borders(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "circular module forwarding"):
                 borders.links(root)
 
+    def test_only_the_test_support_trees_are_outside_production(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = ["jobs/fixtures/dates.py", "build/checks/fixtures/sub/collector.py",
+                     "jobs/fixtures_more/work.py", "factory/clients/fixtures/live.py"]
+            for path in paths:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).touch()
+            expected = {paths[2]: "jobs", paths[3]: "clients"}
+            self.assertEqual({file.relative_to(root).as_posix(): area for area, file in borders.modules(root).values()},
+                             expected)
+            sources = dict.fromkeys(paths, "")
+            sources[deprecation.MAP] = f"FOLDERS = {borders.FOLDERS!r}\nAREAS = {borders.AREAS!r}\n"
+            pinned = deprecation.snapshot("fixture", sources)
+            self.assertEqual({p: pinned.area(p) for p in paths}, {**dict.fromkeys(paths[:2]), **expected})
+
     def test_a_new_package_needs_an_owner_and_generated_files_stay_out(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

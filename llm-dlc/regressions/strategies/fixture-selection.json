@@ -8,7 +8,11 @@
     "build/checks/quick_tests.py",
     "build/checks/unittest_evidence.py",
     "build/checks/run_evidence.py",
-    "build/commands/tests.py"
+    "build/checks/guard_evidence.py",
+    "build/commands/tests.py",
+    "build/libs/area_map.py",
+    "factory/borders.py",
+    "factory/services/interfaces.py"
   ],
   "blocker": "A saved result cannot demonstrate which classes were initialized or which methods ran in a new worker. Disposable modules expose the setup and retry effects directly.",
   "claims": [
@@ -17,7 +21,12 @@
       "claim": "Only explicit, unique pairs resolve and a change to their inputs reaches them.",
       "tests": [
         "build/checks/test_fixture_selection.py::Fixtures.test_explicit_pairs_are_bidirectional_and_separate_from_other_guards",
+        "build/checks/test_fixture_selection.py::Fixtures.test_related_guards_are_visible_without_selecting_another_case",
+        "build/checks/test_fixture_selection.py::Fixtures.test_duplicate_hits_never_supply_a_body_time",
         "build/checks/test_fixture_selection.py::Fixtures.test_bad_declarations_and_changed_names_fail_before_import",
+        "build/checks/test_changed_selection.py::SharedNames.test_prose_does_not_redirect_a_neighbouring_import_but_an_explicit_path_still_counts",
+        "factory/test_borders.py::Borders.test_only_the_test_support_trees_are_outside_production",
+        "factory/test_interfaces.py::Interfaces.test_fixture_selection_has_an_interface_but_test_helpers_do_not",
         "build/checks/test_fixture_selection.py::Fixtures.test_strategy_data_and_imported_helpers_reach_the_tests",
         "build/checks/test_fixture_selection.py::Fixtures.test_quick_only_checks_exact_members_and_conflicting_scopes_never_start"
       ],

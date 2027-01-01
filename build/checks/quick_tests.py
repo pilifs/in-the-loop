@@ -159,8 +159,9 @@ def remember(found, path=None):
 
 
 def seconds(row):
-    """What each passed test of a finished test file took, with its share of the set-up"""
-    return {name(c["name"]): round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3) for c in row["cases"] if c["status"] == "passed"}
+    """Comparable passes only. Focused subsets retain their actual setup charge in the receipt."""
+    return {name(c["name"]): round(c["seconds"] + row["setup"].get(c["name"].rpartition(".")[0], 0), 3)
+            for c in row["cases"] if c["status"] == "passed" and not c.get("partialClass")}
 
 
 def save(rows, path=None):
@@ -171,11 +172,16 @@ def save(rows, path=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         problems = TimingProblems()
         known = times(path, problems=problems)
+        # One focused invocation cannot rebuild a missing or unreadable baseline.
+        if problems.reason and any("--exact" in row.get("command", ()) for row in rows):
+            return
         # Before the oldest times go. A new one is still there the next time.
         remember({file: {test for test, took in tests.items() if min(took) <= LIMIT} for file, tests in known.items()}, path)
         for row in rows:
             old = known.get(row["target"], {})
             took = {test: [*old.get(test, []), new][-TRIES:] for test, new in seconds(row).items()}
+            if row["leftOut"] and not took:
+                continue  # An excluded sample cannot establish even an empty file history.
             if not row["leftOut"]:
                 # The complete roster tells us what disappeared. Only a pass replaces a sample.
                 present = {name(case["name"]) for case in row["cases"]}
@@ -344,17 +350,19 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
                     names.add(row["name"])
     covered, damaged, affected = set(), set(), {}
     for file, names in candidates.items():
+        only = set(reached[file].get("ITL_TESTS_ONLY", "").splitlines())
+        target = names & only if only else names
         timed = names & known.get(file, {}).keys()
         bad = problems.invalid.get(file, {})
-        if bad is None or bad.keys() & names:
+        if bad is None or bad.keys() & target or (not timed and bad.keys() & names):
             damaged.add(file)
         elif timed:
             covered.add(file)
             continue
-        elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, names, reached[file]):
+        elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, target, reached[file]):
             # A completed suite with every test skipped records {}. It supplies no times for other suites.
             continue
-        affected[file] = names - timed
+        affected[file] = target - timed
     if not affected:
         return None
     direct = candidates.keys() & set(direct)

@@ -116,6 +116,7 @@ def main():
         if not only or leave_out or len(args) != 1 or any("*" in key for key in only):
             raise ValueError("expected exact methods of one module")
     sizes = Counter()  # each class's tests
+    partial = set()  # focused observations that paid for setup with fewer siblings
 
     class Runner(unittest.TextTestRunner):
         def run(self, suite):
@@ -135,8 +136,7 @@ def main():
                 return unittest.TestSuite(without(child) if isinstance(child, unittest.TestSuite) else child for child in item
                                           if isinstance(child, unittest.TestSuite) or selected(name(child.id())))
 
-            if not exact:
-                sizes.update(test_id.rpartition(".")[0] for test_id in ids(suite))
+            sizes.update(test_id.rpartition(".")[0] for test_id in ids(suite))
             if leave_out or only:
                 suite = without(suite)
             found = list(ids(suite))
@@ -145,8 +145,12 @@ def main():
                 expected = [args[0] + "." + key for key in only]
                 if Counter(found) != Counter(expected) or suite.countTestCases() != len(expected):
                     raise ValueError(f"focused discovery differs from {sorted(expected)}")
-                # Only these cases share the actual cost of setup in this invocation.
-                sizes.update(test_id.rpartition(".")[0] for test_id in found)
+                # Retain the actual charge in the receipt. A partial class cannot
+                # supply a representative sample for the ordinary timing filter.
+                selected_sizes = Counter(test_id.rpartition(".")[0] for test_id in found)
+                partial.update(cls for cls in selected_sizes if sizes[cls] != selected_sizes[cls])
+                sizes.clear()
+                sizes.update(selected_sizes)
             return super().run(suite)
 
     with dest.with_name("events.jsonl").open("w") as events:
@@ -161,6 +165,10 @@ def main():
         program = unittest.main(module=None, argv=["unittest", *args], testRunner=runner, exit=False)
     result = program.result
     setup = {of: round(result.waited[of] / size, 6) for of, size in sizes.items()}
+    if partial:
+        for case in result.cases:
+            if case["name"].rpartition(".")[0] in partial:
+                case["partialClass"] = True
     dest.write_text(json.dumps({"cases": result.cases, "fixtureErrors": result.fixture_errors, "setup": setup}))
     return int(not result.wasSuccessful()) if result.testsRun or result.skipped or ((leave_out or only) and sizes) else 5
 

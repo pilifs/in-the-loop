@@ -82,9 +82,19 @@ def affected(root, changed):
            or Path(f).match("test_*.py") or f == "lib/tests/costs.json" for f in changed):
         return True
     paths = {place for path in changed for place in recorded_places(path)}
-    return any((c["strategy"] == "replay" and c["rule"].partition("::")[0] in paths)
-               or ("fixture" in c and not paths.isdisjoint(group["paths"]))
-               for group in _declarations(root) for c in _expand(group))
+    for group in _declarations(root):
+        related = any(_contains(group["paths"], path) for path in paths)
+        for claim in _expand(group):
+            if claim["strategy"] == "replay" and claim["rule"].partition("::")[0] in paths:
+                return True
+            if related and "fixture" in claim:
+                return True
+    return False
+
+
+def _contains(inputs, path):
+    """A directory declaration also covers files beneath it, including a deleted input."""
+    return any(path == item or path.startswith(item + "/") for item in inputs)
 
 
 def catalog(root, records, inventory=None):
@@ -177,15 +187,20 @@ def catalog(root, records, inventory=None):
         if pairs:
             # Only sibling guards of this defect are relevant to a single case.
             identifiers = {s: key for key, pair in pairs.items() for m in pair.values() for s in recorded_places(m["identity"])}
-            separate = defaultdict(set)
+            siblings = defaultdict(set)
             for record in records:
                 guards = {g["selector"] for g in record.get("guards", [])}
                 for linked in guards & identifiers.keys():
-                    separate[identifiers[linked]].update(guards - identifiers.keys())
+                    siblings[identifiers[linked]].update(guards)
             for item in checks:
                 if "fixture" in item:
-                    item["unpairedGuards"] = sorted(separate[item["fixture"]["id"]])
-            group["unpairedGuards"] = sorted(set().union(*separate.values()))
+                    case = item["fixture"]["id"]
+                    item["unpairedGuards"] = sorted(siblings[case] - identifiers.keys())
+                    item["otherCaseGuards"] = [
+                        {"case": group["id"] + "/" + identifiers[s], "selector": s}
+                        for s in sorted(siblings[case] & identifiers.keys()) if identifiers[s] != case
+                    ]
+            group["unpairedGuards"] = sorted(set().union(*siblings.values()) - identifiers.keys())
     for record in records:
         if "strategy" not in record:
             continue
@@ -215,11 +230,15 @@ def fixture_index(groups):
 
 
 def fixture_inputs(root, changed):
-    """Include the declaration and otherwise invisible runtime data in file selection."""
+    """The declaration and data reach the group. Python code reaches only its consumers."""
+    inputs = [(f, recorded_places(f)) for f in changed if not f.endswith(".py")]
     hits = {}
+    if not inputs:
+        return hits
     for group in _declarations(root):
-        inputs = [FOLDER + "/" + group["id"] + ".json", *group["paths"]]
-        trigger = next((f for f in changed if any(p in inputs for p in recorded_places(f))), None)
+        declaration = FOLDER + "/" + group["id"] + ".json"
+        trigger = next((f for f, paths in inputs
+                        if f == declaration or any(_contains(group["paths"], p) for p in paths)), None)
         if trigger:
             for claim in _expand(group):
                 if "fixture" in claim:

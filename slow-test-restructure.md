@@ -189,7 +189,9 @@ Keep the existing limit of one named slower method when that is all the assignme
 Measure setup as well as bodies. The selector already apportions class setup and excludes
 imports. Compare cold file wall time, shared setup, attempts and avoided external calls
 on the same revision and worker count. A single selected method can still pay the entire
-class setup. Watch actual quick-run cost before changing the threshold.
+class setup. Preserve that cost in the focused receipt. Only a full class in a focused
+attempt can contribute ordinary timing samples. Watch actual quick-run cost before
+changing the threshold.
 
 ### Fit the existing test process
 
@@ -226,6 +228,30 @@ class setup. Watch actual quick-run cost before changing the threshold.
   break collection, skip a prerequisite, change a name, duplicate a discovered test and retry
   a failed member of a split file. Exact names and a verified revision determine guard credit.
   These checks do not estimate a speedup for the integrated slower suite.
+
+### C.1 review decisions
+
+Keep the ten case IDs in a single strategy. The [build checks](build/checks/README.md)
+apply the following rules before expanding the pilot.
+
+- Python changes follow imports and script references. A changed declaration or a
+  non-Python data file at or below a listed path reaches the group. The selection check
+  for `pact_review.py` now reaches only the Pact file among the four pilot files. The
+  pipeline check reaches its actual consumers, including the layout and writer tests.
+- `jobs/fixtures/` and `build/checks/fixtures/` hold test support. Code there still reaches
+  tests through imports. Other folders named `fixtures` keep their existing owners.
+- A single writer case lists the other paired guard and the independent five-conflict
+  guard separately. Neither runs implicitly. A strategy request lists the independent
+  guard once.
+- A damaged timing on an unselected sibling cannot disqualify a valid selection. A
+  missing or corrupt baseline cannot authorize multiple slow checks. Agent previews
+  warn about the limit. A permitted one-off check cannot rebuild that baseline.
+- Preserve the first failure and any retry. A failing class cleanup leaves a passing
+  body visible as part of an incomplete attempt. The short answer leads with the run ID
+  and affected cases. The log and `--full` retain the diagnostics.
+
+Quick-only run `5e3255679b4943488b9d5f556a54e919` selected exactly the ten fixtures.
+All ten passed without skips. The real checks stayed deferred.
 
 ### Practices worth adopting
 

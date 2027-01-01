@@ -444,6 +444,19 @@ class SharedNames(unittest.TestCase):
         self.assertEqual(self.chosen("jobs2/evidence.py"), {"tools/test_readiness.py": "it imports jobs2/evidence.py",
                                                             "tools/test_unknown.py": "it imports jobs2/evidence.py"})
 
+    def test_prose_does_not_redirect_a_neighbouring_import_but_an_explicit_path_still_counts(self):
+        local = self.root / "sample"
+        local.mkdir()
+        (local / "evidence.py").touch()
+        user = local / "test_report.py"
+        self.doc["python"].append(dict(file="sample/test_report.py", name="T.test", tier="unit"))
+        user.write_text('import evidence\nMESSAGE = "compare bench results"\n')
+        self.assertNotIn("sample/test_report.py", self.chosen("bench/evidence.py"))
+        self.assertIn("sample/test_report.py", self.chosen("sample/evidence.py"))
+        for path in ("bench", "lib/bench", "python3 bench/run.py"):
+            user.write_text(f'import evidence\nSOURCE = {path!r}\n')
+            self.assertIn("sample/test_report.py", self.chosen("bench/evidence.py"))
+
     def test_a_file_loaded_by_its_path_is_imported_and_so_is_what_it_imports(self):
         # jobs/pipeline.py loads its neighbours by path (records.load): until 2026-12-04 a change to one of them
         # chose the pipeline's tests only where a shared name happened to lead there.
