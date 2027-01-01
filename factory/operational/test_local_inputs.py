@@ -149,15 +149,23 @@ class Inputs(unittest.TestCase):
 
     @cost("tool")
     def test_an_accepted_brief_at_either_place_is_an_input_and_a_private_note_is_none(self):
-        with inputs.Tracker(self.root) as tracker:
-            seen = [tracker.probe().stamp]
-            for folder in ("briefs", "planning"):
-                for name, counts in (("accepted/a.md", True), ("inbox/manual/a.md", False)):
-                    path = self.root / folder / name
-                    path.parent.mkdir(parents=True)
-                    path.write_text("new")
-                    seen.append(tracker.probe().stamp)
-                    self.assertEqual(seen[-1] != seen[-2], counts, path)
+        folders = [row for row in inputs._inputs(self.pipe)[4] if row[1] == "briefs"]
+        watched = set()
+
+        def look():
+            watched.clear()
+            return inputs._inventory(folders, lambda folder, name: watched.add((folder, name)))
+
+        seen = [look()]
+        self.assertEqual(watched, {(self.root, "briefs"), (self.root, "planning")})
+        for folder in ("briefs", "planning"):
+            for name, counts in (("accepted/a.md", True), ("inbox/manual/a.md", False)):
+                path = self.root / folder / name
+                path.parent.mkdir(parents=True)
+                path.write_text("new")
+                seen.append(look())
+                self.assertEqual(seen[-1] != seen[-2], counts, path)
+        self.assertEqual(watched, {(self.root / folder / "accepted", None) for folder in ("briefs", "planning")})
 
     @cost("tool")
     def test_transient_state_remote_spool_and_liveness_are_checked_at_each_probe(self):

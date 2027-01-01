@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T15:25:35.888Z",
-  "duration_seconds": 931552,
+  "ended": "2027-01-01T15:27:43.484Z",
+  "duration_seconds": 931680,
   "stats": {
     "turns": 149,
-    "api_calls": 4492,
-    "tool_calls": 6811,
+    "api_calls": 4496,
+    "tool_calls": 6815,
     "tool_errors": 84,
     "compactions": 59,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 9308,
-      "output_tokens": 9816993,
-      "cache_read_input_tokens": 1518504488,
-      "cache_creation_input_tokens": 30726193
+      "input_tokens": 9316,
+      "output_tokens": 9820901,
+      "cache_read_input_tokens": 1519992438,
+      "cache_creation_input_tokens": 30737265
     }
   },
   "tools": {
-    "Bash": 6628,
+    "Bash": 6632,
     "Write": 53,
     "Read": 35,
     "ToolSearch": 28,
@@ -922,24 +922,24 @@
     {
       "index": 59,
       "started": "2027-01-01T01:05:27.742Z",
-      "ended": "2027-01-01T15:25:35.888Z",
+      "ended": "2027-01-01T15:27:43.484Z",
       "turns": 3,
-      "api_calls": 71,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 78288,
-        "cache_read_input_tokens": 14890670,
-        "cache_creation_input_tokens": 484368
+        "input_tokens": 162,
+        "output_tokens": 82196,
+        "cache_read_input_tokens": 16378620,
+        "cache_creation_input_tokens": 495440
       },
-      "peak_context_tokens": 366982
+      "peak_context_tokens": 378054
     }
   ],
   "log": {
-    "sha256": "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a",
-    "bytes": 63309259,
-    "lines": 52779,
+    "sha256": "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025",
+    "bytes": 63341858,
+    "lines": 52811,
     "gzip_bytes": null,
-    "cutId": "0b669123f28823cebb7b937454f259473115ea84a1e0fbd5a38edf729317dfd1",
+    "cutId": "2a6652552590c6064e2c7f117ecd2b398eb8fa7fe711d0ccf7a36f3e3fa452c6",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3730,6 +3730,14 @@
       "summary": "Keep a job waiting when a commit of its history can't be read",
       "body": "A job after a brief looks through the history for the first delivered copy. If Git failed to list or show one commit, the search took the brief for absent there and could select a later commit, and so later code. Both reads now use the checked Git call, and a failure keeps the job waiting. sp-r found this in review. Two new trees in the saved case give the later commit on the earlier code and wait on this one.\n\nThe plan also says that a missing pin can leave the viewer's coverage partial or unavailable.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "96ce805b4e1266625d714632f9fec3259a2bc0189284186ad7972799605a099a"
+    },
+    {
+      "change_id": "vypmkznumzuslyowvvyklrkruwqqopry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the follower's test of accepted briefs within the quick limit",
+      "body": "The new test took 0.19 to 0.21 seconds because it made five full probes. Above 0.2 seconds the quick runs would soon leave it out. It now asks the inventory directly, takes 0.06 seconds, and also checks which folders are watched before and after the first brief appears.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025"
     }
   ],
   "logs": {
@@ -5962,6 +5970,15 @@
       "lines": 52779,
       "gzip_bytes": null,
       "cutId": "0b669123f28823cebb7b937454f259473115ea84a1e0fbd5a38edf729317dfd1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a42f71aaa9574472e49c39f7b5900d3a6cec5fa9237974595bda684441ce6025": {
+      "url": null,
+      "bytes": 63341858,
+      "lines": 52811,
+      "gzip_bytes": null,
+      "cutId": "2a6652552590c6064e2c7f117ecd2b398eb8fa7fe711d0ccf7a36f3e3fa452c6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
