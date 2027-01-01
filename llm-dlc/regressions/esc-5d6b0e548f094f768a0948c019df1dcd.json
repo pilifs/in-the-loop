@@ -1,0 +1,53 @@
+{
+  "id": "esc-5d6b0e548f094f768a0948c019df1dcd",
+  "date": "2027-01-01",
+  "head": "01460373fc94bd153ad7cb9181adcabcfca312b5",
+  "firstFailure": "01460373fc94bd153ad7cb9181adcabcfca312b5",
+  "stage": "review",
+  "classification": "escape",
+  "originalRun": "42ab0f7ff1e5428a9c7ff010ec7dd5ca",
+  "detectingRun": "unknown",
+  "paths": [
+    "engine/python/itl_plugins.py",
+    "loops/plugin_review.py",
+    "factory/services/rehearse_review.py"
+  ],
+  "component": "Saved plugin calls",
+  "evidence": "engine/cli/README.md#repeat-a-call-later",
+  "symptom": "Comparing the saved Pelican cover pair after moving the reader reported two removals and two additions even though the manifest and code retained their digests and the answer was identical.",
+  "next": "Repeat the comparison across the shared review contract move.",
+  "expected": "Report a changed digest once at its mapped path. A relocation alone changes no identity.",
+  "invariant": "Apply the declared path map to recorded file identities before comparing selections.",
+  "cause": "Comparison translated inputs and extra code reads but compared the original manifest and code names with current locations.",
+  "miss": "weak assertion",
+  "whyMissed": "The rehearsal compared stdout alone. The false changes appeared on stderr.",
+  "lesson": "Check what a saved call says changed as well as the answer it reproduces.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "engine/cli/README.md#repeat-a-call-later",
+    "failure": "The first handoff produced four false changes. Run 482b961775914bffb12631d0e04417e1 reproduced the failure in the host and plugin API.",
+    "fixed": "Run 038cb04f4c764ee7b1cf79d8cf8e8e28 passed both guards. Changing a moved helper and a late import produced one row each."
+  },
+  "guards": [
+    {
+      "selector": "loops/test_plugin_review.py::PluginReview.test_old_and_current_pins_use_the_saved_settings",
+      "strategy": "unit",
+      "claim": "An old cover reader location produces no change diagnostics for the same answer.",
+      "control": "A call at current paths has the same diagnostics.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "engine/cli/README.md#repeat-a-call-later"
+      }
+    },
+    {
+      "selector": "engine/python/test_plugins.py::SavedCalls.test_the_same_bytes_at_a_new_place_are_still_the_same",
+      "strategy": "unit",
+      "claim": "Apply the move map to declared files, dependencies and extra imports.",
+      "control": "Omitting the map reports changed paths. Changing bytes at new locations reports both digests.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "engine/cli/README.md#repeat-a-call-later"
+      }
+    }
+  ]
+}

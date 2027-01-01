@@ -2,10 +2,11 @@
 
   python3 factory/services/rehearse_move.py factory/base [--rev REV] [--json]
   python3 factory/services/rehearse_move.py engine [--rev REV] [--json]
-  python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--json]
+  python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV [--before BASE] [--json]
 
 For the Pelican reader, use the pre-move revision to try today's host on relocated sources,
-or the moving commit to check both launchers. Use only trusted local revisions.
+or the moving commit to check both launchers. For a series supply its unmoved base with --before.
+Use only trusted local revisions.
 For engine, compare Cargo metadata, discovery, literal inputs and release routes without compiling.
 Use a pre-move commit to simulate the move, or the moving commit to check it against its first parent.
 For Python, it copies the tools of a commit, moves the folder there and leaves the old names behind as forwards. Then it asks the code
@@ -162,10 +163,12 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
     return names
 
 
-def rehearse(folder: str, rev: str) -> dict:
+def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
     if folder == "loops/pelican-swarm-benchmark/runs":
         from factory.services import rehearse_review
-        return rehearse_review.rehearse(ROOT, rev)
+        return rehearse_review.rehearse(ROOT, rev, before_rev)
+    if before_rev:
+        raise ValueError("--before is only for the Pelican review move")
     if folder == "engine":
         from factory.services import rehearse_engine
         return rehearse_engine.rehearse(ROOT, rev)
@@ -232,10 +235,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", help="a whole tool folder, engine or loops/pelican-swarm-benchmark/runs")
     parser.add_argument("--rev", default="HEAD")
+    parser.add_argument("--before", help="unmoved revision for a series moving the Pelican reader")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        said = rehearse(args.folder.rstrip("/"), args.rev)
+        said = rehearse(args.folder.rstrip("/"), args.rev, args.before)
     except (ValueError, RuntimeError, OSError, SyntaxError, subprocess.SubprocessError) as exc:
         print(f"the rehearsal could not be made: {exc}", file=sys.stderr)
         return 2

@@ -599,24 +599,27 @@ def replay(root, saved, implementations, **request):
     return Selection(report, _load(report, implementations))
 
 
-def changes(before, after):
-    """The identities in which two selections differ, in rows of kind, name, recorded and current."""
-    def identities(report):
+def changes(before, after, *, moved=None):
+    """Compare identities at current paths. Only recorded file names use the caller's move map."""
+    def identities(report, places):
+        def location(pin):
+            return places.get(pin["path"], pin["path"])
+
         yield ("provider", "id"), report["id"]
         yield ("provider", "version"), report["version"]
         for kind in ("manifest", "contract"):
-            yield (kind, report[kind]["path"]), report[kind]["sha256"]
+            yield (kind, location(report[kind])), report[kind]["sha256"]
         for name, row in report["settings"].items():
             yield ("setting", name), row["value"]
         for row in report.get("code") or []:
-            yield ("code", row["path"]), row["sha256"]
+            yield ("code", location(row)), row["sha256"]
         for row in report.get("dependencies") or []:
             yield ("dependency", row["interface"]), row["supplied_by"]
             for part in filter(None, [row.get("contract"), row.get("manifest"), *(row.get("code") or [])]):
-                yield ("dependency", part["path"]), part["sha256"]
+                yield ("dependency", location(part)), part["sha256"]
         for name, version in (report.get("runtime") or {}).items():
             yield ("dependency", name), version
-    old, new = dict(identities(before)), dict(identities(after))
+    old, new = dict(identities(before, moved or {})), dict(identities(after, {}))
     return [dict(kind=key[0], name=key[1], recorded=old.get(key), current=new.get(key))
             for key in [*old, *(key for key in new if key not in old)] if old.get(key) != new.get(key)]
 
@@ -635,10 +638,10 @@ def compare(catalog, saved, implementations, provider=None, *, identify=None, mo
         raise Gaps(gaps)
     chosen = catalog.attach(implementations, provider, interface=report["interface"], **request)
     listed = {row["path"] for row in chosen.report["code"]}
-    beyond = [dict(path=row["path"], sha256=_digest(catalog.root, places.get(row["path"], row["path"])))
-              for row in call["code"] if row["path"] not in listed]
+    extra = (places.get(row["path"], row["path"]) for row in call["code"])
+    beyond = [dict(path=path, sha256=_digest(catalog.root, path)) for path in extra if path not in listed]
     return chosen, changes(dict(report, code=[*(report.get("code") or []), *call["code"]]),
-                           dict(chosen.report, code=[*chosen.report["code"], *beyond]))
+                           dict(chosen.report, code=[*chosen.report["code"], *beyond]), moved=places)
 
 
 @dataclass

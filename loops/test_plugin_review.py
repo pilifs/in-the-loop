@@ -4,6 +4,7 @@ import importlib
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -12,6 +13,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plugin_review as host
 import run_review
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 ROOT = host.ROOT
 
@@ -79,6 +82,7 @@ class PluginReview(unittest.TestCase):
         java = json.loads(self.through("--project", "java", "--selection")[0])
         self.assertEqual([Path(row["path"]).name for row in java["code"]], ["run_review.py", "java_runs.py", "sweeps.py", "queue_reader.py"])
 
+    # guards: esc-5d6b0e548f094f768a0948c019df1dcd
     def test_old_and_current_pins_use_the_saved_settings(self):
         path, call = self.saved_list()
         report = call["selection"]
@@ -91,7 +95,19 @@ class PluginReview(unittest.TestCase):
             text, _, code = self.through("--replay", str(path))
             self.assertEqual(code, 0)
             self.assertIn("2 of 3 entries", text)
-            self.assertEqual(self.through("--set", "page_size=2", "--compare", str(path))[::2], (text, 0))
+            again, notes, code = self.through("--set", "page_size=2", "--compare", str(path))
+            self.assertEqual((again, code), (text, 0))
+            self.assertEqual(notes, "Answer · the same as the recorded one\n")
+
+    @cost("tool")
+    def test_both_start_commands_give_the_same_answer_from_any_folder(self):
+        with TemporaryDirectory() as elsewhere:
+            said = [subprocess.run([sys.executable, "-ISB", str(ROOT / top / "pelican-swarm-benchmark/runs/review.py"), "compare",
+                                    "cover-only", "cover-and-title", "--json"], cwd=elsewhere, capture_output=True,
+                                   stdin=subprocess.DEVNULL, timeout=10) for top in ("loops", "projects")]
+        self.assertEqual([one.returncode for one in said], [0, 0], said[0].stderr + said[1].stderr)
+        self.assertEqual(said[0].stdout, said[1].stdout)
+        self.assertTrue(json.loads(said[0].stdout)["comparison"]["complete"])
 
     def test_mapping_an_old_location_never_waives_its_digest(self):
         path, call = self.saved_list()

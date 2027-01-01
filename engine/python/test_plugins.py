@@ -545,6 +545,7 @@ class SavedCalls(Repository):
         saved["selection"]["effects"] = ["read-notes"]
         self.assertIn("does not agree with the manifest", self.refused("manifest", saved=saved))
 
+    # guards: esc-5d6b0e548f094f768a0948c019df1dcd
     def test_the_same_bytes_at_a_new_place_are_still_the_same(self):
         moved = {name: f"moved/{name}" for name in ("java/review.py", "java/helper.py", "java/late.py", "java/component.toml",
                                                     "contracts/review.toml", "contracts/types.toml", "notes.md")}
@@ -553,12 +554,27 @@ class SavedCalls(Repository):
             (self.root / old).unlink()
         there = self.mine(files=("moved/java/review.py", "moved/java/helper.py"))
         self.assertEqual(plugins.inspect(self.root, self.saved, there, interface=REVIEW, moved=moved)["gaps"], [])
+        catalog = (self.root / ".itl/plugins.toml").read_text()
+        for old, new in moved.items():
+            catalog = catalog.replace(f'"{old}"', f'"{new}"')
+        self.put(".itl/plugins.toml", catalog)
+        request = dict(project="java", identify=lambda name: self.saved["inputs"][name])
+        _, changed = plugins.compare(plugins.load(self.root), self.saved, there, moved=moved, **request)
+        self.assertEqual(changed, [])
+        _, changed = plugins.compare(plugins.load(self.root), self.saved, there, **request)
+        self.assertEqual({row["kind"] for row in changed}, {"manifest", "contract", "code", "dependency"})
         self.put("notes.md", "two words")  # this stand-in reads its old place
         again = plugins.replay(self.root, self.saved, there, interface=REVIEW, moved=moved)
         self.assertEqual(plugins.fingerprint(again.operations["catalog"]()), self.saved["result"])
         self.loaded.clear()
         self.put("moved/java/helper.py", "changed")
         self.assertIn("java/helper.py has changed", self.refused("code", mine=there, moved=moved))
+        self.put("moved/java/late.py", "also changed")
+        _, changed = plugins.compare(plugins.load(self.root), self.saved, there, moved=moved, **request)
+        self.assertEqual([row["name"] for row in changed], ["moved/java/helper.py", "moved/java/late.py"])
+        for row in changed:
+            self.assertTrue(row["recorded"] and row["current"])
+            self.assertNotEqual(row["recorded"], row["current"])
 
     def test_a_comparison_names_every_changed_identity_and_needs_the_same_inputs(self):
         self.put("pelican/review.py", "other")

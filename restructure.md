@@ -293,7 +293,8 @@ default on any difference.
 
 **A1 · Preserve saved calls.** For a trusted moving commit `REV`, run
 `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark/runs --rev REV`.
-It records the scripted comparison at the first parent, checks the new catalog and both launchers,
+For a series add `--before BASE` with its unmoved base. The rehearsal records the scripted comparison
+at that base or the first parent, checks the new catalog, change diagnostics and both launchers,
 then changes the relocated source in scratch. Exact replay must refuse it before import.
 Use the unmoved parent as `REV` to simulate relocation with today's host before the move.
 Keep input paths fixed. To undo A1.1, revert the source move, launchers and catalog together.

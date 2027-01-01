@@ -27,11 +27,13 @@ def _files(pin, folder):
     return pin.read_many(paths)
 
 
-def _ask(root, *args, script=HOST, expected=0):
+def _ask(root, *args, script=HOST, expected=0, diagnostics=None):
     result = subprocess.run([sys.executable, "-ISB", script, *args], cwd=root, capture_output=True,
                             stdin=subprocess.DEVNULL, timeout=10)
     if result.returncode != expected:
         raise ValueError(f"{script} {args[0]} returned {result.returncode}, expected {expected}")
+    if diagnostics is not None:
+        diagnostics.extend(result.stderr.decode().splitlines())
     return result.stdout
 
 
@@ -43,20 +45,23 @@ def complete_comparison(answer, inputs):
             and set(inputs) == {f"folders:{OLD}", *(f"file:{path}" for path in INPUTS)} and all(inputs.values()))
 
 
-def rehearse(repo, rev):
+def rehearse(repo, rev, before_rev=None):
     """Use a trusted local revision, either before the move or the moving commit itself."""
     selected = GitPinned(repo, rev)
     candidate = bool(selected.list_paths(NEW))
-    base = GitPinned(repo, selected.sha + "^") if candidate else selected
+    if before_rev and not candidate:
+        raise ValueError("--before needs a revision containing the moved reader")
+    base = GitPinned(repo, before_rev or selected.sha + "^") if candidate else selected
     if base.list_paths(NEW):
-        raise ValueError("select the moving commit itself or its unmoved parent")
+        raise ValueError("select the moving commit itself or give its unmoved base with --before")
     old = _files(base, OLD)
     if candidate:
         new = _files(selected, NEW)
     else:
         # Trial the current host on relocated bytes, before changing the catalog or moving any file.
         new = old.copy()
-        new[HOST] = (repo / HOST).read_bytes()
+        for program in (HOST, "engine/python/itl_plugins.py"):
+            new[program] = (repo / program).read_bytes()
         new[".itl/plugins.toml"] = old[".itl/plugins.toml"].replace(f"{OLD}/component.toml".encode(),
                                                                   f"{NEW}/component.toml".encode())
         for name in SOURCES:
@@ -90,7 +95,9 @@ def rehearse(repo, rev):
             for folder, selection in ((OLD, prior["selection"]), (NEW, current["selection"])))
         checks["exact inspection"] = json.loads(_ask(after, "--inspect", str(saved)))["exact"]
         checks["exact replay"] = _ask(after, "--replay", str(saved)) == answer
-        checks["new comparison"] = _ask(after, "--compare", str(saved)) == answer
+        notes = []
+        checks["new comparison"] = _ask(after, "--compare", str(saved), diagnostics=notes) == answer
+        checks["no false changes"] = notes == ["Answer · the same as the recorded one"]
         if candidate:
             for folder in (OLD, NEW):
                 checks[f"launcher at {folder}"] = _ask(after, *compare, script=f"{folder}/review.py") == answer
@@ -104,5 +111,6 @@ def rehearse(repo, rev):
             any(row["kind"] == "code" for row in found["gaps"]) and not _ask(after, "--replay", str(saved), expected=2))
     return dict(folder=OLD, place=NEW, rev=selected.sha, base=base.sha, candidate=candidate,
                 files=len(SOURCES), names=1, result=prior["result"], checks=checks, ok=all(checks.values()),
-                byHand=[HOST, ".itl/plugins.toml", f"{OLD}/pelican_runs.py", f"{OLD}/review.py", f"{NEW}/review.py",
+                byHand=[HOST, ".itl/plugins.toml", "engine/python/itl_plugins.py", "engine/python/test_plugins.py",
+                        "engine/cli/README.md", f"{OLD}/pelican_runs.py", f"{OLD}/review.py", f"{NEW}/review.py",
                         "loops/check.sh", "loops/test_plugin_review.py", "loops/README.md", f"{OLD}/README.md"])

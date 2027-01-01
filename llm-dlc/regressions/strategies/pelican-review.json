@@ -24,6 +24,14 @@
       ],
       "reason": "The replay checks the comparison envelope. It cannot exercise catalog binding, adapter loading or the command parser. Use the scripted covers with a standalone process import list.",
       "alternative": "replay:pelican-review:made-up/cover"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Both public launchers give the complete comparison from outside the checkout.",
+      "tests": ["loops/test_plugin_review.py::PluginReview.test_both_start_commands_give_the_same_answer_from_any_folder"],
+      "reason": "In-process calls share search paths and loaded modules. They cannot detect a broken launcher bootstrap.",
+      "alternative": "loops/test_plugin_review.py::PluginReview.test_old_and_current_pins_use_the_saved_settings",
+      "shrink": "Run two isolated interpreters in one empty folder with just the scripted comparison."
     }
   ]
 }

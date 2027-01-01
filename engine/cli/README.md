@@ -2953,6 +2953,8 @@ assert fingerprint(answer) == saved["result"]
 - **The saved file** is compared with the manifests themselves, so an edited answer cannot leave out what a provider needs. It is
   no signature. Keep the file where only people you trust can write.
 - **A file that moved** still counts if its bytes are the same. Pass `moved={"old/path": "new/path"}`.
+  With this map, `compare` reports a changed digest once at the new path. A move alone produces no change.
+  Without a map the old and new paths are separate identities.
 - **External tools** that a provider requires need a version from you, as in `Implementation(words, files, {"jdk": "25"})`.
   Python's own is known. `inspect` lists optional ones without a version under `unchecked`.
 - **Effects** other than `read-…` in the manifest are a gap, so none of these requests starts work.

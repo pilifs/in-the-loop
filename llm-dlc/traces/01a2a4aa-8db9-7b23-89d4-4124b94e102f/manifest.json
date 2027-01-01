@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T01:15:32.127Z",
-  "duration_seconds": 707076,
+  "ended": "2027-01-01T01:21:38.239Z",
+  "duration_seconds": 707442,
   "stats": {
     "turns": 79,
-    "api_calls": 6280,
-    "tool_calls": 11683,
-    "tool_errors": 151,
+    "api_calls": 6315,
+    "tool_calls": 11760,
+    "tool_errors": 153,
     "compactions": 15,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 9824669,
-      "output_tokens": 1942634,
-      "cache_read_input_tokens": 1780834586,
+      "input_tokens": 9858480,
+      "output_tokens": 1949212,
+      "cache_read_input_tokens": 1784237594,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5608,
-    "Bash": 5362,
-    "apply_patch": 401,
+    "exec": 5643,
+    "Bash": 5401,
+    "apply_patch": 404,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -48,6 +48,9 @@
     "~/code/in-the-loop-factory-views/.itl/operational-store.toml",
     "~/code/in-the-loop-factory-views/briefs/README.md",
     "~/code/in-the-loop-factory-views/docs/architecture.md",
+    "~/code/in-the-loop-factory-views/engine/cli/README.md",
+    "~/code/in-the-loop-factory-views/engine/python/itl_plugins.py",
+    "~/code/in-the-loop-factory-views/engine/python/test_plugins.py",
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
     "~/code/in-the-loop-factory-views/factory/base/brief_paths.py",
@@ -535,24 +538,24 @@
     {
       "index": 15,
       "started": "2027-01-01T01:11:26.375Z",
-      "ended": "2027-01-01T01:15:32.127Z",
+      "ended": "2027-01-01T01:21:38.239Z",
       "turns": 0,
-      "api_calls": 30,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 74768,
-        "output_tokens": 7647,
-        "cache_read_input_tokens": 1804571,
+        "input_tokens": 108579,
+        "output_tokens": 14225,
+        "cache_read_input_tokens": 5207579,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 79180
+      "peak_context_tokens": 112691
     }
   ],
   "log": {
-    "sha256": "d9ea19d72de4885afacca132670d70b1a13ad42904e24f5056e4499b9ce2dcf3",
-    "bytes": 61852594,
-    "lines": 49991,
+    "sha256": "57b72de20ea643ba81e394257c7e6cc4942e18ba9a14f7d0b390383b772c6636",
+    "bytes": 62198865,
+    "lines": 50257,
     "gzip_bytes": null,
-    "cutId": "9e39e9a7d74de8074aad5dcfe199068b595d717e4e3e97a1c41b0a048ed7981c",
+    "cutId": "290e26dad57b4920d59fc60c2e728e6b41a5d6f861a3cd012e931c0cd689f99d",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1885,6 +1888,14 @@
       "summary": "Move the Pelican review adapter while preserving saved calls",
       "body": "Keep the reader and declaration byte-identical in projects. Translate their earlier locations through the public replay API, leave every observation at its original path and keep the old launcher and import usable. Split the remaining A1 moves so shared support, active production code and discovery can be verified separately.\n\nRehearse the scripted covers before moving and on the proposed revision. Both launchers reproduced the original comparison. Changed code stopped replay before import. Quick series 42ab0f7ff1e5428a9c7ff010ec7dd5ca passed 33 targets and matched 272 saved cases. No slow suite ran.",
       "log_sha256": "d9ea19d72de4885afacca132670d70b1a13ad42904e24f5056e4499b9ce2dcf3"
+    },
+    {
+      "change_id": "vmuylptpqoxtvvnmrxukwsntuuwnlwwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare relocated plugin files at their declared destinations",
+      "body": "Review caught four false changes on a saved Pelican comparison. Apply the move map to recorded file pins, including dependencies and late imports, leaving runtime and setting names alone. Verify both output streams during rehearsal and exercise both public commands outside the checkout.\n\nBoth new assertions failed against 01460373fc94 and passed with the fix. Python quick series 94779e34978f4dd0808acfd01124ad70 passed 33 targets and all five guards, with 272 matching cases. The slow suite and full Rust workspace were outside this check.",
+      "log_sha256": "57b72de20ea643ba81e394257c7e6cc4942e18ba9a14f7d0b390383b772c6636"
     }
   ],
   "logs": {
@@ -3253,6 +3264,15 @@
       "lines": 49991,
       "gzip_bytes": null,
       "cutId": "9e39e9a7d74de8074aad5dcfe199068b595d717e4e3e97a1c41b0a048ed7981c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "57b72de20ea643ba81e394257c7e6cc4942e18ba9a14f7d0b390383b772c6636": {
+      "url": null,
+      "bytes": 62198865,
+      "lines": 50257,
+      "gzip_bytes": null,
+      "cutId": "290e26dad57b4920d59fc60c2e728e6b41a5d6f861a3cd012e931c0cd689f99d",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
