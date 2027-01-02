@@ -1,0 +1,45 @@
+{
+  "id": "esc-e83fc834fa764a609ef03830f8b30ac0",
+  "date": "2027-01-02",
+  "head": "501d1d85fbfe7aa31ebc6b468b9f0b023c96644e",
+  "firstFailure": "501d1d85fbfe7aa31ebc6b468b9f0b023c96644e",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Campaign rehearsal",
+  "component": "Evidence of the parts",
+  "paths": [
+    "factory/campaign_rehearsal/evidence.py"
+  ],
+  "evidence": "restructure.md#moving-agent-execution",
+  "symptom": "A part whose code is missing counted as present when only the small file with its old name was there.",
+  "expected": "A part is there when its code is there, before a move at the old place and after it at the new one.",
+  "invariant": "A file that only keeps an old name never stands for the code of a part.",
+  "cause": "Since the check asks about both places, any file at one of them was enough, and it did not look at what the file says.",
+  "miss": "missing check",
+  "whyMissed": "The test of the move took both files away together. It did not take away the code alone.",
+  "lesson": "When a check learns a second place, also try the old name without the code behind it.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "restructure.md#moving-agent-execution",
+    "failure": "The small file with the old name made the part count as present.",
+    "fixed": "The part is missing, in the checkout's revision and in the tree of an earlier run."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_an_old_name_without_the_code_behind_it_is_no_part",
+      "strategy": "deterministic test",
+      "claim": "Only the code of a part makes it present, in the checkout's revision and in the tree of an earlier run.",
+      "control": "Code at the old place alone, at the new place alone and behind an old name counts as present.",
+      "reason": "It asks both questions of six made-up trees.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#moving-agent-execution"
+      }
+    }
+  ]
+}

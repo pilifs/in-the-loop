@@ -21,7 +21,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.campaign_rehearsal import __main__ as command, evidence, examples, facts, objective, reader, scenarios
 from factory.rules import campaigns
-from factory.services import campaign_rehearsal_lab, campaign_rehearsal_runs, dispatch_lab
+from factory.services import campaign_rehearsal_lab, campaign_rehearsal_runs, dispatch_lab, rehearse_readers
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 import cost_inventory  # noqa: E402
@@ -825,6 +825,53 @@ class Judge(unittest.TestCase):
             self.assertEqual(parts, {"Q107": (two, None), "Q108": (None, "nowhere.py isn't there"), "Q112": (None, "nobody has said which files it is")})
             (git.folder / "legend.py").write_text("4")
             self.assertEqual(evidence.versions(git.folder)["Q107"], (two, "legend.py is changed here"))
+
+    # guards: esc-e83fc834fa764a609ef03830f8b30ac0
+    @cost("tool")
+    def test_an_old_name_without_the_code_behind_it_is_no_part(self):
+        old, new = "factory/rules/campaign_queue.py", "build/orchestration/campaigns/rules/campaign_queue.py"
+        forward = rehearse_readers.forward(old, new, "RULE = 1\n")
+        git = self.git.anew()
+        trees = {name: git.commit((name, {**objective.BASE, **files}, "base")) for name, files in (
+            ("code", {old: "RULE = 1\n"}), ("quoted", {old: f"TEXT = {forward!r}\n"}), ("moved", {old: forward, new: "RULE = 1\n"}), ("new", {new: "RULE = 1\n"}), ("lost", {old: forward}), ("none", {}))}
+        with patch.dict(evidence.PARTS, {"Q110": (old,)}, clear=True):
+            for name, there in (("code", True), ("quoted", True), ("moved", True), ("new", True), ("lost", False), ("none", False)):
+                with self.subTest(name):
+                    git.git("update-ref", "--no-deref", "HEAD", trees[name])
+                    git.git("reset", "-q", "--hard")
+                    self.assertEqual(evidence.versions(git.folder)["Q110"], (trees[name], None) if there else (None, f"{old} isn't there"))
+                    last = git.git("log", "-1", "--format=%H", trees[name], "--", old, new).decode().strip()
+                    self.assertEqual(evidence.known("Q110", last or trees[name], trees[name], git.folder), there)
+
+    @cost("tool")
+    def test_a_part_and_the_rehearsal_itself_are_followed_through_a_move(self):
+        places = [("factory/rules/campaign_queue.py", "build/orchestration/campaigns/rules/campaign_queue.py"),
+                  ("factory/services/campaign_rehearsal_lab.py", "build/orchestration/campaigns/campaign_rehearsal_lab.py")]
+        git, log = self.git.anew(), {}
+        for name, parent, (rule, lab), old in (("before", "base", "11", None), ("moved", "before", "11", "gone"), ("rule", "moved", "21", "gone"), ("lab", "rule", "22", "gone")):
+            files = {old: "the old name" for old, _ in places} | {new: text for (_, new), text in zip(places, (rule, lab))} if old else dict(zip((old for old, _ in places), (rule, lab)))
+            log[name] = git.commit((name, {**objective.BASE, **files}, parent))
+
+        def at(name):
+            git.git("update-ref", "--no-deref", "HEAD", log[name])
+            git.git("reset", "-q", "--hard")
+
+        with patch.dict(evidence.PARTS, {"Q110": (places[0][0],)}, clear=True):
+            for name, last in (("before", "before"), ("moved", "moved"), ("rule", "rule"), ("lab", "rule")):
+                at(name)
+                self.assertEqual(evidence.versions(git.folder), {"Q110": (log[last], None)}, name)
+                self.assertTrue(evidence.known("Q110", log["before"], log["before"], git.folder), name)    # a run from before the move stays what it was
+            self.assertTrue(evidence.known("Q110", log["rule"], log["lab"], git.folder))
+            self.assertFalse(evidence.known("Q110", log["moved"], log["lab"], git.folder))
+            self.assertEqual([evidence.moved_on(log[name], git.folder) for name in ("before", "moved", "rule", "lab")], [True, True, True, False])
+            at("rule")
+            self.assertFalse(evidence.moved_on(log["moved"], git.folder))    # only the part has changed
+            for (_, new), look in zip(places, (lambda: evidence.versions(git.folder)["Q110"][1], lambda: evidence.changed_here(git.folder))):
+                (git.folder / new).write_text("edited")
+                self.assertIn(new, look())
+            (git.folder / places[0][1]).unlink()
+            git.git("rm", "-q", "--cached", *(place for place in places[0]))
+            self.assertEqual(evidence.versions(git.folder, "base")["Q110"], (None, f"{places[0][0]} isn't there"))
 
     @cost("tool")
     def test_the_comparison_counts_only_what_the_facts_say(self):

@@ -38,7 +38,7 @@ A receipt closes nothing if the line no longer has the revision. An earlier revi
 
 A group is due two minutes after its oldest revision became ready, or as soon as it has three. Later arrivals start the next group
 and move no deadline. An approved flush, or approved work that waits for one of its revisions, makes it due at once. Neither
-permits anything. These are [trial settings](rules/watcher_collector.py), so far compared only with invented arrivals.
+permits anything. These are [trial settings](../build/orchestration/pairs/rules/watcher_collector.py), so far compared only with invented arrivals.
 
 Parents come before their children. A revision that can't go holds up only those that contain it. If several pairs hand over the same
 revision, the first one that is ready stands for all of them, and a hold on any of them holds it. A due group keeps its name while
