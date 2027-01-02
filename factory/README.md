@@ -419,7 +419,7 @@ What a job's output replaced is in the job's own result, under `collected.before
 - **Keep the rule and its reading apart** when you change one of these: read first, decide from what was read, and save exactly that.
 - **A row never stops or delays anything.** If one can't be saved, `python3 factory now` says so for two days.
 - **Every runner test decides its passes again** from the rows (`Repo.close` in `verification/test_pipeline.py`): once with the runner's
-  rules, and once as itl does it, which finds the queue itself (`factory/services/dark_jobs.py`). It fails when the runner looks at something
+  rules, and once as itl does it, which finds the queue itself (`build/observability/dark_jobs.py`). It fails when the runner looks at something
   new that the row lacks.
 
 ## Interface and dependencies
@@ -769,7 +769,7 @@ session logs the private archive has to have, and which number a new finding get
 `python3 factory dark show` says how often both sides agree, where they differ and what is still missing before `itl` may take over.
 `python3 factory now` mentions the dark run only where it is set up, and asks for a person only if it stopped or if nobody has explained a difference.
 
-- **Every minute** `itl-dark-run.timer` starts one pass of [`dark_run.py`](services/dark_run.py). It copies what is new in Git into a journal
+- **Every minute** `itl-dark-run.timer` starts one pass of [`dark_run.py`](../build/observability/dark_run.py). It copies what is new in Git into a journal
   of its own, asks the rules in `rules/` about each landing and compares their answers with the ledger. A case whose files aren't
   complete yet waits, and is asked about again with the next landing that has something for it.
 - **Every path through the rules was seen,** in a real case or a made-up one. `python3 lib/tools/replay.py break landings` changes the rules on
@@ -780,7 +780,7 @@ session logs the private archive has to have, and which number a new finding get
   which has to be committed, and holds for exactly this difference.
 - **What it does is compared too,** not only what it decides: the logs with those that the archive confirmed, and the numbers with those
   on the main line. Generated pages are left out until it's decided whether they stay in Git.
-- **The rules run in a box** made by `bwrap`, with [`dark_box.py`](services/dark_box.py): no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
+- **The rules run in a box** made by `bwrap`, with [`dark_box.py`](../build/observability/dark_box.py): no network, no other process, no home folder, no ledger. They can write to the journal and nowhere else.
 - **It stops at what it doesn't know,** such as a new kind of entry or a rule that fails, and tries again with the next pass.
 - **A live landing** happened after this journal started and got its decision within an hour, from landed code that includes
   the latest change to the rules. To count briefs, the comparison looks up the run and leg in the completed controller
@@ -794,20 +794,20 @@ session logs the private archive has to have, and which number a new finding get
 - **Switch it on** from the default checkout, and off with `systemctl --user disable --now itl-dark-run.timer`.
 
   ```sh
-  cp factory/services/itl-dark-run.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+  cp build/observability/itl-dark-run.* ~/.config/systemd/user/ && systemctl --user daemon-reload
   systemctl --user enable --now itl-dark-run.timer
   ```
 
 ### The job queue
 
-Jobs are a second part of the same pass ([`dark_queue.py`](services/dark_queue.py)). After each look that the runner had at its queue, `itl`
+Jobs are a second part of the same pass ([`dark_queue.py`](../build/observability/dark_queue.py)). After each look that the runner had at its queue, `itl`
 says which jobs start, on which commit and in which order, and where every other job stands. For the keeper of jobs it says which results
 somebody has to collect, for which jobs a runner is needed, and which builds nobody makes yet. **It does nothing of that itself.**
 `python3 factory dark show jobs` compares both with what the runner and the keeper did.
 
 - **`itl` gets what they saw, and never what they made of it:** the commits, permits, limits, free memory and disk, results that lie on this
   machine, what the store of receipts said about a build. That's in the rows `jobs/start` and `keeper/act` [above](#what-a-decision-looked-at).
-  The queue itself, its order and what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). The answers in a row
+  The queue itself, its order and what each job waits for, `itl` finds in Git ([`dark_jobs.py`](../build/observability/dark_jobs.py)). The answers in a row
   stay outside the box.
 - **A cancelled job can still have a claim.** The runner drops the job from its running list before releasing the claim.
   It saves the claim IDs it saw when scanning the queue. A job claimed at that scan stays out of that queue even if
@@ -861,7 +861,7 @@ python3 llm-dlc/tools/sync.py writer hand-over --to older
 - **The older side can always have it back,** also if `itl` or its journal is broken. The second line above does that for everything.
   Do it before you switch the dark run off, and after you restored the writer on a machine without one. Otherwise nobody does this work,
   and `python3 factory now` asks for a person.
-- **Whoever takes over looks first** ([`effects.py`](services/effects.py)). So nothing is lost or done twice, and what a person has withdrawn
+- **Whoever takes over looks first** ([`effects.py`](../build/observability/effects.py)). So nothing is lost or done twice, and what a person has withdrawn
   isn't sent again.
 - **The writer's control file in Git says who acts,** beside whether the writer is paused. While it is paused, nobody does. The change waits
   until nobody is in the middle of such work. A checkout from before 24 December 2026 drops the note when it pauses the writer. Then

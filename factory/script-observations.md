@@ -2,7 +2,7 @@
 
 This experiment is off. It has no service switch, subscription, timer, live
 directory argument or production import. A work session still does nothing
-extra. The only producer uses the [Q193 fixture](services/script_dark_fixture.py),
+extra. The only producer uses the [Q193 fixture](../build/observability/script_dark_fixture.py),
 its ordinary Git writer and two disposable ITL journals.
 
 ## Reproduce
@@ -34,7 +34,7 @@ zero real or prospective inputs. No report authorizes a switch.
 | `loss`, `bound`, `fault`, `retry-fault` | Remove a row, exhaust the byte budget, or fail capture during success or retry. The evidence stays incomplete and the ordinary effect still occurs. |
 | `edition`, `unexpected` | Change a loaded classifier constant during the call, or allow an unobserved publication. Neither can qualify. |
 
-The [producer](services/script_observation_lab.py) uses the ordinary projection
+The [producer](../build/observability/script_observation_lab.py) uses the ordinary projection
 consumer for scheduling and delivery. It lets the actual retry delay expire.
 Only the cost prerequisite is supplied as a fixture result. No cost job runs.
 The interruption cases reach the worker's own lease release path. That path
@@ -44,7 +44,7 @@ Q193 remains a separate case.
 
 ## What is kept
 
-The [observer](services/script_observations.py) monitors selected Python call
+The [observer](../build/observability/script_observations.py) monitors selected Python call
 boundaries on the consuming thread, only for the duration of one isolated
 delivery. It observes the actual handler, renderer, admission, publication,
 settlement and release. It does not replace the renderer or settle a delivery.

@@ -272,7 +272,7 @@ One lock serializes ingestion and checkpointing. Another ingester gets `busy`. W
 last verified cut and use `store ingest` for explicit catch-up. Every writer, scheduler, comparison and live
 Factory briefing works independently of this store.
 
-The optional [systemd user unit](../../factory/services/itl-operational-store.service) assumes `~/code/in-the-loop`.
+The optional [systemd user unit](itl-operational-store.service) assumes `~/code/in-the-loop`.
 Only the operator installs it after initialization. It caps memory at 256 MiB, disables swap and retries failures
 after ten seconds. The follower checks the store code and declaration against the integrated line, and once more
 right before it saves a local reading. Relevant changes cause `restart-required`, release ownership and leave the
