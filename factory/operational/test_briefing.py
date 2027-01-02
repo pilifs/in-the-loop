@@ -104,13 +104,19 @@ class Briefing(AdmissionFixture, unittest.TestCase):
     @cost("tool")
     def test_a_rewritten_runner_notice_is_read_live_and_must_still_explain_every_job(self):
         pipe = observe.pipeline(self.root)
+        # The tracker stamps the runner's code separately from the data checkout.
+        # Give it stable inputs while the scheduling notice changes.
+        code = self.root.parent / "runner-code"
+        for name in (pipe.JOB_FORMAT, "jobs/schema/job.schema.json", f"{pipe.HERE}/schema/job.schema.json"):
+            (code / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(pipe.CODE / name, code / name)
         state = self.root / "verification/.state"
         notice = state / "scheduling.json"
         pid = os.getpid()
         write(state / "runner.json", dict(pid=pid, code=dict(digest="previous", formatLevel=99)))
         data = dict(pid=pid, jobs={ONE: dict(state="deferred", why="first")})
         write(notice, data)
-        with patch.object(pipe, "runner_pid", return_value=pid):
+        with patch.object(pipe, "CODE", code), patch.object(pipe, "runner_pid", return_value=pid):
             self.ask("ingest", "--briefing")
             write(notice, dict(data, disk={"mode": "other"}))
             self.assertEqual(self.ask("now")["jobs"][0]["why"], "first")
