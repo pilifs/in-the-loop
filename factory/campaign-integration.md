@@ -18,7 +18,7 @@ trace migration or regeneration. This fixture has no custody service.
 
 1. Admit the frozen [queue](campaign-queue.md) manifest. Open and protect one private branch
    and its integration workspace. Start the campaign, commission the queue and plan the tasks.
-2. Open `Integration(journal, campaign)` from [the service](services/campaign_integration.py).
+2. Open `Integration(journal, campaign)` from [the service](../build/orchestration/campaigns/campaign_integration.py).
    Call `start(DISPATCHER, independent)` before any assignment. This fixes the separate
    reviewer and checks the starting head. The direct branch and queue acceptance stand-ins
    then stop working for this campaign. Use `refresh_line(manager)` to check canonical

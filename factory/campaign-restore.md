@@ -1,6 +1,6 @@
 # Recover a private campaign after losing the checkout
 
-This [rehearsal](services/campaign_restore_lab.py) runs only on invented participants,
+This [rehearsal](../build/orchestration/campaigns/campaign_restore_lab.py) runs only on invented participants,
 a disposable Work journal and a disposable Git repository. It accepts no checkout,
 journal, store or service address. It requires the existing ITL, jj and Git clients.
 From the source checkout root, run the following command.
@@ -16,7 +16,7 @@ give the measurements and negative controls.
 
 ## What the copy contains
 
-The [reader](services/campaign_restore.py) takes one Work answer for the ordered
+The [reader](../build/orchestration/campaigns/campaign_restore.py) takes one Work answer for the ordered
 events, journal head, control state and the four membership, branch, queue and
 integration pointers. It reads the [private refs](campaigns.md#work-on-a-private-head),
 including the workspace reservation blob, every retained pin and the trial inputs
@@ -39,7 +39,7 @@ are lost, the reader cannot discover later holds or prove freshness.
 
 The source workshop exits before the backup is opened. The destination uses a fresh
 home and cache settings and a new bare Git repository without remotes or object
-alternates. The [inventory check](services/campaign_restore_read.py) follows the
+alternates. The [inventory check](../build/orchestration/campaigns/campaign_restore_read.py) follows the
 recorded assignments, both reports, verdicts, required checks, receipts, failed
 trial and pending correction. Git checks the exact object set, sizes, trial parents
 and refs. Any required ref, object, event or evidence file missing from the copy

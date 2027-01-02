@@ -23,7 +23,7 @@ accepted task needs a separate decision.
 
 ## What the existing workshop recorded
 
-The [focused driver](../../factory/services/campaign_return_lab.py) used
+The [focused driver](../../build/orchestration/campaigns/campaign_return_lab.py) used
 just the two interacting contributions of the [Q113 exercise](campaign-rehearsal-lab-q113-results.md).
 Birch changed lengths to kilometres. Cedar computed walking time using
 metres. Both passed on the original base and retained their positive
@@ -133,9 +133,9 @@ The [owned recording](../../factory/campaign-return/combined-only.json)
 has SHA-256 `a81c01fdadcfb73810723c596a3523ba88206f72156aea54453efd4044ab9957`.
 It contains 80 Q113 records through the pause, a separate revocation
 control and 14 records in the unrelated proposal journal. No existing
-capture or pilot pin was refreshed. The [comparison reader](../../factory/services/campaign_return_example.py)
+capture or pilot pin was refreshed. The [comparison reader](../../build/orchestration/campaigns/campaign_return_example.py)
 uses the recorded trials, reports and private head plus the [frozen
-card and checks](../../factory/services/campaign_return_card.py). It does
+card and checks](../../build/orchestration/campaigns/campaign_return_card.py). It does
 not consult the current workshop's example text or private helpers.
 One separate compatibility test asks the public Q113 judge whether the
 partial capture demonstrates a reviewed correction. It reports missing
