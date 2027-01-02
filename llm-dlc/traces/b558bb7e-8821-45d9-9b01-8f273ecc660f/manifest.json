@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T06:03:18.956Z",
-  "duration_seconds": 49740,
+  "ended": "2027-01-02T06:06:59.367Z",
+  "duration_seconds": 49961,
   "stats": {
     "turns": 30,
-    "api_calls": 1012,
-    "tool_calls": 1255,
+    "api_calls": 1014,
+    "tool_calls": 1259,
     "tool_errors": 21,
     "compactions": 8,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 2288,
-      "output_tokens": 1398107,
-      "cache_read_input_tokens": 348731392,
-      "cache_creation_input_tokens": 4552961
+      "input_tokens": 2292,
+      "output_tokens": 1402578,
+      "cache_read_input_tokens": 349200147,
+      "cache_creation_input_tokens": 4562236
     }
   },
   "tools": {
-    "Bash": 1161,
-    "SendMessage": 72,
+    "Bash": 1164,
+    "SendMessage": 73,
     "ToolSearch": 11,
     "TaskStop": 7,
     "Write": 2,
@@ -157,24 +157,24 @@
     {
       "index": 8,
       "started": "2027-01-02T05:46:29.786Z",
-      "ended": "2027-01-02T06:03:18.956Z",
+      "ended": "2027-01-02T06:06:59.367Z",
       "turns": 0,
-      "api_calls": 28,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 41376,
-        "cache_read_input_tokens": 5085192,
-        "cache_creation_input_tokens": 211350
+        "input_tokens": 68,
+        "output_tokens": 45847,
+        "cache_read_input_tokens": 5553947,
+        "cache_creation_input_tokens": 220625
       },
-      "peak_context_tokens": 232901
+      "peak_context_tokens": 242176
     }
   ],
   "log": {
-    "sha256": "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2",
-    "bytes": 11579261,
-    "lines": 10513,
+    "sha256": "1ef7fdf3e8553304394e689dab320a7a6a9823de873805250f61c3dd83d13eb0",
+    "bytes": 11611268,
+    "lines": 10544,
     "gzip_bytes": null,
-    "cutId": "0516cc0b13e0db805b27566a5ff9d1551a60bbca5fa789270cfb7f28c147b2b3",
+    "cutId": "088cf1a23c2ba5ed196ee53662dde6c8f6d7c5f1b528ae8dc76fcd7df5bc3855",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -755,6 +755,14 @@
       "summary": "Refuse files in folders without an owner at admission",
       "body": "Filip decided on 1 January 2027 that the check before every landing refuses files in folders without an owner. Until now only the border tests asked about it, and the admission does not run them.\n\nThe deprecation check, which every admission runs, now refuses a new production file whose folder has no area in the area map. It also refuses a change that takes the area away from a file. The answer names the folder and the table where the entry goes. A commit that brings the folder and its entry together is accepted. A module placed directly in llm-dlc/tools needs its name in the other table. Tests, test support, generated and hidden folders, other languages and folders outside the source roots are not asked. A file that had no owner before the change stays as it is. There is none today.\n\nIf the area map is missing or empty, or lies where the checker doesn't look, nobody has an owner, and the check stops. llm-dlc/tools holds modules of many areas, so an entry for the whole folder is refused and names no owner.\n\nThe question has a function of its own. An earlier draft put its exceptions into the function that every older rule asks, and so accepted closed old imports in such folders. That function is now as it was. Three records keep what the review and the watcher's trials found.\n\nThree made-up examples used a folder that their own area map did not name. Two of them got the entry, and their expected answers are unchanged. In the third the folder is left without an owner on purpose, and only this stops it.\n\nVerified with new tests, all saved cases and a comparison with the checker of the line over 214,861 made-up answers. It accepts nothing that the line refuses, and every new refusal is about a missing owner. Asked as if every file were new, it refuses nothing on the line. The admission uses the checker of the parent, so the rule counts from the first commit after this one lands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2"
+    },
+    {
+      "change_id": "ymtlpuqkymqowtpnttqzpkqmnmpwvkmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell the old name of a living file from a use of a retired one",
+      "body": "The check of retired names refused factory/campaign_evidence/integration.py. That file only keeps an old name and leads to the check of campaign evidence. A retired workflow once had a script called integration.py too, and the check compares names.\n\nIt now leaves out the one sentence by which an old name leads on, if the file it gives is there and was never retired. Everything else in such a file is read as before. One test asks about such an old name, and one about six files that differ from it in a single point. All six are still reported.\n\nThe record says why nobody noticed: the author's series cut the line with the finding off and ignored the exit code, the quick rule leaves the test of the whole repository out, and no changed file selects it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ef7fdf3e8553304394e689dab320a7a6a9823de873805250f61c3dd83d13eb0"
     }
   ],
   "logs": {
@@ -1286,6 +1294,15 @@
       "lines": 10513,
       "gzip_bytes": null,
       "cutId": "0516cc0b13e0db805b27566a5ff9d1551a60bbca5fa789270cfb7f28c147b2b3",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "1ef7fdf3e8553304394e689dab320a7a6a9823de873805250f61c3dd83d13eb0": {
+      "url": null,
+      "bytes": 11611268,
+      "lines": 10544,
+      "gzip_bytes": null,
+      "cutId": "088cf1a23c2ba5ed196ee53662dde6c8f6d7c5f1b528ae8dc76fcd7df5bc3855",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

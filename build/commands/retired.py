@@ -72,6 +72,8 @@ BANNER_LINES = 5
 # The findings are historical by entry: each `### VF-NNN` section that names something retired carries a line.
 FINDINGS = "verification/findings.md"
 FINDING = re.compile(r"(?m)^### VF-\d+")
+# What a moved file leaves at its old name, word for word (build/commands/rehearse_readers.py writes it).
+FORWARD = re.compile(r'(?P<start>\A(?:#!.*\n)?)"""Moved to (?P<file>[\w./-]+\.py)\. This file keeps the old name working\."""')
 
 
 def pattern(names: list[str]) -> re.Pattern | None:
@@ -97,6 +99,15 @@ def live_files(root: Path) -> list[Path]:
             if path.is_file() and "__pycache__" not in path.parts and path.relative_to(root).as_posix() not in EXEMPT:
                 out.add(path)
     return sorted(out)
+
+
+def leads_on(text: str, root: Path, gone: set[str]) -> str:
+    """TEXT without the one sentence by which an old name leads to its file, if that file is there and was never retired.
+    A living file may be called like a retired one. Whatever else the old name's file says is read like any other text."""
+    found = FORWARD.match(text)
+    if not found or found["file"] in gone or not (root / found["file"]).is_file():
+        return text
+    return f'{found["start"]}""""""{text[found.end():]}'  # the line stays, so that every number is the file's own
 
 
 def text_of(path: Path, root: Path) -> str | None:
@@ -132,10 +143,11 @@ def scan(root: Path, found: list[dict], planned: bool = False) -> list[dict]:
     expression = pattern(list(owner))
     if expression is None:
         return []
+    gone = {f for e in found for f in e["files"]}
     out = []
     for path in live_files(root):
         text = text_of(path, root)
-        if text is None or not expression.search(text):
+        if text is None or not expression.search(text := leads_on(text, root, gone)):
             continue
         for number, block in paragraphs(text):
             named = sorted({" ".join(m.split()) for m in expression.findall(block)})
