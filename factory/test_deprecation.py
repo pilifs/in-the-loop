@@ -118,6 +118,14 @@ class Decisions(unittest.TestCase):
         self.assertEqual(result["indirect"], [["test_read.py", CALLER, TARGET]])
         self.assertEqual(result["gaps"][0]["line"], 3)
 
+    # guards: esc-31d968b15969455981ca6b044c1968fe esc-f7650faa9b2345108160e1495626987d
+    def test_a_guide_that_moved_is_still_read_for_mentions(self):
+        read = ("README.md", "factory/clients/README.md", "build/orchestration/clients/README.md", "factory/base/README.md", "build/libs/README.md",
+                "core/engine/guide.md", "build/checks/README.md", "build/anywhere/deep/README.md", ".claude/skills/pairs/pair.md", "llm-dlc/tools/feature-loop.sh")
+        records = ("verification/experiments/one/README.md", "nowhere/deep/README.md", "llm-dlc/loops/one-results.md", "llm-dlc/README.md", "core/engine/guide.txt")
+        result = d.inventory(d.snapshot("example", tree() | {path: "see " + TARGET for path in read + records}), TARGET)
+        self.assertEqual({row["caller"] for row in result["callers"] if row["kind"] == "mention"}, set(read))
+
     def test_a_folder_moves_with_its_rule_map_and_rules_and_stays_closed(self):
         old, new = "factory/base/", "build/libs/"
         rule = dict(BASE, mode="visibility", targets={"files": [old + "a.py", old + "b.py"]}, visibleTo={"trees": [old]},

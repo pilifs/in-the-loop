@@ -29,6 +29,7 @@ from factory import copies
 from factory.older import sync
 from test_writer_workflows import Outage
 from factory.landing.writer_workspace import jj
+from build.libs.area_map import MOVED
 
 
 WRITER_ENTRY = "llm-dlc/tools/sync.py"
@@ -178,8 +179,9 @@ def verify():
 
 WRITER_TOOLS = ("factory/older/sync.py", *(f"factory/landing/{name}.py" for name in (
     "writer_publication", "rehearsal", "writer_effects", "writer_ledger")), *(f"llm-dlc/tools/{name}.py" for name in (
-    "release_delivery", "promotion", "promotion_records", "served_logs", "trace_store", "trace_uploader", "artifacts", "redactor",
-    "redaction_rules", "capture_store", "checkpoint", "transfer_budget")))
+    "release_delivery", "promotion", "promotion_records", "redactor", "redaction_rules", "checkpoint")),
+    *(f"build/publication/archive/{name}.py" for name in (
+        "served_logs", "trace_store", "trace_uploader", "artifacts", "capture_store", "transfer_budget")))
 
 
 def check_writer(root, revision, *, starting=False):
@@ -187,12 +189,16 @@ def check_writer(root, revision, *, starting=False):
     source = os.environ.get("VERIFY_SOURCE_COMMIT")
     if not re.fullmatch("[0-9a-f]{40}", revision) or (source and not re.fullmatch("[0-9a-f]{40}", source)):
         raise RuntimeError("the rehearsal needs one committed writer revision")
-    for relative in (WRITER_ENTRY, *WRITER_TOOLS):
+    names = [WRITER_ENTRY, *WRITER_TOOLS]
+    for relative in names:
         expected = (subprocess.check_output(["git", "show", source + ":" + relative], cwd=root)
                     if source else (ROOT / relative).read_bytes())
         tested = subprocess.check_output(["git", "show", revision + ":" + relative], cwd=root)
         if tested != expected or (starting and (root / relative).read_bytes() != expected):
             raise RuntimeError(f"rehearsal writer differs from job source in {relative} at {revision[:12]}")
+        # A tool that has moved leaves a short file under its old name. Compare the code behind it as well.
+        if (moved := MOVED.search(expected[:200].decode(errors="replace"))) and moved[1] + ".py" not in names:
+            names.append(moved[1] + ".py")
 
 
 def progress(line):

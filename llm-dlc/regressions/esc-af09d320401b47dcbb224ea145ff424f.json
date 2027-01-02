@@ -1,0 +1,52 @@
+{
+  "id": "esc-af09d320401b47dcbb224ea145ff424f",
+  "date": "2027-01-02",
+  "head": "772ccd1b586ae7703074682a94d5067a3d1a3148",
+  "firstFailure": "25fc5a53a4f934220308ed09c22e7c65aa4e6ea8",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "use",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "factory/services/rehearse_readers.py",
+    "factory/services/rehearse_consumers.py",
+    "factory/services/rehearse_move.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "The move of factory/dispatch_bundle.py also raised a count of folders inside text that the builder writes into the dispatcher's bundle. The rehearsal said ok.",
+  "expected": "Only the module's own count of folders follows a move. Text that it writes or runs elsewhere stays.",
+  "invariant": "A move changes nothing in what a program produces.",
+  "cause": "The count is replaced by a word search over the whole file.",
+  "miss": "weak assertion",
+  "whyMissed": "Until now no moved file held such text. The rehearsal asks whether the bundle holds the code, and not whether the code finds its root.",
+  "lesson": "Compare what a program produces before and after its move, byte for byte where it can be.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guards in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_readers.py::Forward.test_text_that_a_module_writes_or_runs_elsewhere_keeps_its_count",
+      "strategy": "deterministic test",
+      "claim": "Raising a module's own count of folders leaves the same words inside text alone.",
+      "control": "The count in code and in a comment is raised.",
+      "reason": "It gives the tool a module with both kinds.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    },
+    {
+      "selector": "factory/test_rehearse_consumers.py::Left.test_a_text_in_quotes_that_changed_with_the_move_is_named",
+      "strategy": "deterministic test",
+      "claim": "The rehearsal names a moved module whose text in quotes changed, whatever changed it.",
+      "control": "Names of moved files may change in it.",
+      "reason": "It plants the case of the dispatcher's bundle list.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

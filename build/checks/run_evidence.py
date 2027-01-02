@@ -25,8 +25,15 @@ TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHO
 ENGINE_PREFIXES = ("engine/", "core/engine/")
 # Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
 MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
+         *((f"llm-dlc/tools/{name}.py/", f"build/publication/archive/{name}.py/") for name in (
+             "agy_transcript", "artifacts", "capture_index", "capture_store", "codex_rollout", "metrics",
+             "opencode_transcript", "pi_transcript", "served_logs", "session_table", "trace_cut", "trace_publication",
+             "trace_publisher", "trace_store", "trace_uploader", "transfer_budget", "transfers")),
          *((f"llm-dlc/tools/{item}/", f"build/publication/viewer/{item}/") for item in (
              "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")),
+         *((f"llm-dlc/tools/{name}.py/", f"build/observability/recording/{name}.py/") for name in (
+             "claude_events", "client_events", "discovery_events", "evidence_follow", "evidence_tags", "intake_events", "loop_events",
+             "native_events", "native_session", "observation_roster", "plan_attempts", "queue_events", "run_events", "writer_details")),
          *((f"llm-dlc/tools/{name}.py/", f"build/libs/{name}.py/") for name in (
              "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
              "repo_context", "unstale", "verified_bytes")),
@@ -72,7 +79,7 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "pair_dispatch", "pair_inbox", "pair_mailbox", "pair_receive", "pair_updates", "pair_verdicts", "pair_watch", "pairs",
              "planning_dispatch", "planning_selection", "queue_scope", "review_continuity", "standing", "watcher_collector")),
          *((f"factory/services/{name}.py/", f"build/checks/{name}.py/") for name in (
-             "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_engine", "rehearse_engine_host", "rehearse_move",
+             "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_consumers", "rehearse_loaders", "rehearse_engine", "rehearse_engine_host", "rehearse_move",
              "rehearse_planning", "rehearse_projects", "rehearse_readers", "rehearse_review", "rehearse_rules", "rehearse_workloads")),
          *((f"factory/services/{name}.py/", f"build/landing/service/{name}.py/") for name in (
              "checkpoint_scripts", "claim_review", "watcher_checkpoint", "watcher_gate_fixture", "watcher_gate_git", "watcher_gate_lab",

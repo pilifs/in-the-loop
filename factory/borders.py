@@ -213,14 +213,14 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
     checkpoint: build.landing.writer_publication build.landing.writer_workspace
-    planning.intake.brief_intake: build.publication.viewer.brief_lifecycle factory_events intake_events
+    planning.intake.brief_intake: build.publication.viewer.brief_lifecycle factory_events build.observability.recording.intake_events
     build.orchestration.queue.early_dispatch: recording_archive
-    planning.intake.intake_delivery: intake_events
+    planning.intake.intake_delivery: build.observability.recording.intake_events
     build.orchestration.queue.preparation_upgrade: recording_archive
-    build.orchestration.runs.single_run: factory.older.sync recording_archive run_events
-    build.orchestration.queue.upcoming_work: queue_events
+    build.orchestration.runs.single_run: factory.older.sync recording_archive build.observability.recording.run_events
+    build.orchestration.queue.upcoming_work: build.observability.recording.queue_events
     build.orchestration.queue.writer_upcoming: build.landing.service.writer_backlog
-    build.orchestration.clients.agent_client: client_events build.orchestration.runs.tool_time loop_events
+    build.orchestration.clients.agent_client: build.observability.recording.client_events build.orchestration.runs.tool_time build.observability.recording.loop_events
     build.landing.commit_writer: writer_events
     build.landing.landing: build.orchestration.queue.queue_state
     build.landing.merge_resolution: build.orchestration.queue.queue_state
@@ -236,9 +236,9 @@ KNOWN = {(user, name) for line in """
     finding_workflow: factory.older.sync
     job_events: project_evidence
     lean: project_lean project_pr
-    merge_discovery: discovery_events
+    merge_discovery: build.observability.recording.discovery_events
     project_evidence: build.orchestration.runs.run_record
-    project_plan: claim_events observation_roster plan_attempts
+    project_plan: claim_events build.observability.recording.observation_roster build.observability.recording.plan_attempts
     project_review: factory.older.sync
     promotion: build.landing.writer_publication build.landing.writer_workspace
     promotion_records: default_run
@@ -247,7 +247,7 @@ KNOWN = {(user, name) for line in """
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
     review_candidates: build.orchestration.queue.queue_state
-    trace_uploader: build.landing.writer_workspace
+    build.publication.archive.trace_uploader: build.landing.writer_workspace
     build.publication.viewer.viewer_export.disclosure: factory.older.sync
     build.publication.viewer.viewer_export.readers: factory.older.sync
     build.publication.viewer.viewer_snapshot.snapshot_cut: factory.older.sync

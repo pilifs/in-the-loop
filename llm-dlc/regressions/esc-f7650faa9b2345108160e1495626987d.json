@@ -1,0 +1,40 @@
+{
+  "id": "esc-f7650faa9b2345108160e1495626987d",
+  "date": "2027-01-02",
+  "head": "6720eac39f1eea9e8d3da6fc3c7f8e8b03bffd9e",
+  "firstFailure": "e3f04ab27d33e38faa91235ef650214879571bb8",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "build/libs/deprecation.py",
+    "factory/test_rehearse_consumers.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "One test of the rehearsal failed on the merge. It expected that a guide below build/nowhere is lost for the search for callers, and the search reads it.",
+  "expected": "The example of a lost guide lies where no guide is read.",
+  "invariant": "A test that shows a loss uses a place that the rule leaves out.",
+  "cause": "The merge joined two repairs of the list of guides. Since then everything below build is read, also the made-up place of the example.",
+  "miss": "missing check",
+  "whyMissed": "The quick rule leaves the method out because it takes over 0.2 s. The handoff counted whole test files and did not name the 55 methods that were left out.",
+  "lesson": "After a merge, name the methods that the quick rule left out of the files in the handoff, and ask their questions in another way.",
+  "gap": "The repaired test has not run in an integrated revision yet.",
+  "next": "Check the repaired test and the guard in the watcher's next integrated run.",
+  "settledBy": "Both pass on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_a_guide_that_moved_is_still_read_for_mentions",
+      "strategy": "deterministic test",
+      "claim": "A guide below build is read and one in an unknown folder is not.",
+      "control": "A guide outside the listed folders is left out.",
+      "reason": "It asks the same rule within the quick limit.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

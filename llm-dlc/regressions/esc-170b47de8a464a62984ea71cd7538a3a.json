@@ -1,0 +1,56 @@
+{
+  "id": "esc-170b47de8a464a62984ea71cd7538a3a",
+  "date": "2027-01-02",
+  "head": "61efe64aee74e43f28437b55de817fc722c5e845",
+  "firstFailure": "61efe64aee74e43f28437b55de817fc722c5e845",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Commit preparation",
+  "paths": [
+    "llm-dlc/tools/run_common.py"
+  ],
+  "evidence": "llm-dlc/tools/test_take_back.py",
+  "symptom": "Taking back a workspace deleted at the same path twice. A new workspace that somebody made there in between would have lost its files.",
+  "expected": "Only the folder that was made is deleted, and only once.",
+  "invariant": "Whoever deletes a folder knows at that moment that it is still the same one, and does nothing at its path afterwards.",
+  "cause": "The second deletion was there to clear away leftovers. By then jj had given the name free, and a run that is started again uses the same name and place.",
+  "miss": "missing scenario",
+  "whyMissed": "The stand-in for Git deleted only the link and not the folder, so the second deletion looked necessary. No test had somebody else at work.",
+  "lesson": "Before each deletion ask what proves that it is still the right folder. A path proves nothing, and neither does a folder's number unless the folder is kept open.",
+  "gap": "This version never landed. The repair has not run in an integrated revision yet.",
+  "next": "Check the guards in the watcher's next integrated run.",
+  "settledBy": "The guards pass on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_take_back.py",
+    "failure": "With the version before, the new workspace's file is gone.",
+    "fixed": "It stays. A folder that was replaced, or that can't be deleted, stays as well and is named."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::Order.test_a_new_workspace_at_the_same_place_keeps_its_files",
+      "strategy": "deterministic test",
+      "claim": "A workspace made right after jj gave the name free keeps its files.",
+      "control": "The folder that was made is gone by then.",
+      "reason": "With stand-ins, with and without a link to Git.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::Order.test_a_folder_that_was_replaced_or_cannot_be_deleted_stays_and_is_named",
+      "strategy": "deterministic test",
+      "claim": "A replaced folder stays, and so does one whose deletion fails.",
+      "control": "The same folder is deleted in the other tests.",
+      "reason": "The new folder gets the old one's path in the same moment.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -288,6 +289,36 @@ def after_collect(*args, **kwargs):
         self.assertIsNone(capture.begin(self.repo.dir, self.repo.dir, "j"))
         self.assertIsNone(capture.sealed_run(self.repo.dir, self.repo.dir, {"id": "j"}, 1, None, self.repo.dir / "none", None, None))
         self.assertTrue(capture.before_collect(self.repo.dir, self.repo.dir, "j", self.repo.dir, self.repo.dir, {}))
+
+
+class OldName(unittest.TestCase):
+    """The runner loads the archive by its file. After the archive's move that file is a few lines that lead to the code."""
+
+    # guards: esc-23e0fa8c79534b9c8ee3db43916b8c99
+    def test_the_old_file_leads_to_the_code_of_the_same_checkout(self):
+        self.enterContext(mock.patch.dict(sys.modules))
+        old, new = "llm-dlc/tools/artifacts.py", "build/publication/archive/artifacts.py"
+        forward = f'#!/usr/bin/env python3\n"""Moved to {new}. This file keeps the old name working."""\n'
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ), mock.patch.object(capture, "_module", None):
+            for name in ("ITL_ORIGINALS_OFF", "ITL_ARTIFACTS"):
+                os.environ.pop(name, None)
+            for checkout in ("one", "two"):
+                root = Path(tmp) / checkout
+                neighbour = f"fixture_budget_{checkout}"
+                for path, text in ((old, forward), (new, f"from {neighbour} import Archive\n"),
+                                   (Path(new).with_name(neighbour + ".py"), f"Archive = {checkout!r}\n")):
+                    (root / path).parent.mkdir(parents=True, exist_ok=True)
+                    (root / path).write_text(text)
+                if checkout == "two":
+                    os.environ["ITL_ARTIFACTS"] = str(root / old)
+                self.assertEqual(capture.tool(Path(tmp) / "one").Archive, checkout)
+                self.assertIs(capture.tool(root), capture.tool(root))
+            # Missing code must never look like disabled capture, even after a successful load.
+            (root / new).unlink()
+            with self.assertRaises(FileNotFoundError):
+                capture.tool(root)
+            (root / old).write_text("Archive = 'not moved'\n")
+            self.assertEqual(capture.tool(root).Archive, "not moved")
 
 
 class AttemptsTest(Captured):

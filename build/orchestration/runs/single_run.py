@@ -119,7 +119,6 @@ import json
 import os
 import re
 import shlex
-import shutil
 import signal
 import sqlite3
 import subprocess
@@ -218,13 +217,16 @@ def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[
     r = run_common.jj(run.root, "workspace", "add", "--name", name, "-r", revision or "@-", str(folder))
     if r.returncode != 0:
         raise Problem(f"could not add the workspace {name}: {r.stderr.strip()}")
+    made = run_common.SameFolder(folder)
     try:
         parents = run_common.working_parents(folder)
         if revision and re.fullmatch(r"[0-9a-f]{40}", revision) and parents != [revision]:
             raise run_common.Problem(f"workspace {name} opened on {parents[0][:12]} instead of {revision[:12]}")
     except run_common.Problem as exc:
-        run_common.jj(run.root, "workspace", "forget", name, snapshot=False)
-        shutil.rmtree(folder, ignore_errors=True)
+        try:
+            run_common.take_back(run.root, name, made)
+        except run_common.Problem as left:
+            exc = f"{exc}. Also, {left}"
         raise Problem(f"workspace {name} did not open at a valid parent commit: {exc}") from None
     return folder, True
 

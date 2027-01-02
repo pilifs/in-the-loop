@@ -1,0 +1,39 @@
+{
+  "id": "esc-31d968b15969455981ca6b044c1968fe",
+  "date": "2027-01-02",
+  "head": "5d299b87f47138c26752c539908da3c46d297b9b",
+  "firstFailure": "5d299b87f47138c26752c539908da3c46d297b9b",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Callers of a deprecated name",
+  "paths": [
+    "build/libs/deprecation.py"
+  ],
+  "evidence": "factory/deprecation.md#coverage-and-removal",
+  "symptom": "The list of callers no longer named mentions in guides that had moved, such as build/orchestration/clients/README.md.",
+  "expected": "A maintained guide is read for mentions at its old and at its new place.",
+  "invariant": "A move does not take a guide out of the search for callers.",
+  "cause": "The search knows maintained guides by the folders that they lay in before the restructure.",
+  "miss": "missing check",
+  "whyMissed": "The rehearsal of a move compares lists of running programs and of imports. It did not ask which guides are read.",
+  "lesson": "Ask every list that judges a path about the moved files, before and after the move.",
+  "gap": "The repair has not run in an integrated revision yet. The rehearsal asks four lists by name, so a new list of this kind has to be added there by hand.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_a_guide_that_moved_is_still_read_for_mentions",
+      "strategy": "deterministic test",
+      "claim": "Guides at their old and at their new place are read for mentions.",
+      "control": "Records and other files are not read.",
+      "reason": "It asks the query about made-up guides of both kinds.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/deprecation.md#coverage-and-removal"
+      }
+    }
+  ]
+}

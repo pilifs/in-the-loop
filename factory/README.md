@@ -619,12 +619,27 @@ An old name that forwards helps an import only. So for every folder under `facto
 [what an import doesn't show](services/rehearse_readers.py):
 
 - whether the queue, the job runner, the writer service and the Pairs follower still watch the files they watched
+- whether the lists that judge a changed path, such as those of a landing, say the same about the old and the new path
 - whether `python3 -m OLD.NAME` and a start by the old path still start the module. A plain forward does nothing there and exits zero.
   A program that is started by its path alone also keeps its first line and its mode
 - whether the recording check, the viewer's snapshot and a kept client plan find the code and the declarations
 - whether the small checkouts of the tests get the moved code, and its programs as programs
 
-It doesn't read shell scripts, guides that copy a file by its old path, or programs installed outside the checkout.
+It also names [who still takes a moved file by its old path](services/rehearse_consumers.py): a module that stays and reads a declaration
+beside itself, and a command in a guide's shell block or a shell script that copies, compares or shows the file. Starting a Python file by its old
+name is fine. Before the move this is work to do by hand. On the moving commit it has to be empty.
+
+It names [who loads a moved module by its file](services/rehearse_loaders.py), with `spec_from_file_location`, `SourceFileLoader`,
+`run_path` or `exec` of its text. The old name leads an import and a start to the real module, but such a caller keeps the small file with
+the old name. Afterwards it has to take the module from `sys.modules`, look up the new place with `forward`, or name the new place.
+The question works out a path from its parts within one file. It doesn't see a path that comes from the environment or from another file,
+and lists those places. Tests, records and finished experiments are left out.
+
+It compares the text in quotes of every moved module too. A module can write such a text somewhere or run it in another program,
+as the [bundle list](dispatch_bundle.py) of the dispatcher does. Only the names of moved files may change in it. A trial move stops at
+anything else. On the moving commit the rehearsal names the file and the line, because a person can have changed it on purpose.
+
+It doesn't read programs installed outside the checkout, a command that copies a whole folder, or a path that is put together from parts.
 
 It doesn't run the programs that use the moved files either. So run the quick tests of every tool in two disposable clones, one before
 and one after the trial move, and compare them file by file. A test that reads a moved file as text by its old name can still pass,

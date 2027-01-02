@@ -110,7 +110,7 @@ python3 lib/tools/experiment.py -- env -i PATH="$D/bin:/usr/bin:/bin" \
 ```
 
 Replace the final word with `blocked`, `conflict`, `interruption` or `competing`.
-The [exercises](watcher_runner_fixture.py) use fresh disposable repositories,
+The [exercises](../build/landing/service/watcher_runner_fixture.py) use fresh disposable repositories,
 verify an empty archive listing and accept no repository or destination argument.
 The interruption exercise exits a child process after freezing, before admission
 and after the ref transaction. Each case recovers one checked result and receipt.

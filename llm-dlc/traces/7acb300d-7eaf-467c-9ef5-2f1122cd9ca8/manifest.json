@@ -13,27 +13,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-02T03:47:38Z",
-  "duration_seconds": 502626,
+  "ended": "2027-01-02T04:47:00Z",
+  "duration_seconds": 506188,
   "stats": {
     "turns": 6,
-    "api_calls": 2037,
-    "tool_calls": 3141,
-    "tool_errors": 429,
+    "api_calls": 2064,
+    "tool_calls": 3190,
+    "tool_errors": 441,
     "compactions": 16,
     "peak_context_tokens": 512213,
     "usage": {
-      "input_tokens": 16370827,
-      "output_tokens": 2905640,
-      "cache_read_input_tokens": 549945876,
+      "input_tokens": 16792697,
+      "output_tokens": 2932590,
+      "cache_read_input_tokens": 557646982,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1397,
-    "Read": 1084,
-    "Edit": 320,
-    "update_steps": 122,
+    "Bash": 1433,
+    "Read": 1094,
+    "Edit": 321,
+    "update_steps": 124,
     "Write": 119,
     "manage_task": 98,
     "schedule": 1
@@ -450,24 +450,24 @@
     {
       "index": 16,
       "started": "2027-01-02T03:30:00Z",
-      "ended": "2027-01-02T03:47:38Z",
+      "ended": "2027-01-02T04:47:00Z",
       "turns": 0,
-      "api_calls": 60,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 310470,
-        "output_tokens": 88248,
-        "cache_read_input_tokens": 10175295,
+        "input_tokens": 732340,
+        "output_tokens": 115198,
+        "cache_read_input_tokens": 17876401,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 259640
+      "peak_context_tokens": 347600
     }
   ],
   "log": {
-    "sha256": "8bf1f063992ef7def1e9d2e606bc37ffac084ff10007e48cccbacbc73019cc7d",
-    "bytes": 22094008,
-    "lines": 5538,
+    "sha256": "6fabdc52e83de75b5967cd8ba0157d5a7615580b30ef4fd3185140e97b079dfe",
+    "bytes": 22295535,
+    "lines": 5620,
     "gzip_bytes": null,
-    "cutId": "d260a5e452aeb2c227bfc707115a3bf2b850398972401ef85df26ab543253bd1",
+    "cutId": "5b8422ea4f70319f3b76bce6d05c014b29017b9453f4b03edd2f6e737713ef54",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -776,6 +776,14 @@
       "summary": "Qualify build/checks test imports and guard against duplicate modules",
       "body": "Bring all 35 build/checks/test_*.py files to full build.checks.* imports with repository root on sys.path (including nested imports, mock.patch string targets in test_escapes.py, and subprocess helpers in test_test_costs.py, test_cost_view_tree.py, test_default_run.py, test_feedback.py, and test_fixture_selection.py) so folder-first and root-first starts load only one canonical copy of each check module. Change no tool under build/checks/ and remove no old name under lib/tools/. Add unit guard build/checks/test_moved_checks.py::Started.test_check_tests_use_full_names_and_load_no_second_copy and update lib/tests/costs.json via estimate --reuse. Verified 0 import errors and 0 duplicate modules across all 35 files in folder-first and root-first starts, factory.borders, test_costs.py lint, factory lint --changed (35/35 Ruff clean), doc_links, retired, replay.py run (295 cases/62 components), and quick-only test_moved_checks.py from inside build/checks/ (run 658b422233b54aa792bc353cdb9fe897).",
       "log_sha256": "8bf1f063992ef7def1e9d2e606bc37ffac084ff10007e48cccbacbc73019cc7d"
+    },
+    {
+      "change_id": "sqpyorymswryuxumpozynxnpmkkxmyps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge writer line 00a8050cf95f into lc-2-q347 Delivery 2",
+      "body": "Merge protected writer line 00a8050cf95f231f1879569c2e43f0eca3032ac1 (including 50a9b9b68a worktree protection and the three new build/checks/test_{guard_answers,one_parse,rows_by_name}.py suites, which already use build.checks.* imports) into 3a328bc86ff12b444a8d1a22c9b03e9ea2bb0852. Clean 0-conflict merge; test_costs.py lint clean.",
+      "log_sha256": "6fabdc52e83de75b5967cd8ba0157d5a7615580b30ef4fd3185140e97b079dfe"
     }
   ],
   "logs": {
@@ -1109,6 +1117,15 @@
       "lines": 5538,
       "gzip_bytes": null,
       "cutId": "d260a5e452aeb2c227bfc707115a3bf2b850398972401ef85df26ab543253bd1",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "6fabdc52e83de75b5967cd8ba0157d5a7615580b30ef4fd3185140e97b079dfe": {
+      "url": null,
+      "bytes": 22295535,
+      "lines": 5620,
+      "gzip_bytes": null,
+      "cutId": "5b8422ea4f70319f3b76bce6d05c014b29017b9453f4b03edd2f6e737713ef54",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
