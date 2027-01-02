@@ -1,0 +1,41 @@
+{
+  "id": "esc-5c6d4e840c5fce03cd48132cdddb34e8",
+  "date": "2027-01-02",
+  "head": "0b40190b1b116115b16900d135a8cbd0790b73d2",
+  "firstFailure": "d3a3d7da85a3ed559fd02d4d0dd24b48223cad14",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Deprecation policy",
+  "component": "Check for files without an owner",
+  "paths": [
+    "build/libs/dependencies.py",
+    "build/libs/deprecation.py",
+    "factory/test_deprecation.py"
+  ],
+  "evidence": "factory/deprecation.md",
+  "symptom": "A draft of the check for owners accepted a closed old import in a folder with a generated or hidden name, and in the initializer of a folder whose modules have short names. The line refuses both.",
+  "expected": "A new check only adds refusals. Every older rule judges each file as before.",
+  "invariant": "Production code without an area is held to every rule that selects its callers by area.",
+  "cause": "The exceptions of the new question were put into the function that all older rules ask about a file's area.",
+  "miss": "wrong expectation",
+  "whyMissed": "The check was asked about the files of the line and about empty made-up files. None of them breaks an older rule, so nothing could show what had become allowed.",
+  "lesson": "Compare a stricter rule with the one before it over made-up files that break the older rules, and ask what it newly accepts.",
+  "gap": "The rule isn't on the line yet.",
+  "next": "Compare both versions again on the final revision, and let the watcher try planted files.",
+  "settledBy": "The final version accepts nothing that the line refuses.",
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_a_folder_that_needs_no_owner_still_obeys_every_older_rule",
+      "strategy": "deterministic test",
+      "claim": "A closed old import is refused in folders that need no owner, by the older rule alone.",
+      "control": "The same file without the import passes, and in an ordinary folder without an owner both answers stop it.",
+      "reason": "It asks the real rule and the real area map about the files that the draft accepted.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/deprecation.md"
+      }
+    }
+  ]
+}

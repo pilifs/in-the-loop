@@ -11,6 +11,7 @@ from . import area_map, deprecation_rules as policy, layout, retirement
 from .dependencies import MAP as MAP, MAPS, RULES, VERSION, Tree, is_rule, parsed, pinned, snapshot
 from .git_pinned import GitPinned
 
+CHECKERS = layout.places("factory/base/deprecation.py")
 ERRORS = (ValueError, SyntaxError, OSError, subprocess.SubprocessError, RecursionError)
 
 
@@ -151,6 +152,27 @@ def compare_rule(result, old, new, rule, changed, previous, current, cold):
                 findings.append(advice(rule, key[0], "remove the spent exception with its last use", True))
 
 
+def ownerless(old: Tree, new: Tree, changed):
+    """Refuse a new production file in a folder without an area, and one that loses its area with this change. So a change to the area map
+    asks about every file. A file that had no area before stays as it is. Without a map nobody has an owner, so that stops too. Only a small
+    made-up tree may do without one: it never had a map and doesn't hold this checker."""
+    if not new.folders:
+        if old.folders or old.flat and not new.flat or not new.paths.keys().isdisjoint(CHECKERS):
+            yield dict(path=min(changed.intersection(MAPS), default=MAPS[-1]), stop=True, message="the area map is missing or empty, so no file has an owner",
+                       action=f"Keep the map with its FOLDERS and AREAS at {' or '.join(reversed(MAPS))}. To move it, let the checker know the new place in a landing before.")
+        return
+    table = next((path for path in MAPS if path in new.paths and path not in new.moves), MAP)
+    if area_map.FLAT in new.folders and area_map.FLAT not in old.folders:
+        yield dict(path=table, stop=True, message=f"{area_map.FLAT} holds modules of many areas, so the folder can't have one",
+                   action=f"Take the folder out of FOLDERS in {table} and add each module by name to its area in AREAS.")
+    for path in sorted(new.python if changed.intersection(MAPS) else changed & new.python):
+        if new.unclaimed(path) and (path not in old.python or not old.unclaimed(path)):
+            folder, _, file = path.rpartition("/")
+            flat = folder == area_map.FLAT
+            yield dict(path=path, stop=True, message=f"the module {file[:-3]} has no owner" if flat else f"the folder {folder} has no owner",
+                       action=f'Add "{file[:-3]}" to its area in AREAS in {table}.' if flat else f'Add "{folder}" with its area to FOLDERS in {table}.')
+
+
 def compare(old: Tree, new: Tree, changed, cold=False):
     """Compare each identity independently under both editions. Only an admitted exception can grant permission."""
     result = report(old.revision, new.revision)
@@ -181,6 +203,7 @@ def compare(old: Tree, new: Tree, changed, cold=False):
         for rule in [previous, current if previous != current else None]:
             if rule:
                 compare_rule(result, old, new, rule, changed, previous, current, cold)
+    result["findings"].extend(ownerless(old, new, changed))
     if base and (maps := changed.intersection(MAPS)):
         result["findings"].append(dict(path=min(maps), message="review area assignments", stop=False))
     for key in ("findings", "gaps"):

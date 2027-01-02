@@ -51,14 +51,17 @@ class Routes(unittest.TestCase):
                     start = f"from {module} import load, tool\n"
                     uses = start + f"tool('{QUEUE}', 'hold', '--reason', 'test')\n"
                     warning = deprecation.replay(before, before | {path: uses})
-                    self.assertTrue(warning["ok"], warning)
                     request = before | {path: uses + "load('doc_links')\n"}
                     strict = deprecation.replay(before, request)
-                    if folder.endswith("_other"):
-                        self.assertTrue(strict["ok"])
-                        self.assertFalse(strict["findings"])
+                    if folder.endswith("_other"):    # neither decision applies there. Only the missing owner stops it
+                        for said in (warning, strict):
+                            self.assertEqual([(r.get("rule"), r["message"], r["stop"]) for r in said["findings"]],
+                                             [(None, f"the folder {folder}/nested has no owner", True)])
+                        owned = {deprecation.MAP: before[deprecation.MAP].replace("FOLDERS = {", f'FOLDERS = {{"{folder}/nested": "tests", ', 1)}
+                        self.assertEqual([r for r in deprecation.replay(before, before | {path: uses} | owned)["findings"] if r["stop"]], [])
                         self.assertIsNone(deprecation.snapshot("unclaimed", request).area(path))
                         continue
+                    self.assertTrue(warning["ok"], warning)
                     self.assertEqual([(r["operation"], r["stop"]) for r in warning["findings"]], [("hold", False)])
                     self.assertFalse(strict["ok"])
                     self.assertEqual([(r["rule"], r["path"]) for r in strict["findings"] if r["stop"]],

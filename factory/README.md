@@ -488,7 +488,13 @@ def show(job, *more):
 Each area answers for one part of the work. **It may use the areas above it in this table, never one below.** So it can be read, tested and changed without the rest, and a program loads only what it needs.
 
 The [area map](../build/libs/area_map.py) gives each folder its area. A folder below one of them has the same, except below the folders in `ALONE`.
-Those wait for the moves of the split folders, or hold folders of several areas. There a new folder is reported until it has an entry of its own.
+Those wait for the moves of the split folders, or hold folders of several areas. There a new folder needs an entry of its own.
+
+**Before you put Python code into a new folder, add the folder with its area to `FOLDERS` in the [area map](../build/libs/area_map.py), in the same commit.**
+The check before every landing refuses a production file in a folder without an owner, and a change that takes the owner away from a file.
+It covers the folders `factory/`, `build/`, `jobs/`, `lib/tools/`, `llm-dlc/tools/`, `planning/briefs/` and `planning/intake/`. A module placed directly in `llm-dlc/tools/`
+gets its area by name in `AREAS`. Tests, test support, files in generated or hidden folders and files in other languages are not asked for an owner. Every other rule still holds for them.
+To see it before a commit, run `python3 factory change check`.
 
 `jobs/fixtures/` and `build/checks/fixtures/` hold test support and have no area. Production code may not use a module there.
 The [border check](borders.py) reports every import, literal path and literal module name, also at the place where these files will move.

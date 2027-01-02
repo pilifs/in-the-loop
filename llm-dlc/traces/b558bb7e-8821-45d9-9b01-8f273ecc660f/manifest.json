@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T04:49:34.841Z",
-  "duration_seconds": 45316,
+  "ended": "2027-01-02T06:03:18.956Z",
+  "duration_seconds": 49740,
   "stats": {
     "turns": 30,
-    "api_calls": 936,
-    "tool_calls": 1155,
-    "tool_errors": 20,
-    "compactions": 7,
+    "api_calls": 1012,
+    "tool_calls": 1255,
+    "tool_errors": 21,
+    "compactions": 8,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 2122,
-      "output_tokens": 1287950,
-      "cache_read_input_tokens": 320793791,
-      "cache_creation_input_tokens": 4169177
+      "input_tokens": 2288,
+      "output_tokens": 1398107,
+      "cache_read_input_tokens": 348731392,
+      "cache_creation_input_tokens": 4552961
     }
   },
   "tools": {
-    "Bash": 1068,
-    "SendMessage": 66,
-    "ToolSearch": 10,
+    "Bash": 1161,
+    "SendMessage": 72,
+    "ToolSearch": 11,
     "TaskStop": 7,
     "Write": 2,
     "ListAgents": 1,
@@ -143,24 +143,38 @@
     {
       "index": 7,
       "started": "2027-01-02T04:10:44.998Z",
-      "ended": "2027-01-02T04:49:34.841Z",
+      "ended": "2027-01-02T05:46:28.747Z",
       "turns": 0,
-      "api_calls": 58,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 126,
-        "output_tokens": 88246,
-        "cache_read_input_tokens": 16038631,
-        "cache_creation_input_tokens": 370252
+        "input_tokens": 228,
+        "output_tokens": 157027,
+        "cache_read_input_tokens": 38891040,
+        "cache_creation_input_tokens": 542686
       },
-      "peak_context_tokens": 391803
+      "peak_context_tokens": 564734
+    },
+    {
+      "index": 8,
+      "started": "2027-01-02T05:46:29.786Z",
+      "ended": "2027-01-02T06:03:18.956Z",
+      "turns": 0,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 64,
+        "output_tokens": 41376,
+        "cache_read_input_tokens": 5085192,
+        "cache_creation_input_tokens": 211350
+      },
+      "peak_context_tokens": 232901
     }
   ],
   "log": {
-    "sha256": "c86784cc49cdc2c574a0dce5f588fc739e267e87ca7b270fa2fd5d37498b48d0",
-    "bytes": 10705046,
-    "lines": 9660,
+    "sha256": "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2",
+    "bytes": 11579261,
+    "lines": 10513,
     "gzip_bytes": null,
-    "cutId": "8cc9ef3d31b773f9d697d80047d591531fc8e80ce9be08383df95598311dce6d",
+    "cutId": "0516cc0b13e0db805b27566a5ff9d1551a60bbca5fa789270cfb7f28c147b2b3",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -733,6 +747,14 @@
       "summary": "Mark the last files beside agent execution as moved in the plan",
       "body": "H2.10 is on the line, so its row says what went where and names the five moving commits. The rows of H2.18, H2.21 and H2.22 already say that they are done. The sentence on rehearsals now names the only moves of H2 that still need one, the last two steps of H2.24.\n\nChecked against the line: every row of the table of moves that belongs to H2 has its files in place, apart from those of H2.24.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c86784cc49cdc2c574a0dce5f588fc739e267e87ca7b270fa2fd5d37498b48d0"
+    },
+    {
+      "change_id": "mktlorolzmnkowvsquymmkpxntukollz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse files in folders without an owner at admission",
+      "body": "Filip decided on 1 January 2027 that the check before every landing refuses files in folders without an owner. Until now only the border tests asked about it, and the admission does not run them.\n\nThe deprecation check, which every admission runs, now refuses a new production file whose folder has no area in the area map. It also refuses a change that takes the area away from a file. The answer names the folder and the table where the entry goes. A commit that brings the folder and its entry together is accepted. A module placed directly in llm-dlc/tools needs its name in the other table. Tests, test support, generated and hidden folders, other languages and folders outside the source roots are not asked. A file that had no owner before the change stays as it is. There is none today.\n\nIf the area map is missing or empty, or lies where the checker doesn't look, nobody has an owner, and the check stops. llm-dlc/tools holds modules of many areas, so an entry for the whole folder is refused and names no owner.\n\nThe question has a function of its own. An earlier draft put its exceptions into the function that every older rule asks, and so accepted closed old imports in such folders. That function is now as it was. Three records keep what the review and the watcher's trials found.\n\nThree made-up examples used a folder that their own area map did not name. Two of them got the entry, and their expected answers are unchanged. In the third the folder is left without an owner on purpose, and only this stops it.\n\nVerified with new tests, all saved cases and a comparison with the checker of the line over 214,861 made-up answers. It accepts nothing that the line refuses, and every new refusal is about a missing owner. Asked as if every file were new, it refuses nothing on the line. The admission uses the checker of the parent, so the rule counts from the first commit after this one lands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2"
     }
   ],
   "logs": {
@@ -1255,6 +1277,15 @@
       "lines": 9660,
       "gzip_bytes": null,
       "cutId": "8cc9ef3d31b773f9d697d80047d591531fc8e80ce9be08383df95598311dce6d",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2": {
+      "url": null,
+      "bytes": 11579261,
+      "lines": 10513,
+      "gzip_bytes": null,
+      "cutId": "0516cc0b13e0db805b27566a5ff9d1551a60bbca5fa789270cfb7f28c147b2b3",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

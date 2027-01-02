@@ -125,6 +125,20 @@ class Tree:
         outside = not (folder + "/").startswith(area_map.PREFIXES) or area_map.test_support(folder) or path in self.moves
         return None if outside else area_map.UNOWNED
 
+    def unclaimed(self, path):
+        """Whether production code needs an owner and has none. Only the check for owners asks this. Every older rule goes by `standing`, which
+        also holds files in generated and hidden folders to it. An exception that is made here can't open one of those rules."""
+        folder, _, file = path.rpartition("/")
+        forwards = path in self.moves and area_map.host_destination(self.moves[path])    # a launcher into a project is the host's own and needs an owner
+        if not file.endswith(".py") or file.startswith("test_") and file != "test_costs.py" or forwards:
+            return False
+        if folder == area_map.FLAT:    # its modules belong to many areas, so an entry for the whole folder names no owner
+            return file[:-3] not in self.flat
+        made = any(part in area_map.GENERATED or part.startswith(".") for part in folder.split("/")[1:])
+        # The initializer of a bare folder has no name, and so no area of its own.
+        owned = self.area(path) or area_map.owner(folder, self.folders)
+        return not (made or owned or area_map.test_support(folder)) and (folder + "/").startswith(area_map.PREFIXES)
+
     def named(self, spelling):
         """The files an import can mean. A name left behind beside its own destination is one module, and the old name
         speaks for both, so that a rule on either still sees the use. Two real files or two old names stay two."""
