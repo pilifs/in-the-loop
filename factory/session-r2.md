@@ -4,7 +4,7 @@
 to R2's S3 API. **It is off.** Nothing selects it, and it can't open a connection by itself. It reads no credential file and no environment
 variable. The caller hands over the routing, the keys and the connection. No request has ever gone to R2 with it.
 
-All checks run against [a stand-in](session_r2_fixture.py) on this machine. It is this repository's reading of the protocol and no evidence
+All checks run against [a stand-in](../build/publication/sessions/session_r2_fixture.py) on this machine. It is this repository's reading of the protocol and no evidence
 about R2. [What R2 still has to show](#what-r2-has-to-show-first) comes before any private trial.
 
 ## Exercise it

@@ -3,7 +3,7 @@
 The [owner facility](../build/publication/sessions/session_owner.py) continues the [commit rehearsal's](session-commits.md) capture
 after the process that held it is gone, and takes a snapshot of it while capture goes on. It is off: no command,
 setting, hook or live journal selects it. Only the [tests](test_session_owner.py) and their
-[made-up processes](session_owner_fixture.py) call it, in a scratch folder that holds every home, state, store and
+[made-up processes](../build/publication/sessions/session_owner_fixture.py) call it, in a scratch folder that holds every home, state, store and
 cache of parent and child. The existing `Captures` and `Commits` are used as they are.
 
 ## What a fresh process may rely on

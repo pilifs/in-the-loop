@@ -8,7 +8,7 @@ function require(ok) { if (!ok) throw new Error("invalid rehearsal"); }
 globalThis.fetch = () => { throw new Error("no network"); };
 globalThis.crypto ??= webcrypto;
 // Load exactly the Worker's module bytes, even where .js normally means CommonJS.
-const source = readFileSync(new URL("../llm-dlc/infra/cdn/src/worker.js", import.meta.url));
+const source = readFileSync(new URL("../../../llm-dlc/infra/cdn/src/worker.js", import.meta.url));
 const { releaseTrial } = await import("data:text/javascript;base64," + source.toString("base64"));
 
 function shape(row, names) {

@@ -28,7 +28,7 @@ session_page_exercise() {
 session_page_exercise small
 ```
 
-The [generator](session_pages_fixture.py) also accepts `1023`, `1024`, `1025`, `many`,
+The [generator](../build/publication/sessions/session_pages_fixture.py) also accepts `1023`, `1024`, `1025`, `many`,
 `large` and `long-record`. Each phase runs in a new interpreter. The production source
 index is gone before the first cold read. The second read starts over for lookup.
 The [quick controls](test_session_pages.py) use smaller examples, corrupt frames and

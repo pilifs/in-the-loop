@@ -5,10 +5,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import copies  # noqa: E402
-from factory.services import rehearse_readers as readers  # noqa: E402
+from factory.services import rehearse_move, rehearse_readers as readers  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 OLD, NEW = "factory/services/tool.py", "build/orchestration/pairs/tool.py"
@@ -22,6 +23,47 @@ class Counts(unittest.TestCase):
         data = ["run = directory.parents[2]", "folder = path.resolve().parents[2]", "first = parents[2]", "near = Path(__file__).parents[1]"]
         before = "\n".join([*(line.format(2) for line in own), *data])
         self.assertEqual(readers.recounted(before, 2, 1), "\n".join([*(line.format(3) for line in own), *data]))
+
+
+class Chosen(unittest.TestCase):
+    @cost("tool")
+    def test_factory_itself_stands_for_the_files_directly_in_it(self):
+        """Files of factory and of the folders below it go to the same place, each folder in a move of its own."""
+        root, place = Path(self.enterContext(tempfile.TemporaryDirectory())), "build/publication/sessions"
+        below, here = ["factory/services/session_parts.py", "factory/services/session_scale.py"], ["factory/session_release_worker.mjs", "factory/session_store_fixture.py"]
+        for name in (*below, *here, "factory/watcher_runner_fixture.py", "factory/services/writer_service.py"):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text("made up\n")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "."], cwd=root, check=True)
+        self.assertEqual(rehearse_move.chosen(root, "factory", place), here)
+        self.assertEqual(rehearse_move.chosen(root, "factory/services", place), below)
+
+
+class Lost(unittest.TestCase):
+    # guards: esc-eadf5d4eafa1473d8cdd07c545f34a41
+    def test_a_small_copy_may_lose_a_page_or_a_service_file_but_no_program_or_declaration(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        module, node, kinds = "factory/operational/views.py", "factory/session_release_worker.mjs", "factory/operational/campaign.toml"
+        held = [module, node, kinds, "factory/operational/README.md", "factory/services/itl-backup.service", "factory/services/itl-backup.timer"]
+        new = {path: f"build/made-up/{Path(path).name}" for path in held}
+        for name in (*(f"before/{path}" for path in held), *(f"after/{new[path]}" for path in (module, node, kinds))):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).touch()
+
+        def lost():
+            return readers.lost(root / "before", root / "after", {module: new[module]}, held)
+
+        with mock.patch.object(readers.layout, "planned", new.get):
+            self.assertEqual(lost(), [])
+            for path in (module, node, kinds):
+                with self.subTest(path):
+                    (root / "after" / new[path]).unlink()
+                    self.assertEqual(lost(), [new[path]])
+                    (root / "after" / new[path]).touch()
+            (root / "before" / node).unlink()    # a file that the copy never had isn't missed
+            (root / "after" / new[node]).unlink()
+            self.assertEqual(lost(), [])
 
 
 class Forward(unittest.TestCase):
