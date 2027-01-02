@@ -588,6 +588,24 @@ class Rehearsal(Promotion):
 
 
 class Runner(unittest.TestCase):
+    # guards: esc-18c9cfa3ebc1485f8602cc84b09d4a57
+    def test_the_check_of_the_writer_reads_the_code_behind_an_old_name(self):
+        job, root = rehearsal_job(), Path(__file__).resolve().parents[2]
+        source, tested = "a" * 40, "b" * 40
+        planted = None
+
+        def show(command, cwd):
+            revision, path = command[2].split(":", 1)
+            return (root / path).read_bytes() + (b"# planted\n" if (revision, path) == (tested, planted) else b"")
+
+        with (mock.patch.dict(os.environ, VERIFY_SOURCE_COMMIT=source), mock.patch.object(job.subprocess, "check_output", show)):
+            job.check_writer(root, tested)
+            for planted in (*(f"build/landing/{name}.py" for name in ("writer_publication", "rehearsal", "writer_effects", "writer_ledger")),
+                            *(f"build/publication/archive/{name}.py" for name in (
+                                "served_logs", "trace_store", "trace_uploader", "artifacts", "capture_store", "transfer_budget"))):
+                with self.subTest(planted), self.assertRaisesRegex(RuntimeError, "writer differs from job source in " + planted):
+                    job.check_writer(root, tested)
+
     # guards: esc-467860701f054355a096b8432e744fa8 esc-07436b597316482289c1fb65fe541b34
     @cost("tool")
     def test_the_rehearsals_own_test_runner_starts_without_this_checkout(self):

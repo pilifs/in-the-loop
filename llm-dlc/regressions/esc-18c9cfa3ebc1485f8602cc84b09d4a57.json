@@ -1,0 +1,46 @@
+{
+  "id": "esc-18c9cfa3ebc1485f8602cc84b09d4a57",
+  "date": "2027-01-02",
+  "head": "af6d8e7444e0fdbc0a67207cb37b26b036a9e930",
+  "firstFailure": "af6d8e7444e0fdbc0a67207cb37b26b036a9e930",
+  "integrated": "f6cdb7af684c51deec0c93f2ef67b64cf4df3866",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Restructure",
+  "component": "Writer rehearsal",
+  "paths": [
+    "verification/experiments/event-driven-commits/rehearse.py"
+  ],
+  "evidence": "verification/experiments/event-driven-commits/rehearse.py",
+  "symptom": "The release rehearsal checks that the writer it tries is the one of the job's source. After the landing code had moved, it compared four short files under old names and not the code behind them.",
+  "expected": "A difference in the code of any listed tool stops the rehearsal, wherever the code lies.",
+  "invariant": "Whoever compares a tool by its path follows an old name to the code.",
+  "cause": "The list names its files by path. The move left files there that only forward, and both sides had the same ones.",
+  "miss": "missing check",
+  "whyMissed": "The search before the move left out verification/. The test of this list knows only the flat old names, and it is among the slower ones.",
+  "lesson": "Search every folder for old paths before a move, also those whose own files stay. A comparison that still says equal can be comparing forwards.",
+  "gap": "The rehearsal itself has not run with the repair.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_rehearsal.py",
+    "failure": "With the check before the repair, a planted difference in each of the four moved files goes unnoticed.",
+    "fixed": "Each of the four stops the check and is named with its real place."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_rehearsal.py::Runner.test_the_check_of_the_writer_reads_the_code_behind_an_old_name",
+      "strategy": "deterministic test",
+      "claim": "A difference in the code behind an old name stops the writer's check.",
+      "control": "Without a planted difference the same check passes.",
+      "reason": "It serves the checkout's own files as both revisions, in process, and changes one of them.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_rehearsal.py"
+      }
+    }
+  ]
+}
