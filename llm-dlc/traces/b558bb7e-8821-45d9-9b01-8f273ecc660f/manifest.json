@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T04:00:52.536Z",
-  "duration_seconds": 42394,
+  "ended": "2027-01-02T04:25:12.176Z",
+  "duration_seconds": 43854,
   "stats": {
     "turns": 30,
-    "api_calls": 873,
-    "tool_calls": 1071,
-    "tool_errors": 19,
-    "compactions": 6,
+    "api_calls": 909,
+    "tool_calls": 1119,
+    "tool_errors": 20,
+    "compactions": 7,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1982,
-      "output_tokens": 1192323,
-      "cache_read_input_tokens": 302025714,
-      "cache_creation_input_tokens": 3774625
+      "input_tokens": 2062,
+      "output_tokens": 1242967,
+      "cache_read_input_tokens": 311505474,
+      "cache_creation_input_tokens": 4069835
     }
   },
   "tools": {
-    "Bash": 993,
-    "SendMessage": 60,
-    "ToolSearch": 8,
-    "TaskStop": 6,
+    "Bash": 1035,
+    "SendMessage": 63,
+    "ToolSearch": 10,
+    "TaskStop": 7,
     "Write": 2,
     "ListAgents": 1,
     "Read": 1
@@ -129,24 +129,38 @@
     {
       "index": 6,
       "started": "2027-01-02T02:41:02.240Z",
-      "ended": "2027-01-02T04:00:52.536Z",
+      "ended": "2027-01-02T04:10:44.087Z",
       "turns": 0,
-      "api_calls": 103,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 228,
-        "output_tokens": 147605,
-        "cache_read_input_tokens": 36510861,
-        "cache_creation_input_tokens": 517150
+        "input_tokens": 242,
+        "output_tokens": 154986,
+        "cache_read_input_tokens": 39240307,
+        "cache_creation_input_tokens": 541450
       },
-      "peak_context_tokens": 538701
+      "peak_context_tokens": 563001
+    },
+    {
+      "index": 7,
+      "started": "2027-01-02T04:10:44.998Z",
+      "ended": "2027-01-02T04:25:12.176Z",
+      "turns": 0,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 66,
+        "output_tokens": 43263,
+        "cache_read_input_tokens": 6750314,
+        "cache_creation_input_tokens": 270910
+      },
+      "peak_context_tokens": 292461
     }
   ],
   "log": {
-    "sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a",
-    "bytes": 9836194,
-    "lines": 8953,
+    "sha256": "07bea4e5ac732b4b1a73d4f8abf9e392762f3241749cc2ce7c2824156e3ac60c",
+    "bytes": 10379834,
+    "lines": 9372,
     "gzip_bytes": null,
-    "cutId": "616b9464ca729a42237d9e393547eb8b02a4ab300345c65ab565810df9037af2",
+    "cutId": "ac7fbad7fa2b13821550c3bb28585d6d0a64d98fee54d286408ae2fb0eae6de2",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -671,6 +685,14 @@
       "summary": "Move the campaign pilot and its decision sheet to build/orchestration",
       "body": "The offline check of the two-pair pilot is now build/orchestration/campaigns/campaign_pilot.py, with its decision sheet, evidence format, pinned list and incomplete packet beside it in campaign-pilot. The one kept example of a combined return lies in campaign-return there. The module leaves its old name, and python3 -m factory.campaign_pilot starts as before. The data leaves none, so the command in the decision sheet names the new place.\n\nThe pinned list has the same bytes as before. The choice of tests for a change knows it at both places.\n\nVerified with the rehearsal of the move, the quick tests of every file that uses it, and the same report of the pilot before and after.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "smwotnxwqnvkrwqkxqllskulznxkvkoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the moved rules at their new place in three strategies",
+      "body": "The landing preview refused the moves of the dispatcher's bundle list and of the check of campaign evidence. Three strategies name a production rule in these files. The checker of the line doesn't know the new places yet, reads the old name and finds only a forward there. The moved tree's own checker finds the rule by its table, so its checks could not show this.\n\nThe strategies now name the real files. The line's checker and the new one both accept the merged tree. A record keeps the defect and the step that was missing: judge the merged tree with the line's checker and read the full answer of the landing preview.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07bea4e5ac732b4b1a73d4f8abf9e392762f3241749cc2ce7c2824156e3ac60c"
     }
   ],
   "logs": {
@@ -1157,6 +1179,15 @@
       "lines": 8953,
       "gzip_bytes": null,
       "cutId": "616b9464ca729a42237d9e393547eb8b02a4ab300345c65ab565810df9037af2",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "07bea4e5ac732b4b1a73d4f8abf9e392762f3241749cc2ce7c2824156e3ac60c": {
+      "url": null,
+      "bytes": 10379834,
+      "lines": 9372,
+      "gzip_bytes": null,
+      "cutId": "ac7fbad7fa2b13821550c3bb28585d6d0a64d98fee54d286408ae2fb0eae6de2",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

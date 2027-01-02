@@ -1,0 +1,29 @@
+{
+  "id": "esc-7d6e47a0a2969d6ccbc59428d1df728f",
+  "date": "2027-01-02",
+  "head": "2ed6804fd0c60fd56cf87a44943afa019376d38f",
+  "firstFailure": "67a6685d5a530f8c3ed69be4d17b8978f8a6a57b",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "build/checks/claim_strategy.py",
+    "build/orchestration/pairs/dispatch_bundle.py",
+    "build/orchestration/campaigns/campaign_evidence/audit.py"
+  ],
+  "evidence": "llm-dlc/regressions/README.md#choose-a-strategy",
+  "symptom": "The landing preview refused two moves. Three strategies named a production rule in a file that only forwards after the move.",
+  "expected": "A move also changes the strategies that name a rule in the moved file, so the checker of the line before it accepts them.",
+  "invariant": "A landing is judged by the checker of the line, which knows only the places of that line.",
+  "cause": "The moved tree's own checker finds the rule through its new table of places. The line's checker lacks the new rows, reads the file under the old name and finds no such function.",
+  "miss": "missing check",
+  "whyMissed": "The author's checks ran with the code of the moved tree only. The short answer of the landing preview reports no errors and leaves out its separate finding on guards and strategies.",
+  "lesson": "Before a handoff, judge the merged tree with the checker of the line too, and read the full answer of the landing preview.",
+  "gap": "The rehearsal of a move doesn't ask yet which strategies name a rule in a moved file.",
+  "next": "Add that question to the rehearsal of a move as a delivery of its own.",
+  "settledBy": "The rehearsal names such a strategy before the handoff.",
+  "guards": []
+}
