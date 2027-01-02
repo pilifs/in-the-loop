@@ -4038,6 +4038,14 @@
       "summary": "Rehearse moves of files that lie directly in factory",
       "body": "The rehearsal refused the folder factory itself. It now takes factory:PLACE for the files that lie directly in it, and asks the same questions as for the folders below it.\n\nThose folders can go to the same place, but each in a move of its own. So they stay out, also when their own move is still to come.\n\nA new test covers the choice. A trial move of the 25 session files passes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4818a1ae697b357972a2f7220b0a0e5de2d1776cd72cb271b8767ac012c40a70"
+    },
+    {
+      "change_id": "kxvvuruwrpxutkssppoqwpqutzmszupt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring moved Node programs into small copies of the tree",
+      "body": "Tests build small copies of the checkout. From the new places these brought Python files and declarations, but no Node program. So two programs of the session release would have been missing there after their move, and nothing would have said so.\n\nThe copies now bring them, and the rehearsal of a move asks about every file that a small copy had before. It refuses the move of the session files with the copies from before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4818a1ae697b357972a2f7220b0a0e5de2d1776cd72cb271b8767ac012c40a70"
     }
   ],
   "logs": {
