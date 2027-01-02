@@ -492,10 +492,12 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             borrowers = rehearse_readers.borrowed(before, tests_in(held))
             todo += [f"{path} (it names a moved test)" for path in borrowers if path not in places]
             checks.update(rehearse_readers.checks(ask, before, after, places, names, [places.get(path, path) for path in borrowers if path.startswith("factory/")]))
-            left = rehearse_consumers.left(after, ROOT, rev, places)
-            if candidate:
+            left, texts = rehearse_consumers.left(after, ROOT, rev, places), rehearse_consumers.rewritten(before, after, places)
+            if candidate:    # a person can have changed a text on purpose. The reviewer should see which
                 checks["nobody takes a moved file by its old path"] = left or True
+                todo += texts
             else:
+                checks["no text in quotes changes apart from moved paths"] = texts or True
                 todo += left
             said["ok"] = all(v is True for v in checks.values())
         if folder in layout.SPLIT or factory:

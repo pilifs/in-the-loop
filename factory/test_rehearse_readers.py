@@ -125,6 +125,14 @@ class Forward(unittest.TestCase):
                 with self.subTest(first + code):
                     self.assertLess(readers.forward(OLD, NEW, first + code).count("\n"), 14)    # as factory/test_borders.py asks of every old name
 
+    # guards: esc-af09d320401b47dcbb224ea145ff424f
+    def test_text_that_a_module_writes_or_runs_elsewhere_keeps_its_count(self):
+        own = "ROOT = Path(__file__).resolve().parents[{}]    # and Path(__file__).parents[{}] in words\n"
+        data = ('entry = b"from pathlib import Path\\nROOT = Path(__file__).parents[1]\\n"\n'
+                "SCRIPT = \"\"\"\nimport sys\nROOT = Path(__file__).resolve().parents[1]\n\"\"\"\n"
+                "line = f'{name} = Path(__file__).parents[1]'\n")
+        self.assertEqual(readers.recounted(own.format(1, 1) + data + own.format(1, 1), 1, 2), own.format(3, 3) + data + own.format(3, 3))
+
     def test_both_forms_hand_out_the_module_in_the_same_lines(self):
         plain = readers.forward(OLD, NEW, "VALUE = []\n")
         handed = "\nfrom build.orchestration.pairs import tool\n\nsys.modules[__name__] = tool\n"

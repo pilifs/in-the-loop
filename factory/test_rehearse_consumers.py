@@ -79,6 +79,27 @@ class Left(unittest.TestCase):
             with self.subTest(line):
                 self.assertEqual(consumers.commands(line, {helper: "build/libs/doctor.py"}, script=True), [1] if named else [])
 
+    # guards: esc-af09d320401b47dcbb224ea145ff424f
+    def test_a_text_in_quotes_that_changed_with_the_move_is_named(self):
+        """As in the dispatcher's bundle list, whose builder writes the count of another program."""
+        moved = {"factory/maker.py": "build/orchestration/pairs/maker.py", "factory/helper.py": "build/orchestration/pairs/helper.py"}
+        code = ('from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\nHELPER, CALL = "factory/helper.py", "python3 -m factory.helper"\n'
+                'def make(out):\n    out.write_bytes(b"from pathlib import Path\\nROOT = Path(__file__).parents[1]\\n")\n    return f"{out} by factory/maker.py"\n')
+        right = (code.replace("resolve().parents[1]", "resolve().parents[3]").replace("factory/helper.py", moved["factory/helper.py"])
+                 .replace("factory.helper", "build.orchestration.pairs.helper").replace("factory/maker.py", moved["factory/maker.py"]))
+        before, after = self.root / "before", self.root / "after"
+        self.put("before/factory/maker.py", code)
+        self.put("before/factory/helper.py", "A = 1\n")
+        self.put("after/build/orchestration/pairs/helper.py", "A = 1\n")
+        for text, line in ((code, None), (right, None), (right.replace("parents[1]", "parents[3]"), 5), (right.replace("python3 -m", "python3 -B -m"), 3),
+                           (right.replace("A = 1", "") + 'NEW = "more"\n', 7)):
+            with self.subTest(line):
+                self.put("after/build/orchestration/pairs/maker.py", text)
+                self.assertEqual(consumers.rewritten(before, after, moved),
+                                 [f"build/orchestration/pairs/maker.py (text in quotes changed, line {line})"] if line else [])
+        self.put("after/build/orchestration/pairs/maker.py", right.replace("python3 -m build.orchestration.pairs.helper", moved["factory/helper.py"]))
+        self.assertEqual(len(consumers.rewritten(before, after, moved)), 1, "a lost text")
+
     @cost("tool")
     def test_the_guides_of_the_revision_count_and_records_do_not(self):
         command = f"```sh\ncp {OLD}launcher.py there\n```\n"

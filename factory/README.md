@@ -629,6 +629,10 @@ It also names [who still takes a moved file by its old path](services/rehearse_c
 beside itself, and a command in a guide's shell block or a shell script that copies, compares or shows the file. Starting a Python file by its old
 name is fine. Before the move this is work to do by hand. On the moving commit it has to be empty.
 
+It compares the text in quotes of every moved module too. A module can write such a text somewhere or run it in another program,
+as the [bundle list](dispatch_bundle.py) of the dispatcher does. Only the names of moved files may change in it. A trial move stops at
+anything else. On the moving commit the rehearsal names the file and the line, because a person can have changed it on purpose.
+
 It doesn't read programs installed outside the checkout, a command that copies a whole folder, or a path that is put together from parts.
 
 It doesn't run the programs that use the moved files either. So run the quick tests of every tool in two disposable clones, one before

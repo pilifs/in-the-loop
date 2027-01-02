@@ -1,6 +1,8 @@
 """Who still goes by the old path of a moved file. Part of rehearse_move.py.
 
 An old name helps whoever imports or starts the file. It doesn't help whoever reads its text, copies it or keeps the path in a list."""
+import ast
+from collections import Counter
 import re
 import subprocess
 
@@ -34,6 +36,32 @@ def beside(root, moved):
     return [f"{path.relative_to(root).as_posix()} (it reads {name} beside itself)" for folder, names in sorted(gone.items())
             for path in sorted((root / folder).glob("*.py")) for text in [path.read_text()]
             for name in sorted(names) if re.search(rf"""["']{re.escape(name)}["']""", text)]
+
+
+def quoted(code):
+    """Every text in quotes of a module, with the line of the last one. A module can write it somewhere, or run it in another program."""
+    found = [(node.value, node.lineno) for node in ast.walk(ast.parse(code)) if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes))]
+    return Counter(text for text, _ in found), dict(found)
+
+
+def rewritten(before, after, moved):
+    """The moved modules with other text in quotes than before, apart from the names of moved files. BEFORE and AFTER are the two trees.
+    What a program writes or starts elsewhere changes with such a text, and nothing else here would notice."""
+    names = {**moved, **{old.removesuffix(".py").replace("/", "."): new.removesuffix(".py").replace("/", ".") for old, new in moved.items() if old.endswith(".py")}}
+    named = re.compile(r"(?<![\w.-])(?:" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")(?![\w-])")
+
+    def renamed(text):
+        return named.sub(lambda found: names[found[0]], text) if isinstance(text, str) else renamed(text.decode("latin1")).encode("latin1")
+
+    found = []
+    for old, new in sorted(moved.items()):
+        if old.endswith(".py"):
+            (was, _), (now, lines) = quoted((before / old).read_text()), quoted((after / new).read_text())
+            gone, come = was - now, now - was
+            fresh = come - Counter(renamed(text) for text in gone.elements())
+            if fresh or come.total() != gone.total():
+                found.append(f"{new} (text in quotes changed{', line ' + str(min(lines[text] for text in fresh)) if fresh else ''})")
+    return found
 
 
 def pattern(word):
