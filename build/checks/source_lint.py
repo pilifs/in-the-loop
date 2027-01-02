@@ -40,7 +40,7 @@ def tracked(root):
 
 def changes(root, base):
     if (root / ".jj").exists():
-        import test_costs
+        from build.checks import test_costs
 
         try:
             return set(test_costs.changed_paths(root, base))

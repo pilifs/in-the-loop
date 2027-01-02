@@ -61,8 +61,11 @@ ROOT = Path(__file__).resolve().parents[2]
 _HERE = str(Path(__file__).resolve().parent)
 if __name__ == "__main__" and sys.path[:1] == [_HERE]:
     sys.path.pop(0)
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+
+
+def _root_on_path():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
 REPLAYS = ROOT / "replays"
 CODE = ("llm-dlc/tools", "jobs", "lib/tools", "examples/tools")  # where a component imports the code it asks
 CASE_LIMIT, SET_LIMIT, HISTORY_LIMIT = 0.05, 1.0, 60.0  # seconds: one case, one component's cases, all history
@@ -721,7 +724,8 @@ def explain(component, why, pins):
 @contextlib.contextmanager
 def little_room():
     """Limit the data segment of this process and its children. Keep stricter limits."""
-    import experiment
+    _root_on_path()
+    from build.checks import experiment
     experiment.require()
     before = resource.getrlimit(resource.RLIMIT_DATA)
     resource.setrlimit(resource.RLIMIT_DATA, (min([ROOM, *(n for n in before if n != resource.RLIM_INFINITY)]), before[1]))
@@ -748,7 +752,8 @@ def tests_that_notice(files, missed, jobs=12, unchanged=None):
     the tests' own sandbox (bwrap), so the checkout stays as it is. A test that fails on a change has noticed it, and so has
     one that hangs or no longer gets to run. UNCHANGED holds which tests ran on the unchanged code and how long they may
     take, for calls that belong together: each file then runs there once."""
-    import test_costs
+    _root_on_path()
+    from build.checks import test_costs
     files, unchanged = list(dict.fromkeys(files)), {} if unchanged is None else unchanged
 
     def trial(test, change=None, source=None, limit=300):
@@ -824,7 +829,8 @@ def test_names(text):
 
 def review(base):
     """What changed since BASE that a reviewer should look at, worked out afresh each time."""
-    import test_costs
+    _root_on_path()
+    from build.checks import test_costs
 
     lines, _ = run()  # Adds the component code directories to the import path.
     import git_objects
@@ -944,7 +950,8 @@ def main(argv=None):
     if a.command == "break" and a.kept and not a.tests:
         parser.error("--kept requires --tests")
     if a.command == "break" or a.command == "save" and not a.id:
-        import experiment
+        _root_on_path()
+        from build.checks import experiment
         if argv is None and not experiment.bounded():
             experiment.launch([sys.executable, "-B", str(ROOT / "lib/tools/replay.py"), *sys.argv[1:]])
         experiment.require()
@@ -964,9 +971,10 @@ def main(argv=None):
                         print("\n".join(lines), flush=True)
                 if (took := time.perf_counter() - began) > HISTORY_LIMIT:
                     print(f"slow: {took:.0f} s for all history")
-            if a.outcomes:
-                from build.checks.run_evidence import save as store
-                store(a.outcomes, dict(schema="saved-replays/v1", complete=loaded, history=history_state, cases=outcomes))
+        if a.outcomes:
+            _root_on_path()
+            from build.checks.run_evidence import save as store
+            store(a.outcomes, dict(schema="saved-replays/v1", complete=loaded, history=history_state, cases=outcomes))
         return 1 if not loaded else 3 if history_state == "incomplete" else 0  # run_evidence.saved_replays tells them apart
     if a.command == "review":
         print("\n".join(review(a.base)))

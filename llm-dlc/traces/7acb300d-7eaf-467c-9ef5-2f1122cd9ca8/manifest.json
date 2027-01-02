@@ -13,29 +13,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-02T01:52:46Z",
-  "duration_seconds": 495734,
+  "ended": "2027-01-02T02:13:09Z",
+  "duration_seconds": 496957,
   "stats": {
     "turns": 6,
-    "api_calls": 1851,
-    "tool_calls": 2794,
-    "tool_errors": 358,
+    "api_calls": 1916,
+    "tool_calls": 2903,
+    "tool_errors": 382,
     "compactions": 15,
     "peak_context_tokens": 512213,
     "usage": {
-      "input_tokens": 14732702,
-      "output_tokens": 2675622,
-      "cache_read_input_tokens": 494448031,
+      "input_tokens": 14966370,
+      "output_tokens": 2752711,
+      "cache_read_input_tokens": 513793733,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1242,
-    "Read": 981,
-    "Edit": 263,
-    "Write": 113,
-    "update_steps": 103,
-    "manage_task": 91,
+    "Bash": 1284,
+    "Read": 1022,
+    "Edit": 278,
+    "Write": 116,
+    "update_steps": 109,
+    "manage_task": 93,
     "schedule": 1
   },
   "files_touched": [
@@ -63,6 +63,7 @@
     "build/checks/rust_test_run.py",
     "build/checks/source_lint.py",
     "build/checks/test_costs.py",
+    "build/checks/test_replay.py",
     "build/checks/tool_updates.py",
     "build/checks/toolchains.py",
     "build/commands/changes.py",
@@ -114,6 +115,7 @@
     "llm-dlc/regressions/esc-8fc2d2d0e92549399ce53c6307338abf.json",
     "llm-dlc/regressions/esc-aaedd5d977c647929c92eec26885439d.json",
     "llm-dlc/regressions/esc-af8eb40f2d0446a49e1884aeb25ba4b4.json",
+    "llm-dlc/regressions/esc-caeba48f324248208620d6b04485a0dc.json",
     "llm-dlc/regressions/strategies/cycle-stop.json",
     "llm-dlc/regressions/strategies/priority-hold.json",
     "llm-dlc/tools/feature-loop.sh",
@@ -180,6 +182,7 @@
     "~/.cache/in-the-loop/reports/lc-2-q272/merge-review-ack.txt",
     "~/.cache/in-the-loop/reports/lc-2-q272/r1-search-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q272/r1-search-note.txt",
+    "~/.cache/in-the-loop/reports/lc-2-q347-L-C-2.md",
     "~/.cache/in-the-loop/reports/lc-2-q347/plan-note.txt",
     "~/.cache/in-the-loop/reports/lc-2-q347/r1-inventory-L-C-2.md"
   ],
@@ -397,24 +400,24 @@
     {
       "index": 15,
       "started": "2027-01-02T01:44:01Z",
-      "ended": "2027-01-02T01:52:46Z",
+      "ended": "2027-01-02T02:13:09Z",
       "turns": 0,
-      "api_calls": 29,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 467942,
-        "output_tokens": 34448,
-        "cache_read_input_tokens": 4713253,
+        "input_tokens": 701610,
+        "output_tokens": 111537,
+        "cache_read_input_tokens": 24058955,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 225221
+      "peak_context_tokens": 384646
     }
   ],
   "log": {
-    "sha256": "1fa8af3b57149de58d72b99230e62b537657612c319171b31d8eb8740a679d5c",
-    "bytes": 20549817,
-    "lines": 4980,
+    "sha256": "82838e3ce015b8fa8997f502a48f4320d28e6eddda86a66aafd86a3597a9ec44",
+    "bytes": 21032012,
+    "lines": 5160,
     "gzip_bytes": null,
-    "cutId": "08c266129308962dd1af0d140a71508aba5b0bcc121829c636a5f577dc2e8393",
+    "cutId": "e1e71a6cbe2d0a79a517c53d5d776e3e99565554dc1766a3a5f1478503dfef82",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -691,6 +694,14 @@
       "summary": "Update production callers of ready-to-retire lib/tools paths",
       "body": "Switch editable production callers of the 27 ready-to-retire lib/tools/ modules to build.checks.* and build/checks/ across 24 build/checks/*.py files, 6 build/commands/*.py files, 3 core/engine/*.py root checks, and 3 factory/*.md guides, keeping H1.2 sys.path isolation in __main__ launchers. Leave files in factory/services/, factory/operational/, factory/landing/, llm-dlc/tools/, Java checker tools (checker_timing, javac_cache, random_arithmetic, record_checker_cases, verification/measurement_commands.py), and deferred D1-D4 tools untouched. Remove no old path yet. Verified with factory.borders, doc_links, retired.py, test_costs.py lint, factory lint (Ruff 34/34, Clippy 1/1), and replay.py run (295/295).",
       "log_sha256": "1fa8af3b57149de58d72b99230e62b537657612c319171b31d8eb8740a679d5c"
+    },
+    {
+      "change_id": "xronumlxvkkqtntyrqowxkpkulqoopyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix direct launch sibling imports in build/checks/replay.py and checks",
+      "body": "Fix post-handoff escape esc-caeba48f324248208620d6b04485a0dc found in lc-2-q347 review at 68049737894dd1cc51d82c9cbd051a43ecfdae46. Qualify internal sibling check imports (test_costs, experiment, replay, default_run) across build/checks/ so popping build/checks from sys.path per H1.2 leaves direct launch working for replay.py review/break/save and all other build/checks scripts without build/checks on sys.path. Gate checkout-root sys.path insertion on demand outside --code in build/checks/replay.py (and on __main__ in case_selection, default_run, quick_tests, test_costs) so --code stays isolated to the requested revision. Record esc-caeba48f324248208620d6b04485a0dc, add unit guard test in build/checks/test_replay.py, and update lib/tests/costs.json via estimate --reuse. Verified differential failure on 68049737894d vs pass here, direct python3 -I -B build/checks/replay.py run --code and review, replay.py run (295/295), factory lint (Ruff 35/35, Clippy 1/1), factory.borders, doc_links, retired.py, test_costs.py lint, and guard_links.validate.",
+      "log_sha256": "82838e3ce015b8fa8997f502a48f4320d28e6eddda86a66aafd86a3597a9ec44"
     }
   ],
   "logs": {
@@ -988,6 +999,15 @@
       "lines": 4980,
       "gzip_bytes": null,
       "cutId": "08c266129308962dd1af0d140a71508aba5b0bcc121829c636a5f577dc2e8393",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "82838e3ce015b8fa8997f502a48f4320d28e6eddda86a66aafd86a3597a9ec44": {
+      "url": null,
+      "bytes": 21032012,
+      "lines": 5160,
+      "gzip_bytes": null,
+      "cutId": "e1e71a6cbe2d0a79a517c53d5d776e3e99565554dc1766a3a5f1478503dfef82",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

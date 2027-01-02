@@ -59,10 +59,11 @@ from pathlib import Path
 
 _HERE = str(Path(__file__).resolve().parent)
 _ROOT = str(Path(__file__).resolve().parents[2])
-if __name__ == "__main__" and sys.path[:1] == [_HERE]:
-    sys.path.pop(0)
-if _ROOT not in sys.path:
-    sys.path.insert(0, _ROOT)
+if __name__ == "__main__":
+    if sys.path[:1] == [_HERE]:
+        sys.path.pop(0)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from build.checks import cost_observations, quick_tests, run_evidence, rust_test_run, unittest_evidence
 from factory.base import area_map, layout, person
@@ -1936,7 +1937,7 @@ def run_tier(
             if dry_run:
                 show_guards(guards and guards())
             else:
-                import default_run
+                from build.checks import default_run
 
                 identity = default_run.tree_of("@", root)
                 empty = run_evidence.Run(
@@ -1974,7 +1975,7 @@ def run_tier(
     runs = [(label, argv, {**env, **tests_own(own), "TMPDIR": str(scratch)}, cwd) for label, argv, env, cwd in runs]
     cargo = [r for r in runs if r[0] in CARGO_RUNS]
     from concurrent.futures import ThreadPoolExecutor
-    import default_run
+    from build.checks import default_run
 
     identity = default_run.tree_of("@", root)
     scope = "fixture-selection" if focus else tier + "-selection"
@@ -2427,8 +2428,7 @@ def main(argv=None):
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
                             changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files,
                             quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions, focus=focus)
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-        import default_run  # the lock, one run at a time, and the record a push's gate reads
+        from build.checks import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
         if (os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"
                 and not os.environ.get("ITL_UNDER_TEST")):

@@ -532,8 +532,7 @@ def python_tests(root: Path = ROOT, files=None, *, probe=None, read=None) -> lis
     A view supplies the exact text it hashed with read(path), including None for missing candidates.
     """
     if files is None:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-        from test_costs import python_test_files
+        from build.checks.test_costs import python_test_files
         files = python_test_files(root)
     def lookup(path):
         if probe is not None:
@@ -730,9 +729,8 @@ def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=(), *, hist
     """Cargo sections and Python runs from every loop session's redacted log tool_time.py finds, each with its source
     `log:SHA256`, and the sessions with no log here."""
     sys.path.insert(0, str(TOOLS))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
     from factory.briefs import tool_time
-    from test_costs import python_test_files
+    from build.checks.test_costs import python_test_files
     known: dict[str, list[str]] = {}
     for p in python_test_files(root):
         known.setdefault(p.name, []).append(str(p.relative_to(root)))

@@ -6,8 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-import default_run
-from build.checks import escapes, guard_links, run_evidence
+from build.checks import default_run, escapes, guard_links, run_evidence
 
 
 def _read(folder, relative):

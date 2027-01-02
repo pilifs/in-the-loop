@@ -262,7 +262,7 @@ def patterns(rows, health="not checked"):
 
 def check_pin(record):
     """Preserve the named VF-150 check. Other views report recorded facts only."""
-    import replay
+    from build.checks import replay
 
     try:
         setups, = replay.components(["setups"])
@@ -310,8 +310,7 @@ def health(root, rows, *, inventory=None):
 
 def strategy(root, query=None):
     """A test can protect a fault while some of its claims still need review."""
-    from build.checks import claim_strategy
-    import test_costs
+    from build.checks import claim_strategy, test_costs
     rows = lookup(root, query)
     all_rows = records(root)
     inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())

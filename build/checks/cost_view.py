@@ -21,8 +21,7 @@ import sys
 import tempfile
 import time
 
-from build.checks import cost_inventory as ci, cost_observations, run_evidence, rust_test_run
-import test_costs as costs
+from build.checks import cost_inventory as ci, cost_observations, run_evidence, rust_test_run, test_costs as costs
 
 SCHEMA = "test-cost-view/v1"
 DATABASE = "test-cost-analysis.sqlite"

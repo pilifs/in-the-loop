@@ -35,10 +35,11 @@ import zlib
 
 _HERE = str(Path(__file__).resolve().parent)
 _ROOT = str(Path(__file__).resolve().parents[2])
-if __name__ == "__main__" and sys.path[:1] == [_HERE]:
-    sys.path.pop(0)
-if _ROOT not in sys.path:
-    sys.path.insert(0, _ROOT)
+if __name__ == "__main__":
+    if sys.path[:1] == [_HERE]:
+        sys.path.pop(0)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
 from build.checks import code_units, quick_tests, run_evidence
 from build.checks.code_units import IMPORTS, LOAD, SCRIPT
 from build.checks.unittest_evidence import name as case_name
