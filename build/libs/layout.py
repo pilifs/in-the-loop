@@ -63,7 +63,7 @@ PLANNED = {
         "pair_dispatch", "pair_inbox", "pair_mailbox", "pair_receive", "pair_updates", "pair_verdicts", "pair_watch", "pairs",
         "planning_dispatch", "planning_selection", "queue_scope", "review_continuity", "standing", "watcher_collector")},
     **{f"factory/services/{name}.py": f"build/checks/{name}.py" for name in (
-        "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_engine", "rehearse_engine_host", "rehearse_move",
+        "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_consumers", "rehearse_engine", "rehearse_engine_host", "rehearse_move",
         "rehearse_planning", "rehearse_projects", "rehearse_readers", "rehearse_review", "rehearse_rules", "rehearse_workloads")},
     **{f"factory/services/{name}.py": f"build/landing/service/{name}.py" for name in (
         "checkpoint_scripts", "claim_review", "watcher_checkpoint", "watcher_gate_fixture", "watcher_gate_git", "watcher_gate_lab",

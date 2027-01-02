@@ -52,7 +52,7 @@ from factory import copies, dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
-from factory.services import rehearse_checks, rehearse_commands, rehearse_readers, rehearse_rules
+from factory.services import rehearse_checks, rehearse_commands, rehearse_consumers, rehearse_readers, rehearse_rules
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
@@ -485,6 +485,11 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             borrowers = rehearse_readers.borrowed(before, tests_in(held))
             todo += [f"{path} (it names a moved test)" for path in borrowers if path not in places]
             checks.update(rehearse_readers.checks(ask, before, after, places, names, [places.get(path, path) for path in borrowers if path.startswith("factory/")]))
+            left = rehearse_consumers.left(after, ROOT, rev, places)
+            if candidate:
+                checks["nobody takes a moved file by its old path"] = left or True
+            else:
+                todo += left
             said["ok"] = all(v is True for v in checks.values())
         if folder in layout.SPLIT or folder.startswith("factory/"):
             small = Path(tmp) / "small"
