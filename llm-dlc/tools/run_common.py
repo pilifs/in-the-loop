@@ -221,6 +221,33 @@ def workspaces(root: Path) -> dict[str, Path | None]:
     return out
 
 
+def lock_workspace(root: Path, folder: Path, reason: str) -> None:
+    """Keep Git from pruning a lasting workspace while its folder is out of sight.
+
+    A non-colocated jj workspace has no Git entry. Reconciliation can revisit a
+    workspace after locking it, so preserve any lock already there and its reason.
+    """
+    if not os.path.lexists(folder / ".git"):
+        return
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        result = subprocess.run(["git", "worktree", "lock", "--reason", reason, str(folder)],
+                                cwd=root, env=env, capture_output=True)
+        if not result.returncode:
+            return
+        listed = subprocess.run(["git", "worktree", "list", "--porcelain", "-z"], cwd=root, env=env, capture_output=True)
+        entry = b"worktree " + os.fsencode(folder.resolve())
+        if not listed.returncode:
+            for row in listed.stdout.split(b"\0\0"):
+                path, *fields = row.split(b"\0")
+                if path == entry and any(field.partition(b" ")[0] == b"locked" for field in fields):
+                    return
+        why = result.stderr.decode(errors="replace").strip()[-300:]
+    except OSError as exc:
+        why = str(exc)
+    raise Problem(f"could not lock Git worktree {folder}: {why}")
+
+
 class SameFolder:
     """Whether a path still leads to the folder that was there at the start. It is kept open meanwhile: a deleted folder's number can
     be given to the next one at once, but not while somebody has it open."""

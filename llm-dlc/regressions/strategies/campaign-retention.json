@@ -35,14 +35,14 @@
     },
     {
       "strategy": "real boundary",
-      "claim": "Reservation and cleanup exclude each other through the effect. A lost source after preservation or forgetting blocks the next effect.",
+      "claim": "Reservation and cleanup exclude each other through the effect. Losing the source during preservation blocks removal whether or not jj still lists the folder.",
       "tests": [
         "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_admission_wins_during_confirmation_or_blocks_a_competing_cleanup",
-        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_cleanup_wins_through_copy_preservation_forget_and_removal",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_cleanup_wins_through_copy_preservation_removal_and_forget",
         "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_a_branch_cannot_take_a_forgotten_name_at_removal",
-        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_source_loss_during_preservation_or_forget_stops_the_next_effect"
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_source_loss_during_preservation_blocks_removal_of_listed_and_unlisted_folders"
       ],
-      "reason": "Decisions alone assume the lock is still held at copy, preservation, forget and removal.",
+      "reason": "Only competing calls during copying, preservation, folder removal and finally forgetting the name show that the lock covers every step.",
       "alternative": "llm-dlc/tools/test_prune_workspaces.py::OwnersInTheAudit.test_an_owner_that_turns_up_after_the_audit_keeps_its_workspace",
       "shrink": "Attempt the competing call synchronously at each recorded effect, using independent opens of the same lock file."
     }

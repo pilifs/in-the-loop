@@ -222,12 +222,14 @@ def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[
         parents = run_common.working_parents(folder)
         if revision and re.fullmatch(r"[0-9a-f]{40}", revision) and parents != [revision]:
             raise run_common.Problem(f"workspace {name} opened on {parents[0][:12]} instead of {revision[:12]}")
+        # An invalid opening is still temporary. Lock only the workspace we keep.
+        run_common.lock_workspace(run.root, folder, f"Retain run workspace {name}")
     except run_common.Problem as exc:
         try:
             run_common.take_back(run.root, name, made)
         except run_common.Problem as left:
             exc = f"{exc}. Also, {left}"
-        raise Problem(f"workspace {name} did not open at a valid parent commit: {exc}") from None
+        raise Problem(f"could not finish opening workspace {name}: {exc}") from None
     return folder, True
 
 

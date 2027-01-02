@@ -1272,6 +1272,8 @@ class SingleRunTest(SingleRunFixture):
         started = self.start("--prompt", PROMPT, "--workspace", "apart", "--brief", "notes/brief.md")
         folder = self.tmp / "checkout-apart"
         self.assertEqual((started["folder"], started["workspace"], started["brief"]), (str(folder), "apart", "notes/brief.md"))
+        self.assertIn("locked Retain run workspace apart",
+                      subprocess.check_output(["git", "worktree", "list", "--porcelain"], cwd=self.root, text=True))
         self.assertIn("workspaceMade", started)
         first = self.wait()
         self.assertEqual(len(first["cycle"]["commits"]), 1)

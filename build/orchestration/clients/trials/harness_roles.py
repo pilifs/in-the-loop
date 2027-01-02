@@ -149,6 +149,10 @@ def exercise_turn(folder, state, plan, sid, prompt, prior=None, *, stop=None, co
             "--sandbox", plan["sandbox"]]
     if not compact:
         args.extend(["--model", plan["model"], "--effort", plan["effort"]])
+        if stop:
+            # The host may read the tool start after a fast inspection has already settled.
+            # Keep this scripted call running until the host interrupts it.
+            args.extend(["--offline-commands", "hold"])
         if prior:
             args.append("--require-thread")
         args.extend(["--", prompt])
