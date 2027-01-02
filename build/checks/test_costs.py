@@ -803,8 +803,9 @@ def _measured_env():
 
 
 # What `git rev-parse --local-env-vars` names, without the settings (GIT_CONFIG_*) and how objects are replaced.
+# GIT_CONFIG alone is no setting: it names the file that `git config` writes.
 ELSEWHERE = ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
-             "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE")
+             "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE", "GIT_CONFIG")
 
 
 def stay_here():

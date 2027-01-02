@@ -389,7 +389,7 @@ class RunningATier(unittest.TestCase):
                     self.assertEqual([name for name in tc.ELSEWHERE if name in os.environ], [])
                     self.assertEqual({name: os.environ.get(name) for name in kept}, kept)
 
-    # guards: esc-5ce7032f96734fb294087d127c5a13be
+    # guards: esc-5ce7032f96734fb294087d127c5a13be esc-7fe91d88000a4a83be3f4e7de98c3baf
     @cost("tool")
     def test_git_in_a_test_stays_out_of_the_repository_that_started_the_run(self):
         clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
@@ -399,6 +399,7 @@ class RunningATier(unittest.TestCase):
         self.assertIn(decoy / ".git/config", before)
         # Settings and the author are no way to another repository, so they still reach a test.
         env = {**clean, "GIT_DIR": str(decoy / ".git"), "GIT_COMMON_DIR": str(decoy / ".git"), "GIT_INDEX_FILE": str(decoy / ".git/index"),
+               "GIT_CONFIG": str(decoy / ".git/config"),
                "GIT_AUTHOR_NAME": "Made Up", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "made.up", "GIT_CONFIG_VALUE_0": "kept"}
         rows = self.DOC["python"]
         for row in rows:

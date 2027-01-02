@@ -1,0 +1,45 @@
+{
+  "id": "esc-7fe91d88000a4a83be3f4e7de98c3baf",
+  "date": "2027-01-02",
+  "head": "52f76b61753652ac13b666b58ebd7dde4480030b",
+  "firstFailure": "52f76b61753652ac13b666b58ebd7dde4480030b",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Test runner",
+  "paths": [
+    "build/checks/test_costs.py"
+  ],
+  "evidence": "build/checks/test_test_costs.py",
+  "symptom": "With GIT_CONFIG set, git config in a test still wrote into the file named there, which can belong to another repository.",
+  "expected": "The runner drops every variable through which a test's Git changes another repository.",
+  "invariant": "A variable is kept only after a trial shows that Git writes nothing elsewhere because of it.",
+  "cause": "GIT_CONFIG was taken for a setting because of its name. Unlike GIT_CONFIG_COUNT it names a file that is written.",
+  "miss": "missing case",
+  "whyMissed": "The list was sorted by name, and the decoy test set three of its variables only.",
+  "lesson": "Try each variable singly against a made-up repository instead of sorting them by name.",
+  "gap": "GIT_CONFIG_PARAMETERS can still carry a setting such as core.worktree.",
+  "next": "Keep the settings, since callers give them on purpose.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "build/checks/test_test_costs.py",
+    "failure": "The made-up repository's configuration gets the setting that the inner test writes.",
+    "fixed": "It stays untouched."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_test_costs.py::RunningATier.test_git_in_a_test_stays_out_of_the_repository_that_started_the_run",
+      "strategy": "deterministic test",
+      "claim": "With GIT_CONFIG on the made-up repository's file, git config in a test writes into the test's own repository.",
+      "control": "Without the name in the list, the inner test can't read its own settings or writes into the made-up file.",
+      "reason": "It uses the real Git, because Git decides what the variable means.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/test_test_costs.py"
+      }
+    }
+  ]
+}

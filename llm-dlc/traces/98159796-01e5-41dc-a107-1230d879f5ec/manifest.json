@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:57:44.995Z",
-  "duration_seconds": 983882,
+  "ended": "2027-01-02T06:01:22.681Z",
+  "duration_seconds": 984099,
   "stats": {
-    "turns": 189,
-    "api_calls": 5681,
-    "tool_calls": 8256,
+    "turns": 190,
+    "api_calls": 5687,
+    "tool_calls": 8262,
     "tool_errors": 100,
     "compactions": 69,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 12040,
-      "output_tokens": 11440844,
-      "cache_read_input_tokens": 1939702545,
-      "cache_creation_input_tokens": 36115066
+      "input_tokens": 12054,
+      "output_tokens": 11450235,
+      "cache_read_input_tokens": 1941792068,
+      "cache_creation_input_tokens": 36128321
     }
   },
   "tools": {
-    "Bash": 7947,
-    "SendMessage": 109,
+    "Bash": 7952,
+    "SendMessage": 110,
     "Write": 53,
     "ToolSearch": 42,
     "Read": 35,
@@ -1062,24 +1062,24 @@
     {
       "index": 69,
       "started": "2027-01-02T05:34:49.949Z",
-      "ended": "2027-01-02T05:57:44.995Z",
-      "turns": 0,
-      "api_calls": 54,
+      "ended": "2027-01-02T06:01:22.681Z",
+      "turns": 1,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 81514,
-        "cache_read_input_tokens": 13572866,
-        "cache_creation_input_tokens": 320270
+        "input_tokens": 130,
+        "output_tokens": 90905,
+        "cache_read_input_tokens": 15662389,
+        "cache_creation_input_tokens": 333525
       },
-      "peak_context_tokens": 341821
+      "peak_context_tokens": 355076
     }
   ],
   "log": {
-    "sha256": "5bfa36f5cd0ab6a65fa640e5cd3e4313330befef0e2e240e08db954afcb5afe9",
-    "bytes": 76707344,
-    "lines": 64741,
+    "sha256": "e701d01a871bfb2a20c876dc46c9acbb1ac0889beebaabe0f27586a7f4c2a195",
+    "bytes": 76755843,
+    "lines": 64795,
     "gzip_bytes": null,
-    "cutId": "45d6423b8964e775f058bffc7dab0d91fb1e57feff37ad1c4821cecd6db0e975",
+    "cutId": "517e667de7b9dd2338afa63fd43a8778a810af0c90bb64e6ec4533bf85a6f9d3",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4366,6 +4366,14 @@
       "summary": "Bring in the landed test base before handing over the test runner",
       "body": "Only the plan met: the rows T10 and T11 stood at the same place, and both stay. The new test file of the shared set-up now takes the cost mark by its full name, as the tests on the line ask.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5bfa36f5cd0ab6a65fa640e5cd3e4313330befef0e2e240e08db954afcb5afe9"
+    },
+    {
+      "change_id": "qrpxoymvutqomootsplqxysnzpmztqnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Forget GIT_CONFIG as well before a test starts",
+      "body": "GIT_CONFIG sounds like a setting, but it names the file that git config writes. A test that set a user name in its own repository wrote into that file instead. Review found it.\n\nEvery variable that Git calls local to a repository was then tried singly with made-up repositories. This was the only gap among them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e701d01a871bfb2a20c876dc46c9acbb1ac0889beebaabe0f27586a7f4c2a195"
     }
   ],
   "logs": {
@@ -7111,6 +7119,15 @@
       "lines": 64741,
       "gzip_bytes": null,
       "cutId": "45d6423b8964e775f058bffc7dab0d91fb1e57feff37ad1c4821cecd6db0e975",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e701d01a871bfb2a20c876dc46c9acbb1ac0889beebaabe0f27586a7f4c2a195": {
+      "url": null,
+      "bytes": 76755843,
+      "lines": 64795,
+      "gzip_bytes": null,
+      "cutId": "517e667de7b9dd2338afa63fd43a8778a810af0c90bb64e6ec4533bf85a6f9d3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
