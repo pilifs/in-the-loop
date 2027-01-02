@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T03:46:39.400Z",
-  "duration_seconds": 976016,
+  "ended": "2027-01-02T04:21:19.385Z",
+  "duration_seconds": 978096,
   "stats": {
-    "turns": 182,
-    "api_calls": 5452,
-    "tool_calls": 7969,
-    "tool_errors": 94,
-    "compactions": 67,
+    "turns": 185,
+    "api_calls": 5526,
+    "tool_calls": 8058,
+    "tool_errors": 98,
+    "compactions": 68,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11524,
-      "output_tokens": 11088008,
-      "cache_read_input_tokens": 1857491601,
-      "cache_creation_input_tokens": 35064241
+      "input_tokens": 11692,
+      "output_tokens": 11221437,
+      "cache_read_input_tokens": 1887293377,
+      "cache_creation_input_tokens": 35413450
     }
   },
   "tools": {
-    "Bash": 7691,
-    "SendMessage": 80,
+    "Bash": 7770,
+    "SendMessage": 89,
     "Write": 53,
-    "ToolSearch": 40,
+    "ToolSearch": 41,
     "Read": 35,
     "TaskStop": 28,
     "Agent": 21,
@@ -1034,24 +1034,38 @@
     {
       "index": 67,
       "started": "2027-01-02T02:48:20.030Z",
-      "ended": "2027-01-02T03:46:39.400Z",
-      "turns": 1,
-      "api_calls": 75,
+      "ended": "2027-01-02T04:14:51.576Z",
+      "turns": 3,
+      "api_calls": 133,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 93581,
-        "cache_read_input_tokens": 20279450,
-        "cache_creation_input_tokens": 354970
+        "input_tokens": 296,
+        "output_tokens": 201770,
+        "cache_read_input_tokens": 47551187,
+        "cache_creation_input_tokens": 541934
       },
-      "peak_context_tokens": 376521
+      "peak_context_tokens": 563965
+    },
+    {
+      "index": 68,
+      "started": "2027-01-02T04:14:52.653Z",
+      "ended": "2027-01-02T04:21:19.385Z",
+      "turns": 1,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 25240,
+        "cache_read_input_tokens": 2530039,
+        "cache_creation_input_tokens": 162245
+      },
+      "peak_context_tokens": 183796
     }
   ],
   "log": {
-    "sha256": "c83b6126f3c638e4ec5bf566f2184889d91d0e2bc335ae1b50b533bec1ab87b3",
-    "bytes": 74154436,
-    "lines": 62414,
+    "sha256": "05e50022c7760234faf8d7f004f9934b69f7d9879611d28c504348e4c6094a92",
+    "bytes": 74880965,
+    "lines": 63155,
     "gzip_bytes": null,
-    "cutId": "9355c81a051d68f10c0a14e80a50e68c42d2a0ae699755417382f688d708abcc",
+    "cutId": "248f5433a902754114f6f6ecfa834bdc0de0996a1783d289c385eaf9e34891cb",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4218,6 +4232,22 @@
       "summary": "Follow an old name to the code in the writer rehearsal",
       "body": "The rehearsal compares each listed tool with the job's source. If a listed file only leads to the place where the code now lies, it compares that code as well. The list needs no change when a tool moves.\n\nA quick test plants a difference in each of the ten tools that have moved so far. Before the repair the four of the landing went unnoticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c83b6126f3c638e4ec5bf566f2184889d91d0e2bc335ae1b50b533bec1ab87b3"
+    },
+    {
+      "change_id": "pqluxrstrovlnqwpztypvytkzkwovzlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that a preview in a sandbox removed workspace entries",
+      "body": "On 2 January 2027 a preview in a sandbox removed the Git entries of nearly all workspaces. It took its own temporary workspace back with jj, and jj also removed each entry whose folder it couldn't see. The entries are restored and locked. The repair follows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b08228547bba75ac961f3eaf236cdd1542d71b28d7b4d7dd07854d2f25511a8"
+    },
+    {
+      "change_id": "qskxkusvpozvntlszkzzqrymzwknlolk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take back a temporary workspace without touching the others",
+      "body": "While a workspace has its link to Git, jj also removes the Git entry of every workspace whose folder it can't see when it forgets this one. From a sandbox that was nearly all of them. So Git now takes away the one entry first, with its folder, and jj forgets the name last. If Git refuses, jj isn't asked, and the message says so.\n\nThe preparation of a commit and the failed start of a run share one function for it. It deletes once, and only the folder that the caller has made. The program keeps that folder open as proof, because a deleted folder's number is given to the next one at once. Whatever was replaced, is locked or can't be deleted stays and is named.\n\nA replay with two hidden workspaces fails on the code from before. The clean-up that a person starts still has the fault and gets its own repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "05e50022c7760234faf8d7f004f9934b69f7d9879611d28c504348e4c6094a92"
     }
   ],
   "logs": {
@@ -4281,6 +4311,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ef3aff486f87333683e3e8755f18a7c82cf62d7fe4d4e7f34765ee6d8f476cf3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "05e50022c7760234faf8d7f004f9934b69f7d9879611d28c504348e4c6094a92": {
+      "bytes": 74880965,
+      "lines": 63155,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "248f5433a902754114f6f6ecfa834bdc0de0996a1783d289c385eaf9e34891cb",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -5766,6 +5805,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd607d6d183794b43e56fc2bf8d44762428d57fdcb674781a4a1bdbbac8c299e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9b08228547bba75ac961f3eaf236cdd1542d71b28d7b4d7dd07854d2f25511a8": {
+      "bytes": 74490883,
+      "lines": 62737,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d9318d04bf2fa856a483bff08a6c7c6cb430b4a85dada9bcc612396fbe764921",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },

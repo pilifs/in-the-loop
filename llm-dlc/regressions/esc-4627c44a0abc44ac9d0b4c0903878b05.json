@@ -1,0 +1,60 @@
+{
+  "id": "esc-4627c44a0abc44ac9d0b4c0903878b05",
+  "date": "2027-01-02",
+  "head": "6ea42b04d6d10bba9c306eb4286021fa532cb126",
+  "firstFailure": "949b704fd3d32cae81cdcdd6b9bac0744e4d31ce",
+  "integrated": "949b704fd3d32cae81cdcdd6b9bac0744e4d31ce",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "use",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Commit preparation",
+  "paths": [
+    "build/landing/writer_commit.py",
+    "build/orchestration/runs/single_run.py",
+    "build/landing/prune_workspaces.py",
+    "llm-dlc/tools/run_common.py"
+  ],
+  "evidence": "build/landing/writer_commit.py",
+  "symptom": "A preview in a sandbox took the Git entries of nearly all workspaces away. Git stopped working in each of them, and with it every tool that asks Git. Commits and files were not touched.",
+  "expected": "Whoever takes back a temporary workspace changes no entry but its own, whatever can be seen from there.",
+  "invariant": "A command of ours removes the Git entry only of the workspace that it names.",
+  "cause": "jj workspace forget also removes the entry of each workspace whose folder it can't see, if the forgotten folder still has its link to Git. The sandbox showed the repository and not the folders beside it.",
+  "miss": "missing scenario",
+  "whyMissed": "No test takes a workspace back while another one is out of sight.",
+  "lesson": "A command that tidies up what it can't see doesn't belong where not everything can be seen. Remove the one entry by its name.",
+  "gap": "The clean-up that a person starts, prune_workspaces.py, still has the fault. Its repair follows on its own. Checkouts that are not synced keep the code from before. The locks on the entries protect them.",
+  "next": "Check the guards in the watcher's next integrated run.",
+  "settledBy": "The guards pass on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_take_back.py",
+    "failure": "With the code from before, a preparation loses the entries of the two hidden workspaces.",
+    "fixed": "Every other entry stays, and Git works in each workspace once it is back in sight."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::OutOfSight.test_a_preparation_leaves_the_entries_of_hidden_workspaces",
+      "strategy": "deterministic test",
+      "claim": "A preparation with an entry of its own leaves the entries of two hidden workspaces, also when it fails in the middle.",
+      "control": "A third workspace stays in sight, and its entry stays as well.",
+      "reason": "Real jj and Git on a made-up repository. Folders moved away stand for the sandbox.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::Order.test_the_own_entry_goes_before_jj_forgets",
+      "strategy": "deterministic test",
+      "claim": "Git takes the own entry away before jj forgets the workspace.",
+      "control": "If Git refuses, jj isn't asked and the folder stays.",
+      "reason": "With stand-ins, so it runs with every change.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    }
+  ]
+}

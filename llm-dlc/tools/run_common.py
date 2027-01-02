@@ -19,9 +19,11 @@ import fcntl
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
+import weakref
 from datetime import datetime
 from pathlib import Path
 
@@ -217,6 +219,49 @@ def workspaces(root: Path) -> dict[str, Path | None]:
         r = jj(root, "workspace", "root", "--name", m[1], snapshot=False)
         out[m[1]] = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
     return out
+
+
+class SameFolder:
+    """Whether a path still leads to the folder that was there at the start. It is kept open meanwhile: a deleted folder's number can
+    be given to the next one at once, but not while somebody has it open."""
+    def __init__(self, folder: Path):
+        self.folder, self._open = folder, os.open(folder, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW)
+        weakref.finalize(self, os.close, self._open)
+
+    def __bool__(self) -> bool:
+        return os.path.lexists(self.folder) and os.path.samestat(os.fstat(self._open), self.folder.lstat())
+
+
+def take_back(root: Path, name: str, made: SameFolder) -> None:
+    """Delete the workspace NAME that the caller has made, and have jj forget it. MADE is its folder, taken right after that.
+
+    While the folder has its link to Git, `jj workspace forget` also removes the Git entry of every workspace whose folder it can't see.
+    In a sandbox that can be all the others. So Git first takes away this one entry, with the folder. It refuses a locked workspace,
+    and the lasting ones are locked. If the link is still there afterwards, jj isn't asked.
+
+    The files go first and the name last. Once the name is free, somebody can make a new workspace in the same place. Whatever is not
+    the folder from before, or can't be deleted, stays where it is and is named."""
+    folder, known = made.folder, jj(root, "workspace", "root", "--name", name, snapshot=False)
+    if known.returncode or not known.stdout.strip() or Path(known.stdout.strip()).resolve() != folder.resolve():
+        raise Problem(f"{folder} is not the folder of the workspace {name}, so both stay as they are")
+    if (folder / ".jj/repo").is_dir() or (folder / ".git").is_dir():
+        raise Problem(f"{folder} holds the repository itself, so it stays as it is")
+    if not made:
+        raise Problem(f"{folder} is no longer the folder that was made for the workspace {name}, so both stay as they are")
+    why = ""
+    if not (folder / ".git").is_file():
+        try:
+            shutil.rmtree(folder)
+        except OSError as exc:
+            why = str(exc)
+    else:
+        gone = subprocess.run(["git", "worktree", "remove", "--force", str(folder)], cwd=root, capture_output=True, text=True)
+        why = gone.stderr.strip()[-300:] if gone.returncode else ""
+    if why or os.path.lexists(folder):
+        raise Problem(f"the temporary workspace {name} is left over in {folder} and stays on jj's list: {why or 'the folder is still there'}")
+    forgotten = jj(root, "workspace", "forget", name, snapshot=False)
+    if forgotten.returncode:
+        raise Problem(f"jj did not forget the workspace {name}: {forgotten.stderr.strip()[-300:]}")
 
 
 def loops_in(root: Path) -> list[int]:
