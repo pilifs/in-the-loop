@@ -383,7 +383,7 @@ unknown. A positive count is then a minimum. Without a visible match the count i
 an `unreadable` scope or `noClient` (no check).
 
 Only a person switches the limit on or off.
-The part that runs at the start of a script is [python_limit_start.py](services/python_limit_start.py), installed as a copy.
+The part that runs at the start of a script is [python_limit_start.py](../build/orchestration/clients/python_limit_start.py), installed as a copy.
 Try a change to it with `python3 -B -m factory.services.rehearse_python_limit`, which uses stand-ins and a home folder of its own.
 An agent with the limit can measure its own scripts, and nobody else's: `python3 -m factory.services.python_limit_measure MINUTES`.
 
