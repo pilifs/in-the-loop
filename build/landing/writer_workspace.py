@@ -379,16 +379,24 @@ def _resolution(authority, expected, incoming, *, updates=None):
             with landing.sync_lock(root):
                 jj(root, "workspace", "add", "--name", name, "--colocate", "--sparse-patterns", "empty",
                    "-r", expected, "-r", incoming, str(folder), snapshot=True)
-            (folder / RESOLUTION_MARKER).write_text(f"{expected} {incoming}\n")
         elif Path(existing.stdout.strip()) != folder or folder.is_symlink():
             raise WriterError(f"unexpected location for resolution workspace {name}")
 
+        try:
+            run_common.lock_workspace(root, folder, f"Retain the merge resolution of {incoming}")
+        except run_common.Problem as exc:
+            result["unlocked"] = str(exc)  # the merge can be settled all the same, and the next request tries again
         parents = run_common.working_parents(folder)
+        marker = folder / RESOLUTION_MARKER
+        # A request can stop right after the add. Nobody has worked there while no file is checked out.
+        if creating or (len(parents) == 2 and parents[1] == incoming and not marker.is_symlink()
+                        and not (marker.is_file() and marker.stat().st_size) and not jj(folder, "sparse", "list")):
+            marker.write_text(" ".join([expected, incoming] if creating else parents) + "\n")
         if len(parents) == 1:
             result.update(state="needs-admission", candidate=parents[0])
             parents = authority.call("show", "-s", "--format=%P", parents[0]).decode().split()
         if (len(parents) != 2 or parents[1] != incoming or not authority.ancestor(parents[0], authority.ref(LINE))
-                or parents != (folder / RESOLUTION_MARKER).read_text().split()):
+                or parents != marker.read_text().split()):
             raise WriterError(f"resolution workspace {name} no longer has the pinned parents")
         result["before"] = parents[0]
         result["landFromIntegration"] = f"python3 llm-dlc/tools/sync.py writer land-candidate {name} --prepare-on-conflict"
@@ -419,7 +427,8 @@ def _unsettled(prepared):
     """Where the watcher settles a conflict of a run's own landing. The run's own head stays as it was reviewed."""
     return WriterError(f"needs-resolution: {', '.join(prepared['conflicts']) or 'the merge is not committed'}. Settle it in "
                        f"{prepared['folder']} and commit the whole merge there (llm-dlc/operating-notes.md#managed-runs), "
-                       "then repeat this landing", reason="conflict")
+                       "then repeat this landing" + (f". Git can lose this workspace: {prepared['unlocked']}" if "unlocked" in prepared else ""),
+                       reason="conflict")
 
 
 def _settled(authority, line, incoming):
@@ -479,7 +488,10 @@ def _selected_integration(authority, name, folder, before, incoming, candidate):
 
 
 def _retire_resolution(authority, name, folder, incoming, receipt):
-    """Release a clean writer checkout. Keep its registration, ignored files and receipt for replay."""
+    """Release a clean writer checkout. Keep its registration, ignored files, lock and receipt for replay.
+
+    To remove it for good, bring its files back with `jj sparse reset`, or Git takes them for deleted. Then unlock the Git worktree,
+    remove it without force and have jj forget the name."""
     if receipt["state"] not in ("accepted", "satisfied") or not _resolution_workspace(authority, name, folder):
         return receipt
     try:

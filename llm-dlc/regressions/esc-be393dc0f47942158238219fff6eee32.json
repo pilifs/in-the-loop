@@ -1,0 +1,56 @@
+{
+  "id": "esc-be393dc0f47942158238219fff6eee32",
+  "date": "2027-01-02",
+  "head": "2c43aac43cd808031353b79c4669bda787001cd3",
+  "firstFailure": "2c43aac43cd808031353b79c4669bda787001cd3",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Writer merge resolutions",
+  "paths": [
+    "build/landing/writer_workspace.py"
+  ],
+  "evidence": "llm-dlc/tools/test_writer_merges.py",
+  "symptom": "Git could drop the entry of a merge resolution while its folder was out of sight. And an opening that stopped before its marker could never be resumed.",
+  "expected": "A resolution workspace keeps its Git entry until it is released, and the next request finishes an interrupted opening.",
+  "invariant": "Whoever makes a lasting workspace locks it, and every step of its opening can be repeated.",
+  "cause": "The lock came in for runs and campaigns only. The marker was written only by the request that added the workspace.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests interrupted the checkout, but not the moment between the add and the marker.",
+  "lesson": "For each lasting workspace, stop its opening after every single step and ask again.",
+  "gap": "The automatic repair still hands a workspace without its marker to a person.",
+  "next": "Settle such a case with land-candidate and --prepare-on-conflict.",
+  "settledBy": "Both guards pass on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_writer_merges.py",
+    "failure": "Without the lock a prune removes the entry. Without the resumed opening the next request stops at the missing marker.",
+    "fixed": "The entry stays, and the next request writes the marker and shows the conflict."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_merges.py::Merges.test_a_resolution_workspace_outlives_a_prune_and_can_be_released_step_by_step",
+      "strategy": "deterministic test",
+      "claim": "The entry survives a prune with the folder out of sight, and the workspace can be removed without force afterwards.",
+      "control": "Without the lock the entry is gone after the prune.",
+      "reason": "It uses the real Git and jj, because they keep the entry.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_writer_merges.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_writer_merges.py::Merges.test_an_opening_that_stopped_before_its_marker_is_finished_by_the_next_request",
+      "strategy": "deterministic test",
+      "claim": "A request after the interruption finishes the opening, also when the lock fails, and a marker lost later still stops it.",
+      "control": "Without the change the next request stops with a missing file.",
+      "reason": "It uses the real jj, because the workspace has to be there in part.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_writer_merges.py"
+      }
+    }
+  ]
+}

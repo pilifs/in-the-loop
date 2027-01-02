@@ -507,6 +507,69 @@ class Merges(unittest.TestCase):
         self.assertEqual(land()["receipt"], landed["receipt"])
         self.check_integrations(f, (head, [merge, final], False, line))
 
+    def overlap(self):
+        """A writer whose line and one producer changed the same line of a file."""
+        f, page = self.set_writer(), "lib/a.txt"
+        line = f.commit("First", {page: "first\n"})
+        f.jj("new", f.base)
+        incoming = f.commit("Second", {page: "second\n"})
+        f.jj("new", line)
+        f.send("line", line)
+        return f, page, line, incoming, lambda *args, **kw: f.cli("land-candidate", incoming, "--prepare-on-conflict", *args, **kw)
+
+    def worktree(self, f, folder):
+        """What Git says about the entry of FOLDER, or None."""
+        said = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=f.root, check=True, capture_output=True, text=True).stdout
+        return next((row for row in said.split("\n\n") if row.startswith(f"worktree {folder}\n")), None)
+
+    # guards: esc-be393dc0f47942158238219fff6eee32
+    @cost("tool")
+    def test_a_resolution_workspace_outlives_a_prune_and_can_be_released_step_by_step(self):
+        f, page, line, incoming, ask = self.overlap()
+        result = ask(status=1)
+        folder, name = Path(result["folder"]), result["workspace"]
+        self.assertNotIn("unlocked", result)
+        self.assertIn(f"locked Retain the merge resolution of {incoming}", self.worktree(f, folder))
+        away = folder.with_name("away")
+        folder.rename(away)    # as in a sandbox that doesn't show it
+        subprocess.run(["git", "worktree", "prune", "--expire", "now"], cwd=f.root, check=True)
+        away.rename(folder)
+        self.assertIn("locked", self.worktree(f, folder))
+        (folder / page).write_text("both\n")
+        writer_workspace.jj(folder, "commit", "-m", "Keep both", snapshot=True)
+        merge, = run_common.working_parents(folder)
+        landed = f.cli("land-candidate", name, "--prepare-on-conflict")
+        self.assertEqual((landed["after"], landed["resolutionWorkspace"]), (merge, "retired"))
+        writer_workspace.jj(folder, "sparse", "reset", snapshot=True)    # without its files Git sees deletions and refuses
+        for step in (["unlock"], ["remove"]):
+            subprocess.run(["git", "worktree", *step, str(folder)], cwd=f.root, check=True, capture_output=True)
+        f.jj("workspace", "forget", name)
+        self.assertEqual((folder.exists(), self.worktree(f, folder), name in run_common.workspaces(f.root)), (False, None, False))
+
+    # guards: esc-be393dc0f47942158238219fff6eee32 esc-bdf329f18f8e44658eda1d0c8e2aec80
+    @cost("tool")
+    def test_an_opening_that_stopped_before_its_marker_is_finished_by_the_next_request(self):
+        f, page, line, incoming, ask = self.overlap()
+        with mock.patch.object(run_common, "lock_workspace", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            ask()
+        folder = run_common.workspaces(f.root)[writer_workspace.RESOLUTION_PREFIX + incoming]
+        marker = folder / writer_workspace.RESOLUTION_MARKER
+        self.assertFalse(marker.exists() or (folder / page).exists())
+        # A lock that fails is named and doesn't hold up the merge.
+        with mock.patch.object(run_common, "lock_workspace", side_effect=run_common.Problem("made up")):
+            result = ask(status=1)
+        self.assertEqual((result["state"], result["unlocked"], list(result["conflicts"])), ("needs-resolution", "made up", [page]))
+        # The landing of a run says it as well.
+        self.assertTrue(str(writer_workspace._unsettled(result)).endswith("repeat this landing. Git can lose this workspace: made up"))
+        self.assertEqual(marker.read_text().split(), [line, incoming])
+        self.assertIn("<<<<<<<", (folder / page).read_text())
+        self.assertNotIn("unlocked", ask(status=1))
+        self.assertIn("locked", self.worktree(f, folder))
+        # A marker that is lost later stays a stop, because somebody can have worked there.
+        marker.unlink()
+        with self.assertRaises(FileNotFoundError):
+            writer_workspace._resolution(f.authority, line, incoming)
+
     @cost("tool")
     def test_new_overlap_preserves_the_first_resolution_and_requires_fresh_judgment(self):
         f = self.set_writer()
