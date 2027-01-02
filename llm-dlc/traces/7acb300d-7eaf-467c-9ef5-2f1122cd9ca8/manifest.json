@@ -13,26 +13,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-02T02:13:09Z",
-  "duration_seconds": 496957,
+  "ended": "2027-01-02T02:14:37Z",
+  "duration_seconds": 497045,
   "stats": {
     "turns": 6,
-    "api_calls": 1916,
-    "tool_calls": 2903,
-    "tool_errors": 382,
+    "api_calls": 1921,
+    "tool_calls": 2908,
+    "tool_errors": 384,
     "compactions": 15,
     "peak_context_tokens": 512213,
     "usage": {
-      "input_tokens": 14966370,
-      "output_tokens": 2752711,
-      "cache_read_input_tokens": 513793733,
+      "input_tokens": 14979497,
+      "output_tokens": 2756210,
+      "cache_read_input_tokens": 515723738,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1284,
+    "Bash": 1288,
     "Read": 1022,
-    "Edit": 278,
+    "Edit": 279,
     "Write": 116,
     "update_steps": 109,
     "manage_task": 93,
@@ -400,24 +400,24 @@
     {
       "index": 15,
       "started": "2027-01-02T01:44:01Z",
-      "ended": "2027-01-02T02:13:09Z",
+      "ended": "2027-01-02T02:14:37Z",
       "turns": 0,
-      "api_calls": 94,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 701610,
-        "output_tokens": 111537,
-        "cache_read_input_tokens": 24058955,
+        "input_tokens": 714737,
+        "output_tokens": 115036,
+        "cache_read_input_tokens": 25988960,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 384646
+      "peak_context_tokens": 390997
     }
   ],
   "log": {
-    "sha256": "82838e3ce015b8fa8997f502a48f4320d28e6eddda86a66aafd86a3597a9ec44",
-    "bytes": 21032012,
-    "lines": 5160,
+    "sha256": "a5aeb8b631d14ed13819e6f49db0c8d733a1921e49e8e6decc6deed3a6ba4e6c",
+    "bytes": 21052564,
+    "lines": 5172,
     "gzip_bytes": null,
-    "cutId": "e1e71a6cbe2d0a79a517c53d5d776e3e99565554dc1766a3a5f1478503dfef82",
+    "cutId": "dfa8886694ee6a232e88abe6223e2dc0524a765a05d31b4ed2e765130c1f507f",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -702,6 +702,14 @@
       "summary": "Fix direct launch sibling imports in build/checks/replay.py and checks",
       "body": "Fix post-handoff escape esc-caeba48f324248208620d6b04485a0dc found in lc-2-q347 review at 68049737894dd1cc51d82c9cbd051a43ecfdae46. Qualify internal sibling check imports (test_costs, experiment, replay, default_run) across build/checks/ so popping build/checks from sys.path per H1.2 leaves direct launch working for replay.py review/break/save and all other build/checks scripts without build/checks on sys.path. Gate checkout-root sys.path insertion on demand outside --code in build/checks/replay.py (and on __main__ in case_selection, default_run, quick_tests, test_costs) so --code stays isolated to the requested revision. Record esc-caeba48f324248208620d6b04485a0dc, add unit guard test in build/checks/test_replay.py, and update lib/tests/costs.json via estimate --reuse. Verified differential failure on 68049737894d vs pass here, direct python3 -I -B build/checks/replay.py run --code and review, replay.py run (295/295), factory lint (Ruff 35/35, Clippy 1/1), factory.borders, doc_links, retired.py, test_costs.py lint, and guard_links.validate.",
       "log_sha256": "82838e3ce015b8fa8997f502a48f4320d28e6eddda86a66aafd86a3597a9ec44"
+    },
+    {
+      "change_id": "ptvwrunuoxlytluptzzvwxmtwulwkwrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record fix revision for esc-caeba48f324248208620d6b04485a0dc",
+      "body": "Record fix commit 6cd93f5107a9fb2d4cbf4562d65b289a902e6efa in llm-dlc/regressions/esc-caeba48f324248208620d6b04485a0dc.json so the new escape record has zero outstanding needs.",
+      "log_sha256": "a5aeb8b631d14ed13819e6f49db0c8d733a1921e49e8e6decc6deed3a6ba4e6c"
     }
   ],
   "logs": {
@@ -1008,6 +1016,15 @@
       "lines": 5160,
       "gzip_bytes": null,
       "cutId": "e1e71a6cbe2d0a79a517c53d5d776e3e99565554dc1766a3a5f1478503dfef82",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "a5aeb8b631d14ed13819e6f49db0c8d733a1921e49e8e6decc6deed3a6ba4e6c": {
+      "url": null,
+      "bytes": 21052564,
+      "lines": 5172,
+      "gzip_bytes": null,
+      "cutId": "dfa8886694ee6a232e88abe6223e2dc0524a765a05d31b4ed2e765130c1f507f",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
