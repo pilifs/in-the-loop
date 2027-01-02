@@ -10,7 +10,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 
 | Script | Owner | Committed jobs that run it | Tests | Other callers |
 |---|---|---|---|---|
-| `capture.py` | the pipeline | none | `test_moved_checks.py`, `test_service_places.py`, `test_started_units.py` | `build/jobs/job_copies_until_itl.py`; `build/jobs/pipeline.py`; `build/jobs/script_inventory.py`; 7 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `capture.py` | the pipeline | none | `test_moved_checks.py`, `test_service_places.py`, `test_started_units.py` | `build/jobs/job_copies_until_itl.py`; `build/jobs/pipeline.py`; `build/jobs/script_inventory.py`; 8 page(s), such as `factory/actions.md`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `layout.py` | the pipeline | none | `test_moved_checks.py`, `test_replay.py`, `test_base.py` | `build/checks/cost_inventory.py`; `build/checks/run_evidence.py`; `build/jobs/pipeline.py`; 11 page(s), such as `build/observability/README.md`; 5 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 
 ## Compatibility entry point (1)
@@ -44,7 +44,7 @@ A brief, a results page or a finding that names a script is a *record*: it shows
 | `storage/test_cleanup_impact.py` | storage | none | none | 2 page(s), such as `itl/changes/2026/12/proof-cleanup-impact-32f56b3c924b8701.md` |
 | `storage/test_export_trial.py` | storage | none | none | 2 page(s), such as `itl/changes/2026/12/proof-export-timing-3e202ce3ef8e4157.md` |
 | `storage/test_shared_export_trial.py` | storage | none | none | 3 page(s), such as `itl/changes/2026/12/shared-export-trial-af95a0d4ccbe9d62.md` |
-| `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 5 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
+| `test_capture.py` | the pipeline | none | `test_attempts.py`, `test_brief_queue.py`, `test_pipeline.py` | 6 page(s), such as `jobs/README.md`; 2 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `test_layout.py` | the pipeline | none | `test_moved_checks.py` | 4 page(s), such as `lib/tests/costs.json` |
 | `test_merged_pr_qualification.py` | the pipeline | none | `test_script_inventory.py` | `build/jobs/script_inventory.py`; 3 page(s), such as `lib/tests/costs.json`; 3 run record(s), such as `llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md` |
 | `test_pipeline.py` | the pipeline | 2, the last `20261203-080659-vf-097-items-1-and-2-replayed-the-free-d` (passed) | `test_test_costs.py`, `test_dark_jobs.py`, `test_layout.py` | `build/jobs/pipeline.py`; `core/engine/timeout_oracle.py`; `factory/services/rehearse_workloads.py`; 23 page(s), such as `factory/README.md`; 12 run record(s), such as `llm-dlc/loops/build-orchestration.md` |
