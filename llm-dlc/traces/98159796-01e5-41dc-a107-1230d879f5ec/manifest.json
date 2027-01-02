@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:33:56.842Z",
-  "duration_seconds": 982453,
+  "ended": "2027-01-02T05:42:26.695Z",
+  "duration_seconds": 982963,
   "stats": {
     "turns": 189,
-    "api_calls": 5627,
-    "tool_calls": 8189,
+    "api_calls": 5650,
+    "tool_calls": 8220,
     "tool_errors": 99,
-    "compactions": 68,
+    "compactions": 69,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11924,
-      "output_tokens": 11359330,
-      "cache_read_input_tokens": 1926129679,
-      "cache_creation_input_tokens": 35794796
+      "input_tokens": 11972,
+      "output_tokens": 11393046,
+      "cache_read_input_tokens": 1930516941,
+      "cache_creation_input_tokens": 36025810
     }
   },
   "tools": {
-    "Bash": 7889,
-    "SendMessage": 101,
+    "Bash": 7915,
+    "SendMessage": 105,
     "Write": 53,
-    "ToolSearch": 41,
+    "ToolSearch": 42,
     "Read": 35,
     "TaskStop": 28,
     "Agent": 21,
@@ -1048,7 +1048,7 @@
     {
       "index": 68,
       "started": "2027-01-02T04:14:52.653Z",
-      "ended": "2027-01-02T05:33:56.842Z",
+      "ended": "2027-01-02T05:34:48.831Z",
       "turns": 5,
       "api_calls": 117,
       "usage": {
@@ -1058,14 +1058,28 @@
         "cache_creation_input_tokens": 543591
       },
       "peak_context_tokens": 565738
+    },
+    {
+      "index": 69,
+      "started": "2027-01-02T05:34:49.949Z",
+      "ended": "2027-01-02T05:42:26.695Z",
+      "turns": 0,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 33716,
+        "cache_read_input_tokens": 4387262,
+        "cache_creation_input_tokens": 231014
+      },
+      "peak_context_tokens": 252565
     }
   ],
   "log": {
-    "sha256": "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6",
-    "bytes": 76109793,
-    "lines": 64180,
+    "sha256": "812c8dc51e98130e9aeeda42d7c3455623dca35ef9a727cad951d50945651864",
+    "bytes": 76417153,
+    "lines": 64456,
     "gzip_bytes": null,
-    "cutId": "2b04a3087daeba250b6890a1aa0ad90c2f1ba98cead8700b351a9570e55351d4",
+    "cutId": "13e021f82e263f2c63a7d87997aa8795c2f262df8b865e672facbc4a1cf887b8",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4312,6 +4326,22 @@
       "summary": "Give the recovery test's fresh process a clean start",
       "body": "A line break inside a string was resolved before the program reached the process, so it would have stopped with a SyntaxError. The program is a raw string now, and a quick test compiles the value that the process gets. Review found it before the slow test had run.\n\nThe process also no longer inherits Git's own variables. With GIT_DIR set, its Git commands went to that repository instead of the restored one. The watcher found that with a made-up decoy.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6"
+    },
+    {
+      "change_id": "kuzqxyxykmmumqpzrovssvrmzrkwpusx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the writer tests' base away from an inherited GIT_DIR",
+      "body": "Git started inside a hook or an alias gets GIT_DIR, and so does everything that it starts. The shared base of the checkpoint, promotion and writer tests passed it on, so it added its remote to that repository. The base now drops every inherited GIT_ variable while a test runs.\n\nA test builds the base and commits in it while GIT_DIR names a made-up repository, which has to stay byte for byte the same. Without the repair it fails.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c963cca9f50e71d11d3aa0e43c87660f30f2220a8396487780c18f4e0d7fb8e0"
+    },
+    {
+      "change_id": "pputrkntzsvvwnssryvkouvyqznozmtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the decoy test safe with GIT_DIR set from outside",
+      "body": "The test made its decoy with the inherited variables. With GIT_DIR already set, that git init rewrote the settings of the repository named there, made no decoy, and the test compared two empty lists and passed. Review found it.\n\nThe decoy is now made without these variables, and its configuration has to exist before anything is compared. Tried by hand with GIT_DIR, GIT_WORK_TREE and GIT_COMMON_DIR on a made-up repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "812c8dc51e98130e9aeeda42d7c3455623dca35ef9a727cad951d50945651864"
     }
   ],
   "logs": {
@@ -7012,6 +7042,24 @@
       "lines": 64180,
       "gzip_bytes": null,
       "cutId": "2b04a3087daeba250b6890a1aa0ad90c2f1ba98cead8700b351a9570e55351d4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c963cca9f50e71d11d3aa0e43c87660f30f2220a8396487780c18f4e0d7fb8e0": {
+      "url": null,
+      "bytes": 76228669,
+      "lines": 64330,
+      "gzip_bytes": null,
+      "cutId": "a9ead58125b582084f0be59055a6abbc67663b9b819535fe28b77306da891c47",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "812c8dc51e98130e9aeeda42d7c3455623dca35ef9a727cad951d50945651864": {
+      "url": null,
+      "bytes": 76417153,
+      "lines": 64456,
+      "gzip_bytes": null,
+      "cutId": "13e021f82e263f2c63a7d87997aa8795c2f262df8b865e672facbc4a1cf887b8",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

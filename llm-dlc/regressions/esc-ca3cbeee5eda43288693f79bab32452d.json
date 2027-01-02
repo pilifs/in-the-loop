@@ -1,0 +1,45 @@
+{
+  "id": "esc-ca3cbeee5eda43288693f79bab32452d",
+  "date": "2027-01-02",
+  "head": "d09538e67881a2e77dfa2a507a471667cd23e631",
+  "firstFailure": "d09538e67881a2e77dfa2a507a471667cd23e631",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Shared base of the writer tests",
+  "paths": [
+    "llm-dlc/tools/test_checkpoint.py"
+  ],
+  "evidence": "llm-dlc/tools/test_checkpoint.py",
+  "symptom": "With GIT_DIR set, the base of the checkpoint, promotion and writer tests added its remote to the repository that GIT_DIR names.",
+  "expected": "The tests work only in the repositories that they make in their temporary folder.",
+  "invariant": "A test that starts Git in its own folder takes no variable along that leads Git to another repository.",
+  "cause": "The base laid its own settings over the inherited environment and left GIT_DIR and its like in it.",
+  "miss": "missing scenario",
+  "whyMissed": "Every run so far started without GIT_DIR. The watcher set it to a made-up repository on purpose.",
+  "lesson": "Try a fixture that starts Git once with GIT_DIR set to a made-up repository.",
+  "gap": "Other test files that start Git or jj on their own still take the variables along.",
+  "next": "Clear these variables in the test runner.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_checkpoint.py",
+    "failure": "The configuration of the made-up repository is changed, and the base stops at its push.",
+    "fixed": "The base is built, a commit is made, and the made-up repository is byte for byte as before."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_checkpoint.py::InheritedGit.test_a_repository_named_by_git_dir_stays_untouched",
+      "strategy": "deterministic test",
+      "claim": "Building the base and committing in it leaves the repository of GIT_DIR alone.",
+      "control": "With the inherited variables the base changes that repository's configuration.",
+      "reason": "It uses the real Git and jj, because they decide what the variable means.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_checkpoint.py"
+      }
+    }
+  ]
+}
