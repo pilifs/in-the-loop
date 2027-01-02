@@ -12,6 +12,7 @@ from factory.landing import change_log, commit_origin
 from factory.landing.commit_writer import Authority, LINE, WriterError, key
 from factory.base.places import scratch
 from factory.landing.writer_workspace import abandon_candidate, jj, private_phase, refresh
+import run_common
 
 
 def selected(paths, only):
@@ -72,6 +73,7 @@ def preparation(root, parents, *, full=False, sparse=(), abandon=False):
                 str(folder),
                 snapshot=True,
             )
+            made = run_common.SameFolder(folder)
         failed = False
         try:
             if sparse:
@@ -85,7 +87,12 @@ def preparation(root, parents, *, full=False, sparse=(), abandon=False):
             if abandon or failed:
                 with contextlib.suppress(WriterError):
                     scratch_cid = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=False)
-            jj(root, "workspace", "forget", name, snapshot=False)
+            try:
+                run_common.take_back(root, name, made)
+            except run_common.Problem as exc:
+                if not failed:
+                    raise WriterError(str(exc)) from None
+                print(f"warning: {exc}", file=sys.stderr)    # the first fault is the one to raise
             if (abandon or failed) and scratch_cid:
                 abandon_candidate(root, scratch_cid, failed=failed)
 

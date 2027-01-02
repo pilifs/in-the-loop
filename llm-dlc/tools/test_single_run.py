@@ -2146,6 +2146,8 @@ class BriefNamed(unittest.TestCase):
                 if args[:2] == ("workspace", "add"):
                     Path(args[-1]).mkdir(parents=True, exist_ok=True)
                     return subprocess.CompletedProcess(args, 0, "", "")
+                if args[:2] == ("workspace", "root"):
+                    return subprocess.CompletedProcess(args, 0, f"{base / 'repo-early-setup-deadbeef'}\n", "")
                 if args[:2] == ("workspace", "forget"):
                     return subprocess.CompletedProcess(args, 0, "", "")
                 if args[:2] == ("log", "--no-graph"):
