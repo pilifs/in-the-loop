@@ -1806,8 +1806,14 @@ python3 factory test failures ORIGINAL LATER
 ```
 
 The report follows first-attempt failures and errors, including those that passed on retry.
-It matches the target path and full case name together. `target left out` means the later selection
-omitted the file. `case absent` means a completed attempt omitted the method. Neither explains why.
+Both `test failures` and `test added` match tests by file path and full case name.
+Across a recorded folder move they also match the old path to the new one. If the module
+name changed, the class and method together must identify just one case in each file.
+If either run includes both paths, the files stay separate. A match uses the first run's
+path and case name in the report.
+
+`target left out` means the later selection omitted the file. `case absent` means a completed
+attempt omitted the method. Neither explains why.
 Read each numbered attempt with its recorded tier. `retry-only` means the second run passed that
 case only on retry. Compare verified tree IDs and profiles before interpreting a name on changed
 inputs. Even identical names and trees cannot establish equivalent conditions, a cause or a repair.
@@ -1825,7 +1831,7 @@ the first didn't, use the wider comparison. It reads every Python attempt of bot
 python3 factory test added FIRST SECOND
 ```
 
-A test counts once per run, by its file and full name, if an attempt gave it another result than a skip. The answer starts with
+A test counts once per run if any attempt gave a result other than a skip. The answer starts with
 the second run's failures that the first doesn't have, also those that passed on retry. Each says whether only the second run exercised
 the test, whether it passed in the first, or that the first record can't tell. Then come the gaps. Where a run or its record
 of a file is missing, unfinished or contradictory, a test of the other run stays `open` and is never called its own.

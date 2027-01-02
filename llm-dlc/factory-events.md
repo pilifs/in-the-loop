@@ -12,7 +12,7 @@ mkdir -p "$TMPDIR"
 lab=$(mktemp -d)
 cargo build --locked --manifest-path core/engine/Cargo.toml -p itl
 itl="$PWD/core/engine/target/debug/itl"
-python3 -I llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
+python3 llm-dlc/tools/event_demo.py --itl "$itl" --keep "$lab/run"
 copy=$(find "$lab/run/copy" -mindepth 1 -maxdepth 1 -type d)
 "$itl" sessions --offline "$copy"
 "$itl" show --offline "$copy"
@@ -463,7 +463,7 @@ The demo uses `agent_client.py run --client codex` by default. To try Antigravit
 CLI (agy), use a fresh folder. Both options run the normal adapter with a local stand-in.
 
 ```sh
-python3 -I llm-dlc/tools/event_demo.py --client agy --itl "$itl" --keep "$lab/agy"
+python3 llm-dlc/tools/event_demo.py --client agy --itl "$itl" --keep "$lab/agy"
 agy_copy=$(find "$lab/agy/copy" -mindepth 1 -maxdepth 1 -type d)
 "$itl" show --tools --offline "$agy_copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$agy_copy"
@@ -527,7 +527,7 @@ leave just the last batch that reached disk.
 To follow a Claude Code turn with a stand-in, run
 
 ```sh
-python3 -I llm-dlc/tools/event_demo.py --client claude --itl "$itl" --keep "$lab/claude"
+python3 llm-dlc/tools/event_demo.py --client claude --itl "$itl" --keep "$lab/claude"
 claude_copy=$(find "$lab/claude/copy" -mindepth 1 -maxdepth 1 -type d)
 "$itl" show --tools --offline "$claude_copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$claude_copy"

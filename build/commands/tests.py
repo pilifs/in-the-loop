@@ -56,8 +56,13 @@ def _two_runs(data, before, after, changed):
 def failures(original: "ORIGINAL", later: "LATER"):
     """Follow each first-attempt Python failure or error into a second saved run.
 
-    Give two distinct run IDs, earlier first. Compares exact targets, cases and recorded
-    profiles. --full shows every attempt and gap, --json the structured comparison.
+    Give two distinct run IDs, earlier first. Tests match by file and full name.
+    Across a recorded folder move, the module name can change if the class and
+    method identify one case in each file. If either run includes both paths,
+    the files stay separate.
+
+    The report compares recorded profiles. Use --full for every attempt and gap
+    or --json for the structured comparison.
     Exit 1 flags incomplete or contradictory evidence or uncertain order. Exit 0 can
     include failed or absent tests. This starts nothing and clears no investigation."""
     try:
@@ -87,11 +92,18 @@ def failures(original: "ORIGINAL", later: "LATER"):
 def added(first: "FIRST", second: "SECOND"):
     """Compare the Python tests that two saved runs exercised, also if everything passed.
 
-    Give two distinct run IDs, earlier first. A test counts once per run, by its file and full name, if an attempt gave
-    it another result than a skip. The answer starts with the second run's new failures, also those that passed on retry,
-    and with gaps. Where one record is missing, incomplete or contradictory, a test of the other run is open and never
-    called its own, and its failure is only maybe new. --full adds the tests of both runs and the skipped ones. It reads every Python attempt of both runs, so use test failures to follow known failures. Exit 1 flags
-    gaps or an uncertain order, not a failure. This starts nothing and can't tell whether a review was worth it."""
+    Give two distinct run IDs, earlier first. A test counts once per run if any attempt
+    gave a result other than a skip. Tests match by file and full name.
+    Across a recorded folder move, the module name can change if the class and
+    method identify one case in each file. If either run includes both paths,
+    the files stay separate.
+
+    The report lists new failures in the second run, including those that passed
+    on retry, then gaps. Missing, incomplete or contradictory evidence leaves the
+    other run's test open and its failure marked as possibly new. Use --full to see
+    tests exercised by both runs and skipped tests. This reads every Python attempt.
+    Use test failures to follow known failures. Exit 1 flags gaps or uncertain order.
+    This starts nothing and can't tell whether a review was worth it."""
     try:
         data = load("failed_again").added(first, second)
     except ValueError as error:

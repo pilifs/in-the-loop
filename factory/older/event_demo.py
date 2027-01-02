@@ -420,6 +420,31 @@ def check_export(history, folder, result, tip):
     return head, pending
 
 
+def check_admission(roster, admission, brief):
+    merge, = roster["rows"]
+    require(merge["briefs"] == [dict(name="local-recheck", revision=1, event=admission["id"])]
+            and merge["consumerDisposition"] == "shadow"
+            and brief["admission"]["discoveries"][0]["event"] == merge["event"],
+            "the brief and its shadow discovery no longer agree")
+
+
+def review_publisher(writer, tip, command, admit):
+    """Replace the site's jj submission service with local Git plumbing for one review."""
+    def publish(authority, services, submission, before, files, message, *, fence, manifest, because):
+        require(authority is writer and before == tip and submission == "review/" + command and not fence(None),
+                "unexpected review submission")
+        require(because == {tip}, "review did not follow the collected receipts")
+        for name, data in files.items():
+            path = Path(name)
+            require(path.resolve().is_relative_to(writer.root), "review path outside fixture")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        revision = commit(message, *files)
+        return admit(submission, revision, because=because, preparedManifest=manifest)
+
+    return publish
+
+
 def publish_review(history, folder, writer, base, case, result, local, submitted, job_commit):
     from factory.landing import commit_writer
     import project_evidence
@@ -431,13 +456,13 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     from unittest.mock import patch
     from viewer_export.ledger_reader import coalesce_ledger_events
 
-    def admit(label, tip, *, used=None, **extra):
+    def admit(label, tip, *, used=None, because=(), **extra):
         old = writer.ref(commit_writer.LINE)
         context = {"ITL_EVENT_CLI": history.executable}
         if used:
             context["ITL_EVENT_INPUT"] = used
         with patch.dict(os.environ, context):
-            request = writer.request(label, old, tip, producer="fixture")
+            request = writer.request(label, old, tip, producer="fixture", because=because)
         attempt, = [row for row in writer_events.submissions(history.read()) if row["attempt"] == request["attempt"]]
         require(attempt["request"] and attempt["result"] is None and attempt["inputs"] == ([used] if used else []),
                 "the submission was not observed independently of admission")
@@ -486,19 +511,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
     require(requested["state"] == "done", "review intake failed")
     command = requested["result"]["reviewCommand"]
 
-    # Only Git plumbing and the local fixture evaluator replace the site's
-    # jj submission service. Review preparation and acceptance are real.
-    def publish(authority, services, submission, before, files, message, *, fence, manifest):
-        require(authority is writer and before == tip and submission == "review/" + command and not fence(None),
-                "unexpected review submission")
-        for name, data in files.items():
-            path = Path(name)
-            require(path.resolve().is_relative_to(history.root), "review path outside fixture")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-        revision = commit(message, *files)
-        return admit(submission, revision, preparedManifest=manifest)
-
+    publish = review_publisher(writer, tip, command, admit)
     with patch.object(writer_reviews.writer_outputs, "publish", publish):
         completed, = writer_effects.work(writer, "review", lambda e: writer_reviews.apply(None, writer, e))
     require(completed["state"] == "done", "review preparation or acceptance failed")
@@ -605,11 +618,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
                 "--history", archive, "--itl", history.executable, "--at", pending_head)
     require(json.loads(plan)["revisions"] == intake_events.briefs(before), "offline intake decision changed")
     admission, = [r for r in selected if r["kind"] == "BriefAdmitted"]
-    merge, = roster["rows"]
-    require(merge["briefs"] == [dict(name="local-recheck", revision=1, event=admission["id"])]
-            and not merge["selections"]
-            and intake_events.briefs(replay)[0]["admission"]["discoveries"][0]["event"] == merge["event"],
-            "a declared input was lost or treated as a round selection")
+    check_admission(roster, admission, intake_events.briefs(replay)[0])
     turns, jobs = job_activity(replay)
     live_turns, live_jobs = job_activity(before)
     require(jobs == live_jobs and turns == live_turns, "offline job or client projection changed")
