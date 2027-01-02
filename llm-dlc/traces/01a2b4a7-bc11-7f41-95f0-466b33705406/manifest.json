@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2027-01-02T02:03:02.755Z",
-  "duration_seconds": 525951,
+  "ended": "2027-01-02T02:31:52.530Z",
+  "duration_seconds": 527681,
   "stats": {
     "turns": 20,
-    "api_calls": 1417,
-    "tool_calls": 2607,
-    "tool_errors": 45,
+    "api_calls": 1478,
+    "tool_calls": 2729,
+    "tool_errors": 50,
     "compactions": 2,
     "peak_context_tokens": 550054,
     "usage": {
-      "input_tokens": 1827122,
-      "output_tokens": 426717,
-      "cache_read_input_tokens": 422158610,
+      "input_tokens": 1866822,
+      "output_tokens": 441671,
+      "cache_read_input_tokens": 448638096,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1396,
-    "Bash": 1172,
+    "exec": 1457,
+    "Bash": 1233,
     "apply_patch": 39
   },
   "files_touched": [
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-27T23:12:17.554Z",
-      "ended": "2027-01-02T02:03:02.755Z",
+      "ended": "2027-01-02T02:31:52.530Z",
       "turns": 2,
-      "api_calls": 544,
+      "api_calls": 605,
       "usage": {
-        "input_tokens": 545520,
-        "output_tokens": 115749,
-        "cache_read_input_tokens": 136578428,
+        "input_tokens": 585220,
+        "output_tokens": 130703,
+        "cache_read_input_tokens": 163057914,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 415004
+      "peak_context_tokens": 454276
     }
   ],
   "log": {
-    "sha256": "99b10db1e66204ccbdcc4c72bce2b8b3ee6baaba921edfa7343dcba1eeb00c07",
-    "bytes": 13473884,
-    "lines": 10806,
+    "sha256": "66148d4f10f5ed8156789684f6d7ce542689a6fd1021f1883ebc485ca77562a0",
+    "bytes": 13893908,
+    "lines": 11280,
     "gzip_bytes": null,
-    "cutId": "18ee98f5dd8163d87a5e1173eee6a096649680d8b94cff2c7277b88816da2f01",
+    "cutId": "fff39daf1d8b93b6bb96e9b6d5627976c17e37a758970d13b1d37803149f09f1",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -359,6 +359,14 @@
       "summary": "Merge the landed discovery and helper moves into the session plan",
       "body": "Keep the reviewed session status updates alongside H2.16 and the newly ready H2.17 and H2.18 rows. Mark S1.3 done at its admitted revision 6ac5d7c5f669. The only guide changes from the line are in the two plans.\n\nChecked the two parents and the resolution. All 281 guides passed the link check. The quick-only merge preview refused two slower timing-history draws. Tests and replays are pending for the watcher.",
       "log_sha256": "99b10db1e66204ccbdcc4c72bce2b8b3ee6baaba921edfa7343dcba1eeb00c07"
+    },
+    {
+      "change_id": "mmvmpvsyvuzmnonrkzpvqwnqpysnmonm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Export the offline session readers and index through one package",
+      "body": "Expose the existing Core types and readers through itl_sessions, including selection, family and attempt comparisons, response accounting and both index refresh paths. Delay the comparison import to avoid cycles. Let the CLI export the modules together and check the same consumer against the source module and exported package.\n\nThree focused methods passed before the guide changes. Verified an isolated provider-free export, eight source import orders, offline build, Ruff, Clippy and guide links. The final series preview refused a slower parent-comparison draw. Tests, guards and replays on the exact integrated tree remain with the watcher.",
+      "log_sha256": "66148d4f10f5ed8156789684f6d7ce542689a6fd1021f1883ebc485ca77562a0"
     }
   ],
   "logs": {
@@ -629,6 +637,15 @@
       "lines": 10806,
       "gzip_bytes": null,
       "cutId": "18ee98f5dd8163d87a5e1173eee6a096649680d8b94cff2c7277b88816da2f01",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "66148d4f10f5ed8156789684f6d7ce542689a6fd1021f1883ebc485ca77562a0": {
+      "url": null,
+      "bytes": 13893908,
+      "lines": 11280,
+      "gzip_bytes": null,
+      "cutId": "fff39daf1d8b93b6bb96e9b6d5627976c17e37a758970d13b1d37803149f09f1",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }

@@ -5,6 +5,10 @@ This [Core trial](itl_session_index.py) reads a complete selection of invented, 
 question about a commit. Does the supplied maker evidence name exactly one current reading?
 It never observes a client, runs a callback or opens a live history.
 
+Import `Commit`, `family`, `pin`, `refresh` and `refresh_selection` from the
+[offline package](sessions.md#use-the-exported-names). The examples below use
+additional invented fixtures from the checkout. Trial scripts stay in the repository.
+
 ## Try one commit
 
 Run with `PYTHONPATH=core/engine/python` in the checkout. The second refresh withdraws the

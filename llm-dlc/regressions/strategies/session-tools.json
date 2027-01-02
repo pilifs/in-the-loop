@@ -8,6 +8,17 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Public imports compose discovery, two reading types, thread cuts, responses, explicit attempts and index updates outside a checkout.",
+      "tests": [
+        "core/engine/python/test_session_package.py::SessionPackage.test_exports_keep_the_existing_types_and_separate_the_two_readings",
+        "core/engine/python/test_session_package.py::SessionPackage.test_frozen_root_to_launcher_and_commit_without_private_imports",
+        "core/engine/python/test_session_package.py::SessionPackage.test_claude_helper_can_consult_an_explicit_offline_lookup"
+      ],
+      "reason": "Use the same invented consumer on the source module and in a fresh isolated Python interpreter against the actual package. Tool comparison replays cannot exercise the binary export.",
+      "alternative": "replay:session-tools:made-up/resume"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Only allowed roots supply stream handles. Hints cannot defeat exclusions or resolve uncertain ownership. A rewrite or a return after absence cannot reuse a generation.",
       "tests": [
         "core/engine/python/test_session_sources.py::Sources.test_two_worktrees_quiet_root_and_no_authority_from_hints",
