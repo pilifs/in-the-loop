@@ -130,8 +130,10 @@ assert importlib.import_module('build').ROOT == ROOT
 """
 BORDERS = """
 from factory import borders
-say = dict(wrong=sorted(borders.wrong(there)), known=sorted(borders.KNOWN), homeless=sorted(n for n, (area, _) in borders.modules(there).items() if area is None),
-           areas={n: area for n, (area, _) in borders.modules(there).items()})
+areas = {name: area for name, (area, _) in borders.modules(there).items()}
+listed = {name for names in borders.AREAS.values() for name in names.split()}
+say = dict(wrong=sorted(borders.wrong(there)), known=sorted(borders.KNOWN), homeless=sorted(n for n, area in areas.items() if area is None),
+           areas=areas, missing=sorted(listed - areas.keys()))
 """
 # ASKED gives every module, the ones that move and all that planning gets. What it uses elsewhere stays a dependency on the host.
 USES = """
@@ -355,7 +357,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         folder, _, place = folder.partition(":")
         if not any(old.rpartition("/")[0] == folder and new.rpartition("/")[0] == place for old, new in layout.PLANNED.items()):
             raise ValueError(f"no file of {folder} is planned for {place}")
-    if not place or folder.endswith(".py") or folder != "lib/tools" and not folder.startswith("factory/"):
+    if not place or folder.endswith(".py") or folder not in ("lib/tools", "llm-dlc/tools") and not folder.startswith("factory/"):
         raise ValueError(f"no whole-folder move of Python tools is planned for {folder}")
     with scratch("rehearse-move-") as tmp:
         before, after = Path(tmp) / "before", Path(tmp) / "after"
@@ -420,6 +422,8 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             "the old names load the moved modules": check(loaded, lambda said: [f"{name}: {ok}" for name, ok in said.items() if ok is not True]),
             "each module keeps its area": check(now, lambda said: said["homeless"] or [
                 f"{b}: {was['areas'].get(b)} is now {said['areas'].get(a)}" for a, b in back.items() if was["areas"].get(b) != said["areas"].get(a)]),
+            # A sparse export may omit unrelated modules. Flag entries that this move left without code.
+            "no old area entry lost its implementation": check(now, lambda said: sorted(was["areas"].keys() & set(said["missing"]))),
             "no new link breaks the order of the areas": check(now, lambda said: sorted(
                 {tuple(back.get(name, name) for name in link) for link in said["wrong"]} - known)),
             "the code before and after the move lists the same files": old if isinstance(old, str) else check(new, lambda said: [
@@ -480,7 +484,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
         said = {"folder": folder, "place": place, "rev": rev, "base": prior, "candidate": candidate,
                 "files": len(held), "names": len(names), "ok": all(v is True for v in checks.values()),
                 "checks": checks, "byHand": todo}
-        if place.startswith("build/") and folder.startswith("factory/"):
+        if place.startswith("build/") and (folder.startswith("factory/") or folder == "llm-dlc/tools"):
             places = {path: layout.planned(path) for path in held}
             borrowers = rehearse_readers.borrowed(before, tests_in(held))
             todo += [f"{path} (it names a moved test)" for path in borrowers if path not in places]
@@ -491,6 +495,12 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             for part in ("jobs", "llm-dlc/tools"):
                 (small / part).mkdir(parents=True)
             ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")
+            if folder == "llm-dlc/tools":
+                # Callers of copies.bring supply their own selection of flat tools.
+                for path in names:
+                    copies.place(after / path, small / path)
+                reverse = answered((after, after, NAMES, [(new, old) for old, new in loads]))
+                checks["the moved modules load first too"] = check(reverse, lambda said: [k for k, ok in said.items() if ok is not True])
             checks["a small test copy brings the moved code"] = [path for path in names.values() if not (small / path).is_file()] or (
                 rehearse_readers.programs(after, small, {path: new for old, new in names.items() for path in (old, new)}) or True)
             # A flat old name finds the checkout by itself. Nothing else put it on the path.

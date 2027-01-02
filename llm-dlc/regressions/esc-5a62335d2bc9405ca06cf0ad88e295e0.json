@@ -1,0 +1,41 @@
+{
+  "id": "esc-5a62335d2bc9405ca06cf0ad88e295e0",
+  "date": "2027-01-02",
+  "head": "4cafd6a4e3ede3613d59c690cc46b4b855eed18e",
+  "firstFailure": "4cafd6a4e3ede3613d59c690cc46b4b855eed18e",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "automated checks",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Area map",
+  "paths": [
+    "build/libs/area_map.py",
+    "factory/services/rehearse_move.py",
+    "factory/test_borders.py"
+  ],
+  "evidence": "factory/README.md#the-areas-behind-the-commands",
+  "symptom": "The early border check found eleven obsolete base names after the shared helpers moved. The old modules only forwarded to the implementations.",
+  "expected": "Every listed flat name identifies an implementation. The eleven helpers belong to base through their destination folder.",
+  "invariant": "The area map and the implementation list agree in both directions.",
+  "cause": "The move kept the flat base entries alongside the owner of build/libs.",
+  "miss": "weak assertion",
+  "whyMissed": "The rehearsal checked each discovered implementation for an area but did not check each listed name for an implementation. The quick-only preview refused the series before launch.",
+  "lesson": "Reconcile area declarations with discovered modules in both directions when rehearsing a move.",
+  "gap": "The integrated border guard has not been checked on the corrected revision.",
+  "next": "Check the guard on the integrated move.",
+  "settledBy": "Every listed module exists once, and all moved implementations have their original area.",
+  "guards": [
+    {
+      "selector": "factory/test_borders.py::Borders.test_every_module_has_one_area_and_every_listed_one_is_there",
+      "strategy": "deterministic test",
+      "claim": "The area map lists no absent implementation after a move.",
+      "control": "Every remaining production module has an owner and the pinned inventory agrees.",
+      "reason": "A source inventory detects obsolete entries even when every forwarding import succeeds.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#the-areas-behind-the-commands"
+      }
+    }
+  ]
+}

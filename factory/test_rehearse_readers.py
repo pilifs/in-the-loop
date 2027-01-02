@@ -43,6 +43,14 @@ class Forward(unittest.TestCase):
         both = "from factory.services import tool as old; from build.orchestration.pairs import tool as new; print(old is new, old.VALUE is new.VALUE)"
         self.assertEqual(self.run_python("-c", both), (0, "True True\n", ""))
 
+        # A flat tool can be the first import, with only the old folder on the search path.
+        flat = self.root / "llm-dlc/tools/tool.py"
+        flat.parent.mkdir(parents=True)
+        flat.write_text(readers.forward("llm-dlc/tools/tool.py", NEW, CODE))
+        self.assertEqual(self.run_python("-I", str(flat), "a", cwd="/"), (3, "started ['a']\n", ""))
+        imports = "import sys; sys.path.insert(0, sys.argv[1]); import tool; from build.orchestration.pairs import tool as new; print(tool is new)"
+        self.assertEqual(self.run_python("-I", "-c", imports, str(flat.parent), cwd="/"), (0, "True\n", ""))
+
     @cost("tool")
     def test_a_module_that_just_ends_runs_once(self):
         code = 'print("loaded as", __name__)\nif __name__ == "__main__":\n    print("started")\n'
