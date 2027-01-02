@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T02:29:43.617Z",
-  "duration_seconds": 844377,
+  "ended": "2027-01-02T03:04:03.999Z",
+  "duration_seconds": 846438,
   "stats": {
-    "turns": 179,
-    "api_calls": 3508,
-    "tool_calls": 4459,
+    "turns": 182,
+    "api_calls": 3536,
+    "tool_calls": 4486,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7550,
-      "output_tokens": 5568244,
-      "cache_read_input_tokens": 1146045179,
-      "cache_creation_input_tokens": 19550912
+      "input_tokens": 7618,
+      "output_tokens": 5599744,
+      "cache_read_input_tokens": 1156763745,
+      "cache_creation_input_tokens": 19641938
     }
   },
   "tools": {
-    "Bash": 4356,
-    "SendMessage": 29,
+    "Bash": 4381,
+    "SendMessage": 31,
     "TaskStop": 29,
     "ToolSearch": 26,
     "Write": 7,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T02:29:43.617Z",
-      "turns": 4,
-      "api_calls": 69,
+      "ended": "2027-01-02T03:04:03.999Z",
+      "turns": 7,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 74954,
-        "cache_read_input_tokens": 15998494,
-        "cache_creation_input_tokens": 324095
+        "input_tokens": 228,
+        "output_tokens": 106454,
+        "cache_read_input_tokens": 26717060,
+        "cache_creation_input_tokens": 415121
       },
-      "peak_context_tokens": 345646
+      "peak_context_tokens": 436672
     }
   ],
   "log": {
-    "sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1",
-    "bytes": 42746028,
-    "lines": 35926,
+    "sha256": "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c",
+    "bytes": 43026265,
+    "lines": 36172,
     "gzip_bytes": null,
-    "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
+    "cutId": "1fcd2b5a7ca8a39503682bdb23511a0942c3331191b984d83950c45065df1be2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2952,6 +2952,14 @@
       "summary": "Move the three script examples to build/observability",
       "body": "script_dark_example, script_observations_example and script_sample_example go where the code that they show has lain since the last move. The old names forward and still start them, so the commands in both guides stay. Only three links follow.\n\nNo running program uses them and no code loads them by their path. The Pairs services restart once by themselves, because they watch this folder. The way back is a plain revert of this commit.\n\nVerified by the rehearsal on the parent, a start of each example by both names, the setups of the tests that use them, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1"
+    },
+    {
+      "change_id": "uonuumsynmkuoyqskvxtkwrwrtopzykp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Work out the files of the rehearsal's small checkout",
+      "body": "The rehearsal before a promotion starts a test runner in a small checkout of its own. The list of files for it was written by hand. Since the job runner moved, jobs/immutable.py there only led to code that the list lacked, and two newer imports of test_costs.py were missing too. So the runner didn't start, and a rehearsal would have stopped.\n\nThe list now names only the tools to start with. copies.needed follows what loads with them, through each old name to the code. A file that only a function imports has to be named, so nothing more comes along than before except the missing files.\n\nChecked by running the small checkout's own two one-line tests in a made-up jj workspace, up to the receipt that the rehearsal reads. With the earlier list the same run stops at the first import. The start takes 0.28 seconds and stays above the quick limit, so a quick test covers the new function instead.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c"
     }
   ],
   "logs": {
@@ -5265,6 +5273,15 @@
       "lines": 35926,
       "gzip_bytes": null,
       "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c": {
+      "url": null,
+      "bytes": 43026265,
+      "lines": 36172,
+      "gzip_bytes": null,
+      "cutId": "1fcd2b5a7ca8a39503682bdb23511a0942c3331191b984d83950c45065df1be2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -1,4 +1,5 @@
 """For tests that build a small checkout from a few real tools: the code those tools import from here."""
+import ast
 import os
 from pathlib import Path
 import shutil
@@ -51,6 +52,41 @@ def package_sources(root, old, forwards):
         if path not in sources or path.resolve() != path or not path.is_file():
             raise ValueError(f"missing or indirect build source: {path.relative_to(root)}")
     return sorted(sources)
+
+
+def _loaded(body):
+    """Each import that runs when a file loads. One inside a function runs later or never."""
+    for node in body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            yield node
+        elif not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for part in ("body", "orelse", "finalbody"):
+                yield from _loaded(getattr(node, part, ()))
+            for handler in getattr(node, "handlers", ()):
+                yield from _loaded(handler.body)
+
+
+def needed(root, starts, folders) -> list[str]:
+    """STARTS and every file of this checkout that loads with them, under its old name and where the code lies now, with the packages
+    around each. A plain name is looked for beside the file and then in FOLDERS. A file that a function imports has to be a start."""
+    found, waiting = set(), list(starts)
+    while waiting:
+        file = waiting.pop()
+        if file in found:
+            continue
+        found.add(file)
+        here = Path(file).parent
+        waiting += [str(up / "__init__.py") for up in (here, *here.parents) if (root / up / "__init__.py").is_file()]
+        for node in _loaded(ast.parse((root / file).read_bytes()).body):
+            if isinstance(node, ast.Import):
+                names, places = [name.name for name in node.names], (here, *map(Path, folders), Path())
+            else:
+                names = [".".join(filter(None, (node.module, *name))) for name in ((), *((one.name,) for one in node.names))]
+                places = (here, *here.parents)[node.level - 1:node.level] if node.level else (here, *map(Path, folders), Path())
+            for name in names:
+                whole = [str(place / name.replace(".", "/")) for place in places]
+                waiting += next(([path] for stem in whole for path in (stem + ".py", stem + "/__init__.py") if (root / path).is_file()), [])
+    return sorted(found)
 
 
 def place(source, target) -> None:

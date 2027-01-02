@@ -326,6 +326,7 @@ class Rehearsal(Promotion):
         self.assertNotIn(value.encode(), corrected["bytes"])
         self.untouched(base, head, head)
 
+    # guards: esc-07436b597316482289c1fb65fe541b34
     @cost("tool")
     def test_rehearsal_job_checks_tools_before_launch_and_afterward_and_forwards_progress(self):
         job = rehearsal_job()
@@ -579,7 +580,7 @@ class Rehearsal(Promotion):
 
 
 class Runner(unittest.TestCase):
-    # guards: esc-467860701f054355a096b8432e744fa8
+    # guards: esc-467860701f054355a096b8432e744fa8 esc-07436b597316482289c1fb65fe541b34
     @cost("tool")
     def test_the_rehearsals_own_test_runner_starts_without_this_checkout(self):
         with tempfile.TemporaryDirectory() as folder:

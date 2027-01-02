@@ -1,0 +1,66 @@
+{
+  "id": "esc-07436b597316482289c1fb65fe541b34",
+  "date": "2027-01-02",
+  "head": "286a11ab6b16dc3511b2bc5552d2071ee66558f7",
+  "firstFailure": "52d482417235bec82e76342e90eb9652c285eaad",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Release tooling maintainers",
+  "component": "Rehearsal before a promotion",
+  "paths": [
+    "verification/experiments/event-driven-commits/rehearse.py",
+    "factory/copies.py"
+  ],
+  "evidence": "restructure.md#what-the-moving-commit-has-to-follow",
+  "symptom": "The test runner in the rehearsal's small checkout didn't start: No module named build.jobs, and after that no area_map in factory.base. The rehearsal of a promotion would have stopped there.",
+  "expected": "The small checkout has every file that its tools load, without the checkout around it.",
+  "invariant": "A list of files for a small checkout follows the imports of its tools.",
+  "cause": "The list was written by hand. The move of the job runner left only a forward at jobs/immutable.py, and the code behind it wasn't on the list. Two hours later test_costs.py got two more imports, and nobody added them either.",
+  "miss": "test left out",
+  "whyMissed": "Both cases take more than the quick limit, and no handoff named them. A search after the first fault of this kind printed this list, and it was passed over because it lies among the experiments. The answer then was that only a test was at fault.",
+  "lesson": "Work such a list out from the imports. A search for copied files includes the experiments, and each line that it finds gets an answer.",
+  "gap": "The start of the small checkout takes 0.28 seconds and stays above the quick limit.",
+  "next": "Run llm-dlc/tools/test_rehearsal.py whole on the repair.",
+  "settledBy": "Both cases pass in full on the line.",
+  "related": [
+    "esc-c03390463350440785b684bf3f031652",
+    "esc-feaa0815dbad42fead3f9d34d14bba13"
+  ],
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_rehearsal.py::Runner.test_the_rehearsals_own_test_runner_starts_without_this_checkout",
+      "strategy": "deterministic test",
+      "claim": "The rehearsal's test runner starts in its small checkout alone.",
+      "control": "Without build/libs/layout.py or build/jobs/immutable.py it stops with an import error.",
+      "reason": "It starts a program in a made-up checkout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-moving-commit-has-to-follow"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_rehearsal.py::Rehearsal.test_rehearsal_job_checks_tools_before_launch_and_afterward_and_forwards_progress",
+      "strategy": "deterministic test",
+      "claim": "The rehearsal job starts that runner before it compares the writer's tools.",
+      "control": "A writer with other tools is refused.",
+      "reason": "It starts a program in a made-up checkout.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-moving-commit-has-to-follow"
+      }
+    },
+    {
+      "selector": "factory/test_build_bootstrap.py::Needed.test_a_small_copy_gets_the_code_behind_each_old_name_and_nothing_that_only_a_function_imports",
+      "strategy": "deterministic test",
+      "claim": "A small checkout gets the code behind an old name and what that code loads.",
+      "control": "A file that only a function imports stays out, and a missing start is an error.",
+      "reason": "The made-up tree has each kind of import once.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-moving-commit-has-to-follow"
+      }
+    }
+  ]
+}
