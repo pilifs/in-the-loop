@@ -1,13 +1,16 @@
 """Two workers, two landing orders and a projection rebuilt solely from its frozen inputs."""
 import gzip
 import json
+import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import cost_observations as observations
-import test_costs as costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import cost_observations as observations, test_costs as costs  # noqa: E402
 
 
 class CostPublication(unittest.TestCase):
@@ -16,8 +19,7 @@ class CostPublication(unittest.TestCase):
         from io import StringIO
         import os
         from unittest.mock import Mock, patch
-        import cost_events
-        import default_run
+        from build.checks import cost_events, default_run
         from itl_events import identity
         locked = []
         history = Mock()
@@ -62,7 +64,7 @@ class CostPublication(unittest.TestCase):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
         from unittest.mock import patch
-        import cost_events
+        from build.checks import cost_events
 
         head = "a" * 64
         row = dict(source="test-costs", version=1, kind="CostEstimateRequested", id="request", inputs=[], data={})
@@ -90,7 +92,7 @@ class CostPublication(unittest.TestCase):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
         from unittest.mock import patch
-        import cost_events
+        from build.checks import cost_events
 
         for value in (None, "", "itl", "./my-itl", "/fixture/itl"):
             for offline in (None, Path("copy")):
@@ -116,8 +118,7 @@ class CostPublication(unittest.TestCase):
         import hashlib
         import os
         from unittest.mock import patch
-        import cost_events
-        import cost_inventory
+        from build.checks import cost_events, cost_inventory
         from itl_events import identity
 
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -189,7 +190,7 @@ class CostPublication(unittest.TestCase):
 
     def test_large_estimate_compares_complete_timings_before_reusing_ids(self):
         from unittest.mock import Mock
-        import cost_events
+        from build.checks import cost_events
         from itl_events import Events, identity
 
         stored, sent = {}, []

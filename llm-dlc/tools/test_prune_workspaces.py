@@ -804,7 +804,7 @@ class CampaignRetention(Audit):
         self.assertIn("campaign atlas", said)
         self.assertFalse(self.preserve.called or self.forgotten() or self.rmtree.called)
 
-    def test_cleanup_wins_through_copy_preservation_forget_and_removal(self):
+    def test_cleanup_wins_through_copy_preservation_removal_and_forget(self):
         effects = []
 
         def race(effect):
@@ -843,7 +843,7 @@ class CampaignRetention(Audit):
         self.assertFalse(self.forgotten())
         self.assertIsNone(self.campaigns.lookup("workspace", "one"))
 
-    def test_source_loss_during_preservation_or_forget_stops_the_next_effect(self):
+    def test_source_loss_during_preservation_blocks_removal_of_listed_and_unlisted_folders(self):
         for when in ("preserve", "unlisted"):
             self.unlisted = {"Ash-W"} if when == "unlisted" else set()
             self.source.marker.write_bytes(self.source.identity)

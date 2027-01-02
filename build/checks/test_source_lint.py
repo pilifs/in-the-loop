@@ -13,12 +13,11 @@ from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "lib/tools")) if p not in sys.path[:2]]
+from build.checks import source_lint, toolchains  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 from factory import commands, run  # noqa: E402,F401
 from factory.commands import lint, tools  # noqa: E402
-from cost_tier import cost  # noqa: E402
-import source_lint  # noqa: E402
-import toolchains  # noqa: E402
 
 
 class Lint(unittest.TestCase):
@@ -398,7 +397,7 @@ readiness = "{key}"
 
     def test_release_previews_round_trip_the_pin_without_writes(self):
         import readiness
-        import tool_updates
+        from build.checks import tool_updates
 
         manifest = (ROOT / "toolchains.toml").read_text().split("[dependencies]")[0] + "[dependencies]\nlint = []\n"
         original = toolchains.read(ROOT)["tools"]
@@ -466,7 +465,7 @@ readiness = "{key}"
 
     def test_plugin_tools_bind_declarations_without_attaching_providers(self):
         from engine.python import itl_plugins
-        import plugin_tools
+        from build.checks import plugin_tools
 
         self.enterContext(patch.object(tools, "ROOT", ROOT))
         self.enterContext(patch.object(itl_plugins.Catalog, "attach", side_effect=AssertionError))
@@ -541,7 +540,7 @@ on_missing = "unavailable"
                 stream.write('[providers."demo.broken"]\nmanifest = "missing.toml"\n')
             scoped = self.cli("tools", "plugin", "demo.reader", "--operation", "compare", code=3)
             self.assertEqual(scoped["providers"], current["providers"])
-            import plugin_tools
+            from build.checks import plugin_tools
             with self.assertRaisesRegex(ValueError, "missing.toml"):
                 plugin_tools.check(self.root, pins_only=True)
             path = self.root / "component.toml"
@@ -551,7 +550,7 @@ on_missing = "unavailable"
 
     def test_provider_inventory_scopes_interfaces_and_probes(self):
         from engine.python import itl_plugins
-        import plugin_tools
+        from build.checks import plugin_tools
 
         self.put(".itl/plugins.toml", '''schema = "itl-plugins/v1"
 [interfaces."preview/v1"]

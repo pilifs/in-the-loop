@@ -4,12 +4,16 @@ A case's helper or record (under `verification/projects/OWNER/REPO/NUMBER/`) is 
 run here, only chosen.
 Run: python3 lib/tools/test_costs.py run build/checks/test_changed_selection.py"""
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-import test_costs as tc
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as tc  # noqa: E402
 
 CASE = "verification/projects/made-org/up-lib/7/" + "a" * 40 + "-" + "b" * 40
 OTHER = "verification/projects/made-org/other-lib/8/" + "c" * 40 + "-" + "d" * 40

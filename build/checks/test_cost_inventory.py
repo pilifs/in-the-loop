@@ -3,13 +3,17 @@
 but the parsing. Run: python3 lib/tools/test_costs.py run build/checks/test_cost_inventory.py"""
 import json
 import os
+import sys
 import tempfile
 import textwrap
 import unittest
 from pathlib import Path
 
-import cost_inventory as ci
-import test_costs as tc
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as tc  # noqa: E402
+from build.checks import cost_inventory as ci  # noqa: E402
 
 RUST = r'''
 use std::process::Command;
@@ -564,7 +568,7 @@ class TaggingPython(unittest.TestCase):
 
 class PythonTier(unittest.TestCase):
     def test_which_tags_each_value_runs(self):
-        import cost_tier
+        from build.checks import cost_tier
         runs = {v: [t for t in cost_tier.TAGS if cost_tier.included(t, v)] for v in (None, "", "unit", "tool", "proof")}
         self.assertEqual(runs, {None: ["tool", "pending"], "": ["tool", "pending"], "unit": [],
                                 "tool": ["tool", "pending"], "proof": ["tool", "pending", "proof"]})
@@ -573,7 +577,7 @@ class PythonTier(unittest.TestCase):
                 cost_tier.included(tag, value)
 
     def test_a_left_out_test_is_skipped_saying_why(self):
-        import cost_tier
+        from build.checks import cost_tier
         from unittest import mock
 
         class Case(unittest.TestCase):

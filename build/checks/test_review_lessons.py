@@ -6,13 +6,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "lib/tools"), str(Path(__file__).resolve().parents[2])]
-import escapes
-import replay
-import test_costs
-from factory import run as cli
-from factory.commands import tests
-from build.checks.test_escapes import capture
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import escapes, replay, test_costs  # noqa: E402
+from build.checks.test_escapes import capture  # noqa: E402
+from factory import run as cli  # noqa: E402
+from factory.commands import tests  # noqa: E402
 
 
 def key(n):

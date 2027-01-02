@@ -8,10 +8,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory import run as cli
-from factory.commands import tests
-import run_evidence
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import run_evidence  # noqa: E402
+from factory import run as cli  # noqa: E402
+from factory.commands import tests  # noqa: E402
 
 
 class Receipts(unittest.TestCase):

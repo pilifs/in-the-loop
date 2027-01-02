@@ -1272,6 +1272,8 @@ class SingleRunTest(SingleRunFixture):
         started = self.start("--prompt", PROMPT, "--workspace", "apart", "--brief", "notes/brief.md")
         folder = self.tmp / "checkout-apart"
         self.assertEqual((started["folder"], started["workspace"], started["brief"]), (str(folder), "apart", "notes/brief.md"))
+        self.assertIn("locked Retain run workspace apart",
+                      subprocess.check_output(["git", "worktree", "list", "--porcelain"], cwd=self.root, text=True))
         self.assertIn("workspaceMade", started)
         first = self.wait()
         self.assertEqual(len(first["cycle"]["commits"]), 1)
@@ -2129,6 +2131,29 @@ class BriefNamed(unittest.TestCase):
                         single_run.brief_named(run, str(bad), "worker")
                 # An ordinary file genuinely outside the checkout is still allowed.
                 self.assertEqual(single_run.brief_named(run, str(outside), "worker"), str(outside.resolve()))
+
+    # guards: esc-2fc6754b0209407a8d814bdc8f407851
+    def test_recovery_names_only_the_gone_workspace_and_preserves_its_quoted_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            place = root / "a neighbour's workspace"
+            known = {"lost": place}
+            run = mock.Mock(root=root)
+
+            def advice():
+                with mock.patch.object(single_run.run_common, "workspaces", return_value=known), self.assertRaises(single_run.Problem) as error:
+                    single_run.workspace_folder(run, "lost")
+                return [shlex.split(cmd) for cmd in re.findall(r"`([^`]+)`", str(error.exception))]
+
+            self.assertEqual(advice(), [
+                ["git", "worktree", "unlock", str(place)],
+                ["git", "worktree", "remove", str(place)],
+                ["jj", "workspace", "forget", "lost"],
+            ])
+            place.touch()
+            self.assertEqual(advice(), [])
+            known["lost"] = None
+            self.assertEqual(advice(), [])
 
     def test_workspace_folder_refuses_root_commit_and_cleans_up_invalid_new_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:

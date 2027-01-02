@@ -7,9 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from build.checks import own_git  # noqa: E402
-
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 INNER = '''import os, subprocess, sys, unittest
 from build.checks.own_git import setUpModule

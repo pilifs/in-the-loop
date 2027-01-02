@@ -21,11 +21,10 @@ from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "lib/tools"))
-import tests_leave_nothing as tln  # noqa: E402
-
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "lib/tools")) if p not in sys.path[:2]]
+from build.checks import tests_leave_nothing as tln  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 A, B, MINE = (
     "11111111-1111-4111-8111-111111111111",
@@ -133,7 +132,7 @@ class TestsLeaveNothing(unittest.TestCase):
     def test_another_process_writes_the_host_while_the_test_sees_its_own_client_tree(self):
         if not shutil.which("bwrap"):
             self.skipTest("requires the Linux mount namespace guard")
-        from test_costs import tests_own
+        from build.checks.test_costs import tests_own
 
         with tempfile.TemporaryDirectory() as tmp:
             env = {**os.environ, **tests_own(Path(tmp))}

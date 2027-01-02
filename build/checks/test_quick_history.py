@@ -10,13 +10,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory import run as cli
-from factory.commands import changes, tests
-import default_run
-import guard_links
-import quick_tests as quick
-import test_costs as runner
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import default_run, guard_links, quick_tests as quick, test_costs as runner  # noqa: E402
+from factory import run as cli  # noqa: E402
+from factory.commands import changes, tests  # noqa: E402
 
 
 class QuickFixture(unittest.TestCase):

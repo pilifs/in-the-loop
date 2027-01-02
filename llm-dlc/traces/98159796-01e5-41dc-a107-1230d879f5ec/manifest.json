@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:54:28.489Z",
-  "duration_seconds": 983685,
+  "ended": "2027-01-02T05:57:44.995Z",
+  "duration_seconds": 983882,
   "stats": {
     "turns": 189,
-    "api_calls": 5673,
-    "tool_calls": 8246,
+    "api_calls": 5681,
+    "tool_calls": 8256,
     "tool_errors": 100,
     "compactions": 69,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 12020,
-      "output_tokens": 11431458,
-      "cache_read_input_tokens": 1937034452,
-      "cache_creation_input_tokens": 36098836
+      "input_tokens": 12040,
+      "output_tokens": 11440844,
+      "cache_read_input_tokens": 1939702545,
+      "cache_creation_input_tokens": 36115066
     }
   },
   "tools": {
-    "Bash": 7939,
-    "SendMessage": 107,
+    "Bash": 7947,
+    "SendMessage": 109,
     "Write": 53,
     "ToolSearch": 42,
     "Read": 35,
@@ -1062,24 +1062,24 @@
     {
       "index": 69,
       "started": "2027-01-02T05:34:49.949Z",
-      "ended": "2027-01-02T05:54:28.489Z",
+      "ended": "2027-01-02T05:57:44.995Z",
       "turns": 0,
-      "api_calls": 46,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 72128,
-        "cache_read_input_tokens": 10904773,
-        "cache_creation_input_tokens": 304040
+        "input_tokens": 116,
+        "output_tokens": 81514,
+        "cache_read_input_tokens": 13572866,
+        "cache_creation_input_tokens": 320270
       },
-      "peak_context_tokens": 325591
+      "peak_context_tokens": 341821
     }
   ],
   "log": {
-    "sha256": "ebffaba9dcfc438c415e9bf8e05e40f22ae374745e2bae95c8ea4440ae11c947",
-    "bytes": 76642173,
-    "lines": 64661,
+    "sha256": "5bfa36f5cd0ab6a65fa640e5cd3e4313330befef0e2e240e08db954afcb5afe9",
+    "bytes": 76707344,
+    "lines": 64741,
     "gzip_bytes": null,
-    "cutId": "dfbdb1387d0232875af5ae8456c02b032fdebccc1153979efa52a7c8d68a509f",
+    "cutId": "45d6423b8964e775f058bffc7dab0d91fb1e57feff37ad1c4821cecd6db0e975",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4358,6 +4358,14 @@
       "summary": "Keep writer test files out of a foreign repository on their own",
       "body": "Twenty-five test files set up a writer without the shared base, or borrow such a set-up. Started by themselves with GIT_DIR set, they worked in the repository named there. One class even committed into it. Each now imports one shared setUpModule, which drops Git's variables for the whole file and brings them back afterwards.\n\nThe shared base uses the same function. A test starts a file by itself with GIT_DIR on a made-up repository, and fails without the import.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ebffaba9dcfc438c415e9bf8e05e40f22ae374745e2bae95c8ea4440ae11c947"
+    },
+    {
+      "change_id": "przpsmqzlxnqvrnqplssqyysvqrlxryl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring in the landed test base before handing over the test runner",
+      "body": "Only the plan met: the rows T10 and T11 stood at the same place, and both stay. The new test file of the shared set-up now takes the cost mark by its full name, as the tests on the line ask.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5bfa36f5cd0ab6a65fa640e5cd3e4313330befef0e2e240e08db954afcb5afe9"
     }
   ],
   "logs": {
@@ -7094,6 +7102,15 @@
       "lines": 64661,
       "gzip_bytes": null,
       "cutId": "dfbdb1387d0232875af5ae8456c02b032fdebccc1153979efa52a7c8d68a509f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5bfa36f5cd0ab6a65fa640e5cd3e4313330befef0e2e240e08db954afcb5afe9": {
+      "url": null,
+      "bytes": 76707344,
+      "lines": 64741,
+      "gzip_bytes": null,
+      "cutId": "45d6423b8964e775f058bffc7dab0d91fb1e57feff37ad1c4821cecd6db0e975",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

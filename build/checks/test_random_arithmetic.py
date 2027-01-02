@@ -10,9 +10,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
-import random_arithmetic as arithmetic  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import random_arithmetic as arithmetic  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 # A checker that proves every claim it is asked for.
 PROVES_ALL = """#!/bin/sh

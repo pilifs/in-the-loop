@@ -7,9 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import javac_cache as cache
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import javac_cache as cache  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 
 class JavaCache(unittest.TestCase):

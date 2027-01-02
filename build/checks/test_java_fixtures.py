@@ -9,11 +9,12 @@ import tempfile
 import time
 import unittest
 
-from cost_tier import cost
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks.cost_tier import cost  # noqa: E402
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-
-HELPER = Path(__file__).resolve().parents[2] / "lib" / "tests/fixtures/application-core/compile.py"
+HELPER = ROOT / "lib" / "tests/fixtures/application-core/compile.py"
 
 
 class SharedClasses(unittest.TestCase):
