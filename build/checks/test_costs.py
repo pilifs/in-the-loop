@@ -1429,12 +1429,13 @@ def _recording_inputs(root, test):
             if source.is_file() and not source.is_symlink():
                 name = json.loads(source.read_bytes())["partial"]["file"]
                 if isinstance(name, str) and name:
-                    inputs[os.path.normpath(name)] = f"it reads the recording named in {PILOT_MANIFEST} ·"
+                    for place in run_evidence.recorded_places(os.path.normpath(name)):    # the manifest keeps the name of its pin
+                        inputs[place] = f"it reads the recording named in {PILOT_MANIFEST} ·"
         except (OSError, KeyError, ValueError, TypeError, RecursionError):
             pass  # Changing or deleting the manifest still selects its reader.
         return inputs
-    return {f"factory/campaign_evidence/records/{name}{suffix}": "it reads the retained evidence"
-            for name in EARLIER_RECORDINGS.get(test, ()) for suffix in (".json", ".facts.json")}
+    return {place: "it reads the retained evidence" for name in EARLIER_RECORDINGS.get(test, ()) for suffix in (".json", ".facts.json")
+            for place in run_evidence.recorded_places(f"factory/campaign_evidence/records/{name}{suffix}")}
 
 
 def changed_selection(root, doc, changed):

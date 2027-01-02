@@ -12,7 +12,7 @@ Expect exit 1 and a reason for each missing source. Exit 0 means only that the s
 
 ## The earlier recording
 
-The pilot uses [Q149’s exact copy of the earlier Q113 recording](../campaign_evidence/records/the-return.json). It names no scenario, has four stand-ins and no Q112 version. [Q112](../campaign-admission.md) is now present in source. The [Q113 reader](../../build/orchestration/campaigns/campaign_rehearsal/evidence.py) still has no Q112 file inventory. Earlier results cannot fill this gap.
+The pilot uses [Q149’s exact copy of the earlier Q113 recording](../../build/orchestration/campaigns/campaign_evidence/records/the-return.json). It names no scenario, has four stand-ins and no Q112 version. [Q112](../campaign-admission.md) is now present in source. The [Q113 reader](../../build/orchestration/campaigns/campaign_rehearsal/evidence.py) still has no Q112 file inventory. Earlier results cannot fill this gap.
 
 At `7b1752cbba84` on develop, the rehearsal had replaced its recording. The pilot correctly refused the changed bytes, so its test could no longer confirm the four stand-ins. The Q149 copy matches the original at `4d7a12d62171` byte for byte and keeps the reviewed digest unchanged.
 

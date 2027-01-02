@@ -35,7 +35,7 @@ None selects a Rust binary. The table shows every additional file.
 The baseline matched the manifest by its distinctive filename alone.
 The exact manifest still has the reason `it names`. The pilot's new
 recording reason names the manifest and the changed path. The verifier
-reason names the exact retained input. [The reader](../../factory/campaign_evidence/audit.py)
+reason names the exact retained input. [The reader](../../build/orchestration/campaigns/campaign_evidence/audit.py)
 opens a recording and its companion facts even when a caller keeps only
 the recording. The review uses the default `trace()` for the return.
 No recursive search of other JSON or file contents is needed.

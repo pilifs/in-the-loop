@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 
+from factory.base import layout
 from factory.base.problem import Problem
 from factory.base.refs import full_sha, key
 from factory.rules import campaign_admission as writer, campaign_dispatch as dispatch, campaign_integration
@@ -19,6 +20,7 @@ from factory.services import selection_sources
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "factory/campaign-pilot"
 SOURCE = PACKAGE / "pilot-evidence-v1.json"
+EARLIER = "factory/campaign_evidence/records/the-return" + ".json"    # the name that the manifest has for the earlier recording
 ERRORS = (KeyError, TypeError, ValueError, Problem, OSError, AttributeError)
 
 
@@ -295,7 +297,9 @@ def check(path, at):
         if "rehearsal" not in packet["results"]:
             prior = manifest["partial"]
             try:
-                record = document(ROOT / prior["file"], prior["sha256"])
+                # This recording moved after the manifest was pinned. Only its name is looked up, and only its new place is read.
+                name = layout.planned(EARLIER) if prior["file"] == EARLIER else prior["file"]
+                record = document(ROOT / name, prior["sha256"])
                 scenario = record["scenario"] or "no scenario"
                 version = record["versions"]["Q112"] or "missing"
                 result["blockers"].append(f"Q113 prior sequence · {scenario}, {len(record['standIns'])} stand-ins, "

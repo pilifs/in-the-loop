@@ -303,7 +303,7 @@ class CampaignInputs(unittest.TestCase):
     """Selection only. Keep the split manifest path and the import between verifier tests."""
     pilot, main, review = (f"factory/test_campaign_{stem}.py" for stem in ("pilot", "evidence", "evidence_review"))
     manifest = "factory/campaign-pilot/pilot-evidence-v1" + ".json"
-    records = "factory/campaign_evidence/records/"
+    records, moved = "factory/campaign_evidence/records/", "build/orchestration/campaigns/campaign_evidence/records/"
 
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -334,6 +334,7 @@ class CampaignInputs(unittest.TestCase):
         self.assertIn(original, prior[self.pilot])
         path.unlink()
         self.assertEqual(self.chosen(original), prior)
+        self.assertIn(self.pilot, self.chosen(self.moved + path.name), "the manifest keeps the name of its pin")
         new = "factory/other/" + path.name
         manifest["partial"]["file"] = new
         file.write_text(json.dumps(manifest))
@@ -368,6 +369,7 @@ class CampaignInputs(unittest.TestCase):
                 selected = self.chosen(path)
                 self.assertEqual(set(selected), expected, path)
                 self.assertTrue(all(path in reason for reason in selected.values()))
+                self.assertEqual(set(self.chosen(self.moved + name + suffix)), expected, "at its new place")
                 for folder in ("factory/campaign_rehearsal/records/", "elsewhere/"):
                     self.assertEqual(self.chosen(folder + name + suffix), {})
         # The exception for a known input must not suppress another test's ordinary name match.
