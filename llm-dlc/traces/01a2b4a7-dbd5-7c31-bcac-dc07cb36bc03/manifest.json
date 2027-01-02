@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2027-01-02T00:22:58.340Z",
-  "duration_seconds": 519939,
+  "ended": "2027-01-02T00:47:25.305Z",
+  "duration_seconds": 521406,
   "stats": {
     "turns": 24,
-    "api_calls": 1446,
-    "tool_calls": 2714,
+    "api_calls": 1495,
+    "tool_calls": 2811,
     "tool_errors": 38,
     "compactions": 3,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2645490,
-      "output_tokens": 498867,
-      "cache_read_input_tokens": 387339421,
+      "input_tokens": 2706523,
+      "output_tokens": 507916,
+      "cache_read_input_tokens": 394980662,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1416,
-    "Bash": 1175,
-    "apply_patch": 119,
+    "exec": 1465,
+    "Bash": 1222,
+    "apply_patch": 120,
     "wait": 4
   },
   "files_touched": [
@@ -42,6 +42,7 @@
     "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-eff/factory/older/event_demo.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
+    "~/code/in-the-loop-eff/factory/test_session_stream_repair.py",
     "~/code/in-the-loop-eff/jobs/README.md",
     "~/code/in-the-loop-eff/jobs/job_times.py",
     "~/code/in-the-loop-eff/jobs/pipeline.py",
@@ -139,24 +140,24 @@
     {
       "index": 3,
       "started": "2027-01-01T23:07:49.421Z",
-      "ended": "2027-01-02T00:22:58.340Z",
+      "ended": "2027-01-02T00:47:25.305Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 122446,
-        "output_tokens": 15420,
-        "cache_read_input_tokens": 6916733,
+        "input_tokens": 183479,
+        "output_tokens": 24469,
+        "cache_read_input_tokens": 14557974,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 131817
+      "peak_context_tokens": 192500
     }
   ],
   "log": {
-    "sha256": "63258bdb1028288eab2d5774ec341e01365f1422749f15186ae83ad9461be105",
-    "bytes": 13034140,
-    "lines": 11726,
+    "sha256": "02a4d009a1f383ad84a157d57c5006165ada176b7d383c94c211c26f8c0bb875",
+    "bytes": 13629633,
+    "lines": 12092,
     "gzip_bytes": null,
-    "cutId": "e9a2057a231cc24ed8ca7c6a96d8a1e8be32f4d6935af1429a3f43cca9bacebb",
+    "cutId": "3d22d737d7bf1251d7c6243655d1b73982a9e02d6b81de3e8573b93a47385a70",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -441,6 +442,14 @@
       "summary": "Explain how test comparisons follow recorded folder moves",
       "body": "Describe the path and case matching rules for test failures and test added in command help and the library guide. Include changed module names, the uniqueness requirement for class and method, and separate results when a run includes both paths.\n\nBoth help pages rendered and the two move examples passed. Quick series 9afb3b2c9f0a4a3fba85a163e336c8b9 passed 348 of 349 targets and matched 295 replays. The isolated home lacked a default Rust toolchain for the Cargo metadata test. The Rust boundary check on the checkout and Python lint passed with the local tools. The full Rust layout test remains for integration.",
       "log_sha256": "63258bdb1028288eab2d5774ec341e01365f1422749f15186ae83ad9461be105"
+    },
+    {
+      "change_id": "moqvrlpzptptxvrnvouuopsoksnmzlxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow the sibling recovery exercise time to reopen under load",
+      "body": "The deadline covers two isolated children, including the complete disposable recovery. Profiling traced 83 subprocesses and substantial SQLite work during creation, restore and the final check. Keep the CLI, real storage, joint commit refusal and reopen. Use 20 seconds for the outer deadline to allow twice the reported 9.5 seconds under load.\n\nThree standalone sibling examples completed in 2.009 to 2.125 seconds. Quick file run 90b68f7305a04b2f9cdfdb8bb93225e5 passed eight eligible tests. The edited method exceeds the quick threshold and remains for integration. Tier lint and Ruff passed.",
+      "log_sha256": "02a4d009a1f383ad84a157d57c5006165ada176b7d383c94c211c26f8c0bb875"
     }
   ],
   "logs": {
@@ -711,6 +720,15 @@
       "lines": 11726,
       "gzip_bytes": null,
       "cutId": "e9a2057a231cc24ed8ca7c6a96d8a1e8be32f4d6935af1429a3f43cca9bacebb",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "02a4d009a1f383ad84a157d57c5006165ada176b7d383c94c211c26f8c0bb875": {
+      "url": null,
+      "bytes": 13629633,
+      "lines": 12092,
+      "gzip_bytes": null,
+      "cutId": "3d22d737d7bf1251d7c6243655d1b73982a9e02d6b81de3e8573b93a47385a70",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
