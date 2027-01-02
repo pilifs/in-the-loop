@@ -1,0 +1,50 @@
+{
+  "id": "esc-17b2d7d24f8045ef869180c2c264dc90",
+  "date": "2027-01-02",
+  "stage": "review",
+  "classification": "escape",
+  "head": "5d25ccb0d9c391e61766926293f0b0bf2266b17a",
+  "firstFailure": "5d25ccb0d9c391e61766926293f0b0bf2266b17a",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_attempts.py",
+    "core/engine/python/test_attempts.py"
+  ],
+  "symptom": "A claim could bind a mismatched attempt or a contradictory resume target.",
+  "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence",
+  "next": "Check the wrong resume and client even alongside missing launch or damaged records.",
+  "expected": "Direct client, resume and conversation contradictions must prevent a binding.",
+  "invariant": "Direct client, resume and conversation contradictions must prevent a binding.",
+  "cause": "The attempt check ignored the resume and tested partial state first.",
+  "miss": "missing scenario",
+  "whyMissed": "Only a complete conversation conflict was tried.",
+  "lesson": "Check the wrong resume and client even alongside missing launch or damaged records.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_attempts.py::Attempts.test_contradictions_before_availability",
+      "strategy": "unit",
+      "claim": "Direct client, resume and conversation contradictions must prevent a binding.",
+      "control": "Check the wrong resume and client even alongside missing launch or damaged records.",
+      "reason": "Vary one launcher condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence"
+      }
+    }
+  ],
+  "sightings": [
+    {
+      "run": "Independent review of the single-parent replay",
+      "stage": "review",
+      "head": "8e9239a6fb5f4a74001d0f9d7572764948c8f84b",
+      "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence"
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence",
+    "failure": "A claim could bind a mismatched attempt or a contradictory resume target.",
+    "fixed": "Direct client, resume and conversation contradictions must prevent a binding."
+  }
+}

@@ -126,3 +126,69 @@ class Attempts(unittest.TestCase):
         self.assertEqual((a["started"], a["outcome"], b["started"], b["outcome"]), (True, None, False, "failed"))
         self.assertNotEqual(a["call"], b["call"])
         self.assertEqual((c["start"], c["finish"], d["start"], d["finish"]), ("a"*32, None, None, "b"*32))
+
+    # guards: esc-f8d9ce08e5404593bbeed656f9e8e321
+    def test_family_gaps_survive_without_matching_hooks(self):
+        gap = dict(type="response_item", payload=dict(type="function_call"))
+        root = read(tail=lines(gap))
+        child = read_thread("codex", "other", lines(dict(type="session_meta", payload=dict(
+            id="other", source="subagent", parent_thread_id="private-thread")), gap),
+            stream="second", generation=1, policy="trial", parent=root, kind="helper")
+        report = dict(schema="itl-tools/v1", session=root.thread, head="a"*64, invocations=[])
+        for reports in [(), [report]]:
+            view = compare_attempts(OPEN, [root, child, child], reports=reports)
+            self.assertEqual([(g["thread"], g["row"], g["why"]) for g in view["gaps"] if "thread" in g],
+                             [(item.thread, 2, "unmodeled-call") for item in (root, child)])
+        effect = dict(type="event_msg", payload=dict(type="item_completed", item=dict(type="FileChange", id="x")))
+        doubled = read(tail=lines(effect, effect))
+        self.assertIn("ambiguous-call", {g["why"] for g in compare_attempts(b"", [doubled])["gaps"]})
+        marked = read(tail=lines(dict(type="turn_context", parent_thread_id="other")))
+        self.assertIn("uncertain-history", {g["why"] for g in compare_attempts(b"", [marked])["gaps"]})
+        invalid = dict(report, invocations=[dict(id="1"*32, gap=False, turns=[
+            dict(source="hook/unknown", basis="hooks", tools=[])])])
+        with self.assertRaises(ValueError):
+            compare_attempts(b"", [], reports=[invalid])
+
+    # guards: esc-f5646b9d8e2b4e91badc50b3108ea3fe
+    def test_unmatched_native_endpoints_remain_visible(self):
+        for role, phase, block in [
+            ("assistant", "start", dict(type="tool_use", id="x", name="Read")),
+            ("user", "finish", dict(type="tool_result", tool_use_id="x", is_error=False)),
+        ]:
+            data = lines(dict(type=role, sessionId="native", message=dict(content=[block])))
+            thread = read_thread("claude", "native", data, stream="s", generation=1, policy="trial")
+            call, = thread.actions
+            tool = dict(tool="file_read", status="completed", start=identity("hook/claude", call+"/start"),
+                        finish=identity("hook/claude", call+"/finish"))
+            turn = dict(source="hook/claude", basis="hooks", tools=[tool])
+            report = dict(schema="itl-tools/v1", head="e"*64, session=thread.thread,
+                          invocations=[dict(id="f"*32, gap=False, turns=[turn])])
+            for reports in [(), [report]]:
+                unmatched, = compare_attempts(b"", [thread], reports=reports)["unmatched"]
+                self.assertEqual((unmatched["kind"], unmatched["thread"], unmatched["call"], unmatched["phase"]),
+                                 ("native", thread.thread, call, phase))
+
+    # guards: esc-17b2d7d24f8045ef869180c2c264dc90
+    def test_contradictions_before_availability(self):
+        thread = read()
+        claim = link(thread)
+        def state(data, item=thread, pin=claim, family=()):
+            result, = compare_attempts(data, [*family, item], bindings=[pin])["attempts"]
+            return result["state"]
+        def resume(target):
+            start = reserve()
+            start["data"]["resumes"] = target
+            return lines(start, LAUNCH)
+        self.assertEqual(state(resume("different")), "conflict")
+        self.assertEqual(state(resume("private-thread")), "bound")
+        self.assertEqual(state(OPEN + lines(row("codex", "private-launch", 3, "TurnSettled",
+                                                outcome="mismatched", basis="host"))), "conflict")
+        self.assertEqual(state(OPEN + lines(row("codex", "private-launch", 4, "CancelRequested")),
+                               read("other"), link(read("other"))), "conflict")
+        other = row("claude", "private-launch", 0, "TurnReserved", session="s", number=1, turn="t", observes=[])
+        wrong = replace(claim, attempt=identity(other["source"], other["key"]))
+        self.assertEqual(state(lines(other), pin=wrong), "conflict")
+        fork = read_thread("codex", "child", lines(dict(type="session_meta", payload=dict(id="private-thread")),
+                           dict(type="session_meta", payload=dict(id="child", forked_from_id="private-thread"))),
+                           stream="fork", policy="trial", generation=1, kind="fork", parent=thread)
+        self.assertEqual(state(resume("private-thread"), fork, link(fork), [thread]), "bound")

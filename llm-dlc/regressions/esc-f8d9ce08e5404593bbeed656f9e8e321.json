@@ -1,0 +1,50 @@
+{
+  "id": "esc-f8d9ce08e5404593bbeed656f9e8e321",
+  "date": "2027-01-02",
+  "stage": "review",
+  "classification": "escape",
+  "head": "5d25ccb0d9c391e61766926293f0b0bf2266b17a",
+  "firstFailure": "5d25ccb0d9c391e61766926293f0b0bf2266b17a",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_attempts.py",
+    "core/engine/python/test_attempts.py"
+  ],
+  "symptom": "Native gaps disappeared without a matching hook report, including those on helper streams.",
+  "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence",
+  "next": "Vary hook presence over the same root and helper with gaps.",
+  "expected": "Preserve snapshot and reconciliation gaps once per stream independently of hook evidence.",
+  "invariant": "Preserve snapshot and reconciliation gaps once per stream independently of hook evidence.",
+  "cause": "The comparison discarded the family gaps and used only the root report.",
+  "miss": "missing scenario",
+  "whyMissed": "The initial examples had valid native histories.",
+  "lesson": "Vary hook presence over the same root and helper with gaps.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_attempts.py::Attempts.test_family_gaps_survive_without_matching_hooks",
+      "strategy": "unit",
+      "claim": "Preserve snapshot and reconciliation gaps once per stream independently of hook evidence.",
+      "control": "Vary hook presence over the same root and helper with gaps.",
+      "reason": "Vary one launcher condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence"
+      }
+    }
+  ],
+  "sightings": [
+    {
+      "run": "Independent review of the single-parent replay",
+      "stage": "review",
+      "head": "8e9239a6fb5f4a74001d0f9d7572764948c8f84b",
+      "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence"
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence",
+    "failure": "Native gaps disappeared without a matching hook report, including those on helper streams.",
+    "fixed": "Preserve snapshot and reconciliation gaps once per stream independently of hook evidence."
+  }
+}

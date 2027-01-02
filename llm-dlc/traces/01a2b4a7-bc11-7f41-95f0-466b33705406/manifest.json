@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2027-01-02T01:19:19.412Z",
-  "duration_seconds": 523328,
+  "ended": "2027-01-02T01:27:08.455Z",
+  "duration_seconds": 523797,
   "stats": {
     "turns": 20,
-    "api_calls": 1311,
-    "tool_calls": 2396,
-    "tool_errors": 37,
+    "api_calls": 1341,
+    "tool_calls": 2456,
+    "tool_errors": 39,
     "compactions": 2,
     "peak_context_tokens": 550054,
     "usage": {
-      "input_tokens": 1772280,
-      "output_tokens": 407777,
-      "cache_read_input_tokens": 381003240,
+      "input_tokens": 1790465,
+      "output_tokens": 415086,
+      "cache_read_input_tokens": 392114896,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1290,
-    "Bash": 1067,
+    "exec": 1320,
+    "Bash": 1097,
     "apply_patch": 39
   },
   "files_touched": [
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-27T23:12:17.554Z",
-      "ended": "2027-01-02T01:19:19.412Z",
+      "ended": "2027-01-02T01:27:08.455Z",
       "turns": 2,
-      "api_calls": 438,
+      "api_calls": 468,
       "usage": {
-        "input_tokens": 490678,
-        "output_tokens": 96809,
-        "cache_read_input_tokens": 95423058,
+        "input_tokens": 508863,
+        "output_tokens": 104118,
+        "cache_read_input_tokens": 106534714,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 360907
+      "peak_context_tokens": 378878
     }
   ],
   "log": {
-    "sha256": "151737a5bae16501e6e94f2ed3fb321c2a0df57ed3fafce651379a41d4c4a1a8",
-    "bytes": 12883303,
-    "lines": 9999,
+    "sha256": "3b4603dc677d589eb6891521e4831803dd59d63db14d897e5681d34f1e77978f",
+    "bytes": 13072398,
+    "lines": 10230,
     "gzip_bytes": null,
-    "cutId": "01964f5355e1a0580bc5605d8d3ed9e8cfef1f54b1b5a7d1fa103baf2425bda0",
+    "cutId": "9295f2556ebcc185c0a70b4217ee9bd3bfd641d2f564b266afab84504f5aecda",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -327,6 +327,14 @@
       "summary": "Replay the launcher comparison above the single-parent response reader",
       "body": "Reapply S5 byte for byte from 5d25ccb0d9c3. Preserve the current line and its test inventory. The replay deliberately keeps the original comparison semantics so subsequent review repairs can be examined separately.\n\nFocused attempt checks and the full quick-only series c01db9cee6ed4cf08fd92464a66041db passed. It ran 533 tests, matched four guards and agreed on 295 replays. Review probes for missing native evidence and contradictory attempt claims still need a separate correction.",
       "log_sha256": "151737a5bae16501e6e94f2ed3fb321c2a0df57ed3fafce651379a41d4c4a1a8"
+    },
+    {
+      "change_id": "kspmwozpvxnzoqqotrmzqrvpmkvxymkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep missing endpoints and contradictory launcher evidence visible",
+      "body": "Preserve the exact single-parent replay as the base of the S5 review repair. Collect native gaps once per family, retain orphan native starts and ends even with complete hooks and check contradictory resumes, clients and mismatched settlements before missing evidence. Keep the existing attempt API.\n\nThe three new controls failed on the replay and passed after repair. Quick-only run aa4d9cb2ea334c168db64c5b14719e28 passed 527 tests and all three guards. All 295 replays matched. The isolated provider-free consumer returned the same bytes.",
+      "log_sha256": "3b4603dc677d589eb6891521e4831803dd59d63db14d897e5681d34f1e77978f"
     }
   ],
   "logs": {
@@ -561,6 +569,15 @@
       "lines": 9999,
       "gzip_bytes": null,
       "cutId": "01964f5355e1a0580bc5605d8d3ed9e8cfef1f54b1b5a7d1fa103baf2425bda0",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "3b4603dc677d589eb6891521e4831803dd59d63db14d897e5681d34f1e77978f": {
+      "url": null,
+      "bytes": 13072398,
+      "lines": 10230,
+      "gzip_bytes": null,
+      "cutId": "9295f2556ebcc185c0a70b4217ee9bd3bfd641d2f564b266afab84504f5aecda",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }

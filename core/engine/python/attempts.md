@@ -48,3 +48,17 @@ remain private. This is an in-memory comparison and supplies no authorization or
 
 The [tests](test_attempts.py) use explicit launcher rows and hook reports. They require no
 provider, installer, daemon or active journal.
+
+## Recheck missing and conflicting evidence
+
+The review of `5d25ccb0d9c3` and its single-parent replay `8e9239a6fb5f` identified
+three omissions. Run `08cd7c86728b4b6099bc4ac92c842be3` failed the three new guards
+on the replay. All eight focused methods passed after repair in `a28c05ae5963441786cc95f21d115756`.
+
+- Inspect the family even without a report. A helper's own gaps and an ambiguous
+  call on the root remain visible. A hook report repeats no native gaps.
+- A hook with both ends cannot supply an absent native start or result. Each
+  one-ended native call keeps its direction, row and block under `unmatched`.
+- A mismatched outcome or contradictory client, conversation or resume target
+  prevents the association, including when the launch is missing. A fork can
+  resume its pinned parent. An ordinary thread cannot claim another conversation.
