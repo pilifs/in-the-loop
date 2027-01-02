@@ -12,27 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2027-01-02T02:15:29.244Z",
-  "duration_seconds": 526690,
+  "ended": "2027-01-02T02:56:22.597Z",
+  "duration_seconds": 529143,
   "stats": {
-    "turns": 27,
-    "api_calls": 1669,
-    "tool_calls": 3143,
+    "turns": 28,
+    "api_calls": 1710,
+    "tool_calls": 3221,
     "tool_errors": 47,
     "compactions": 3,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2859752,
-      "output_tokens": 546316,
-      "cache_read_input_tokens": 442370180,
+      "input_tokens": 2880581,
+      "output_tokens": 552443,
+      "cache_read_input_tokens": 456930125,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1636,
-    "Bash": 1377,
-    "apply_patch": 126,
-    "wait": 4
+    "exec": 1675,
+    "Bash": 1413,
+    "apply_patch": 127,
+    "wait": 5,
+    "send_message_to_user_async": 1
   },
   "files_touched": [
     "~/code/in-the-loop-eff/build/checks/test_fixture_selection.py",
@@ -146,24 +147,24 @@
     {
       "index": 3,
       "started": "2027-01-01T23:07:49.421Z",
-      "ended": "2027-01-02T02:15:29.244Z",
-      "turns": 4,
-      "api_calls": 302,
+      "ended": "2027-01-02T02:56:22.597Z",
+      "turns": 5,
+      "api_calls": 343,
       "usage": {
-        "input_tokens": 336708,
-        "output_tokens": 62869,
-        "cache_read_input_tokens": 61947492,
+        "input_tokens": 357537,
+        "output_tokens": 68996,
+        "cache_read_input_tokens": 76507437,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 344498
+      "peak_context_tokens": 365056
     }
   ],
   "log": {
-    "sha256": "bcefa86e5d249d543dc150c654eb146bcbd20c230172cd42c56a30f1f3ffd7ef",
-    "bytes": 15080269,
-    "lines": 13399,
+    "sha256": "b79f906a135d3a4eebd539ceeb74a962ab882dc2ada1cae5436f4d06b882266a",
+    "bytes": 15309296,
+    "lines": 13708,
     "gzip_bytes": null,
-    "cutId": "995ca1f88b74e09c3c1c398582e953d56d39e4bbd5a1390fb70ee81c0d6ecf5c",
+    "cutId": "4e19d5912043ab1275c3c4e27143cc3741459a1f04dfb5cf8417715f05e5790b",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -488,6 +489,14 @@
       "summary": "Isolate fixture retry checks from the launching client",
       "body": "A focused real check with only one sample disables retries in an agent session. Direct launches passed the caller's markers to the synthetic runner, so the split case never saw its second attempt. Remove inherited client markers from that child and set them explicitly for the test of worker isolation. Exercise a marked caller during the split case. Document how timing history affects real checks and fixtures.\n\nA synthetic probe verified all six markers separately and together. Quick run 75d986c85ca74b8a8aa4c2a2dc6d1277 passed 21 tests, and tier lint, Ruff, retired names and links passed. The quick-only series preview stopped on the two edited slower methods before launch. The watcher owns those checks.",
       "log_sha256": "bcefa86e5d249d543dc150c654eb146bcbd20c230172cd42c56a30f1f3ffd7ef"
+    },
+    {
+      "change_id": "lzuzyxyzykwsuoxsuspzktptplurtnyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Track fixed process waits and fixture checks in T6",
+      "body": "Add the active row after T5. Link the rehearsal measurements, the guide to short timing histories and the isolated retry tests. The exit criteria require measured waits and detection of a process that never starts.\n\nThe parent comparison found one new line and no other byte changes. Quick documentation run d8ac9d4ea2d24598b868d12fd3a72fa1 passed four targets and matched 295 replays. Guide links, retired names and deprecations passed.",
+      "log_sha256": "b79f906a135d3a4eebd539ceeb74a962ab882dc2ada1cae5436f4d06b882266a"
     }
   ],
   "logs": {
@@ -803,6 +812,15 @@
       "lines": 13399,
       "gzip_bytes": null,
       "cutId": "995ca1f88b74e09c3c1c398582e953d56d39e4bbd5a1390fb70ee81c0d6ecf5c",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "b79f906a135d3a4eebd539ceeb74a962ab882dc2ada1cae5436f4d06b882266a": {
+      "url": null,
+      "bytes": 15309296,
+      "lines": 13708,
+      "gzip_bytes": null,
+      "cutId": "4e19d5912043ab1275c3c4e27143cc3741459a1f04dfb5cf8417715f05e5790b",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
