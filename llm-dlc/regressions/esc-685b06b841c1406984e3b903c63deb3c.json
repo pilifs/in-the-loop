@@ -1,0 +1,56 @@
+{
+  "id": "esc-685b06b841c1406984e3b903c63deb3c",
+  "date": "2027-01-02",
+  "head": "3230673e68b1af359177d835a2f4f45d50dbe6e6",
+  "firstFailure": "3230673e68b1af359177d835a2f4f45d50dbe6e6",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Commit preparation",
+  "paths": [
+    "build/landing/prune_workspaces.py"
+  ],
+  "evidence": "llm-dlc/tools/test_take_back.py",
+  "symptom": "A folder that was replaced while the person was asked kept its files, but jj forgot its name and its link to Git was written anew. A workspace whose recorded path had become a link was deleted at the link's target. In the same cases a recording was saved and files were copied before anybody looked.",
+  "expected": "If the folder isn't the one that was checked, nothing about it changes and nothing of it is saved. Through a link nothing is read, copied or deleted.",
+  "invariant": "The proof that it is the same folder comes before the first change, not only before the deletion.",
+  "cause": "The check stood right before the deletion, after the name had been forgotten and the link taken away and put back. The list of workspaces resolved every path, so a link could not be seen later.",
+  "miss": "missing scenario",
+  "whyMissed": "The test looked only at the files and at Git's entry, not at jj's list or the link.",
+  "lesson": "After a check that stops an operation, compare everything that the operation can change with its state before.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guards in the watcher's next integrated run.",
+  "settledBy": "The guards pass on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_take_back.py",
+    "failure": "With the version before, the replaced workspace is gone from jj's list and its link is rewritten, and the folder behind a link is deleted.",
+    "fixed": "Both stay exactly as they were, and the message names them."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::OutOfSight.test_a_confirmed_deletion_leaves_a_folder_that_was_replaced_after_the_check",
+      "strategy": "deterministic test",
+      "claim": "A replaced folder keeps its files, its name and its untouched link, and no recording of it is saved.",
+      "control": "The other workspaces still work.",
+      "reason": "Real jj and Git.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::OutOfSight.test_nothing_is_deleted_through_a_link",
+      "strategy": "deterministic test",
+      "claim": "A workspace whose path is a link is refused, and nothing is copied or deleted through it.",
+      "control": "The folder behind it and its name are still there.",
+      "reason": "Real jj and Git.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    }
+  ]
+}

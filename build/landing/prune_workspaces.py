@@ -47,8 +47,8 @@ says why.
 --delete is a person's, from their own terminal, as sync.py's `allow approve` is: it refuses
 without a terminal, or in Claude Code's environment. It takes the workspaces by name, checks
 them all again, lists the safe ones and asks to type "delete". Then, re-checking rule 1 just
-before each, it runs `jj workspace forget` for a listed workspace, removes the directory
-and prunes git's record of a worktree that is gone. The disposable campaign fixture also
+before each, it removes the directory with its own Git entry and, for a listed workspace,
+runs `jj workspace forget` last. The disposable campaign fixture also
 locks out new reservations during copies and removal. Other owners can still appear between
 the last check and removal. Session transcripts that Claude Code
 filed under the directory (~/.claude/projects/...) are left alone and named in the report:
@@ -81,6 +81,7 @@ from factory.base.person import at_terminal as person_at_terminal
 from factory.base.places import SHARED_WORKSPACE
 from factory.base.problem import Problem
 from factory.base.refs import key
+import run_common
 
 # Only the disposable campaign fixture binds this reader. Its marker outlives the binding.
 CAMPAIGN_MARK = "campaign-retention"
@@ -133,6 +134,7 @@ class Workspace:
     age_days: float = 0.0
     sessions: Path | None = None
     recovery_copies: int = 0  # files copied and verified by this invocation of --archive
+    audited: run_common.SameFolder | None = None  # the folder whose files were checked
 
 
 class Repo:
@@ -278,13 +280,18 @@ def users(path: Path) -> list[str]:
     return found
 
 
+def itself(path: Path) -> Path:
+    """The path with every link on the way resolved, but not its last part. A link there has to stay visible."""
+    return path.parent.resolve() / path.name
+
+
 def discover(repo: Repo) -> list[Workspace]:
     spaces = []
     seen: set[Path] = set()
     out = jj(repo.root, "workspace", "list", "-T", 'name ++ "\\n"')
     for name in out.split():
-        path = Path(jj(repo.root, "workspace", "root", "--name", name).strip()).resolve()
-        seen.add(path)
+        path = itself(Path(jj(repo.root, "workspace", "root", "--name", name).strip()))
+        seen.add(path.resolve())
         if name != "default":
             spaces.append(Workspace(name, path, listed=True))
     stem = repo.root.name + "-"
@@ -295,7 +302,7 @@ def discover(repo: Repo) -> list[Workspace]:
         if pointer.is_file():
             target = (path / ".jj" / pointer.read_text().strip()).resolve()
             if target == (repo.root / ".jj" / "repo").resolve():
-                spaces.append(Workspace(path.name[len(stem):], path.resolve(), listed=False))
+                spaces.append(Workspace(path.name[len(stem):], itself(path), listed=False))
     return spaces
 
 
@@ -555,6 +562,9 @@ def recover(root: Path, ws: Workspace, owners: Owners, src: Path, dest: Path, bl
 
 def check(repo: Repo, ws: Workspace, archive: Path | None, owners: Owners) -> None:
     ws.sessions = sessions_dir(ws.path)
+    if ws.path.is_symlink():
+        ws.problems.append("its path is a link, and nothing is read, copied or deleted through a link")
+        return
     if not ws.path.is_dir():
         ws.problems.append(f"{ws.path} is not a directory")
         return
@@ -735,6 +745,7 @@ def main(argv: list[str]) -> int:
     if args.archive is not None:
         print(f"Recovery destination  {args.archive}\nFiles are copied under each workspace name before you confirm deletion.", flush=True)
     for ws in spaces:
+        ws.audited = run_common.SameFolder(ws.path) if ws.path.is_dir() and not ws.path.is_symlink() else None
         check(repo, ws, args.archive, owners)
         if not args.json:
             report(ws)
@@ -778,8 +789,12 @@ def main(argv: list[str]) -> int:
         return 1
     failed = len(blocked)
     for ws in safe:
+        def still_wrong() -> list[str]:
+            """Who owns it now, and last whether it is the folder that was checked."""
+            return claims(root, ws, expected=owners.campaigns) or ([] if ws.audited else [f"{ws.path} is no longer the folder that was checked"])
+
         with guarded(root, owners) as denied:
-            now, forgotten = denied or claims(root, ws, expected=owners.campaigns), False
+            now = denied or still_wrong()
             if not now:
                 try:
                     import recording_archive
@@ -788,17 +803,36 @@ def main(argv: list[str]) -> int:
                     print(f"{ws.name}: not deleted, ITL snapshot could not be verified ({type(exc).__name__})")
                     failed += 1
                     continue
-                now = claims(root, ws, expected=owners.campaigns)   # the snapshot can take a while
-            if not now and ws.listed:
-                jj(root, "workspace", "forget", ws.name)
-                now, forgotten = claims(root, ws, expected=owners.campaigns), True
+                now = still_wrong()   # the snapshot can take a while
             if now:
-                print(f"{ws.name}: {f'forgotten by jj, but {ws.path} was ' if forgotten else ''}not deleted, {'; '.join(now)}")
+                print(f"{ws.name}: not deleted, {'; '.join(now)}")
                 failed += 1
                 continue
-            shutil.rmtree(ws.path)
-            # A workspace jj made as a git worktree leaves git's record of it; prune drops records of missing worktrees only.
-            run(["git", "--git-dir", str(repo.git_dir), "worktree", "prune"])
+            # One deletion of the very folder that was checked, and the name goes last. While it is taken, no tool of ours makes a workspace
+            # here. And once the folder's link to Git is gone, jj leaves the entries of workspaces alone that are out of sight.
+            link, why = ws.path / ".git", ""
+            if git_pointer(link) and (link.parent / link.read_text().removeprefix("gitdir: ").strip()).is_dir():
+                # Git deletes the folder and the entry of this confirmed workspace, and twice --force because it can be locked.
+                try:
+                    run(["git", "--git-dir", str(repo.git_dir), "worktree", "remove", "--force", "--force", str(ws.path)])
+                except RuntimeError as exc:
+                    why = str(exc)
+            else:
+                try:
+                    shutil.rmtree(ws.path)
+                except OSError as exc:
+                    why = str(exc)
+            if why:
+                print(f"{ws.name}: {ws.path} is left over, {why}")
+                failed += 1
+                continue
+            if ws.listed:
+                try:
+                    jj(root, "workspace", "forget", ws.name)
+                except RuntimeError as exc:
+                    print(f"{ws.name}: deleted, but jj still lists it, {exc}")
+                    failed += 1
+                    continue
             print(f"{ws.name}: {'forgotten and deleted' if ws.listed else 'deleted'}")
     return 1 if failed else 0
 

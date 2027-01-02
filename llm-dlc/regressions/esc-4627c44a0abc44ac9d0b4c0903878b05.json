@@ -24,13 +24,13 @@
   "miss": "missing scenario",
   "whyMissed": "No test takes a workspace back while another one is out of sight.",
   "lesson": "A command that tidies up what it can't see doesn't belong where not everything can be seen. Remove the one entry by its name.",
-  "gap": "The clean-up that a person starts, prune_workspaces.py, still has the fault. Its repair follows on its own. Checkouts that are not synced keep the code from before. The locks on the entries protect them.",
+  "gap": "Checkouts that are not synced keep the code from before. The locks on the entries protect them.",
   "next": "Check the guards in the watcher's next integrated run.",
   "settledBy": "The guards pass on the integrated line.",
   "differential": {
     "kind": "reconstruction",
     "evidence": "llm-dlc/tools/test_take_back.py",
-    "failure": "With the code from before, a preparation loses the entries of the two hidden workspaces.",
+    "failure": "With the code from before, a preparation loses the entries of the two hidden workspaces, and a confirmed deletion loses the one that isn't locked.",
     "fixed": "Every other entry stays, and Git works in each workspace once it is back in sight."
   },
   "guards": [
@@ -40,6 +40,17 @@
       "claim": "A preparation with an entry of its own leaves the entries of two hidden workspaces, also when it fails in the middle.",
       "control": "A third workspace stays in sight, and its entry stays as well.",
       "reason": "Real jj and Git on a made-up repository. Folders moved away stand for the sandbox.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::OutOfSight.test_a_confirmed_deletion_removes_its_own_locked_entry_and_no_other",
+      "strategy": "deterministic test",
+      "claim": "A confirmed deletion removes the one entry, even a locked one, and leaves two hidden workspaces alone.",
+      "control": "One of the hidden ones is locked and one isn't.",
+      "reason": "Real jj and Git, with the typed confirmation replaced.",
       "demonstration": {
         "kind": "reconstruction",
         "evidence": "llm-dlc/tools/test_take_back.py"
