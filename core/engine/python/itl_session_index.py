@@ -13,13 +13,17 @@ import sqlite3
 
 if __package__:
     from . import itl_antigravity, itl_jsonl
-    from .itl_lineage import Thread, reconcile
+    from .itl_attempts import compare_attempts
+    from .itl_lineage import Thread, read_thread, reconcile
+    from .itl_session_sources import Selection
     from .itl_responses import responses
     from .itl_session_types import is_handle
 else:
     import itl_antigravity
     import itl_jsonl
-    from itl_lineage import Thread, reconcile
+    from itl_attempts import compare_attempts
+    from itl_lineage import Thread, read_thread, reconcile
+    from itl_session_sources import Selection
     from itl_responses import responses
     from itl_session_types import is_handle
 
@@ -117,13 +121,13 @@ def _inputs(readings, commits, unavailable):
         if not is_handle(stream) or stream in sources:
             raise ValueError("invalid or duplicate unavailable stream")
         sources[stream] = (None, None)
-    roots, children, threads = {}, {}, set()
+    roots, children, threads = {}, {}, {}
     for reading in readings:
         if type(reading) is _Member:
             thread = reading.thread
             if thread.thread in threads:
                 raise itl_jsonl.ReadGap("conflicting-thread")
-            threads.add(thread.thread)
+            threads[thread.thread] = thread
             if thread.kind == "root":
                 roots[thread.cut] = thread
             else:
@@ -147,7 +151,7 @@ def _inputs(readings, commits, unavailable):
             raise ValueError("invalid or duplicate commit")
         objects[commit.oid] = (commit.tree, _json(commit.parents))
         links.update((commit.oid, key) for key in commit.makers)
-    return sources, objects, links
+    return sources, objects, links, threads
 
 
 def _update(db, sources, objects, links):
@@ -163,6 +167,17 @@ def _update(db, sources, objects, links):
     bound = set(db.execute("SELECT oid, pin FROM makers"))
     db.executemany("DELETE FROM makers WHERE oid=? AND pin=?", bound - links)
     db.executemany("INSERT INTO makers VALUES (?, ?)", links - bound)
+
+
+def _projections(db, projections):
+    """Replace auxiliary views in the same transaction, including explicit omissions."""
+    db.execute("CREATE TABLE IF NOT EXISTS projections(name TEXT PRIMARY KEY, body TEXT NOT NULL)")
+    old = dict(db.execute("SELECT name, body FROM projections"))
+    db.executemany("DELETE FROM projections WHERE name=?", [(k,) for k in old.keys() - projections.keys()])
+    for name, value in projections.items():
+        body = _json(value)
+        if old.get(name) != body:
+            db.execute("INSERT OR REPLACE INTO projections VALUES (?, ?)", (name, body))
 
 
 def _answer(db):
@@ -189,25 +204,93 @@ def _answer(db):
             state = "unavailable" if None in claims.values() else "bound"
         commit["state"] = state
         commit["maker"] = next(iter(claims.values())) if state == "bound" else None
-    return dict(sources=sources, commits=commits)
+    view = dict(sources=sources, commits=commits)
+    for key, body in db.execute("SELECT name, body FROM projections"):
+        view[key] = json.loads(body)
+    return view
 
 
-def refresh(db: sqlite3.Connection, readings, commits=(), *, unavailable=()) -> dict:
+def refresh(db: sqlite3.Connection, readings, commits=(), *, unavailable=(),
+            launcher: bytes | None = None, bindings=(), reports=()) -> dict:
     """Use an idle, dedicated SQLite connection and trusted results of the Core readers.
 
     Supply every approved source and commit again, including any remaining explicit bindings.
     Omitting a previous binding withdraws it. Name unavailable streams by opaque handle only.
+    Supply the full frozen launcher bytes again, with current claims and pinned reports.
     Return the new view after committing its facts and positions together, or raise on failure.
     """
+    return _refresh(db, readings, commits, unavailable, launcher, bindings, reports, {})
+
+
+def refresh_selection(db: sqlite3.Connection, selection: Selection, inputs: dict, commits=(), *,
+                      policy: str, databases=None, launcher=None, bindings=(), reports=()) -> dict:
+    """Project only the roots of a complete, trusted discovery result.
+
+    Map each selected stream to (native session ID, frozen file bytes). For each agy
+    companion, supply the independently approved SQLite image in databases by stream.
+    Never reopen a path or promote a hint to authority. Keep selection for the next scan,
+    even after a ReadGap. Helpers require separate authorization outside root discovery.
+    """
+    if type(selection) is not Selection:
+        raise ValueError("expected a source selection")
+    if not selection.complete or selection.missing:
+        raise itl_jsonl.ReadGap("incomplete-selection")
+    databases = {} if databases is None else databases
+    streams = {root.stream for root in selection.roots}
+    companions = {root.stream for root in selection.roots if root.client == "agy"}
+    if (type(inputs) is not dict or inputs.keys() != streams or len(streams) != len(selection.roots)
+            or type(databases) is not dict or databases.keys() != companions):
+        raise itl_jsonl.ReadGap("different-selection")
+
+    members = []
+    for root in selection.roots:
+        item = inputs[root.stream]
+        if type(item) is not tuple or len(item) != 2 or type(item[1]) is not bytes:
+            raise ValueError("expected a session and immutable source bytes")
+        name, data = item
+        if len(data) != root.size or sha256(data).hexdigest() != root.sha256:
+            raise itl_jsonl.ReadGap("changed-input")
+        scope = dict(stream=root.source, generation=root.generation, policy=policy)
+        if root.client == "agy":
+            reading = itl_antigravity.antigravity(name, databases[root.stream], data, **scope)
+            members.append(reading)
+        else:
+            thread = read_thread(root.client, name, data, **scope)
+            reading = thread._reading
+            members.extend(family((thread, data)))
+        if (reading.stream != root.stream or reading.snapshot.session != root.session
+                or reading.policy != root.policy or reading.snapshot.client != root.client):
+            raise itl_jsonl.ReadGap("different-selection")
+
+    reports = tuple(reports)
+    sessions = {root.session for root in selection.roots}
+    if any(type(r) is not dict or not is_handle(r.get("session")) or r["session"] not in sessions
+           for r in reports):
+        raise itl_jsonl.ReadGap("unselected-report")
+    return _refresh(db, members, commits, (), launcher, bindings, reports, {"selection": asdict(selection)})
+
+
+def _refresh(db, readings, commits, unavailable, launcher, bindings, reports, projections):
     if db.in_transaction:
         raise ValueError("expected an idle index connection")
-    inputs = _inputs(readings, commits, unavailable)
+    sources, objects, links, threads = _inputs(readings, commits, unavailable)
+    if launcher is None:
+        if tuple(bindings) or tuple(reports):
+            raise ValueError("expected a launcher cut")
+    else:
+        # Never accept a comparison made against another set of threads.
+        current = [threads[key] for key in sorted(threads)]
+        reports = list(reports)
+        if all(type(r) is dict and is_handle(r.get("session")) for r in reports):
+            reports.sort(key=lambda r: r["session"])
+        projections["launcher"] = compare_attempts(launcher, current, bindings=bindings, reports=reports)
     db.execute("BEGIN IMMEDIATE")
     try:
         db.execute("CREATE TABLE IF NOT EXISTS sources(stream TEXT PRIMARY KEY, pin TEXT UNIQUE, body TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS commits(oid TEXT PRIMARY KEY, tree TEXT, parents TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS makers(oid TEXT, pin TEXT, PRIMARY KEY(oid, pin))")
-        _update(db, *inputs)
+        _update(db, sources, objects, links)
+        _projections(db, projections)
         view = _answer(db)
         db.execute("COMMIT")
     except BaseException:
