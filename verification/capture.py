@@ -53,6 +53,22 @@ _lock = threading.Lock()
 _module = None
 
 
+def _code(path):
+    """Load the selected checkout's implementation even when its package isn't on sys.path."""
+    with open(path, "rb") as source:
+        header = source.readline(256)
+        if header.startswith(b"#!"):
+            header = source.readline(256)
+    target = "build/publication/archive/artifacts.py"
+    if not header.startswith(f'"""Moved to {target}.'.encode()):
+        return path
+    old = path.resolve()
+    if old.parts[-3:] != ("llm-dlc", "tools", "artifacts.py"):
+        raise ValueError(f"archive forward outside llm-dlc/tools: {path}")
+    # Missing code behind a forward is an error even if this process previously loaded it.
+    return (old.parents[2] / target).resolve(strict=True)
+
+
 def tool(root):
     """artifacts.py as a module, or None where there is none to use."""
     global _module
@@ -61,6 +77,7 @@ def tool(root):
     path = Path(os.environ.get("ITL_ARTIFACTS") or Path(root) / "llm-dlc/tools/artifacts.py")
     if not path.exists():
         return None
+    path = _code(path)
     with _lock:
         if _module is None or _module.__file__ != str(path):
             spec = importlib.util.spec_from_file_location("itl_artifacts", path)

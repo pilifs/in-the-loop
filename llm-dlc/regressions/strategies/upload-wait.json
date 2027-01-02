@@ -2,7 +2,7 @@
   "id": "upload-wait",
   "behavior": "When can a waiting uploader yield its place?",
   "paths": [
-    "llm-dlc/tools/artifacts.py"
+    "build/publication/archive/artifacts.py"
   ],
   "claims": [
     {
@@ -11,7 +11,7 @@
       "tests": [
         "replay:drain:made-up/between-passes"
       ],
-      "rule": "llm-dlc/tools/artifacts.py::drain_wait",
+      "rule": "build/publication/archive/artifacts.py::drain_wait",
       "origin": "synthetic",
       "expected": "No pending work or an elapsed limit ends the wait. Otherwise clamp the delay to 1–60 seconds. Different readable code permits handover."
     },

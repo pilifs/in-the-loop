@@ -178,8 +178,9 @@ def verify():
 
 WRITER_TOOLS = ("factory/older/sync.py", *(f"factory/landing/{name}.py" for name in (
     "writer_publication", "rehearsal", "writer_effects", "writer_ledger")), *(f"llm-dlc/tools/{name}.py" for name in (
-    "release_delivery", "promotion", "promotion_records", "served_logs", "trace_store", "trace_uploader", "artifacts", "redactor",
-    "redaction_rules", "capture_store", "checkpoint", "transfer_budget")))
+    "release_delivery", "promotion", "promotion_records", "redactor", "redaction_rules", "checkpoint")),
+    *(f"build/publication/archive/{name}.py" for name in (
+        "served_logs", "trace_store", "trace_uploader", "artifacts", "capture_store", "transfer_budget")))
 
 
 def check_writer(root, revision, *, starting=False):
