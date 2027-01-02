@@ -99,7 +99,7 @@ class Forward(unittest.TestCase):
         self.assertEqual(readers.borrowed(self.root, {}), {})
 
     def test_the_rehearsal_names_what_an_import_does_not_show(self):
-        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
+        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.rehearse_consumers.JUDGED: ["b: the landing's cost estimate no longer has it"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
 
         def ask(code, there, question, asked=None):
             if question == readers.RECORDS:
@@ -108,7 +108,7 @@ class Forward(unittest.TestCase):
 
         (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
         said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
-        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"], True, answers[readers.KEPT]])
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], answers[readers.rehearse_consumers.JUDGED], True, ["clients"], True, answers[readers.KEPT]])
         (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
         self.assertIs(list(readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW}).values())[1], True)
 

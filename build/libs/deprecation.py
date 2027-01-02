@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from . import area_map, deprecation_rules as policy, retirement
+from . import area_map, deprecation_rules as policy, layout, retirement
 from .dependencies import MAP as MAP, MAPS, RULES, VERSION, Tree, is_rule, parsed, pinned, snapshot
 from .git_pinned import GitPinned
 
@@ -322,6 +322,12 @@ def lookup(tree, path):
     return result
 
 
+def maintained(path):
+    """Whether a file is a guide or script that is kept up to date, and so read for mentions. One that moved counts as it did at its old place."""
+    return path.endswith((".md", ".sh")) and path != "llm-dlc/README.md" and any(
+        p.count("/") < 2 or p.startswith((".claude/", ".agents/", "factory/", "jobs/", "docs/", "llm-dlc/tools/")) for p in (path, *layout.earlier(path)))
+
+
 def inventory(tree, path):
     result = lookup(tree, path)
     rows, reverse = [], defaultdict(set)
@@ -366,9 +372,7 @@ def inventory(tree, path):
             seen.add(user)
             pending.append([user, *chain])
             result["indirect"].append(pending[-1])
-    guides = sorted(p for p in tree.paths if tree.paths[p] and p.endswith((".md", ".sh"))
-                    and ("/" not in p or p.startswith((".claude/", ".agents/", "factory/", "jobs/", "docs/", "llm-dlc/tools/"))
-                         or p.count("/") == 1) and p != "llm-dlc/README.md")
+    guides = sorted(p for p in tree.paths if tree.paths[p] and maintained(p))
     for caller, data in tree.contents(guides).items():
         mention(caller, data)
     located = {(r["caller"], r["line"]) for r in rows}

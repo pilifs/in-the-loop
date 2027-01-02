@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.services import rehearse_consumers as consumers, rehearse_readers  # noqa: E402
+from factory import ROOT  # noqa: E402
+from factory.services import rehearse_consumers as consumers, rehearse_move, rehearse_readers  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 OLD, NEW = "factory/services/", "build/orchestration/pairs/"
@@ -39,6 +40,16 @@ class Left(unittest.TestCase):
             with self.subTest(line):
                 self.assertEqual(consumers.commands(f"Text about {OLD}launcher.py\n```sh\n{line}\n```\nafter it cp {OLD}launcher.py x\n", MOVED), [3] if named else [])
                 self.assertEqual(consumers.commands(f"#!/bin/sh\n{line}\n", MOVED, script=True), [2] if named else [])
+
+    def test_a_list_that_judges_a_file_otherwise_at_its_new_place_is_named(self):
+        def judged(moved):
+            return rehearse_move.ask(ROOT, self.root, consumers.JUDGED, moved)
+
+        self.assertEqual(judged({OLD + "launcher.py": NEW + "launcher.py", "factory/clients/README.md": "build/orchestration/clients/README.md"}), [])
+        self.assertEqual(judged({"factory/clients/README.md": "build/nowhere/deep/README.md", "llm-dlc/tools/metrics.py": "build/nowhere/metrics.py",
+                                 "factory/test_borders.py": "build/nowhere/test_borders.py", "a/b/c.txt": "a/b/c.py"}),
+                         ["a/b/c.py: the landing's cost estimate has it only now", "build/nowhere/deep/README.md: the guides searched for callers no longer has it",
+                          "build/nowhere/test_borders.py: the tests run for every change no longer has it", "build/nowhere/metrics.py: the landing's session figures no longer has it"])
 
     @cost("tool")
     def test_the_guides_of_the_revision_count_and_records_do_not(self):

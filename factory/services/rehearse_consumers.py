@@ -7,6 +7,22 @@ import subprocess
 # Records say what was true when they were written.
 RECORDS = tuple(f":!{path}" for path in ("verification", "examples", "briefs", "itl/changes", "llm-dlc/traces", "llm-dlc/loops", "llm-dlc/loop-summaries", "llm-dlc/decisions"))
 
+# Asked in the tree after the move, about every file's old and new path. ASKED maps the old paths to the new ones.
+JUDGED = """
+sys.path.append(str(Path.cwd() / "build/checks"))
+import quick_tests, writer_projections
+from factory.base import deprecation
+from factory.rules import landings
+lists = {
+    "the landing's cost estimate": writer_projections.test_cost_input,
+    "the landing's session figures": lambda path: path in landings.SHARED_INPUTS or bool(landings.SESSION_INPUT.fullmatch(path)),
+    "the tests run for every change": lambda path: path in quick_tests.EVERYWHERE,
+    "the guides searched for callers": getattr(deprecation, "maintained", lambda path: False),
+}
+say = [f"{new}: {name} " + ("no longer has it" if judge(old) else "has it only now")
+       for old, new in sorted(asked.items()) for name, judge in lists.items() if bool(judge(old)) != bool(judge(new))]
+"""
+
 
 def beside(root, moved):
     """The modules that stay and name a moved file as one that lies beside them, although it left no old name. MOVED has old and new places."""

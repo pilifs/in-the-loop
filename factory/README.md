@@ -618,6 +618,7 @@ An old name that forwards helps an import only. So for every folder under `facto
 [what an import doesn't show](services/rehearse_readers.py):
 
 - whether the queue, the job runner, the writer service and the Pairs follower still watch the files they watched
+- whether the lists that judge a changed path, such as those of a landing, say the same about the old and the new path
 - whether `python3 -m OLD.NAME` and a start by the old path still start the module. A plain forward does nothing there and exits zero.
   A program that is started by its path alone also keeps its first line and its mode
 - whether the recording check, the viewer's snapshot and a kept client plan find the code and the declarations

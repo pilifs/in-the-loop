@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from factory.services import rehearse_consumers
+
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
 # its path finds the checkout from here. The lines that hand out the module are those of the plain form, as the check of the callers
@@ -135,6 +137,7 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], bor
     return {
         "every running program still watches the files it watched": said(LISTED, moved),
         "a module that can be started still starts under its old name": silent or True,
+        "every list of changed paths judges a moved file as before": said(rehearse_consumers.JUDGED, moved),
         "the tests that load a moved test still load": said(LOADS, [path.removesuffix(".py").replace("/", ".") for path in borrowers]),
         "the recording check finds the same tools": said(RECORDS, judge=lambda found: sorted(set(found) - set(lacking))),
         "the viewer's snapshot reads the code and not its old name": said(SNAPSHOT, moved),
