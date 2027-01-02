@@ -204,7 +204,7 @@ class PairsWire(unittest.TestCase):
             self.assertRaises(ValueError, wire.encode, board)
 
     def test_seat_and_action_limits_apply_to_each_round(self):
-        from factory.operational.test_pairs_board import show
+        from build.observability.test_pairs_board import show
 
         board = show()
         row, = board["rounds"]

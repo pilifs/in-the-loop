@@ -10,7 +10,7 @@
   "owner": "Job tooling maintainers",
   "component": "Follower restart check",
   "paths": [
-    "factory/operational/test_observe.py",
+    "build/observability/test_observe.py",
     "build/jobs/claim_owner.py",
     "build/jobs/staged_workspaces.py"
   ],
@@ -27,7 +27,8 @@
   "settledBy": "The last folder move has landed, and its slow tests that name a moved file have passed in full.",
   "guards": [
     {
-      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "selector": "build/observability/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "replaces": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
       "strategy": "deterministic test",
       "claim": "The files of the two recovery helpers are among those that the follower's process keeps, and the other readers don't watch them.",
       "control": "With the fixed paths in jobs/ the control fails on the line after the move.",
@@ -37,5 +38,6 @@
         "evidence": "restructure.md#a24-the-runner-moves-and-hands-over"
       }
     }
-  ]
+  ],
+  "fix": "edf7127a5195ca8836137e1bd54add864f21d890"
 }

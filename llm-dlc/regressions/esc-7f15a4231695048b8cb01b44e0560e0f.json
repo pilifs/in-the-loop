@@ -25,7 +25,8 @@
   "lesson": "Lay recorded arrival times over a reader's critical span before choosing its number of attempts.",
   "guards": [
     {
-      "selector": "factory/operational/test_pairs_board.py::Mapping.test_a_reading_starts_over_while_the_journal_or_the_line_moves_but_not_forever",
+      "selector": "build/observability/test_pairs_board.py::Mapping.test_a_reading_starts_over_while_the_journal_or_the_line_moves_but_not_forever",
+      "replaces": "factory/operational/test_pairs_board.py::Mapping.test_a_reading_starts_over_while_the_journal_or_the_line_moves_but_not_forever",
       "strategy": "unit",
       "claim": "A reading starts over up to four times when the journal or the line moves, then fails or publishes a partial board.",
       "control": "A still journal is read once.",

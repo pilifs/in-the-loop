@@ -101,7 +101,7 @@ command, expected status and independent reversal before proceeding.
 
 1. **Install disabled.** Require trusted installation, status, pause, deny
    and stop commands. Verify executable, dependencies, schemas and grant
-   against the integrated revision. [Current pins](operational/revision.py)
+   against the integrated revision. [Current pins](../build/observability/revision.py)
    omit this service. `python3 factory pairs briefing status NAME` only inspects
    an invented register. `python3 factory store ingest --briefing` concerns
    the Factory overview. If checks fail, leave the new service disabled.

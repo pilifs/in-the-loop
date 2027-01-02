@@ -11,8 +11,8 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory.base.refs import key
 from factory.operational import activity_events as events, database, project, source
-from factory.operational.test_admissions import AdmissionFixture
-from factory.operational.test_source import fixture
+from build.observability.test_admissions import AdmissionFixture
+from build.observability.test_source import fixture
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 

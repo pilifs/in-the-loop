@@ -15,7 +15,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "lib/tools"), str(ROOT / "llm-dlc/tools")]
 from factory import test_pairs_desk as desk
 from factory.base.refs import key
 from factory.operational import database, pairs, pairs_board as board, pairs_policy as policy, pairs_read, pairs_wire
-from factory.operational import test_pairs_board as fixture, test_pairs_read as access
+from build.observability import test_pairs_board as fixture, test_pairs_read as access
 from factory.rules.pairs import Fact
 
 SPEC = ROOT / "factory/proposals/board-roster.json"

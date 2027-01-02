@@ -55,9 +55,9 @@ The board never delivers advice, wakes a client or grants authority. The usual F
 
 ## Read the advisor’s overview
 
-The [private web projection](operational/README.md#observe-pairs) shares the desk rules. It omits the
+The [private web projection](../build/observability/README.md#observe-pairs) shares the desk rules. It omits the
 timeline and uses approved names with neutral fallbacks. Its limit of eight recent closures does not limit open work.
-The [operator runbook](operational/pairs.md) covers serving and refusal.
+The [operator runbook](../build/observability/pairs.md) covers serving and refusal.
 
 Anyone in the checkout can ask. The desk never joins, watches windows, opens private notes or reports, delivers advice, moves workspaces or runs a landing preview. Normal Factory call accounting still applies.
 

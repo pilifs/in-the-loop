@@ -367,7 +367,7 @@ def inventory(tree, path):
             pending.append([user, *chain])
             result["indirect"].append(pending[-1])
     guides = sorted(p for p in tree.paths if tree.paths[p] and p.endswith((".md", ".sh"))
-                    and ("/" not in p or p.startswith((".claude/", ".agents/", "factory/", "jobs/", "docs/", "llm-dlc/tools/"))
+                    and ("/" not in p or p.startswith((".claude/", ".agents/", "factory/", "build/", "jobs/", "docs/", "llm-dlc/tools/"))
                          or p.count("/") == 1) and p != "llm-dlc/README.md")
     for caller, data in tree.contents(guides).items():
         mention(caller, data)

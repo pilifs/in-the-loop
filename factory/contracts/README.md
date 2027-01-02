@@ -16,7 +16,7 @@ for an interpretation, with no approval, message or assignment power.
 
 **Status** · Agreed for synthetic testing. The [frozen specification](pairs_board_v2/README.md)
 still says draft. Check the same release on both sides before any live use. Independent review
-and explicit operator approval are still required. See the [operator guide](../operational/pairs.md).
+and explicit operator approval are still required. See the [operator guide](../../build/observability/pairs.md).
 
 Factory serves only `GET /v2/pairs` over a private Unix socket. The browser gateway exposes
 `GET /api/v2/pairs` on its own origin. All answers use `pairs.board/2`. Only successes carry
@@ -33,9 +33,9 @@ Keep the bundle and pin fixed. Even an added optional field or enum member break
 
 Run `python3 lib/tools/test_costs.py run --changed` before a commit. For relevant changes the
 [selector](../../lib/tools/test_costs.py) includes the quick Pairs producer and transport tests.
-The [wire tests](../operational/test_pairs_wire.py) check the inventory and each digest against
+The [wire tests](../../build/observability/test_pairs_wire.py) check the inventory and each digest against
 the independently recorded release, then run the pinned checker with Python 3.11+ and jsonschema 4.
-The [reader tests](../operational/test_pairs_read.py) check actual HTTP successes and refusals
+The [reader tests](../../build/observability/test_pairs_read.py) check actual HTTP successes and refusals
 and follow an accepted handoff across worker closure. The viewer and Node are unnecessary.
 
 Block an incompatible backend change and fix or revert it in Factory. Keep the last compatible

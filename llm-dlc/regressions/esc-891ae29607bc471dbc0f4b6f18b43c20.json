@@ -24,7 +24,8 @@
   "next": "Keep exclusive creation and unlink only the reserved entry under the store writer lock.",
   "guards": [
     {
-      "selector": "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
+      "selector": "build/observability/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
+      "replaces": "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
       "strategy": "unit",
       "claim": "A fresh publication succeeds after the staging file is replaced with zeros, a copy or a link.",
       "control": "The unrelated target keeps its bytes and the installed witness is private.",
