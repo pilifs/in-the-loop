@@ -1,10 +1,29 @@
 {
   "id": "session-tools",
   "behavior": "Which native tool operations can we identify in ITL's hook report, and what did each source observe?",
-  "paths": ["core/engine/python/itl_sessions.py", "core/engine/python/itl_session_types.py", "core/engine/python/itl_jsonl.py",
+  "paths": ["core/engine/python/itl_session_sources.py",
+            "core/engine/python/itl_sessions.py", "core/engine/python/itl_session_types.py", "core/engine/python/itl_jsonl.py",
             "core/engine/python/itl_attempts.py", "core/engine/python/itl_responses.py", "core/engine/python/itl_lineage.py", "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
             "factory/services/session_comparison.py", "factory/commands/sessions.py"],
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only allowed roots supply stream handles. Hints cannot defeat exclusions or resolve uncertain ownership. A rewrite or a return after absence cannot reuse a generation.",
+      "tests": [
+        "core/engine/python/test_session_sources.py::Sources.test_two_worktrees_quiet_root_and_no_authority_from_hints",
+        "core/engine/python/test_session_sources.py::Sources.test_reader_boundary_append_truncate_equal_length_rewrite_and_replace",
+        "core/engine/python/test_session_sources.py::Sources.test_exclusion_withdraws_across_trees_even_after_rotation",
+        "core/engine/python/test_session_sources.py::Sources.test_unknown_retention_is_neither_disabled_nor_proof_of_expiry",
+        "core/engine/python/test_session_sources.py::Sources.test_case_variant_exclusion_and_first_read_of_an_old_file",
+        "core/engine/python/test_session_sources.py::Sources.test_same_length_mutation_during_read_is_a_gap",
+        "core/engine/python/test_session_sources.py::Sources.test_bad_neighbor_does_not_hide_a_root_or_reset_its_generation",
+        "core/engine/python/test_session_sources.py::Sources.test_conflicting_owners_and_duplicate_rollouts_do_not_pick_a_winner",
+        "core/engine/python/test_session_sources.py::Sources.test_indirection_late_helper_and_missing_store_are_visible",
+        "core/engine/python/test_session_sources.py::Sources.test_antigravity_checks_both_parent_tables_and_exclusion_before_companion"
+      ],
+      "reason": "The saved inputs start after selection. Exercise a disposable directory tree and SQLite summary, including bad neighbors, colliding project names and file replacement.",
+      "alternative": "replay:session-tools:made-up/resume"
+    },
     {
       "strategy": "deterministic test",
       "claim": "Only an explicit reservation and current matching thread cut bind a launcher attempt. Missing starts and ends stay visible.",
