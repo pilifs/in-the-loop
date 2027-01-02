@@ -7,7 +7,7 @@
     "factory/services/rehearse_engine_host.py",
     "factory/dispatch_bundle.py",
     "factory/operational/revision.py",
-    "llm-dlc/tools/managed_recording.py"
+    "build/libs/managed_recording.py"
   ],
   "claims": [
     {
@@ -73,7 +73,7 @@
     {
       "strategy": "replay",
       "claim": "Call a worker able to record only if its old import leads to the code.",
-      "rule": "llm-dlc/tools/managed_recording.py::missing_tools",
+      "rule": "build/libs/managed_recording.py::missing_tools",
       "origin": "synthetic",
       "tests": [
         "replay:build-boundaries:made-up/engine-host"

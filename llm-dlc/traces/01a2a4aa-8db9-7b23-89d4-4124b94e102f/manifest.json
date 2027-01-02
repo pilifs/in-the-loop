@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-02T01:35:35.909Z",
-  "duration_seconds": 794679,
+  "ended": "2027-01-02T01:45:48.048Z",
+  "duration_seconds": 795291,
   "stats": {
     "turns": 100,
-    "api_calls": 8425,
-    "tool_calls": 16098,
-    "tool_errors": 220,
+    "api_calls": 8483,
+    "tool_calls": 16214,
+    "tool_errors": 226,
     "compactions": 18,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 11993993,
-      "output_tokens": 2414858,
-      "cache_read_input_tokens": 2389143654,
+      "input_tokens": 12036288,
+      "output_tokens": 2429428,
+      "cache_read_input_tokens": 2411836398,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 7589,
-    "Bash": 7587,
-    "apply_patch": 469,
-    "wait": 141,
+    "exec": 7644,
+    "Bash": 7643,
+    "apply_patch": 471,
+    "wait": 144,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -53,6 +53,8 @@
     "~/code/in-the-loop-factory-views/build/checks/test_moved_checks.py",
     "~/code/in-the-loop-factory-views/build/libs/area_map.py",
     "~/code/in-the-loop-factory-views/build/libs/layout.py",
+    "~/code/in-the-loop-factory-views/build/publication/viewer/viewer_export/__main__.py",
+    "~/code/in-the-loop-factory-views/build/publication/viewer/viewer_snapshot/__main__.py",
     "~/code/in-the-loop-factory-views/docs/architecture.md",
     "~/code/in-the-loop-factory-views/engine/cli/README.md",
     "~/code/in-the-loop-factory-views/engine/python/itl_plugins.py",
@@ -649,24 +651,24 @@
     {
       "index": 18,
       "started": "2027-01-01T21:58:25.775Z",
-      "ended": "2027-01-02T01:35:35.909Z",
+      "ended": "2027-01-02T01:45:48.048Z",
       "turns": 4,
-      "api_calls": 419,
+      "api_calls": 477,
       "usage": {
-        "input_tokens": 370267,
-        "output_tokens": 77969,
-        "cache_read_input_tokens": 88992772,
+        "input_tokens": 412562,
+        "output_tokens": 92539,
+        "cache_read_input_tokens": 111685516,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 371400
+      "peak_context_tokens": 413262
     }
   ],
   "log": {
-    "sha256": "d22b1ac0356b81a6f800b024b4cbfecbf24dba6db354710b09885f5214c37d38",
-    "bytes": 80053808,
-    "lines": 65919,
+    "sha256": "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48",
+    "bytes": 80448912,
+    "lines": 66361,
     "gzip_bytes": null,
-    "cutId": "d808dee9768d0cae6bba13a28ab300aaaf41e4d841ea781ce3726d8111368fe0",
+    "cutId": "43cf0902af8f76c88474a9ec700d0f9d523d5fb471c453455768e8108dab2d53",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2231,6 +2233,14 @@
       "summary": "Merge the shared loop helpers after the campaign services move",
       "body": "Keep the line as first parent and preserve its action locations, rehearsal checks for smaller copies and plan updates. The helper move now removes all obsolete flat area entries. Link the regression to its correction.\n\nAll 72 selected quick checks passed. The full quick-only preview refused three slower cases. Lint and documentation links passed. No slow tests ran.",
       "log_sha256": "d22b1ac0356b81a6f800b024b4cbfecbf24dba6db354710b09885f5214c37d38"
+    },
+    {
+      "change_id": "upurtvwzrowqtuvtoxrwwnqympunnqtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point the engine replay at the moved worker protocol check",
+      "body": "The previous line still follows the file named in the strategy. Name the implementation in the source list and replay rule so the check reaches missing_tools after the move.",
+      "log_sha256": "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48"
     }
   ],
   "logs": {
@@ -3860,6 +3870,15 @@
       "lines": 65919,
       "gzip_bytes": null,
       "cutId": "d808dee9768d0cae6bba13a28ab300aaaf41e4d841ea781ce3726d8111368fe0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48": {
+      "url": null,
+      "bytes": 80448912,
+      "lines": 66361,
+      "gzip_bytes": null,
+      "cutId": "43cf0902af8f76c88474a9ec700d0f9d523d5fb471c453455768e8108dab2d53",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
