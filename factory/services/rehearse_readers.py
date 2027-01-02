@@ -4,12 +4,15 @@ An old name that forwards helps an import only. So ask the running programs for 
 and look at every module that somebody starts."""
 from __future__ import annotations
 
+import io
 import os
 from pathlib import Path
 import re
 import subprocess
+import tokenize
 
 from build.libs import layout
+from factory.services import rehearse_consumers
 
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
@@ -56,8 +59,15 @@ if root not in sys.path:
 
 def recounted(text: str, folders: int, deeper: int) -> str:
     """The text of a module that lies DEEPER folders further down. Where it counts from its own file to the root, it counts that many more.
-    A count that starts from data, such as the folder of a run, stays."""
-    return re.sub(rf"(\bPath\(__file__\)(?:\.\w+\(\))*\.parents\[){folders}\]", rf"\g<1>{folders + deeper}]", text)
+    A count that starts from data, such as the folder of a run, stays. So does one inside text that the module writes or runs elsewhere."""
+    starts, quoted = [0], []
+    for line in text.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type in (tokenize.STRING, tokenize.FSTRING_MIDDLE):
+            quoted.append((starts[token.start[0] - 1] + token.start[1], starts[token.end[0] - 1] + token.end[1]))
+    return re.sub(rf"(\bPath\(__file__\)(?:\.\w+\(\))*\.parents\[){folders}\]",
+                  lambda found: found[0] if any(a <= found.start() < b for a, b in quoted) else f"{found[1]}{folders + deeper}]", text)
 
 
 def leave(root: Path, old: str, new: str) -> None:
@@ -175,6 +185,7 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], bor
         **capture,
         "every running program still watches the files it watched": said(LISTED, moved),
         "a module that can be started still starts under its old name": silent or True,
+        "every list of changed paths judges a moved file as before": said(rehearse_consumers.JUDGED, moved),
         "the tests that load a moved test still load": said(LOADS, [path.removesuffix(".py").replace("/", ".") for path in borrowers]),
         "the recording check finds the same tools": said(RECORDS, judge=lambda found: sorted(set(found) - set(lacking))),
         "the viewer's snapshot reads the code and not its old name": said(SNAPSHOT, judge=lambda found: [

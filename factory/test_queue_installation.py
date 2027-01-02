@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine.python import itl_work as itl
-from factory import dispatch_bundle
+from factory import ROOT, dispatch_bundle
+from factory.base import layout
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical
@@ -89,8 +90,10 @@ class Installation(unittest.TestCase):
     def test_only_the_reader_and_rules_ship_with_the_bundle(self):
         self.assertIn("factory/services/queue_installation", dispatch_bundle.MODULES)
         self.assertIn("factory/services/selection_ledger", dispatch_bundle.MODULES)
+        shipped = {*dispatch_bundle.MODULES, *dispatch_bundle.members(lambda name: (ROOT / name).read_bytes() if (ROOT / name).is_file() else None)}
         for name in ("queue_trial", "selection_fixture", "campaign_fixture", "planning_dispatch_lab"):
-            self.assertNotIn("factory/services/" + name, dispatch_bundle.MODULES)
+            for place in layout.places(f"factory/services/{name}.py"):    # the bundle brings a moved module under both names
+                self.assertNotIn(place.removesuffix(".py"), shipped)
 
     def test_preparation_fences_cached_reads_and_never_reuses_them_across_writes(self):
         work = queue.connect(self.service, self.trial).work

@@ -1,0 +1,40 @@
+{
+  "id": "esc-adf36d197d1140e4ad173007ae109dcc",
+  "date": "2027-01-02",
+  "head": "a7c2510388c998287ac8b91dbdb82c22e463523f",
+  "firstFailure": "a35a897ca7b096cdf13770ff69aca953efe39d11",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "factory/services/rehearse_loaders.py",
+    "factory/services/rehearse_move.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "The rehearsal said ok to a move after which verification/capture.py would have loaded only the old name of artifacts.py, and the job runner would have kept no originals.",
+  "expected": "The rehearsal names code that loads a moved module by its file and keeps what it made.",
+  "invariant": "Whoever loads a moved module gets the real one.",
+  "cause": "The old name puts the real module into sys.modules. Code that loads the file itself doesn't look there.",
+  "miss": "missing check",
+  "whyMissed": "The rehearsal asked about imports, starts, readers of text and commands. It did not ask about loading by file.",
+  "lesson": "For a moved file ask every way to reach it: import, start, text, command, and loading by its path.",
+  "gap": "The repair has not run in an integrated revision yet. A path from the environment or from another file is not seen. The rehearsal lists such places.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_loaders.py::Loaders.test_the_archive_as_the_job_runner_loads_it_is_named",
+      "strategy": "deterministic test",
+      "claim": "Code that loads a moved module by its file and keeps what it made is named.",
+      "control": "The same code is not named when it takes the real module afterwards, or for another file.",
+      "reason": "It has the lines of verification/capture.py with the fault.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

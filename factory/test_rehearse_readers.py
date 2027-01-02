@@ -125,6 +125,14 @@ class Forward(unittest.TestCase):
                 with self.subTest(first + code):
                     self.assertLess(readers.forward(OLD, NEW, first + code).count("\n"), 14)    # as factory/test_borders.py asks of every old name
 
+    # guards: esc-af09d320401b47dcbb224ea145ff424f
+    def test_text_that_a_module_writes_or_runs_elsewhere_keeps_its_count(self):
+        own = "ROOT = Path(__file__).resolve().parents[{}]    # and Path(__file__).parents[{}] in words\n"
+        data = ('entry = b"from pathlib import Path\\nROOT = Path(__file__).parents[1]\\n"\n'
+                "SCRIPT = \"\"\"\nimport sys\nROOT = Path(__file__).resolve().parents[1]\n\"\"\"\n"
+                "line = f'{name} = Path(__file__).parents[1]'\n")
+        self.assertEqual(readers.recounted(own.format(1, 1) + data + own.format(1, 1), 1, 2), own.format(3, 3) + data + own.format(3, 3))
+
     def test_both_forms_hand_out_the_module_in_the_same_lines(self):
         plain = readers.forward(OLD, NEW, "VALUE = []\n")
         handed = "\nfrom build.orchestration.pairs import tool\n\nsys.modules[__name__] = tool\n"
@@ -149,7 +157,7 @@ class Forward(unittest.TestCase):
         self.assertEqual(readers.borrowed(self.root, {}), {})
 
     def test_the_rehearsal_names_what_an_import_does_not_show(self):
-        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
+        answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.rehearse_consumers.JUDGED: ["b: the landing's cost estimate no longer has it"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
 
         def ask(code, there, question, asked=None):
             if question == readers.SNAPSHOT and code == "before":
@@ -160,13 +168,13 @@ class Forward(unittest.TestCase):
 
         (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
         said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
-        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"],
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], answers[readers.rehearse_consumers.JUDGED], True, ["clients"],
                                               [f"the viewer's snapshot read {OLD} and now misses {NEW}"], answers[readers.KEPT]])
         answers[readers.SNAPSHOT] = [NEW]
         (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
         result = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
         self.assertIs(list(result.values())[1], True)
-        self.assertIs(list(result.values())[4], True)
+        self.assertIs(list(result.values())[5], True)
 
 
 if __name__ == "__main__":
