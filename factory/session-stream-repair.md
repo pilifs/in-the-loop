@@ -1,6 +1,6 @@
 # Recover one stream on a disposable restored owner
 
-This exercise is off. Its [runner](session_stream_repair_example.py) accepts
+This exercise is off. Its [runner](../build/publication/sessions/session_stream_repair_example.py) accepts
 only a case name. It creates the repository, providers, journal, stores,
 policy and checkpoint under fresh private scratch. There is no command to
 repair an existing owner. The ordinary [owner restore](session-owner.md)
@@ -27,7 +27,7 @@ python3 lib/tools/experiment.py -- python3 -B -m factory.session_stream_repair_e
 
 ## Evidence before recovery
 
-The [fixture](session_stream_repair_lab.py) reproduces the owner's snapshot
+The [fixture](../build/publication/sessions/session_stream_repair_lab.py) reproduces the owner's snapshot
 sequence. The custody database is copied at the boundary. While the backup
 continues, capture adds an observation and a seal. The journal and the
 segment store in this backup include that extension. The earlier database

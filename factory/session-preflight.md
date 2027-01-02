@@ -26,7 +26,7 @@ session_store_check -m factory.session_preflight_example small
 session_store_check -m factory.session_preflight_example large
 ```
 
-The [example](session_preflight_example.py) creates only disposable local sources. The small
+The [example](../build/publication/sessions/session_preflight_example.py) creates only disposable local sources. The small
 case runs all five [native observers](session-store-parity.md) before freezing their reports.
 It includes a primary with exact receipts, a retained cut, a silent end, an unbound tail,
 a restricted original and equal rendered bytes under different rights. The large case has an

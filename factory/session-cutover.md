@@ -38,7 +38,7 @@ for role in ("ordinary", "restricted"):
 )
 ```
 
-The [entry point](session_cutover_trial.py) returns aggregate JSON. The `full` case also
+The [entry point](../build/publication/sessions/session_cutover_trial.py) returns aggregate JSON. The `full` case also
 checks the mixed Q105 release. For a narrower observation use `providers`, `import`,
 `before`, `after`, `readers` or `retirement`. The `release` case runs all prerequisites
 and prints just the serving result. Every run starts over. Exit zero describes a

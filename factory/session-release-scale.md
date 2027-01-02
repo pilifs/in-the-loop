@@ -26,10 +26,10 @@ session_store_check -m factory.session_release_scale_example aggregate
 session_store_check -m factory.session_release_scale_example record-limit
 session_store_check -m factory.session_release_scale_example records
 session_store_check -c 'import os
-os.execvp("node", ["node", "factory/session_release_worker.mjs", "--stage-controls"])'
+os.execvp("node", ["node", "build/publication/sessions/session_release_worker.mjs", "--stage-controls"])'
 ```
 
-The [example](session_release_scale_example.py) builds a disposable Git difference,
+The [example](../build/publication/sessions/session_release_scale_example.py) builds a disposable Git difference,
 earlier log, current log and helper. It freezes the independent release selection,
 creates a portable copy and exercises the supported Python entry
 `rehearse(service, census, review)`. A `verified` answer describes only this local
@@ -71,11 +71,11 @@ remain in force.
   also materialize a whole version. The exercise does not offer streaming approval.
 - Delivery accepts up to 64 MiB encoded and 64 MiB decoded per version and 128 MiB
   of staged files in total. Only the exact deterministic concatenated gzip
-  representation is supported. The [bridge](session_release_worker.mjs) passes at
+  representation is supported. The [bridge](../build/publication/sessions/session_release_worker.mjs) passes at
   most 64 KiB of control data and inherited read-only descriptors. No base64
   request or response payload crosses the bridge in this mode. The existing
   compressed destination writer and its decisions are independent.
-- The [staged reader](session_release_stage.mjs) verifies the full object before
+- The [staged reader](../build/publication/sessions/session_release_stage.mjs) verifies the full object before
   returning a response. It streams gzip input in 64 KiB blocks and checks expansion
   against the promised length. The cache keeps a descriptor and per-block hashes.
   GET rereads each block, checking its identity and the current route before exposure.

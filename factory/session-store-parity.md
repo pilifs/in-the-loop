@@ -37,7 +37,7 @@ session_store_check lib/tools/test_costs.py run factory/test_session_store_parit
 session_store_check -m factory.session_store_fixture > "$D/result.json"
 ```
 
-The [example](session_store_fixture.py) generates a private plan before the first transfer,
+The [example](../build/publication/sessions/session_store_fixture.py) generates a private plan before the first transfer,
 loses a PUT acknowledgment, checks two short stream histories and resumes after three objects.
 It emits one JSON report, `session-store-parity/v1`. Inspect each destination's status.
 
