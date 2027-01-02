@@ -100,6 +100,14 @@ class Left(unittest.TestCase):
         self.put("after/build/orchestration/pairs/maker.py", right.replace("python3 -m build.orchestration.pairs.helper", moved["factory/helper.py"]))
         self.assertEqual(len(consumers.rewritten(before, after, moved)), 1, "a lost text")
 
+    def test_a_function_that_hands_everything_to_python_is_a_start(self):
+        """As in the guides of the session release and of the watcher's checkpoint."""
+        for last, named in (('env -i HOME="$D" \\\n      PATH=/usr/bin python3 -B "$@"', False), ('python3 "$@"', False), ('cp "$@" there', True), ('python3 check.py; cat "$@"', True)):
+            with self.subTest(last):
+                text = f"```sh\ntrial() {{\n  {last}\n}}\ntest \"$(trial {OLD}launcher.py list)\" = '[]'\ntrial {OLD}events.toml\ncat {OLD}launcher.py\n```\n"
+                first = text.splitlines().index(f"test \"$(trial {OLD}launcher.py list)\" = '[]'") + 1
+                self.assertEqual(consumers.commands(text, MOVED), [first, first + 1, first + 2] if named else [first + 1, first + 2])
+
     @cost("tool")
     def test_the_guides_of_the_revision_count_and_records_do_not(self):
         command = f"```sh\ncp {OLD}launcher.py there\n```\n"

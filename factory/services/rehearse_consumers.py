@@ -77,6 +77,9 @@ def commands(text, moved, *, script=False):
     A block in another language, or in none, holds data, a listing or an answer."""
     found, fence, shell = [], "", script
     roots = "|".join(sorted({re.escape(path.partition("/")[0]) for path in moved}))
+    # A function of the same text that hands everything to Python is a start too.
+    starts = "|".join(["python3?", *(name for name, body in re.findall(r"^[ \t]*(\w+)\(\)\s*\{(.*?)^[ \t]*\}", text, re.M | re.S)
+                                     if re.search(r'\bpython3?(?:\s+-\w+)*\s+"\$@"\s*$', body))])
     for number, line in enumerate(text.splitlines(), 1):
         if not script and (mark := line.lstrip()[:3]) in ("```", "~~~"):
             if not fence:
@@ -88,7 +91,7 @@ def commands(text, moved, *, script=False):
             continue
         for named in re.finditer(rf"(?<![\w.-])(?:[\w.@$~{{}}-]+/)*?((?:{roots})/[\w./@*?{{}},\[\]-]*[\w*?}}\]])", line):
             before = re.split(r"[|;&]", line[:named.start(1)])[-1]
-            started = named[1].endswith(".py") and re.search(r"\bpython3?\s+(?:-\w+\s+)*\S*$", before)
+            started = named[1].endswith(".py") and re.search(rf"\b(?:{starts})\s+(?:-\w+\s+)*\S*$", before)
             if not started and any(map(pattern(named[1]).fullmatch, moved)):
                 found.append(number)
                 break

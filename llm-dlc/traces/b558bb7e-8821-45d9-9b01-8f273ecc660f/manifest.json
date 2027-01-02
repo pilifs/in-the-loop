@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T02:30:44.230Z",
-  "duration_seconds": 36986,
+  "ended": "2027-01-02T02:31:34.975Z",
+  "duration_seconds": 37036,
   "stats": {
     "turns": 30,
-    "api_calls": 753,
-    "tool_calls": 920,
+    "api_calls": 754,
+    "tool_calls": 921,
     "tool_errors": 18,
     "compactions": 5,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1714,
-      "output_tokens": 1018060,
-      "cache_read_input_tokens": 256616491,
-      "cache_creation_input_tokens": 3178310
+      "input_tokens": 1716,
+      "output_tokens": 1019769,
+      "cache_read_input_tokens": 257100732,
+      "cache_creation_input_tokens": 3179391
     }
   },
   "tools": {
-    "Bash": 854,
+    "Bash": 855,
     "SendMessage": 49,
     "ToolSearch": 7,
     "TaskStop": 6,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2027-01-02T00:45:33.423Z",
-      "ended": "2027-01-02T02:30:44.230Z",
+      "ended": "2027-01-02T02:31:34.975Z",
       "turns": 4,
-      "api_calls": 137,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 322,
-        "output_tokens": 150035,
-        "cache_read_input_tokens": 40778192,
-        "cache_creation_input_tokens": 461037
+        "input_tokens": 324,
+        "output_tokens": 151744,
+        "cache_read_input_tokens": 41262433,
+        "cache_creation_input_tokens": 462118
       },
-      "peak_context_tokens": 484243
+      "peak_context_tokens": 485324
     }
   ],
   "log": {
-    "sha256": "d9dbe312154f6711b683874389e2975a5d2019910330ecabf77235bd7c5f4e50",
-    "bytes": 8342206,
-    "lines": 7681,
+    "sha256": "186cba31614ec5250ee9c07b99752535b0c4bb68e397c7e792632c465d26b0ca",
+    "bytes": 8350273,
+    "lines": 7690,
     "gzip_bytes": null,
-    "cutId": "d0fb5afa4c0fefe68d6ad879d9feb5f75d9aaf96c7d916572ef541195366f015",
+    "cutId": "d7a901f9aecc58cf4ba80ec466d47630684211cffe870db3f6c3f88ef5888b2d",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -545,6 +545,14 @@
       "summary": "Ask who loads a moved module by its file",
       "body": "ma-r found that the move of the archive tools would have cut off the job runner. verification/capture.py loads artifacts.py by its file and keeps what it made. After the move it would have got the small file that only keeps the old name, and no original would have been kept any more. The rehearsal had said ok (esc-adf36d197d1140e4ad173007ae109dcc). That move hadn't landed.\n\nThe rehearsal now asks all production code for spec_from_file_location, SourceFileLoader, run_path and exec of a file's text. It works out a path from its parts, its names and the parameters that the same file gives. A caller that takes the real module from sys.modules afterwards, or looks up the new place first, isn't named. It lists the places whose path it can't see, such as one from the environment. Tests, records and finished experiments are left out.\n\nVerified with a new test that has the lines of capture.py. On the real move it names capture.py and nothing else. On the line, with 552 moved modules, nobody has the fault, and it tells the three places that do it right from the rest.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d9dbe312154f6711b683874389e2975a5d2019910330ecabf77235bd7c5f4e50"
+    },
+    {
+      "change_id": "ukknpsnrywypowpxnxkruuwksnompvlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count a shell function that starts Python as a start",
+      "body": "Three guides start llm-dlc/tools/artifacts.py through a small shell function that ends in python3 \"$@\". The old name handles a start, but the search for commands named these three lines on the move of the archive tools, and that would have stopped it for nothing. A function of the same guide that hands everything to Python counts as a start now. A function that does something else with its words doesn't.\n\nVerified with a new test and on that move, where the search now names nobody.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "186cba31614ec5250ee9c07b99752535b0c4bb68e397c7e792632c465d26b0ca"
     }
   ],
   "logs": {
@@ -977,6 +985,15 @@
       "lines": 7681,
       "gzip_bytes": null,
       "cutId": "d0fb5afa4c0fefe68d6ad879d9feb5f75d9aaf96c7d916572ef541195366f015",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "186cba31614ec5250ee9c07b99752535b0c4bb68e397c7e792632c465d26b0ca": {
+      "url": null,
+      "bytes": 8350273,
+      "lines": 7690,
+      "gzip_bytes": null,
+      "cutId": "d7a901f9aecc58cf4ba80ec466d47630684211cffe870db3f6c3f88ef5888b2d",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
