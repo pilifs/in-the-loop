@@ -496,7 +496,8 @@ class Migrations(unittest.TestCase):
                   mock.patch("factory.briefs.queue_state.watcher_root", return_value=ROOT)):
                 checked = changes.check(from_="base")
                 self.assertEqual(bool(checked.next), ok)
-                tool.return_value = Said(code, json.dumps(dict(state="planned" if ok else "blocked", deprecations=report)), Path("/unused"))
+                tool.return_value = Said(code, json.dumps(dict(state="planned" if ok else "blocked", deprecations=report,
+                                                               guardAdvice=LandingPreview.CLEAN)), Path("/unused"))
                 preview = changes.preview("rev")
                 if ok:
                     tool.return_value = Said(0, json.dumps(dict(state="accepted", evidence=dict(deprecations=report),
@@ -702,6 +703,71 @@ class Commits(unittest.TestCase):
 def declared(text, name):
     """Whether a source declares NAME: a Python function or class, a Rust function of a limited scope, or a shell function."""
     return re.search(rf"^\s*(def|class|pub\((?:crate|super|in crate(?:::\w+)+)\) fn) {name}\b|^{name}\(\)", text, re.M) is not None
+
+
+class LandingPreview(unittest.TestCase):
+    """The writer would take all of these. The watcher lands only what has a clean guard check."""
+    CLEAN = {"state": "clean", "history": "checked", "issues": [], "errors": 0, "tree": "a" * 40}
+
+    def preview(self, advice, **more):
+        receipt = {"state": "planned", "incoming": "b" * 40, "before": "c" * 40, **more,
+                   "integrity": {"status": "passed", "commits": 2, "errors": 0, "bindings": 1}, "guardAdvice": advice}
+        with (mock.patch.object(changes, "tool", return_value=Said(0, json.dumps(receipt), Path("/l"))),
+              mock.patch("factory.briefs.queue_state.watcher_root", return_value=ROOT)):
+            return changes.preview("rev")
+
+    # guards: esc-601e5eb26f2f4672bdd6286b9104352e
+    def test_a_strategy_that_names_a_rule_by_its_old_place_gets_no_yes(self):
+        """As with H2.10: the function has moved, a forward is at its old place, and the strategy still names that."""
+        from build.checks import guard_links
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        strategy = "llm-dlc/regressions/strategies/made-up.json"
+
+        def advice(rule):
+            claim = {"strategy": "replay", "claim": "It reads.", "expected": "It reads.", "origin": "synthetic", "rule": rule,
+                     "tests": ["replay:demo:made-up/one"]}
+            for name, text in {"old/read.py": "from new.read import decide\n", "new/read.py": "def decide():\n    pass\n",
+                               "replays/demo/component.py": "", "replays/demo/one.json": json.dumps({"id": "made-up/one"}),
+                               "lib/tests/costs.json": json.dumps({"python": [], "rust": []}),
+                               strategy: json.dumps({"id": "made-up", "behavior": "Read", "paths": ["new/read.py"], "claims": [claim]})}.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            extra = {}
+            errors = guard_links.validate(root, [strategy], (), previous={}, report_strategy=lambda: extra.update(strategyIssue="Check the strategies."))
+            self.assertEqual([e.rpartition(" · ")[2] for e in errors], ["unknown production rule " + rule] if rule.startswith("old") else [])
+            return {**self.CLEAN, "state": "issues" if errors else "clean", "errors": len(errors), **extra}
+
+        moved = self.preview(advice("old/read.py::decide"))
+        self.assertEqual(moved.code, 1)
+        self.assertEqual(moved.lines[0], "rev does not land as it is: the guard check of the merged tree found 1 error(s)")
+        self.assertIn("Check the strategies. They are in llm-dlc/regressions/strategies", moved.lines[1])
+        good = self.preview(advice("new/read.py::decide"))
+        self.assertEqual((good.code, good.lines), (0, ["bbbbbbbbbbbb  planned, onto cccccccccccc", "  2 commits, 0 errors, integrity passed"]))
+
+    def test_the_answer_says_yes_only_where_the_strict_rule_does(self):
+        """That rule is the watcher's own, for the day it lands by itself."""
+        from factory.rules import watcher_gates
+
+        one, seal = "d" * 64, watcher_gates.key({})
+        facts = dict(request=seal, objects=seal, state="planned", integrity=dict(status="passed", errors=0, commits=1, bindings=1),
+                     bindings=[one], custody=[one], heldLine=True, owners=True, resolutions=True)
+        row = dict(escape="esc-1", selector="test_a.py::T.test_b", reason="missing marker")
+        for change in ({}, dict(state="issues"), dict(state="unknown"), dict(state=None), dict(history="unknown"), dict(issues=[row]),
+                       dict(errors=2), dict(errors=None), dict(state="issues", issues=[row], errors=1, history="unknown")):
+            with self.subTest(change=change):
+                advice = {**self.CLEAN, **change}
+                try:
+                    watcher_gates.preview(dict(tree="a" * 40), {}, {**facts, "guardAdvice": advice}, [1], {})
+                    yes = True
+                except watcher_gates.Refusal as said:
+                    self.assertEqual(said.reason, "preview.guards")
+                    yes = False
+                answer = self.preview(advice)
+                self.assertEqual((yes, answer.code), (not change, 0 if yes else 1))
+                self.assertEqual("esc-1  test_a.py::T.test_b  missing marker" in "\n".join(answer.lines), "issues" in change)
+        self.assertIn("could not finish, so nobody knows", self.preview(None).lines[0])
+        self.assertEqual(self.preview(None, state="accepted").code, 0, "a landed revision has no preview any more")
 
 
 class Parity(unittest.TestCase):

@@ -695,7 +695,9 @@ without exposing candidate text. The `errors` count covers validation failures. 
 account for several missing markers. `history` is `checked` or `unknown` for comparison with the base and
 the candidate's parents. An unavailable or oversized input can leave the result unknown. Check missing
 markers and replacements with the owner before retrying. This advice runs only in the preview, has
-no effect on admission or the exit code and is discarded when the preview goes stale.
+no effect on admission or the exit code of `sync.py` and is discarded when the preview goes stale.
+The watcher does not land a revision without a `clean` state. So `factory change preview` names any
+other result first and ends with 1.
 
 The writer prepares a private merge against the canonical line, joining cut-only bindings even when text merged cleanly.
 If both sides sealed the same public bytes under two cut IDs, as happens to finished logs when the scanner changes, the line's binding stands.

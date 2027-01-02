@@ -314,6 +314,25 @@ def said_landing(receipt: dict) -> list[str]:
             f"  {checked.get('commits', '?')} commits, {checked.get('errors', '?')} errors, integrity {checked.get('status', 'not checked')}"]
 
 
+def guard_stop(receipt: dict) -> list[str]:
+    """Why a planned revision does not land as it is, although the writer would take it. The watcher needs a clean guard check, and
+    the writer only reports that check as advice. So a check that is missing or could not finish is no yes either."""
+    if receipt.get("state") != "planned" or integrity(receipt).get("status") == "already-reachable":
+        return []
+    advice = receipt.get("guardAdvice") or {}
+    issues, errors, whole = advice.get("issues") or [], advice.get("errors"), advice.get("history") == "checked"
+    if advice.get("state") == "clean" and whole and not issues and errors == 0:
+        return []
+    found = advice.get("state") == "issues"
+    lines = ["the guard check of the merged tree " + (f"found {errors} error(s)" if found else "could not finish, so nobody knows its result")]
+    if problem := advice.get("strategyIssue"):
+        lines.append(f"  {problem} They are in llm-dlc/regressions/strategies, and a moved rule needs its new place there")
+    lines += [f"  {row.get('escape')}  {row.get('selector')}  {row.get('reason')}" for row in issues]
+    if found and not whole:
+        lines.append("  the records from before could not be compared")
+    return [*lines, "  the writer alone would take it, the watcher does not"]
+
+
 def landing(revision: str, *words, **how) -> Answer:
     done = tool("llm-dlc/tools/sync.py", "writer", "land-candidate", revision, *words, **how)
     receipt = receipt_of(done)
@@ -327,15 +346,17 @@ def landing(revision: str, *words, **how) -> Answer:
     view = receipt.get("workspaceView") or {}
     if view.get("state") == "pending":
         lines.append(f"  workspace refresh pending: {view.get('reason') or 'check its status'}")
-    return Answer(lines + migration_notes(receipt), receipt)
+    if stop := guard_stop(receipt):
+        lines = [f"{revision} does not land as it is: {stop[0]}", *stop[1:], *lines]
+    return Answer(lines + migration_notes(receipt), receipt, code=NO if stop else 0)
 
 
 @command("change preview", replaces=["sync.py writer land-candidate REV --dry-run"])
 def preview(revision):
     """What landing a prepared revision would do. Nothing is landed.
 
-    It names conflicts, deprecations and integrity errors. The checkout that lands is asked,
-    also from a private workspace."""
+    It names conflicts, deprecations, integrity errors and a guard check that isn't clean. Each of them ends with an
+    error. The checkout that lands is asked, also from a private workspace."""
     return landing(revision, "--dry-run", root=load("factory.briefs.queue_state").watcher_root(ROOT))
 
 
