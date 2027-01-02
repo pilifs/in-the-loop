@@ -1,6 +1,6 @@
 # Qualify a session cut before use
 
-[Stream](services/session_redaction.py) is a private, in-memory rehearsal of the
+[Stream](../build/publication/sessions/session_redaction.py) is a private, in-memory rehearsal of the
 [session event contract](session-events.md). Nothing connects it to a live collector,
 journal, writer, archive or exporter. The existing capture, full audit and final export
 checks remain in force. Use only invented data as in the [tests](test_session_redaction.py).
@@ -9,7 +9,7 @@ checks remain in force. Use only invented data as in the [tests](test_session_re
 
 One trusted owner serializes a stream. Construct `Stream(repo, session, stream,
 current=..., permitted=...)` with opaque handles. Give each child its own stream.
-Keep the object, raw bytes, parser state, aliases and [record cache](services/session_records.py)
+Keep the object, raw bytes, parser state, aliases and [record cache](../build/publication/sessions/session_records.py)
 in the owner's protected memory. Never serialize them or include them in logs.
 
 - `current()` must read a complete, coherent `State(policy, withdrawn, published)` for

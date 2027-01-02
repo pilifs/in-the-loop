@@ -1,6 +1,6 @@
 # Deliver a large approved version in the isolated rehearsal
 
-The [staged exercise](services/session_release_scale.py) is inactive. Its caller supplies
+The [staged exercise](../build/publication/sessions/session_release_scale.py) is inactive. Its caller supplies
 invented records and local stand-ins. It has no promotion, public binding, network,
 publication, withdrawal or cleanup operation. All receipts and counts are disposable.
 The live handler is unchanged. Existing [release exercises](session-release.md) still

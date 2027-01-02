@@ -1,7 +1,7 @@
 # Recover session occurrences across rewrites and silent ends
 
 This private exercise extends the [commit rehearsal](session-commits.md). The
-[reader](services/session_occurrences.py) has no caller on the live path. Its documents,
+[reader](../build/publication/sessions/session_occurrences.py) has no caller on the live path. Its documents,
 identifiers, mappings, counts and answers stay with the local evidence owner. The
 [disposable example](session_occurrence_fixture.py) uses only invented data. It changes
 no event declaration, grant, publication rule or dark-run counter.
@@ -178,7 +178,7 @@ failed with its original module and passed with the revised projection.
 
 The [integration failure](../llm-dlc/loops/age-q106-results.md#existing-reader-example)
 came from passing a protected source to the plain byte-stream writer. The example
-now gives the handle to the [protected writer](services/session_archive_source.py).
+now gives the handle to the [protected writer](../build/publication/sessions/session_archive_source.py).
 It checks the exact grant before opening a cursor and checks the owner again at
 the conditional write. The handle closes before the journal records the receipt.
 

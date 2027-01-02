@@ -1,6 +1,6 @@
 # Which session versions can each store recover?
 
-The [offline observer](services/session_store_parity.py) checks the actual directory written by the
+The [offline observer](../build/publication/sessions/session_store_parity.py) checks the actual directory written by the
 [segmented writer](session-archive.md). It keeps the [older comparison](session-parity.md) and
 checks the two [rehearsal origins](session-release.md) separately. Nothing loads it during a commit,
 transfer, release or recovery. A match cannot grant a read, authorize deletion or approve a switch.
@@ -63,7 +63,7 @@ under one owner-selected cutoff. The caller is responsible for a complete, indep
 selection, including the mapping of local boundaries to that cutoff. The fixture uses invented
 Git IDs and the [session event contract](session-events.md) in memory.
 
-- Supply a [History](services/session_store_plan.py) containing the repository alias, range,
+- Supply a [History](../build/publication/sessions/session_store_plan.py) containing the repository alias, range,
   cutoff, event head, canonical prefix, exact sessions location and three independent lists.
   List only the revisions requiring native bindings in `commits`. Every one must have a
   complete accepted association. Keep the separate mapping of other revisions to their
@@ -87,7 +87,7 @@ Git IDs and the [session event contract](session-events.md) in memory.
   offsets, encoding, length, generation, receipt identity and the exact location. It checks the
   pointer separately against the scheduled move, canonical shape and simulated conditional
   version. The nonce is fresh from the writer. The observer cannot prove its randomness.
-- For ordinary and restricted originals use [original](services/session_other_stores.py) with
+- For ordinary and restricted originals use [original](../build/publication/sessions/session_other_stores.py) with
   separate Q99 whole-object inventories, trusted occurrence maps and separately observed
   generations. Use `unrelated={}` only for a confirmed session-only scope. For mixed stores
   give the independent job key to size and digest mapping. All supplied pages and the final
@@ -102,7 +102,7 @@ Git IDs and the [session event contract](session-events.md) in memory.
 
 ## Bounded progress and result
 
-The following calls use the [observer](services/session_store_parity.py). The owner retains
+The following calls use the [observer](../build/publication/sessions/session_store_parity.py). The owner retains
 the checkpoint document in protected state and the digest separately. Never accept a resume
 pin supplied by the store. No object bytes are in the checkpoint.
 

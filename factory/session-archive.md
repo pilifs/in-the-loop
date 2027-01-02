@@ -17,7 +17,7 @@ the same bytes. Neither the public plans nor the restricted captures are inputs 
 
 ## Who can do what
 
-- Keep the approved routing table separate from provider input. The [transport](services/session_archive_store.py)
+- Keep the approved routing table separate from provider input. The [transport](../build/publication/sessions/session_archive_store.py)
   requires distinct sessions, originals, restricted and public destinations. Each has an
   opaque destination, environment, positive store generation and configurable bucket name.
   Rebinding any of these requires a new authorized mapping. The sessions bucket is private.
@@ -26,7 +26,7 @@ the same bytes. Neither the public plans nor the restricted captures are inputs 
   identities stand in for bucket-scoped service principals. The operator gives a writer both
   identities for upload and readback. The observer gets only the reader. Give agents neither
   identity nor a key lookup. The fake origin is held by the trusted test harness.
-- The [service](services/session_archive.py) requires an authority callback returning a current
+- The [service](../build/publication/sessions/session_archive.py) requires an authority callback returning a current
   repository view, the protected classification by descriptor and independent closure checks
   across the old and new locations. Only a granted, requested ordinary rendered cut is eligible.
   Supply explicit negative closure results, including any permanent withdrawals. Missing or
@@ -59,7 +59,7 @@ alongside this store. A bucket alone cannot recreate permissions.
 ## Transfer and recovery
 
 For a [disposable session commit](session-commits.md), use the
-[protected writer](services/session_archive_source.py) with the same constructor as
+[protected writer](../build/publication/sessions/session_archive_source.py) with the same constructor as
 the directory writer. Open
 `book.archive_source(request, authority, layout.sessions)` as a context manager
 for one `writer.perform` call. It binds a seekable cursor to that

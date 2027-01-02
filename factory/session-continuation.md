@@ -1,6 +1,6 @@
 # Continue a disposable session journal
 
-The [continuation reader and writer](services/session_scale.py) run only in a new,
+The [continuation reader and writer](../build/publication/sessions/session_scale.py) run only in a new,
 disposable ITL repository. They share the [v1 session transitions](session-events.md).
 Existing clients still use v1. No host declarations, archive transfers, capture hooks
 or landing rules change.
@@ -46,7 +46,7 @@ Historical event fields still identify the policy used for each occurrence.
 - Each reader follows missing requests in pages of 128 rows. Page head, sequence, cursor,
   recorder, request grouping, ordered digest, named value and request counts must agree.
   A truncated, mixed or invalid tail rolls back. Earlier views remain fixed while their
-  [private index](services/session_scale_index.py) is open. Use one reader per connection.
+  [private index](../build/publication/sessions/session_scale_index.py) is open. Use one reader per connection.
 - For a fresh process, `session_scale.resume(fixture, pin, policy=digest)` takes a reopened
   disposable v1 rehearsal handle to the same underlying ITL journal. It checks declarations
   and rebuilds from an empty index, checks the audit and requires the independently supplied
@@ -56,12 +56,12 @@ Historical event fields still identify the policy used for each occurrence.
 
 ## One preparation with many pins
 
-Use [`session_parts.preparation`](services/session_parts.py) with the original operation ID,
+Use [`session_parts.preparation`](../build/publication/sessions/session_parts.py) with the original operation ID,
 actor, occurrence time, repository, revision, change, attempt and ordered primary pins.
 Pass all returned rows to `append` for a single atomic write. When a v1 preparation fits
 it is emitted unchanged. The 16 KiB envelope and 32-element list limits still apply.
 
-A larger list uses up to 32 [ordered parts](services/session-parts.toml) of eight pins each.
+A larger list uses up to 32 [ordered parts](../build/publication/sessions/session-parts.toml) of eight pins each.
 The size leaves room for 32 authors and a parent on every pin. The manifest uses the
 original preparation ID, all ordered part IDs, count and digest of the complete logical
 binding. More than 256 pins is unsupported. A committed part reserves its preparation and
@@ -96,7 +96,7 @@ has a 2 MiB SQLite cache target and a 256 MiB database limit. Budget separately 
 rollback files, the original ITL journal and its indexes. Exhaustion fails the read or
 preflight. Discarding older evidence is never a recovery procedure.
 
-The [archive reader](services/session_archive.py) still checks at most 1,024 linked
+The [archive reader](../build/publication/sessions/session_archive.py) still checks at most 1,024 linked
 inventories including the selected one. A longer chain needs separate work. The
 offline pages, protected occurrence supplement, owner recovery, Git writer, migration
 and release paths keep their current formats. Connecting them would require handling

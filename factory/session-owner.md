@@ -1,6 +1,6 @@
 # Reopen a session owner in a fresh process
 
-The [owner facility](services/session_owner.py) continues the [commit rehearsal's](session-commits.md) capture
+The [owner facility](../build/publication/sessions/session_owner.py) continues the [commit rehearsal's](session-commits.md) capture
 after the process that held it is gone, and takes a snapshot of it while capture goes on. It is off: no command,
 setting, hook or live journal selects it. Only the [tests](test_session_owner.py) and their
 [made-up processes](session_owner_fixture.py) call it, in a scratch folder that holds every home, state, store and
@@ -105,7 +105,7 @@ then capture. After the loss of the host: `restore` with the kept names, then th
 ## What the landing showed
 
 The reviewed revision `2569749ff14a` was built on `999e9a14bf00`. Meanwhile `6014871287a4` had landed: since then
-`Commits.archive_source` returns a [source that is read in pieces](services/session_archive_source.py) and closed,
+`Commits.archive_source` returns a [source that is read in pieces](../build/publication/sessions/session_archive_source.py) and closed,
 no longer one buffer. Joined on the line at `2bce0bf86045`, the test of a waiting transfer failed, also on the
 retry, because it still asked the result for all its bytes at once. The other 30 tests passed there. Only the
 test was out of date: the new source asks `owner.guard()` when it opens and around every read, and a reopened

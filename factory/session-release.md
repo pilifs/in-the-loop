@@ -65,24 +65,24 @@ network, latency, request charge, eviction rate or deployed service.
 
 ## What closes each step
 
-1. The [bare Git substitute](services/session_release_git.py) starts empty and has no transport.
+1. The [bare Git substitute](../build/publication/sessions/session_release_git.py) starts empty and has no transport.
    An ordinary checkpoint advances only its disposable develop ref. A separate person request
    pins the old main, tested develop and the complete ancestry difference. Every trailer, job,
    changed or referenced manifest, current pointer and child contributes. The three legacy
    layouts are recognized. A digestless trailer cannot close an obligation here.
-2. [Freeze](services/session_release.py) verifies the independent census and target decisions
+2. [Freeze](../build/publication/sessions/session_release.py) verifies the independent census and target decisions
    against the pinned [event prefix](session-events.md), [accepted commit pins](session-commits.md)
    and [reader census](session-readers.md). The fixture produces the same accepted and satisfied
    associations using event replay in memory. It does not consult a live writer. A private
    candidate adds no obligations. A non-committer requires explicit selection. Later activity
    cannot extend the frozen inventory or replace a prefix on retry.
-3. [Private custody](services/session_release_custody.py) requires the original and corrected
+3. [Private custody](../build/publication/sessions/session_release_custody.py) requires the original and corrected
    representations, along with job originals. It checks whole receipts or restores a pinned
    [segmented capture](session-archive.md). The [redaction owner](session-redaction.md)
    applies a stricter policy to the already published example and independently checks the
    prior markers. The correction has its own address. A release needs an explicit approved
    object and, for ITL cuts, a public read request for the exact destination and generation.
-4. [Delivery](services/session_release_delivery.py) records an attempted transfer separately
+4. [Delivery](../build/publication/sessions/session_release_delivery.py) records an attempted transfer separately
    from direct readback. The [parity comparison](session-parity.md) checks the entire served
    inventory against the plan, with a separate exact comparison of underlying parts. The
    selected Worker must serve the approved encoded bytes and decoded length and SHA-256.

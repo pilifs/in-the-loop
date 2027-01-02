@@ -1,6 +1,6 @@
 # Compare a frozen session export offline
 
-**Inactive rehearsal.** The [comparison](services/session_preflight.py) has no registered command,
+**Inactive rehearsal.** The [comparison](../build/publication/sessions/session_preflight.py) has no registered command,
 store clients, source defaults or write callbacks. Leave the [cutover](session-cutover.md) stopped.
 Even a complete match establishes only that these selected observations agree. The owner still
 has to decide whether a real export is authorized. No real data was used here.
@@ -74,7 +74,7 @@ keeps the result at `stop`. The `authority` and `switch` fields are always false
 
 ## Frozen format 1
 
-All metadata uses [canonical JSON](services/session_history.py) with sorted keys, ASCII escapes,
+All metadata uses [canonical JSON](../build/publication/sessions/session_history.py) with sorted keys, ASCII escapes,
 compact separators and no nonfinite values. Hashes are lowercase SHA-256 over those bytes unless
 the contract names a binary input. The selection is one value of at most 4 MiB without a newline.
 Its exact keys are `form` (`session-preflight/1`), `boundary` and `files`.
@@ -96,7 +96,7 @@ same name. A null commitment means evidence withheld. Except for `portable`, giv
 4 MiB per line. The reader checks exact length, count, order, digest and EOF.
 
 - **Journal.** Give `[request,headAfterRequest,events]` per complete append, up to 128 events.
-  The [checks](services/session_preflight_checks.py) replay the actual Q171 envelope transitions
+  The [checks](../build/publication/sessions/session_preflight_checks.py) replay the actual Q171 envelope transitions
   and recompute request IDs from the predecessor, then compare the terminal position, logical
   prefix and outstanding effects. They do not execute those effects or independently establish
   physical completion. Any Q233 effect reconciliation remains separate.
