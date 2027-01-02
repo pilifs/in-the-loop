@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T00:09:25.407Z",
-  "duration_seconds": 28507,
+  "ended": "2027-01-02T00:24:25.748Z",
+  "duration_seconds": 29407,
   "stats": {
     "turns": 26,
-    "api_calls": 560,
-    "tool_calls": 691,
-    "tool_errors": 9,
+    "api_calls": 576,
+    "tool_calls": 710,
+    "tool_errors": 10,
     "compactions": 4,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1268,
-      "output_tokens": 782433,
-      "cache_read_input_tokens": 190272069,
-      "cache_creation_input_tokens": 2512715
+      "input_tokens": 1304,
+      "output_tokens": 806587,
+      "cache_read_input_tokens": 196419525,
+      "cache_creation_input_tokens": 2561571
     }
   },
   "tools": {
-    "Bash": 647,
-    "SendMessage": 30,
+    "Bash": 665,
+    "SendMessage": 31,
     "TaskStop": 5,
     "ToolSearch": 5,
     "Write": 2,
@@ -101,24 +101,24 @@
     {
       "index": 4,
       "started": "2027-01-01T23:21:51.632Z",
-      "ended": "2027-01-02T00:09:25.407Z",
+      "ended": "2027-01-02T00:24:25.748Z",
       "turns": 0,
-      "api_calls": 66,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 94607,
-        "cache_read_input_tokens": 15692816,
-        "cache_creation_input_tokens": 339412
+        "input_tokens": 184,
+        "output_tokens": 118761,
+        "cache_read_input_tokens": 21840272,
+        "cache_creation_input_tokens": 388268
       },
-      "peak_context_tokens": 360963
+      "peak_context_tokens": 409819
     }
   ],
   "log": {
-    "sha256": "ff3b864f4cad127783f1fc6da5cb6c5b8ee6dda29febb273c95595561ba3f060",
-    "bytes": 6455145,
-    "lines": 5780,
+    "sha256": "4e3ceaf8bd66e72b355d705414ba2b3ef0d0adfbf4195e85107f279e05b12b32",
+    "bytes": 6613945,
+    "lines": 5938,
     "gzip_bytes": null,
-    "cutId": "dff2d97c0ab937bb3b2ca33730e47c4440e9cddb7c67390615c3e80f4a8e5331",
+    "cutId": "24c790fd710ddad6888cb2b1a9e1b9857e3c10e4ad0cb483c315e61dc6fe6af6",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -419,6 +419,14 @@
       "summary": "Follow the campaign's parts through a move",
       "body": "The rehearsal of a campaign asks Git which revision of each part took part, and whether the rehearsal itself has changed. It asked about fixed paths. After a move the old path holds only a small file that keeps the old name, so a later edit at the new place would go unnoticed.\n\nBoth lists now ask about both places of each file, as the table of moves gives them. The change for the parts is SPY's, from its draft of H2.12. The list of the rehearsal's own files needs the same, because two of its three entries move with H2.9. After that move a run from before it counts as made by another version of the rehearsal, as it would have without this change.\n\nThe plan says so now. The cleanup page also names two comments in the loop's scripts that still give an old path.\n\nVerified with a new test, which failed before and also fails when either question about the own files asks the old place alone. 23 affected test files and all saved cases pass, and the parts of today are the same.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ff3b864f4cad127783f1fc6da5cb6c5b8ee6dda29febb273c95595561ba3f060"
+    },
+    {
+      "change_id": "nvzywuvrvzqsutlmqukxkqurqmzorvut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Don't take an old name for a campaign's part",
+      "body": "in-r found that the campaign rehearsal counted a part as present when only the small file with its old name was there and the code behind it was missing (esc-e83fc834fa764a609ef03830f8b30ac0, recorded before the repair). That came with the question about both places of each file.\n\nA part now stands only where its code is: at the old place before a move, or at the new one after it. Both questions use this, the one about the checkout's revision and the one about the tree of an earlier run.\n\nVerified with a new test over six made-up trees, which failed before, 23 affected test files, and today's parts, which are the same.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e3ceaf8bd66e72b355d705414ba2b3ef0d0adfbf4195e85107f279e05b12b32"
     }
   ],
   "logs": {
@@ -743,6 +751,15 @@
       "lines": 5780,
       "gzip_bytes": null,
       "cutId": "dff2d97c0ab937bb3b2ca33730e47c4440e9cddb7c67390615c3e80f4a8e5331",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "4e3ceaf8bd66e72b355d705414ba2b3ef0d0adfbf4195e85107f279e05b12b32": {
+      "url": null,
+      "bytes": 6613945,
+      "lines": 5938,
+      "gzip_bytes": null,
+      "cutId": "24c790fd710ddad6888cb2b1a9e1b9857e3c10e4ad0cb483c315e61dc6fe6af6",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

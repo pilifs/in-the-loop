@@ -21,7 +21,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.campaign_rehearsal import __main__ as command, evidence, examples, facts, objective, reader, scenarios
 from factory.rules import campaigns
-from factory.services import campaign_rehearsal_lab, campaign_rehearsal_runs, dispatch_lab
+from factory.services import campaign_rehearsal_lab, campaign_rehearsal_runs, dispatch_lab, rehearse_readers
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 import cost_inventory  # noqa: E402
@@ -825,6 +825,23 @@ class Judge(unittest.TestCase):
             self.assertEqual(parts, {"Q107": (two, None), "Q108": (None, "nowhere.py isn't there"), "Q112": (None, "nobody has said which files it is")})
             (git.folder / "legend.py").write_text("4")
             self.assertEqual(evidence.versions(git.folder)["Q107"], (two, "legend.py is changed here"))
+
+    # guards: esc-e83fc834fa764a609ef03830f8b30ac0
+    @cost("tool")
+    def test_an_old_name_without_the_code_behind_it_is_no_part(self):
+        old, new = "factory/rules/campaign_queue.py", "build/orchestration/campaigns/rules/campaign_queue.py"
+        forward = rehearse_readers.forward(old, new, "RULE = 1\n")
+        git = self.git.anew()
+        trees = {name: git.commit((name, {**objective.BASE, **files}, "base")) for name, files in (
+            ("code", {old: "RULE = 1\n"}), ("quoted", {old: f"TEXT = {forward!r}\n"}), ("moved", {old: forward, new: "RULE = 1\n"}), ("new", {new: "RULE = 1\n"}), ("lost", {old: forward}), ("none", {}))}
+        with patch.dict(evidence.PARTS, {"Q110": (old,)}, clear=True):
+            for name, there in (("code", True), ("quoted", True), ("moved", True), ("new", True), ("lost", False), ("none", False)):
+                with self.subTest(name):
+                    git.git("update-ref", "--no-deref", "HEAD", trees[name])
+                    git.git("reset", "-q", "--hard")
+                    self.assertEqual(evidence.versions(git.folder)["Q110"], (trees[name], None) if there else (None, f"{old} isn't there"))
+                    last = git.git("log", "-1", "--format=%H", trees[name], "--", old, new).decode().strip()
+                    self.assertEqual(evidence.known("Q110", last or trees[name], trees[name], git.folder), there)
 
     @cost("tool")
     def test_a_part_and_the_rehearsal_itself_are_followed_through_a_move(self):

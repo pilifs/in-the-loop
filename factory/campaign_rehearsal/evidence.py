@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from build.libs import layout
+from build.libs import area_map, layout
 
 from . import reader
 
@@ -43,13 +43,20 @@ def placed(files):
     return [place for path in files for place in layout.places(path)]
 
 
+def stands(root, line, path):
+    """The places of PATH that this revision has, and whether its code is at one of them. A file that only keeps the old name isn't the code."""
+    there = [place for place in layout.places(path) if git(root, "cat-file", "-t", f"{line}:{place}") == "blob"]
+    texts = [git(root, "show", f"{line}:{place}") for place in there]
+    return there, any(text is not None and not area_map.MOVED.match(re.sub(r"\A#!.*\n", "", text)) for text in texts)
+
+
 def versions(root=ROOT, line="HEAD"):
     """{part: (the last revision of LINE that changed it, or None, and why it can't take part, or None)}"""
     found = {}
     for part, files in PARTS.items():
-        there = [path for path in placed(files) if git(root, "cat-file", "-t", f"{line}:{path}") == "blob"]
-        missing = [path for path in files if not set(layout.places(path)).intersection(there)]
-        changed = [path for path in there if git(root, "diff", "--quiet", line, "--", path) is None]
+        spots = {path: stands(root, line, path) for path in files}
+        missing = [path for path, (_, code) in spots.items() if not code]
+        changed = [place for there, _ in spots.values() for place in there if git(root, "diff", "--quiet", line, "--", place) is None]
         why = "nobody has said which files it is" if not files else f"{', '.join(missing)} isn't there" if missing else f"{', '.join(changed)} is changed here" if changed else None
         found[part] = None if missing or not files else git(root, "log", "-1", "--format=%H", line, "--", *placed(files)), why
     return found
@@ -70,7 +77,7 @@ def known(part, revision, ran, root=ROOT):
     """Whether this part stood at this revision in the tree that RAN, and the history of this checkout has that tree. The checkout may be newer."""
     if any(not isinstance(one, str) or not re.fullmatch("[0-9a-f]{40}", one) for one in (revision, ran)) or git(root, "merge-base", "--is-ancestor", ran, "HEAD") is None:
         return False
-    return bool(PARTS[part] and git(root, "log", "-1", "--format=%H", ran, "--", *placed(PARTS[part])) == revision)
+    return bool(PARTS[part] and all(stands(root, ran, path)[1] for path in PARTS[part]) and git(root, "log", "-1", "--format=%H", ran, "--", *placed(PARTS[part])) == revision)
 
 
 def simulated(sources):
