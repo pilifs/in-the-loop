@@ -126,5 +126,43 @@ class Left(unittest.TestCase):
             consumers.left(self.root, self.root, "nowhere", MOVED)
 
 
+class Claims(unittest.TestCase):
+    # guards: esc-7d6e47a0a2969d6ccbc59428d1df728f
+    def test_a_strategy_that_names_a_moved_rule_by_its_old_path_is_named(self):
+        """As the strategies of the dispatcher's bundle list and of the campaign evidence did."""
+        moved = {"factory/bundle.py": "build/orchestration/pairs/bundle.py", "factory/test_bundle.py": "build/orchestration/pairs/test_bundle.py"}
+        folder = "llm-dlc/regressions/"
+        rows = [("strategies/a.json", "factory/bundle.py"), ("strategies/a.json", "factory/test_bundle.py"), ("strategies/b.json", "build/orchestration/pairs/bundle.py"),
+                ("strategies/b.json", "factory/other_bundle.py"), ("strategies/b.json", "factory/bundle.pyx"), ("esc-1.json", "factory/test_bundle.py")]
+        said = "".join(f"HEAD:{folder}{path}\0\"{file}::\n" for path, file in rows)
+
+        def git(command, **_):
+            self.assertEqual(command[-3:], ["HEAD", "--", "llm-dlc/regressions"])
+            return subprocess.CompletedProcess(command, code, said if code == 0 else "", "")
+
+        for code, strategies, records in ((0, 2, 1), (1, 0, 0), (128, None, None)):
+            with self.subTest(code), patch.object(consumers.subprocess, "run", git):
+                if strategies is None:
+                    self.assertRaises(ValueError, consumers.claims, "here", "HEAD", moved)
+                    continue
+                named, kept = consumers.claims("here", "HEAD", moved)
+                self.assertEqual((len(named), len(kept)), (strategies, records))
+                if named:
+                    self.assertEqual(named[0], folder + "strategies/a.json (it names factory/bundle.py, give build/orchestration/pairs/bundle.py)")
+                    self.assertTrue(kept[0].startswith(folder + "esc-1.json (it keeps factory/test_bundle.py"))
+
+    @cost("tool")
+    def test_it_reads_the_revision_and_not_the_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            file = Path(root) / "llm-dlc/regressions/strategies/one.json"
+            file.parent.mkdir(parents=True)
+            file.write_text('{"rule": "factory/bundle.py::members",\n "tests": ["factory/test_x.py::A.b"], "claim": "factory/bundle.py is read"}\n')
+            for args in (("init", "-q"), ("add", "-A"), ("-c", "user.name=x", "-c", "user.email=x@example.invalid", "commit", "-qm", "all")):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+            file.write_text("{}")
+            named, kept = consumers.claims(root, "HEAD", {"factory/bundle.py": "build/bundle.py"})
+            self.assertEqual((named, kept), (["llm-dlc/regressions/strategies/one.json (it names factory/bundle.py, give build/bundle.py)"], []))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -494,13 +494,16 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             checks.update(rehearse_readers.checks(ask, before, after, places, names, [places.get(path, path) for path in borrowers if path.startswith("factory/")]))
             left, texts = rehearse_consumers.left(after, ROOT, rev, places), rehearse_consumers.rewritten(before, after, places)
             misled, _, unseen = rehearse_loaders.asked(rehearse_loaders.production(after), {old: new for old, new in places.items() if old.endswith(".py")})
+            named, kept = rehearse_consumers.claims(ROOT, rev, places)
+            todo += kept
             if candidate:    # a person can have changed a text on purpose. The reviewer should see which
+                checks["no test strategy names a moved file by its old path"] = named or True
                 checks["nobody takes a moved file by its old path"] = left or True
                 checks["nobody loads a moved module by its old file"] = misled or True
                 todo += texts
             else:
                 checks["no text in quotes changes apart from moved paths"] = texts or True
-                todo += left + misled
+                todo += left + misled + named
             if unseen:    # also for a finished move, which can bring a loader of its own
                 todo.append(f"look by hand at what these load by file, their text doesn't show it: {' · '.join(unseen)}")
             said["ok"] = all(v is True for v in checks.values())

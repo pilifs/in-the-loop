@@ -9,6 +9,8 @@ import subprocess
 # Records say what was true when they were written.
 RECORDS = tuple(f":!{path}" for path in ("verification", "examples", "briefs", "itl/changes", "llm-dlc/traces", "llm-dlc/loops", "llm-dlc/loop-summaries", "llm-dlc/decisions"))
 
+CLAIMS = "llm-dlc/regressions"    # what the tests stand for, with the rule or the test as FILE::NAME
+
 # Asked in the tree after the move, about every file's old and new path. ASKED maps the old paths to the new ones.
 JUDGED = """
 sys.path.append(str(Path.cwd() / "build/checks"))
@@ -96,6 +98,24 @@ def commands(text, moved, *, script=False):
                 found.append(number)
                 break
     return found
+
+
+def claims(repo, rev, moved):
+    """The test strategies and the records of defects that name a rule or a test in a moved file by its old path, as two lists.
+    The checker of the line judges a landing. It doesn't know the new places yet and finds no such rule or test under the old name."""
+    found = subprocess.run(["git", "-C", str(repo), "grep", "-oIE", "--null", "--full-name", r'"[^" ]+\.(py|rs)::', rev, "--", CLAIMS],
+                           capture_output=True, text=True)
+    if found.returncode not in (0, 1):
+        raise ValueError(f"cannot search the strategies at {rev}")
+    rows = {(place.partition(":")[2], old) for place, _, hit in (line.partition("\0") for line in found.stdout.splitlines())
+            if (old := hit.strip('"').removesuffix("::")) in moved}
+    strategies, records = [], []
+    for path, old in sorted(rows):
+        if path.startswith(CLAIMS + "/strategies/"):
+            strategies.append(f"{path} (it names {old}, give {moved[old]})")
+        else:
+            records.append(f"{path} (it keeps {old}, so the line needs the new place in its tables first)")
+    return strategies, records
 
 
 def left(root, repo, rev, moved):

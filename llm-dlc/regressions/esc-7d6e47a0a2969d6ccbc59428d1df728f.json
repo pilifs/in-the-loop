@@ -22,8 +22,20 @@
   "miss": "missing check",
   "whyMissed": "The author's checks ran with the code of the moved tree only. The short answer of the landing preview reports no errors and leaves out its separate finding on guards and strategies.",
   "lesson": "Before a handoff, judge the merged tree with the checker of the line too, and read the full answer of the landing preview.",
-  "gap": "The rehearsal of a move doesn't ask yet which strategies name a rule in a moved file.",
-  "next": "Add that question to the rehearsal of a move as a delivery of its own.",
-  "settledBy": "The rehearsal names such a strategy before the handoff.",
-  "guards": []
+  "gap": "The question has not met a real move after this one yet.",
+  "next": "Rehearse the next move with it, and check the guard in the watcher's next integrated run.",
+  "settledBy": "The next move names its strategies before the handoff, and the guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_consumers.py::Claims.test_a_strategy_that_names_a_moved_rule_by_its_old_path_is_named",
+      "strategy": "deterministic test",
+      "claim": "A strategy that names a rule or a test in a moved file by its old path is named with the new one.",
+      "control": "Strategies with the new path or another file, and a search that finds nothing, are not named. A search that fails stops the rehearsal.",
+      "reason": "It asks the search with the kinds of rows that the refused strategies had.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
 }

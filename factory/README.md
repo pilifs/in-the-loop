@@ -635,6 +635,11 @@ the old name. Afterwards it has to take the module from `sys.modules`, look up t
 The question works out a path from its parts within one file. It doesn't see a path that comes from the environment or from another file,
 and lists those places. Tests, records and finished experiments are left out.
 
+It names every [test strategy](../llm-dlc/regressions/README.md#choose-a-strategy) that gives a rule or a test in a moved file by its
+old path. The checker of the line judges a landing, and it doesn't know the new place yet. A record of a defect keeps the path it had. If it
+names a moved test, the line needs the new place in its tables before the test moves. Before a handoff also read the full answer of
+`python3 factory change preview REV --json`. Its `guardAdvice` is the verdict of the line's checker.
+
 It compares the text in quotes of every moved module too. A module can write such a text somewhere or run it in another program,
 as the [bundle list](dispatch_bundle.py) of the dispatcher does. Only the names of moved files may change in it. A trial move stops at
 anything else. On the moving commit the rehearsal names the file and the line, because a person can have changed it on purpose.

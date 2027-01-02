@@ -709,6 +709,14 @@
       "summary": "Watch the pipeline's code behind its old name for coming jobs",
       "body": "The view of coming work reads the jobs again when something about them changes. One of the files it watches is jobs/pipeline.py. Since the job runner moved, that file only keeps the old name, so a change of the code in build/jobs/pipeline.py went unnoticed until the view expired.\n\nThe signal now takes the state of both files. A quick test creates and changes each watched file in a made-up folder. Without the repair its two answers about the code are false. The record names the move that brought the defect.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7"
+    },
+    {
+      "change_id": "wwspkwowznzkyvovxlrlztmsorwmsvqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name test strategies that a move leaves with an old path",
+      "body": "The landing preview refused a move because three test strategies named a rule in a moved file by its old path. The checker of the line judges a landing, and it doesn't know the new place yet.\n\nThe rehearsal of a move now names each such strategy with the path to give. Before the move this is work to do by hand, and on the moving commit it stops the rehearsal. A record of a defect keeps the path it had. If it names a moved test, the rehearsal says that the line needs the new place in its tables first.\n\nOn the refused version it names exactly the three strategies, and none on the repaired one. The guide also says to read the full answer of the landing preview, whose short form left the refusal out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7"
     }
   ],
   "logs": {
