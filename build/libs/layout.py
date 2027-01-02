@@ -21,6 +21,11 @@ PLANNED = {
     "engine": "core/engine",
     "examples": f"{JAVA}/examples",
     "factory/base": "build/libs",
+    **{f"llm-dlc/tools/{item}": f"build/publication/viewer/{item}" for item in (
+        "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")},
+    **{f"llm-dlc/tools/{name}.py": f"build/libs/{name}.py" for name in (
+        "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
+        "repo_context", "unstale", "verified_bytes")},
     # What defines and admits a brief. The rest of factory/briefs runs it and is split below.
     **{f"factory/briefs/{name}.py": f"planning/briefs/{name}.py" for name in ("brief_artifacts", "brief_authoring", "brief_read", "durable_brief")},
     **{f"factory/briefs/{name}.py": f"planning/intake/{name}.py" for name in ("brief_inbox", "brief_intake", "intake_delivery")},
@@ -37,8 +42,7 @@ PLANNED = {
         "session_release_scale_example", "session_store_fixture", "session_stream_repair_example", "session_stream_repair_lab")},
     **{f"factory/{name}": f"build/publication/sessions/{name}" for name in (
         "session_release_stage.mjs", "session_release_worker.mjs")},
-    **{f"factory/briefs/{name}.py": f"build/checks/{name}.py" for name in (
-        "regression_record",)},
+    "factory/briefs/regression_record.py": "build/libs/regression_record.py",    # the final review uses it, so it can't be among the checks
     **{f"factory/briefs/{name}.py": f"build/orchestration/queue/{name}.py" for name in (
         "brief_queue", "dead_letter", "earlier_work", "early_dispatch", "early_setup", "handover_policy", "keeper_receipts",
         "machine_budget", "planned_hold", "preparation_upgrade", "preparation_withheld", "project_register", "queue_dispatch",
@@ -133,7 +137,7 @@ PLANNED = {
     "verification/projects": f"{JAVA}/verification/projects",
 }
 SPLIT = {    # folders whose files go to several places
-    "factory/briefs": ("build/orchestration/queue", "build/orchestration/runs", "planning/briefs", "planning/intake"),
+    "factory/briefs": ("build/orchestration/queue", "build/orchestration/runs", "planning/briefs", "planning/intake", "build/libs"),
     "factory/older": ("build/publication", "build/commands"),
     "factory/rules": ("build/orchestration/campaigns/rules", "build/orchestration/pairs/rules", "build/landing/rules",
                       f"{JAVA}/workflow"),

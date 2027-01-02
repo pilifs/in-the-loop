@@ -25,22 +25,22 @@ An action changes something: a file, a store, a process or something outside thi
 | Say what a landed job result asks of people | `factory/rules/landings.py` `receipt_fact` | ledger | copied |
 | Raise a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
 | Clear a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
-| Create the local operational store | `factory/operational/database.py` `init` | private database | missing |
-| Advance recorded actions, jobs and receipts | `factory/operational/project.py` `catch_up` | private database | missing |
-| Observe local job states and retained attempts | `factory/operational/local.py` `Session` | private database | missing |
-| Project retained brief and run events | `factory/operational/activity_events.py` `catch_up` | private database | missing |
-| Publish a verified observation of the briefing inputs | `factory/operational/briefing.py` `publish` | private database | missing |
-| Publish a private pairs observation | `factory/operational/pairs.py` `publish` | private database | missing |
-| Record invented briefing inputs and project the rehearsal | `factory/services/pair_briefing_store.py` `update` | private fixture database | missing |
-| Record an isolated campaign queue decision and its reservation | `factory/services/campaign_queue.py` `_write` | temporary Work journal | itself |
-| Serve a disposable board and briefing | `factory/services/pair_briefing_rehearsal.py` `main` | temporary home and two Unix sockets | missing |
-| Pair an invented operator for one briefing | `factory/services/pair_briefing_auth.py` `exchange` | memory only | missing |
-| Reserve a synthetic review | `factory/services/pair_briefing_journal.py` `accept` | temporary Work journal and private manifest | itself |
-| Claim or renew the scripted review | `factory/services/pair_briefing_journal.py` `claim` | temporary Work journal | itself |
-| Settle the scripted review and release its slot | `factory/services/pair_briefing_journal.py` `finish` | temporary Work journal and private receipt | itself |
-| Refuse or permit a private pairs observation | `factory/operational/pairs_policy.py` `configure` | local operator setting | missing |
-| Start or stop the private pairs listener | `factory/services/pairs_provider.py` `serve` | local Unix socket | missing |
-| Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |
+| Create the local operational store | `build/observability/database.py` `init` | private database | missing |
+| Advance recorded actions, jobs and receipts | `build/observability/project.py` `catch_up` | private database | missing |
+| Observe local job states and retained attempts | `build/observability/local.py` `Session` | private database | missing |
+| Project retained brief and run events | `build/observability/activity_events.py` `catch_up` | private database | missing |
+| Publish a verified observation of the briefing inputs | `build/observability/briefing.py` `publish` | private database | missing |
+| Publish a private pairs observation | `build/observability/pairs.py` `publish` | private database | missing |
+| Record invented briefing inputs and project the rehearsal | `build/orchestration/pairs/pair_briefing_store.py` `update` | private fixture database | missing |
+| Record an isolated campaign queue decision and its reservation | `build/orchestration/campaigns/campaign_queue.py` `_write` | temporary Work journal | itself |
+| Serve a disposable board and briefing | `build/orchestration/pairs/pair_briefing_rehearsal.py` `main` | temporary home and two Unix sockets | missing |
+| Pair an invented operator for one briefing | `build/orchestration/pairs/pair_briefing_auth.py` `exchange` | memory only | missing |
+| Reserve a synthetic review | `build/orchestration/pairs/pair_briefing_journal.py` `accept` | temporary Work journal and private manifest | itself |
+| Claim or renew the scripted review | `build/orchestration/pairs/pair_briefing_journal.py` `claim` | temporary Work journal | itself |
+| Settle the scripted review and release its slot | `build/orchestration/pairs/pair_briefing_journal.py` `finish` | temporary Work journal and private receipt | itself |
+| Refuse or permit a private pairs observation | `build/observability/pairs_policy.py` `configure` | local operator setting | missing |
+| Start or stop the private pairs listener | `build/orchestration/pairs/pairs_provider.py` `serve` | local Unix socket | missing |
+| Replace the operational views after verified replay | `build/observability/maintenance.py` `_rebuild` | private database | missing |
 | Note an intervention in a run | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Count the interventions of a period | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
@@ -48,7 +48,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Upload a landing's logs to the private archive | `factory/landing/writer_effects.py` `transfer` | archive journal | in part |
 | Delay a page, or cover it by a later one | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | in part |
 | Take, keep, retry and finish a piece of work | `factory/landing/writer_ledger.py` `claim` | ledger | in part |
-| Give follow-up work to `itl`, or take it back | `factory/services/effects.py` `hand_over` | writer's control file | missing |
+| Give follow-up work to `itl`, or take it back | `build/observability/effects.py` `hand_over` | writer's control file | missing |
 
 ## 2 Reviews
 
@@ -220,9 +220,9 @@ An action changes something: a file, a store, a process or something outside thi
 | Run the hooks after a turn | `build/orchestration/clients/agent_client.py` `after_turn` | run folder | missing |
 | Work in a session | `core/engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
 | Record the watcher's decision | `build/orchestration/runs/conductor.py` `record_decision` | decision files | missing |
-| Record the user's review or answer | `llm-dlc/tools/decisions.py` `cmd_review` | decision files | missing |
+| Record the user's review or answer | `build/libs/decisions.py` `cmd_review` | decision files | missing |
 | Select a run's parent | `build/orchestration/runs/writer_runs.py` `select_parent` | ledger | copied |
-| Change the recording policy | `llm-dlc/tools/managed_recording.py` `main` | nowhere | missing |
+| Change the recording policy | `build/libs/managed_recording.py` `main` | nowhere | missing |
 | Seal a leg's recording | `llm-dlc/tools/recording_archive.py` `seal` | run folder | missing |
 
 ## 6 Archive and proof storage

@@ -76,17 +76,19 @@ class Rehearsal(unittest.TestCase):
         os.set_blocking(process.stdout.fileno(), False)
         pending = bytearray()
 
-        def line():
+        def lines(count, *, seconds):
             def ready():
                 pending.extend(process.stdout.read1(2048) or b"")
-                return b"\n" in pending
-            until(ready, process, seconds=4)
-            value, _, rest = pending.partition(b"\n")
+                return pending.count(b"\n") >= count
+            until(ready, process, seconds=seconds)
+            *values, rest = pending.split(b"\n", count)
             pending[:] = rest
-            return value.decode("ascii")
+            return [value.decode("ascii") for value in values]
 
         try:
-            settings = dict(line().split("=", 1) for _ in range(4))
+            # Creating the source, journal and both sockets can take over eight
+            # seconds under load. Give all four settings one deadline.
+            settings = dict(value.split("=", 1) for value in lines(4, seconds=12))
             board = Path(settings["PAIRS_V2_SOCKET"])
             path = Path(settings["PAIRS_BRIEFING_SOCKET"])
             home = path.parent.parent
@@ -95,7 +97,7 @@ class Rehearsal(unittest.TestCase):
             self.assertTrue(self.request(board, "/v2/pairs")["scope"] == settings["PAIRS_V2_SCOPE"])
             process.stdin.write(b"code\n")
             process.stdin.flush()
-            code = line()
+            code, = lines(1, seconds=4)
             self.assertTrue(code.startswith("code "))
             session = self.request(path, wire.PATH + "/session", data=dict(proof=code[5:]))["session"]
             view = self.request(path, wire.PATH, session)
@@ -112,11 +114,12 @@ class Rehearsal(unittest.TestCase):
                 nonlocal next_poll
                 if time.monotonic() < next_poll:
                     return False
-                next_poll = time.monotonic() + .05
+                # Stay below the session's 120 reads per minute even if publication stalls.
+                next_poll = time.monotonic() + .1
                 rows = self.request(path, route, session)["requests"]
                 return rows and rows[0]["state"] not in wire.ACTIVE and rows[0]
 
-            receipt = until(finished, process, seconds=4)
+            receipt = until(finished, process, seconds=8)
             wire.follows(queued, receipt)
             self.assertTrue(receipt["state"] == "published")
         finally:

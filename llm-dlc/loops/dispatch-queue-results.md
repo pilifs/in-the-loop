@@ -13,7 +13,7 @@ later selection.
 
 Use a private scratch directory under the project cache, a working user
 experiment scope and local Git, ITL Work and OpenSSH tools. The
-[exercise](../../factory/services/queue_example.py) creates a disposable
+[exercise](../../build/orchestration/pairs/queue_example.py) creates a disposable
 installation and uses simulated clients. It makes no live change.
 
 ```sh

@@ -15,7 +15,7 @@ A note was left for a checkpoint, and its recipient deferred it to `stop`. Then 
 | The item that followed can't be read | **success** | refused |
 | The sender leaves the same note again | "at **checkpoint**" | "at stop" |
 
-`decide` in [`pairs.py`](../../factory/services/pairs.py) checks its arguments first. The first decision doesn't record the new boundary,
+`decide` in [`pairs.py`](../../build/orchestration/pairs/pairs.py) checks its arguments first. The first decision doesn't record the new boundary,
 so a repeat is compared with the item that followed it.
 
 ## Exact paths of a draft (25)
@@ -32,7 +32,7 @@ The first path in each list had lost a space or a line break at its edge. Tried 
 | `"x"` | `"xy"` | moved | moved |
 | `"old"` renamed to `"new"` | `"old"` | refused | refused |
 
-jj now prints each path as JSON ([`pair_moves.py`](../../factory/services/pair_moves.py)). The reviewer compared 857 scripted cases with a plain
+jj now prints each path as JSON ([`pair_moves.py`](../../build/orchestration/pairs/pair_moves.py)). The reviewer compared 857 scripted cases with a plain
 reference and tried eight in a real repository, with both ends of a rename. The comparison still looks at every pair of paths.
 No count for 1,000 paths was made, because exactness was the point.
 

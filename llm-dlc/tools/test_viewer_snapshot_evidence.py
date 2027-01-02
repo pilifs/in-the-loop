@@ -150,10 +150,11 @@ class Evidence(unittest.TestCase):
                          [dict(fix=dict(kind=None, conclusion=answer)) for _, answer in cases])
 
     def test_reader_edit_alone_leaves_stored_changes_out_of_incremental_selection(self):
-        paths = ["llm-dlc/tools/viewer_export/readers.py"]
         pin = Pin({PR + "review.json": review(claims=[dict(id="q1", sides=dict(fix=dict(outcome="matched")))])})
-        self.assertNotIn("change", ledger_reader.classify_changed_paths(paths))
-        self.assertEqual(readers.affected_change_ids_from_paths(pin, paths), set())
+        for source in ("llm-dlc/tools", "build/publication/viewer"):
+            paths = [source + "/viewer_export/readers.py"]
+            self.assertNotIn("change", ledger_reader.classify_changed_paths(paths))
+            self.assertEqual(readers.affected_change_ids_from_paths(pin, paths), set())
         # A full reconciliation reads the change even if its ID is already in the store.
         rows, _, _ = readers.read_changes(pin, existing_verified_at={KEY: "2026-12-01T01:02:03.000Z"})
         self.assertEqual(dict(rows)[KEY]["reviews"][0]["claims"][0]["sides"]["fix"]["conclusion"], "matched")

@@ -104,21 +104,26 @@ def limits(root, runs, registered, plan, known, problems, *, quick_only, agent, 
     """A focused scope has no automatic suites or remeasurement draw."""
     members = selected(plan)
     slow = [m for m in members if m["timing"] == "slow"]
+    # A focused subset might never accumulate three ordinary samples.
+    unproven = [m for m in members if agent and m["role"] == "real" and m["timing"] != "quick"]
     if quick_only:
         stop = quick_tests.timing_stop(runs, registered, (), known, problems, root, (), (), whole=set())
         if not stop:
             stop = quick_tests.quick_only_stop(root, runs, registered, known, (), set(), named=True)
+        if not stop and unproven:
+            stop = (f"Quick tests stopped before launch · --quick-only · {unproven[0]['identity']}\n"
+                    "An agent needs quick timing evidence for every real check.")
         if stop:
             for member in members:
-                member["status"] = "filtered" if member in slow else "deferred"
+                member["status"] = "filtered" if member in slow or member in unproven else "deferred"
             return stop
-    uncertain = [m for m in members if m["timing"] in ("slow", "timing unavailable")]
+    uncertain = [m for m in members if m["timing"] in ("slow", "timing unavailable") or m in unproven]
     if agent and len(uncertain) == 1:
         plan["singleAttempt"] = True
     if agent and len(uncertain) > 1:
         reason = ("An agent may run only one named slower method once. Choose a single eligible case."
                   if len(slow) > 1 else
-                  "Timing history is unavailable, so an agent may run at most one focused method once.")
+                  "Timing history is unavailable or too short. An agent may run only one such method once.")
         if preview:
             plan["launchBlocker"] = reason
         else:

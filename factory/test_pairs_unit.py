@@ -15,8 +15,9 @@ from factory.services import pairs_unit
 from cost_tier import cost
 
 
-UNIT = ROOT / "factory/services/itl-pairs@.service"
-LAUNCHER = ROOT / "factory/services/pairs_unit.py"
+UNIT = ROOT / "build/orchestration/pairs/itl-pairs@.service"
+LAUNCHER = ROOT / "build/orchestration/pairs/pairs_unit.py"
+CODE = Path(revision.__file__).resolve().parent.relative_to(ROOT).as_posix()    # where the folder factory/operational lies now
 
 
 class Units(unittest.TestCase):
@@ -75,7 +76,7 @@ class Launch(unittest.TestCase):
         for name in revision.FILES + revision.PAIR_FILES + revision.LOCAL_FILES + revision.BRIEFING_FILES:
             if name != "factory/operational":
                 self.put(name, "")
-        for name in ("factory/__init__.py", "build/__init__.py", "factory/operational/revision.py", "llm-dlc/tools/git_objects.py",
+        for name in ("factory/__init__.py", "build/__init__.py", f"{CODE}/__init__.py", f"{CODE}/revision.py", "llm-dlc/tools/git_objects.py",
                      "llm-dlc/tools/measure.py"):
             self.put(name, (ROOT / name).read_text())
         # The real revision reader imports git_objects, which in turn imports measure.
@@ -84,18 +85,18 @@ class Launch(unittest.TestCase):
             if (ROOT / name).is_file():
                 self.put(name, (ROOT / name).read_text())
         self.put("factory/base/refs.py", f"LINE = {pairs_unit.LINE!r}")
-        self.put("factory/operational/database.py", """
+        self.put(f"{CODE}/database.py", """
 from pathlib import Path
 from types import SimpleNamespace
 class Error(Exception): pass
 def config(root):
     return SimpleNamespace(sources=("writer", "briefing"), path=Path.home() / "state/store")
 """)
-        self.put("factory/operational/pairs_policy.py", """
+        self.put(f"{CODE}/pairs_policy.py", """
 class Denied(Exception): pass
 def tool(): return "fixture"
 """)
-        self.put("factory/operational/pairs_read.py", """
+        self.put(f"{CODE}/pairs_read.py", """
 WITHHELD = 403, b"no"
 def read(root):
     return (200, b"made-up board") if (root / "allowed").exists() else WITHHELD
@@ -108,19 +109,23 @@ def serve(path, read, stop):
     (Path.home() / "seen").write_text(str(status))
     return {"private": payload}
 """)
-        self.put("factory/operational/follow.py", """
+        self.put(f"{CODE}/follow.py", """
 from pathlib import Path
 from factory import ROOT
 from .version import VALUE
 def ingest(root, *, follow, pairs):
     assert pairs and follow and root == Path.home() / "repo" and ROOT != root
-    assert (ROOT / "factory/operational/version.py").is_file()
+    assert Path(__file__).is_relative_to(ROOT) and Path(__file__).with_name("version.py").is_file()
     (Path.home() / "seen").write_text(VALUE)
     if (root / "crash").exists():
         raise RuntimeError("made-up board")
     yield {"state": "restart-required", "private": "made-up board"}
 """)
-        self.module = "factory/operational/version.py"
+        # The service starts through the old names, as the installed copy does. Each is the real one and leads to the stand-in.
+        for name in ("__init__", "revision", "database", "pairs_policy", "pairs_read", "follow"):
+            if CODE != "factory/operational":
+                self.put(f"factory/operational/{name}.py", (ROOT / f"factory/operational/{name}.py").read_text())
+        self.module = f"{CODE}/version.py"
         self.put(self.module, "VALUE='first'")
         self.seen = self.home / "seen"
         self.land()
@@ -149,7 +154,7 @@ def ingest(root, *, follow, pairs):
         self.assertEqual(list(self.runtime.iterdir()), [])
         return self.seen.read_text() if self.seen.exists() else None
 
-    # guards: esc-8fd5259f47ed47a987b5c5a951c287f1
+    # guards: esc-8fd5259f47ed47a987b5c5a951c287f1 esc-e9e1cf4ed78e49bf80d1da098418eb5d
     @cost("tool")
     def test_only_landed_code_runs_even_during_import_and_after_a_crash(self):
         self.assertEqual(self.attempt("follower"), "first")
@@ -174,7 +179,7 @@ def ingest(root, *, follow, pairs):
         self.put(".git", "gitdir: ../git\n")
         self.assertIsNone(self.attempt("listener", os.EX_TEMPFAIL))
 
-    # guards: esc-8fd5259f47ed47a987b5c5a951c287f1
+    # guards: esc-8fd5259f47ed47a987b5c5a951c287f1 esc-e9e1cf4ed78e49bf80d1da098418eb5d
     @cost("tool")
     def test_listener_observes_the_same_permission_after_restart_and_never_grants_one(self):
         self.assertEqual(self.attempt("listener"), "403")

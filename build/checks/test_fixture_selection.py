@@ -158,6 +158,7 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(choose(change, "support.py")[FILE], "it imports support.py")
         self.assertFalse(choose("folders/inputs-old/data.txt"))
 
+    # guards: esc-dccfc870aa644350aef26f5ccf1d3bf0
     def test_quick_only_checks_exact_members_and_conflicting_scopes_never_start(self):
         with (patch.object(run_evidence, "Run", side_effect=AssertionError("started")),
               redirect_stdout(io.StringIO()) as preview, redirect_stderr(io.StringIO()) as stop):
@@ -194,6 +195,20 @@ class Fixtures(unittest.TestCase):
             self.assertIn(FAST, gap.getvalue())
             self.assertNotIn(OTHER, gap.getvalue())
         self.times[FILE][OTHER] = [1] * 3
+        # A new fixture may run, but its real counterpart needs affirmative quick evidence.
+        for count in range(4):
+            known = {FILE: {OTHER: [0.01] * 3}}
+            if count:
+                known[FILE][REAL] = [0.01] * count
+            for quick_only in (False, True):
+                with self.subTest(samples=count, quick_only=quick_only):
+                    plan = fixture_selection.plan(self.root, self.inventory, (CASE, None, "both"), known, problems)
+                    stop = fixture_selection.limits(self.root, [], [], plan, known, problems,
+                                                    agent=True, preview=False, quick_only=quick_only)
+                    self.assertEqual(bool(stop), quick_only and count < 3)
+                    self.assertEqual(plan.get("singleAttempt", False), not quick_only and count < 3)
+                    if stop:
+                        self.assertEqual([m["status"] for m in plan["cases"][0]["members"]], ["deferred", "filtered"])
         self.times[FILE][FAST] = [0.201] * 3
         plan = fixture_selection.plan(self.root, self.inventory, (None, "read", "both"), self.times, problems)
         self.assertTrue(plan["cases"][0]["members"][0]["repair"])
@@ -254,6 +269,7 @@ with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
         members = doc["fixtureSelection"]["cases"][0]["members"]
         return folder, doc, members
 
+    # guards: esc-b4f9bac494ba41e8a11f8197d5fc0226
     @cost("tool")
     def test_fixture_does_not_enter_real_setup_or_close_a_real_guard(self):
         # The outer client marker must not alter a nested worker's scheduling rules.
@@ -285,6 +301,19 @@ if any(key in os.environ for key in ("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSAT
         self.assertEqual(guard_evidence.assess(folder, doc, members[1], doc["tree"], self.root), "matched")
         doc["treeVerified"] = False
         self.assertEqual(guard_evidence.assess(folder, doc, members[1], doc["tree"], self.root), "incomplete")
+
+        # Reader is complete, but it pays for module setup when Generator is omitted.
+        self.source.write_text(SOURCE.partition("    def test_other")[0] +
+                               "\ndef setUpModule():\n    Path('module-setup').touch()\n")
+        folder, doc, _ = self.invoke("fixture")
+        self.assertTrue((self.root / "module-setup").exists())
+        subset = guard_evidence.read_attempt(folder, doc, doc["attempts"][0])
+        subset["setup"]["test_read.Reader"] = 0.31
+        quick_tests.save([subset] * 3)
+        self.assertEqual(quick_tests.times(), self.times)
+        folder, doc, _ = self.invoke("both")
+        whole = guard_evidence.read_attempt(folder, doc, doc["attempts"][0])
+        self.assertEqual(set(quick_tests.seconds(whole)), {FAST, REAL})
 
     @cost("tool")
     def test_split_and_retry_keep_exact_cases_when_collection_breaks(self):

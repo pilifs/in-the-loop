@@ -1,6 +1,6 @@
 # Planning selection review
 
-The isolated review of `ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3` found the following differences with invented files and disposable journals. Operate only on the [fixture](../../factory/services/selection_fixture.py).
+The isolated review of `ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3` found the following differences with invented files and disposable journals. Operate only on the [fixture](../../build/orchestration/pairs/selection_fixture.py).
 
 All seven new checks failed on that implementation in quick run `2962d76caf1448b8be6af9309ddf90f5`.
 They passed on the first attempt after correction in `0c3d210668b14e7d91e82fd9067bfdd1`.

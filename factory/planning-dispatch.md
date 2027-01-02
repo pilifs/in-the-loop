@@ -7,7 +7,7 @@ members, allocates Qs, records dependencies and holds, and makes checked executi
 copies. An execution permission has its own scope, timing and recipients.
 None of those events schedules work automatically.
 
-**Live use is blocked.** The [joint fixture](services/planning_dispatch_lab.py)
+**Live use is blocked.** The [joint fixture](../build/orchestration/pairs/planning_dispatch_lab.py)
 tests fixed lists. The [enrolled queue trial](queue-assign.md) also exercises
 the reader in a disposable executable with signed additions. The live dispatcher,
 ordinary membership on the host, external senders and older clients do not enforce
@@ -16,7 +16,7 @@ Private notes and paraphrases on a shared host cannot be classified by software.
 
 ## From a receipt to a start
 
-The [reader](services/planning_dispatch.py) takes an explicit Q119 reference and
+The [reader](../build/orchestration/pairs/planning_dispatch.py) takes an explicit Q119 reference and
 part. It resolves the operator signature and receipt chain, current acceptance,
 repository, generation, dependencies, holds and exact private and execution bytes.
 A shared Q resolves *all* its members in order. A split Q selects its named part.

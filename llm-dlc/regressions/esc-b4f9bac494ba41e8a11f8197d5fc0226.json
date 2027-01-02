@@ -1,0 +1,46 @@
+{
+  "id": "esc-b4f9bac494ba41e8a11f8197d5fc0226",
+  "paths": [
+    "build/checks/unittest_evidence.py"
+  ],
+  "stage": "review",
+  "symptom": "A focused run selected a complete later class in a file with setUpModule. Three runs charged the module setup to that class and replaced three quick samples, excluding the method from ordinary quick runs.",
+  "evidence": "lib/README.md#run-a-fixture-or-its-real-check",
+  "next": "Keep the setup charge in the focused receipt and protect ordinary timing history whenever a focused worker omits part of a module with shared setup.",
+  "date": "2027-01-01",
+  "classification": "escape",
+  "head": "ade7dc73db007051d81f35ea24776664d7796427",
+  "firstFailure": "ade7dc73db007051d81f35ea24776664d7796427",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "component": "fixture selection",
+  "strategy": "fixture-selection",
+  "symbols": [
+    "build/checks/unittest_evidence.py::main"
+  ],
+  "guards": [
+    {
+      "selector": "build/checks/test_fixture_selection.py::Fixtures.test_fixture_does_not_enter_real_setup_or_close_a_real_guard",
+      "strategy": "tool",
+      "claim": "A complete class selected alone cannot contribute a file-wide setup charge to ordinary timings.",
+      "control": "The same class without module setup can supply a sample. A whole module can still supply samples.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/README.md#interface-and-dependencies"
+      }
+    }
+  ],
+  "expected": "The three 0.01 s samples survive. Selecting both complete classes still supplies ordinary samples.",
+  "cause": "The worker compared selected and discovered counts within each class even when setup was shared across the file.",
+  "miss": "missing scenario",
+  "whyMissed": "A complete class in an incomplete module was missing from the controls.",
+  "lesson": "Omit the first class and check which later class receives the module setup charge.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "build/checks/test_fixture_selection.py::Fixtures.test_fixture_does_not_enter_real_setup_or_close_a_real_guard",
+    "before": "97deb660fa95f795831da1757060b5b7961d7470",
+    "run": "c459a99c41ba4d309e682797a5375e8c",
+    "failure": "Three observations of the selected Reader class replaced 0.01 s samples with 0.31 s samples.",
+    "fixed": "The three 0.01 s samples survive. Selecting both complete classes still supplies ordinary samples."
+  }
+}

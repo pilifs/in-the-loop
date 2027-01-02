@@ -69,9 +69,9 @@ Use the existing named view for a permitted report body.
 
 ## Interface for the integrated receive path
 
-[The service](services/pair_receive.py) returns `factory.pairs.receive/v1`.
+[The service](../build/orchestration/pairs/pair_receive.py) returns `factory.pairs.receive/v1`.
 It reads only the participant's own consumer addresses and relevant team
-and member indexes. [The scoped review lookup](services/pair_review.py)
+and member indexes. [The scoped review lookup](../build/orchestration/pairs/pair_review.py)
 checks the latest assignment and report IDs and mutable ownership together.
 A journal head serves as evidence for that observation. It is never a
 common cursor for other sources.

@@ -171,7 +171,7 @@ a selection record.
   reviewer responsible for the missing review. The worker reports the
   gap. Neither participant may infer acceptance.
 - **Routine close.** [The closing procedure](../pairs.md#finish-a-round-when-one-member-has-closed)
-  needs the final reports intact. A [waiting question](../services/dispatch_sources.py)
+  needs the final reports intact. A [waiting question](../../build/orchestration/pairs/dispatch_sources.py)
   also needs a current report. A real question can supersede a final
   report. Preserve both records and resolve the question first.
 

@@ -1,8 +1,8 @@
-"""Compare the named tools of one native session snapshot with a saved itl-tools/v1 report.
+"""Public offline session readers and comparison with a supplied itl-tools/v1 report.
 
 The native reader supplies only handles, positions and the facts it saw. The journal's own
 reader establishes which turns came from hooks. Neither timing nor array order links the two.
-See session-restructure.md. No calls to a client, a file or a journal.
+No client or store is consulted at import. Only discover scans a caller-supplied frozen project.
 """
 from __future__ import annotations
 
@@ -16,15 +16,33 @@ if __package__:
     from .itl_claude import claude
     from .itl_codex import codex
     from .itl_jsonl import Reading, ReadGap, read_jsonl
+    from .itl_session_sources import Root, Selection, discover
+    from .itl_antigravity import Reading as AntigravityReading, antigravity
+    from .itl_lineage import Thread, claude_helper_events, read_thread, reconcile
+    from .itl_responses import responses
+    from .itl_turns import explain, row
+    from .itl_attempts import AttemptLink, compare_attempts
+    from .itl_session_index import Commit, family, pin, refresh, refresh_selection
 else:
     from itl_events import identity
     from itl_session_types import NATIVE_GAPS, OUTCOMES, TOOLS, Observation, Snapshot, command_outcome, is_handle
     from itl_claude import claude
     from itl_codex import codex
     from itl_jsonl import Reading, ReadGap, read_jsonl
+    from itl_session_sources import Root, Selection, discover
+    from itl_antigravity import Reading as AntigravityReading, antigravity
+    from itl_lineage import Thread, claude_helper_events, read_thread, reconcile
+    from itl_responses import responses
+    from itl_turns import explain, row
+    from itl_attempts import AttemptLink, compare_attempts
+    from itl_session_index import Commit, family, pin, refresh, refresh_selection
 
 __all__ = ["Observation", "Snapshot", "command_outcome", "NATIVE_GAPS", "claude", "codex",
-           "Reading", "ReadGap", "read_jsonl", "compare"]
+           "Reading", "ReadGap", "read_jsonl", "compare",
+           "Root", "Selection", "discover", "AntigravityReading", "antigravity",
+           "Thread", "read_thread", "reconcile", "claude_helper_events", "responses",
+           "identity", "row", "explain", "AttemptLink", "compare_attempts",
+           "Commit", "family", "pin", "refresh", "refresh_selection"]
 SCHEMA = "itl-session-tools/v1"
 
 

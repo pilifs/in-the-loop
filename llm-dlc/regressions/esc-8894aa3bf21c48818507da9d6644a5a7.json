@@ -11,7 +11,7 @@
   "originalRun": "unknown",
   "detectingRun": "axe-q121",
   "symptom": "With writer and local declared, changing only jobs/pipeline.py left status ready while the real startup comparison required a restart at the same tip.",
-  "evidence": "factory/operational/README.md#operate-the-follower",
+  "evidence": "build/observability/README.md#operate-the-follower",
   "expected": "Both checks require a restart for drift in a declared local input.",
   "invariant": "Status checks the same code as startup for the declared sources at the reported tip.",
   "cause": "Status compared only the base files, while startup added files for optional sources.",
@@ -22,16 +22,17 @@
     "kind": "historical",
     "failure": "At 804ed2845e2e, quick run e840ca39579c4e749a5bd9468b7d7a8c found status ready for local drift while startup required a restart.",
     "fixed": "In quick run f4ab83e7863148ec8408b1abb3396189, both accepted the clean line and required a restart after changing only jobs/pipeline.py.",
-    "evidence": "factory/operational/README.md#operate-the-follower"
+    "evidence": "build/observability/README.md#operate-the-follower"
   },
   "guards": [
     {
-      "selector": "factory/operational/test_store.py::FollowerStart.test_declared_local_drift_requires_restart_at_the_same_tip",
+      "selector": "build/observability/test_store.py::FollowerStart.test_declared_local_drift_requires_restart_at_the_same_tip",
+      "replaces": "factory/operational/test_store.py::FollowerStart.test_declared_local_drift_requires_restart_at_the_same_tip",
       "claim": "Status and startup reject a changed job pipeline when local is declared.",
       "control": "Both checks accept the clean checkout at the same tip.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/operational/README.md#operate-the-follower"
+        "evidence": "build/observability/README.md#operate-the-follower"
       }
     }
   ],

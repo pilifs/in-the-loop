@@ -296,7 +296,7 @@ class Replacement(Tree):
     def setUp(self):
         super().setUp()
         self.home, self.root = self.root, self.root / "code/in-the-loop"
-        guide = (ROOT / "factory/operational/pairs.md").read_text().partition("## Replace the installed launcher\n")[2].partition("\n## ")[0]
+        guide = (ROOT / "build/observability/pairs.md").read_text().partition("## Replace the installed launcher\n")[2].partition("\n## ")[0]
         self.compare, self.install, self.check, self.back = re.findall(r"```sh\n(.*?)```", guide, re.S)
         for name, text in {"factory/__init__.py": INIT, "factory/base/refs.py": f"LINE = {pairs_unit.LINE!r}\n", "jobs/job_events.py": "",
                            "factory/operational/__init__.py": "", "factory/services/__init__.py": "", "factory/operational/follow.py": "",
@@ -307,12 +307,12 @@ class Replacement(Tree):
                            "factory/__main__.py": "print('store')\n"}.items():
             self.put(name, text)
         for name in ("pairs_unit.py", "itl-pairs@.service"):
-            shutil.copyfile(ROOT / "factory/services" / name, self.put("factory/services/" + name))
+            shutil.copyfile(ROOT / "build/orchestration/pairs" / name, self.put("build/orchestration/pairs/" + name))
         self.tip = self.land()
         self.installed = self.home / ".local/lib/itl/pairs_unit.py"
-        self.old = (ROOT / "factory/services/pairs_unit.py").read_text().replace('"build/libs", ', "") + "# the older copy\n"
+        self.old = (ROOT / "build/orchestration/pairs/pairs_unit.py").read_text().replace('"build/libs", ', "") + "# the older copy\n"
         for path, text in ((self.installed, self.old),
-                           (self.home / ".config/systemd/user/itl-pairs@.service", (ROOT / "factory/services/itl-pairs@.service").read_text()),
+                           (self.home / ".config/systemd/user/itl-pairs@.service", (ROOT / "build/orchestration/pairs/itl-pairs@.service").read_text()),
                            (self.home / "bin/sleep", "#!/bin/sh\n"),
                            # Starts nothing that stays. It loads the code as a start would, and says what came of it.
                            (self.home / "bin/systemctl", '#!/bin/sh\necho "$@" >> ~/asked\n[ "$2" = restart ] || { cat ~/state; exit; }\n'
@@ -338,7 +338,7 @@ class Replacement(Tree):
         said = self.type(self.compare, self.install, self.install, self.check)
         self.assertEqual((said.returncode, said.stderr, said.stdout.count(f"ready at {self.tip}\n")), (0, "", 5))
         self.assertEqual(said.stdout.count("restarted\n"), 2)
-        self.assertEqual(self.installed.read_text(), (ROOT / "factory/services/pairs_unit.py").read_text())
+        self.assertEqual(self.installed.read_text(), (ROOT / "build/orchestration/pairs/pairs_unit.py").read_text())
         self.assertEqual(oct(self.installed.stat().st_mode & 0o777), "0o600")
         # A second installation by mistake has not replaced the copy to go back to.
         self.assertEqual(self.type(self.back, self.check).stdout.count("ready at"), 2)
@@ -347,7 +347,7 @@ class Replacement(Tree):
     @cost("tool")
     def test_a_step_that_fails_leaves_a_whole_launcher_and_restarts_nothing(self):
         before = self.installed.with_name("pairs_unit.py.before")
-        new = self.home / "code/in-the-loop/factory/services/pairs_unit.py"
+        new = self.home / "code/in-the-loop/build/orchestration/pairs/pairs_unit.py"
         for tool, block, kept in (("cp", self.install, None), ("install", self.install, self.old), ("cp", self.back, self.old)):
             # It writes half of the file first, as a full disk would leave it.
             broken = self.home / "bin" / tool

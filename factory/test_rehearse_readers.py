@@ -85,6 +85,14 @@ class Forward(unittest.TestCase):
         both = "from factory.services import tool as old; from build.orchestration.pairs import tool as new; print(old is new, old.VALUE is new.VALUE)"
         self.assertEqual(self.run_python("-c", both), (0, "True True\n", ""))
 
+        # A flat tool can be the first import, with only the old folder on the search path.
+        flat = self.root / "llm-dlc/tools/tool.py"
+        flat.parent.mkdir(parents=True)
+        flat.write_text(readers.forward("llm-dlc/tools/tool.py", NEW, CODE))
+        self.assertEqual(self.run_python("-I", str(flat), "a", cwd="/"), (3, "started ['a']\n", ""))
+        imports = "import sys; sys.path.insert(0, sys.argv[1]); import tool; from build.orchestration.pairs import tool as new; print(tool is new)"
+        self.assertEqual(self.run_python("-I", "-c", imports, str(flat.parent), cwd="/"), (0, "True\n", ""))
+
     @cost("tool")
     def test_a_module_that_just_ends_runs_once(self):
         code = 'print("loaded as", __name__)\nif __name__ == "__main__":\n    print("started")\n'
@@ -144,15 +152,21 @@ class Forward(unittest.TestCase):
         answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
 
         def ask(code, there, question, asked=None):
+            if question == readers.SNAPSHOT and code == "before":
+                return [OLD]
             if question == readers.RECORDS:
                 return ["events"] if code == "before" else ["clients", "events"]
             return {} if question == readers.KEEP else answers[question]
 
         (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
         said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
-        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"], True, answers[readers.KEPT]])
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"],
+                                              [f"the viewer's snapshot read {OLD} and now misses {NEW}"], answers[readers.KEPT]])
+        answers[readers.SNAPSHOT] = [NEW]
         (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
-        self.assertIs(list(readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW}).values())[1], True)
+        result = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
+        self.assertIs(list(result.values())[1], True)
+        self.assertIs(list(result.values())[4], True)
 
 
 if __name__ == "__main__":

@@ -55,9 +55,9 @@ The board never delivers advice, wakes a client or grants authority. The usual F
 
 ## Read the advisor’s overview
 
-The [private web projection](operational/README.md#observe-pairs) shares the desk rules. It omits the
+The [private web projection](../build/observability/README.md#observe-pairs) shares the desk rules. It omits the
 timeline and uses approved names with neutral fallbacks. Its limit of eight recent closures does not limit open work.
-The [operator runbook](operational/pairs.md) covers serving and refusal.
+The [operator runbook](../build/observability/pairs.md) covers serving and refusal.
 
 Anyone in the checkout can ask. The desk never joins, watches windows, opens private notes or reports, delivers advice, moves workspaces or runs a landing preview. Normal Factory call accounting still applies.
 
@@ -266,9 +266,9 @@ Use the [advisor's readiness checks](../.claude/skills/pairs/desk.md#overview-on
 
 ## What survives a retry
 
-The [queue](services/pairs.py) hands an item to a holding consumer. At a qualifying boundary, one ITL transaction checks assignment and topic versions, records an offer, takes the exact item and settles the held copy. Only the recipient's inbox gets that offer. Decisions settle the offered copy in the same request that records the decision. Deferrals create a new held item. No lease runs while somebody thinks. If the journal is unavailable, inspect the roster and inbox before retrying. Use the same IDs and content.
+The [queue](../build/orchestration/pairs/pairs.py) hands an item to a holding consumer. At a qualifying boundary, one ITL transaction checks assignment and topic versions, records an offer, takes the exact item and settles the held copy. Only the recipient's inbox gets that offer. Decisions settle the offered copy in the same request that records the decision. Deferrals create a new held item. No lease runs while somebody thinks. If the journal is unavailable, inspect the roster and inbox before retrying. Use the same IDs and content.
 
-The [workspace helper](services/pair_moves.py) locks the assigned checkout across a move and records the intended snapshot and destination before touching jj. A move receipt follows inspection. The same local lock protects a participant's commit. A changed session or assignment cannot take over another session's pending note by choosing its name.
+The [workspace helper](../build/orchestration/pairs/pair_moves.py) locks the assigned checkout across a move and records the intended snapshot and destination before touching jj. A move receipt follows inspection. The same local lock protects a participant's commit. A changed session or assignment cannot take over another session's pending note by choosing its name.
 
 ## Rehearse a signed message
 

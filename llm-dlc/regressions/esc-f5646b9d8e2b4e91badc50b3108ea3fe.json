@@ -1,0 +1,51 @@
+{
+  "id": "esc-f5646b9d8e2b4e91badc50b3108ea3fe",
+  "date": "2027-01-02",
+  "stage": "review",
+  "classification": "escape",
+  "head": "5d25ccb0d9c391e61766926293f0b0bf2266b17a",
+  "firstFailure": "5d25ccb0d9c391e61766926293f0b0bf2266b17a",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_attempts.py",
+    "core/engine/python/test_attempts.py"
+  ],
+  "symptom": "A partial native call was absent from unmatched evidence even when hooks had both ends.",
+  "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence",
+  "next": "Pair a complete hook with each incomplete native direction.",
+  "expected": "Keep each native start or result whose counterpart is absent from that stream.",
+  "invariant": "Keep each native start or result whose counterpart is absent from that stream.",
+  "cause": "Only hook gaps and complete unmatched comparisons were considered.",
+  "miss": "missing scenario",
+  "whyMissed": "One-ended fixtures only varied launcher and hook records.",
+  "lesson": "Pair a complete hook with each incomplete native direction.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_attempts.py::Attempts.test_unmatched_native_endpoints_remain_visible",
+      "strategy": "unit",
+      "claim": "Keep each native start or result whose counterpart is absent from that stream.",
+      "control": "Pair a complete hook with each incomplete native direction.",
+      "reason": "Vary one launcher condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence"
+      }
+    }
+  ],
+  "sightings": [
+    {
+      "run": "Independent review of the single-parent replay",
+      "stage": "review",
+      "head": "8e9239a6fb5f4a74001d0f9d7572764948c8f84b",
+      "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence"
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "core/engine/python/attempts.md#recheck-missing-and-conflicting-evidence",
+    "failure": "A partial native call was absent from unmatched evidence even when hooks had both ends.",
+    "fixed": "Keep each native start or result whose counterpart is absent from that stream."
+  },
+  "fix": "a722e7f0244ed0b5a03818e29c1270873090dd19"
+}

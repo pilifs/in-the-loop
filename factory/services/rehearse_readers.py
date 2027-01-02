@@ -35,6 +35,22 @@ def forward(old: str, new: str, code: str) -> str:
     """The text that stays at OLD for the module that is now at NEW."""
     package, _, name = new.removesuffix(".py").replace("/", ".").rpartition(".")
     text = (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
+    if old.startswith("llm-dlc/tools/"):
+        # A bare import can start with only the old folder on sys.path. Preserve argv[0] for command usage.
+        text = f'''"""Moved to {new}. This file keeps the old name working."""
+import sys
+from pathlib import Path
+root = str(Path(__file__).resolve().parents[{old.count("/")}])
+if root not in sys.path:
+    sys.path.insert(0, root)
+'''
+        if f"\n{START}" in code:
+            text += f'''{START}
+    import runpy
+    runpy.run_module("{package}.{name}", run_name="__main__")
+    sys.exit()
+'''
+        text += f"from {package} import {name}\nsys.modules[__name__] = {name}\n"
     return code.partition("\n")[0] + "\n" + text if code.startswith("#!") else text
 
 
@@ -99,14 +115,16 @@ import managed_recording
 say = managed_recording.missing_tools(lambda path: (there / path).read_bytes() if (there / path).is_file() else b"")
 """
 SNAPSHOT = """
-from viewer_export import wire
 from viewer_snapshot import snapshot_inventory
-import os
-seen = {}
-wire.logical_hash = lambda found: seen.update(found) or ""
-snapshot_inventory.readers_digest()
-read = {os.path.normpath("llm-dlc/tools/" + path) for path in seen}
-say = [f"the viewer's snapshot reads {old} and not {new}" for old, new in asked.items() if old in read and new not in read]
+from unittest.mock import patch
+read = Path.read_bytes
+seen = set()
+def observe(path):
+    seen.add(path.resolve().relative_to(there).as_posix())
+    return read(path)
+with patch.object(Path, "read_bytes", observe):
+    snapshot_inventory.readers_digest()
+say = sorted(seen)
 """
 LOADS = """
 import importlib
@@ -141,11 +159,13 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], bor
     silent = programs(after, after, {path: new for old, new in names.items() for path in (old, new)})
     silent += [old for old, new in names.items() if (after / new).is_file() and f"\n{START}" in (after / new).read_text() and START not in (after / old).read_text()]
     lacking = ask(before, before, RECORDS)
+    prior = set(ask(before, before, SNAPSHOT))
     return {
         "every running program still watches the files it watched": said(LISTED, moved),
         "a module that can be started still starts under its old name": silent or True,
         "the tests that load a moved test still load": said(LOADS, [path.removesuffix(".py").replace("/", ".") for path in borrowers]),
         "the recording check finds the same tools": said(RECORDS, judge=lambda found: sorted(set(found) - set(lacking))),
-        "the viewer's snapshot reads the code and not its old name": said(SNAPSHOT, moved),
+        "the viewer's snapshot reads the code and not its old name": said(SNAPSHOT, judge=lambda found: [
+            f"the viewer's snapshot read {old} and now misses {new}" for old, new in moved.items() if old in prior and new not in found]),
         "a plan kept before the move can be worked out again, and a new one is the same": said(KEPT, ask(before, before, KEEP)),
     }
