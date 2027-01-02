@@ -67,7 +67,7 @@ RULES = rehearse_rules.OLD
 CATALOG = ".itl/plugins.toml"
 # A file that only the commit that moves the folder brings to its new place. A part of a split folder has its rows for that.
 MARKERS = {"factory/base": "deprecation.py", rehearse_checks.OLD: "test_costs.py", rehearse_commands.OLD: "catalog.py", RULES: "doc-links-short-name.json",
-           "factory/clients": "agent_client.py", "factory/landing": "commit_writer.py", "factory/operational": "revision.py"}
+           "factory/campaign_evidence": "audit.py", "factory/campaign_rehearsal": "scenarios.py", "factory/clients": "agent_client.py", "factory/landing": "commit_writer.py", "factory/operational": "revision.py"}
 FORWARD = rehearse_readers.FORWARD
 
 # Each question runs in a process of its own, with the code of one copy and a checkout to look at.

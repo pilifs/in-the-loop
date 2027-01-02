@@ -38,6 +38,8 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
          ("jobs/", "build/jobs/"),    # the runner. Its tests, schemas and guides are still at the old place, which a reader finds too
          *((f"verification/{name}.py/", f"build/jobs/{name}.py/") for name in ("capture", "layout")),    # these two don't come from jobs/
          # The split folders factory/briefs, rules, services and older, and the files beside them, file by file as in the table.
+         *((f"factory/{name}/", f"build/orchestration/campaigns/{name}/") for name in (
+             "campaign-pilot", "campaign-return", "campaign_evidence", "campaign_pilot.py", "campaign_rehearsal")),
          *((f"factory/{name}.py/", f"build/orchestration/clients/trials/{name}.py/") for name in ("harness_fixture", "harness_roles", "harness_trial")),
          ("factory/dispatch_bundle.py/", "build/orchestration/pairs/dispatch_bundle.py/"),
          *((f"factory/{name}.py/", f"build/landing/service/{name}.py/") for name in (

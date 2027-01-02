@@ -639,6 +639,14 @@
       "summary": "Move the dispatcher's bundle list to build/orchestration/pairs",
       "body": "factory/dispatch_bundle.py builds the sealed file that runs the dispatcher. It lies beside the dispatcher now, and the old name forwards and still builds.\n\nNothing in the bundle changes. Built from the old place and from the new one, it has the same SHA-256, without trial data and with the same made-up trial data. The module list, the packages, the start text and the file mode 0700 are the same. In the code only the count of folders up to the checkout's root changes.\n\nThe move tool had also changed a count inside the text that goes into the bundle. That was put back by hand. With it the bundle would have differed and looked for its root at the wrong place.\n\nVerified with these comparisons, with the command by its old and its new name, 27 affected test files and the saved cases. The bundles were built in scratch and never started. Nothing was installed, and the installed dispatcher is untouched.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "vmxvpotnprzyyqwlmvzxttwwymtkzzwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan the places of the campaigns' rehearsal, evidence and pilot",
+      "body": "Five rows for what the campaigns still keep directly in factory. The rehearsal, the check of its evidence and the pilot with its decision sheet go beside the other campaign files in build/orchestration/campaigns, and so does the one kept example of a return. Each keeps its name and its area. Nothing moves yet.\n\nThe rehearsal gets the name of one file for each of the two whole folders, so that it can tell a finished move from a planned one.\n\nVerified with the quick tests of the table, the borders and the moved checks.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
     }
   ],
   "logs": {

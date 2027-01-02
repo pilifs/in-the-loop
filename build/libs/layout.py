@@ -117,6 +117,9 @@ PLANNED = {
         "session_stream_repair", "session_views")},
     **{f"factory/services/{name}": f"build/publication/sessions/{name}" for name in (
         "session-events.toml", "session-parts.toml")},
+    # What the campaigns keep beside factory/services: the rehearsal, the check of its evidence, the pilot and one kept example.
+    **{f"factory/{name}": f"build/orchestration/campaigns/{name}" for name in (
+        "campaign-pilot", "campaign-return", "campaign_evidence", "campaign_pilot.py", "campaign_rehearsal")},
     "factory/commands": "build/commands",
     "factory/areas.py": "build/commands/areas.py",
     "factory/calls.py": "build/commands/calls.py",
