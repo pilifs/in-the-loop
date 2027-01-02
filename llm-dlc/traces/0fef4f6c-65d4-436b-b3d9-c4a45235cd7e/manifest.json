@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T02:14:02.123Z",
-  "duration_seconds": 843436,
+  "ended": "2027-01-02T02:29:43.617Z",
+  "duration_seconds": 844377,
   "stats": {
-    "turns": 178,
-    "api_calls": 3491,
-    "tool_calls": 4439,
+    "turns": 179,
+    "api_calls": 3508,
+    "tool_calls": 4459,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7512,
-      "output_tokens": 5547634,
-      "cache_read_input_tokens": 1140691849,
-      "cache_creation_input_tokens": 19500679
+      "input_tokens": 7550,
+      "output_tokens": 5568244,
+      "cache_read_input_tokens": 1146045179,
+      "cache_creation_input_tokens": 19550912
     }
   },
   "tools": {
-    "Bash": 4337,
+    "Bash": 4356,
+    "SendMessage": 29,
     "TaskStop": 29,
-    "SendMessage": 28,
     "ToolSearch": 26,
     "Write": 7,
     "Read": 4,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T02:14:02.123Z",
-      "turns": 3,
-      "api_calls": 52,
+      "ended": "2027-01-02T02:29:43.617Z",
+      "turns": 4,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 122,
-        "output_tokens": 54344,
-        "cache_read_input_tokens": 10645164,
-        "cache_creation_input_tokens": 273862
+        "input_tokens": 160,
+        "output_tokens": 74954,
+        "cache_read_input_tokens": 15998494,
+        "cache_creation_input_tokens": 324095
       },
-      "peak_context_tokens": 295413
+      "peak_context_tokens": 345646
     }
   ],
   "log": {
-    "sha256": "646e72a8a921309ddc66ff87707e2500ede08b07ecd032824a49dd8fecae9d66",
-    "bytes": 42569858,
-    "lines": 35767,
+    "sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1",
+    "bytes": 42746028,
+    "lines": 35926,
     "gzip_bytes": null,
-    "cutId": "a360a174a71c38453be344d3f91b854f8bc2e8d96ec68aa3fe3089e0a63a9fc4",
+    "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2944,6 +2944,14 @@
       "summary": "Move backup, dark run and script comparison to observability",
       "body": "These files of factory/services go to build/observability with their declarations and unit files. The old module names forward, and the installed units start through them. Unit files leave no old name, so both guides copy them from the new place. Their links and the operator table follow.\n\nThe backup and the dark run load the new code at their next start. A backup that is at work runs through. A dark run that is at work while the files change can lose that one pass, because it reads its declarations late. The next pass takes everything in. The way back is a plain revert of this commit.\n\nThe live count of the dark run starts again for jobs, because a moved rule is a changed file. The plan says so, and it marks the next move as ready. One record names the commit that repaired it.\n\nVerified by the rehearsal on the parent, the setups of all tests that use a moved module, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "646e72a8a921309ddc66ff87707e2500ede08b07ecd032824a49dd8fecae9d66"
+    },
+    {
+      "change_id": "purptszkxpromvqswqvwsyxlkwurlmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the three script examples to build/observability",
+      "body": "script_dark_example, script_observations_example and script_sample_example go where the code that they show has lain since the last move. The old names forward and still start them, so the commands in both guides stay. Only three links follow.\n\nNo running program uses them and no code loads them by their path. The Pairs services restart once by themselves, because they watch this folder. The way back is a plain revert of this commit.\n\nVerified by the rehearsal on the parent, a start of each example by both names, the setups of the tests that use them, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1"
     }
   ],
   "logs": {
@@ -5248,6 +5256,15 @@
       "lines": 35767,
       "gzip_bytes": null,
       "cutId": "a360a174a71c38453be344d3f91b854f8bc2e8d96ec68aa3fe3089e0a63a9fc4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1": {
+      "url": null,
+      "bytes": 42746028,
+      "lines": 35926,
+      "gzip_bytes": null,
+      "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -1,6 +1,6 @@
 # Compare both script inventory files in isolation
 
-The [exercise](script_dark_example.py) creates disposable repositories and two
+The [exercise](../build/observability/script_dark_example.py) creates disposable repositories and two
 private ITL journals. A synthetic writer produces the old evidence first.
 The [comparison](../build/observability/script_dark.py) consumes the frozen observations and
 immutable objects. It has no live feed, database argument, timer, delivery or
@@ -137,7 +137,7 @@ after the disposable writer has exited. Both paths rebuild from the beginning
 and require a byte-identical final checkpoint. Neither accepts a path to an
 existing writer, archive, database or journal.
 
-The [example](script_sample_example.py) exercises
+The [example](../build/observability/script_sample_example.py) exercises
 [the reader](../build/observability/script_sample.py). Each input is a bounded, closed
 landing interval and a digest kept separately by the fixture producer.
 Choose cuts after the landing decision and its request have been recorded.
