@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T06:08:46.912Z",
-  "duration_seconds": 984543,
+  "ended": "2027-01-02T06:13:09.923Z",
+  "duration_seconds": 984806,
   "stats": {
-    "turns": 191,
-    "api_calls": 5704,
-    "tool_calls": 8280,
+    "turns": 192,
+    "api_calls": 5711,
+    "tool_calls": 8287,
     "tool_errors": 100,
     "compactions": 69,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 12092,
-      "output_tokens": 11473099,
-      "cache_read_input_tokens": 1948211830,
-      "cache_creation_input_tokens": 36184197
+      "input_tokens": 12108,
+      "output_tokens": 11482757,
+      "cache_read_input_tokens": 1951137261,
+      "cache_creation_input_tokens": 36198488
     }
   },
   "tools": {
-    "Bash": 7968,
-    "SendMessage": 112,
+    "Bash": 7974,
+    "SendMessage": 113,
     "Write": 53,
     "ToolSearch": 42,
     "Read": 35,
@@ -1062,24 +1062,24 @@
     {
       "index": 69,
       "started": "2027-01-02T05:34:49.949Z",
-      "ended": "2027-01-02T06:08:46.912Z",
-      "turns": 2,
-      "api_calls": 77,
+      "ended": "2027-01-02T06:13:09.923Z",
+      "turns": 3,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 113769,
-        "cache_read_input_tokens": 22082151,
-        "cache_creation_input_tokens": 389401
+        "input_tokens": 184,
+        "output_tokens": 123427,
+        "cache_read_input_tokens": 25007582,
+        "cache_creation_input_tokens": 403692
       },
-      "peak_context_tokens": 410952
+      "peak_context_tokens": 425243
     }
   ],
   "log": {
-    "sha256": "ee0fea6a421d7420501de73198d83387298818f7d5bc8b82063f8871bf6d9c98",
-    "bytes": 76934559,
-    "lines": 64945,
+    "sha256": "8a7b4d66c809d49f77afd4dc1d0d175120e1ee8414d656916dc5839174cf7df0",
+    "bytes": 76984220,
+    "lines": 65001,
     "gzip_bytes": null,
-    "cutId": "4b947296d49e0c5ab0c98930febbda10ab6c3bbeb07cd6e657c4d9e52e0652c7",
+    "cutId": "a9175331edc5317ee66d75a71b190d32a807a27a5f00ae69e6a362b09a80ee20",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4382,6 +4382,14 @@
       "summary": "Lock the workspace of a merge resolution and resume its opening",
       "body": "Git could drop the entry of such a lasting workspace while its folder was out of sight, as happened to others on 2 January. It now gets the same lock as runs and campaigns, right after the add and again with each later request. If the lock fails, the answer names it and the merge goes on.\n\nAn opening that stopped between the add and the marker could never be resumed. The next request now writes the marker, as long as nobody has checked out a file there. Two tests with a made-up writer show both, and fail without the change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ee0fea6a421d7420501de73198d83387298818f7d5bc8b82063f8871bf6d9c98"
+    },
+    {
+      "change_id": "prntkyxmynrplpvzlprxrlllwytkyqsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in a run's conflict message that its workspace isn't locked",
+      "body": "When the lock of a resolution workspace failed, only the direct request named it. The landing of a run sent a person there without a word. Its message now ends with the reason. Review found it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8a7b4d66c809d49f77afd4dc1d0d175120e1ee8414d656916dc5839174cf7df0"
     }
   ],
   "logs": {
@@ -7145,6 +7153,15 @@
       "lines": 64945,
       "gzip_bytes": null,
       "cutId": "4b947296d49e0c5ab0c98930febbda10ab6c3bbeb07cd6e657c4d9e52e0652c7",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "8a7b4d66c809d49f77afd4dc1d0d175120e1ee8414d656916dc5839174cf7df0": {
+      "url": null,
+      "bytes": 76984220,
+      "lines": 65001,
+      "gzip_bytes": null,
+      "cutId": "a9175331edc5317ee66d75a71b190d32a807a27a5f00ae69e6a362b09a80ee20",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

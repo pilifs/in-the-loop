@@ -1,0 +1,45 @@
+{
+  "id": "esc-bdf329f18f8e44658eda1d0c8e2aec80",
+  "date": "2027-01-02",
+  "head": "bd5cab3ee742007f1652690e4ca2737a5fddde28",
+  "firstFailure": "bd5cab3ee742007f1652690e4ca2737a5fddde28",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Writer merge resolutions",
+  "paths": [
+    "build/landing/writer_workspace.py"
+  ],
+  "evidence": "llm-dlc/tools/test_writer_merges.py",
+  "symptom": "When a run's landing met a conflict and the lock had failed, its message sent a person to the workspace without saying that it isn't locked.",
+  "expected": "Every message that sends somebody to a resolution workspace says when its lock is missing.",
+  "invariant": "A failure that is allowed to pass is named on every route to the person who can act on it.",
+  "cause": "The reason stood in the answer of the direct request only. The message of a run's landing is put together separately.",
+  "miss": "missing case",
+  "whyMissed": "The test looked at the direct request and not at the message made from the same answer.",
+  "lesson": "When an answer gets a warning, follow each place that turns the answer into a message.",
+  "gap": "The protected record of the automatic repair doesn't name it.",
+  "next": "Ask with land-candidate and --prepare-on-conflict, which locks again.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_writer_merges.py",
+    "failure": "The message ends without the reason.",
+    "fixed": "It ends with the reason."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_merges.py::Merges.test_an_opening_that_stopped_before_its_marker_is_finished_by_the_next_request",
+      "strategy": "deterministic test",
+      "claim": "With a failed lock the message of a run's landing names the reason.",
+      "control": "Without the change the message ends before it.",
+      "reason": "The message is made from the answer that the real request gave.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_writer_merges.py"
+      }
+    }
+  ]
+}

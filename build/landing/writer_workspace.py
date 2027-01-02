@@ -427,7 +427,8 @@ def _unsettled(prepared):
     """Where the watcher settles a conflict of a run's own landing. The run's own head stays as it was reviewed."""
     return WriterError(f"needs-resolution: {', '.join(prepared['conflicts']) or 'the merge is not committed'}. Settle it in "
                        f"{prepared['folder']} and commit the whole merge there (llm-dlc/operating-notes.md#managed-runs), "
-                       "then repeat this landing", reason="conflict")
+                       "then repeat this landing" + (f". Git can lose this workspace: {prepared['unlocked']}" if "unlocked" in prepared else ""),
+                       reason="conflict")
 
 
 def _settled(authority, line, incoming):

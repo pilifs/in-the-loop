@@ -546,7 +546,7 @@ class Merges(unittest.TestCase):
         f.jj("workspace", "forget", name)
         self.assertEqual((folder.exists(), self.worktree(f, folder), name in run_common.workspaces(f.root)), (False, None, False))
 
-    # guards: esc-be393dc0f47942158238219fff6eee32
+    # guards: esc-be393dc0f47942158238219fff6eee32 esc-bdf329f18f8e44658eda1d0c8e2aec80
     @cost("tool")
     def test_an_opening_that_stopped_before_its_marker_is_finished_by_the_next_request(self):
         f, page, line, incoming, ask = self.overlap()
@@ -559,6 +559,8 @@ class Merges(unittest.TestCase):
         with mock.patch.object(run_common, "lock_workspace", side_effect=run_common.Problem("made up")):
             result = ask(status=1)
         self.assertEqual((result["state"], result["unlocked"], list(result["conflicts"])), ("needs-resolution", "made up", [page]))
+        # The landing of a run says it as well.
+        self.assertTrue(str(writer_workspace._unsettled(result)).endswith("repeat this landing. Git can lose this workspace: made up"))
         self.assertEqual(marker.read_text().split(), [line, incoming])
         self.assertIn("<<<<<<<", (folder / page).read_text())
         self.assertNotIn("unlocked", ask(status=1))
