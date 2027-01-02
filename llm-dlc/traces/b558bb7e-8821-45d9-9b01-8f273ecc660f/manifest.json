@@ -623,6 +623,14 @@
       "summary": "Move the offline trials of a client to build/orchestration/clients/trials",
       "body": "harness_trial, harness_fixture and harness_roles lay directly in factory. They run OpenCode, Pi and the four roles of the queue offline, with scripted clients. They lie beside the clients now, and the old names forward.\n\nBy hand: the sandbox starts the trial and the fixture by the new path, and the receipt takes the digest of the real fixture file. By the old path it would have taken the digest of the file that only keeps the old name. The guide names the new commands.\n\nVerified with the rehearsal of a move, 25 affected test files and the saved cases. Both trials ran in their sandbox with the scripted clients, by the new name and by the old one. No real client, no service and no session was started.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "mrkrmszouqtllmkyuouopsktkmtmrmnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan the place of the dispatcher's bundle list",
+      "body": "factory/dispatch_bundle.py goes to build/orchestration/pairs, beside the dispatcher that it packs. The next commit moves it. Its area stays the same, and no rule changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
     }
   ],
   "logs": {

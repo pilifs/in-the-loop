@@ -32,6 +32,7 @@ PLANNED = {
     "factory/clients": "build/orchestration/clients",
     # The offline trials use the queue and the recording, which the clients may not. So they have a folder and an area of their own.
     **{f"factory/{name}.py": f"build/orchestration/clients/trials/{name}.py" for name in ("harness_fixture", "harness_roles", "harness_trial")},
+    "factory/dispatch_bundle.py": "build/orchestration/pairs/dispatch_bundle.py",
     **{f"factory/{name}.py": f"build/landing/service/{name}.py" for name in (
         "watcher_checkpoint_fixture", "watcher_exception_fixture", "watcher_runner_fixture")},
     **{f"factory/{name}.py": f"build/observability/{name}.py" for name in (

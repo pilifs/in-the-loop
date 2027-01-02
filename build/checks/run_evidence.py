@@ -39,6 +39,7 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
          *((f"verification/{name}.py/", f"build/jobs/{name}.py/") for name in ("capture", "layout")),    # these two don't come from jobs/
          # The split folders factory/briefs, rules, services and older, and the files beside them, file by file as in the table.
          *((f"factory/{name}.py/", f"build/orchestration/clients/trials/{name}.py/") for name in ("harness_fixture", "harness_roles", "harness_trial")),
+         ("factory/dispatch_bundle.py/", "build/orchestration/pairs/dispatch_bundle.py/"),
          *((f"factory/{name}.py/", f"build/landing/service/{name}.py/") for name in (
              "watcher_checkpoint_fixture", "watcher_exception_fixture", "watcher_runner_fixture")),
          *((f"factory/{name}.py/", f"build/observability/{name}.py/") for name in (
