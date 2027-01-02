@@ -90,7 +90,7 @@ with Lab() as lab:
 
 ## Rule and evidence matrix
 
-The [rules](rules/watcher_gates.py) take exact typed records. An empty exclusion
+The [rules](../build/landing/rules/watcher_gates.py) take exact typed records. An empty exclusion
 list must be positively attested. Missing facts never mean an empty list.
 
 | Trusted observation | Test at examination and again at the writer | Failure and extent |
