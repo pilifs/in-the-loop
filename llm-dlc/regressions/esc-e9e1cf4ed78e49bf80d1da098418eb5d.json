@@ -1,0 +1,56 @@
+{
+  "id": "esc-e9e1cf4ed78e49bf80d1da098418eb5d",
+  "date": "2027-01-02",
+  "head": "4c62901d2c2abb650d7f9f730d29112158f94900",
+  "firstFailure": "4c62901d2c2abb650d7f9f730d29112158f94900",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Pairs test maintainers",
+  "component": "Pairs service test checkout",
+  "paths": [
+    "factory/test_pairs_unit.py",
+    "factory/operational/revision.py",
+    "build/observability/revision.py"
+  ],
+  "evidence": "restructure.md#what-the-moving-commit-has-to-follow",
+  "symptom": "After the observations had moved, both start tests of the Pairs services ended with exit code 75. The start program said incomplete package.",
+  "expected": "The small repository of the test has the follower's code at the place where it really lies, and the old names lead there.",
+  "invariant": "A made-up checkout that copies an old name also holds the code that the name leads to.",
+  "cause": "The test wrote its stand-ins and the real revision.py to factory/operational. Since the move that file only leads to build/observability, which the small repository lacked. The start program was right to refuse it, and the live services weren't affected.",
+  "miss": "test left out",
+  "whyMissed": "Both tests take more than the quick limit. A search before the handoff did list this file's setUp among those that name a moved file. The handoff passed the name on to the watcher, and nobody followed the steps of the setup.",
+  "lesson": "Follow each setup that such a search lists, step by step, before the handoff of a move. A list for the watcher finds the fault only after the review.",
+  "gap": "Both tests need a full run on the corrected version.",
+  "next": "Run the whole file on the repair.",
+  "settledBy": "Both tests pass in full on the line with the moved observations.",
+  "related": [
+    "esc-8fd5259f47ed47a987b5c5a951c287f1",
+    "esc-c03390463350440785b684bf3f031652"
+  ],
+  "guards": [
+    {
+      "selector": "factory/test_pairs_unit.py::Launch.test_only_landed_code_runs_even_during_import_and_after_a_crash",
+      "strategy": "deterministic test",
+      "claim": "The follower starts through the old names and runs only landed code from the place where it lies.",
+      "control": "An edit that hasn't landed is refused.",
+      "reason": "The services start through the old names, and the installed start program refuses an old name without its code.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-moving-commit-has-to-follow"
+      }
+    },
+    {
+      "selector": "factory/test_pairs_unit.py::Launch.test_listener_observes_the_same_permission_after_restart_and_never_grants_one",
+      "strategy": "deterministic test",
+      "claim": "The listener starts through the old names and reads the permission again after each start.",
+      "control": "Without the permission it withholds the board.",
+      "reason": "The services start through the old names, and the installed start program refuses an old name without its code.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#what-the-moving-commit-has-to-follow"
+      }
+    }
+  ]
+}

@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T01:50:15.049Z",
-  "duration_seconds": 842009,
+  "ended": "2027-01-02T02:09:56.422Z",
+  "duration_seconds": 843190,
   "stats": {
-    "turns": 177,
-    "api_calls": 3461,
-    "tool_calls": 4404,
-    "tool_errors": 62,
+    "turns": 178,
+    "api_calls": 3484,
+    "tool_calls": 4431,
+    "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7444,
-      "output_tokens": 5508694,
-      "cache_read_input_tokens": 1133667173,
-      "cache_creation_input_tokens": 19397723
+      "input_tokens": 7496,
+      "output_tokens": 5537235,
+      "cache_read_input_tokens": 1138748145,
+      "cache_creation_input_tokens": 19471781
     }
   },
   "tools": {
-    "Bash": 4305,
+    "Bash": 4330,
     "TaskStop": 29,
-    "SendMessage": 26,
-    "ToolSearch": 25,
+    "SendMessage": 27,
+    "ToolSearch": 26,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T01:50:15.049Z",
-      "turns": 2,
-      "api_calls": 22,
+      "ended": "2027-01-02T02:09:56.422Z",
+      "turns": 3,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 15404,
-        "cache_read_input_tokens": 3620488,
-        "cache_creation_input_tokens": 170906
+        "input_tokens": 106,
+        "output_tokens": 43945,
+        "cache_read_input_tokens": 8701460,
+        "cache_creation_input_tokens": 244964
       },
-      "peak_context_tokens": 192457
+      "peak_context_tokens": 266515
     }
   ],
   "log": {
-    "sha256": "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd",
-    "bytes": 42245719,
-    "lines": 35474,
+    "sha256": "2eb1a073cf94f9cf689cabb08ab64fe722859ff41def7b1935c8b1a12028f212",
+    "bytes": 42485482,
+    "lines": 35700,
     "gzip_bytes": null,
-    "cutId": "98f5b677141f226fd2e997f7b6f27eee7038e53e340b8a9ca4ad7a644d1d370e",
+    "cutId": "6a4ba757545053c7722feddab17ed8fe53f3da8700ddb2ad2b248f55ef6e01b5",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2928,6 +2928,14 @@
       "summary": "Move the observations to build/observability",
       "body": "factory/operational holds the operational store, the follower and the Pairs view. It moves whole to build/observability, with its tests and its two pages. The old module names forward. Tests and pages leave no old name, so the links, the guards of earlier mistakes, the test inventory and the operator table follow in this commit.\n\nThree tests name the folder itself and change with it. A fixture lands its files where the follower's test edits them. The rehearsal test takes a folder that hasn't moved yet and keeps its planted path. The search for retired names covers build/, because the two pages lie there now.\n\nBoth Pairs services take over the code by themselves after the landing. The way back is a plain revert of this commit. Two records of earlier mistakes now name the commits that repaired them.\n\nVerified by the rehearsal on the parent, links, inventory and quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd"
+    },
+    {
+      "change_id": "stkpkmoxklnpupwxwtmokxzptlwzqpws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the stand-ins of the Pairs start test where the code lies",
+      "body": "The start tests of the two Pairs services build a small repository with stand-ins. They wrote these to factory/operational. Since the move to build/observability the real revision.py there only leads to code that the small repository lacked, so the start program refused it, and both tests ended with exit code 75.\n\nThe stand-ins now go where the real folder lies, and the real old names beside them lead there. The services start through those, as the installed copy does. The same file also works before the move, so a revert of the move needs no change here.\n\nThe live services weren't affected. Checked with the single starts of both tests in a made-up repository, after and before the move. An edit that hasn't landed and an old name without its code are still refused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2eb1a073cf94f9cf689cabb08ab64fe722859ff41def7b1935c8b1a12028f212"
     }
   ],
   "logs": {
@@ -5214,6 +5222,15 @@
       "lines": 35474,
       "gzip_bytes": null,
       "cutId": "98f5b677141f226fd2e997f7b6f27eee7038e53e340b8a9ca4ad7a644d1d370e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2eb1a073cf94f9cf689cabb08ab64fe722859ff41def7b1935c8b1a12028f212": {
+      "url": null,
+      "bytes": 42485482,
+      "lines": 35700,
+      "gzip_bytes": null,
+      "cutId": "6a4ba757545053c7722feddab17ed8fe53f3da8700ddb2ad2b248f55ef6e01b5",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
