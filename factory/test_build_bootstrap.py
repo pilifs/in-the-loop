@@ -24,12 +24,12 @@ class Needed(unittest.TestCase):
         for name, text in {
                 "tools/run.py": "import json\nimport beside\nfrom pack import one, two\nif json:\n    try:\n        import plain\n    except ImportError:\n        pass\ndef main():\n    import later\n",
                 "tools/beside.py": "from new.checks import beside\n", "new/__init__.py": "", "new/checks/__init__.py": "", "new/checks/beside.py": "class Kept:\n    from . import helper\n",
-                "new/checks/helper.py": "", "new/checks/other.py": "", "pack/__init__.py": "", "pack/one.py": "from ..new import checks\n", "pack/two/__init__.py": "",
+                "new/checks/helper.py": "match 1:\n    case 1:\n        from . import chosen\n", "new/checks/chosen.py": "", "new/checks/other.py": "", "pack/__init__.py": "", "pack/one.py": "from ..new import checks\n", "pack/two/__init__.py": "",
                 "jobs/plain.py": "", "tools/later.py": "", "elsewhere.py": ""}.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text)
         said = copies.needed(root, ["tools/run.py"], ("jobs",))
-        self.assertEqual(said, ["jobs/plain.py", "new/__init__.py", "new/checks/__init__.py", "new/checks/beside.py", "new/checks/helper.py", "pack/__init__.py",
+        self.assertEqual(said, ["jobs/plain.py", "new/__init__.py", "new/checks/__init__.py", "new/checks/beside.py", "new/checks/chosen.py", "new/checks/helper.py", "pack/__init__.py",
                                 "pack/one.py", "pack/two/__init__.py", "tools/beside.py", "tools/run.py"])
         self.assertIn("tools/later.py", copies.needed(root, ["tools/run.py", "tools/later.py"], ("jobs",)))
         with self.assertRaises(FileNotFoundError):

@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T03:09:05.064Z",
-  "duration_seconds": 846739,
+  "ended": "2027-01-02T03:14:44.281Z",
+  "duration_seconds": 847078,
   "stats": {
-    "turns": 182,
-    "api_calls": 3550,
-    "tool_calls": 4503,
+    "turns": 183,
+    "api_calls": 3559,
+    "tool_calls": 4513,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7650,
-      "output_tokens": 5624106,
-      "cache_read_input_tokens": 1163342358,
-      "cache_creation_input_tokens": 19705422
+      "input_tokens": 7670,
+      "output_tokens": 5634725,
+      "cache_read_input_tokens": 1167923280,
+      "cache_creation_input_tokens": 19723166
     }
   },
   "tools": {
-    "Bash": 4397,
-    "SendMessage": 32,
-    "TaskStop": 29,
+    "Bash": 4405,
+    "SendMessage": 33,
+    "TaskStop": 30,
     "ToolSearch": 26,
     "Write": 7,
     "Read": 4,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T03:09:05.064Z",
-      "turns": 7,
-      "api_calls": 111,
+      "ended": "2027-01-02T03:14:44.281Z",
+      "turns": 8,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 260,
-        "output_tokens": 130816,
-        "cache_read_input_tokens": 33295673,
-        "cache_creation_input_tokens": 478605
+        "input_tokens": 280,
+        "output_tokens": 141435,
+        "cache_read_input_tokens": 37876595,
+        "cache_creation_input_tokens": 496349
       },
-      "peak_context_tokens": 500156
+      "peak_context_tokens": 517900
     }
   ],
   "log": {
-    "sha256": "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99",
-    "bytes": 43211579,
-    "lines": 36314,
+    "sha256": "98dc96fef0786b237d0e4ffc22c72ecadb625b6297cf499cd2b79965419aa40a",
+    "bytes": 43279206,
+    "lines": 36392,
     "gzip_bytes": null,
-    "cutId": "284b4f608a15caa5d681576a989e453358d53a53c114b3ddda8f6b6c60c4cd0f",
+    "cutId": "62e0db1653747d19c3a5686c6e4ea9b4cbd605146664a288dd419a6fb55dacbf",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2976,6 +2976,14 @@
       "summary": "Run the rehearsal's small checkout in its two slower cases",
       "body": "Both cases only asked the test runner of the small checkout for a preview. That loads the runner, but a file that a function imports later would be missed only by the rehearsal itself.\n\nThey now also run the one made-up Python test there, with state folders of its own. With a late import of a file that isn't copied, the preview still passes and the run fails. This needs no list of exceptions. It adds about a third of a second to each case.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99"
+    },
+    {
+      "change_id": "lrzqtkmqkzzuwvzpxnwtyunqlrmwynzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow the imports in a match when copying tools",
+      "body": "copies.needed went through if, try, with and class blocks, but not through the cases of a match. So an import there was left out without a word. No file that the rehearsal or the study copies has one today.\n\nThe quick test has such an import now and fails with the earlier function. The description of the function names what still has to be a start: what a function imports, and what is loaded by a name put together in code.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "98dc96fef0786b237d0e4ffc22c72ecadb625b6297cf499cd2b79965419aa40a"
     }
   ],
   "logs": {
@@ -5316,6 +5324,15 @@
       "lines": 36314,
       "gzip_bytes": null,
       "cutId": "284b4f608a15caa5d681576a989e453358d53a53c114b3ddda8f6b6c60c4cd0f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "98dc96fef0786b237d0e4ffc22c72ecadb625b6297cf499cd2b79965419aa40a": {
+      "url": null,
+      "bytes": 43279206,
+      "lines": 36392,
+      "gzip_bytes": null,
+      "cutId": "62e0db1653747d19c3a5686c6e4ea9b4cbd605146664a288dd419a6fb55dacbf",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

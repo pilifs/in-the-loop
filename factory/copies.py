@@ -62,13 +62,14 @@ def _loaded(body):
         elif not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for part in ("body", "orelse", "finalbody"):
                 yield from _loaded(getattr(node, part, ()))
-            for handler in getattr(node, "handlers", ()):
-                yield from _loaded(handler.body)
+            for part in (*getattr(node, "handlers", ()), *getattr(node, "cases", ())):
+                yield from _loaded(part.body)
 
 
 def needed(root, starts, folders) -> list[str]:
     """STARTS and every file of this checkout that loads with them, under its old name and where the code lies now, with the packages
-    around each. A plain name is looked for beside the file and then in FOLDERS. A file that a function imports has to be a start."""
+    around each. A plain name is looked for beside the file and then in FOLDERS. Name as a start
+    what a function imports, even one that is called at load time, and what is loaded by a name put together in code."""
     found, waiting = set(), list(starts)
     while waiting:
         file = waiting.pop()
