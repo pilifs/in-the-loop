@@ -583,6 +583,7 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
 
 A slow test of the follower still compared two fixed paths in `jobs/` with the files that its process had loaded, and failed on the line after this move
 (`esc-feaa0815dbad42fead3f9d34d14bba13`). No quick run reaches it. So a handoff of a move names every slow test, in any folder, that names a moved file by its old path.
+A second one copied `jobs/immutable.py` alone into a made-up checkout and got only the old name (`esc-c03390463350440785b684bf3f031652`). So look for tests that copy single files too.
 
 ### Planning
 

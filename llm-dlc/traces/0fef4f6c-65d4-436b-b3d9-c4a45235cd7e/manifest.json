@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T00:45:27.518Z",
-  "duration_seconds": 838121,
+  "ended": "2027-01-02T00:57:31.867Z",
+  "duration_seconds": 838846,
   "stats": {
-    "turns": 172,
-    "api_calls": 3405,
-    "tool_calls": 4348,
+    "turns": 173,
+    "api_calls": 3424,
+    "tool_calls": 4366,
     "tool_errors": 60,
     "compactions": 36,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7310,
-      "output_tokens": 5454104,
-      "cache_read_input_tokens": 1112435012,
-      "cache_creation_input_tokens": 19121538
+      "input_tokens": 7352,
+      "output_tokens": 5475591,
+      "cache_read_input_tokens": 1121779438,
+      "cache_creation_input_tokens": 19195280
     }
   },
   "tools": {
-    "Bash": 4254,
+    "Bash": 4271,
     "TaskStop": 29,
     "ToolSearch": 24,
-    "SendMessage": 22,
+    "SendMessage": 23,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -556,24 +556,24 @@
     {
       "index": 36,
       "started": "2027-01-01T23:02:44.450Z",
-      "ended": "2027-01-02T00:45:27.518Z",
-      "turns": 2,
-      "api_calls": 95,
+      "ended": "2027-01-02T00:57:31.867Z",
+      "turns": 3,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 220,
-        "output_tokens": 124083,
-        "cache_read_input_tokens": 30769395,
-        "cache_creation_input_tokens": 439890
+        "input_tokens": 262,
+        "output_tokens": 145570,
+        "cache_read_input_tokens": 40113821,
+        "cache_creation_input_tokens": 513632
       },
-      "peak_context_tokens": 461441
+      "peak_context_tokens": 535183
     }
   ],
   "log": {
-    "sha256": "d909cb079a842010bbccbe71dce661e0d6411245c5c59970beb9812514aededd",
-    "bytes": 41752577,
-    "lines": 34947,
+    "sha256": "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1",
+    "bytes": 41972355,
+    "lines": 35112,
     "gzip_bytes": null,
-    "cutId": "5efe668c1da66d5342c166003781194635b1b445ef507ca723c1ed3b164abb6e",
+    "cutId": "383f3a719ceaeef7346510e1613401c83aa110ada14bb2665707c5b69bafe087",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2898,6 +2898,14 @@
       "summary": "Move five older tools to build/commands",
       "body": "doc_links, retired, case_material, event_demo and evidence_demo move from factory/older to build/commands, the first part of H2.22. Every old module name stays, and the commands in llm-dlc/tools start as before. sync.py and its commands stay where they are, as decided.\n\nThe table sent doc_links and retired to build/checks. Modules there load by their short names, and a rule has closed the short name doc_links, so the move made a loop. Now all five go to build/commands. sync.py has no row any more until its place is decided. The register of retired names leaves itself out at its new place.\n\nThe plan splits H2.22 into four parts and names the one file whose relative path no rehearsal notices.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d909cb079a842010bbccbe71dce661e0d6411245c5c59970beb9812514aededd"
+    },
+    {
+      "change_id": "lplnlxkvvnwumktvmmnwnnxksmlxtlyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy the code of a moved tool into the test's small checkout",
+      "body": "A test of the first build package copied jobs/immutable.py by its old path into a made-up checkout. Since the runner moved to build/jobs, that file only leads to the code there, which wasn't copied. So the test failed on the line with \"No module named 'build.jobs'\". It now takes each file from the last place in the table of moves where it really lies.\n\nOnly the test was at fault. The partial trees that the product builds for the Pairs services and for an offline worker hold build/jobs, and the old name loads in both.\n\nThe record says why the search after the first fault of this move missed it: it looked for paths that are compared, and not for files that are copied.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1"
     }
   ],
   "logs": {
@@ -5166,6 +5174,15 @@
       "lines": 34947,
       "gzip_bytes": null,
       "cutId": "5efe668c1da66d5342c166003781194635b1b445ef507ca723c1ed3b164abb6e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1": {
+      "url": null,
+      "bytes": 41972355,
+      "lines": 35112,
+      "gzip_bytes": null,
+      "cutId": "383f3a719ceaeef7346510e1613401c83aa110ada14bb2665707c5b69bafe087",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
