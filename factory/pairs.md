@@ -351,7 +351,7 @@ whether a particular client can read in its current environment.
 
 ## Use the separately installed dispatcher
 
-The checkout has no switch for live delivery. The [bundle builder](dispatch_bundle.py)
+The checkout has no switch for live delivery. The [bundle builder](../build/orchestration/pairs/dispatch_bundle.py)
 writes one executable with isolated Python imports. An administrator must separately protect
 the executable, an ITL copy, the public key and an activation file under
 `/usr/local/lib/itl-pairs`. Keep dispatch off until the operator has reviewed that installation
