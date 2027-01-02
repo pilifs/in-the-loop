@@ -86,9 +86,9 @@ class Rehearsal(unittest.TestCase):
             return [value.decode("ascii") for value in values]
 
         try:
-            # Creating the source, journal and both sockets can take over four
-            # seconds under load. Share the signal test's startup budget across all four lines.
-            settings = dict(value.split("=", 1) for value in lines(4, seconds=8))
+            # Creating the source, journal and both sockets can take over eight
+            # seconds under load. Give all four settings one deadline.
+            settings = dict(value.split("=", 1) for value in lines(4, seconds=12))
             board = Path(settings["PAIRS_V2_SOCKET"])
             path = Path(settings["PAIRS_BRIEFING_SOCKET"])
             home = path.parent.parent
@@ -114,11 +114,12 @@ class Rehearsal(unittest.TestCase):
                 nonlocal next_poll
                 if time.monotonic() < next_poll:
                     return False
-                next_poll = time.monotonic() + .05
+                # Stay below the session's 120 reads per minute even if publication stalls.
+                next_poll = time.monotonic() + .1
                 rows = self.request(path, route, session)["requests"]
                 return rows and rows[0]["state"] not in wire.ACTIVE and rows[0]
 
-            receipt = until(finished, process, seconds=4)
+            receipt = until(finished, process, seconds=8)
             wire.follows(queued, receipt)
             self.assertTrue(receipt["state"] == "published")
         finally:

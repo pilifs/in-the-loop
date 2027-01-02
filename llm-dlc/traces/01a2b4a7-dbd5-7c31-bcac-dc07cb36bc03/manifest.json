@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2027-01-02T01:38:12.604Z",
-  "duration_seconds": 524453,
+  "ended": "2027-01-02T01:53:21.029Z",
+  "duration_seconds": 525361,
   "stats": {
     "turns": 27,
-    "api_calls": 1576,
-    "tool_calls": 2963,
-    "tool_errors": 42,
+    "api_calls": 1632,
+    "tool_calls": 3072,
+    "tool_errors": 45,
     "compactions": 3,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2786677,
-      "output_tokens": 526886,
-      "cache_read_input_tokens": 413244046,
+      "input_tokens": 2838302,
+      "output_tokens": 539372,
+      "cache_read_input_tokens": 430078040,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1543,
-    "Bash": 1293,
-    "apply_patch": 123,
+    "exec": 1599,
+    "Bash": 1344,
+    "apply_patch": 125,
     "wait": 4
   },
   "files_touched": [
@@ -70,6 +70,7 @@
     "~/code/in-the-loop-eff/llm-dlc/README.md",
     "~/code/in-the-loop-eff/llm-dlc/evidence-coverage.md",
     "~/code/in-the-loop-eff/llm-dlc/factory-events.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/eff-q353-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/guard-attempts-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/guard-inputs-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/job-waits-results.md",
@@ -83,6 +84,7 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-590ebfaf4cff4d2eb908a9bb67d65daa.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-b16b8ace910743f09163e7fefdb7127d.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-e4f9f03cf8cc428d9f541f59889c5c3b.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-f5ca6b8ab53649f1b588597fde02a596.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
@@ -143,24 +145,24 @@
     {
       "index": 3,
       "started": "2027-01-01T23:07:49.421Z",
-      "ended": "2027-01-02T01:38:12.604Z",
+      "ended": "2027-01-02T01:53:21.029Z",
       "turns": 4,
-      "api_calls": 209,
+      "api_calls": 265,
       "usage": {
-        "input_tokens": 263633,
-        "output_tokens": 43439,
-        "cache_read_input_tokens": 32821358,
+        "input_tokens": 315258,
+        "output_tokens": 55925,
+        "cache_read_input_tokens": 49655352,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 272137
+      "peak_context_tokens": 323306
     }
   ],
   "log": {
-    "sha256": "069c3b0fac9cb961ec58730aa9b5c2239ffbc7756d09a3be26348cf9fd561e4a",
-    "bytes": 14380575,
-    "lines": 12693,
+    "sha256": "69021ce20d737a50221ea51bc1252c7dbdeb6beefe4806abca59659e172eb305",
+    "bytes": 14855551,
+    "lines": 13124,
     "gzip_bytes": null,
-    "cutId": "3be590a350914e9d10056c8c425b4f92f2b1105c68bfbcbab28aaca22ef1c347",
+    "cutId": "7523de1142c301baa150aa9d962012682703576761ae84db16befd806c6b58cf",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -469,6 +471,14 @@
       "summary": "Give the briefing rehearsal one bounded startup wait",
       "body": "The first settings line waits for imports, a disposable source, a new journal, a broker and both sockets. Four seconds expired under load. Use the existing signal test's eight-second budget for all four lines together. Keep early child exit detection, the four-second control and publication checks and the three-second shutdown check.\n\nFive serial launches of the audited fixture reached the settings in 0.710 to 0.807 seconds. A traced launch took 1.197 seconds. Quick run 4cf466c179ae4ba38c40d93c14099e74 passed the two process-wait controls. The series preview stopped on the slower edited method before launch, leaving the rehearsal to integration. Tier lint, Ruff, retired names and links passed.",
       "log_sha256": "069c3b0fac9cb961ec58730aa9b5c2239ffbc7756d09a3be26348cf9fd561e4a"
+    },
+    {
+      "change_id": "wurpswylskzoxlrnmvtxlloqzloptvzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound the briefing refresh without exhausting its read limit",
+      "body": "The reported timeout was the wait after a refresh was queued. Double that deadline to eight seconds and poll every 100 ms so that a stalled refresh stays below the rehearsal session limit of 120 reads per minute. Give startup twelve seconds after a separate eight-second timeout. Preserve the production limits, process exit checks and exact published receipt.\n\nThree disposable requests published in 1.93 to 2.03 seconds. Taking the interpreter offline left the request active and failed at 8.006 seconds. At the old polling rate that control hit HTTP 429 first. Ruff, links, retired names and tier lint passed. The new quick-only series preview stopped before launch on the edited slower rehearsal, leaving it to integration.",
+      "log_sha256": "69021ce20d737a50221ea51bc1252c7dbdeb6beefe4806abca59659e172eb305"
     }
   ],
   "logs": {
@@ -766,6 +776,15 @@
       "lines": 12693,
       "gzip_bytes": null,
       "cutId": "3be590a350914e9d10056c8c425b4f92f2b1105c68bfbcbab28aaca22ef1c347",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "69021ce20d737a50221ea51bc1252c7dbdeb6beefe4806abca59659e172eb305": {
+      "url": null,
+      "bytes": 14855551,
+      "lines": 13124,
+      "gzip_bytes": null,
+      "cutId": "7523de1142c301baa150aa9d962012682703576761ae84db16befd806c6b58cf",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
