@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T02:29:43.617Z",
-  "duration_seconds": 844377,
+  "ended": "2027-01-02T03:14:44.281Z",
+  "duration_seconds": 847078,
   "stats": {
-    "turns": 179,
-    "api_calls": 3508,
-    "tool_calls": 4459,
+    "turns": 183,
+    "api_calls": 3559,
+    "tool_calls": 4513,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7550,
-      "output_tokens": 5568244,
-      "cache_read_input_tokens": 1146045179,
-      "cache_creation_input_tokens": 19550912
+      "input_tokens": 7670,
+      "output_tokens": 5634725,
+      "cache_read_input_tokens": 1167923280,
+      "cache_creation_input_tokens": 19723166
     }
   },
   "tools": {
-    "Bash": 4356,
-    "SendMessage": 29,
-    "TaskStop": 29,
+    "Bash": 4405,
+    "SendMessage": 33,
+    "TaskStop": 30,
     "ToolSearch": 26,
     "Write": 7,
     "Read": 4,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T02:29:43.617Z",
-      "turns": 4,
-      "api_calls": 69,
+      "ended": "2027-01-02T03:14:44.281Z",
+      "turns": 8,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 74954,
-        "cache_read_input_tokens": 15998494,
-        "cache_creation_input_tokens": 324095
+        "input_tokens": 280,
+        "output_tokens": 141435,
+        "cache_read_input_tokens": 37876595,
+        "cache_creation_input_tokens": 496349
       },
-      "peak_context_tokens": 345646
+      "peak_context_tokens": 517900
     }
   ],
   "log": {
-    "sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1",
-    "bytes": 42746028,
-    "lines": 35926,
+    "sha256": "98dc96fef0786b237d0e4ffc22c72ecadb625b6297cf499cd2b79965419aa40a",
+    "bytes": 43279206,
+    "lines": 36392,
     "gzip_bytes": null,
-    "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
+    "cutId": "62e0db1653747d19c3a5686c6e4ea9b4cbd605146664a288dd419a6fb55dacbf",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2952,6 +2952,38 @@
       "summary": "Move the three script examples to build/observability",
       "body": "script_dark_example, script_observations_example and script_sample_example go where the code that they show has lain since the last move. The old names forward and still start them, so the commands in both guides stay. Only three links follow.\n\nNo running program uses them and no code loads them by their path. The Pairs services restart once by themselves, because they watch this folder. The way back is a plain revert of this commit.\n\nVerified by the rehearsal on the parent, a start of each example by both names, the setups of the tests that use them, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1"
+    },
+    {
+      "change_id": "uonuumsynmkuoyqskvxtkwrwrtopzykp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Work out the files of the rehearsal's small checkout",
+      "body": "The rehearsal before a promotion starts a test runner in a small checkout of its own. The list of files for it was written by hand. Since the job runner moved, jobs/immutable.py there only led to code that the list lacked, and two newer imports of test_costs.py were missing too. So the runner didn't start, and a rehearsal would have stopped.\n\nThe list now names only the tools to start with. copies.needed follows what loads with them, through each old name to the code. A file that only a function imports has to be named, so nothing more comes along than before except the missing files.\n\nChecked by running the small checkout's own two one-line tests in a made-up jj workspace, up to the receipt that the rehearsal reads. With the earlier list the same run stops at the first import. The start takes 0.28 seconds and stays above the quick limit, so a quick test covers the new function instead.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c"
+    },
+    {
+      "change_id": "otsorlyvsqppkposrlsxnspzkuxmuvto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Work out the files of the watcher study's small checkout",
+      "body": "The study builds a small checkout from a list that was written by hand, as the release rehearsal did. Three files on it were only old names: jobs/immutable.py, jobs/script_inventory.py and factory/briefs/regression_record.py. The code behind them was missing, so neither the cost tool nor the script inventory started there.\n\nThe list now names the tools to start with, and copies.needed brings what loads with them. Both tools start in the copied files alone. With the earlier list both stop. llm-dlc/tools/measure.py is no longer copied, because nothing there loads it by its old name.\n\nThe study itself wasn't run again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0"
+    },
+    {
+      "change_id": "lvtnkxwukqrmlxqykquonswynqsmtptr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the rehearsal's small checkout in its two slower cases",
+      "body": "Both cases only asked the test runner of the small checkout for a preview. That loads the runner, but a file that a function imports later would be missed only by the rehearsal itself.\n\nThey now also run the one made-up Python test there, with state folders of its own. With a late import of a file that isn't copied, the preview still passes and the run fails. This needs no list of exceptions. It adds about a third of a second to each case.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99"
+    },
+    {
+      "change_id": "lrzqtkmqkzzuwvzpxnwtyunqlrmwynzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow the imports in a match when copying tools",
+      "body": "copies.needed went through if, try, with and class blocks, but not through the cases of a match. So an import there was left out without a word. No file that the rehearsal or the study copies has one today.\n\nThe quick test has such an import now and fails with the earlier function. The description of the function names what still has to be a start: what a function imports, and what is loaded by a name put together in code.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "98dc96fef0786b237d0e4ffc22c72ecadb625b6297cf499cd2b79965419aa40a"
     }
   ],
   "logs": {
@@ -5265,6 +5297,42 @@
       "lines": 35926,
       "gzip_bytes": null,
       "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c": {
+      "url": null,
+      "bytes": 43026265,
+      "lines": 36172,
+      "gzip_bytes": null,
+      "cutId": "1fcd2b5a7ca8a39503682bdb23511a0942c3331191b984d83950c45065df1be2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0": {
+      "url": null,
+      "bytes": 43195290,
+      "lines": 36298,
+      "gzip_bytes": null,
+      "cutId": "09fb653e29f62714798c1855effc57cbd6e6e3acf9b1f36d45b6f0af6f940d90",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99": {
+      "url": null,
+      "bytes": 43211579,
+      "lines": 36314,
+      "gzip_bytes": null,
+      "cutId": "284b4f608a15caa5d681576a989e453358d53a53c114b3ddda8f6b6c60c4cd0f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "98dc96fef0786b237d0e4ffc22c72ecadb625b6297cf499cd2b79965419aa40a": {
+      "url": null,
+      "bytes": 43279206,
+      "lines": 36392,
+      "gzip_bytes": null,
+      "cutId": "62e0db1653747d19c3a5686c6e4ea9b4cbd605146664a288dd419a6fb55dacbf",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

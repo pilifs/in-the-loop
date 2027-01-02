@@ -25,6 +25,7 @@ sys.path[:0] = [str(ROOT / "llm-dlc/tools"), str(ROOT / "lib/tools")]
 import default_run
 import promotion
 import promotion_records
+from factory import copies
 from factory.older import sync
 from test_writer_workflows import Outage
 from factory.landing.writer_workspace import jj
@@ -46,9 +47,9 @@ def suite():
         "default_run",
         "cost_tier",
     )
-    sources = (*(f"{place}/{name}.py" for place in ("lib/tools", "build/checks") for name in tools), "jobs/immutable.py", "jobs/factory/__init__.py",
-               "factory/base/__init__.py", "factory/base/person.py",
-               "build/__init__.py", "build/libs/__init__.py", "build/libs/person.py",
+    # A name above is a start: a tool that the runner loads first, or one that a function imports later. What loads with them comes along.
+    starts = (*(f"lib/tools/{name}.py" for name in tools), "jobs/factory/__init__.py")
+    sources = (*copies.needed(ROOT, starts, ("lib/tools", "build/checks", "jobs", "llm-dlc/tools")),
                *(f"build/checks/test_guards/{path.name}" for path in (ROOT / "build/checks/test_guards").iterdir() if path.is_file()))
     files = {name: ROOT / name for name in sources}
     files.update(

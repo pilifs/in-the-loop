@@ -51,6 +51,14 @@ def start_runner(test, job, tiny):
                              cwd=tiny, capture_output=True, text=True, timeout=10)
     test.assertEqual(preview.returncode, 0, preview.stderr)
     test.assertIn("test_slice", preview.stdout)
+    # The preview only loads the runner. A file that a function imports later is missed by the run alone, which has its own state and its one made-up test.
+    (tiny / "first.txt").write_text("first\n")
+    with tempfile.TemporaryDirectory() as state:
+        env = {"PATH": os.environ["PATH"], "HOME": state, "TMPDIR": state, "XDG_CACHE_HOME": state + "/cache", "ITL_TEST_RUNS": state + "/runs"}
+        ran = subprocess.run([sys.executable, "-EB", "lib/tools/test_costs.py", "run", "--whole", "--only", "python"],
+                             cwd=tiny, env=env, capture_output=True, text=True, timeout=30)
+    test.assertEqual(ran.returncode, 0, ran.stderr)
+    test.assertIn("1 of 1 passed", ran.stdout)
     guards = next(path for path in ("build/checks/test_guards", "lib/tools/test_guards") if (job.ROOT / path).is_dir())  # a guard that can't be started would let a test through to a live client
     test.assertEqual({guard.name for guard in (job.ROOT / guards).iterdir() if not shutil.which(guard.name, path=str(tiny / guards))}, set())
 
@@ -326,6 +334,7 @@ class Rehearsal(Promotion):
         self.assertNotIn(value.encode(), corrected["bytes"])
         self.untouched(base, head, head)
 
+    # guards: esc-07436b597316482289c1fb65fe541b34
     @cost("tool")
     def test_rehearsal_job_checks_tools_before_launch_and_afterward_and_forwards_progress(self):
         job = rehearsal_job()
@@ -579,7 +588,7 @@ class Rehearsal(Promotion):
 
 
 class Runner(unittest.TestCase):
-    # guards: esc-467860701f054355a096b8432e744fa8
+    # guards: esc-467860701f054355a096b8432e744fa8 esc-07436b597316482289c1fb65fe541b34
     @cost("tool")
     def test_the_rehearsals_own_test_runner_starts_without_this_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
