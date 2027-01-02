@@ -133,7 +133,8 @@ def jobs_signal(root):
                               "drain.json", "assembly-budget.json", "setup-permits.json", "collected-not-committed.json", "nudge")),
         *(store / x for x in ("verification-collect-through", "verification-staged.json", "verification-runner.lock",
                                      "verification-drain.json", "verification-permits.json")),
-        root / "jobs/pipeline.py", root / "verification/priorities.json")])
+        root / "jobs/pipeline.py", root / "build/jobs/pipeline.py",    # the public name, and the code behind it
+        root / "verification/priorities.json")])
 
 
 def _job_version(boundary):

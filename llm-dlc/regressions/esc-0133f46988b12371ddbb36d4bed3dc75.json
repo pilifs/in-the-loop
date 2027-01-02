@@ -1,0 +1,41 @@
+{
+  "id": "esc-0133f46988b12371ddbb36d4bed3dc75",
+  "date": "2027-01-02",
+  "head": "7bcd52c9a7344eda1019ff3cfb352accea6876f1",
+  "firstFailure": "52d482417235bec82e76342e90eb9652c285eaad",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Private upcoming view",
+  "component": "Signal of the jobs' source",
+  "paths": [
+    "build/orchestration/queue/writer_upcoming.py",
+    "build/jobs/pipeline.py",
+    "jobs/pipeline.py"
+  ],
+  "evidence": "llm-dlc/specification.md#a-private-view-of-upcoming-work",
+  "symptom": "A change of the pipeline's code didn't ask for a new reading of the coming jobs. The view waited for its expiry instead.",
+  "expected": "A change of the code that answers for the jobs changes the signal.",
+  "invariant": "Who watches a file by its name also watches the code that the name leads to.",
+  "cause": "The job runner moved to build/jobs. The signal still took the state of jobs/pipeline.py, which only keeps the old name since then.",
+  "miss": "missing check",
+  "whyMissed": "An import by the old name works, so every test passed. The search for users of a moved file didn't ask who compares its state.",
+  "lesson": "After a move, ask who hashes, compares or watches a file by a name that only forwards now, and try it by changing the real code.",
+  "gap": "The signal hasn't run with this repair in the writer service yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_upcoming.py::PrivateCache.test_a_change_of_the_pipeline_s_code_is_seen_behind_its_old_name",
+      "strategy": "deterministic test",
+      "claim": "The signal changes when the code under build/jobs appears or changes, and for the old name and the priorities as well.",
+      "control": "Without the new place in the signal, the two answers about the code are false.",
+      "reason": "It asks the signal itself about a made-up folder.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/specification.md#a-private-view-of-upcoming-work"
+      }
+    }
+  ]
+}

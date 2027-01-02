@@ -303,6 +303,20 @@ class Projection(unittest.TestCase):
 
 
 class PrivateCache(unittest.TestCase):
+    # guards: esc-0133f46988b12371ddbb36d4bed3dc75
+    def test_a_change_of_the_pipeline_s_code_is_seen_behind_its_old_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, seen = Path(directory), []
+            for path in ("jobs/pipeline.py", "build/jobs/pipeline.py", "verification/priorities.json"):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                before = upcoming.jobs_signal(root)
+                (root / path).write_text("here\n")
+                seen.append(upcoming.jobs_signal(root) != before)
+                before = upcoming.jobs_signal(root)
+                (root / path).write_text("changed here\n")
+                seen.append(upcoming.jobs_signal(root) != before)
+            self.assertEqual(seen, [True] * 6)
+
     def test_backlog_preview_is_local_to_one_writer_and_ledger(self):
         with (tempfile.TemporaryDirectory() as directory, mock.patch.object(upcoming, "_preview", None),
               mock.patch("factory.services.writer_backlog.reconcile") as preview):

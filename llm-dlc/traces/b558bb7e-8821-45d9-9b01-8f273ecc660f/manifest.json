@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T04:34:40.433Z",
-  "duration_seconds": 44422,
+  "ended": "2027-01-02T04:46:43.584Z",
+  "duration_seconds": 45145,
   "stats": {
     "turns": 30,
-    "api_calls": 926,
-    "tool_calls": 1141,
+    "api_calls": 933,
+    "tool_calls": 1151,
     "tool_errors": 20,
     "compactions": 7,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 2100,
-      "output_tokens": 1271446,
-      "cache_read_input_tokens": 317065204,
-      "cache_creation_input_tokens": 4134749
+      "input_tokens": 2116,
+      "output_tokens": 1283764,
+      "cache_read_input_tokens": 319628364,
+      "cache_creation_input_tokens": 4163379
     }
   },
   "tools": {
-    "Bash": 1055,
-    "SendMessage": 65,
+    "Bash": 1064,
+    "SendMessage": 66,
     "ToolSearch": 10,
     "TaskStop": 7,
     "Write": 2,
@@ -143,24 +143,24 @@
     {
       "index": 7,
       "started": "2027-01-02T04:10:44.998Z",
-      "ended": "2027-01-02T04:34:40.433Z",
+      "ended": "2027-01-02T04:46:43.584Z",
       "turns": 0,
-      "api_calls": 48,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 71742,
-        "cache_read_input_tokens": 12310044,
-        "cache_creation_input_tokens": 335824
+        "input_tokens": 120,
+        "output_tokens": 84060,
+        "cache_read_input_tokens": 14873204,
+        "cache_creation_input_tokens": 364454
       },
-      "peak_context_tokens": 357375
+      "peak_context_tokens": 386005
     }
   ],
   "log": {
-    "sha256": "14c9d2b5f6001d13643c79fbcc70ccdebf23cc31c3f39c6972fbf2270a2d36b2",
-    "bytes": 10591010,
-    "lines": 9548,
+    "sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7",
+    "bytes": 10680101,
+    "lines": 9635,
     "gzip_bytes": null,
-    "cutId": "630e1e7c9cfc00ce1170ad3accf46ddbabc60fbc9b788e242c08a9418a0dd6fc",
+    "cutId": "78dade357167c8a7702ed56e0d2a47f29cd2c4e5654271f130566e9721fe6b35",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -701,6 +701,14 @@
       "summary": "Look up the moved campaign records by their new name in a test",
       "body": "One test of the borders asks for the area of the campaign evidence's records by the old dotted name. The list of modules names each one by the place where its code is, so the test found nothing after the move. It now gives the new name.\n\nThe quick rule can't start this file, and the watcher runs it. The same lookup by hand gives the expected area for the new name and nothing for the old one. No other test names a moved module this way, apart from those that try an old path on purpose. A record keeps the defect.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "14c9d2b5f6001d13643c79fbcc70ccdebf23cc31c3f39c6972fbf2270a2d36b2"
+    },
+    {
+      "change_id": "tkqwxpxyqvtkoyqyzzvtlnnylrsrqurm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Watch the pipeline's code behind its old name for coming jobs",
+      "body": "The view of coming work reads the jobs again when something about them changes. One of the files it watches is jobs/pipeline.py. Since the job runner moved, that file only keeps the old name, so a change of the code in build/jobs/pipeline.py went unnoticed until the view expired.\n\nThe signal now takes the state of both files. A quick test creates and changes each watched file in a made-up folder. Without the repair its two answers about the code are false. The record names the move that brought the defect.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7"
     }
   ],
   "logs": {
@@ -1205,6 +1213,15 @@
       "lines": 9548,
       "gzip_bytes": null,
       "cutId": "630e1e7c9cfc00ce1170ad3accf46ddbabc60fbc9b788e242c08a9418a0dd6fc",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7": {
+      "url": null,
+      "bytes": 10680101,
+      "lines": 9635,
+      "gzip_bytes": null,
+      "cutId": "78dade357167c8a7702ed56e0d2a47f29cd2c4e5654271f130566e9721fe6b35",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
