@@ -1,0 +1,29 @@
+{
+  "id": "esc-4627c44a0abc44ac9d0b4c0903878b05",
+  "date": "2027-01-02",
+  "head": "6ea42b04d6d10bba9c306eb4286021fa532cb126",
+  "firstFailure": "949b704fd3d32cae81cdcdd6b9bac0744e4d31ce",
+  "integrated": "949b704fd3d32cae81cdcdd6b9bac0744e4d31ce",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "use",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Commit preparation",
+  "paths": [
+    "build/landing/writer_commit.py",
+    "build/orchestration/runs/single_run.py",
+    "build/landing/prune_workspaces.py"
+  ],
+  "evidence": "build/landing/writer_commit.py",
+  "symptom": "A preview in a sandbox took the Git entries of nearly all workspaces away. Git stopped working in each of them, and with it every tool that asks Git. Commits and files were not touched.",
+  "expected": "Whoever takes back a temporary workspace changes no entry but its own, whatever can be seen from there.",
+  "invariant": "A command of ours removes the Git entry only of the workspace that it names.",
+  "cause": "jj workspace forget also removes the entry of each workspace whose folder it can't see, if the forgotten folder still has its link to Git. The sandbox showed the repository and not the folders beside it.",
+  "miss": "missing scenario",
+  "whyMissed": "No test takes a workspace back while another one is out of sight.",
+  "lesson": "A command that tidies up what it can't see doesn't belong where not everything can be seen. Remove the one entry by its name.",
+  "gap": "Checkouts that are not synced keep the code from before. The locks on the entries protect them.",
+  "next": "Take the own entry away with Git before jj forgets the workspace.",
+  "settledBy": "The guards pass on the integrated line."
+}

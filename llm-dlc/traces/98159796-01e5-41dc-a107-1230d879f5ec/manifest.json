@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T02:57:05.564Z",
-  "duration_seconds": 973042,
+  "ended": "2027-01-02T03:58:50.414Z",
+  "duration_seconds": 976747,
   "stats": {
-    "turns": 181,
-    "api_calls": 5385,
-    "tool_calls": 7889,
-    "tool_errors": 93,
+    "turns": 182,
+    "api_calls": 5483,
+    "tool_calls": 8009,
+    "tool_errors": 98,
     "compactions": 67,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11374,
-      "output_tokens": 11004253,
-      "cache_read_input_tokens": 1838381877,
-      "cache_creation_input_tokens": 34868727
+      "input_tokens": 11594,
+      "output_tokens": 11140298,
+      "cache_read_input_tokens": 1870587680,
+      "cache_creation_input_tokens": 35174238
     }
   },
   "tools": {
-    "Bash": 7621,
-    "SendMessage": 70,
+    "Bash": 7727,
+    "SendMessage": 84,
     "Write": 53,
     "ToolSearch": 40,
     "Read": 35,
@@ -1034,24 +1034,24 @@
     {
       "index": 67,
       "started": "2027-01-02T02:48:20.030Z",
-      "ended": "2027-01-02T02:57:05.564Z",
-      "turns": 0,
-      "api_calls": 8,
+      "ended": "2027-01-02T03:58:50.414Z",
+      "turns": 1,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 9826,
-        "cache_read_input_tokens": 1169726,
-        "cache_creation_input_tokens": 159456
+        "input_tokens": 236,
+        "output_tokens": 145871,
+        "cache_read_input_tokens": 33375529,
+        "cache_creation_input_tokens": 464967
       },
-      "peak_context_tokens": 181007
+      "peak_context_tokens": 486998
     }
   ],
   "log": {
-    "sha256": "651df9349a728a4239d0b9bbdbd2df967b59cd7b8fb60a4dc3dd2ef9fee85521",
-    "bytes": 73499199,
-    "lines": 61777,
+    "sha256": "9b08228547bba75ac961f3eaf236cdd1542d71b28d7b4d7dd07854d2f25511a8",
+    "bytes": 74490883,
+    "lines": 62737,
     "gzip_bytes": null,
-    "cutId": "c9dd7824aa304c5fd2e56d26d5e57c986287df356f48c8c41bfbcd0fdf51e64c",
+    "cutId": "d9318d04bf2fa856a483bff08a6c7c6cb430b4a85dada9bcc612396fbe764921",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4154,6 +4154,14 @@
       "summary": "Move the writer service and the watcher's code to landing/service",
       "body": "18 files go to build/landing/service. Every old name stays and loads the moved module. Guides link to the new places.\n\nThe running maintenance service checks this version in a fresh process and then takes it over as the same process. In a sandbox the real command did so. The way back is a plain revert. The writer's maintenance may pause after it until Filip restarts the service, as Filip decided for this move.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "651df9349a728a4239d0b9bbdbd2df967b59cd7b8fb60a4dc3dd2ef9fee85521"
+    },
+    {
+      "change_id": "pqluxrstrovlnqwpztypvytkzkwovzlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that a preview in a sandbox removed workspace entries",
+      "body": "On 2 January 2027 a preview in a sandbox removed the Git entries of nearly all workspaces. It took its own temporary workspace back with jj, and jj also removed each entry whose folder it couldn't see. The entries are restored and locked. The repair follows.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b08228547bba75ac961f3eaf236cdd1542d71b28d7b4d7dd07854d2f25511a8"
     }
   ],
   "logs": {
@@ -6692,6 +6700,15 @@
       "lines": 61777,
       "gzip_bytes": null,
       "cutId": "c9dd7824aa304c5fd2e56d26d5e57c986287df356f48c8c41bfbcd0fdf51e64c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9b08228547bba75ac961f3eaf236cdd1542d71b28d7b4d7dd07854d2f25511a8": {
+      "url": null,
+      "bytes": 74490883,
+      "lines": 62737,
+      "gzip_bytes": null,
+      "cutId": "d9318d04bf2fa856a483bff08a6c7c6cb430b4a85dada9bcc612396fbe764921",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
