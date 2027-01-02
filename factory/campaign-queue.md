@@ -99,7 +99,7 @@ of an identical successful request returns only its receipt ID.
 | `accept`, `adopt` | `task` and `item` settle a reviewed contribution with an exact current private receipt. A successor uses `adopt` only after a fresh history observation under the new tenure. |
 | `finish` | No extra fields. Require `readyToReturn`, settle the queue reservation and enter CAM-01 consolidation together. This grants no release, delivery or admission. |
 
-The [selection rules](rules/campaign_queue.py) skip tasks waiting for evidence,
+The [selection rules](../build/orchestration/campaigns/rules/campaign_queue.py) skip tasks waiting for evidence,
 a decision or a conflicting resource. Use the same relative path or interface
 label in `shares` for competing tasks. A folder also covers its descendants.
 Splits can assign independent parts in parallel. A manager may refine a folder

@@ -52,7 +52,7 @@ print(preview(dispatch, manager, proposed, snapshot=head, parent=selected_refere
 Use the full [selected reference](planning-selection.md#desk-and-verifier-contract).
 `checks` maps the required task IDs to their check digests. The queue supplies
 its own independent list. `names` maps private display names to observed actors.
-They label matching owners only. Without `private=True` the [summary](rules/campaign_preview.py)
+They label matching owners only. Without `private=True` the [summary](../build/orchestration/campaigns/rules/campaign_preview.py)
 omits names, references, goals and assignment details.
 
 - Omit `grant` for unsigned terms. The preview compares the proposal to what
@@ -114,7 +114,7 @@ the retained pairs, both members' identities and workspaces, the
 advisor, the permitted task IDs, goals, phases and discovery areas.
 Check the UTC window, allowed operations and exact document below
 the summary. The signed timestamps are Unix seconds.
-The [rules](rules/campaign_dispatch.py) cap the window at 24 hours.
+The [rules](../build/orchestration/campaigns/rules/campaign_dispatch.py) cap the window at 24 hours.
 A grant has separate caps of 60 work messages including questions,
 40 closes, 8 parent exchanges, 3 starts per pair and 12 discoveries.
 A smaller limit can be signed. A discovery uses both a work message
