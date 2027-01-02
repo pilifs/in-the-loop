@@ -1,0 +1,44 @@
+{
+  "id": "esc-c03390463350440785b684bf3f031652",
+  "date": "2027-01-02",
+  "head": "50adb51b22c0bd1af35d3e17fb48079a0e6cafb6",
+  "firstFailure": "52d482417235bec82e76342e90eb9652c285eaad",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Job tooling maintainers",
+  "component": "Small checkouts in tests",
+  "paths": [
+    "factory/test_build_bootstrap.py",
+    "jobs/immutable.py",
+    "build/jobs/immutable.py"
+  ],
+  "evidence": "restructure.md#a24-the-runner-moves-and-hands-over",
+  "symptom": "The test of the first build package failed on the line after the runner had moved: No module named 'build.jobs'.",
+  "expected": "The made-up checkout gets the code of the file that the test needs.",
+  "invariant": "A test that copies a single tool into a made-up checkout takes it from the place where its code is.",
+  "cause": "The test copied jobs/immutable.py by its old path. Since the move that file is only a forward, and the code in build/jobs wasn't copied with it. It already took two other moved folders from their new place.",
+  "miss": "test left out",
+  "whyMissed": "The test takes more than the quick limit, and the handoff of the move didn't name it. The search after the first fault of this move read this test and looked for fixed paths that are compared, not for single files that are copied.",
+  "lesson": "After a move look for tests that copy, link or unpack single files, and not only for paths that are compared. A copied old name brings no code. Name those tests for the run in full.",
+  "gap": "No quick check finds such a copy. The partial trees that the product itself builds hold build/jobs, and the old name loads in them. That was tried for the Pairs services and the offline worker.",
+  "next": "Repeat both searches for each later folder move and name the slow tests that they find in the handoff.",
+  "settledBy": "The last folder move has landed, and its slow tests that copy or name a moved file have passed in full.",
+  "related": [
+    "esc-feaa0815dbad42fead3f9d34d14bba13"
+  ],
+  "guards": [
+    {
+      "selector": "factory/test_build_bootstrap.py::Bootstrap.test_the_job_tool_and_check_paths_prefer_their_own_checkout",
+      "strategy": "deterministic test",
+      "claim": "The job tool and the check tools in a made-up checkout load the code of that checkout.",
+      "control": "With the old name copied alone the test fails on the line after the move.",
+      "reason": "It starts five small programs and takes about a third of a second.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#a24-the-runner-moves-and-hands-over"
+      }
+    }
+  ]
+}
