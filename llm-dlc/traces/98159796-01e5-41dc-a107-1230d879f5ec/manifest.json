@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-01T23:18:33.526Z",
-  "duration_seconds": 959930,
+  "ended": "2027-01-02T00:05:10.018Z",
+  "duration_seconds": 962727,
   "stats": {
     "turns": 173,
-    "api_calls": 5122,
-    "tool_calls": 7579,
-    "tool_errors": 88,
+    "api_calls": 5175,
+    "tool_calls": 7643,
+    "tool_errors": 90,
     "compactions": 65,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10758,
-      "output_tokens": 10655717,
-      "cache_read_input_tokens": 1740383684,
-      "cache_creation_input_tokens": 33865128
+      "input_tokens": 10880,
+      "output_tokens": 10737299,
+      "cache_read_input_tokens": 1758836009,
+      "cache_creation_input_tokens": 34036914
     }
   },
   "tools": {
-    "Bash": 7346,
+    "Bash": 7404,
     "Write": 53,
-    "SendMessage": 40,
+    "SendMessage": 46,
     "ToolSearch": 38,
     "Read": 35,
     "TaskStop": 25,
@@ -1006,24 +1006,24 @@
     {
       "index": 65,
       "started": "2027-01-01T22:48:34.677Z",
-      "ended": "2027-01-01T23:18:33.526Z",
+      "ended": "2027-01-02T00:05:10.018Z",
       "turns": 0,
-      "api_calls": 27,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 43342,
-        "cache_read_input_tokens": 5524036,
-        "cache_creation_input_tokens": 240165
+        "input_tokens": 190,
+        "output_tokens": 124924,
+        "cache_read_input_tokens": 23976361,
+        "cache_creation_input_tokens": 411951
       },
-      "peak_context_tokens": 261716
+      "peak_context_tokens": 433502
     }
   ],
   "log": {
-    "sha256": "fd7dd1ab6f345e30f68d9844651b27ebb645691dfe749d61ae8fad125438e2a2",
-    "bytes": 70976055,
-    "lines": 59150,
+    "sha256": "a22284f8aee7701defaf8a5a5949103569e40b461ed63d175b235dcbc8591d74",
+    "bytes": 71536221,
+    "lines": 59679,
     "gzip_bytes": null,
-    "cutId": "6ca320984b709777630e3a2177841e6c59aca28aa0bbe898c0ebf6207b3dec2d",
+    "cutId": "a2f8781d169468ae1a22c62a72e138f845d70fd0344583311d6e60d2af74a549",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4022,6 +4022,14 @@
       "summary": "Merge the comparison of moved tests into the preparations",
       "body": "Only the plan conflicted. Every row comes from the side that changed it. No code differs from the two parents.\n\nThe plan now names an open decision. After a plain revert the running writer service stays stopped until an operator starts it. A changed comment would bring it back without that. Filip decides whether it may be used, and the moves that the live service sees wait for the answer.\n\nLinks, the test register, retired names and lint were checked on the merged state.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fd7dd1ab6f345e30f68d9844651b27ebb645691dfe749d61ae8fad125438e2a2"
+    },
+    {
+      "change_id": "ksnszzsttzqwvktyttzyxrwvoxwslpyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep moved pages and declarations outside the watcher's pilot",
+      "body": "The offline pilot for automatic landings refuses everything below a fixed list of folders. The list named factory, but not the places where its files go in the restructure. So a page or a declaration was refused at its old place and not at its new one. Code was refused at both.\n\nThe list now also names build, planning and projects. Nothing that was refused before is accepted now. The pilot still takes only pages directly below docs/ and stays offline.\n\nA new test compares both places for every folder in the table of moves, so it also covers later ones. It fails with the list from before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a22284f8aee7701defaf8a5a5949103569e40b461ed63d175b235dcbc8591d74"
     }
   ],
   "logs": {
@@ -6470,6 +6478,15 @@
       "lines": 59150,
       "gzip_bytes": null,
       "cutId": "6ca320984b709777630e3a2177841e6c59aca28aa0bbe898c0ebf6207b3dec2d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a22284f8aee7701defaf8a5a5949103569e40b461ed63d175b235dcbc8591d74": {
+      "url": null,
+      "bytes": 71536221,
+      "lines": 59679,
+      "gzip_bytes": null,
+      "cutId": "a2f8781d169468ae1a22c62a72e138f845d70fd0344583311d6e60d2af74a549",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

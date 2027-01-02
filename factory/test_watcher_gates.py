@@ -186,6 +186,24 @@ class History(unittest.TestCase):
         with self.assertRaisesRegex(rules.Refusal, "missing"):
             rules.provenance(self.p, added, owners)
 
+    def test_a_move_opens_no_page_or_declaration_to_the_pilot(self):
+        from factory.base import layout
+        from factory.services import watcher_gate_paths as paths, watcher_runner_checks as checks
+        before = ["factory", "lib/tools", "llm-dlc/tools"]    # the list until 2 January 2027
+        folders = {*layout.PLANNED, *layout.SPLIT, "verification/projects/made-up"}
+        names = {f"{folder}/{name}" for folder in folders if "." not in folder.rpartition("/")[2] for name in ("page.md", "kinds.toml", "example.py")}
+        refused = {path: paths.reason(path, {("100644", "100644")}, checks.RUNNER) for name in names for path in layout.places(name)}
+        for name in names:
+            if refused[name]:
+                self.assertEqual([place for place in layout.places(name) if not refused[place]], [], name)
+        for place in ("factory/operational/pairs.md", "build/observability/pairs.md", "factory/services/session-events.toml", "build/publication/sessions/session-events.toml"):
+            self.assertIsNotNone(paths.reason(place, {("100644", "100644")}, checks.RUNNER), place)
+        # Only more is refused than before, and the pilot still takes nothing but pages directly below docs/.
+        self.assertLessEqual(set(before), set(checks.RUNNER))
+        self.assertEqual({path for path, why in refused.items() if not why and paths.reason(path, {("100644", "100644")}, before)}, set())
+        self.assertEqual((checks.ROOTS, checks.DOCUMENT.pattern), (["docs"], r"docs/[a-zA-Z0-9_-]{1,64}\.md"))
+        self.assertIsNone(paths.reason("docs/trees.md", {("100644", "100644")}, checks.RUNNER))
+
     def test_trusted_definitions_cover_new_maintenance_sources_and_the_runner(self):
         from factory.services import writer_service
         self.paths("docs/trees.md")
