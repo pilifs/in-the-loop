@@ -370,7 +370,7 @@ When it goes, reuse the decision ID here and name the removed files.
   upcoming work, and one replayed a landing of 15 December. The viewer's import could be compared with the state of
   9 December, and a test ran the job runner of before 27 November beside today's.
 - **Replaced by:** the results are in [their page](loops/maintenance-operations-results.md) and in the
-  [viewer's first import](tools/viewer_snapshot/reconciliation.md). The replayed landing is a test in `test_writer_gates.py`.
+  [viewer's first import](../build/publication/viewer/viewer_snapshot/reconciliation.md). The replayed landing is a test in `test_writer_gates.py`.
 - **Names:** `benchmark_keeper.py`, `benchmark_maintenance.py`, `benchmark_upcoming.py`, `maintenance_replay.py`,
   `test_coexistence.py`
 - **Files:** `llm-dlc/tools/benchmark_keeper.py`, `llm-dlc/tools/benchmark_maintenance.py`,

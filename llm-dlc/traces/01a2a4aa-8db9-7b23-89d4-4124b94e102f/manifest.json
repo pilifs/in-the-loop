@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-02T01:45:48.048Z",
-  "duration_seconds": 795291,
+  "ended": "2027-01-02T01:55:00.085Z",
+  "duration_seconds": 795843,
   "stats": {
     "turns": 100,
-    "api_calls": 8483,
-    "tool_calls": 16214,
-    "tool_errors": 226,
+    "api_calls": 8545,
+    "tool_calls": 16325,
+    "tool_errors": 227,
     "compactions": 18,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 12036288,
-      "output_tokens": 2429428,
-      "cache_read_input_tokens": 2411836398,
+      "input_tokens": 12062470,
+      "output_tokens": 2438220,
+      "cache_read_input_tokens": 2438131443,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 7644,
-    "Bash": 7643,
-    "apply_patch": 471,
-    "wait": 144,
+    "exec": 7701,
+    "Bash": 7691,
+    "apply_patch": 472,
+    "wait": 149,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -336,8 +336,10 @@
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_retired.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_review_preparation.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_viewer_export_protocol.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_writer_publication.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/viewer-export.md",
     "~/code/in-the-loop-factory-views/loops/README.md",
     "~/code/in-the-loop-factory-views/loops/pelican-swarm-benchmark/runs/README.md",
     "~/code/in-the-loop-factory-views/loops/plugin_review.py",
@@ -651,24 +653,24 @@
     {
       "index": 18,
       "started": "2027-01-01T21:58:25.775Z",
-      "ended": "2027-01-02T01:45:48.048Z",
+      "ended": "2027-01-02T01:55:00.085Z",
       "turns": 4,
-      "api_calls": 477,
+      "api_calls": 539,
       "usage": {
-        "input_tokens": 412562,
-        "output_tokens": 92539,
-        "cache_read_input_tokens": 111685516,
+        "input_tokens": 438744,
+        "output_tokens": 101331,
+        "cache_read_input_tokens": 137980561,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 413262
+      "peak_context_tokens": 438899
     }
   ],
   "log": {
-    "sha256": "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48",
-    "bytes": 80448912,
-    "lines": 66361,
+    "sha256": "32f5371f074625b9e4e337393df00b83e83d2e7f946f337a16de24522baaece8",
+    "bytes": 80726274,
+    "lines": 66812,
     "gzip_bytes": null,
-    "cutId": "43cf0902af8f76c88474a9ec700d0f9d523d5fb471c453455768e8108dab2d53",
+    "cutId": "4a576f82105f6f9eea04f55fa8c78371d417c1e52df7c6d23cc6fbd98e02d8e7",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2241,6 +2243,14 @@
       "summary": "Point the engine replay at the moved worker protocol check",
       "body": "The previous line still follows the file named in the strategy. Name the implementation in the source list and replay rule so the check reaches missing_tools after the move.",
       "log_sha256": "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48"
+    },
+    {
+      "change_id": "qzkqxnymrxkrqwsrloxxvwxwzptxkskq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the exporter and snapshot readers to build/publication/viewer",
+      "body": "Keep the commands and both import orders. A relative link preserves late schema loads by an exporter already in memory. Check physical reads during rehearsal and update the area, evidence and strategy paths.\n\nAll 55 focused quick checks and 54 cold imports passed. All 20 contract files match the viewer. Export bytes and equal-input resume keys matched. The layout and launcher edits invalidate old keys. The quick-only series preview refused a drawn method. No slow tests ran.",
+      "log_sha256": "32f5371f074625b9e4e337393df00b83e83d2e7f946f337a16de24522baaece8"
     }
   ],
   "logs": {
@@ -3879,6 +3889,15 @@
       "lines": 66361,
       "gzip_bytes": null,
       "cutId": "43cf0902af8f76c88474a9ec700d0f9d523d5fb471c453455768e8108dab2d53",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "32f5371f074625b9e4e337393df00b83e83d2e7f946f337a16de24522baaece8": {
+      "url": null,
+      "bytes": 80726274,
+      "lines": 66812,
+      "gzip_bytes": null,
+      "cutId": "4a576f82105f6f9eea04f55fa8c78371d417c1e52df7c6d23cc6fbd98e02d8e7",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

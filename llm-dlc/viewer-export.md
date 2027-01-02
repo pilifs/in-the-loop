@@ -20,8 +20,12 @@ The production switch is off. Rehearse only against an isolated writer and local
 
 ## Ownership boundaries
 
-- **Exporter (`llm-dlc/tools/viewer_export/`)**: pinned `in-the-loop@2` wire schemas, current-format normalization, event selection, both lane sequencers (`records` and `live`), local privacy/redaction checks, atomic outbox publication, destination receipt reconciliation, and garbage collection.
-- **Initial import (`llm-dlc/tools/viewer_snapshot/`, Agent C)**: historical layout decoding, full historical inventory, and the two-file private seed (`seed.json` + `rows.ndjson`). C may import this package's shared current-format reader interface (`SourceInputs`, `read_pinned_rows`, `read_pinned_bundle`).
+The commands below keep their original paths. The old schema directory is a relative link to the bundle beside the exporter.
+An exporter already running can still load its first schema after an update. The operator controls when it restarts.
+The snapshot reader checks implementation bytes. A change to the layout table or snapshot launcher invalidates a saved resume key.
+
+- **Exporter (`build/publication/viewer/viewer_export/`)**: pinned `in-the-loop@2` wire schemas, current-format normalization, event selection, both lane sequencers (`records` and `live`), local privacy/redaction checks, atomic outbox publication, destination receipt reconciliation, and garbage collection.
+- **Initial import (`build/publication/viewer/viewer_snapshot/`, Agent C)**: historical layout decoding, full historical inventory, and the two-file private seed (`seed.json` + `rows.ndjson`). C may import this package's shared current-format reader interface (`SourceInputs`, `read_pinned_rows`, `read_pinned_bundle`).
 - **Viewer (`in-the-loop-viewer`, Agent B)**: authoritative schema publication, collector transport, destination receipts (`receipts/<destination>/<lane>/<batchId>.json`), ingest, compiler, and site.
 
 ## Storage layout (outside both repositories)

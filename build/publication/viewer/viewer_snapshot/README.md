@@ -3,9 +3,9 @@
 Run `python3 llm-dlc/tools/viewer_snapshot` from the factory checkout. The importer reads Git
 objects, watcher files and the writer's read-only ledger. It never starts a run, asks for a
 checkpoint, uploads a log, acknowledges a delivery or opens an exporter outbox for writing.
-[The continuous exporter](../../viewer-export.md) owns both sequence numbers and delivery.
+[The continuous exporter](../../../../llm-dlc/viewer-export.md) owns both sequence numbers and delivery.
 
-The private audit records [submitting turns](../../../jobs/README.md#which-turn-submitted-a-job) under `details.jobs.submissionTurns`, keyed by job ID when present.
+The private audit records [submitting turns](../../../../jobs/README.md#which-turn-submitted-a-job) under `details.jobs.submissionTurns`, keyed by job ID when present.
 Each entry holds the leg, cycle and a session digest, or null for an unknown session.
 The digest covers the viewer's canonical JSON for `["job-session/v1", session]`.
 These details stay out of the public job rows.
@@ -21,7 +21,7 @@ seed against the approved inventory before assigning public sequence numbers.
 Runtime records require an approved projection. A live watcher file cannot provide ownership.
 Supplying a watcher root enables trace custody checks. The protected cut never samples live
 queue records or private landing files directly. Public totals cover authorized inputs only.
-See the [rehearsal limits and recovery procedure](../../viewer-export.md#disclosure-rehearsal).
+See the [rehearsal limits and recovery procedure](../../../../llm-dlc/viewer-export.md#disclosure-rehearsal).
 
 ## Take a private cut
 
@@ -67,7 +67,7 @@ An incomplete or unanchored seed stays in shadow mode. Read `inventory/inventory
 `coverage`, `gaps`, `hostGaps` and `details`. A null job status has no collected receipt.
 A failed prerequisite is reported separately. The finding audit distinguishes historical
 classifications from confirmed external report groups and counts suppressed rows separately.
-The optional public assessment defaults off. Use [the same mode](../../viewer-export.md#finding-assessments)
+The optional public assessment defaults off. Use [the same mode](../../../../llm-dlc/viewer-export.md#finding-assessments)
 for every stage after capture, including independent migration and verification. Each decision
 uses evidence from the selected tree and the captured public session state.
 The usage audit reconciles daily totals with the rollup and gives the difference

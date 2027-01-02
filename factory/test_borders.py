@@ -314,7 +314,7 @@ class Borders(unittest.TestCase):
     def test_a_folder_below_a_planned_one_needs_an_owner_of_its_own(self):
         planned = ("landing", "landing/rules", "landing/service", "observability", "observability/recording", "orchestration", "orchestration/campaigns",
                    "orchestration/campaigns/rules", "orchestration/pairs", "orchestration/pairs/rules", "publication", "publication/archive",
-                   "publication/sessions", "publication/viewer")
+                   "publication/sessions", "publication/viewer", "publication/viewer/viewer_export", "publication/viewer/viewer_snapshot")
         with tempfile.TemporaryDirectory() as tmp:
             for folder in planned:
                 for name in ("reader.py", "unknown/reader.py", "unknown/deeper/reader.py"):
