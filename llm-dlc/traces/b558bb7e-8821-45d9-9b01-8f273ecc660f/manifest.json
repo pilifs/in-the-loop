@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T00:48:12.484Z",
-  "duration_seconds": 30834,
+  "ended": "2027-01-02T00:51:42.391Z",
+  "duration_seconds": 31044,
   "stats": {
     "turns": 26,
-    "api_calls": 625,
-    "tool_calls": 769,
+    "api_calls": 629,
+    "tool_calls": 773,
     "tool_errors": 12,
     "compactions": 5,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1410,
-      "output_tokens": 876762,
-      "cache_read_input_tokens": 216977605,
-      "cache_creation_input_tokens": 2842693
+      "input_tokens": 1418,
+      "output_tokens": 879951,
+      "cache_read_input_tokens": 217577028,
+      "cache_creation_input_tokens": 2850656
     }
   },
   "tools": {
-    "Bash": 721,
+    "Bash": 725,
     "SendMessage": 34,
     "TaskStop": 5,
     "ToolSearch": 5,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2027-01-02T00:45:33.423Z",
-      "ended": "2027-01-02T00:48:12.484Z",
+      "ended": "2027-01-02T00:51:42.391Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 13,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 8737,
-        "cache_read_input_tokens": 1139306,
-        "cache_creation_input_tokens": 125420
+        "input_tokens": 26,
+        "output_tokens": 11926,
+        "cache_read_input_tokens": 1738729,
+        "cache_creation_input_tokens": 133383
       },
-      "peak_context_tokens": 146971
+      "peak_context_tokens": 154934
     }
   ],
   "log": {
-    "sha256": "400ad7a693aca9a54e97bb70ef0e51688f08a807eae603255cd97060a9d9c836",
-    "bytes": 7173327,
-    "lines": 6444,
+    "sha256": "659f9c873a797b42098afe6b51b4dbb35376c3256ea4aae4a23911e38c72899e",
+    "bytes": 7201236,
+    "lines": 6472,
     "gzip_bytes": null,
-    "cutId": "ca3b9109dc57ad1d68ac9cc4703699e5cbb3b6770e053b679adad597bfc46661",
+    "cutId": "ef09b55b3325a45af92c9a862b827c40bad083cb0683d46e2f9130a307efbade",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -473,6 +473,14 @@
       "summary": "Judge a moved file as before in the lists of changed paths",
       "body": "Some code decides by a file's path what has to happen for it: whether a landing renews the cost estimate or the session figures, which tests run for every change, and which guides are searched for callers of a deprecated name. An old name does not help there.\n\nOne of these lists was wrong since earlier moves. The search for callers reads maintained guides, and it knew them by the folders they used to lie in. Five guides had dropped out, among them those of the base library, the clients and the engine. A guide now counts as it did at its old place. The search only informs, it decides no landing.\n\nThe rehearsal of a move now asks these four lists about the old and the new path of every moved file, and names each difference.\n\nVerified with a test that failed before the repair, and with planted moves to places that the lists do not know.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "400ad7a693aca9a54e97bb70ef0e51688f08a807eae603255cd97060a9d9c836"
+    },
+    {
+      "change_id": "tsnmpznzokkwwwpklpwopxyvpxxomstx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark the first five moves of agent execution as done",
+      "body": "The clients, the queue, the files of a run and the rules of pairs and campaigns are on the line at their new places. The rows H2.3 to H2.7 name the landed revisions now. Nothing else in the plan changes.\n\nEach row said that it is done when the running services have taken the move over. For the last two moves main:18 observed that after the landing: the job runner went on in the same process, and the Pairs services are active. The code they took over holds the three earlier moves too.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "659f9c873a797b42098afe6b51b4dbb35376c3256ea4aae4a23911e38c72899e"
     }
   ],
   "logs": {
@@ -833,6 +841,15 @@
       "lines": 6444,
       "gzip_bytes": null,
       "cutId": "ca3b9109dc57ad1d68ac9cc4703699e5cbb3b6770e053b679adad597bfc46661",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "659f9c873a797b42098afe6b51b4dbb35376c3256ea4aae4a23911e38c72899e": {
+      "url": null,
+      "bytes": 7201236,
+      "lines": 6472,
+      "gzip_bytes": null,
+      "cutId": "ef09b55b3325a45af92c9a862b827c40bad083cb0683d46e2f9130a307efbade",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
