@@ -500,7 +500,9 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 todo += texts
             else:
                 checks["no text in quotes changes apart from moved paths"] = texts or True
-                todo += left + misled + ([f"look by hand at what these load by file, their text doesn't show it: {' · '.join(unseen)}"] if unseen else [])
+                todo += left + misled
+            if unseen:    # also for a finished move, which can bring a loader of its own
+                todo.append(f"look by hand at what these load by file, their text doesn't show it: {' · '.join(unseen)}")
             said["ok"] = all(v is True for v in checks.values())
         if folder in layout.SPLIT or factory:
             earlier, small = Path(tmp) / "small-before", Path(tmp) / "small"

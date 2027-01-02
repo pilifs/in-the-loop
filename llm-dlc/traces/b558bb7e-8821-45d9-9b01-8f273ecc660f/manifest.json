@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T02:31:34.975Z",
-  "duration_seconds": 37036,
+  "ended": "2027-01-02T02:46:45.941Z",
+  "duration_seconds": 37947,
   "stats": {
     "turns": 30,
-    "api_calls": 754,
-    "tool_calls": 921,
-    "tool_errors": 18,
-    "compactions": 5,
+    "api_calls": 779,
+    "tool_calls": 954,
+    "tool_errors": 19,
+    "compactions": 6,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1716,
-      "output_tokens": 1019769,
-      "cache_read_input_tokens": 257100732,
-      "cache_creation_input_tokens": 3179391
+      "input_tokens": 1772,
+      "output_tokens": 1066333,
+      "cache_read_input_tokens": 266927234,
+      "cache_creation_input_tokens": 3436447
     }
   },
   "tools": {
-    "Bash": 855,
-    "SendMessage": 49,
-    "ToolSearch": 7,
+    "Bash": 884,
+    "SendMessage": 52,
+    "ToolSearch": 8,
     "TaskStop": 6,
     "Write": 2,
     "ListAgents": 1,
@@ -115,24 +115,38 @@
     {
       "index": 5,
       "started": "2027-01-02T00:45:33.423Z",
-      "ended": "2027-01-02T02:31:34.975Z",
+      "ended": "2027-01-02T02:41:01.057Z",
       "turns": 4,
-      "api_calls": 138,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 324,
-        "output_tokens": 151744,
-        "cache_read_input_tokens": 41262433,
-        "cache_creation_input_tokens": 462118
+        "input_tokens": 362,
+        "output_tokens": 176693,
+        "cache_read_input_tokens": 49676554,
+        "cache_creation_input_tokens": 540202
       },
-      "peak_context_tokens": 485324
+      "peak_context_tokens": 563408
+    },
+    {
+      "index": 6,
+      "started": "2027-01-02T02:41:02.240Z",
+      "ended": "2027-01-02T02:46:45.941Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 21615,
+        "cache_read_input_tokens": 1412381,
+        "cache_creation_input_tokens": 178972
+      },
+      "peak_context_tokens": 200523
     }
   ],
   "log": {
-    "sha256": "186cba31614ec5250ee9c07b99752535b0c4bb68e397c7e792632c465d26b0ca",
-    "bytes": 8350273,
-    "lines": 7690,
+    "sha256": "33757f9deb763a2be183ef690ab0ff6c0c9bef97fee99c33dec4b78c605a1b2f",
+    "bytes": 8773364,
+    "lines": 7990,
     "gzip_bytes": null,
-    "cutId": "d7a901f9aecc58cf4ba80ec466d47630684211cffe870db3f6c3f88ef5888b2d",
+    "cutId": "768f6c98a330eee243b3c1ff235f5c64b8cc6ab0a1ca93d47e1452418db7f3f9",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -553,6 +567,14 @@
       "summary": "Count a shell function that starts Python as a start",
       "body": "Three guides start llm-dlc/tools/artifacts.py through a small shell function that ends in python3 \"$@\". The old name handles a start, but the search for commands named these three lines on the move of the archive tools, and that would have stopped it for nothing. A function of the same guide that hands everything to Python counts as a start now. A function that does something else with its words doesn't.\n\nVerified with a new test and on that move, where the search now names nobody.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "186cba31614ec5250ee9c07b99752535b0c4bb68e397c7e792632c465d26b0ca"
+    },
+    {
+      "change_id": "pzkrmmmotwmkoqootzystysvovuktpzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept only the real module as proof of a good load",
+      "body": "The check for modules that are loaded by their file called a load good after any later use of sys.modules in the same function, and after any call named forward. So a clean-up line or an unrelated lookup hid the fault that the check was written for. in-r found this before the delivery, by changing the real text of verification/capture.py in memory.\n\nA load now counts as good in two cases only. The code fetches the module from sys.modules under the name that it loaded the file with, after the load, and no longer uses the one it made. Or the path has gone through revision.forward. Everything else stays named.\n\nThe check also stayed silent about some paths. It now reads a file opened through its path, an import under another name, a default value, a path with two dots or from the root of the disk, and what other modules give to a shared helper such as jobs/records.py load. What the text doesn't show is now listed for a finished move too, because that move can bring a loader of its own.\n\nVerified with in-r's cases as tests, which fail on the earlier version. The answers for H2.12, H2.13, H2.18 and H2.20 are the same as before. On the whole line with 552 old names it finds no wrong load and three right ones.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "33757f9deb763a2be183ef690ab0ff6c0c9bef97fee99c33dec4b78c605a1b2f"
     }
   ],
   "logs": {
@@ -994,6 +1016,15 @@
       "lines": 7690,
       "gzip_bytes": null,
       "cutId": "d7a901f9aecc58cf4ba80ec466d47630684211cffe870db3f6c3f88ef5888b2d",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "33757f9deb763a2be183ef690ab0ff6c0c9bef97fee99c33dec4b78c605a1b2f": {
+      "url": null,
+      "bytes": 8773364,
+      "lines": 7990,
+      "gzip_bytes": null,
+      "cutId": "768f6c98a330eee243b3c1ff235f5c64b8cc6ab0a1ca93d47e1452418db7f3f9",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
