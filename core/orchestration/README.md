@@ -13,7 +13,7 @@ workspace, provider, clock, queue, or subprocess while deciding.
 - **External bundle export**: [bundle.py](bundle.py) (exports `contracts/cycle-decision.toml`, `providers/component.toml`, `providers/cycle_decision.py`, `cases/cycle_cases.py`, and `bundle.json` digests without checkout imports)
 - **Schemas**: `itl-cycle-policy/v1`, `itl-cycle-observation/v1`, `itl-cycle-decision/v1`
 - **Effects**: Pure data only. `evaluate` returns requested host effects (`record-decision`, `preserve-context`, `compact`, `recheck-commands`, `summarize`, `continue`, `stop`, `stop-for-attention`); the host owns clocks, thresholds, and dispatch.
-- **Compatibility adapter**: [factory/briefs/cycle_decision.py](../../factory/briefs/cycle_decision.py) re-exports the library API and preserves the shell CLI format.
+- **Compatibility adapter**: [build/orchestration/runs/cycle_decision.py](../../build/orchestration/runs/cycle_decision.py) re-exports the library API and preserves the shell CLI format.
 
 ## Example
 

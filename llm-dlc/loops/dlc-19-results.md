@@ -1,7 +1,7 @@
 # Subtracting time spans in one pass (19)
 
 A turn's split takes the spans of one kind of call away from those of another
-([`session_costs._minus`](../../factory/briefs/session_costs.py)). At `dc56e90a0a8e952a5621626a32fc37d33b9a8c4e` it went through the second list
+([`session_costs._minus`](../../build/orchestration/runs/session_costs.py)). At `dc56e90a0a8e952a5621626a32fc37d33b9a8c4e` it went through the second list
 again for every span of the first. Both lists are merged and in order, so it now goes through each of them once. The results are the same.
 
 | Made-up spans | Before | After |

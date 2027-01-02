@@ -5,7 +5,7 @@ Separate tasks on `9230966fcab89e3f5214fcf1d4cd37cb9536cb87`, one commit each. A
 ## A run's total is that of the turns shown with it (39)
 
 `session_costs.py run DIRECTORY` read the journal once for the turns and again for the total. If a turn ended in between, one turn was shown and
-the total said two. Both now come from one reading ([`total_of`](../../factory/briefs/session_costs.py)). `spent` stays as it was for its other callers.
+the total said two. Both now come from one reading ([`total_of`](../../build/orchestration/runs/session_costs.py)). `spent` stays as it was for its other callers.
 
 | One turn of $1 on record, one of $2 arrives meanwhile | Before | After |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ hold empty runs, unknown costs, several sessions, fractions of a cent and turns 
 
 `single_run.py scratch NAME --restore FOLDER --copy COPY` took the newest copy whose name begins with `COPY`, without a word about the others. The
 command's strict file mode (`077`) also stayed on for whatever its process did afterwards. Both are fixed in
-[`restore`](../../factory/briefs/scratch_copy.py).
+[`restore`](../../build/orchestration/runs/scratch_copy.py).
 
 | 18 copies in a throwaway store | Before | After |
 | --- | --- | --- |
@@ -66,8 +66,8 @@ can't start. Its first line now uses the same rule ([`one`](../../factory/comman
 
 A turn's time split asks for each tool call whether it was a test, a wait on jobs or something else. A command given as a list of words ended that
 with a `TypeError`. The loop's display passed over the call, so its time counted as the rest. `tool_time.py split` stopped.
-[`command_text`](../../factory/briefs/session_costs.py) now turns the list into text first, for the split and for the
-[report on tool time](../../factory/briefs/tool_time.py).
+[`command_text`](../../build/orchestration/runs/session_costs.py) now turns the list into text first, for the split and for the
+[report on tool time](../../build/orchestration/runs/tool_time.py).
 
 | Made-up call | Before | After |
 | --- | --- | --- |

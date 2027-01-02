@@ -437,7 +437,7 @@ class TheLoop(unittest.TestCase):
     def test_a_lost_acknowledgement_never_replays_a_relative_count(self):
         # The process taking commands exits normally. Only the separate
         # acknowledgement fails, after the shell has changed its count.
-        tool = self.root / "factory/briefs/conductor.py"
+        tool = self.root / "build/orchestration/runs/conductor.py"
         source = tool.read_text()
         tool.write_text(source.replace("    args = p.parse_args(argv)",
                                        '    if "--ack" in argv: return 1\n    args = p.parse_args(argv)'))
