@@ -20,7 +20,26 @@
   "miss": "missing scenario",
   "whyMissed": "The tests of the check read the full answer, and the tests of the short answer had no check that found something.",
   "lesson": "When a result gets a new field that can say no, look at every shorter answer made from it.",
-  "gap": "The short answer is not repaired yet. Until then read guardAdvice with --json.",
-  "next": "Name the result in the short answer and end with an error.",
-  "settledBy": "The guard passes on the integrated line."
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "factory/test_commands.py",
+    "failure": "With the answer from before, a strategy that names a rule by its old place gets \"planned\" and success.",
+    "fixed": "The answer says first that the revision does not land as it is, and ends with an error."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_commands.py::LandingPreview.test_a_strategy_that_names_a_rule_by_its_old_place_gets_no_yes",
+      "strategy": "deterministic test",
+      "claim": "A strategy that names a rule by its old place gets no yes in the short answer.",
+      "control": "The same tree with the new place gets a yes, in the same words as before.",
+      "reason": "The checker reads a made-up tree for real. The writer's tool is a stand-in.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "factory/test_commands.py"
+      }
+    }
+  ]
 }
