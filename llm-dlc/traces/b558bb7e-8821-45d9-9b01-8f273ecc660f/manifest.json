@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T02:06:11.121Z",
-  "duration_seconds": 35512,
+  "ended": "2027-01-02T02:08:17.948Z",
+  "duration_seconds": 35639,
   "stats": {
     "turns": 30,
-    "api_calls": 717,
-    "tool_calls": 875,
+    "api_calls": 718,
+    "tool_calls": 876,
     "tool_errors": 17,
     "compactions": 5,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1632,
-      "output_tokens": 963563,
-      "cache_read_input_tokens": 241076168,
-      "cache_creation_input_tokens": 3080504
+      "input_tokens": 1634,
+      "output_tokens": 966150,
+      "cache_read_input_tokens": 241462603,
+      "cache_creation_input_tokens": 3083055
     }
   },
   "tools": {
-    "Bash": 814,
+    "Bash": 815,
     "SendMessage": 44,
     "ToolSearch": 7,
     "TaskStop": 6,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2027-01-02T00:45:33.423Z",
-      "ended": "2027-01-02T02:06:11.121Z",
+      "ended": "2027-01-02T02:08:17.948Z",
       "turns": 4,
-      "api_calls": 101,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 240,
-        "output_tokens": 95538,
-        "cache_read_input_tokens": 25237869,
-        "cache_creation_input_tokens": 363231
+        "input_tokens": 242,
+        "output_tokens": 98125,
+        "cache_read_input_tokens": 25624304,
+        "cache_creation_input_tokens": 365782
       },
-      "peak_context_tokens": 386437
+      "peak_context_tokens": 388988
     }
   ],
   "log": {
-    "sha256": "bf871e6450059df25d2511e796ce330540267d47cc779144c0ad3432bd52f911",
-    "bytes": 8004437,
-    "lines": 7320,
+    "sha256": "7229058d2797ffe0a257c2645ffbc96d1a4ed4415bcae226adca1a5fc9b32b36",
+    "bytes": 8018384,
+    "lines": 7329,
     "gzip_bytes": null,
-    "cutId": "0106de737fd22b0136405d98c3d4454853cc0635028c7e44ae269e27048ed55d",
+    "cutId": "3c3cf7792222922d4683e98f65e4b9e0f9ff89395223f661cd78bf09272be149",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -521,6 +521,14 @@
       "summary": "Ask for old paths in every root, and only in shell blocks",
       "body": "The rehearsal now also covers the helpers that left llm-dlc/tools. The search for commands that take a moved file by its old path knew only paths below factory, so for such a move it would have answered that nobody does. It takes the roots from the moved files now.\n\nWith more roots it also met a JSON example and a listing of files, and named both wrongly. That would have stopped a later move for nothing. It reads only blocks that name a shell. In the maintained guides 786 blocks do, and the few commands in blocks without a language only start programs.\n\nVerified with new tests, and by asking about all files that have moved so far: no guide still takes one by its old path. For the moves to come it names the two commands that install units, in factory/README.md and in the operating notes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bf871e6450059df25d2511e796ce330540267d47cc779144c0ad3432bd52f911"
+    },
+    {
+      "change_id": "pknupvzmkvxvywqskoppzwuzszysmkrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark H2.8 and H2.9 as done and give the contracts a row",
+      "body": "The services of the pairs and of the campaigns are on the line at their new places, and the running services have taken them over.\n\nThe contracts of pairs leave H2.10 and get the row H2.25, which waits for Filip. They are frozen releases: a move would change approved pins, and the Pairs follower reads three of their files. Nothing else depends on them. H2.10 keeps the three other groups, each as a commit of its own.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7229058d2797ffe0a257c2645ffbc96d1a4ed4415bcae226adca1a5fc9b32b36"
     }
   ],
   "logs": {
@@ -926,6 +934,15 @@
       "lines": 7320,
       "gzip_bytes": null,
       "cutId": "0106de737fd22b0136405d98c3d4454853cc0635028c7e44ae269e27048ed55d",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "7229058d2797ffe0a257c2645ffbc96d1a4ed4415bcae226adca1a5fc9b32b36": {
+      "url": null,
+      "bytes": 8018384,
+      "lines": 7329,
+      "gzip_bytes": null,
+      "cutId": "3c3cf7792222922d4683e98f65e4b9e0f9ff89395223f661cd78bf09272be149",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
