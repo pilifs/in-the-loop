@@ -1,0 +1,28 @@
+{
+  "id": "esc-e47194c91f2e174f6a3e853f2bb341be",
+  "date": "2027-01-02",
+  "head": "7bcd52c9a7344eda1019ff3cfb352accea6876f1",
+  "firstFailure": "009df4f41539aa9ca91a6bbf1c0b4a0ecb0b0776",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "factory/test_borders.py",
+    "build/orchestration/campaigns/campaign_evidence/records.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "One test of the borders looked up a moved module by its old dotted name and found nothing.",
+  "expected": "A move also changes the tests that name a moved module as text.",
+  "invariant": "The list of modules names each one by the place where its code is.",
+  "cause": "The check of campaign evidence moved. The test kept factory.campaign_evidence.records as a text, which no import leads to the new place.",
+  "miss": "missing check",
+  "whyMissed": "The quick rule can't start this test file. The handoff said so, but nobody searched the tests for the moved names as text.",
+  "lesson": "Search the tests for the dotted names and the paths of moved modules, above all in files that the author may not run.",
+  "gap": "The rehearsal doesn't name such a test yet.",
+  "next": "Add the question to the rehearsal of a move.",
+  "settledBy": "The rehearsal names the test on the refused version.",
+  "guards": []
+}

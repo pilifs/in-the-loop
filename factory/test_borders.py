@@ -159,7 +159,7 @@ class Borders(unittest.TestCase):
         self.assertEqual([name for name, (area, _) in known.items() if area is None], [], "give a new module its area in factory/base/area_map.py")
         self.assertEqual([name for name in listed if name not in known], [])
         self.assertEqual(len(listed), len(set(listed)))
-        self.assertEqual(known["factory.campaign_evidence.records"][0], "commands")
+        self.assertEqual(known["build.orchestration.campaigns.campaign_evidence.records"][0], "commands")
         # Check every discovered owner through the pinned reader too, using only paths and the real map.
         files = {path.relative_to(borders.ROOT).as_posix(): area for area, path in known.values()}
         maps = [path for path in deprecation.MAPS if path in files]
