@@ -49,10 +49,8 @@ PLANNED = {
     **{f"factory/briefs/{name}.py": f"build/orchestration/runs/{name}.py" for name in (
         "brief_records", "compaction_watch", "conductor", "cycle_decision", "final_review", "launch_look", "phase_rules", "run_record",
         "scratch_copy", "scratch_newer", "session_costs", "session_record", "single_run", "tool_time", "writer_runs")},
-    **{f"factory/older/{name}.py": f"build/checks/{name}.py" for name in (
-        "doc_links", "retired")},
     **{f"factory/older/{name}.py": f"build/commands/{name}.py" for name in (
-        "case_material", "event_demo", "evidence_demo", "sync")},
+        "case_material", "doc_links", "event_demo", "evidence_demo", "retired")},
     **{f"factory/rules/{name}.py": f"build/landing/rules/{name}.py" for name in (
         "files", "findings", "landings", "watcher_gate_holds", "watcher_gates")},
     **{f"factory/rules/{name}.py": f"build/orchestration/campaigns/rules/{name}.py" for name in (
