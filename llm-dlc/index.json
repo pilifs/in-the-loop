@@ -143753,12 +143753,12 @@
       "title": "Python orchestration scripts cleanup plan",
       "status": "open",
       "started": "2026-12-21T20:39:43.448Z",
-      "ended": "2027-01-02T02:57:05.564Z",
+      "ended": "2027-01-02T04:21:19.385Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 181,
-      "log_sha256": "651df9349a728a4239d0b9bbdbd2df967b59cd7b8fb60a4dc3dd2ef9fee85521",
+      "turns": 185,
+      "log_sha256": "05e50022c7760234faf8d7f004f9934b69f7d9879611d28c504348e4c6094a92",
       "manifest": "traces/98159796-01e5-41dc-a107-1230d879f5ec/manifest.json",
       "summary": "traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md",
       "commits": [
@@ -145316,6 +145316,56 @@
           "change_id": "tsqzryqrlvpmnspnnwmnylxtyqmlpmqx",
           "commit_id": null,
           "summary": "Move the writer service and the watcher's code to landing/service"
+        },
+        {
+          "change_id": "mzsowlnrvnszpontytsnrzpwnkrlolzv",
+          "commit_id": null,
+          "summary": "Plan a faster guard check in the landing preview"
+        },
+        {
+          "change_id": "mxnopvvxqyrlptyvnowwrzrksturuwvq",
+          "commit_id": null,
+          "summary": "Pin the answers of the guard check to planted faults"
+        },
+        {
+          "change_id": "lrpstvxlnusptqrrxktqruwnmtwwvxmu",
+          "commit_id": null,
+          "summary": "Parse each test file once per guard check"
+        },
+        {
+          "change_id": "wxplxpnollvpzwqqkkyzokqmoruplppp",
+          "commit_id": null,
+          "summary": "Find a guard's test by name instead of walking the list"
+        },
+        {
+          "change_id": "zumpykppwrxvyuyttkzzppqyozmmolvk",
+          "commit_id": null,
+          "summary": "Record the faster guard check as done"
+        },
+        {
+          "change_id": "yrvnqnqnlvkzlpqlwnzrxvpkrrvtlkyt",
+          "commit_id": null,
+          "summary": "Merge the line with the full import names into the guard check"
+        },
+        {
+          "change_id": "mkuzrmlzvqsmrsqtwnrwkmrrxrslzswn",
+          "commit_id": null,
+          "summary": "Record that the writer rehearsal compared old names only"
+        },
+        {
+          "change_id": "nnqlzquvottousoppmyowpoxnsprrlpq",
+          "commit_id": null,
+          "summary": "Follow an old name to the code in the writer rehearsal"
+        },
+        {
+          "change_id": "pqluxrstrovlnqwpztypvytkzkwovzlw",
+          "commit_id": null,
+          "summary": "Record that a preview in a sandbox removed workspace entries"
+        },
+        {
+          "change_id": "qskxkusvpozvntlszkzzqrymzwknlolk",
+          "commit_id": null,
+          "summary": "Take back a temporary workspace without touching the others"
         }
       ]
     },
@@ -152513,12 +152563,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-23T20:50:56.625Z",
-      "ended": "2027-01-02T03:22:01.890Z",
+      "ended": "2027-01-02T03:52:05.046Z",
       "models": [
         "gpt-6.3-astra"
       ],
       "turns": 100,
-      "log_sha256": "d53d6978cb66332d7d5251b515b81eb67751125f5e796aa3cb5806ed471e422d",
+      "log_sha256": "3268672386507512495c27b73a67e04cb1e261f24b73140eefcdd4a235cab099",
       "manifest": "traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/manifest.json",
       "summary": "traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/summary.md",
       "commits": [
@@ -153536,6 +153586,16 @@
           "change_id": "oopstqkqmpymvksuqlxnvvkvxxqrqlpr",
           "commit_id": null,
           "summary": "Merge the archive move with the landed writer service"
+        },
+        {
+          "change_id": "kqtprosmsrpvkyzynplqskmwxvxtsmuy",
+          "commit_id": null,
+          "summary": "Move 14 recording adapters to build/observability/recording"
+        },
+        {
+          "change_id": "xsxsulsrmlyxzstltzpzukkpwmzwpolv",
+          "commit_id": null,
+          "summary": "Keep the recording move beside the landed watcher fixtures"
         }
       ]
     },
@@ -166313,12 +166373,12 @@
       "title": "Agent_client launcher kill gap",
       "status": "open",
       "started": "2027-01-01T16:14:18.673Z",
-      "ended": "2027-01-02T00:37:31.086Z",
+      "ended": "2027-01-02T03:59:00.914Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 26,
-      "log_sha256": "b46d23b920f88f5ce124c8db3b0a1023c37c80eb2c74f20ab3b3323f76f1b472",
+      "turns": 30,
+      "log_sha256": "75e83a51747488daf34689c643b4beabb58d22c40ee4506f6d0566d28cd95f74",
       "manifest": "traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/manifest.json",
       "summary": "traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/summary.md",
       "commits": [
@@ -166531,6 +166591,81 @@
           "change_id": "lyvmrzwwmpupuvnzwtvqulnqyzovtxro",
           "commit_id": null,
           "summary": "Move the campaigns' services to build/orchestration/campaigns"
+        },
+        {
+          "change_id": "wnolpqkrtokzrrrzvpxvpqurpsplqnvr",
+          "commit_id": null,
+          "summary": "Name who still takes a moved file by its old path"
+        },
+        {
+          "change_id": "vuvlqrnylmmzpkyzmwzonwotppmlkwuq",
+          "commit_id": null,
+          "summary": "Judge a moved file as before in the lists of changed paths"
+        },
+        {
+          "change_id": "tsnmpznzokkwwwpklpwopxyvpxxomstx",
+          "commit_id": null,
+          "summary": "Mark the first five moves of agent execution as done"
+        },
+        {
+          "change_id": "yvyupxylptrlztsuzkytqlvkvnxrpmpt",
+          "commit_id": null,
+          "summary": "Notice moved files that a command takes by a wildcard"
+        },
+        {
+          "change_id": "znzyonnwyworyqlqvulovutvkttvsoxx",
+          "commit_id": null,
+          "summary": "Merge the line with the later moves into the rehearsal's new questions"
+        },
+        {
+          "change_id": "nqunqkntxwwyopukpuxnwytvouyqtzso",
+          "commit_id": null,
+          "summary": "Ask for old paths in every root, and only in shell blocks"
+        },
+        {
+          "change_id": "pknupvzmkvxvywqskoppzwuzszysmkrm",
+          "commit_id": null,
+          "summary": "Mark H2.8 and H2.9 as done and give the contracts a row"
+        },
+        {
+          "change_id": "wtxnkwwxwrkyqxnkrvrnxuprwnymvsry",
+          "commit_id": null,
+          "summary": "Leave text in quotes alone when a file moves"
+        },
+        {
+          "change_id": "ouruqtmpxlymmsqyrsyuvmkrolykootw",
+          "commit_id": null,
+          "summary": "Ask who loads a moved module by its file"
+        },
+        {
+          "change_id": "ukknpsnrywypowpxnxkruuwksnompvlu",
+          "commit_id": null,
+          "summary": "Count a shell function that starts Python as a start"
+        },
+        {
+          "change_id": "pzkrmmmotwmkoqootzystysvovuktpzs",
+          "commit_id": null,
+          "summary": "Accept only the real module as proof of a good load"
+        },
+        {
+          "change_id": "sluuzvrswxnmrswxmkyzxqlxzsmvlkwz",
+          "commit_id": null,
+          "summary": "Merge the line with the seven moves into the questions about old paths"
+        },
+        {
+          "change_id": "sorrmvqzxkwrzkmqrvrppyuypkupvpns",
+          "commit_id": null,
+          "summary": "Mark the check of fixed process waits as done"
+        },
+        {
+          "change_id": "wpsknqyyznqurnqnssywzvqmuymwpwun",
+          "commit_id": null,
+          "summary": "Put the example of a lost guide where no guide is read"
+        },
+        {
+          "change_id": "mqnsxwpolnxuspzzkuokkwklnvnkywkq",
+          "commit_id": null,
+          "summary": "Name both guards of the moved guide on one line"
         }
       ]
     },
