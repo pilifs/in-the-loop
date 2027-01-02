@@ -230,6 +230,15 @@ class Rehearsal(unittest.TestCase):
         self.assertEqual(moves.ask(root, root, moves.NAMES, [(old, new)]), {old: True})
         self.assertEqual(moves.ask(root, root, moves.NAMES, [(new, old)]), {new: True})
 
+    @cost("tool")
+    def test_the_rehearsal_starts_by_its_own_path_and_by_its_old_one(self):
+        from factory.services import rehearse_move
+        for path in {Path(rehearse_move.__file__), ROOT / "factory/services/rehearse_move.py"}:
+            for where, called in ((ROOT, path.relative_to(ROOT)), ("/", path)):
+                with self.subTest(path=path, where=where):
+                    said = subprocess.run([sys.executable, "-B", called, "--help"], cwd=where, capture_output=True, text=True)
+                    self.assertEqual((said.returncode, said.stderr), (0, ""))
+
     # guards: esc-6a28243015ad4b5c9b2d8ef41699a956
     @cost("tool")
     def test_a_whole_folder_of_this_checkout_can_move(self):

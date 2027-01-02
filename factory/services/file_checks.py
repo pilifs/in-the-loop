@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import script_targets
 
-from ..areas import tool
+from factory.areas import tool
 
 
 def execute(plan, since=None):

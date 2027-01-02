@@ -33,15 +33,18 @@ changes, and the copy is deleted at the end.
 """
 from __future__ import annotations
 
+import os
+import sys
+if __name__ == "__main__":    # its own folder comes first on the path, and in build/commands a neighbour is called like Python's own queue
+    sys.path[:] = [folder for folder in sys.path if os.path.realpath(folder) != os.path.dirname(os.path.realpath(__file__))]
+
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import io
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]

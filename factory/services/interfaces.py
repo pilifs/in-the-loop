@@ -3,8 +3,8 @@ import ast
 from pathlib import Path
 import shlex
 
-from .. import run
-from ..base import area_map, layout
+from factory import run
+from factory.base import area_map, layout
 
 __all__ = ["declarations", "describe", "documentation", "exports", "lines", "selections"]
 
@@ -70,7 +70,7 @@ def exports(tree):
 
 def documentation(root, pages):
     """Use only maintained guides. The nearest one with an interface section wins."""
-    from ..older import doc_links
+    from factory.older import doc_links
 
     if not pages:
         return dict(guide=None, documentation=None)
