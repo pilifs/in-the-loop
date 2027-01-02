@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:42:26.695Z",
-  "duration_seconds": 982963,
+  "ended": "2027-01-02T05:52:41.486Z",
+  "duration_seconds": 983578,
   "stats": {
     "turns": 189,
-    "api_calls": 5650,
-    "tool_calls": 8220,
-    "tool_errors": 99,
+    "api_calls": 5671,
+    "tool_calls": 8244,
+    "tool_errors": 100,
     "compactions": 69,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11972,
-      "output_tokens": 11393046,
-      "cache_read_input_tokens": 1930516941,
-      "cache_creation_input_tokens": 36025810
+      "input_tokens": 12016,
+      "output_tokens": 11426873,
+      "cache_read_input_tokens": 1936393429,
+      "cache_creation_input_tokens": 36091543
     }
   },
   "tools": {
-    "Bash": 7915,
-    "SendMessage": 105,
+    "Bash": 7937,
+    "SendMessage": 107,
     "Write": 53,
     "ToolSearch": 42,
     "Read": 35,
@@ -1062,24 +1062,24 @@
     {
       "index": 69,
       "started": "2027-01-02T05:34:49.949Z",
-      "ended": "2027-01-02T05:42:26.695Z",
+      "ended": "2027-01-02T05:52:41.486Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 33716,
-        "cache_read_input_tokens": 4387262,
-        "cache_creation_input_tokens": 231014
+        "input_tokens": 92,
+        "output_tokens": 67543,
+        "cache_read_input_tokens": 10263750,
+        "cache_creation_input_tokens": 296747
       },
-      "peak_context_tokens": 252565
+      "peak_context_tokens": 318298
     }
   ],
   "log": {
-    "sha256": "812c8dc51e98130e9aeeda42d7c3455623dca35ef9a727cad951d50945651864",
-    "bytes": 76417153,
-    "lines": 64456,
+    "sha256": "cd4c007f9bc5c3ec161d8d09e97151dfc34299cf5081003dd629a84bceb47e5f",
+    "bytes": 76624698,
+    "lines": 64645,
     "gzip_bytes": null,
-    "cutId": "13e021f82e263f2c63a7d87997aa8795c2f262df8b865e672facbc4a1cf887b8",
+    "cutId": "cf9367629eeb42017be17d85b672150194b146769ba1aef0ccdc5262df2bd95c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4342,6 +4342,14 @@
       "summary": "Make the decoy test safe with GIT_DIR set from outside",
       "body": "The test made its decoy with the inherited variables. With GIT_DIR already set, that git init rewrote the settings of the repository named there, made no decoy, and the test compared two empty lists and passed. Review found it.\n\nThe decoy is now made without these variables, and its configuration has to exist before anything is compared. Tried by hand with GIT_DIR, GIT_WORK_TREE and GIT_COMMON_DIR on a made-up repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "812c8dc51e98130e9aeeda42d7c3455623dca35ef9a727cad951d50945651864"
+    },
+    {
+      "change_id": "qnsulmymlpurzvmzvvotzmtlpyktkumu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start every test without the variables that lead Git elsewhere",
+      "body": "Git sets GIT_DIR and its like for a hook or an alias. The test runner passed them on, so a test that started Git in its own folder worked in the repository that had started the run. The runner now forgets these names before it chooses or starts anything. That covers test files one by one and in parallel, Rust, measured files, the replays and the runner's own questions to Git.\n\nGit's settings and the author still reach a test. Two tests show it with a made-up repository, and both fail without the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cd4c007f9bc5c3ec161d8d09e97151dfc34299cf5081003dd629a84bceb47e5f"
     }
   ],
   "logs": {
@@ -7060,6 +7068,15 @@
       "lines": 64456,
       "gzip_bytes": null,
       "cutId": "13e021f82e263f2c63a7d87997aa8795c2f262df8b865e672facbc4a1cf887b8",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cd4c007f9bc5c3ec161d8d09e97151dfc34299cf5081003dd629a84bceb47e5f": {
+      "url": null,
+      "bytes": 76624698,
+      "lines": 64645,
+      "gzip_bytes": null,
+      "cutId": "cf9367629eeb42017be17d85b672150194b146769ba1aef0ccdc5262df2bd95c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

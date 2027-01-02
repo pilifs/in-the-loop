@@ -802,6 +802,19 @@ def _measured_env():
     return {**{k: v for k, v in os.environ.items() if not _observer_key(k)}, **off_live_clients(os.environ)}
 
 
+# What `git rev-parse --local-env-vars` names, without the settings (GIT_CONFIG_*) and how objects are replaced.
+ELSEWHERE = ("GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+             "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE")
+
+
+def stay_here():
+    """Forget which repository this process was started for. Git sets these names for a hook or an alias, and then every
+    Git and jj below works there instead of in its own folder. `tests_own` can't do it: it takes no name out, and Git
+    reads an empty one as a path. A test can still set its own."""
+    for name in ELSEWHERE:
+        os.environ.pop(name, None)
+
+
 def tests_own(folder, environ=os.environ):
     """The part of a test's environment that keeps it off what is this machine's and not the tests': FOLDER holds
     what the tools would otherwise keep for the user.
@@ -1830,6 +1843,7 @@ def run_tier(
     retries a file's failed cases, and only those, after other Python files finish and checks that each executed and passed.
     The attempt journal keeps both results.
     """
+    stay_here()
     if no_slow_exceptions and not quick_only:
         print("--no-slow-exceptions requires --quick-only", file=sys.stderr)
         return 2
@@ -2233,6 +2247,7 @@ def join_kill_order(adj=TEST_OOM_SCORE_ADJ, path=Path("/proc/self/oom_score_adj"
 
 
 def main(argv=None):
+    stay_here()
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["watch"]:
         rest = argv[1:]

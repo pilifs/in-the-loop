@@ -1,0 +1,56 @@
+{
+  "id": "esc-5ce7032f96734fb294087d127c5a13be",
+  "date": "2027-01-02",
+  "head": "899e4492c12611ee86d4a960e44fe90d7d1e9dd6",
+  "firstFailure": "899e4492c12611ee86d4a960e44fe90d7d1e9dd6",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Test runner",
+  "paths": [
+    "build/checks/test_costs.py"
+  ],
+  "evidence": "build/checks/test_test_costs.py",
+  "symptom": "With GIT_DIR set, tests that start Git in their own folder worked in the repository that GIT_DIR names.",
+  "expected": "The runner gives its tests no variable that leads Git to another repository.",
+  "invariant": "What a test starts works in the folder that it is given, whoever started the run.",
+  "cause": "The runner lays its settings over the inherited environment, and such a layer can't take a name out.",
+  "miss": "missing scenario",
+  "whyMissed": "Every run so far started without GIT_DIR. A decoy trial of another test showed it.",
+  "lesson": "Ask of each inherited variable whether a test may follow it, and take out those that lead elsewhere.",
+  "gap": "A test started without the runner still inherits them.",
+  "next": "Start tests through the runner.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "build/checks/test_test_costs.py",
+    "failure": "The made-up repository's configuration gets the setting that the inner test writes.",
+    "fixed": "The setting is in the test's own repository, and the made-up one is byte for byte as before."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_test_costs.py::RunningATier.test_every_start_forgets_the_repository_that_started_it",
+      "strategy": "deterministic test",
+      "claim": "A run and the command line drop the names that lead Git elsewhere, and keep its settings and author.",
+      "control": "Without the repair the names are still there.",
+      "reason": "It is quick, so it runs with every change. The other guard shows what Git makes of it.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/test_test_costs.py"
+      }
+    },
+    {
+      "selector": "build/checks/test_test_costs.py::RunningATier.test_git_in_a_test_stays_out_of_the_repository_that_started_the_run",
+      "strategy": "deterministic test",
+      "claim": "Tests of a parallel run and of a measured file leave the repository of GIT_DIR alone, and still get Git's settings and author.",
+      "control": "Without the repair the inner tests work in the made-up repository.",
+      "reason": "It uses the real Git, because Git decides what the variables mean.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/test_test_costs.py"
+      }
+    }
+  ]
+}

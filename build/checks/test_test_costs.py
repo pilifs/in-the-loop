@@ -374,6 +374,50 @@ class RunningATier(unittest.TestCase):
         with self.assertRaises(ValueError):
             tc.tier_runs("tool", self.DOC, self.root)
 
+    # guards: esc-5ce7032f96734fb294087d127c5a13be
+    def test_every_start_forgets_the_repository_that_started_it(self):
+        kept = {"GIT_AUTHOR_NAME": "Made Up", "GIT_CONFIG_COUNT": "0", "GIT_CONFIG_PARAMETERS": "", "GIT_CONFIG_GLOBAL": "/made/up"}
+        # Both calls stop at their arguments. By then the names have to be gone.
+        for start in (lambda: tc.run_tier("default", no_slow_exceptions=True), lambda: tc.main(["no-such-command"])):
+            with mock.patch.dict(os.environ, {**dict.fromkeys(tc.ELSEWHERE, "/made/up"), **kept}), \
+                 contextlib.redirect_stderr(io.StringIO()), contextlib.suppress(SystemExit):
+                try:
+                    start()
+                finally:
+                    self.assertEqual([name for name in tc.ELSEWHERE if name in os.environ], [])
+                    self.assertEqual({name: os.environ.get(name) for name in kept}, kept)
+
+    # guards: esc-5ce7032f96734fb294087d127c5a13be
+    @cost("tool")
+    def test_git_in_a_test_stays_out_of_the_repository_that_started_the_run(self):
+        clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        decoy = self.root / "decoy"
+        subprocess.run(["git", "init", "-q", str(decoy)], env=clean, check=True)
+        before = {path: path.read_bytes() for path in decoy.rglob("*") if path.is_file()}
+        self.assertIn(decoy / ".git/config", before)
+        # Settings and the author are no way to another repository, so they still reach a test.
+        env = {**clean, "GIT_DIR": str(decoy / ".git"), "GIT_COMMON_DIR": str(decoy / ".git"), "GIT_INDEX_FILE": str(decoy / ".git/index"),
+               "GIT_AUTHOR_NAME": "Made Up", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "made.up", "GIT_CONFIG_VALUE_0": "kept"}
+        rows = self.DOC["python"]
+        for row in rows:
+            own = self.root / (row["name"] + "-own")
+            (self.root / row["file"]).write_text(
+                "import os, subprocess, unittest\nclass {}(unittest.TestCase):\n    def {}(self):\n".format(*row["name"].split("."))
+                + f"        git = lambda *a: subprocess.run(['git', *a], cwd={str(own)!r}, check=True, capture_output=True, text=True).stdout.strip()\n"
+                f"        os.makedirs({str(own)!r}, exist_ok=True)\n        git('init', '-q')\n        git('config', 'a.test', 'wrote')\n"
+                "        self.assertEqual((git('config', 'made.up'), os.environ['GIT_AUTHOR_NAME']), ('kept', 'Made Up'))\n"
+                f"        self.assertEqual(git('rev-parse', '--absolute-git-dir'), {str(own.resolve() / '.git')!r})\n")
+        inventory = self.root / "costs.json"
+        inventory.write_text(json.dumps({"python": rows}))
+        whole = ("import pathlib, sys; from build.checks import test_costs as tc; sys.exit(tc.run_tier("
+                 f"'default', {str(inventory)!r}, pathlib.Path({str(self.root)!r}), only='python', retry=False, python_jobs=2))")
+        for name, argv in {"a run": ["-c", whole], "one file, measured": [
+                "build/checks/test_costs.py", "python", str(self.root / rows[0]["file"]), "--out", str(self.root / "out.jsonl")]}.items():
+            with self.subTest(name):
+                out = subprocess.run([sys.executable, *argv], cwd=tc.ROOT, env=env, capture_output=True, text=True)
+                self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+                self.assertEqual({path: path.read_bytes() for path in decoy.rglob("*") if path.is_file()}, before)
+
     @cost("tool")
     def test_running_a_tier_reports_each_python_file_and_fails_if_one_does(self):
         cases = "import os, unittest\nclass {c}(unittest.TestCase):\n    def test_{t}(self):\n        {body}\n"

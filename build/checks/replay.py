@@ -754,6 +754,7 @@ def tests_that_notice(files, missed, jobs=12, unchanged=None):
     take, for calls that belong together: each file then runs there once."""
     _root_on_path()
     from build.checks import test_costs
+    test_costs.stay_here()
     files, unchanged = list(dict.fromkeys(files)), {} if unchanged is None else unchanged
 
     def trial(test, change=None, source=None, limit=300):
