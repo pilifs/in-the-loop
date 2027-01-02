@@ -119,10 +119,11 @@ class Decisions(unittest.TestCase):
         self.assertEqual(result["gaps"][0]["line"], 3)
 
     # guards: esc-31d968b15969455981ca6b044c1968fe
+    # guards: esc-f7650faa9b2345108160e1495626987d
     def test_a_guide_that_moved_is_still_read_for_mentions(self):
         read = ("README.md", "factory/clients/README.md", "build/orchestration/clients/README.md", "factory/base/README.md", "build/libs/README.md",
-                "core/engine/guide.md", ".claude/skills/pairs/pair.md", "llm-dlc/tools/feature-loop.sh")
-        records = ("verification/experiments/one/README.md", "llm-dlc/loops/one-results.md", "llm-dlc/README.md", "core/engine/guide.txt")
+                "core/engine/guide.md", "build/checks/README.md", "build/anywhere/deep/README.md", ".claude/skills/pairs/pair.md", "llm-dlc/tools/feature-loop.sh")
+        records = ("verification/experiments/one/README.md", "nowhere/deep/README.md", "llm-dlc/loops/one-results.md", "llm-dlc/README.md", "core/engine/guide.txt")
         result = d.inventory(d.snapshot("example", tree() | {path: "see " + TARGET for path in read + records}), TARGET)
         self.assertEqual({row["caller"] for row in result["callers"] if row["kind"] == "mention"}, set(read))
 

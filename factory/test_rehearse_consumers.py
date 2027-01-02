@@ -55,9 +55,9 @@ class Left(unittest.TestCase):
             return said["say"]
 
         self.assertEqual(judged({OLD + "launcher.py": NEW + "launcher.py", "factory/clients/README.md": "build/orchestration/clients/README.md"}), [])
-        self.assertEqual(judged({"factory/clients/README.md": "build/nowhere/deep/README.md", "llm-dlc/tools/metrics.py": "build/nowhere/metrics.py",
+        self.assertEqual(judged({"factory/clients/README.md": "nowhere/deep/README.md", "llm-dlc/tools/metrics.py": "build/nowhere/metrics.py",
                                  "factory/test_borders.py": "build/nowhere/test_borders.py", "a/b/c.txt": "a/b/c.py"}),
-                         ["a/b/c.py: the landing's cost estimate has it only now", "build/nowhere/deep/README.md: the guides searched for callers no longer has it",
+                         ["a/b/c.py: the landing's cost estimate has it only now", "nowhere/deep/README.md: the guides searched for callers no longer has it",
                           "build/nowhere/test_borders.py: the tests run for every change no longer has it", "build/nowhere/metrics.py: the landing's session figures no longer has it"])
 
     # guards: esc-65d3ce3cf46246acb50d3dbf8950615e
