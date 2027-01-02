@@ -21,6 +21,9 @@ PLANNED = {
     "engine": "core/engine",
     "examples": f"{JAVA}/examples",
     "factory/base": "build/libs",
+    **{f"llm-dlc/tools/{name}.py": f"build/observability/recording/{name}.py" for name in (
+        "claude_events", "client_events", "discovery_events", "evidence_follow", "evidence_tags", "intake_events", "loop_events",
+        "native_events", "native_session", "observation_roster", "plan_attempts", "queue_events", "run_events", "writer_details")},
     **{f"llm-dlc/tools/{name}.py": f"build/publication/archive/{name}.py" for name in (
         "agy_transcript", "artifacts", "capture_index", "capture_store", "codex_rollout", "metrics",
         "opencode_transcript", "pi_transcript", "served_logs", "session_table", "trace_cut", "trace_publication",
