@@ -16,9 +16,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
-import test_costs as tc
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as tc  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -334,9 +336,9 @@ class RunningATier(unittest.TestCase):
             f"        json.dump({{k: os.environ.get(k) for k in ('ITL_UNDER_TEST', 'XDG_STATE_HOME', 'CODEX_HOME', 'PATH')}}, open({str(seen)!r}, 'w'))\n")
         inventory = self.root / "costs.json"
         inventory.write_text(json.dumps({"python": [r for r in self.DOC["python"] if r["file"] == "tools/test_y.py"]}))
-        out = subprocess.run([sys.executable, "-c", "import sys, test_costs as tc; sys.exit(tc.run_tier("
+        out = subprocess.run([sys.executable, "-c", "import sys; from build.checks import test_costs as tc; sys.exit(tc.run_tier("
                               f"'default', {str(inventory)!r}, __import__('pathlib').Path({str(self.root)!r}), only='python', retry=False))"],
-                             cwd=HERE, capture_output=True, text=True)
+                             cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         env = json.loads(seen.read_text())
         own = os.path.dirname(env["XDG_STATE_HOME"])
@@ -354,7 +356,7 @@ class RunningATier(unittest.TestCase):
         self.assertEqual(runs[1][2]["TEST_COST"], "proof")
 
     def test_the_timing_tier_runs_only_timing_tests_and_is_excluded_from_default_and_proof(self):
-        import cost_tier
+        from build.checks import cost_tier
         for value in (None, "", "unit", "tool", "proof"):
             self.assertFalse(cost_tier.included("timing", value), value)
         self.assertTrue(cost_tier.included("timing", "timing"))
@@ -382,9 +384,9 @@ class RunningATier(unittest.TestCase):
         (self.root / "tools/test_y.py").write_text(cases.format(c="Y", t="tool", body="self.fail('made up')"))
         inventory = self.root / "costs.json"
         inventory.write_text(json.dumps(self.DOC))
-        out = subprocess.run([sys.executable, "-c", "import sys, test_costs as tc; sys.exit(tc.run_tier("
+        out = subprocess.run([sys.executable, "-c", "import sys; from build.checks import test_costs as tc; sys.exit(tc.run_tier("
                               f"'unit', {str(inventory)!r}, __import__('pathlib').Path({str(self.root)!r}), "
-                              "'python'))"], cwd=HERE, capture_output=True, text=True)
+                              "'python'))"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         lines = [line for line in out.stdout.splitlines() if not line.startswith("ITL test ")]
         self.assertTrue(lines[0].startswith("ok   tools/targets/test_x.py: Ran 1 test in"), lines)
@@ -406,8 +408,8 @@ class RunningATier(unittest.TestCase):
         only = dict(flags).get("only", "None")
         call = (f"'unit', {str(inventory)!r}, __import__('pathlib').Path({str(self.root)!r}), {only}"
                 + "".join(f", {f}={v}" for f, v in flags if f != "only"))
-        return subprocess.run([sys.executable, "-c", f"import sys, test_costs as tc; sys.exit(tc.run_tier({call}))"],
-                              cwd=HERE, capture_output=True, text=True, env=env)
+        return subprocess.run([sys.executable, "-c", f"import sys; from build.checks import test_costs as tc; sys.exit(tc.run_tier({call}))"],
+                              cwd=ROOT, capture_output=True, text=True, env=env)
 
     @cost("tool")
     def test_cargo_runs_beside_the_python_files_and_what_passes_on_a_second_run_is_flaky(self):

@@ -9,10 +9,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import guard_links as links
-import replay
-import run_evidence
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import guard_links as links, replay, run_evidence  # noqa: E402
 
 
 class Links(unittest.TestCase):
@@ -126,7 +126,7 @@ class Links(unittest.TestCase):
                                          digest=self.guard["digest"], status=status)])
 
     def test_no_selection_still_checks_links_and_only_link_or_replay_edits_need_the_saved_pass(self):
-        import test_costs as tc
+        from build.checks import test_costs as tc
         doc = self.root / "inventory.json"
         doc.write_text('{"python":[],"rust":[]}')
         with (patch.object(tc, "ROOT", self.root), patch.object(tc, "selected_runs", return_value=[]),
@@ -142,7 +142,7 @@ class Links(unittest.TestCase):
 
     def test_dry_run_checks_removed_links_against_both_merge_parents_before_selection(self):
         import git_objects
-        import test_costs as tc
+        from build.checks import test_costs as tc
         parents = ["a" * 40, "b" * 40]
         file = links.escapes.FOLDER + "/" + self.key + ".json"
         previous = {(parents[0], file): None, (parents[1], file): json.dumps(self.row).encode()}

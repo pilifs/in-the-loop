@@ -14,11 +14,10 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "lib/tools"), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"), str(Path(__file__).resolve().parents[2])]
-import experiment
-import replay
-import run_evidence
-from cost_tier import cost  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "llm-dlc/tools")) if p not in sys.path[:2]]
+from build.checks import experiment, replay, run_evidence  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 from factory.services import python_limit_start  # noqa: E402
 
 SHOP = '''
@@ -76,7 +75,7 @@ class Replays(unittest.TestCase):
         objects = mock.Mock()
         objects.git.return_value.stdout = b"100644 blob one\ta.json\0" b"100644 blob two\tb.json\0"
         with mock.patch.dict(sys.modules, git_objects=objects):
-            import replay_inputs
+            from build.checks import replay_inputs
             tree = replay_inputs.Tree(self.folder, "project")
         objects.git.return_value.stdout = b"100644 blob other\ta.json\0"
         records = [("one", None, b"1"), ("two", None, b"2"), ("one", None, b"1")]

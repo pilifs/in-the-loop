@@ -3,13 +3,17 @@
 for the Rust and the Python tests, and on made-up sources. In process, at the unit tier. Run:
 python3 lib/tools/test_costs.py run build/checks/test_tier_lint.py"""
 import json
+import sys
 import tempfile
 import textwrap
 import unittest
 from pathlib import Path
 
-import cost_inventory as ci
-import test_costs as tc
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as tc  # noqa: E402
+from build.checks import cost_inventory as ci  # noqa: E402
 
 
 class ThisRepository(unittest.TestCase):

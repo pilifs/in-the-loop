@@ -5,14 +5,16 @@ import io
 import json
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-import cost_observations
-import cost_view as view
-import cost_view_tree
-import test_costs as costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as costs  # noqa: E402
+from build.checks import cost_observations, cost_view as view, cost_view_tree  # noqa: E402
 
 
 class Shadow(unittest.TestCase):

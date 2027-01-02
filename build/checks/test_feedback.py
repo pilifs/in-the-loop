@@ -9,17 +9,15 @@ import tempfile
 import unittest
 from unittest import mock
 
-import cost_observations
-import default_run
-import run_evidence
-import rust_test_run
-import test_costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs  # noqa: E402
+from build.checks import cost_observations, default_run, run_evidence, rust_test_run  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
-import evidence
-
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+sys.path.insert(0, str(ROOT / "jobs"))
+import evidence  # noqa: E402
 
 
 class Feedback(unittest.TestCase):
@@ -38,9 +36,9 @@ class Feedback(unittest.TestCase):
         timings = self.root / "cache/in-the-loop/python-case-seconds.json"
         timings.parent.mkdir(parents=True, exist_ok=True)
         timings.write_text(json.dumps({"test_sample.py": {"Cases.test_once": [0.1]}}))
-        env = {**os.environ, "XDG_CACHE_HOME": str(self.root / "cache"), **(extra or {}), "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "lib/tools")}
+        env = {**os.environ, "XDG_CACHE_HOME": str(self.root / "cache"), **(extra or {}), "PYTHONPATH": str(ROOT)}
         main = (
-            "import json,sys; from pathlib import Path; import test_costs as tc;"
+            "import json,sys; from pathlib import Path; from build.checks import test_costs as tc;"
             "sys.exit(tc.run_tier('default',Path('inventory.json'),Path.cwd(),**json.loads(sys.argv[1])))"
         )
         return subprocess.run(

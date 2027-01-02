@@ -6,14 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import claim_strategy as strategies
-import guard_evidence
-import guard_links
-from factory import run as cli
-from factory.commands import tests
-
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import claim_strategy as strategies, guard_evidence, guard_links  # noqa: E402
+from factory import run as cli  # noqa: E402
+from factory.commands import tests  # noqa: E402
 
 
 class Claims(unittest.TestCase):

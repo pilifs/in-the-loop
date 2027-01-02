@@ -11,15 +11,19 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import claim_strategy  # noqa: E402
-from cost_tier import cost  # noqa: E402
-import guard_evidence  # noqa: E402
-import guard_links  # noqa: E402
-import quick_tests  # noqa: E402
-import run_evidence  # noqa: E402
-import test_costs  # noqa: E402
-from build.checks import fixture_selection  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import (  # noqa: E402
+    claim_strategy,
+    fixture_selection,
+    guard_evidence,
+    guard_links,
+    quick_tests,
+    run_evidence,
+    test_costs,
+)
+from build.checks.cost_tier import cost  # noqa: E402
 from build.commands import tests  # noqa: E402
 
 FILE = "test_read.py"
@@ -249,14 +253,14 @@ class Fixtures(unittest.TestCase):
         # Keep the inner runner, its clock samples and all attempts in this disposable repository.
         program = """from pathlib import Path
 from unittest.mock import patch
-import default_run, test_costs
+from build.checks import default_run, test_costs
 root = Path.cwd()
 with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
     raise SystemExit(test_costs.run_tier('default', root/'lib/tests/costs.json', root,
                                         python_jobs=2, focus=('read/dates', None, MODE)))
 """
         root = Path(__file__).resolve().parents[2]
-        env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root / "lib/tools"), str(root)]))
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root), str(root / "lib/tools")]))
         # The synthetic runner's retry policy must not depend on who launched this file.
         for mark, _ in test_costs.person.MARKS:
             env.pop(mark, None)

@@ -1,4 +1,6 @@
 """The checks find what was recorded under an earlier place, and the names that they leave behind when they move."""
+import ast
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -9,16 +11,31 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "lib/tools"), str(Path(__file__).resolve().parents[2])]
-from cost_tier import cost
-import cost_observations
-from factory.base import layout
-from factory.services import rehearse_checks
-import quick_tests
-import run_evidence
-import test_costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import cost_observations, quick_tests, run_evidence, test_costs  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
+from factory.base import layout  # noqa: E402
+from factory.services import rehearse_checks  # noqa: E402
 
 OLD, NEW = "lib/tools/test_a.py", "build/checks/test_a.py"
+
+
+def duplicate_modules(modules, folder):
+    """Map resolved files under FOLDER to module names when two distinct module objects loaded the same file."""
+    by_file = {}
+    for name, module in list(modules.items()):
+        if name in ("__main__", "__mp_main__"):
+            continue
+        origin = getattr(module, "__file__", None)
+        if not origin:
+            continue
+        resolved = Path(origin).resolve()
+        if resolved.is_relative_to(folder):
+            by_file.setdefault(resolved, []).append((name, id(module)))
+    return {path.name: sorted({name for name, _ in items})
+            for path, items in by_file.items() if len({mid for _, mid in items}) > 1}
 
 
 def put(root, name, text=""):
@@ -197,6 +214,39 @@ class Started(unittest.TestCase):
             asked = (f"import sys; sys.path.insert(0, {str(root / 'lib/tools')!r})\nimport first\nfrom build.checks import first as new\n"
                      "print(first is new, first.second is sys.modules['second'])")
             self.assertEqual(python("-c", asked), (0, "True True\n", ""))
+
+    def test_check_tests_use_full_names_and_load_no_second_copy(self):
+        root = Path(__file__).resolve().parents[2]
+        checks = root / "build/checks"
+        modules = {path.stem for path in checks.glob("*.py") if path.stem != "__init__"}
+        self.assertEqual(duplicate_modules(sys.modules, checks), {})
+        spec = importlib.util.spec_from_file_location("cost_tier", checks / "cost_tier.py")
+        second = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(second)
+        self.assertEqual(duplicate_modules({**sys.modules, "cost_tier": sys.modules["build.checks.cost_tier"]}, checks), {})
+        self.assertEqual(duplicate_modules({**sys.modules, "cost_tier": second}, checks),
+                         {"cost_tier.py": ["build.checks.cost_tier", "cost_tier"]})
+
+        bare, patches, no_root = [], [], []
+        for path in sorted(checks.glob("test_*.py")):
+            if path.stem in ("test_costs", "tests_leave_nothing"):
+                continue
+            source = path.read_text()
+            if "parents[2]" not in source:
+                no_root.append(path.name)
+            tree = ast.parse(source, filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    bare.extend((path.name, node.lineno, alias.name)
+                                for alias in node.names if alias.name in modules)
+                elif isinstance(node, ast.ImportFrom) and node.module in modules:
+                    bare.append((path.name, node.lineno, node.module))
+                elif isinstance(node, ast.Call):
+                    callee = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+                    if callee == "patch" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                        if node.args[0].value.split(".", 1)[0] in modules:
+                            patches.append((path.name, node.lineno, node.args[0].value))
+        self.assertEqual((bare, patches, no_root), ([], [], []))
 
 
 if __name__ == "__main__":

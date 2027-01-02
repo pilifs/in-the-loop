@@ -5,15 +5,16 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-import cost_events
-import cost_inventory as ci
-import cost_observations as observations
-import cost_view
-import test_costs as costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as costs  # noqa: E402
+from build.checks import cost_events, cost_inventory as ci, cost_observations as observations, cost_view  # noqa: E402
 
 
 BASE = "import unittest\nclass Base(unittest.TestCase):\n    def test_old(self): pass\n"

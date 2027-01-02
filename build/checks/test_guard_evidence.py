@@ -10,12 +10,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import guard_evidence as evidence
-import replay
-import rust_test_run
-from factory import run as cli
-from factory.commands import tests
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "lib/tools")) if p not in sys.path[:2]]
+from build.checks import guard_evidence as evidence, replay, rust_test_run  # noqa: E402
+from factory import run as cli  # noqa: E402
+from factory.commands import tests  # noqa: E402
 
 
 class Guards(unittest.TestCase):
@@ -652,7 +651,7 @@ class Guards(unittest.TestCase):
                     self.assertEqual([status for _, status in plan], [status])
 
     def test_the_quick_run_names_the_guards_it_left_out_and_never_fails_for_it(self):
-        import test_costs as tc
+        from build.checks import test_costs as tc
         self.enterContext(patch.multiple(tc, ROOT=self.root, changed_selection=lambda *_: (None, {self.path: "it changed"})))
         times = {self.path: dict.fromkeys((self.name, "Example.other"), [3.0] * 3)}
         self.enterContext(patch.object(tc.quick_tests, "times", return_value=times))
