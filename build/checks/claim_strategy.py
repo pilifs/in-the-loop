@@ -104,6 +104,7 @@ def catalog(root, records, inventory=None, *, parsed=None):
     declarations = list(_declarations(root))
     if declarations and inventory is None:
         inventory = json.loads((root / "lib/tests/costs.json").read_bytes())
+    inventory = guard_links.ByName(inventory)
     sources, cases, resolved, groups, rules = {}, {}, {}, {}, {}
 
     def resolve(selector):

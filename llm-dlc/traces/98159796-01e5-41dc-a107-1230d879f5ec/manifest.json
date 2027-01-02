@@ -12,8 +12,8 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T02:24:10.854Z",
-  "duration_seconds": 971067,
+  "ended": "2027-01-02T02:24:50.693Z",
+  "duration_seconds": 971107,
   "stats": {
     "turns": 181,
     "api_calls": 5356,
@@ -1020,7 +1020,7 @@
     {
       "index": 66,
       "started": "2027-01-02T00:34:43.984Z",
-      "ended": "2027-01-02T02:24:10.854Z",
+      "ended": "2027-01-02T02:24:50.693Z",
       "turns": 5,
       "api_calls": 126,
       "usage": {
@@ -1033,11 +1033,11 @@
     }
   ],
   "log": {
-    "sha256": "94f6678e1fed18fee2ad79f7087eb7d52066274f5011bca7de760f63c0aef1b9",
-    "bytes": 73152009,
-    "lines": 61429,
+    "sha256": "f15716a62ff75ca9a0385143c7300758080bd406d0d38e26eab1cc2afcd21fc0",
+    "bytes": 73152075,
+    "lines": 61430,
     "gzip_bytes": null,
-    "cutId": "262df86e67c319803b901043e99e00a014f39fc2c800eee8264b036f24426ab3",
+    "cutId": "d18379f4ab8276246c97a01aa310d69a14819750632e0dc33704cabbef3015a6",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4140,6 +4140,14 @@
       "summary": "Parse each test file once per guard check",
       "body": "The links between guards and records and the test strategies read the same test files one after the other. Each parsed them for itself. They now share what a file said, within one check.\n\nAn answer counts again only while the file, and each place where one of its base classes was looked for, read exactly as before. A file that changes in the middle of a reading leaves no answer behind. Review found that in the first version and it is recorded. Nothing is kept for the next check. No syntax trees are kept, because together they need more memory than the landing preview has.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "94f6678e1fed18fee2ad79f7087eb7d52066274f5011bca7de760f63c0aef1b9"
+    },
+    {
+      "change_id": "wxplxpnollvpzwqqkkyzokqmoruplppp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find a guard's test by name instead of walking the list",
+      "body": "For each guard the check walked the whole test inventory, now about 7,900 rows, and for each strategy again. One walk now sorts the rows by name for the rest of the check.\n\nIf a row isn't sound, each guard walks the list as before, so the errors stay the same word for word. New tests pin them, and the code before gives the same ones.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f15716a62ff75ca9a0385143c7300758080bd406d0d38e26eab1cc2afcd21fc0"
     }
   ],
   "logs": {
@@ -6678,6 +6686,15 @@
       "lines": 61429,
       "gzip_bytes": null,
       "cutId": "262df86e67c319803b901043e99e00a014f39fc2c800eee8264b036f24426ab3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f15716a62ff75ca9a0385143c7300758080bd406d0d38e26eab1cc2afcd21fc0": {
+      "url": null,
+      "bytes": 73152075,
+      "lines": 61430,
+      "gzip_bytes": null,
+      "cutId": "d18379f4ab8276246c97a01aa310d69a14819750632e0dc33704cabbef3015a6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

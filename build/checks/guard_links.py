@@ -96,10 +96,32 @@ def _saved(root, selector, guard, cache):
                 identity=f"replay:{component}:{key}", file=selector)
 
 
+class ByName:
+    """An inventory whose rows one run finds by name, without walking the whole list for each guard. A language is read when a guard first
+    asks for it. If a row in it isn't sound, each guard walks the whole list, and the first fault on its way is its error."""
+    def __init__(self, inventory):
+        self._inventory, self._names = inventory, {}
+
+    def __getitem__(self, language):
+        return self._inventory[language]
+
+    def named(self, language, name):
+        if language not in self._names:
+            rows, names = self._inventory[language], defaultdict(list)
+            try:
+                for row in rows:
+                    if isinstance(known := row["name"], str):    # a selector is text, so nothing else can be meant
+                        names[known].append(row)
+            except (LookupError, TypeError):
+                return rows
+            self._names[language] = names
+        return self._names[language].get(name, ())
+
+
 def _inventory(root):
     import test_costs
 
-    return json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+    return ByName(json.loads((root / test_costs.INVENTORY_PATH).read_bytes()))
 
 
 class WorkingInventory:
@@ -126,7 +148,8 @@ def _registered(root, selector, inventory, sources, parsed=None):
     target, _, name = selector.partition("::")
     lang = "python" if target.endswith(".py") else "rust"
     # A record keeps the path that a test had. The answer names the place where the test is now.
-    matches = [(r, at) for r in inventory[lang] if r["name"] == name and
+    rows = inventory.named(lang, name) if isinstance(inventory, ByName) else inventory[lang]
+    matches = [(r, at) for r in rows if r["name"] == name and
                (at := r["file"] if lang == "python" else test_costs._rust_target(r["file"], root)) in recorded_places(target)]
     if len(matches) != 1:
         raise ValueError("missing or ambiguous inventory test")
@@ -172,6 +195,8 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None, 
     wanted = defaultdict(Counter)
     recorded = {}  # the selector a record uses for a test, by the record and the test's own selector
     broken = set()
+    if inventory is not None:
+        inventory = ByName(inventory)
     for row in rows:
         seen = set()
         if scope is not None and row["id"] not in scope:
