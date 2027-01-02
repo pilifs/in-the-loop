@@ -3,10 +3,10 @@
 [Source discovery](itl_session_sources.py) rehearses [S1.3](../../../session-restructure.md#parallel-handoff)
 on the [invented producer layout](../../../build/publication/sessions/session_sources.py).
 Run the [tests](test_session_sources.py) through the quick test procedure. The trial uses no client,
-commit history, installed settings, home lookup or live comparison. There is no CLI or export change.
+commit history, installed settings, home lookup or live comparison. The [offline package](sessions.md#use-the-exported-names) exports the same trial.
 
 ```python
-from itl_session_sources import discover
+from itl_sessions import discover
 
 scope = dict(repository="example", worktrees=[project / "checkout", project / "other"],
              policy="trial-v1", retention_days={"claude": 30, "codex": None},
