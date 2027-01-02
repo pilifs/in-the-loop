@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T04:46:43.584Z",
-  "duration_seconds": 45145,
+  "ended": "2027-01-02T04:49:34.841Z",
+  "duration_seconds": 45316,
   "stats": {
     "turns": 30,
-    "api_calls": 933,
-    "tool_calls": 1151,
+    "api_calls": 936,
+    "tool_calls": 1155,
     "tool_errors": 20,
     "compactions": 7,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 2116,
-      "output_tokens": 1283764,
-      "cache_read_input_tokens": 319628364,
-      "cache_creation_input_tokens": 4163379
+      "input_tokens": 2122,
+      "output_tokens": 1287950,
+      "cache_read_input_tokens": 320793791,
+      "cache_creation_input_tokens": 4169177
     }
   },
   "tools": {
-    "Bash": 1064,
+    "Bash": 1068,
     "SendMessage": 66,
     "ToolSearch": 10,
     "TaskStop": 7,
@@ -143,24 +143,24 @@
     {
       "index": 7,
       "started": "2027-01-02T04:10:44.998Z",
-      "ended": "2027-01-02T04:46:43.584Z",
+      "ended": "2027-01-02T04:49:34.841Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 84060,
-        "cache_read_input_tokens": 14873204,
-        "cache_creation_input_tokens": 364454
+        "input_tokens": 126,
+        "output_tokens": 88246,
+        "cache_read_input_tokens": 16038631,
+        "cache_creation_input_tokens": 370252
       },
-      "peak_context_tokens": 386005
+      "peak_context_tokens": 391803
     }
   ],
   "log": {
-    "sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7",
-    "bytes": 10680101,
-    "lines": 9635,
+    "sha256": "c86784cc49cdc2c574a0dce5f588fc739e267e87ca7b270fa2fd5d37498b48d0",
+    "bytes": 10705046,
+    "lines": 9660,
     "gzip_bytes": null,
-    "cutId": "78dade357167c8a7702ed56e0d2a47f29cd2c4e5654271f130566e9721fe6b35",
+    "cutId": "8cc9ef3d31b773f9d697d80047d591531fc8e80ce9be08383df95598311dce6d",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -725,6 +725,14 @@
       "summary": "List tests that name a moving module as text",
       "body": "The watcher's run refused a move because one test looked up a moved module by its old dotted name. No import leads such a name to the new place, and the quick rule can't start that test file.\n\nThe rehearsal of a move now lists each test that has the path or the dotted name of a moved module as text, with the lines. Some tests try an old path on purpose, so this stops nothing, and a person looks at each. On the version that was refused it names that line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7"
+    },
+    {
+      "change_id": "qrpqkwolroxmyvtqsvmzlrzxzoxyrxnx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark the last files beside agent execution as moved in the plan",
+      "body": "H2.10 is on the line, so its row says what went where and names the five moving commits. The rows of H2.18, H2.21 and H2.22 already say that they are done. The sentence on rehearsals now names the only moves of H2 that still need one, the last two steps of H2.24.\n\nChecked against the line: every row of the table of moves that belongs to H2 has its files in place, apart from those of H2.24.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c86784cc49cdc2c574a0dce5f588fc739e267e87ca7b270fa2fd5d37498b48d0"
     }
   ],
   "logs": {
@@ -1238,6 +1246,15 @@
       "lines": 9635,
       "gzip_bytes": null,
       "cutId": "78dade357167c8a7702ed56e0d2a47f29cd2c4e5654271f130566e9721fe6b35",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "c86784cc49cdc2c574a0dce5f588fc739e267e87ca7b270fa2fd5d37498b48d0": {
+      "url": null,
+      "bytes": 10705046,
+      "lines": 9660,
+      "gzip_bytes": null,
+      "cutId": "8cc9ef3d31b773f9d697d80047d591531fc8e80ce9be08383df95598311dce6d",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
