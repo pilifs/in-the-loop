@@ -1,8 +1,8 @@
 # Compare both script inventory files in isolation
 
-The [exercise](script_dark_example.py) creates disposable repositories and two
+The [exercise](../build/observability/script_dark_example.py) creates disposable repositories and two
 private ITL journals. A synthetic writer produces the old evidence first.
-The [comparison](services/script_dark.py) consumes the frozen observations and
+The [comparison](../build/observability/script_dark.py) consumes the frozen observations and
 immutable objects. It has no live feed, database argument, timer, delivery or
 authority to retire the current writer. Nothing starts an observation period.
 
@@ -45,10 +45,10 @@ The [tests](test_script_dark.py) cover corruption and missing observations.
 | B, the render input | Read `PagePublished.madeFrom` through the matching request, then check the original writer's `requested`, `input`, submission and receipt. Feed only this commit to the private renderer. |
 | C, the result | Read both admitted regular blobs and compare the complete paths, bytes and SHA-256 digests with the private pair and receipt. A changed C needs B as its sole parent. An unchanged result needs an explicit satisfaction with C equal to B. |
 
-The [fixture](services/script_dark_fixture.py) maps disposable writer events with
+The [fixture](../build/observability/script_dark_fixture.py) maps disposable writer events with
 the [ledger importer](../engine/work/ledger_load.py). The landing-only journal
 has different IDs and does not promise publication outcomes. Its existing
-[dark rules](services/dark_box.py) decide from Git independently of the recorded
+[dark rules](../build/observability/dark_box.py) decide from Git independently of the recorded
 projection requests. The [landing replay](../replays/landings/component.py)
 also gets the actual changed paths. Both implementations share the landing rule,
 so agreement cannot rule out a mistake in that rule itself.
@@ -60,7 +60,7 @@ receipt in a private companion observation. A future authorized producer would
 have to keep that observation independently. A nearby timestamp, message,
 shortened ID, maintenance heartbeat or file in B cannot establish it.
 
-The [ITL consumer](services/script_dark_render.py) uses the one Q192 render at B.
+The [ITL consumer](../build/observability/script_dark_render.py) uses the one Q192 render at B.
 It computes both private outputs before opening the old blobs. A caller-only
 landing without a request is checked separately against the writer renderer
 on the same tree. This control can show that the saved inventory is stale.
@@ -137,8 +137,8 @@ after the disposable writer has exited. Both paths rebuild from the beginning
 and require a byte-identical final checkpoint. Neither accepts a path to an
 existing writer, archive, database or journal.
 
-The [example](script_sample_example.py) exercises
-[the reader](services/script_sample.py). Each input is a bounded, closed
+The [example](../build/observability/script_sample_example.py) exercises
+[the reader](../build/observability/script_sample.py). Each input is a bounded, closed
 landing interval and a digest kept separately by the fixture producer.
 Choose cuts after the landing decision and its request have been recorded.
 A cut through an unanswered Git landing request is refused. Retain
@@ -179,7 +179,7 @@ stops the comparison. Keep the old boundary and disclose the limit.
    discrepancy stays visible. `sample.work()` reports the starting window,
    intervals consumed, publication scans and checkpoint size for this read.
 
-The [interval reader](services/script_windows.py) checks the next record
+The [interval reader](../build/observability/script_windows.py) checks the next record
 parent, line, admission journal and both ITL cursors. It retains identity
 indexes, settled delivery digests, incomplete requests and the outcome for
 each input group. It reads the new Git records and compares every new

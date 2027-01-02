@@ -18,7 +18,7 @@ python3 -m factory.services.inventory_snapshot_lab --mode manual --callers 3
 python3 -m factory.services.inventory_snapshot_lab --mode daily --callers 2
 ```
 
-Both call [the same operation](services/inventory_snapshot.py). Under
+Both call [the same operation](../build/observability/inventory_snapshot.py). Under
 `rehearsal()`, use `operation.close()` to read a verified ITL landing sequence.
 Call `operation.snapshot(name, through, after=previous, mode="daily")` for the
 interval after the previous close through that landing, or
@@ -34,19 +34,19 @@ after a lost reply works even if another landing has moved the line.
 
 ## What the request means
 
-The [existing relay](landing/landing_relay.py) supplies the landing events.
+The [existing relay](../build/landing/landing_relay.py) supplies the landing events.
 The rehearsal checks their continuity, recorder, facts and links against the
 writer record and requires the selected commit's admission receipt. A missing
 feed cannot establish an empty interval. An interval containing only this
 operation's output requests no further work.
 
-The [two private event kinds](services/inventory-snapshot.toml) are registered
+The [two private event kinds](../build/observability/inventory-snapshot.toml) are registered
 only in the fixture. The request names its source landing and freezes the
 repository, interval, prefix digest, writer controls, input commit and tree,
 parent, view, renderer, classifier and both path digests. The parent is the
 input itself. Later arrivals never change that choice.
 
-The [writer](landing/writer_outputs.py) receives the complete pair and the
+The [writer](../build/landing/writer_outputs.py) receives the complete pair and the
 selected landing as cause. Its normal admission checks and final parent
 comparison apply. The additional check under the admission lock verifies the
 private request, its cause, current holds, parent, message, paths and both
@@ -87,7 +87,7 @@ no request metadata. Repeat at the earlier snapshot's own parent to recover it.
 python3 -m factory.services.inventory_snapshot_lab
 ```
 
-The [exercise](services/inventory_snapshot_lab.py) also interrupts a preview
+The [exercise](../build/observability/inventory_snapshot_lab.py) also interrupts a preview
 before admission, loses an answer after admission, reopens the writer and ITL
 client, and competes for the same parent. It checks an incomplete feed, an empty
 interval, incomplete and altered bytes, an undeclared path, a later arrival,

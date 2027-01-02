@@ -351,6 +351,10 @@ class TestProtocolAndInterop(unittest.TestCase):
     def test_pinned_v2_schema_bundle(self) -> None:
         # The viewer hashes a sorted sha256sum listing of the schemas and index.
         root = wire.SCHEMA_DIR
+        # A process imported before the move can still open the schema for the first time.
+        previous = TOOLS_DIR / "viewer_export/schemas/v2"
+        self.assertEqual(previous.resolve(strict=True), root)
+        self.assertEqual(wire.SchemaValidator(previous).index, wire.validator().index)
         pin = json.loads((root / "digests.json").read_bytes())
         self.assertEqual(pin["bundleSha256"], V2_BUNDLE_SHA256)
         self.assertEqual((pin["v"], pin["stream"], pin["schema"], pin["envelopeVersion"]),

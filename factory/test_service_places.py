@@ -296,7 +296,7 @@ class Replacement(Tree):
     def setUp(self):
         super().setUp()
         self.home, self.root = self.root, self.root / "code/in-the-loop"
-        guide = (ROOT / "factory/operational/pairs.md").read_text().partition("## Replace the installed launcher\n")[2].partition("\n## ")[0]
+        guide = (ROOT / "build/observability/pairs.md").read_text().partition("## Replace the installed launcher\n")[2].partition("\n## ")[0]
         self.compare, self.install, self.check, self.back = re.findall(r"```sh\n(.*?)```", guide, re.S)
         for name, text in {"factory/__init__.py": INIT, "factory/base/refs.py": f"LINE = {pairs_unit.LINE!r}\n", "jobs/job_events.py": "",
                            "factory/operational/__init__.py": "", "factory/services/__init__.py": "", "factory/operational/follow.py": "",

@@ -377,7 +377,7 @@ records each observation on its own line using the clock of the command that mad
 On the [direct commit path](../factory/older/sync_commands/commit.py), `sync.py commit` calls
 [`nudge_queue`](../factory/older/sync.py), which compares the committed change to its first parent.
 If job files or priorities changed, it passes that same Git commit to `pipeline.py nudge --rev COMMIT`.
-With a writer configured, the command returns through [`writer_commit.commit`](../factory/landing/writer_commit.py)
+With a writer configured, the command returns through [`writer_commit.commit`](../build/landing/writer_commit.py)
 before that step. For new waiting work, the keeper's [`ensure_runner`](../build/orchestration/queue/queue_keeping.py)
 can nudge an active runner or start one separately. A nudge alone starts nothing.
 

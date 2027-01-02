@@ -325,7 +325,7 @@ def lookup(tree, path):
 def maintained(path):
     """Whether a file is a guide or script that is kept up to date, and so read for mentions. One that moved counts as it did at its old place."""
     return path.endswith((".md", ".sh")) and path != "llm-dlc/README.md" and any(
-        p.count("/") < 2 or p.startswith((".claude/", ".agents/", "factory/", "jobs/", "docs/", "llm-dlc/tools/")) for p in (path, *layout.earlier(path)))
+        p.count("/") < 2 or p.startswith((".claude/", ".agents/", "factory/", "build/", "jobs/", "docs/", "llm-dlc/tools/")) for p in (path, *layout.earlier(path)))
 
 
 def inventory(tree, path):

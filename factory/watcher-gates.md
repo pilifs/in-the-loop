@@ -1,6 +1,6 @@
 # Ordinary landing eligibility in isolation
 
-The [watcher gate](services/watcher_gates.py) evaluates one exact ordinary Pairs handoff.
+The [watcher gate](../build/landing/service/watcher_gates.py) evaluates one exact ordinary Pairs handoff.
 It has no command, live reader, signing key, grant provider, service or submission path.
 It changes nothing about the [manual writer](../llm-dlc/specification.md#local-commit-writer),
 [Pairs](pairs.md) or the [dark run](README.md#the-dark-run).
@@ -13,7 +13,7 @@ lock. A successful predicate returns `None`. Every refusal returns nonempty text
 The callback is consumed on the first call, including a refusal. Rebuild the result and
 examine again on every retry, even if only the attempt or the expected line changed.
 
-The [fixture](services/watcher_gate_fixture.py) supplies invented inputs for the collector,
+The [fixture](../build/landing/service/watcher_gate_fixture.py) supplies invented inputs for the collector,
 exception desk, runner and checkpoint checks. This example never calls a writer.
 
 ```python
@@ -34,7 +34,7 @@ assert plan.fence(trial.request) is None
 assert plan.last["checkpointing"] == "blocked"
 ```
 
-For actual Git objects use the [disposable lab](services/watcher_gate_lab.py) with
+For actual Git objects use the [disposable lab](../build/landing/service/watcher_gate_lab.py) with
 the same API. It initializes a new bare repository below the caller's scratch folder
 and reads immutable objects with replacement disabled. It never checks out a tree.
 Run the examples under the test isolation described in the [results](../llm-dlc/loops/watcher-gates-results.md).
@@ -90,7 +90,7 @@ with Lab() as lab:
 
 ## Rule and evidence matrix
 
-The [rules](rules/watcher_gates.py) take exact typed records. An empty exclusion
+The [rules](../build/landing/rules/watcher_gates.py) take exact typed records. An empty exclusion
 list must be positively attested. Missing facts never mean an empty list.
 
 | Trusted observation | Test at examination and again at the writer | Failure and extent |
@@ -109,7 +109,7 @@ campaign keys. The request comparison covers the entire list. An enrollment
 alone leaves unrelated work eligible. Both the writer's campaign check and
 the gate's independent provenance check must still pass.
 
-The [path classifier](services/watcher_gate_paths.py) consults the admitted
+The [path classifier](../build/landing/service/watcher_gate_paths.py) consults the admitted
 maintenance service's folder list, source predicate and required modules, the
 trusted protected-name definitions and the merge resolver. The runner supplies
 its own complete executable source set. Permission changes, links, service and

@@ -32,7 +32,8 @@
   "lesson": "Change the meaning of an earlier handoff without changing the last boundary, then compare restart against a full reading.",
   "guards": [
     {
-      "selector": "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
+      "selector": "build/observability/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
+      "replaces": "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
       "strategy": "unit",
       "claim": "Changing how an earlier report is interpreted discards the checkpoint even when the last event is unchanged.",
       "control": "With the same selection and unchanged files the scan continues from the last pair event and checks current ownership and writer evidence.",

@@ -13,19 +13,19 @@
       "strategy": "deterministic test",
       "claim": "A local reading must watch the recovery and admission decisions it keeps across calls. Briefing includes the same decisions.",
       "tests": [
-        "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps"
+        "build/observability/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps"
       ],
       "reason": "Repeated lifecycle readings exercise registrations, result inputs, refusal matching, brief delivery, a setup batch and a storage mount. The test compares executed code with retained globals against restart coverage. It cannot speak for paths the fixture never takes.",
-      "alternative": "factory/operational/test_store.py::FollowerStart.test_briefing_checks_both_jobs_and_briefs"
+      "alternative": "build/observability/test_store.py::FollowerStart.test_briefing_checks_both_jobs_and_briefs"
     },
     {
       "strategy": "deterministic test",
       "claim": "Code that lands right after a look at it stops the reading before it is saved.",
       "tests": [
-        "factory/operational/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules"
+        "build/observability/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules"
       ],
       "reason": "The check, its waiting time and the reading are real, and the clock, Git and the jobs are stand-ins. The release of ownership stays with the slower test.",
-      "alternative": "factory/operational/test_store.py::Store.test_follower_rechecks_after_lost_wake_and_releases_on_code_change"
+      "alternative": "build/observability/test_store.py::Store.test_follower_rechecks_after_lost_wake_and_releases_on_code_change"
     }
   ]
 }

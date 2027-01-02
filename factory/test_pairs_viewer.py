@@ -20,7 +20,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT
-from factory.operational.test_pairs_wire import check_bundle, reference, response
+from build.observability.test_pairs_wire import check_bundle, reference, response
 
 
 def require(ok, what):
@@ -47,7 +47,7 @@ def launch(options):
         for name in set(files.decode().split("\0")) | {"factory/test_pairs_viewer.py"}:
             p = Path(name)
             if not (name in (".itl/operational-store.toml", ".itl/events/pairs.toml", "factory/contracts/pairs_board_v2.sha256",
-                             "factory/test_pairs_viewer.py", "factory/operational/test_pairs_wire.py")
+                             "factory/test_pairs_viewer.py", "build/observability/test_pairs_wire.py")
                     or name.startswith("factory/contracts/pairs_board_v2/")
                     or (p.suffix == ".py" and not p.name.startswith("test_")
                         and (name.startswith(("factory/", "build/")) or p.parent.as_posix() in
@@ -402,7 +402,7 @@ def ingest_under_load(t, initial):
             require(all(f.result() == DENIED for f in occupied), "busy guard did not refuse")
             t.deny()
             # Independent invented view. Never replay the board just denied.
-            from factory.operational.test_pairs_wire import example
+            from build.observability.test_pairs_wire import example
             now = time.time_ns() // 1_000_000
             unrelated = dict(example("06-empty"), checkedAtMs=now, expiresAtMs=now+60000)
             reply = 200, pairs_wire.encode(unrelated)

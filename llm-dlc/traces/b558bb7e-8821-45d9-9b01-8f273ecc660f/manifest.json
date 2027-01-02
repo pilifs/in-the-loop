@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T02:46:45.941Z",
-  "duration_seconds": 37947,
+  "ended": "2027-01-02T03:27:02.150Z",
+  "duration_seconds": 40363,
   "stats": {
     "turns": 30,
-    "api_calls": 779,
-    "tool_calls": 954,
+    "api_calls": 830,
+    "tool_calls": 1014,
     "tool_errors": 19,
     "compactions": 6,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1772,
-      "output_tokens": 1066333,
-      "cache_read_input_tokens": 266927234,
-      "cache_creation_input_tokens": 3436447
+      "input_tokens": 1886,
+      "output_tokens": 1134944,
+      "cache_read_input_tokens": 282272174,
+      "cache_creation_input_tokens": 3617708
     }
   },
   "tools": {
-    "Bash": 884,
-    "SendMessage": 52,
+    "Bash": 941,
+    "SendMessage": 55,
     "ToolSearch": 8,
     "TaskStop": 6,
     "Write": 2,
@@ -129,24 +129,24 @@
     {
       "index": 6,
       "started": "2027-01-02T02:41:02.240Z",
-      "ended": "2027-01-02T02:46:45.941Z",
+      "ended": "2027-01-02T03:27:02.150Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 21615,
-        "cache_read_input_tokens": 1412381,
-        "cache_creation_input_tokens": 178972
+        "input_tokens": 132,
+        "output_tokens": 90226,
+        "cache_read_input_tokens": 16757321,
+        "cache_creation_input_tokens": 360233
       },
-      "peak_context_tokens": 200523
+      "peak_context_tokens": 381784
     }
   ],
   "log": {
-    "sha256": "33757f9deb763a2be183ef690ab0ff6c0c9bef97fee99c33dec4b78c605a1b2f",
-    "bytes": 8773364,
-    "lines": 7990,
+    "sha256": "81d6e9c8ed071d2afc444b71b428acd22de68734f333b9884b4323210509fe8a",
+    "bytes": 9356279,
+    "lines": 8488,
     "gzip_bytes": null,
-    "cutId": "768f6c98a330eee243b3c1ff235f5c64b8cc6ab0a1ca93d47e1452418db7f3f9",
+    "cutId": "272150401c4c504ad94ea180807bf9b7ecd8741d46acf14ab1490d8b6258de8a",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -575,6 +575,14 @@
       "summary": "Accept only the real module as proof of a good load",
       "body": "The check for modules that are loaded by their file called a load good after any later use of sys.modules in the same function, and after any call named forward. So a clean-up line or an unrelated lookup hid the fault that the check was written for. in-r found this before the delivery, by changing the real text of verification/capture.py in memory.\n\nA load now counts as good in two cases only. The code fetches the module from sys.modules under the name that it loaded the file with, after the load, and no longer uses the one it made. Or the path has gone through revision.forward. Everything else stays named.\n\nThe check also stayed silent about some paths. It now reads a file opened through its path, an import under another name, a default value, a path with two dots or from the root of the disk, and what other modules give to a shared helper such as jobs/records.py load. What the text doesn't show is now listed for a finished move too, because that move can bring a loader of its own.\n\nVerified with in-r's cases as tests, which fail on the earlier version. The answers for H2.12, H2.13, H2.18 and H2.20 are the same as before. On the whole line with 552 old names it finds no wrong load and three right ones.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "33757f9deb763a2be183ef690ab0ff6c0c9bef97fee99c33dec4b78c605a1b2f"
+    },
+    {
+      "change_id": "sluuzvrswxnmrswxmkyzxqlxzsmvlkwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the seven moves into the questions about old paths",
+      "body": "Three files met. The list of maintained guides reads a moved guide as at its old place, and also everything below build, as the line does since H2.19. The test of the rehearsal expects the new question and the line's check of the viewer's snapshot. In the plan, H2.3 to H2.9 are done with their landed revisions, H2.10 and H2.25 keep their narrower text, and every later row is the line's. Two links of H2.25 follow the files that H2.19 moved.\n\nEverything else is as on the line, the generated pages too.\n\nVerified with the quick tests of every file that names the tool, 295 saved cases, borders, callers, lint, links and the register of retired names.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "81d6e9c8ed071d2afc444b71b428acd22de68734f333b9884b4323210509fe8a"
     }
   ],
   "logs": {
@@ -1025,6 +1033,15 @@
       "lines": 7990,
       "gzip_bytes": null,
       "cutId": "768f6c98a330eee243b3c1ff235f5c64b8cc6ab0a1ca93d47e1452418db7f3f9",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "81d6e9c8ed071d2afc444b71b428acd22de68734f333b9884b4323210509fe8a": {
+      "url": null,
+      "bytes": 9356279,
+      "lines": 8488,
+      "gzip_bytes": null,
+      "cutId": "272150401c4c504ad94ea180807bf9b7ecd8741d46acf14ab1490d8b6258de8a",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

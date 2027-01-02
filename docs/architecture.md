@@ -20,7 +20,7 @@ The owner of the affected state must check the selected inputs and current autho
 A worker can lose ownership while computing an answer. Accepting that late answer without
 checking its generation can overwrite a successor’s decision even when both results are valid.
 
-For [run landings](../factory/landing/landing.py), only the canonical writer can admit a revision.
+For [run landings](../build/landing/landing.py), only the canonical writer can admit a revision.
 A missing writer stops the request. Merging directly into the shared checkout would bypass the
 ownership check and could mix another session’s edits into the result.
 

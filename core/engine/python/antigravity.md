@@ -3,8 +3,8 @@
 The [Core reader](itl_antigravity.py) takes one frozen SQLite image and a UTF-8 JSONL companion.
 It exercises an invented format. It neither opens a client store nor establishes how a particular
 Antigravity release writes its history. Use the [in-memory fixture](test_antigravity.py) with
-Python 3.11 or newer and SQLite serialization support. The reader is available in this checkout.
-The common package export is a separate integration step.
+Python 3.11 or newer and SQLite serialization support. The [offline package](sessions.md#use-the-exported-names) exports
+`antigravity` and `AntigravityReading`. The JSONL cursor keeps its name `Reading`.
 
 ## Read both sources
 
@@ -13,8 +13,7 @@ in the test module. The two commands finish in reverse order. The companion omit
 checkpoint and reverses the two results again.
 
 ```python
-from itl_antigravity import antigravity
-from itl_sessions import compare
+from itl_sessions import antigravity, compare
 from test_antigravity import A, B, DONE_A, DONE_B, ROOT, SOURCE, STEPS, image, lines
 
 reading = antigravity(ROOT, image(*STEPS), lines(A, B, DONE_A, DONE_B), **SOURCE)

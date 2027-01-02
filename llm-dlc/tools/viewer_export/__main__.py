@@ -1,8 +1,12 @@
-"""Module entrypoint: python3 -m viewer_export ..."""
-
+"""Moved to build/publication/viewer/viewer_export/__main__.py. This file keeps the old name working."""
 import sys
-
-from .cli import main
-
+from pathlib import Path
+root = str(Path(__file__).resolve().parents[3])
+if root not in sys.path:
+    sys.path.insert(0, root)
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    import runpy
+    runpy.run_module("build.publication.viewer.viewer_export.__main__", run_name="__main__")
+    sys.exit()
+from build.publication.viewer.viewer_export import __main__
+sys.modules[__name__] = __main__

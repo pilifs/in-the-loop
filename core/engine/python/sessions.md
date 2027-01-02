@@ -9,6 +9,30 @@ including dangling links. ITL stages the files beside the destination and publis
 complete package with a single rename that refuses to replace an existing entry. A killed
 writer can leave a hidden `.itl-sessions-*` directory. You can retry without touching it.
 
+## Use the exported names
+
+Import from `itl_sessions` in a fresh Python process. The package contains the readers
+and their shared types, with no Factory, launcher process or provider dependency.
+Use Python 3.11 or later with the standard library's SQLite module. The invented
+Antigravity database also requires SQLite serialization support.
+
+| Task | Public names |
+| --- | --- |
+| Read supplied Claude or Codex records | `claude`, `codex`, `read_jsonl`, `Reading`, `ReadGap`, `Observation`, `Snapshot` |
+| Interpret outcomes and compare a pinned report | `command_outcome`, `NATIVE_GAPS`, `compare` |
+| Select roots in a [frozen invented project](session-sources.md) | `discover`, `Selection`, `Root` |
+| Read an [invented SQLite image and companion](antigravity.md) | `antigravity`, `AntigravityReading` |
+| Reconcile a supplied family | `read_thread`, `Thread`, `reconcile`, `claude_helper_events` |
+| Check [responses and token counts](responses.md) | `responses` |
+| Compare [attempts](attempts.md) with [turn records](turns.md) | `row`, `identity`, `explain`, `AttemptLink`, `compare_attempts` |
+| Update a [disposable index](session-index.md) | `family`, `pin`, `Commit`, `refresh`, `refresh_selection` |
+
+The [same consumer](test_session_package.py) exercises the source module and the
+package produced by the CLI in an empty directory. Exporting performs no discovery.
+Only call `discover` with an explicitly supplied, frozen, invented project. The
+[trial index](session-index.md) writes to the supplied disposable connection.
+No helper, attempt or commit binding follows from an import.
+
 ## Try an interrupted write
 
 This example uses an invented Codex rollout. The first read stops just before the final newline.
@@ -38,6 +62,20 @@ already selected [tool report](../cli/README.md#read-recorded-tools-in-a-program
 argument. Its session must match, and it must carry a full head. Keep both inputs pinned.
 A hook match cannot establish who made a commit.
 
+Use the same immutable input to index this cut in a disposable database.
+
+```python
+from contextlib import closing
+import sqlite3
+from itl_sessions import family, pin, read_thread, refresh
+
+root = read_thread("codex", "trial", data, **source)
+member, = family((root, data))
+with closing(sqlite3.connect(":memory:")) as db:
+    view = refresh(db, [member])
+assert view["sources"][root.stream]["pin"] == pin(member)
+```
+
 ## Refresh an approved source
 
 The host authorizes and obtains one immutable snapshot. Respect current scope, exclusions,
@@ -63,7 +101,7 @@ Those labels let the reader detect mixed inputs. Only the host can decide if acc
   100,000 complete lines and 4 MiB per line excluding LF, including an unfinished last line.
   Prefix verification costs time proportional to the covered bytes.
 - Keep all results private. The in-memory state contains linkable handles. It is unsuitable
-  as a receipt or an input from an untrusted caller. This package performs no discovery,
+  as a receipt or an input from an untrusted caller. The JSONL reader performs no discovery,
   permission checks, durable storage, callback delivery or publication.
 
 ## Use already decoded rows
@@ -82,7 +120,7 @@ handles launcher evidence separately.
 
 ## Check one family of supplied threads
 
-The [lineage reader](itl_lineage.py) is a checkout trial on [invented inputs](test_lineage.py).
+The [lineage reader](itl_lineage.py) is a trial on [invented inputs](test_lineage.py).
 It uses a separate versioned cursor. The existing root readers and their version 2 cursors
 keep their interpretation. The caller supplies the authorized family, distinct streams,
 a common policy and the exact parent cut. A matching ID grants no access.

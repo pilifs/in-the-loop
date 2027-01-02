@@ -6,7 +6,7 @@
     {
       "strategy": "real boundary",
       "claim": "The two briefing paths read the live state of each attempt and agree with the ordinary view, including when ownership is uncertain.",
-      "tests": ["factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations"],
+      "tests": ["build/observability/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations"],
       "reason": "A replay of the displayed rows would assume that the readers distinguished an absent process from an invalid number.",
       "alternative": "jobs/test_attempts.py::ALedger.test_an_attempt_whose_runner_is_gone_is_interrupted_and_said_until_it_is_sealed",
       "shrink": "Create temporary attempt records for one job, omit durability waits and keep the process observation and all three readers."
@@ -15,18 +15,18 @@
       "strategy": "real boundary",
       "claim": "History records an interruption only when it appears on disk, even if the live view already sees the owner has gone.",
       "tests": [
-        "factory/operational/test_attempt_history.py::AttemptHistory.test_recorded_interruption_only_and_links_across_missing_numbers",
+        "build/observability/test_attempt_history.py::AttemptHistory.test_recorded_interruption_only_and_links_across_missing_numbers",
         "jobs/test_attempt_observer.py::RunnerAttempts.test_only_durable_interruption_counts_and_sealed_does_not_establish_completion"
       ],
       "reason": "A saved event list would assume the point at which the reader first reported the interruption.",
-      "alternative": "factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations",
+      "alternative": "build/observability/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations",
       "shrink": "Observe one temporary record before and after saving its interruption. Forbid live state reads while projecting history."
     },
     {
       "strategy": "replay",
       "claim": "The independent keeper calculation requests collection of a written result and a runner for a different job.",
       "tests": ["replay:keeper:made-up/interrupted-collection"],
-      "rule": "factory/services/dark_jobs.py::due",
+      "rule": "build/observability/dark_jobs.py::due",
       "origin": "synthetic",
       "expected": "The review omitted the full queue snapshot. The uncommitted job alone needs collection. The remote workspace retains its result, a late receipt rules out another start and the clean sibling alone needs a runner."
     },
@@ -85,7 +85,7 @@
       "strategy": "replay",
       "claim": "A possible staged result prevents a repeated start and does not create work for the collector.",
       "tests": ["replay:keeper:made-up/staging-outage"],
-      "rule": "factory/services/dark_jobs.py::due",
+      "rule": "build/observability/dark_jobs.py::due",
       "origin": "synthetic",
       "expected": "With only one job affected by the inaccessible workspace, the independent job alone needs a runner. No readable receipt needs collection."
     },

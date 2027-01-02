@@ -1,14 +1,12 @@
 # Compare launcher attempts with supplied session cuts
 
 The [attempt reader](itl_attempts.py) compares [turn events](turns.md), [thread cuts](sessions.md#check-one-family-of-supplied-threads)
-and optional pinned hook reports. This trial uses invented evidence. Run this example with
-`PYTHONPATH=core/engine/python`. It needs only Python and the supplied modules.
+and optional pinned hook reports. This trial uses invented evidence. Use the [offline package](sessions.md#use-the-exported-names)
+or run this example with `PYTHONPATH=core/engine/python`. It needs only Python and the supplied modules.
 
 ```python
 import json
-from itl_attempts import AttemptLink, compare_attempts
-from itl_lineage import read_thread
-from itl_turns import identity, row
+from itl_sessions import AttemptLink, compare_attempts, identity, read_thread, row
 
 def lines(*rows):
     return b"".join(json.dumps(r).encode() + b"\n" for r in rows)

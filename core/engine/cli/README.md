@@ -288,7 +288,10 @@ session ID or invocation ID after `show` to select another. The
 uses `history.tools(step)` to make a checklist from failed tools.
 
 Run `itl python --sessions .` to [read a supplied native history](../python/sessions.md)
-without hooks or compare it with the saved report. This creates an `itl_sessions/` package
+without hooks or compare it with the saved report. The [exported names](../python/sessions.md#use-the-exported-names)
+also cover thread lineage, responses, attempts and a disposable SQLite index. The discovery
+trial accepts explicitly supplied invented stores. The export itself reads no history.
+This creates an `itl_sessions/` package
 in the chosen directory. ITL publishes all modules together and refuses to replace an
 existing package or shadow an `itl_sessions.py` entry, including a dangling symlink.
 

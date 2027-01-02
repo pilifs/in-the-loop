@@ -1,6 +1,6 @@
 # Rehearse a develop checkpoint
 
-The [controller](services/watcher_checkpoint.py) has no live caller, timer or transport.
+The [controller](../build/landing/service/watcher_checkpoint.py) has no live caller, timer or transport.
 Only the [invented exercise](watcher_checkpoint_fixture.py) and its tests call it.
 It starts in shadow with unknown restrictions. The present immediate procedure,
 local admission rules, publication guard, dark run and human decisions stay in force.
@@ -89,7 +89,7 @@ Historical evidence alone grants no permission.
    separate, unexpired fixture grant allows enqueue. A changed decision invalidates old
    checks. A global stop leaves local admissions available. Revision holds check the
    entire ancestry on both sides, including a parent whose contents disappeared.
-3. The [writer ledger](landing/writer_ledger.py) records the ordinary
+3. The [writer ledger](../build/landing/writer_ledger.py) records the ordinary
    `RequestCheckpoint` identity over repository, expected develop and exact target.
    The exercise queues only in that ledger. It rechecks the pins, decisions and holds
    while excluding concurrent authority changes. The [disposable Git adapter](../build/publication/sessions/session_release_git.py)
@@ -111,7 +111,7 @@ Historical evidence alone grants no permission.
 ## Limits before integration
 
 The [tests](test_watcher_checkpoint.py) compare the existing
-[writer request](landing/writer_publication.py) in queue-only mode with the fixture,
+[writer request](../build/landing/writer_publication.py) in queue-only mode with the fixture,
 substituting both selection and remote observation. They restart the controller over
 the same disposable destination and reopen the database. They do not restart a host
 or invoke a real worker. The ref log is a local stand-in for independent transition

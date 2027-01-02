@@ -894,15 +894,17 @@ def under_todays_names(code):
     tools = code / "llm-dlc/tools"
     # These rules also changed names. Keep both decisions from the requested revision.
     renamed = {"factory/rules/landings.py": "writer_projections", "factory/rules/reviews.py": "writer_review_inputs"}
+    reader = "factory/rules/files.py"    # since its move the code is at the second place, and the first holds only the old name
+    code_of_reader = moved if (moved := ROOT / "build/landing/rules/files.py").is_file() else ROOT / reader
     for path in [ROOT / "llm-dlc/tools/factory/__init__.py", *(ROOT / "factory").glob("*/*.py")]:
         relative = path.relative_to(ROOT)
         new = code / relative
         old = renamed.get(relative.as_posix(), path.stem)
         # The recorded-input reader belongs to the case, just like component.py.
-        adapter = path.name == "__init__.py" or relative.as_posix() == "factory/rules/files.py"
+        adapter = path.name == "__init__.py" or relative.as_posix() == reader
         if path.parent.name != "commands" and not new.exists() and (adapter or (tools / f"{old}.py").is_file()):
             new.parent.mkdir(parents=True, exist_ok=True)
-            new.write_text(path.read_text() if adapter else f"import sys\n\nimport {old}\n\nsys.modules[__name__] = {old}\n")
+            new.write_text((code_of_reader if relative.as_posix() == reader else path).read_text() if adapter else f"import sys\n\nimport {old}\n\nsys.modules[__name__] = {old}\n")
 
 
 def main(argv=None):

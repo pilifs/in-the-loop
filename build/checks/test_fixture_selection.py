@@ -245,7 +245,7 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(member["status"], "missing")
         self.assertIsNone(member["attempts"][0]["bodySeconds"])
 
-    def invoke(self, mode, code=0):
+    def invoke(self, mode, code=0, *, agent=False):
         # Keep the inner runner, its clock samples and all attempts in this disposable repository.
         program = """from pathlib import Path
 from unittest.mock import patch
@@ -257,6 +257,11 @@ with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
 """
         root = Path(__file__).resolve().parents[2]
         env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root / "lib/tools"), str(root)]))
+        # The synthetic runner's retry policy must not depend on who launched this file.
+        for mark, _ in test_costs.person.MARKS:
+            env.pop(mark, None)
+        if agent:
+            env.update(ANTIGRAVITY_AGENT="1", ANTIGRAVITY_CONVERSATION_ID="fixture")
         done = subprocess.run([sys.executable, "-c", program.replace("MODE", repr(mode))], env=env, cwd=self.root,
                               capture_output=True, text=True, timeout=10)
         self.assertEqual(done.returncode, code, (done.stdout, done.stderr))
@@ -277,8 +282,7 @@ with patch.object(default_run, 'tree_of', return_value=('b'*40, 'a'*40)):
 if any(key in os.environ for key in ("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSATION_ID")):
     raise AssertionError("inherited outer client")
 """ + SOURCE)
-        with patch.dict(os.environ, ANTIGRAVITY_AGENT="1", ANTIGRAVITY_CONVERSATION_ID="fixture"):
-            folder, doc, members = self.invoke("fixture")
+        folder, doc, members = self.invoke("fixture", agent=True)
         self.assertFalse((self.root / "started").exists())
         self.assertEqual([m["status"] for m in members], ["passed", "deferred"])
         full = guard_evidence.read_attempt(folder, doc, doc["attempts"][0])
@@ -320,7 +324,8 @@ if any(key in os.environ for key in ("ANTIGRAVITY_AGENT", "ANTIGRAVITY_CONVERSAT
         # Force two parts. The other, failing method of the Generator class must never run.
         self.times[FILE].update({FAST: [13.0], REAL: [13.0]})
         quick_tests.timing_path().write_text(json.dumps(self.times))
-        folder, doc, (fast, real) = self.invoke("both", 1)
+        with patch.dict(os.environ, {mark: "fixture" for mark, _ in test_costs.person.MARKS}):
+            folder, doc, (fast, real) = self.invoke("both", 1)
         self.assertEqual([a["status"] for a in fast["attempts"]], ["passed"])
         self.assertEqual([a["status"] for a in real["attempts"]], ["error", "error"])
         first, retry = [guard_evidence.read_attempt(folder, doc, ref) for ref in doc["attempts"]]

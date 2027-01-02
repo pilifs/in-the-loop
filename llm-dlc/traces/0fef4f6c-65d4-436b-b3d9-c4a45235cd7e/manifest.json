@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T00:57:31.867Z",
-  "duration_seconds": 838846,
+  "ended": "2027-01-02T02:29:43.617Z",
+  "duration_seconds": 844377,
   "stats": {
-    "turns": 173,
-    "api_calls": 3424,
-    "tool_calls": 4366,
-    "tool_errors": 60,
-    "compactions": 36,
+    "turns": 179,
+    "api_calls": 3508,
+    "tool_calls": 4459,
+    "tool_errors": 63,
+    "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7352,
-      "output_tokens": 5475591,
-      "cache_read_input_tokens": 1121779438,
-      "cache_creation_input_tokens": 19195280
+      "input_tokens": 7550,
+      "output_tokens": 5568244,
+      "cache_read_input_tokens": 1146045179,
+      "cache_creation_input_tokens": 19550912
     }
   },
   "tools": {
-    "Bash": 4271,
+    "Bash": 4356,
+    "SendMessage": 29,
     "TaskStop": 29,
-    "ToolSearch": 24,
-    "SendMessage": 23,
+    "ToolSearch": 26,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -556,24 +556,38 @@
     {
       "index": 36,
       "started": "2027-01-01T23:02:44.450Z",
-      "ended": "2027-01-02T00:57:31.867Z",
-      "turns": 3,
-      "api_calls": 114,
+      "ended": "2027-01-02T01:11:55.415Z",
+      "turns": 5,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 262,
-        "output_tokens": 145570,
-        "cache_read_input_tokens": 40113821,
-        "cache_creation_input_tokens": 513632
+        "input_tokens": 300,
+        "output_tokens": 163269,
+        "cache_read_input_tokens": 48381068,
+        "cache_creation_input_tokens": 545169
       },
-      "peak_context_tokens": 535183
+      "peak_context_tokens": 566720
+    },
+    {
+      "index": 37,
+      "started": "2027-01-02T01:11:56.914Z",
+      "ended": "2027-01-02T02:29:43.617Z",
+      "turns": 4,
+      "api_calls": 69,
+      "usage": {
+        "input_tokens": 160,
+        "output_tokens": 74954,
+        "cache_read_input_tokens": 15998494,
+        "cache_creation_input_tokens": 324095
+      },
+      "peak_context_tokens": 345646
     }
   ],
   "log": {
-    "sha256": "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1",
-    "bytes": 41972355,
-    "lines": 35112,
+    "sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1",
+    "bytes": 42746028,
+    "lines": 35926,
     "gzip_bytes": null,
-    "cutId": "383f3a719ceaeef7346510e1613401c83aa110ada14bb2665707c5b69bafe087",
+    "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2906,6 +2920,38 @@
       "summary": "Copy the code of a moved tool into the test's small checkout",
       "body": "A test of the first build package copied jobs/immutable.py by its old path into a made-up checkout. Since the runner moved to build/jobs, that file only leads to the code there, which wasn't copied. So the test failed on the line with \"No module named 'build.jobs'\". It now takes each file from the last place in the table of moves where it really lies.\n\nOnly the test was at fault. The partial trees that the product builds for the Pairs services and for an offline worker hold build/jobs, and the old name loads in both.\n\nThe record says why the search after the first fault of this move missed it: it looked for paths that are compared, and not for files that are copied.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1"
+    },
+    {
+      "change_id": "trkzollunnvrpwoutnqzxrvzxnpnxskk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the observations to build/observability",
+      "body": "factory/operational holds the operational store, the follower and the Pairs view. It moves whole to build/observability, with its tests and its two pages. The old module names forward. Tests and pages leave no old name, so the links, the guards of earlier mistakes, the test inventory and the operator table follow in this commit.\n\nThree tests name the folder itself and change with it. A fixture lands its files where the follower's test edits them. The rehearsal test takes a folder that hasn't moved yet and keeps its planted path. The search for retired names covers build/, because the two pages lie there now.\n\nBoth Pairs services take over the code by themselves after the landing. The way back is a plain revert of this commit. Two records of earlier mistakes now name the commits that repaired them.\n\nVerified by the rehearsal on the parent, links, inventory and quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd"
+    },
+    {
+      "change_id": "stkpkmoxklnpupwxwtmokxzptlwzqpws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the stand-ins of the Pairs start test where the code lies",
+      "body": "The start tests of the two Pairs services build a small repository with stand-ins. They wrote these to factory/operational. Since the move to build/observability the real revision.py there only leads to code that the small repository lacked, so the start program refused it, and both tests ended with exit code 75.\n\nThe stand-ins now go where the real folder lies, and the real old names beside them lead there. The services start through those, as the installed copy does. The same file also works before the move, so a revert of the move needs no change here.\n\nThe live services weren't affected. Checked with the single starts of both tests in a made-up repository, after and before the move. An edit that hasn't landed and an old name without its code are still refused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2eb1a073cf94f9cf689cabb08ab64fe722859ff41def7b1935c8b1a12028f212"
+    },
+    {
+      "change_id": "qnylqytynuwmykwtrprqtkunwqtomlxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move backup, dark run and script comparison to observability",
+      "body": "These files of factory/services go to build/observability with their declarations and unit files. The old module names forward, and the installed units start through them. Unit files leave no old name, so both guides copy them from the new place. Their links and the operator table follow.\n\nThe backup and the dark run load the new code at their next start. A backup that is at work runs through. A dark run that is at work while the files change can lose that one pass, because it reads its declarations late. The next pass takes everything in. The way back is a plain revert of this commit.\n\nThe live count of the dark run starts again for jobs, because a moved rule is a changed file. The plan says so, and it marks the next move as ready. One record names the commit that repaired it.\n\nVerified by the rehearsal on the parent, the setups of all tests that use a moved module, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "646e72a8a921309ddc66ff87707e2500ede08b07ecd032824a49dd8fecae9d66"
+    },
+    {
+      "change_id": "purptszkxpromvqswqvwsyxlkwurlmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the three script examples to build/observability",
+      "body": "script_dark_example, script_observations_example and script_sample_example go where the code that they show has lain since the last move. The old names forward and still start them, so the commands in both guides stay. Only three links follow.\n\nNo running program uses them and no code loads them by their path. The Pairs services restart once by themselves, because they watch this folder. The way back is a plain revert of this commit.\n\nVerified by the rehearsal on the parent, a start of each example by both names, the setups of the tests that use them, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1"
     }
   ],
   "logs": {
@@ -5183,6 +5229,42 @@
       "lines": 35112,
       "gzip_bytes": null,
       "cutId": "383f3a719ceaeef7346510e1613401c83aa110ada14bb2665707c5b69bafe087",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd": {
+      "url": null,
+      "bytes": 42245719,
+      "lines": 35474,
+      "gzip_bytes": null,
+      "cutId": "98f5b677141f226fd2e997f7b6f27eee7038e53e340b8a9ca4ad7a644d1d370e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2eb1a073cf94f9cf689cabb08ab64fe722859ff41def7b1935c8b1a12028f212": {
+      "url": null,
+      "bytes": 42485482,
+      "lines": 35700,
+      "gzip_bytes": null,
+      "cutId": "6a4ba757545053c7722feddab17ed8fe53f3da8700ddb2ad2b248f55ef6e01b5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "646e72a8a921309ddc66ff87707e2500ede08b07ecd032824a49dd8fecae9d66": {
+      "url": null,
+      "bytes": 42569858,
+      "lines": 35767,
+      "gzip_bytes": null,
+      "cutId": "a360a174a71c38453be344d3f91b854f8bc2e8d96ec68aa3fe3089e0a63a9fc4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1": {
+      "url": null,
+      "bytes": 42746028,
+      "lines": 35926,
+      "gzip_bytes": null,
+      "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
