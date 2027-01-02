@@ -36,7 +36,7 @@ from cost_tier import cost  # noqa: E402
 
 
 # One ordinary landing in a restored repository: its root, a state folder and the line's commit.
-GO_ON = """
+GO_ON = r"""
 import json, subprocess, sys
 from contextlib import ExitStack
 from pathlib import Path
@@ -617,6 +617,13 @@ class WhoseLock(unittest.TestCase):
         self.assertEqual({lock: lock.stat().st_ino for lock in locks}, {lock: at.st_ino for lock, at in locks.items()})
 
 
+class GoOn(unittest.TestCase):
+    # guards: esc-b24a869927b344fc83e9a0d0961f0188
+    def test_the_fresh_process_gets_a_program_that_compiles(self):
+        """The landing that uses it is far slower, and then this would be its first failure."""
+        compile(GO_ON, "GO_ON", "exec")
+
+
 class Recovery(unittest.TestCase):
     @cost("tool")
     def test_process_death_between_authority_and_sqlite_transactions(self):
@@ -747,7 +754,9 @@ with ExitStack() as stack:
             # The restored writer goes on. A fresh process lands, so nothing of the old one is in memory.
             with fresh.ledger() as ledger:
                 earlier = len(ledger.status())
-            env = {**os.environ, "PYTHONPATH": str(Path(__file__).parent), "JJ_USER": "Test", "JJ_EMAIL": "test@example.invalid"}
+            # GIT_DIR and its like would lead it to another repository than the one it is given.
+            clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+            env = {**clean, "PYTHONPATH": str(Path(__file__).parent), "JJ_USER": "Test", "JJ_EMAIL": "test@example.invalid"}
             args = [str(empty), str(host.root.parent / "cold-state"), record["tip"]]
             result = subprocess.run([sys.executable, "-c", GO_ON, *args], env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)

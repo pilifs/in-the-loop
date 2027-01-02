@@ -1,0 +1,45 @@
+{
+  "id": "esc-b24a869927b344fc83e9a0d0961f0188",
+  "date": "2027-01-02",
+  "head": "7f03a3185069ba4323d85d1403d09f5dbbea74a8",
+  "firstFailure": "7f03a3185069ba4323d85d1403d09f5dbbea74a8",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Writer recovery",
+  "paths": [
+    "llm-dlc/tools/test_writer_recovery.py"
+  ],
+  "evidence": "llm-dlc/tools/test_writer_recovery.py",
+  "symptom": "The program for the fresh process had a line break inside a string and would have stopped with a SyntaxError before it landed anything.",
+  "expected": "The fresh process gets the program as it stands in the file.",
+  "invariant": "A program kept as text is tried with the value that the process gets, not with the text of the file.",
+  "cause": "The program stood in an ordinary string, and Python turned its \\n into a line break before handing it on.",
+  "miss": "test left out",
+  "whyMissed": "The test is over the quick limit, so it had not run. The trial by hand cut the program out of the file as text, where the \\n was still intact.",
+  "lesson": "If a slow test can't be run, compile each program that it starts from its real value.",
+  "gap": "The slow landing itself has not run yet.",
+  "next": "Run the whole file before the landing.",
+  "settledBy": "The guard and the landing test pass on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_writer_recovery.py",
+    "failure": "Compiling the value stops at line 16 with an unterminated string.",
+    "fixed": "The value compiles, and a fresh process lands with it by hand."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_recovery.py::GoOn.test_the_fresh_process_gets_a_program_that_compiles",
+      "strategy": "deterministic test",
+      "claim": "The program of the fresh process compiles as the value that it gets.",
+      "control": "The same program in an ordinary string does not compile.",
+      "reason": "Quick, so it runs with every change.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_writer_recovery.py"
+      }
+    }
+  ]
+}

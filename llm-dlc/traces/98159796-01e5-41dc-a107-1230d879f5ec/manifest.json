@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:29:02.001Z",
-  "duration_seconds": 982159,
+  "ended": "2027-01-02T05:33:56.842Z",
+  "duration_seconds": 982453,
   "stats": {
-    "turns": 188,
-    "api_calls": 5618,
-    "tool_calls": 8177,
+    "turns": 189,
+    "api_calls": 5627,
+    "tool_calls": 8189,
     "tool_errors": 99,
     "compactions": 68,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11902,
-      "output_tokens": 11344323,
-      "cache_read_input_tokens": 1921136804,
-      "cache_creation_input_tokens": 35775550
+      "input_tokens": 11924,
+      "output_tokens": 11359330,
+      "cache_read_input_tokens": 1926129679,
+      "cache_creation_input_tokens": 35794796
     }
   },
   "tools": {
-    "Bash": 7879,
-    "SendMessage": 99,
+    "Bash": 7889,
+    "SendMessage": 101,
     "Write": 53,
     "ToolSearch": 41,
     "Read": 35,
@@ -1048,24 +1048,24 @@
     {
       "index": 68,
       "started": "2027-01-02T04:14:52.653Z",
-      "ended": "2027-01-02T05:29:02.001Z",
-      "turns": 4,
-      "api_calls": 108,
+      "ended": "2027-01-02T05:33:56.842Z",
+      "turns": 5,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 248,
-        "output_tokens": 148126,
-        "cache_read_input_tokens": 36373466,
-        "cache_creation_input_tokens": 524345
+        "input_tokens": 270,
+        "output_tokens": 163133,
+        "cache_read_input_tokens": 41366341,
+        "cache_creation_input_tokens": 543591
       },
-      "peak_context_tokens": 545896
+      "peak_context_tokens": 565738
     }
   ],
   "log": {
-    "sha256": "5641c4c125fe281210c31cf55809a8e50d05cf2c3a55b7397000203528624cae",
-    "bytes": 76036314,
-    "lines": 64092,
+    "sha256": "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6",
+    "bytes": 76109793,
+    "lines": 64180,
     "gzip_bytes": null,
-    "cutId": "59dcf3eedc60199ef07ce4eb438d6b795559bf61968ac71b2f5b09c159c33a25",
+    "cutId": "2b04a3087daeba250b6890a1aa0ad90c2f1ba98cead8700b351a9570e55351d4",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4304,6 +4304,14 @@
       "summary": "Land on a restored writer and close the move of the build code",
       "body": "The recovery test restored the writer from a backup into an empty repository and set it active, but nobody landed anything there. Now a fresh process makes an ordinary landing with the real command. The line moves on by exactly that commit, its receipt is kept, the ledger follows, and the old writer stays as it was.\n\nThat was the last thing H2 asked for, so the plan marks it as done. The row of H2.24 loses a leftover word.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5641c4c125fe281210c31cf55809a8e50d05cf2c3a55b7397000203528624cae"
+    },
+    {
+      "change_id": "oomxzlxzwovzzspkmpnwlpquqmpsswsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the recovery test's fresh process a clean start",
+      "body": "A line break inside a string was resolved before the program reached the process, so it would have stopped with a SyntaxError. The program is a raw string now, and a quick test compiles the value that the process gets. Review found it before the slow test had run.\n\nThe process also no longer inherits Git's own variables. With GIT_DIR set, its Git commands went to that repository instead of the restored one. The watcher found that with a made-up decoy.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6"
     }
   ],
   "logs": {
@@ -6995,6 +7003,15 @@
       "lines": 64092,
       "gzip_bytes": null,
       "cutId": "59dcf3eedc60199ef07ce4eb438d6b795559bf61968ac71b2f5b09c159c33a25",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6": {
+      "url": null,
+      "bytes": 76109793,
+      "lines": 64180,
+      "gzip_bytes": null,
+      "cutId": "2b04a3087daeba250b6890a1aa0ad90c2f1ba98cead8700b351a9570e55351d4",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
