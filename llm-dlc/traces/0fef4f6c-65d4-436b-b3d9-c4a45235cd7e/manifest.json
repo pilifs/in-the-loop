@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T03:08:16.813Z",
-  "duration_seconds": 846691,
+  "ended": "2027-01-02T03:09:05.064Z",
+  "duration_seconds": 846739,
   "stats": {
     "turns": 182,
-    "api_calls": 3548,
-    "tool_calls": 4501,
+    "api_calls": 3550,
+    "tool_calls": 4503,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7646,
-      "output_tokens": 5619841,
-      "cache_read_input_tokens": 1162349253,
-      "cache_creation_input_tokens": 19700577
+      "input_tokens": 7650,
+      "output_tokens": 5624106,
+      "cache_read_input_tokens": 1163342358,
+      "cache_creation_input_tokens": 19705422
     }
   },
   "tools": {
-    "Bash": 4395,
+    "Bash": 4397,
     "SendMessage": 32,
     "TaskStop": 29,
     "ToolSearch": 26,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T03:08:16.813Z",
+      "ended": "2027-01-02T03:09:05.064Z",
       "turns": 7,
-      "api_calls": 109,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 256,
-        "output_tokens": 126551,
-        "cache_read_input_tokens": 32302568,
-        "cache_creation_input_tokens": 473760
+        "input_tokens": 260,
+        "output_tokens": 130816,
+        "cache_read_input_tokens": 33295673,
+        "cache_creation_input_tokens": 478605
       },
-      "peak_context_tokens": 495313
+      "peak_context_tokens": 500156
     }
   ],
   "log": {
-    "sha256": "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0",
-    "bytes": 43195290,
-    "lines": 36298,
+    "sha256": "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99",
+    "bytes": 43211579,
+    "lines": 36314,
     "gzip_bytes": null,
-    "cutId": "09fb653e29f62714798c1855effc57cbd6e6e3acf9b1f36d45b6f0af6f940d90",
+    "cutId": "284b4f608a15caa5d681576a989e453358d53a53c114b3ddda8f6b6c60c4cd0f",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2968,6 +2968,14 @@
       "summary": "Work out the files of the watcher study's small checkout",
       "body": "The study builds a small checkout from a list that was written by hand, as the release rehearsal did. Three files on it were only old names: jobs/immutable.py, jobs/script_inventory.py and factory/briefs/regression_record.py. The code behind them was missing, so neither the cost tool nor the script inventory started there.\n\nThe list now names the tools to start with, and copies.needed brings what loads with them. Both tools start in the copied files alone. With the earlier list both stop. llm-dlc/tools/measure.py is no longer copied, because nothing there loads it by its old name.\n\nThe study itself wasn't run again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0"
+    },
+    {
+      "change_id": "lvtnkxwukqrmlxqykquonswynqsmtptr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the rehearsal's small checkout in its two slower cases",
+      "body": "Both cases only asked the test runner of the small checkout for a preview. That loads the runner, but a file that a function imports later would be missed only by the rehearsal itself.\n\nThey now also run the one made-up Python test there, with state folders of its own. With a late import of a file that isn't copied, the preview still passes and the run fails. This needs no list of exceptions. It adds about a third of a second to each case.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99"
     }
   ],
   "logs": {
@@ -5299,6 +5307,15 @@
       "lines": 36298,
       "gzip_bytes": null,
       "cutId": "09fb653e29f62714798c1855effc57cbd6e6e3acf9b1f36d45b6f0af6f940d90",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5bdf5faa4dcd42fe71981c225fa6acf2a48c454861c7c4573af41bb8da150a99": {
+      "url": null,
+      "bytes": 43211579,
+      "lines": 36314,
+      "gzip_bytes": null,
+      "cutId": "284b4f608a15caa5d681576a989e453358d53a53c114b3ddda8f6b6c60c4cd0f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -21,7 +21,7 @@
   "miss": "test left out",
   "whyMissed": "Both cases take more than the quick limit, and no handoff named them. A search after the first fault of this kind printed this list, and it was passed over because it lies among the experiments. The answer then was that only a test was at fault.",
   "lesson": "Work such a list out from the imports. A search for copied files includes the experiments, and each line that it finds gets an answer.",
-  "gap": "The start of the small checkout takes 0.28 seconds and stays above the quick limit.",
+  "gap": "The small checkout's start and its run take more than the quick limit, so only the two slower cases notice a file that a function imports later.",
   "next": "Run llm-dlc/tools/test_rehearsal.py whole on the repair.",
   "settledBy": "Both cases pass in full on the line.",
   "related": [
@@ -33,7 +33,7 @@
       "selector": "llm-dlc/tools/test_rehearsal.py::Runner.test_the_rehearsals_own_test_runner_starts_without_this_checkout",
       "strategy": "deterministic test",
       "claim": "The rehearsal's test runner starts in its small checkout alone.",
-      "control": "Without build/libs/layout.py or build/jobs/immutable.py it stops with an import error.",
+      "control": "Without build/libs/layout.py or build/jobs/immutable.py it stops with an import error. So it does when a function imports a file that wasn't copied, which the preview alone doesn't show.",
       "reason": "It starts a program in a made-up checkout.",
       "demonstration": {
         "kind": "historical",
@@ -62,5 +62,6 @@
         "evidence": "restructure.md#what-the-moving-commit-has-to-follow"
       }
     }
-  ]
+  ],
+  "fix": "44ccb56de75d4f6aac8920a9c8a74ad0e312378a"
 }
