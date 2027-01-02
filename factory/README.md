@@ -449,7 +449,7 @@ legacy forwarder folders (`llm-dlc/tools/`, `engine/`, `loops/`), **About** quot
 the first line of the module's docstring. An old entry point such as `llm-dlc/tools/sync.py` or `engine/python/itl.py` names the
 current file there. Ask about that path next. A computed export list stays unknown. Discovery never imports the subject.
 Use the command name without arguments. For a named check use `scripts NAME` or `scripts run NAME`.
-Direct file checks can also be found through the path in their [action](../lib/tools/script_targets.py).
+Direct file checks can also be found through the path in their [action](../build/checks/script_targets.py).
 
 Only a [registered](../.itl/plugins.toml) component manifest or a Python module beside it named in its
 public calls gets provider details. Project bindings come from the catalog. Availability and permission stay

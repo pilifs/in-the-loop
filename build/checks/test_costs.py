@@ -57,13 +57,15 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+_HERE = str(Path(__file__).resolve().parent)
+_ROOT = str(Path(__file__).resolve().parents[2])
+if __name__ == "__main__" and sys.path[:1] == [_HERE]:
+    sys.path.pop(0)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import cost_observations
+from build.checks import cost_observations, quick_tests, run_evidence, rust_test_run, unittest_evidence
 from factory.base import area_map, layout, person
-import quick_tests
-import run_evidence
-import rust_test_run
-import unittest_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "lib"
@@ -533,8 +535,7 @@ def _listed(rows, previous, listed):
 def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, listed=(), *, timings=None):
     """costs.json's content, from the tests' sources, past sessions' logs and past jobs: nothing is run. PREVIOUS is
     the inventory it replaces, whose `retier: pending` and `proxy: none yet` lists only LISTED tests may join."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-    import cost_inventory as ci
+    from build.checks import cost_inventory as ci
     rust_tests = ci.rust_tests(root)
     py_tests = ci.python_tests(root)
     return estimate_from_tests(root, rust_tests, py_tests, fetch, exclude, previous, listed, timings=timings)
@@ -542,7 +543,7 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
 
 def estimate_from_tests(root, rust_tests, py_tests, fetch=False, exclude=("test-cost",), previous=None, listed=(), *, timings=None):
     """Apply the same evidence, tier rules and exceptions to either source listing."""
-    import cost_inventory as ci
+    from build.checks import cost_inventory as ci
     historical = (root / cost_observations.BASELINE).is_file()
     tests = {"rust": rust_tests, "python": py_tests}
     if historical and not fetch and tuple(exclude) == ("test-cost",):
@@ -638,7 +639,7 @@ def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=(), *
     token = None
     if os.environ.get("ITL_EVENT_CLI"):
         try:
-            import cost_events
+            from build.checks import cost_events
             history = cost_events.destination(root)
             token = cost_events.request(history)
         except Exception as exc:
@@ -648,7 +649,7 @@ def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=(), *
     previous = json.loads(dest.read_bytes()) if dest.exists() else None
     analysis = None
     if reuse and not (fetch or listed) and tuple(exclude) == ("test-cost",) and (root / cost_observations.BASELINE).is_file():
-        import cost_view
+        from build.checks import cost_view
         analysis = cost_view.working_sources(root)
     if analysis is None:
         doc = estimate(root, fetch, exclude, previous, listed, timings=timings)
@@ -720,7 +721,7 @@ def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     env = _measured_env()
-    import toolchains
+    from build.checks import toolchains
     spec = toolchains.read(ROOT)["tools"]["nextest"]
     selected = toolchains.managed("nextest", spec)
     nextest = [str(selected or "cargo"), "nextest"]
@@ -759,7 +760,7 @@ def measure(out, threads, source):
     meta["steps"]["python"] = {"wall_s": round(time.monotonic() - py_start, 1)}
     meta["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     (out / "run.json").write_text(json.dumps(meta, indent=1) + "\n")
-    import cost_inventory as ci
+    from build.checks import cost_inventory as ci
     attempt, tree = os.environ.get("VERIFY_ATTEMPT_ID"), os.environ.get("VERIFY_SOURCE_COMMIT")
     if attempt and tree:
         cost_observations.collect_raw(ROOT, out, attempt, tree, source, ci)
@@ -1496,7 +1497,7 @@ def changed_selection(root, doc, changed):
     fixture_inputs = {}
     # The disposable runner can have no policy directory or strategy reader.
     if (root / "llm-dlc/regressions/strategies").is_dir():
-        import claim_strategy
+        from build.checks import claim_strategy
         fixture_inputs = claim_strategy.fixture_inputs(real, changed)
     python = [f for f in changed_abs if f.suffix == ".py"]
     if not (fixture_inputs or named or python or new_tests or tests.keys() & set(changed)):  # records alone, which no test imports or is taken to name
@@ -1634,7 +1635,7 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
         for rel in files or changed:
             if rel not in known and unregistered_suite(root, rel):
                 if tier in ("proof", "timing"):
-                    import cost_inventory
+                    from build.checks import cost_inventory
 
                     doc["python"].extend(
                         {**r, "tier": r["cost"]}
@@ -1775,7 +1776,7 @@ def linked_guards(root, *change):
     gives their rows, for a finished run with its results, or None. It is advice: whatever goes wrong here, the run says so and goes on."""
     def tried(ask):
         try:
-            import guard_evidence
+            from build.checks import guard_evidence
 
             return ask(guard_evidence)
         except Exception as problem:
@@ -1923,7 +1924,7 @@ def run_tier(
         if filtered:
             print(*quick_tests.omissions(filtered, selection["omissions"], rows, bool(files)), sep="\n")
         if rows:
-            import guard_evidence
+            from build.checks import guard_evidence
 
             print(*guard_evidence.told(rows), sep="\n")
 
@@ -2099,7 +2100,7 @@ def _ignored_reason(test, lang):
 
 
 def _lint_language(rows, tests, lang, root):
-    import cost_inventory as ci
+    from build.checks import cost_inventory as ci
     problems = []
     inv = {(r["file"], r["name"]): r for r in rows}
     src = {(t["file"], t["name"]): t for t in tests}
@@ -2177,8 +2178,7 @@ def lint(path=INVENTORY, root=ROOT, only=None):
     - no test outside the proof tier calls JBMC or TLC, except the inventory's `retier: pending` tests;
     - every test's tier tag (`tool_tier!`, `@cost`) is the one its row asks for;
     - no row joined the `retier: pending` or `proxy: none yet` list without a person (`unlisted`)."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-    import cost_inventory as ci
+    from build.checks import cost_inventory as ci
     doc = json.loads(Path(path).read_text())
     problems = []
     if only != "python":
@@ -2193,8 +2193,7 @@ def tag(files, path=INVENTORY, root=ROOT):
     test. In Rust the first statement: `tool_tier!()` for the tool tier, `tool_tier!(pending)` for `retier: pending`,
     none for an ignored test. In Python the decorator: `@cost("tool")`, `@cost("pending")`, or `@cost("proof")` for a
     test the default run already skips, with the import of `cost` while one is left. Returns {file: tests changed}."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-    import cost_inventory as ci
+    from build.checks import cost_inventory as ci
     doc = json.loads(Path(path).read_text())
     rows = {}
     for r in doc["rust"] + doc["python"]:
@@ -2332,7 +2331,7 @@ def main(argv=None):
     py.add_argument("--out", default=os.devnull, help="append per-test measurements as JSON lines")
     a = p.parse_args(argv)
     if a.command == "shadow":
-        import cost_view
+        from build.checks import cost_view
         return cost_view.run(ROOT, a)
     if a.command == "measure":
         return measure(a.out, a.test_threads, a.source)
@@ -2340,13 +2339,13 @@ def main(argv=None):
         write_inventory(a.raw, a.source, a.path)
         return 0
     if a.command == "observe":
-        import cost_inventory as ci
+        from build.checks import cost_inventory as ci
         print(f"{cost_observations.collect_raw(ROOT, a.raw, a.attempt, a.tree, a.source, ci)} measured test records")
         return 0
     if a.command == "history":
         if a.itl == "":
             p.error("--itl must not be empty")
-        import cost_events
+        from build.checks import cost_events
         try:
             pages = cost_events.Events(ROOT, a.itl).pages(
                 offline=a.offline, at=a.at, sources=(cost_events.SOURCE, cost_events.TIMING))
@@ -2416,7 +2415,7 @@ def main(argv=None):
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
         parents = [a.since] if a.since else parents_of(ROOT) if changed else []
         if changed:
-            import guard_links
+            from build.checks import guard_links
             try:
                 problems = guard_links.validate(ROOT, changed, parents)
             except (ValueError, OSError, SyntaxError, KeyError, TypeError) as exc:
@@ -2434,7 +2433,7 @@ def main(argv=None):
         if (os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"
                 and not os.environ.get("ITL_UNDER_TEST")):
             try:
-                import cost_events
+                from build.checks import cost_events
                 observation = cost_events.run_request(ROOT, tier=a.tier, changed=changed is not None, only="python" if focus else a.only)
             except Exception as exc:
                 print(f"ITL test request gap ({type(exc).__name__}).", file=sys.stderr)

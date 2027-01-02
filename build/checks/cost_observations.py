@@ -105,7 +105,7 @@ def apply(sample, record, source):
 
 def project(root, frozen, tests, aggregate, *, timings=None):
     """Use the existing single/over-60/bound precedence and median for combined evidence."""
-    from run_evidence import recorded_places
+    from build.checks.run_evidence import recorded_places
     rows, at_any = {}, {}    # a measurement names a test by its place at that time
     for language, items in tests.items():
         for t in items:
@@ -132,7 +132,7 @@ def project(root, frozen, tests, aggregate, *, timings=None):
 
 def collect_raw(root, raw, attempt, tree, source, ci):
     """Use actual nextest attempts, including failures before success, and measured unittest cases."""
-    from run_evidence import engine_prefix
+    from build.checks.run_evidence import engine_prefix
     rust, packages = {}, {}
     for t in ci.rust_tests(root):
         binary = t["binary"]
@@ -176,7 +176,7 @@ def collect_raw(root, raw, attempt, tree, source, ci):
                 name=name, scope="run alone", seconds=row["wall_s"], outcome=row["status"], producer=source))
     if published and os.environ.get("ITL_EVENT_CLI"):
         try:
-            import cost_events
+            from build.checks import cost_events
             cost_events.timings(cost_events.destination(root), events(root, dict.fromkeys(published)))
         except Exception as exc:
             print(f"ITL timing gap ({type(exc).__name__}). The immutable observations remain available.", file=sys.stderr)

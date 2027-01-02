@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import re
 
-import guard_links
+from build.checks import guard_links
 from factory.briefs import regression_record
-from run_evidence import recorded_path, recorded_places
+from build.checks.run_evidence import recorded_path, recorded_places
 
 FOLDER = "llm-dlc/regressions/strategies"
 REQUIRED = {

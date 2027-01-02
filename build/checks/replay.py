@@ -58,6 +58,11 @@ import time
 import types
 
 ROOT = Path(__file__).resolve().parents[2]
+_HERE = str(Path(__file__).resolve().parent)
+if __name__ == "__main__" and sys.path[:1] == [_HERE]:
+    sys.path.pop(0)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 REPLAYS = ROOT / "replays"
 CODE = ("llm-dlc/tools", "jobs", "lib/tools", "examples/tools")  # where a component imports the code it asks
 CASE_LIMIT, SET_LIMIT, HISTORY_LIMIT = 0.05, 1.0, 60.0  # seconds: one case, one component's cases, all history
@@ -759,7 +764,7 @@ def tests_that_notice(files, missed, jobs=12, unchanged=None):
             done = subprocess.run(
                 ["bwrap", "--dev-bind", "/", "/", "--ro-bind", str(ROOT), str(ROOT), *show, "--chdir", str(ROOT),
                  "--unshare-pid", "--proc", "/proc", "--die-with-parent",  # whatever a trial started ends with it
-                 "timeout", str(limit), sys.executable, "-B", str(ROOT / "lib/tools/unittest_evidence.py"),
+                 "timeout", str(limit), sys.executable, "-B", str(ROOT / "build/checks/unittest_evidence.py"),
                  folder + "/results.json", f"{module}.{one}".rstrip(".")],
                 env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "JVMCONTRACT_TEST_TIER": "tool",
                      "ITL_TESTS_LEFT_OUT": "", "ITL_TESTS_ONLY": "", "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
@@ -960,7 +965,7 @@ def main(argv=None):
                 if (took := time.perf_counter() - began) > HISTORY_LIMIT:
                     print(f"slow: {took:.0f} s for all history")
             if a.outcomes:
-                from run_evidence import save as store
+                from build.checks.run_evidence import save as store
                 store(a.outcomes, dict(schema="saved-replays/v1", complete=loaded, history=history_state, cases=outcomes))
         return 1 if not loaded else 3 if history_state == "incomplete" else 0  # run_evidence.saved_replays tells them apart
     if a.command == "review":

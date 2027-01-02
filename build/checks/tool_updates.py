@@ -1,7 +1,7 @@
 """Read-only release proposals for tools with a pinned readiness operation."""
 import re
 
-import toolchains as tools
+from build.checks import toolchains as tools
 
 
 def direction(current, target):

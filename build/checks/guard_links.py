@@ -11,9 +11,8 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parents[2]
 sys.path.extend([str(HERE), str(HERE / "llm-dlc/tools")])
-import cost_inventory
-import escapes
-from run_evidence import recorded_places
+from build.checks import cost_inventory, escapes
+from build.checks.run_evidence import recorded_places
 
 MARK = re.compile(r"^\s*(?:#|//) guards:\s*(.*?)\s*$")
 
@@ -117,7 +116,7 @@ def _registered(root, selector, inventory, sources):
 
 def fixture_member(root, member, tags):
     """A declared pair cannot admit a different tier through an outdated registration."""
-    import quick_tests
+    from build.checks import quick_tests
     if (member.get("kind") != "python" or member["tier"] not in ("unit", "tool")
             or not quick_tests.PYTHON_SELECTOR.fullmatch(member["identity"])):
         raise ValueError("fixtures need two default Python unit or tool tests")
@@ -236,7 +235,7 @@ def validate(root, changed, parents, *, previous=None, report=None, report_strat
     root = Path(root).resolve()
     rows = escapes.records(root)
     _, errors = inspect(root, rows, changed, report=report)
-    import claim_strategy
+    from build.checks import claim_strategy
     try:
         if claim_strategy.affected(root, changed):
             claim_strategy.catalog(root, rows)

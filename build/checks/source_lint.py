@@ -11,9 +11,9 @@ import subprocess
 import tomllib
 
 from factory.base import brief_paths
-from run_evidence import ENGINE_PREFIXES
-from rust_test_run import engine_workspace
-import toolchains
+from build.checks.run_evidence import ENGINE_PREFIXES
+from build.checks.rust_test_run import engine_workspace
+from build.checks import toolchains
 
 LANGUAGES = ("python", "toml", "rust")
 # Cargo compiles targets. An experiment's Cargo.toml is data for the TOML reader,

@@ -179,7 +179,7 @@ def learn_later(folder, environ=os.environ):
     """Take in what a finished run noted, on its own, so that nobody waits for it."""
     try:
         with (folder / "learn.log").open("wb") as log:
-            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.parents[2] / "lib/tools/case_selection.py"), "learn"],
+            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.parents[2] / "build/checks/case_selection.py"), "learn"],
                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                              env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
     except OSError as exc:
