@@ -626,7 +626,7 @@ An old name that forwards helps an import only. So for every folder under `facto
 - whether the small checkouts of the tests get the moved code, and its programs as programs
 
 It also names [who still takes a moved file by its old path](services/rehearse_consumers.py): a module that stays and reads a declaration
-beside itself, and a command in a guide or a shell script that copies, compares or shows the file. Starting a Python file by its old
+beside itself, and a command in a guide's shell block or a shell script that copies, compares or shows the file. Starting a Python file by its old
 name is fine. Before the move this is work to do by hand. On the moving commit it has to be empty.
 
 It doesn't read programs installed outside the checkout, a command that copies a whole folder, or a path that is put together from parts.

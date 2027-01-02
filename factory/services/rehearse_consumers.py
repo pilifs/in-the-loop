@@ -45,15 +45,20 @@ def pattern(word):
 
 
 def commands(text, moved, *, script=False):
-    """The lines of a guide's code blocks, or of a shell script, that take a moved file by its old path. Starting a Python file is fine."""
-    found, fence = [], "script" if script else ""
+    """The lines of a guide's shell blocks, or of a shell script, that take a moved file by its old path. Starting a Python file is fine.
+    A block in another language, or in none, holds data, a listing or an answer."""
+    found, fence, shell = [], "", script
+    roots = "|".join(sorted({re.escape(path.partition("/")[0]) for path in moved}))
     for number, line in enumerate(text.splitlines(), 1):
         if not script and (mark := line.lstrip()[:3]) in ("```", "~~~"):
-            fence = mark if not fence else "" if mark == fence else fence
+            if not fence:
+                fence, shell = mark, line.strip().strip("`~").strip().partition(" ")[0] in ("sh", "bash", "shell", "zsh", "console")
+            elif mark == fence:
+                fence, shell = "", False
             continue
-        if not fence or line.lstrip().startswith("#"):
+        if not shell or line.lstrip().startswith("#"):
             continue
-        for named in re.finditer(r"(?<![\w.-])(?:[\w.@$~{}-]+/)*?(factory/[\w./@*?{},\[\]-]*[\w*?}\]])", line):
+        for named in re.finditer(rf"(?<![\w.-])(?:[\w.@$~{{}}-]+/)*?((?:{roots})/[\w./@*?{{}},\[\]-]*[\w*?}}\]])", line):
             before = re.split(r"[|;&]", line[:named.start(1)])[-1]
             started = named[1].endswith(".py") and re.search(r"\bpython3?\s+(?:-\w+\s+)*\S*$", before)
             if not started and any(map(pattern(named[1]).fullmatch, moved)):

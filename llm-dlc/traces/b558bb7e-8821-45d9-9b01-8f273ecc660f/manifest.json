@@ -513,6 +513,14 @@
       "summary": "Merge the line with the later moves into the rehearsal's new questions",
       "body": "SPY and MAT changed the rehearsal of a move as well: it takes files that lie directly in factory, and helpers of llm-dlc/tools. Both changes and the two new questions stand side by side.\n\nTwo places were settled by hand. In factory/services/rehearse_readers.py both imports stay. In the plan the rows H2.3 to H2.7 keep their landed revisions, and everything else is as on the line. The row H2.5 now says where regression_record.py went, because that move has landed since.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bf871e6450059df25d2511e796ce330540267d47cc779144c0ad3432bd52f911"
+    },
+    {
+      "change_id": "nqunqkntxwwyopukpuxnwytvouyqtzso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for old paths in every root, and only in shell blocks",
+      "body": "The rehearsal now also covers the helpers that left llm-dlc/tools. The search for commands that take a moved file by its old path knew only paths below factory, so for such a move it would have answered that nobody does. It takes the roots from the moved files now.\n\nWith more roots it also met a JSON example and a listing of files, and named both wrongly. That would have stopped a later move for nothing. It reads only blocks that name a shell. In the maintained guides 786 blocks do, and the few commands in blocks without a language only start programs.\n\nVerified with new tests, and by asking about all files that have moved so far: no guide still takes one by its old path. For the moves to come it names the two commands that install units, in factory/README.md and in the operating notes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bf871e6450059df25d2511e796ce330540267d47cc779144c0ad3432bd52f911"
     }
   ],
   "logs": {

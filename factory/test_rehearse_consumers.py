@@ -68,8 +68,16 @@ class Left(unittest.TestCase):
         text = "```sh\nmkdir -p ~/.config/systemd/user\ncp factory/services/itl-dark-run.* ~/.config/systemd/user/\n```\n"
         self.assertEqual(consumers.commands(text, names), [3])
         self.assertEqual(consumers.commands(text.replace("```", "~~~"), names), [3])
-        self.assertEqual(consumers.commands("```\n~~~\n" + text[6:], names), [4])
+        self.assertEqual(consumers.commands("```sh\n~~~\n" + text[6:], names), [4])
+        for other in ("", "json", "text", "python"):
+            self.assertEqual(consumers.commands(text.replace("```sh", "```" + other) + text, names), [7], other)
         self.assertEqual(consumers.commands(text, [*MOVED]), [])
+
+    def test_a_command_is_found_whatever_root_the_files_leave(self):
+        helper = "llm-dlc/tools/doctor.py"
+        for line, named in ((f"cp {helper} there", True), ("cp ~/code/llm-dlc/tools/doc*.py there", True), (f"python3 {helper}", False), ("cp factory/tools/doctor.py there", False)):
+            with self.subTest(line):
+                self.assertEqual(consumers.commands(line, {helper: "build/libs/doctor.py"}, script=True), [1] if named else [])
 
     @cost("tool")
     def test_the_guides_of_the_revision_count_and_records_do_not(self):
