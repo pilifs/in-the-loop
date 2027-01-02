@@ -20,9 +20,7 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            "build/jobs/workloads": "jobs", "build/checks": "tests", "build/publication": "publish", "build/observability": "commands",
            "build/commands": "commands"}
 AREAS = {
-    "base": """
-        cache_files checker_source decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
-        queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
+    "base": "checker_source immutable jdk queue_lock replay_inputs run_common",
     "publish": """
         agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
         disclosure experiment_results held_policy held_results hold_impact metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery

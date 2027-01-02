@@ -176,16 +176,58 @@ both old and new claims gives a conflict. Withdrawing the claim leaves the attem
 unknown. An interrupted catch-up rolls the old comparison and sources back together.
 The trial observed zero calls to either event emission entry point.
 
+## Refresh a complete source selection
+
+Use [discovery](session-sources.md) on a frozen, invented project first. For each selected
+root supply its native session ID and the exact bytes whose digest discovery recorded.
+The host must have obtained those bytes and any independent step images with permission.
+Keep the mapping private. This trial never reopens a path.
+
+```python
+from itl_session_index import refresh_selection
+
+# selection is the result of discover. The host holds one frozen input per stream.
+view = refresh_selection(db, selection, inputs, policy=policy, databases=images)
+```
+
+`inputs` maps each `root.stream` to `(session_id, data)`. `images` maps just the Antigravity
+streams to separate frozen SQLite images. A selected companion alone supplies no steps.
+Pass the same policy string that you used for discovery. You can supply the same commits,
+launcher bytes, bindings and pinned hook reports as for `refresh`. Only reports for selected
+sessions are accepted here. Give the host's independently authorized launcher evidence
+separately. Selection never grants access to a launcher, helper or database.
+
+For the JSONL roots this path reads the selected generation afresh, including generation
+zero. It uses `root.source` as the stream label, verifies the resulting stream, policy,
+client and session, and checks the digest and length of the **whole** input, including
+any partial tail. The output keeps opaque discovery facts under `selection`. The same
+transaction replaces the selected source facts and launcher comparison. Reordering
+reports leaves the answer unchanged.
+
+- An incomplete scan or any missing stream raises `ReadGap("incomplete-selection")`
+  before any write. Withhold the current view. Inspect `selection.gaps` and the missing
+  stream handles in `selection.missing`. Keep that selection for the next scan. A prior
+  projection is never proof of current permission.
+- Unknown retention alone leaves a visible gap and permits a complete scan. A complete
+  policy exclusion or disabled store withdraws its roots. Do not send their old inputs or
+  hook reports. Honor the same policy when selecting independent evidence.
+- Only selected roots enter through this route. The separate `family` and `refresh` path
+  checks approved child cuts. Two current claims for one logical thread remain ambiguous,
+  even across different worktrees. Do not resolve them by ordering.
+
 ## Remaining inputs
 
-Keep [S6](../../../session-restructure.md#work-log) open. Before a broader comparison, supply
-the following evidence from the other rows.
+These [S6 checks](../../../session-restructure.md#work-log) use invented evidence only.
+Keep production decisions and the historical comparison separate.
 
-| Row | Needed for the next check |
-| --- | --- |
-| S1.3 | An authorized enumeration by repository, worktree and stream with policy, generation, exclusions and explicit discovery gaps. Distinguish withdrawal from failed discovery. |
-| Host comparison | Compare read volume, missed records and hook delay with the existing path under the same authorized workload. No live hooks run in this trial. |
+| Check | Covered here | Remaining evidence |
+| --- | --- | --- |
+| Root selection | [Frozen projects](test_index_selection.py) cover generation zero, a changed tail, truncation, a missing stream, exclusions, disabled logging, unknown retention and a separately supplied database. | No installed client or retention guarantee. Selection covers roots only. |
+| Late or repeated delivery | [Launcher tests](test_index_attempts.py) give the index events first, last, twice and never. An explicitly pinned attempt can bind after the root arrives. Missing or conflicting evidence stays visible. Both emission methods had zero calls. | No timing or loss estimate for an installed hook. |
+| Interrupted catch-up | A SQLite statement abort restores the old source facts, claims, launcher and selection together. [Reopening](test_session_index.py) checks the earlier cut on disk. | Machine failure during filesystem writes is untested. |
+| Policy and withdrawal | A changed policy invalidates the old attempt binding. Exclusions remove old rows. Withdrawing a commit or attempt link leaves the maker or association unknown. | The caller still authenticates evidence and enforces current policy. |
+| Rebuild | Refreshes on the same pins match new databases. The [growth trial](#measure-growth) records input size, index space, memory and latency after discard. [Families](test_index_threads.py) preserve helpers, forks, copied positions and separate response totals. | Input size is distinct from bytes read. Compare actual read volume, cold and warm latency, hook delay and missed records with the existing capture path at one authorized cutoff. |
 
-The trial supplies a single latest projection per stream and commit object. Multiple operations
-on one object, authenticated binding history, cross-source continuity, live access and export
-integration remain outside this first check.
+A first consumer still needs an installed-client check across Git and jj, distinct operations on
+one object, an amend or rewrite, withdrawal and an offline clone. This trial does not establish
+binding authority, a continuous capture service or historical completeness.

@@ -54,6 +54,19 @@
       ],
       "reason": "Compare cold and incremental reads at every stage and observe both emission methods. This does not measure delay in an installed hook.",
       "alternative": "core/engine/python/test_index_attempts.py::IndexedAttempts.test_rollback_includes_launcher_and_preserves_gaps_and_hook_comparison"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the complete, frozen selection supplies roots to an indexed view. Missing evidence is distinct from withdrawal.",
+      "tests": [
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_selected_generation_policy_and_exact_launcher_cut_change_together",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_incomplete_scan_keeps_old_state_but_explicit_exclusion_withdraws_it",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_a_same_length_tail_change_or_wrong_session_cannot_reuse_the_cut",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_reordering_pinned_reports_is_a_no_op_and_failure_rolls_back_all_views",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_a_selected_antigravity_companion_alone_cannot_supply_steps"
+      ],
+      "reason": "Start at generation zero, mutate the partial tail, interrupt replacement and remove or exclude the file. Compare every permitted refresh with a fresh database. Host authorization and real retention are outside this experiment.",
+      "alternative": "core/engine/python/test_index_attempts.py::IndexedAttempts.test_policy_change_conflict_withdrawal_and_disappearance_clear_old_bindings"
     }
   ]
 }
