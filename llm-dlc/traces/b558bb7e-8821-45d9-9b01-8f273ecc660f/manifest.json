@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T03:42:10.243Z",
-  "duration_seconds": 41272,
+  "ended": "2027-01-02T03:59:00.914Z",
+  "duration_seconds": 42282,
   "stats": {
     "turns": 30,
-    "api_calls": 842,
-    "tool_calls": 1029,
+    "api_calls": 867,
+    "tool_calls": 1061,
     "tool_errors": 19,
     "compactions": 6,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1914,
-      "output_tokens": 1151433,
-      "cache_read_input_tokens": 287076774,
-      "cache_creation_input_tokens": 3655974
+      "input_tokens": 1970,
+      "output_tokens": 1184537,
+      "cache_read_input_tokens": 298850041,
+      "cache_creation_input_tokens": 3757450
     }
   },
   "tools": {
-    "Bash": 955,
-    "SendMessage": 56,
+    "Bash": 984,
+    "SendMessage": 59,
     "ToolSearch": 8,
     "TaskStop": 6,
     "Write": 2,
@@ -129,24 +129,24 @@
     {
       "index": 6,
       "started": "2027-01-02T02:41:02.240Z",
-      "ended": "2027-01-02T03:42:10.243Z",
+      "ended": "2027-01-02T03:59:00.914Z",
       "turns": 0,
-      "api_calls": 72,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 106715,
-        "cache_read_input_tokens": 21561921,
-        "cache_creation_input_tokens": 398499
+        "input_tokens": 216,
+        "output_tokens": 139819,
+        "cache_read_input_tokens": 33335188,
+        "cache_creation_input_tokens": 499975
       },
-      "peak_context_tokens": 420050
+      "peak_context_tokens": 521528
     }
   ],
   "log": {
-    "sha256": "af27b77b1f8c9a87b185eb4898e548e743151eb220d87ab70a4e82d2b9e0ac2d",
-    "bytes": 9478625,
-    "lines": 8617,
+    "sha256": "75e83a51747488daf34689c643b4beabb58d22c40ee4506f6d0566d28cd95f74",
+    "bytes": 9771959,
+    "lines": 8886,
     "gzip_bytes": null,
-    "cutId": "ca99ec31c67d6d11f0074e404336aa558452084016f25ac09093b6b1318d7e76",
+    "cutId": "33f6b49d338453793f660698eca5ffa4c49733e601b7645d5313410da3df18b9",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -599,6 +599,14 @@
       "summary": "Put the example of a lost guide where no guide is read",
       "body": "The merge joined two repairs of the list of guides that are searched for callers. Since then everything below build is read, and that is right. One test of the rehearsal still expected a made-up guide below build/nowhere to be lost, so it failed in the watcher's check. The made-up guide now lies in a folder that nobody reads, and the test still notices a guide that gets lost.\n\nThe quick rule leaves this test out, which is why the handoff didn't notice. A second test asks the same rule within the quick limit. It reads a guide below build and none in an unknown folder.\n\nVerified with the quick tests of every file that names the tool, and by asking the left-out test's question directly. The test itself runs in review and with the watcher.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "af27b77b1f8c9a87b185eb4898e548e743151eb220d87ab70a4e82d2b9e0ac2d"
+    },
+    {
+      "change_id": "mqnsxwpolnxuspzzkuokkwklnvnkywkq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name both guards of the moved guide on one line",
+      "body": "The mark above a test takes all its records on one line. Two lines stood there since the repair before this, so the second record had no mark that the check could see, and the landing would have been refused.\n\nVerified with the check of marks against records, which names the file before this change and nothing after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "75e83a51747488daf34689c643b4beabb58d22c40ee4506f6d0566d28cd95f74"
     }
   ],
   "logs": {
@@ -1067,6 +1075,15 @@
       "lines": 8617,
       "gzip_bytes": null,
       "cutId": "ca99ec31c67d6d11f0074e404336aa558452084016f25ac09093b6b1318d7e76",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "75e83a51747488daf34689c643b4beabb58d22c40ee4506f6d0566d28cd95f74": {
+      "url": null,
+      "bytes": 9771959,
+      "lines": 8886,
+      "gzip_bytes": null,
+      "cutId": "33f6b49d338453793f660698eca5ffa4c49733e601b7645d5313410da3df18b9",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
