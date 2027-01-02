@@ -198,7 +198,15 @@ def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[
     known = run_common.workspaces(run.root)
     if name in known:
         if known[name] is None or not known[name].is_dir():
-            raise Problem(f"jj knows the workspace {name} but not its folder: `jj workspace forget {name}`, or give another name")
+            place = known[name]
+            if place is None or os.path.lexists(place):
+                raise Problem(f"cannot verify the folder of workspace {name}. Check its location or give another name")
+            path = shlex.quote(str(place))
+            raise Problem(f"jj lists workspace {name} but its folder is missing. Give another name or ask the owner to check "
+                          "from the default checkout outside a sandbox with all workspaces visible. Only if the folder was "
+                          f"permanently deleted and Git still lists it, run `git worktree unlock {path}` "
+                          f"(continue only on success or if already unlocked), then `git worktree remove {path}`. "
+                          f"Once the Git entry is gone, run `jj workspace forget {name}`")
         parents = run_common.working_parents(known[name])
         if revision and parents != [revision]:
             dirty = run_common.jj(known[name], "diff", "--name-only")
