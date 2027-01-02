@@ -2,9 +2,22 @@
   "id": "session-tools",
   "behavior": "Which native tool operations can we identify in ITL's hook report, and what did each source observe?",
   "paths": ["core/engine/python/itl_sessions.py", "core/engine/python/itl_session_types.py", "core/engine/python/itl_jsonl.py",
-            "core/engine/python/itl_responses.py", "core/engine/python/itl_lineage.py", "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
+            "core/engine/python/itl_attempts.py", "core/engine/python/itl_responses.py", "core/engine/python/itl_lineage.py", "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
             "factory/services/session_comparison.py", "factory/commands/sessions.py"],
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an explicit reservation and current matching thread cut bind a launcher attempt. Missing starts and ends stay visible.",
+      "tests": [
+        "core/engine/python/test_attempts.py::Attempts.test_only_an_explicit_current_pin_selects_an_attempt",
+        "core/engine/python/test_attempts.py::Attempts.test_lost_launch_compaction_and_cancel_are_distinct",
+        "core/engine/python/test_attempts.py::Attempts.test_missing_launcher_rows_and_a_partial_tail_stay_open",
+        "core/engine/python/test_attempts.py::Attempts.test_keep_unmatched_hook_evidence_outside_attempts",
+        "core/engine/python/test_attempts.py::Attempts.test_keep_each_one_ended_call_on_its_own_side"
+      ],
+      "reason": "The tool replays contain no launcher owner evidence. Vary explicit pins, cancellation, compaction and independent hook endpoints on invented streams.",
+      "alternative": "replay:session-tools:made-up/resume"
+    },
     {
       "strategy": "deterministic test",
       "claim": "Preserve one usage per response, distinguish missing and zero counts and keep running totals separate from effects.",
