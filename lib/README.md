@@ -2028,9 +2028,13 @@ and a mode of `fixture`, `real` or `both`. Omit `--dry-run` to run within permis
 out files, other selection options and `--slow`. A quick-only request refuses the whole
 selection if a required member would exceed the quick limit. It has no automatic suites
 or random draw. An agent preview reports any launch restriction in `launchBlocker`.
-Slow members and members with unavailable timing evidence count toward the same limit.
-A single such member disables retries for the request. Short histories and new methods
-in a healthy timing file retain their normal eligibility. Respect the [one named slower method rule](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+For an agent, slow members and members with unavailable timing evidence count toward
+the [one named slower method limit](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+A real check with fewer than three samples also counts, even in a healthy timing file.
+One such member disables retries for the request. More than one blocks the launch.
+With `--quick-only`, every selected real check needs three valid samples with at least
+one at or below 0.2 seconds. New fixtures and fixtures with short histories keep their
+normal eligibility in a healthy timing file.
 
 The worker checks exact names before class setup. Missing, duplicate and skipped members
 fail a focused run. In `run.json` and Factory's `--json` output, `fixtureSelection` gives
