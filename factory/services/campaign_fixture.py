@@ -114,7 +114,7 @@ class Journal(pairing.ReservationJournal):
         for declaration in ("campaign-events.toml", "campaign-queue-events.toml", "campaign-integration-events.toml"):
             shutil.copy(Path(__file__).with_name(declaration), kinds)
         if intake:
-            shutil.copy(Path(__file__).with_name("selection-events.toml"), kinds)
+            shutil.copy(ROOT / "build/orchestration/pairs/selection-events.toml", kinds)
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:campaign-fixture")
         super().__init__(root, by=itl.service("campaign-fixture"), run=run, timeout=5)

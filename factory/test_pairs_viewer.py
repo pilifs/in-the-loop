@@ -516,7 +516,7 @@ def capture(t):
     terminal(1)
     require(not t.cfg.path.exists(), "direct read created a store")
     code = revision.Code(ROOT, pairs=True)
-    path = ROOT / "factory/services/pairs_provider.py"
+    path = ROOT / "build/orchestration/pairs/pairs_provider.py"
     with path.open("ab") as f:
         f.write(b"\n# synthetic follower input change\n")
     try:

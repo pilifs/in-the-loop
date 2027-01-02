@@ -15,8 +15,8 @@ from factory.services import pairs_unit
 from cost_tier import cost
 
 
-UNIT = ROOT / "factory/services/itl-pairs@.service"
-LAUNCHER = ROOT / "factory/services/pairs_unit.py"
+UNIT = ROOT / "build/orchestration/pairs/itl-pairs@.service"
+LAUNCHER = ROOT / "build/orchestration/pairs/pairs_unit.py"
 
 
 class Units(unittest.TestCase):

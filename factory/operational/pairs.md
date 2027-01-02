@@ -255,7 +255,7 @@ history once. Subsequent starts, including one-shot ingestion, can resume from t
 pair event. A code update can still require restarting the follower in its terminal.
 
 The [checkpoint](pairs_checkpoint.py) contains the journal position and the immutable fields
-[selected from pair events](../services/pair_evidence.py). These include internal names,
+[selected from pair events](../../build/orchestration/pairs/pair_evidence.py). These include internal names,
 revisions and opaque owner and topic keys. They exclude raw events, advice text, reports,
 current bindings and writer receipts. Keep the database and sidecars private. The reader
 passes back just the new facts. The ingester commits them with the board and binds their
@@ -283,7 +283,7 @@ responses without progress.
 
 ## Replace the installed launcher
 
-Both services start from a copy of [the launcher](../services/pairs_unit.py) outside the checkout. A landing never changes that copy.
+Both services start from a copy of [the launcher](../../build/orchestration/pairs/pairs_unit.py) outside the checkout. A landing never changes that copy.
 The current launcher also reads the planned places of the [restructure](../../restructure.md#folder-map) and works before any
 move as well. So one replacement serves [C1.4 and H1.4](../../restructure.md#migration-status). Only the operator does this, from a
 terminal of their own. The [test](../test_service_places.py) runs exactly these commands in a made-up home folder with a stand-in
@@ -296,9 +296,9 @@ just be behind the line for a moment, so try again after a minute.
 ```sh
 cd ~/code/in-the-loop
 NEW=$(mktemp -d -p "$XDG_RUNTIME_DIR")
-git --no-replace-objects show refs/itl/writer/v1/line:factory/services/pairs_unit.py > "$NEW/pairs_unit.py"
+git --no-replace-objects show refs/itl/writer/v1/line:build/orchestration/pairs/pairs_unit.py > "$NEW/pairs_unit.py"
 diff ~/.local/lib/itl/pairs_unit.py "$NEW/pairs_unit.py"
-git --no-replace-objects show refs/itl/writer/v1/line:factory/services/itl-pairs@.service | diff ~/.config/systemd/user/itl-pairs@.service - && echo "same unit"
+git --no-replace-objects show refs/itl/writer/v1/line:build/orchestration/pairs/itl-pairs@.service | diff ~/.config/systemd/user/itl-pairs@.service - && echo "same unit"
 RUNTIME_DIRECTORY="$NEW" python3 -IB "$NEW/pairs_unit.py" check
 ```
 
