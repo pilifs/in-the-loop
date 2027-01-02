@@ -1,0 +1,45 @@
+{
+  "id": "esc-ba2b8db1564247ab8c66ed61be6e8b57",
+  "date": "2027-01-02",
+  "head": "944e254bd0bf0461427f86bef63c3306acf6b75c",
+  "firstFailure": "944e254bd0bf0461427f86bef63c3306acf6b75c",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Shared base of the writer tests",
+  "paths": [
+    "llm-dlc/tools/test_checkpoint.py"
+  ],
+  "evidence": "llm-dlc/tools/test_checkpoint.py",
+  "symptom": "With GIT_DIR set from outside, the decoy test rewrote the settings of that repository, made no decoy and passed.",
+  "expected": "The test makes its decoy in its temporary folder, and checks that it is there before it compares.",
+  "invariant": "The set-up of a test about inherited variables runs without them, and the test shows that what it compares exists.",
+  "cause": "The first git init ran before the test cleared the variables, and two empty lists of files counted as equal.",
+  "miss": "unfaithful fixture",
+  "whyMissed": "The test had only been run without GIT_DIR, where its decoy is made as intended.",
+  "lesson": "Start a test about the environment once with the bad environment already in place.",
+  "gap": "The quick run doesn't start this test with GIT_DIR set from outside.",
+  "next": "Clear these variables in the test runner.",
+  "settledBy": "The guard passes on the integrated line, also when GIT_DIR names a made-up repository from outside.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/tools/test_checkpoint.py",
+    "failure": "With GIT_DIR, GIT_WORK_TREE or GIT_COMMON_DIR set from outside, the configuration of that made-up repository is rewritten.",
+    "fixed": "It stays untouched, down to the time of its files, and the decoy is in the test's folder."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_checkpoint.py::InheritedGit.test_a_repository_named_by_git_dir_stays_untouched",
+      "strategy": "deterministic test",
+      "claim": "The decoy exists with its configuration before its bytes are compared.",
+      "control": "Without a decoy in the test's folder the test stops before it compares.",
+      "reason": "It uses the real Git and jj, because they decide what the variable means.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_checkpoint.py"
+      }
+    }
+  ]
+}
