@@ -118,7 +118,7 @@ option can admit a clean candidate. Never use it for inspection or preparation a
 python3 lib/tools/experiment.py -- python3 -B -m factory.watcher_exception_fixture
 ```
 
-The [fixture](watcher_exception_fixture.py) redirects its home, configuration, journal, stores,
+The [fixture](../build/landing/service/watcher_exception_fixture.py) redirects its home, configuration, journal, stores,
 archive list cache and scratch. It uses a disposable jj repository with no remote, real pinned
 workspace preparation, a simulated moving tip and gate, and an invented prior receipt
 read from the disposable Git store. It refuses any attempt to enter admission or retirement.
