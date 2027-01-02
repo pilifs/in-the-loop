@@ -45,10 +45,9 @@ AREAS = {
     "tests": "",
     "viewer": "",
     "recording": """
-        attempt_events brief_evidence claim_events claude_events client_events discovery_events evidence_coverage
-        evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
-        java_readback job_evidence loop_events native_events native_session observation_roster plan_attempts queue_events
-        reassessment_events recording_archive review_observer run_events writer_details writer_events writer_observe""",
+        attempt_events brief_evidence claim_events evidence_coverage evidence_match evidence_projection
+        execution_observer factory_events java_readback job_evidence reassessment_events recording_archive
+        review_observer writer_events writer_observe""",
     "commands": "",
 }
 

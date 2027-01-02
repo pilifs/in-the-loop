@@ -194,7 +194,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Answer whether a run goes on | `build/orchestration/runs/single_run.py` `cmd_answer` | decision files | in part |
 | Decide after a cycle, including silence | `core/orchestration/cycle_decision.py` `decide` | decision files and decided event | itself |
 | Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
-| End a turn at a compaction | `llm-dlc/tools/loop_events.py` `check_compaction` | decision files | in part |
+| End a turn at a compaction | `build/observability/recording/loop_events.py` `check_compaction` | decision files | in part |
 | Change the continue message | `build/orchestration/runs/single_run.py` `cmd_message` | run folder | missing |
 | Change the cycle count | `build/orchestration/runs/single_run.py` `cmd_cycles` | nowhere | missing |
 | Change the summary interval | `build/orchestration/runs/single_run.py` `main` | nowhere | missing |
@@ -208,11 +208,11 @@ An action changes something: a file, a store, a process or something outside thi
 | Write setup notes | `build/orchestration/runs/single_run.py` `cmd_notes` | run folder | missing |
 | Tell a person to sign in | `build/orchestration/runs/single_run.py` `tell_person` | nowhere | missing |
 | Record the end of a leg | `build/orchestration/runs/single_run.py` `cmd_loop` | ledger | itself |
-| Start a turn | `llm-dlc/tools/claude_events.py` `launch` | run folder | itself |
+| Start a turn | `build/observability/recording/claude_events.py` `launch` | run folder | itself |
 | Run an isolated OpenCode or Pi turn | `build/orchestration/clients/managed_worker.py` `run` | private session binding | in part |
 | Compact an isolated OpenCode or Pi session | `build/orchestration/clients/managed_worker.py` `run` | private session binding | missing |
 | Reconcile an interrupted offline attempt | `build/orchestration/clients/managed_worker.py` `reconcile` | private session binding and completion | missing |
-| Confirm a worker checkpoint and its tool pairs | `llm-dlc/tools/client_events.py` `worker_checkpoint` | private checkpoint and session binding | in part |
+| Confirm a worker checkpoint and its tool pairs | `build/observability/recording/client_events.py` `worker_checkpoint` | private checkpoint and session binding | in part |
 | Capture a verified offline transcript prefix | `build/orchestration/clients/offline_transcript.py` `capture` | private transcript and session binding | missing |
 | Write the closing summary | `llm-dlc/tools/feature-loop.sh` `summarize` | run folder | itself |
 | Stop a turn | `llm-dlc/tools/feature-loop.sh` `interrupted` | nowhere | in part |
