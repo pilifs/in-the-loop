@@ -31,6 +31,9 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "trace_publisher", "trace_store", "trace_uploader", "transfer_budget", "transfers")),
          *((f"llm-dlc/tools/{item}/", f"build/publication/viewer/{item}/") for item in (
              "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")),
+         *((f"llm-dlc/tools/{name}.py/", f"build/observability/recording/{name}.py/") for name in (
+             "claude_events", "client_events", "discovery_events", "evidence_follow", "evidence_tags", "intake_events", "loop_events",
+             "native_events", "native_session", "observation_roster", "plan_attempts", "queue_events", "run_events", "writer_details")),
          *((f"llm-dlc/tools/{name}.py/", f"build/libs/{name}.py/") for name in (
              "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
              "repo_context", "unstale", "verified_bytes")),

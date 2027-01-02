@@ -74,9 +74,11 @@ class Recording(unittest.TestCase):
         old = self.select(dict(entry="chosen", phase="review"), folder=self.root)
         old.require()
         self.assertEqual(old.describe()["workerFeatures"], dict.fromkeys(m.FEATURES, False))
-        for name in ("loop-common.sh", "loop_events.py"):
-            path = Path("llm-dlc/tools") / name
-            (self.root / path).write_bytes((m.ROOT / path).read_bytes())
+        loop = m.TOOLS["compactions"][0]
+        for rel in ("llm-dlc/tools/loop-common.sh", loop, m.RECORDERS[loop]):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((m.ROOT / rel).read_bytes())
         mixed = self.select(self.owner, folder=self.root)
         mixed.require()
         self.assertEqual({k for k, v in mixed.features.items() if v}, {"loopResults", "claudeProgress"})
