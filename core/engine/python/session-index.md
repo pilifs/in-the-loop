@@ -149,6 +149,33 @@ construction. The whole Linux process peaked at 38,048 KiB RSS across the six ru
 These single observations show growth in allocation and output size. Write times vary
 with host load. They establish no speed advantage.
 
+## Include a launcher cut
+
+`refresh(db, members, commits, launcher=data, bindings=links, reports=hooks)` takes the
+current members from `family` and the approved immutable launcher JSONL bytes. See the
+[attempt example](attempts.md) for an explicit `AttemptLink`. Use the same root and
+native bytes to produce the members. The index runs the comparison against these exact
+threads. It never accepts a previously computed answer for another cut.
+
+The optional `launcher` section of the returned view contains the complete comparison.
+Its `launcher` digest pins the event bytes. Inspect `attempts`, `comparisons`, `unmatched`
+and `gaps` together. A missing launch, one-ended call or stale binding can remain visible
+even with complete accounting. Neither a bound attempt nor a hook comparison identifies
+the maker of a commit. Only family members have verified thread evidence here.
+
+Supply all remaining links and reports again on each refresh. Omitting a link withdraws it.
+Use `launcher=b""` to compare with a known empty event stream. Omit the launcher and its
+inputs together to remove the comparison. The same SQLite transaction stores the comparison,
+sources and commit claims. Only a change in the projection writes a replacement.
+
+The [launcher tests](test_index_attempts.py) exercise delivery before and after the native
+cut, a repeated settlement event and a missing event stream. They keep each stream's
+internal order. Repeating identical input writes no rows. Every refresh matches a clean
+rebuild from the same pins. Changing policy makes the old link unavailable. Supplying
+both old and new claims gives a conflict. Withdrawing the claim leaves the attempt
+unknown. An interrupted catch-up rolls the old comparison and sources back together.
+The trial observed zero calls to either event emission entry point.
+
 ## Remaining inputs
 
 Keep [S6](../../../session-restructure.md#work-log) open. Before a broader comparison, supply
@@ -157,7 +184,7 @@ the following evidence from the other rows.
 | Row | Needed for the next check |
 | --- | --- |
 | S1.3 | An authorized enumeration by repository, worktree and stream with policy, generation, exclusions and explicit discovery gaps. Distinguish withdrawal from failed discovery. |
-| S5 | Attempt identities and explicit links with unmatched or ambiguous evidence. Later compare delivery orders, read volume, losses and delay with the existing path. |
+| Host comparison | Compare read volume, missed records and hook delay with the existing path under the same authorized workload. No live hooks run in this trial. |
 
 The trial supplies a single latest projection per stream and commit object. Multiple operations
 on one object, authenticated binding history, cross-source continuity, live access and export
