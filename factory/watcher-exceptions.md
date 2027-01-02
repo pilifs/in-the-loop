@@ -81,7 +81,7 @@ gates. A checkout retained for later edits after proven admission still needs at
 
 ## Recover an authored conflict
 
-[Inspection and preparation](services/watcher_repair.py) have separate entry points.
+[Inspection and preparation](../build/landing/service/watcher_repair.py) have separate entry points.
 `inspect(book, id)` reads only the local record. The existing `--prepare-on-conflict`
 option can admit a clean candidate. Never use it for inspection or preparation alone.
 

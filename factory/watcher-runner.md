@@ -1,7 +1,7 @@
 # Rehearse ordinary Pairs admissions
 
-**Manual ownership remains the default.** The [runner](services/watcher_runner.py)
-has no production entry point. Only the [disposable lab](services/watcher_runner_lab.py)
+**Manual ownership remains the default.** The [runner](../build/landing/service/watcher_runner.py)
+has no production entry point. Only the [disposable lab](../build/landing/service/watcher_runner_lab.py)
 creates its target. The operator in each exercise is synthetic. No installation,
 activation, standing grant, scheduling or publication follows from this work.
 
@@ -20,9 +20,9 @@ activation, standing grant, scheduling or publication follows from this work.
    candidate against the current line. Only ordinary documents directly under
    `docs/` with approved modes can enter. Campaign, managed, instruction, policy,
    runner, service and maintenance changes stay outside the pilot. So does everything below
-   the folders that the [checks](services/watcher_runner_checks.py) name, also after a move. The pilot
+   the folders that the [checks](../build/landing/service/watcher_runner_checks.py) name, also after a move. The pilot
    excludes generated changes too. The incoming tree supplies no executable checks.
-4. [Candidate checks](services/watcher_runner_checks.py) inspect Git objects with
+4. [Candidate checks](../build/landing/service/watcher_runner_checks.py) inspect Git objects with
    replacements disabled. The receipt records the line-to-result comparison and
    every introduced commit against each parent. No rename folding or inference
    from an empty working change. A path changed and reverted still counts.
@@ -37,7 +37,7 @@ activation, standing grant, scheduling or publication follows from this work.
    missing result or unavailable isolation cannot be retried for a pass.
 6. Freeze the exact writer request. Use the real scanner, integrity and segment
    custody checks on an invented capture. A legacy cut that would require sealing
-   cannot take this route. The [evidence adapter](services/watcher_runner_evidence.py)
+   cannot take this route. The [evidence adapter](../build/landing/service/watcher_runner_evidence.py)
    reads the [explicit verdict](pair-verdicts.md) and [ordinary gates](watcher-gates.md)
    after the request is frozen and again during admission. The first answer is
    provisional. The existing writer still checks ownership, the line, campaign

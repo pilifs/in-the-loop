@@ -44,7 +44,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Note an intervention in a run | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Count the interventions of a period | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
-| Close old work by a plan | `factory/services/writer_backlog.py` `reconcile` | ledger | in part |
+| Close old work by a plan | `build/landing/service/writer_backlog.py` `reconcile` | ledger | in part |
 | Upload a landing's logs to the private archive | `build/landing/writer_effects.py` `transfer` | archive journal | in part |
 | Delay a page, or cover it by a later one | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | in part |
 | Take, keep, retry and finish a piece of work | `build/landing/writer_ledger.py` `claim` | ledger | in part |
@@ -303,7 +303,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Send a guarded output | `llm-dlc/tools/publication_guard/__init__.py` `egress` | the guard's rehearsal | missing |
 | Accept a new public boundary | `llm-dlc/tools/publication_guard/gates.py` `acknowledge` | the guard's rehearsal | missing |
 | Install the guard | `llm-dlc/tools/publication_guard/__init__.py` `rehearsal` | the guard's rehearsal | missing |
-| Run the manifest checks and request the tested checkpoint | `factory/services/checkpoint_scripts.py` `publish` | watcher recording and checkpoint receipt | in part |
+| Run the manifest checks and request the tested checkpoint | `build/landing/service/checkpoint_scripts.py` `publish` | watcher recording and checkpoint receipt | in part |
 | Request a checkpoint | `build/landing/writer_publication.py` `request_checkpoint` | ledger | copied |
 | Push `develop` | `llm-dlc/tools/checkpoint.py` `_checkpoint` | checkpoint receipt | copied |
 | Accept that a later push covered a request | `build/landing/writer_publication.py` `checkpoint_effect` | ledger | in part |
@@ -345,10 +345,10 @@ An action changes something: a file, a store, a process or something outside thi
 | Land a commit | `build/landing/commit_writer.py` `_admit` | landing record | copied |
 | Close a request whose commit is there already | `build/landing/commit_writer.py` `_admit` | landing record | copied |
 | Set up the writer | `build/landing/commit_writer.py` `initialize` | landing journal | copied |
-| Import the records from before the writer | `factory/services/writer_migration.py` `import_record` | ledger | copied |
-| Look which old pins could go | `factory/services/writer_gc.py` `collect` | ledger | copied |
-| Remove old pins | `factory/services/writer_gc.py` `collect` | ledger | copied |
-| Take over a push that was under way | `factory/services/writer_migration.py` `import_record` | ledger | copied |
+| Import the records from before the writer | `build/landing/service/writer_migration.py` `import_record` | ledger | copied |
+| Look which old pins could go | `build/landing/service/writer_gc.py` `collect` | ledger | copied |
+| Remove old pins | `build/landing/service/writer_gc.py` `collect` | ledger | copied |
+| Take over a push that was under way | `build/landing/service/writer_migration.py` `import_record` | ledger | copied |
 | Refuse a landing before its request | `build/landing/writer_workspace.py` `land_candidate` | landing record | missing |
 | Refuse a brief's landing before its request | `build/landing/writer_workspace.py` `land` | landing record | missing |
 | Refuse a commit before its request | `build/landing/writer_commit.py` `commit` | nowhere | missing |
@@ -359,9 +359,9 @@ An action changes something: a file, a store, a process or something outside thi
 | Close a private commit that another landing brought in | `build/landing/landing_record.py` `_brought_in` | landing record | missing |
 | Repair a step that a crash cut off | `build/landing/commit_writer.py` `settle_step` | nowhere | missing |
 | Pause the writer or let it go on | `build/landing/commit_writer.py` `set_mode` | landing journal | missing |
-| Back up the writer's records | `factory/services/writer_recovery.py` `backup` | backup folder | missing |
-| Restore the writer's records | `factory/services/writer_recovery.py` `restore` | backup folder | missing |
-| Roll the writer back | `factory/services/writer_recovery.py` `rollback` | ledger | in part |
+| Back up the writer's records | `build/landing/service/writer_recovery.py` `backup` | backup folder | missing |
+| Restore the writer's records | `build/landing/service/writer_recovery.py` `restore` | backup folder | missing |
+| Roll the writer back | `build/landing/service/writer_recovery.py` `rollback` | ledger | in part |
 | Abandon empty heads | `factory/older/sync_commands/writer.py` `_prune_heads` | nowhere | missing |
 | Rebuild the ledger, or catch up from Git | `build/landing/commit_writer.py` `reconcile` | nowhere | missing |
 | Move the main checkout to the new line | `build/landing/writer_workspace.py` `refresh` | nowhere | missing |
