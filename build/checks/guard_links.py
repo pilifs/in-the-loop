@@ -18,16 +18,40 @@ from run_evidence import recorded_places
 MARK = re.compile(r"^\s*(?:#|//) guards:\s*(.*?)\s*$")
 
 
-def _sources(root, file, target):
-    """The unique source declaration and the marker immediately before it or its decorators."""
+def _base(path):
+    """What a file that can hold a base class is and says now. None without one."""
+    return (path.resolve(), path.read_text()) if path.is_file() else None
+
+
+def _fresh(keys):
+    """A copy that its reader can change."""
+    return defaultdict(list, {name: [list(group) for group in groups] for name, groups in keys.items()})
+
+
+def _sources(root, file, target, parsed=None):
+    """The unique source declaration and the marker immediately before it or its decorators.
+
+    PARSED keeps the answers of one run. One counts again only while this file, and each place where a base class was looked for, read
+    exactly as before. A place that changed in the middle of the first reading leaves no answer behind. It holds no syntax trees. For all test files they need more memory than the landing preview has."""
     path = root / file
     if path.resolve() != root.resolve() / file or not path.is_file():
         raise ValueError(f"missing source {file}")
     text = path.read_text()
+    kept = (parsed or {}).get((path, target))
+    if kept and kept["text"] == text and all(_base(place) == said for place, said in kept["bases"].items()):
+        return _fresh(kept["keys"]), Counter(kept["marked"])
+    bases, torn = {}, []
+
+    def look(place):
+        said = _base(place)
+        if bases.setdefault(place, said) != said:
+            torn.append(place)    # it changed while this file was read, so the answer fits neither of its texts
+        return cost_inventory._py_module_as_of(*said) if said else None
+
     lines = text.splitlines()
     if path.suffix == ".py":
         module = cost_inventory.PyModule(path, text)
-        found = {f"{cls}.{name}" for cls, _, name, *_ in cost_inventory.python_cases(module, root)}
+        found = {f"{cls}.{name}" for cls, _, name, *_ in cost_inventory.python_cases(module, root, lookup=look)}
         items = [(f"{c.name}.{m.name}", min(d.lineno for d in [m, *m.decorator_list]) - 1)
                  for c in module.tree.body if isinstance(c, ast.ClassDef)
                  for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and f"{c.name}.{m.name}" in found]
@@ -46,7 +70,10 @@ def _sources(root, file, target):
             index -= 1
         marked = MARK.fullmatch(lines[index-1]) if index else None
         keys[f"{target}::{name}"].append(marked[1].split() if marked else [])
-    return keys, Counter(id_ for line in lines if (m := MARK.fullmatch(line)) for id_ in m[1].split())
+    marked = Counter(id_ for line in lines if (m := MARK.fullmatch(line)) for id_ in m[1].split())
+    if parsed is not None and not torn:
+        parsed[path, target] = dict(text=text, bases=bases, keys=_fresh(keys), marked=dict(marked))
+    return keys, marked
 
 
 def _saved(root, selector, guard, cache):
@@ -94,7 +121,7 @@ class WorkingInventory:
         return self._data[language]
 
 
-def _registered(root, selector, inventory, sources):
+def _registered(root, selector, inventory, sources, parsed=None):
     import test_costs
     target, _, name = selector.partition("::")
     lang = "python" if target.endswith(".py") else "rust"
@@ -106,7 +133,7 @@ def _registered(root, selector, inventory, sources):
     (row, target), = matches
     file = row["file"]
     if file not in sources:
-        sources[file] = _sources(root, file, target)
+        sources[file] = _sources(root, file, target, parsed)
     keys, _ = sources[file]
     if len(keys[f"{target}::{name}"]) != 1:
         raise ValueError("missing or ambiguous source test")
@@ -137,7 +164,7 @@ def demonstrated(guard):
             and ("digest" not in guard or proof.get("digest") == guard["digest"]))
 
 
-def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
+def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None, parsed=None):
     """Return resolved guards and metadata errors. Never import or run the selected tests."""
     import test_costs
     root = Path(root).resolve()
@@ -162,7 +189,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
                 else:
                     if inventory is None:
                         inventory = _inventory(root)
-                    facts = _registered(root, selector, inventory, sources)
+                    facts = _registered(root, selector, inventory, sources, parsed)
                     wanted[facts["file"]][key, selector] += 1
                     recorded[key, facts["identity"]] = selector
                 links.append(dict(escape=key, selector=selector, demonstrated=demonstrated(guard), **facts))
@@ -178,7 +205,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
                 or not any(MARK.fullmatch(line) for line in path.read_text().splitlines())):
             continue
         target = file if path.suffix == ".py" else test_costs._rust_target(file, root)
-        sources[file] = _sources(root, file, target)
+        sources[file] = _sources(root, file, target, parsed)
     for file, (keys, marked) in sources.items():
         actual = Counter((key, recorded.get((key, selector), selector)) for selector, groups in keys.items() for group in groups for key in group)
         if scope is not None:
@@ -235,11 +262,12 @@ def validate(root, changed, parents, *, previous=None, report=None, report_strat
         return []
     root = Path(root).resolve()
     rows = escapes.records(root)
-    _, errors = inspect(root, rows, changed, report=report)
+    parsed = {}    # for this run only
+    _, errors = inspect(root, rows, changed, report=report, parsed=parsed)
     import claim_strategy
     try:
         if claim_strategy.affected(root, changed):
-            claim_strategy.catalog(root, rows)
+            claim_strategy.catalog(root, rows, parsed=parsed)
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         errors.append(f"test strategy · {exc}")
         if report_strategy is not None:

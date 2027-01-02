@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T02:12:03.885Z",
-  "duration_seconds": 970340,
+  "ended": "2027-01-02T02:24:10.854Z",
+  "duration_seconds": 971067,
   "stats": {
-    "turns": 180,
-    "api_calls": 5346,
-    "tool_calls": 7839,
+    "turns": 181,
+    "api_calls": 5356,
+    "tool_calls": 7850,
     "tool_errors": 93,
     "compactions": 66,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11284,
-      "output_tokens": 10950393,
-      "cache_read_input_tokens": 1821388538,
-      "cache_creation_input_tokens": 34608577
+      "input_tokens": 11308,
+      "output_tokens": 10967028,
+      "cache_read_input_tokens": 1826125113,
+      "cache_creation_input_tokens": 34633139
     }
   },
   "tools": {
-    "Bash": 7577,
-    "SendMessage": 66,
+    "Bash": 7586,
+    "SendMessage": 67,
     "Write": 53,
     "ToolSearch": 39,
     "Read": 35,
-    "TaskStop": 27,
+    "TaskStop": 28,
     "Agent": 21,
     "WebSearch": 10,
     "ListAgents": 4,
@@ -1020,24 +1020,24 @@
     {
       "index": 66,
       "started": "2027-01-02T00:34:43.984Z",
-      "ended": "2027-01-02T02:12:03.885Z",
-      "turns": 4,
-      "api_calls": 116,
+      "ended": "2027-01-02T02:24:10.854Z",
+      "turns": 5,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 274,
-        "output_tokens": 152354,
-        "cache_read_input_tokens": 34792601,
-        "cache_creation_input_tokens": 438926
+        "input_tokens": 298,
+        "output_tokens": 168989,
+        "cache_read_input_tokens": 39529176,
+        "cache_creation_input_tokens": 463488
       },
-      "peak_context_tokens": 462891
+      "peak_context_tokens": 487818
     }
   ],
   "log": {
-    "sha256": "28bc79e93bc685a6247725bd6ba5e2d5f905ec83a3c53ec781695673c90ad371",
-    "bytes": 73065382,
-    "lines": 61337,
+    "sha256": "94f6678e1fed18fee2ad79f7087eb7d52066274f5011bca7de760f63c0aef1b9",
+    "bytes": 73152009,
+    "lines": 61429,
     "gzip_bytes": null,
-    "cutId": "9185a1f1a312a54a24db920fb277da19dc998ac95acb956dbd87ea8f3554e9f7",
+    "cutId": "262df86e67c319803b901043e99e00a014f39fc2c800eee8264b036f24426ab3",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4132,6 +4132,14 @@
       "summary": "Pin the answers of the guard check to planted faults",
       "body": "Before the check gets faster, tests hold its answers word for word: a lost guard, a renamed test, the same name in two files and twice in one, a file that can't be parsed, and a strategy that names a missing test. They pass on the code as it is.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "28bc79e93bc685a6247725bd6ba5e2d5f905ec83a3c53ec781695673c90ad371"
+    },
+    {
+      "change_id": "lrpstvxlnusptqrrxktqruwnmtwwvxmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Parse each test file once per guard check",
+      "body": "The links between guards and records and the test strategies read the same test files one after the other. Each parsed them for itself. They now share what a file said, within one check.\n\nAn answer counts again only while the file, and each place where one of its base classes was looked for, read exactly as before. A file that changes in the middle of a reading leaves no answer behind. Review found that in the first version and it is recorded. Nothing is kept for the next check. No syntax trees are kept, because together they need more memory than the landing preview has.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "94f6678e1fed18fee2ad79f7087eb7d52066274f5011bca7de760f63c0aef1b9"
     }
   ],
   "logs": {
@@ -6661,6 +6669,15 @@
       "lines": 61337,
       "gzip_bytes": null,
       "cutId": "9185a1f1a312a54a24db920fb277da19dc998ac95acb956dbd87ea8f3554e9f7",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "94f6678e1fed18fee2ad79f7087eb7d52066274f5011bca7de760f63c0aef1b9": {
+      "url": null,
+      "bytes": 73152009,
+      "lines": 61429,
+      "gzip_bytes": null,
+      "cutId": "262df86e67c319803b901043e99e00a014f39fc2c800eee8264b036f24426ab3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

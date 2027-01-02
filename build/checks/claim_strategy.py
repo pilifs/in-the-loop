@@ -97,8 +97,9 @@ def _contains(inputs, path):
     return any(path == item or path.startswith(item + "/") for item in inputs)
 
 
-def catalog(root, records, inventory=None):
-    """Resolve exact test and case names without loading any test, replay component or private history."""
+def catalog(root, records, inventory=None, *, parsed=None):
+    """Resolve exact test and case names without loading any test, replay component or private history. PARSED is what the same run
+    has read from test files already."""
     root = Path(root).resolve()
     declarations = list(_declarations(root))
     if declarations and inventory is None:
@@ -127,7 +128,7 @@ def catalog(root, records, inventory=None):
                 raise ValueError(f"missing or ambiguous case {selector}")
             item = {"file": matches[0], "tier": "replay"}
         else:
-            item = guard_links._registered(root, selector, inventory, sources)
+            item = guard_links._registered(root, selector, inventory, sources, parsed)
         resolved[selector] = item
         return item
 
