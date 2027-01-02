@@ -55,6 +55,22 @@ class Order(unittest.TestCase):
         self.assertEqual(self.said, ["workspace root", "git worktree remove", "workspace forget"])
         self.assertFalse(self.folder.exists())
 
+    def test_only_lasting_git_worktrees_need_a_lock_and_an_unconfirmed_lock_is_an_error(self):
+        calls = []
+        def git(cmd, **options):
+            calls.append(cmd)
+            self.assertNotIn("GIT_DIR", options["env"])
+            return subprocess.CompletedProcess(cmd, 1, b"", b"refused")
+
+        with mock.patch.object(run_common.subprocess, "run", git), mock.patch.dict(os.environ, GIT_DIR="elsewhere"):
+            with self.assertRaisesRegex(run_common.Problem, "could not lock .*refused"):
+                run_common.lock_workspace(self.top, self.folder, "Keep this run")
+            self.assertEqual(calls[0], ["git", "worktree", "lock", "--reason", "Keep this run", str(self.folder)])
+            (self.folder / ".git").unlink()
+            calls.clear()
+            run_common.lock_workspace(self.top, self.folder, "No Git entry")
+            self.assertEqual(calls, [])
+
     def test_jj_is_not_asked_while_the_link_is_there(self):
         self.git_says = 128
         with self.assertRaisesRegex(run_common.Problem, "made is left over in .*made and stays on jj's list: made-up refusal"):

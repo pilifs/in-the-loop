@@ -491,6 +491,9 @@ class Head(Workshop):
         place.unlink()
         self.b.open(self.manager, "atlas", place.name, WHY)
         self.assertEqual((pair_moves.inspect(place).parent, self.b.head("atlas")), (self.j.base, self.j.base))
+        self.assertIn("locked Retain integration workspace for campaign atlas",
+                      spaces.git(self.j.root, "worktree", "list", "--porcelain").stdout)
+        self.b.reconcile(self.manager, "atlas")
         self.assertEqual([entry["previous"] for entry in self.b.inspect("atlas")["branch"]["history"]], [admitted])
 
     @cost("tool")

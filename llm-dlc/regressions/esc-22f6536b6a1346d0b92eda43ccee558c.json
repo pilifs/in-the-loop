@@ -1,0 +1,28 @@
+{
+  "id": "esc-22f6536b6a1346d0b92eda43ccee558c",
+  "date": "2027-01-02",
+  "head": "271373ff0c09dbba8f22a0f8cebdb1969d5885bb",
+  "stage": "review",
+  "classification": "pre-existing",
+  "owner": "Factory maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "firstFailure": "5ea50a20ff57f96422b9ab79726f6fe54aeba962",
+  "component": "Campaign retention checks",
+  "paths": [
+    "llm-dlc/tools/test_prune_workspaces.py",
+    "llm-dlc/regressions/strategies/campaign-retention.json"
+  ],
+  "evidence": "llm-dlc/regressions/strategies/campaign-retention.json",
+  "strategy": "campaign-retention",
+  "symptom": "The campaign tests and their strategy still described forgetting before removing a workspace. They also claimed to check for loss during forgetting, although both cases lose the source during preservation.",
+  "expected": "The strategy and method names follow the order and interruption points that the assertions enforce.",
+  "invariant": "Cleanup removes a checked folder before freeing its name.",
+  "cause": "The assertions changed when the deletion order changed. Their descriptions kept the earlier order.",
+  "miss": "weak assertion",
+  "whyMissed": "A selector can resolve even when its name describes the previous behavior.",
+  "lesson": "Compare the strategy, method names and assertions together after an ordering change.",
+  "gap": "The descriptions need review alongside both checks.",
+  "next": "Verify both selectors and the order of recorded effects.",
+  "settledBy": "Both renamed tests pass and the strategy links to their current names."
+}

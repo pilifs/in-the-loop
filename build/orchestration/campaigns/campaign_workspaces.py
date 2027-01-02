@@ -242,7 +242,10 @@ class Branches:
             require(key(str(place)) == branch["folder"] and not os.path.lexists(place), "something else is where the integration workspace belongs")
             pair_moves.jj(self.root, "workspace", "add", "--name", branch["workspace"], "-r", branch["head"], str(place), snapshot=True)
         elif not branch["retired"]:
-            self._place(branch)
+            place = self._place(branch)
+        if not branch["retired"]:
+            # A previous opening may have stopped just after workspace add.
+            pair_moves.run_common.lock_workspace(self.root, place, f"Retain integration workspace for campaign {campaign}")
         return dict(head=branch["head"], moved=now != branch["head"])
 
     def protect(self, actor, campaign):
