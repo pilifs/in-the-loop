@@ -1027,7 +1027,7 @@ and hook reports alongside P4.2. Only the launcher can attest to reservation and
 Split the stateful operations from planning. Exercise instruction verification, fresh launch, resume,
 compaction, cancellation and recovery through explicit capabilities using [stand-ins](build/orchestration/clients/README.md#exercise-the-four-queue-roles-offline).
 Preserve the difference between source checks and rendered instructions. Start with the existing
-[role fixtures](factory/harness_roles.py), [continuity tests](llm-dlc/tools/test_client_continuity.py)
+[role fixtures](build/orchestration/clients/trials/harness_roles.py), [continuity tests](llm-dlc/tools/test_client_continuity.py)
 and [turn tests](llm-dlc/tools/test_agent_client.py). Verify missing and changed bindings, partial streams,
 one closing result, usage attribution, interrupted completion and recovery without a duplicate launch.
 A missing resume capability must never start a new conversation.

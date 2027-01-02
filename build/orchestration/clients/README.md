@@ -274,7 +274,7 @@ On Linux with Bubblewrap, Git and Python 3.12 or newer, run the scripted
 exercise by hand once per revision from the checkout root.
 
 ```sh
-python3 -I factory/harness_roles.py
+python3 -I build/orchestration/clients/trials/harness_roles.py
 ```
 
 It accepts no archive, credentials, settings file or real brief. Two entries
@@ -798,14 +798,14 @@ separate attribution before dispatch can open.
 From the checkout root on Linux with `bwrap`, Git and Python 3.12 or newer, run
 
 ```sh
-python3 -I factory/harness_trial.py opencode
-python3 -I factory/harness_trial.py pi
+python3 -I build/orchestration/clients/trials/harness_trial.py opencode
+python3 -I build/orchestration/clients/trials/harness_trial.py pi
 ```
 
 The default commands launch [scripted clients](harness_standin.py). Each gets
 a fresh home, an empty environment apart from fixture settings, two linked Git
 worktrees, a private store and only loopback networking. The trial refuses to
-run without isolation. A [local model](../../../factory/harness_fixture.py) serves exactly
+run without isolation. A [local model](trials/harness_fixture.py) serves exactly
 four responses. The second prompt must reach it with the summary returned by
 the compaction request. A missing acknowledgement never causes another send.
 Direct launches use Bubblewrap. The prepared jobs already run in the runner's

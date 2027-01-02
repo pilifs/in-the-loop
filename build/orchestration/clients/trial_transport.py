@@ -25,7 +25,7 @@ from factory.clients.pi_client import pi_failure
 # a fresh home beside the two disposable worktrees.
 LAB = Path.home().parent
 TREE = LAB / "a"
-COMMAND = shlex.join(["python3", "-I", str(Path(__file__).resolve().parents[3] / "factory/harness_fixture.py")])
+COMMAND = shlex.join(["python3", "-I", str(Path(__file__).resolve().parents[3] / "build/orchestration/clients/trials/harness_fixture.py")])
 MODEL = {"providerID": "fixture", "id": "local"}
 # After a stop the client has this long to confirm the end. Without it the session stays blocked, so rather wait.
 # The host waits longer (managed_worker.GRACE) before it kills the sandbox.

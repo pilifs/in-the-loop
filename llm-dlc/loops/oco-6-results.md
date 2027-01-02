@@ -5,7 +5,7 @@
 At `a5d39b7421d7` the [earlier recovery tests](oco-5-results.md#checks-added-during-review)
 called `withdraw` directly. They could pass even if the managed worker
 never withdrew an unsent request. The [new unit test](../tools/test_managed_worker.py)
-invokes [the managed trial](../../factory/harness_trial.py) and both client
+invokes [the managed trial](../../build/orchestration/clients/trials/harness_trial.py) and both client
 transports with a temporary binding and no client process.
 
 A bounded experiment changed the condition in memory and reran the test.

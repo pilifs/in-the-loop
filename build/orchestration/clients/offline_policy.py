@@ -17,7 +17,7 @@ APPROVED = {
     "run-status": "bcd068fc0c16cdd980c2dc282135a51568077c15f4f4905d2e8a14d9b01d9e2f",
 }
 ROOT = Path("/skills")
-CHECK = "python3 -I /src/factory/harness_fixture.py --inspect"
+CHECK = "python3 -I /src/build/orchestration/clients/trials/harness_fixture.py --inspect"
 CONTEXT_WINDOW = 32768  # declared by the offline fixture only
 OUTCOME = {"ok": "completed", "fail": "failed", "cancel": "cancelled", "hold": "cancelled"}  # `hold` works on until the turn is stopped
 MODES = {"auto": "read-only", "read-only": "read-only", "workspace-write": "workspace-write"}
