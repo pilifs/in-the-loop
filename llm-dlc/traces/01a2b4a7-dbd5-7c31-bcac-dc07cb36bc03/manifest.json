@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2027-01-02T01:53:21.029Z",
-  "duration_seconds": 525361,
+  "ended": "2027-01-02T02:15:29.244Z",
+  "duration_seconds": 526690,
   "stats": {
     "turns": 27,
-    "api_calls": 1632,
-    "tool_calls": 3072,
-    "tool_errors": 45,
+    "api_calls": 1669,
+    "tool_calls": 3143,
+    "tool_errors": 47,
     "compactions": 3,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2838302,
-      "output_tokens": 539372,
-      "cache_read_input_tokens": 430078040,
+      "input_tokens": 2859752,
+      "output_tokens": 546316,
+      "cache_read_input_tokens": 442370180,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1599,
-    "Bash": 1344,
-    "apply_patch": 125,
+    "exec": 1636,
+    "Bash": 1377,
+    "apply_patch": 126,
     "wait": 4
   },
   "files_touched": [
+    "~/code/in-the-loop-eff/build/checks/test_fixture_selection.py",
     "~/code/in-the-loop-eff/build/commands/tests.py",
     "~/code/in-the-loop-eff/factory/README.md",
     "~/code/in-the-loop-eff/factory/commands/changes.py",
@@ -145,24 +146,24 @@
     {
       "index": 3,
       "started": "2027-01-01T23:07:49.421Z",
-      "ended": "2027-01-02T01:53:21.029Z",
+      "ended": "2027-01-02T02:15:29.244Z",
       "turns": 4,
-      "api_calls": 265,
+      "api_calls": 302,
       "usage": {
-        "input_tokens": 315258,
-        "output_tokens": 55925,
-        "cache_read_input_tokens": 49655352,
+        "input_tokens": 336708,
+        "output_tokens": 62869,
+        "cache_read_input_tokens": 61947492,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 323306
+      "peak_context_tokens": 344498
     }
   ],
   "log": {
-    "sha256": "69021ce20d737a50221ea51bc1252c7dbdeb6beefe4806abca59659e172eb305",
-    "bytes": 14855551,
-    "lines": 13124,
+    "sha256": "bcefa86e5d249d543dc150c654eb146bcbd20c230172cd42c56a30f1f3ffd7ef",
+    "bytes": 15080269,
+    "lines": 13399,
     "gzip_bytes": null,
-    "cutId": "7523de1142c301baa150aa9d962012682703576761ae84db16befd806c6b58cf",
+    "cutId": "995ca1f88b74e09c3c1c398582e953d56d39e4bbd5a1390fb70ee81c0d6ecf5c",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -479,6 +480,14 @@
       "summary": "Bound the briefing refresh without exhausting its read limit",
       "body": "The reported timeout was the wait after a refresh was queued. Double that deadline to eight seconds and poll every 100 ms so that a stalled refresh stays below the rehearsal session limit of 120 reads per minute. Give startup twelve seconds after a separate eight-second timeout. Preserve the production limits, process exit checks and exact published receipt.\n\nThree disposable requests published in 1.93 to 2.03 seconds. Taking the interpreter offline left the request active and failed at 8.006 seconds. At the old polling rate that control hit HTTP 429 first. Ruff, links, retired names and tier lint passed. The new quick-only series preview stopped before launch on the edited slower rehearsal, leaving it to integration.",
       "log_sha256": "69021ce20d737a50221ea51bc1252c7dbdeb6beefe4806abca59659e172eb305"
+    },
+    {
+      "change_id": "rzvwruzpuvtmltlltvwsuntyysklxloz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate fixture retry checks from the launching client",
+      "body": "A focused real check with only one sample disables retries in an agent session. Direct launches passed the caller's markers to the synthetic runner, so the split case never saw its second attempt. Remove inherited client markers from that child and set them explicitly for the test of worker isolation. Exercise a marked caller during the split case. Document how timing history affects real checks and fixtures.\n\nA synthetic probe verified all six markers separately and together. Quick run 75d986c85ca74b8a8aa4c2a2dc6d1277 passed 21 tests, and tier lint, Ruff, retired names and links passed. The quick-only series preview stopped on the two edited slower methods before launch. The watcher owns those checks.",
+      "log_sha256": "bcefa86e5d249d543dc150c654eb146bcbd20c230172cd42c56a30f1f3ffd7ef"
     }
   ],
   "logs": {
@@ -785,6 +794,15 @@
       "lines": 13124,
       "gzip_bytes": null,
       "cutId": "7523de1142c301baa150aa9d962012682703576761ae84db16befd806c6b58cf",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "bcefa86e5d249d543dc150c654eb146bcbd20c230172cd42c56a30f1f3ffd7ef": {
+      "url": null,
+      "bytes": 15080269,
+      "lines": 13399,
+      "gzip_bytes": null,
+      "cutId": "995ca1f88b74e09c3c1c398582e953d56d39e4bbd5a1390fb70ee81c0d6ecf5c",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
