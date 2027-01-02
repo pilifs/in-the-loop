@@ -106,7 +106,9 @@ class Sandbox(unittest.TestCase):
         self.tmp = _SandboxDirectory(os.getpid())
         self.addCleanup(self.tmp.cleanup)
         base = Path(self.tmp.name)
-        self.enterContext(mock.patch.dict(os.environ, _sandbox_env(base)))
+        # GIT_DIR and its like would lead every command here to another repository. They come back at the end.
+        clean = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+        self.enterContext(mock.patch.dict(os.environ, {**clean, **_sandbox_env(base)}, clear=True))
         self.root, self.remote = _copy_sandbox(base)
         changes = self.root / "llm-dlc"
         for name, value in {
@@ -175,6 +177,28 @@ class SandboxCleanup(unittest.TestCase):
         folder._discard(folder.name, os.getpid() + 1)
         Path(folder.name).rmdir()
         folder.cleanup()
+
+
+class InheritedGit(unittest.TestCase):
+    """Git started inside a hook or an alias gets GIT_DIR, and so does everything that it starts."""
+
+    # guards: esc-ca3cbeee5eda43288693f79bab32452d
+    @cost("tool")
+    def test_a_repository_named_by_git_dir_stays_untouched(self):
+        decoy = Path(self.enterContext(tempfile.TemporaryDirectory())) / "decoy"
+        subprocess.run(["git", "init", "-q", str(decoy)], check=True)
+        before = {path: path.read_bytes() for path in decoy.rglob("*") if path.is_file()}
+        _prepared_sandbox.cache_clear()    # so that the template is built here as well
+        case = Sandbox()
+        with mock.patch.dict(os.environ, GIT_DIR=str(decoy / ".git")):
+            try:
+                case.setUp()
+                head = case.commit("Work", {"lib/b.txt": "two\n"})
+                self.assertEqual(case.jj("log", "--no-graph", "-r", "@-", "-T", "commit_id"), head)
+            finally:
+                case.doCleanups()
+                self.assertEqual({path: path.read_bytes() for path in decoy.rglob("*") if path.is_file()}, before)
+            self.assertEqual(os.environ["GIT_DIR"], str(decoy / ".git"))
 
 
 class Checkpoint(Sandbox):
