@@ -1,0 +1,40 @@
+{
+  "id": "esc-2fc6754b0209407a8d814bdc8f407851",
+  "date": "2027-01-02",
+  "head": "f45799e185e8ec5d0df566685d02e1d6bbb80b05",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Run workspace maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "277a25f0ef2a4f24bb4f38b86a0f6972",
+  "firstFailure": "6c541cc4784f91e055606ed89aa3c1a478ea495a",
+  "component": "Run workspace recovery",
+  "paths": [
+    "build/orchestration/runs/single_run.py",
+    "llm-dlc/tools/test_single_run.py"
+  ],
+  "evidence": "build/orchestration/runs/single_run.py",
+  "symptom": "After manual removal of a locked workspace folder the error advised forgetting its jj name. The Git entry survived. A new workspace at the same path failed to open.",
+  "cause": "A Git worktree lock survives a missing folder and jj forgetting its name.",
+  "expected": "A person who has verified the loss can release the one stale entry and reuse the name. A hidden neighbour keeps its Git entry.",
+  "invariant": "Recovery advice must identify the affected entry unambiguously and keep other workspaces intact.",
+  "miss": "missing scenario",
+  "whyMissed": "The cleanup check exercised confirmed removal and did not follow the error message after a folder was deleted by hand.",
+  "lesson": "Follow the exact recovery steps with a quoted folder and an unseen neighbour.",
+  "gap": "The old advice failed in a disposable repository. The replacement still needs independent review and the integrated check.",
+  "next": "Verify recreation and the hidden neighbour after following the printed commands.",
+  "settledBy": "The workspace can be created again and the neighbour still resolves in Git.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_single_run.py::BriefNamed.test_recovery_names_only_the_gone_workspace_and_preserves_its_quoted_path",
+      "strategy": "deterministic test",
+      "claim": "The recovery hint targets a single recorded path and quotes it for the shell before giving up the jj name.",
+      "control": "When the path is unknown or another file is there, print no removal commands.",
+      "reason": "A workspace opening test does not follow the recovery instructions for a deleted folder.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "build/orchestration/runs/single_run.py"
+      }
+    }
+  ]
+}

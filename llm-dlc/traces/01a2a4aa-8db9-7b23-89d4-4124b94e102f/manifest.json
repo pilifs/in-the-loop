@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-02T05:13:54.040Z",
-  "duration_seconds": 807777,
+  "ended": "2027-01-02T05:38:22.098Z",
+  "duration_seconds": 809245,
   "stats": {
     "turns": 116,
-    "api_calls": 9169,
-    "tool_calls": 17518,
-    "tool_errors": 244,
+    "api_calls": 9251,
+    "tool_calls": 17692,
+    "tool_errors": 247,
     "compactions": 19,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 12562968,
-      "output_tokens": 2557480,
-      "cache_read_input_tokens": 2613163622,
+      "input_tokens": 12602276,
+      "output_tokens": 2571781,
+      "cache_read_input_tokens": 2646663062,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 8271,
-    "exec": 8259,
+    "Bash": 8363,
+    "exec": 8331,
     "apply_patch": 478,
-    "wait": 198,
+    "wait": 208,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -674,24 +674,24 @@
     {
       "index": 19,
       "started": "2027-01-02T02:26:03.799Z",
-      "ended": "2027-01-02T05:13:54.040Z",
+      "ended": "2027-01-02T05:38:22.098Z",
       "turns": 16,
-      "api_calls": 482,
+      "api_calls": 564,
       "usage": {
-        "input_tokens": 388104,
-        "output_tokens": 81078,
-        "cache_read_input_tokens": 105149456,
+        "input_tokens": 427412,
+        "output_tokens": 95379,
+        "cache_read_input_tokens": 138648896,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 388091
+      "peak_context_tokens": 426896
     }
   ],
   "log": {
-    "sha256": "03ca067641fd303970900e458d0ef4fd4ca1b3d28a79a148498f4cfbada119ab",
-    "bytes": 85542011,
-    "lines": 71354,
+    "sha256": "abd6a447d4d9dbf7e286735d15857f2ba11d6f7b43b037ddcdd1bd629619fad3",
+    "bytes": 86005581,
+    "lines": 71952,
     "gzip_bytes": null,
-    "cutId": "788cdd43cc779b7582fd4903524dd2762693de31ccd066cf7afcf0909050511b",
+    "cutId": "3c50be2cafe0d00c6bdf8dc8cb536c6f56c8140f1a24abedec041f99f776f794",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2384,6 +2384,14 @@
       "summary": "Let the measured reader populate its own file pages",
       "body": "A parent that writes the rehearsal file can keep some of its page charges even after an eviction hint. Create and size a fresh file inside the measured process and read it in bounded chunks through a read-only mapping. Keep the original peak, private memory and process-count checks. This completes T10.\n\nHolding ten MiB in the parent produced a 148.25 MiB peak in the old reader. The new reader reached 155.64 MiB in a fresh bounded scope with 150 MiB of file pages. The focused quick run passed 36 methods and omitted one. Lint, inventory and guide links passed. The full measurement remains for integration.",
       "log_sha256": "03ca067641fd303970900e458d0ef4fd4ca1b3d28a79a148498f4cfbada119ab"
+    },
+    {
+      "change_id": "wysstlplorupvwwrnrllllurswkqoszo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain how to release the Git entry of a lost run workspace",
+      "body": "Forgetting a jj name leaves its locked Git worktree entry behind. Tell the owner to verify the loss first, unlock and remove only the recorded path, then forget the name. Use no forced removal so new files can stop recovery. When the path is unknown or occupied, give no removal instructions.\n\nIn disposable repositories with spaces and a quote in the path, the printed commands allowed recreation with or without a lock. A hidden unlocked neighbour survived and a returning folder kept its new file. The quick guard failed with the old message and passed with the new one. The range preview refused four slow draws.",
+      "log_sha256": "abd6a447d4d9dbf7e286735d15857f2ba11d6f7b43b037ddcdd1bd629619fad3"
     }
   ],
   "logs": {
@@ -4157,6 +4165,15 @@
       "lines": 71354,
       "gzip_bytes": null,
       "cutId": "788cdd43cc779b7582fd4903524dd2762693de31ccd066cf7afcf0909050511b",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "abd6a447d4d9dbf7e286735d15857f2ba11d6f7b43b037ddcdd1bd629619fad3": {
+      "url": null,
+      "bytes": 86005581,
+      "lines": 71952,
+      "gzip_bytes": null,
+      "cutId": "3c50be2cafe0d00c6bdf8dc8cb536c6f56c8140f1a24abedec041f99f776f794",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
