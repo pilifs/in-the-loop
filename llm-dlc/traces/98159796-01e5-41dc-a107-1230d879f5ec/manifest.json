@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:04:57.866Z",
-  "duration_seconds": 980714,
+  "ended": "2027-01-02T05:33:56.842Z",
+  "duration_seconds": 982453,
   "stats": {
-    "turns": 188,
-    "api_calls": 5594,
-    "tool_calls": 8151,
+    "turns": 189,
+    "api_calls": 5627,
+    "tool_calls": 8189,
     "tool_errors": 99,
     "compactions": 68,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11846,
-      "output_tokens": 11312121,
-      "cache_read_input_tokens": 1908871309,
-      "cache_creation_input_tokens": 35716125
+      "input_tokens": 11924,
+      "output_tokens": 11359330,
+      "cache_read_input_tokens": 1926129679,
+      "cache_creation_input_tokens": 35794796
     }
   },
   "tools": {
-    "Bash": 7856,
-    "SendMessage": 96,
+    "Bash": 7889,
+    "SendMessage": 101,
     "Write": 53,
     "ToolSearch": 41,
     "Read": 35,
@@ -1048,24 +1048,24 @@
     {
       "index": 68,
       "started": "2027-01-02T04:14:52.653Z",
-      "ended": "2027-01-02T05:04:57.866Z",
-      "turns": 4,
-      "api_calls": 84,
+      "ended": "2027-01-02T05:33:56.842Z",
+      "turns": 5,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 115924,
-        "cache_read_input_tokens": 24107971,
-        "cache_creation_input_tokens": 464920
+        "input_tokens": 270,
+        "output_tokens": 163133,
+        "cache_read_input_tokens": 41366341,
+        "cache_creation_input_tokens": 543591
       },
-      "peak_context_tokens": 486471
+      "peak_context_tokens": 565738
     }
   ],
   "log": {
-    "sha256": "8ee8e987aefb010186bced79da832e060228db95874abfee1eeaf093459a27e9",
-    "bytes": 75824112,
-    "lines": 63870,
+    "sha256": "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6",
+    "bytes": 76109793,
+    "lines": 64180,
     "gzip_bytes": null,
-    "cutId": "1a55906d9cc9f5bc7b07e96c239d72d9f1414170469b3adb3b870ae0ea3514cb",
+    "cutId": "2b04a3087daeba250b6890a1aa0ad90c2f1ba98cead8700b351a9570e55351d4",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4296,6 +4296,22 @@
       "summary": "Move the last tools that check and rehearse to build/commands",
       "body": "file_checks.py, interfaces.py and 15 rehearsals leave factory/services, and the old names keep working. This is step 3 of H2.24, which is done with it. The rehearsal was asked about its own move by the version from before and by the moved one.\n\nThree test strategies name their rule at the new place, because the checker of the line doesn't know it otherwise. rehearse_planning.py leaves itself out of its own search by its path and now names both places. The other 16 files keep their bytes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8ee8e987aefb010186bced79da832e060228db95874abfee1eeaf093459a27e9"
+    },
+    {
+      "change_id": "xmvruryutknkpwnskzozkylxvllyknql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Land on a restored writer and close the move of the build code",
+      "body": "The recovery test restored the writer from a backup into an empty repository and set it active, but nobody landed anything there. Now a fresh process makes an ordinary landing with the real command. The line moves on by exactly that commit, its receipt is kept, the ledger follows, and the old writer stays as it was.\n\nThat was the last thing H2 asked for, so the plan marks it as done. The row of H2.24 loses a leftover word.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5641c4c125fe281210c31cf55809a8e50d05cf2c3a55b7397000203528624cae"
+    },
+    {
+      "change_id": "oomxzlxzwovzzspkmpnwlpquqmpsswsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the recovery test's fresh process a clean start",
+      "body": "A line break inside a string was resolved before the program reached the process, so it would have stopped with a SyntaxError. The program is a raw string now, and a quick test compiles the value that the process gets. Review found it before the slow test had run.\n\nThe process also no longer inherits Git's own variables. With GIT_DIR set, its Git commands went to that repository instead of the restored one. The watcher found that with a made-up decoy.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6"
     }
   ],
   "logs": {
@@ -6978,6 +6994,24 @@
       "lines": 63870,
       "gzip_bytes": null,
       "cutId": "1a55906d9cc9f5bc7b07e96c239d72d9f1414170469b3adb3b870ae0ea3514cb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5641c4c125fe281210c31cf55809a8e50d05cf2c3a55b7397000203528624cae": {
+      "url": null,
+      "bytes": 76036314,
+      "lines": 64092,
+      "gzip_bytes": null,
+      "cutId": "59dcf3eedc60199ef07ce4eb438d6b795559bf61968ac71b2f5b09c159c33a25",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ded8312b6d55f0e58b2e339298c3f62f68231bcc71ba6bb4bdd6cb3ebe6275b6": {
+      "url": null,
+      "bytes": 76109793,
+      "lines": 64180,
+      "gzip_bytes": null,
+      "cutId": "2b04a3087daeba250b6890a1aa0ad90c2f1ba98cead8700b351a9570e55351d4",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
