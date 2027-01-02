@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T03:04:03.999Z",
-  "duration_seconds": 846438,
+  "ended": "2027-01-02T03:08:16.813Z",
+  "duration_seconds": 846691,
   "stats": {
     "turns": 182,
-    "api_calls": 3536,
-    "tool_calls": 4486,
+    "api_calls": 3548,
+    "tool_calls": 4501,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7618,
-      "output_tokens": 5599744,
-      "cache_read_input_tokens": 1156763745,
-      "cache_creation_input_tokens": 19641938
+      "input_tokens": 7646,
+      "output_tokens": 5619841,
+      "cache_read_input_tokens": 1162349253,
+      "cache_creation_input_tokens": 19700577
     }
   },
   "tools": {
-    "Bash": 4381,
-    "SendMessage": 31,
+    "Bash": 4395,
+    "SendMessage": 32,
     "TaskStop": 29,
     "ToolSearch": 26,
     "Write": 7,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T03:04:03.999Z",
+      "ended": "2027-01-02T03:08:16.813Z",
       "turns": 7,
-      "api_calls": 97,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 228,
-        "output_tokens": 106454,
-        "cache_read_input_tokens": 26717060,
-        "cache_creation_input_tokens": 415121
+        "input_tokens": 256,
+        "output_tokens": 126551,
+        "cache_read_input_tokens": 32302568,
+        "cache_creation_input_tokens": 473760
       },
-      "peak_context_tokens": 436672
+      "peak_context_tokens": 495313
     }
   ],
   "log": {
-    "sha256": "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c",
-    "bytes": 43026265,
-    "lines": 36172,
+    "sha256": "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0",
+    "bytes": 43195290,
+    "lines": 36298,
     "gzip_bytes": null,
-    "cutId": "1fcd2b5a7ca8a39503682bdb23511a0942c3331191b984d83950c45065df1be2",
+    "cutId": "09fb653e29f62714798c1855effc57cbd6e6e3acf9b1f36d45b6f0af6f940d90",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2960,6 +2960,14 @@
       "summary": "Work out the files of the rehearsal's small checkout",
       "body": "The rehearsal before a promotion starts a test runner in a small checkout of its own. The list of files for it was written by hand. Since the job runner moved, jobs/immutable.py there only led to code that the list lacked, and two newer imports of test_costs.py were missing too. So the runner didn't start, and a rehearsal would have stopped.\n\nThe list now names only the tools to start with. copies.needed follows what loads with them, through each old name to the code. A file that only a function imports has to be named, so nothing more comes along than before except the missing files.\n\nChecked by running the small checkout's own two one-line tests in a made-up jj workspace, up to the receipt that the rehearsal reads. With the earlier list the same run stops at the first import. The start takes 0.28 seconds and stays above the quick limit, so a quick test covers the new function instead.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6b609d4a780ee90eef3e086d730d3e2d02dc641017848ea6e142de3d2748397c"
+    },
+    {
+      "change_id": "otsorlyvsqppkposrlsxnspzkuxmuvto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Work out the files of the watcher study's small checkout",
+      "body": "The study builds a small checkout from a list that was written by hand, as the release rehearsal did. Three files on it were only old names: jobs/immutable.py, jobs/script_inventory.py and factory/briefs/regression_record.py. The code behind them was missing, so neither the cost tool nor the script inventory started there.\n\nThe list now names the tools to start with, and copies.needed brings what loads with them. Both tools start in the copied files alone. With the earlier list both stop. llm-dlc/tools/measure.py is no longer copied, because nothing there loads it by its old name.\n\nThe study itself wasn't run again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0"
     }
   ],
   "logs": {
@@ -5282,6 +5290,15 @@
       "lines": 36172,
       "gzip_bytes": null,
       "cutId": "1fcd2b5a7ca8a39503682bdb23511a0942c3331191b984d83950c45065df1be2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "20975473eda854e16c905532a0db971c83910b964dd559eb639ead5a76fadff0": {
+      "url": null,
+      "bytes": 43195290,
+      "lines": 36298,
+      "gzip_bytes": null,
+      "cutId": "09fb653e29f62714798c1855effc57cbd6e6e3acf9b1f36d45b6f0af6f940d90",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
