@@ -137,6 +137,6 @@ When the canonical commit writer (`writer_runs.py` and `single_run.py` N166 `.gi
 ## Implementation map
 
 - [Format, digest, validation, amendment and delivery](../planning/briefs/durable_brief.py)
-- [What a launch, a landing and a reviewer write into a brief](../factory/briefs/brief_records.py)
+- [What a launch, a landing and a reviewer write into a brief](../build/orchestration/runs/brief_records.py)
 - [Completeness contract, committed records read back, and canonical writer custody](tools/test_durable_brief.py)
 - [Brief 16 results and published records](loops/16-durable-brief-records-results.md)

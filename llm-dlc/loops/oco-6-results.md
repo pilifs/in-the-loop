@@ -65,7 +65,7 @@ output limit. Both rest on the client's source and the simulation.
 ## Queue roles with the scripted clients
 
 At `a5d39b7421d7` neither client could show a closing answer to
-[`turn_end`](../../factory/briefs/session_costs.py) after a successful
+[`turn_end`](../../build/orchestration/runs/session_costs.py) after a successful
 inspection. The stream opened a tool call and omitted its result. The worker
 now closes each call by ID before the answer, without copying command output.
 The transcript also lacked a count for handover. A turn total would include

@@ -40,7 +40,7 @@ time zone data. Old rows without `held_ms` and an empty list give the same as be
 ## The report on one brief opens its own runs (14)
 
 `brief_queue.py report NAME` opened the records of all runs and then kept one brief's. The queue already says which runs belong to a brief,
-so [`session_record.worked`](../../factory/briefs/session_record.py) now filters before it opens any. The reports with `--session` and
+so [`session_record.worked`](../../build/orchestration/runs/session_record.py) now filters before it opens any. The reports with `--session` and
 `--sessions` are as before.
 
 The old and the new code were compared on a made-up queue with 409 runs, 400 of them started by hand. The full output is the same for:

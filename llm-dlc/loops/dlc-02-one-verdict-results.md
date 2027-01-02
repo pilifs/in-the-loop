@@ -12,7 +12,7 @@ Three gaps next to it were still open at `5371bed262c7b31c3247464428a5a7c30510ab
 | An answer in the last second before the deadline | accepted, but the loop reads none | accepted, but the loop reads none | the loop takes it |
 | A second watcher answers after the first | hears that the deadline passed without an answer | same | hears which answer counts |
 
-[`cmd_decide`](../../factory/briefs/conductor.py) selects the question once and compares it again under the lock, for a direct
+[`cmd_decide`](../../build/orchestration/runs/conductor.py) selects the question once and compares it again under the lock, for a direct
 answer as well. It also refuses a direct stop that has to reach the agent, so no caller can record one without passing it on.
 `single_run.py answer` hands a question that was answered meanwhile to `cmd_decide`, which names the answer that counts.
 

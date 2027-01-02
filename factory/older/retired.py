@@ -61,7 +61,7 @@ EXEMPT = {
     REGISTER: "the register itself",
     "factory/older/retired.py": "this tool",
     "llm-dlc/tools/test_retired.py": "its test",
-    "factory/briefs/tool_time.py": "says where the loops' time went from their logs, the retired kinds' commands included",
+    "build/orchestration/runs/tool_time.py": "says where the loops' time went from their logs, the retired kinds' commands included",
     "llm-dlc/tools/test_tool_time.py": "tests that, on commands of retired loops",
 }
 # Pages agents still open, whose text is left as it was written: one that names something retired carries one

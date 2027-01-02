@@ -51,7 +51,7 @@ to find it. Don't start one, and don't look for its commands.
   almost always better than a run that goes on under a message that no longer fits.
 - **Never write into the agent's session**, and leave the files of the folder it works in alone while it runs.
   Only a stop reaches the agent during its turn, and its words are fixed in the code
-  ([`conductor.py`](../../../factory/briefs/conductor.py), `STOPPING`).
+  ([`conductor.py`](../../../build/orchestration/runs/conductor.py), `STOPPING`).
 - **Own routine conflicts on ad hoc landings.** When asked to land a handoff, run
   `python3 llm-dlc/tools/sync.py writer land-candidate WORKSPACE_OR_REV --prepare-on-conflict` from integration.
   Use the exact revision when the producer is already working on something else.

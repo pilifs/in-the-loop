@@ -56,7 +56,7 @@ output was lost ("Disk quota used up", EDQUOT), and shell here-documents failed.
 inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 
 - Keep the `TMPDIR` you were given for tests, probes and scratch files. Each run gets one of its own, and its loop
-  [copies that folder and no other](../factory/briefs/scratch_copy.py). If none is set, choose one under
+  [copies that folder and no other](../build/orchestration/runs/scratch_copy.py). If none is set, choose one under
   `~/.cache/in-the-loop/`. Redirect a command's output to a file there when the shell loses it.
 - `test_costs.py run` gives its tests a temporary folder of their own inside your `TMPDIR` and removes it at the end
   (since 2026-12-23). A test started directly still leaves its files in `TMPDIR`.

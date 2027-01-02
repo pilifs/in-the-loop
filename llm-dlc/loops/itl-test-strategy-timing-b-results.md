@@ -18,13 +18,13 @@ timing probes and the settlement test outside that tier.
 
 ## Checks and failing controls
 
-- `2e8f4e82b5a7` moves the choice to [cycle_decision.decide](../../factory/briefs/cycle_decision.py).
+- `2e8f4e82b5a7` moves the choice to [cycle_decision.decide](../../build/orchestration/runs/cycle_decision.py).
   The [loop](../tools/feature-loop.sh) calls [finish_cycle](../tools/loop-common.sh) once after a
   successful cycle. The conductor owns the entire wait. The decision event still precedes the
   optional observation and any compaction. Dropping the idle stop or ignoring the normal stop
   at the limit failed the shell checks on exit status. Quick run `9a84f51f8cb741cab79d196fdc4e6a5e`
   passed 28 targets and 205 saved cases.
-- `a174816d6466` uses [settlement](../../factory/briefs/compaction_watch.py) inside the final
+- `a174816d6466` uses [settlement](../../build/orchestration/runs/compaction_watch.py) inside the final
   command lock. A simulated stop published just after the first read counts at timestamp 99
   for deadline 100. At 100 it is late. Removing the lock, last read, deadline, withdrawal or
   continuation note each failed its check. The first experiment exposed a blocking second
