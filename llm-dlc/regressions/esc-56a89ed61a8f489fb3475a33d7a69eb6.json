@@ -1,0 +1,46 @@
+{
+  "id": "esc-56a89ed61a8f489fb3475a33d7a69eb6",
+  "date": "2027-01-02",
+  "head": "216487dbdf875882aa57eecac7344443e8aefec0",
+  "firstFailure": "216487dbdf875882aa57eecac7344443e8aefec0",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Restructure",
+  "component": "Guard check",
+  "paths": [
+    "build/checks/guard_links.py",
+    "build/checks/claim_strategy.py"
+  ],
+  "evidence": "build/checks/test_one_parse.py",
+  "symptom": "The faster guard check said that all was well when a base class stopped being a test class while a test file was being read. The code before named a missing test.",
+  "expected": "The check finds what it found before, also when somebody saves a file in the middle.",
+  "invariant": "A kept answer belongs to one set of texts, and every one of them is what the next reader would read.",
+  "cause": "A base file is read more than once for one test file. The kept answer recorded only its last text, but the first one had decided that the class counts.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests changed files between two readings, never during one.",
+  "lesson": "When an answer is kept for its inputs, change an input between two reads of the same answer as well.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "build/checks/test_one_parse.py",
+    "failure": "With the first version of the kept answer both cases report nothing.",
+    "fixed": "Both name the missing test, as the code without kept answers does."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_one_parse.py::ParsedOnce.test_a_base_that_changes_in_the_middle_of_a_reading_leaves_no_answer_behind",
+      "strategy": "deterministic test",
+      "claim": "An answer whose base file changed or appeared during the reading isn't kept.",
+      "control": "An unchanged base is read from the kept answer, and the file is parsed once.",
+      "reason": "It saves the base file right after the first look, in process.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/test_one_parse.py"
+      }
+    }
+  ]
+}
