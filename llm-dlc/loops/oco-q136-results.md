@@ -13,7 +13,7 @@ an existing session with a previous binding. A first launch has no such binding.
 | Exact completion, final acknowledgement lost | 1 / 1 | 1 / 1 | Ready. Only the first reconciliation reports recovery. |
 
 The host writes to a temporary file in place of the child pipe. The fixture inspects the two
-links at the permission write. It passes the actual control bytes to the [managed worker](../../factory/harness_trial.py)
+links at the permission write. It passes the actual control bytes to the [managed worker](../../build/orchestration/clients/trials/harness_trial.py)
 and checks its prepared response against the one given to the host. A send is a call to the
 simulated Pi RPC or OpenCode HTTP transport. The fixture supplies terminal evidence for the last
 case. No client, service or network is involved. The test skips flush latency and cannot establish

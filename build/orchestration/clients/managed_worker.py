@@ -429,7 +429,7 @@ def command_for(store, cwd, client, archive, selected, fresh):
     args.extend(["--remount-ro", "/src", "--tmpfs", "/lab/bin", "--ro-bind", str(git), "/lab/a/.git",
                  "--ro-bind", str(cwd / "CLAUDE.md"), "/lab/a/CLAUDE.md", work, "/lab/a/work", "--remount-ro", "/lab/a",
                  "--remount-ro", "/",
-                 "python3", "-I", "/src/factory/harness_trial.py", client, "--inside", "--managed"])
+                 "python3", "-I", "/src/build/orchestration/clients/trials/harness_trial.py", client, "--inside", "--managed"])
     if archive:
         args.extend(["--archive", "/stock.tar.gz"])
     return args

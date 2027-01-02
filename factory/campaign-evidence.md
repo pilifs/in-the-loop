@@ -8,11 +8,11 @@ Its answer is evidence for review. It grants no permission.
 ## Repeat the three retained checks
 
 `--kept` selects **earlier recordings** from `0c015c56515e`. The verifier
-keeps its own copies in `factory/campaign_evidence/records/`. Each original
+keeps its own copies in `build/orchestration/campaigns/campaign_evidence/records/`. Each original
 JSON file has a separate `.facts.json` with the output of that revision's
-`reader.read(sources)`. [audit.py](campaign_evidence/audit.py) pins the
+`reader.read(sources)`. [audit.py](../build/orchestration/campaigns/campaign_evidence/audit.py) pins the
 two separately. The claims are the subject of the comparison. Only the
-source records can support them. [LAB](campaign_rehearsal/README.md) now
+source records can support them. [LAB](../build/orchestration/campaigns/campaign_rehearsal/README.md) now
 uses the same names for newer recordings in a different format.
 
 From the checkout root, use the isolated home, state, archive and caches
@@ -93,7 +93,7 @@ not change. In a `campaign-evidence/1` capture, provide the following fields.
 | --- | --- |
 | `format`, `record` | The literal `campaign-evidence/1` and the unchanged LAB trace or report |
 | `repository`, `journal` | The disposable repository's 32-character ITL identity and a single independent observation containing `head`, `through` and `rows`. Keep all raw Work event rows from 1 through the final sequence, including current command outcomes |
-| `run` | `key([repository, journal.head, journal.through, metadata(record), key(record.sources)])` using [the canonical fields](campaign_evidence/audit.py). Any separately reported repository and run must agree |
+| `run` | `key([repository, journal.head, journal.through, metadata(record), key(record.sources)])` using [the canonical fields](../build/orchestration/campaigns/campaign_evidence/audit.py). Any separately reported repository and run must agree |
 | `reviewed` | Exact part-to-revision map from the independent review. This is a trusted input to compare with Git. The checker cannot establish the human origin of that review |
 | `documents` | Decoded permitted disposable documents by digest, including the grant and attempt actually sent. An event referring to an unavailable document cannot establish the document's contents |
 | `checks` | By source event ID and suite (`checks`, `individual` or `repeat`), the observed `run`, `campaign`, `source`, `revision` and `results` with each distinct `name`, `revision`, `ran` and integer `exit` |

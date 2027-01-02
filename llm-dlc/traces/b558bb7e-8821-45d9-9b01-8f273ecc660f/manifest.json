@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T03:59:00.914Z",
-  "duration_seconds": 42282,
+  "ended": "2027-01-02T04:34:40.433Z",
+  "duration_seconds": 44422,
   "stats": {
     "turns": 30,
-    "api_calls": 867,
-    "tool_calls": 1061,
-    "tool_errors": 19,
-    "compactions": 6,
+    "api_calls": 926,
+    "tool_calls": 1141,
+    "tool_errors": 20,
+    "compactions": 7,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1970,
-      "output_tokens": 1184537,
-      "cache_read_input_tokens": 298850041,
-      "cache_creation_input_tokens": 3757450
+      "input_tokens": 2100,
+      "output_tokens": 1271446,
+      "cache_read_input_tokens": 317065204,
+      "cache_creation_input_tokens": 4134749
     }
   },
   "tools": {
-    "Bash": 984,
-    "SendMessage": 59,
-    "ToolSearch": 8,
-    "TaskStop": 6,
+    "Bash": 1055,
+    "SendMessage": 65,
+    "ToolSearch": 10,
+    "TaskStop": 7,
     "Write": 2,
     "ListAgents": 1,
     "Read": 1
@@ -129,24 +129,38 @@
     {
       "index": 6,
       "started": "2027-01-02T02:41:02.240Z",
-      "ended": "2027-01-02T03:59:00.914Z",
+      "ended": "2027-01-02T04:10:44.087Z",
       "turns": 0,
-      "api_calls": 97,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 216,
-        "output_tokens": 139819,
-        "cache_read_input_tokens": 33335188,
-        "cache_creation_input_tokens": 499975
+        "input_tokens": 242,
+        "output_tokens": 154986,
+        "cache_read_input_tokens": 39240307,
+        "cache_creation_input_tokens": 541450
       },
-      "peak_context_tokens": 521528
+      "peak_context_tokens": 563001
+    },
+    {
+      "index": 7,
+      "started": "2027-01-02T04:10:44.998Z",
+      "ended": "2027-01-02T04:34:40.433Z",
+      "turns": 0,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 104,
+        "output_tokens": 71742,
+        "cache_read_input_tokens": 12310044,
+        "cache_creation_input_tokens": 335824
+      },
+      "peak_context_tokens": 357375
     }
   ],
   "log": {
-    "sha256": "75e83a51747488daf34689c643b4beabb58d22c40ee4506f6d0566d28cd95f74",
-    "bytes": 9771959,
-    "lines": 8886,
+    "sha256": "14c9d2b5f6001d13643c79fbcc70ccdebf23cc31c3f39c6972fbf2270a2d36b2",
+    "bytes": 10591010,
+    "lines": 9548,
     "gzip_bytes": null,
-    "cutId": "33f6b49d338453793f660698eca5ffa4c49733e601b7645d5313410da3df18b9",
+    "cutId": "630e1e7c9cfc00ce1170ad3accf46ddbabc60fbc9b788e242c08a9418a0dd6fc",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -607,6 +621,86 @@
       "summary": "Name both guards of the moved guide on one line",
       "body": "The mark above a test takes all its records on one line. Two lines stood there since the repair before this, so the second record had no mark that the check could see, and the landing would have been refused.\n\nVerified with the check of marks against records, which names the file before this change and nothing after it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "75e83a51747488daf34689c643b4beabb58d22c40ee4506f6d0566d28cd95f74"
+    },
+    {
+      "change_id": "ktwkolqwwwppllzuvukmmvqkontkyknu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the offline trials of a client their planned place",
+      "body": "The three files of the offline trial go to build/orchestration/clients/trials in the next commit. They use the queue and the recording, which the area of the clients may not. In a folder of their own they keep today's area, and no rule changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "wlrlyzsvopkoxoqryrnswnkwvwmmlvun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the offline trials of a client to build/orchestration/clients/trials",
+      "body": "harness_trial, harness_fixture and harness_roles lay directly in factory. They run OpenCode, Pi and the four roles of the queue offline, with scripted clients. They lie beside the clients now, and the old names forward.\n\nBy hand: the sandbox starts the trial and the fixture by the new path, and the receipt takes the digest of the real fixture file. By the old path it would have taken the digest of the file that only keeps the old name. The guide names the new commands.\n\nVerified with the rehearsal of a move, 25 affected test files and the saved cases. Both trials ran in their sandbox with the scripted clients, by the new name and by the old one. No real client, no service and no session was started.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "mrkrmszouqtllmkyuouopsktkmtmrmnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan the place of the dispatcher's bundle list",
+      "body": "factory/dispatch_bundle.py goes to build/orchestration/pairs, beside the dispatcher that it packs. The next commit moves it. Its area stays the same, and no rule changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "oxynyoprrmwlxurrxyysnosxvlvqosmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the dispatcher's bundle list to build/orchestration/pairs",
+      "body": "factory/dispatch_bundle.py builds the sealed file that runs the dispatcher. It lies beside the dispatcher now, and the old name forwards and still builds.\n\nNothing in the bundle changes. Built from the old place and from the new one, it has the same SHA-256, without trial data and with the same made-up trial data. The module list, the packages, the start text and the file mode 0700 are the same. In the code only the count of folders up to the checkout's root changes.\n\nThe move tool had also changed a count inside the text that goes into the bundle. That was put back by hand. With it the bundle would have differed and looked for its root at the wrong place.\n\nVerified with these comparisons, with the command by its old and its new name, 27 affected test files and the saved cases. The bundles were built in scratch and never started. Nothing was installed, and the installed dispatcher is untouched.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "vmxvpotnprzyyqwlmvzxttwwymtkzzwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Plan the places of the campaigns' rehearsal, evidence and pilot",
+      "body": "Five rows for what the campaigns still keep directly in factory. The rehearsal, the check of its evidence and the pilot with its decision sheet go beside the other campaign files in build/orchestration/campaigns, and so does the one kept example of a return. Each keeps its name and its area. Nothing moves yet.\n\nThe rehearsal gets the name of one file for each of the two whole folders, so that it can tell a finished move from a planned one.\n\nVerified with the quick tests of the table, the borders and the moved checks.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "qzvonusrsrvqkouuklqxmzoqzxttlokw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the campaign rehearsal to build/orchestration/campaigns",
+      "body": "The scenarios, the small repositories, the reader and the judge of the campaign rehearsal are now in build/orchestration/campaigns/campaign_rehearsal, with their two guides and eight kept records. Each of the seven modules leaves its old name, and python3 -m factory.campaign_rehearsal starts as before. Guides and records leave none, so the links to them follow.\n\nOne module counts the folders up to the root and was corrected. No other code changed. The pinned list of the campaign pilot names five of these files by their old places and stays as it is.\n\nVerified with the rehearsal of the move, the quick tests of every file that uses it, and the same answers of three commands before and after.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "tuqkykqkrsyzkvrnxlsolsrpnwxnvltl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the check of campaign evidence to build/orchestration/campaigns",
+      "body": "The modules that compare a campaign's reported facts with its sources are now in build/orchestration/campaigns/campaign_evidence, with the six kept recordings beside them. Each of the five modules leaves its old name, and python3 -m factory.campaign_evidence starts as before.\n\nOne change is more than a move. The pinned list of the campaign pilot names one of these recordings, the earlier run, by its old place. The pilot now opens this one recording at the place that the table of moves gives for its name. It still has to have exactly the pinned bytes. A changed or missing file is reported as before, and no other name is looked up. Without this the pilot would have lost the recording. The list itself stays as it is, and so does the comparison of its 19 components.\n\nThe choice of tests for a change knows the recordings at both places.\n\nVerified with the rehearsal of the move, the quick tests of every file that uses it, and the same report of the pilot before and after, word for word.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "sztouvzunokzqsnwtumsrqmwuymtkstr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the campaign pilot and its decision sheet to build/orchestration",
+      "body": "The offline check of the two-pair pilot is now build/orchestration/campaigns/campaign_pilot.py, with its decision sheet, evidence format, pinned list and incomplete packet beside it in campaign-pilot. The one kept example of a combined return lies in campaign-return there. The module leaves its old name, and python3 -m factory.campaign_pilot starts as before. The data leaves none, so the command in the decision sheet names the new place.\n\nThe pinned list has the same bytes as before. The choice of tests for a change knows it at both places.\n\nVerified with the rehearsal of the move, the quick tests of every file that uses it, and the same report of the pilot before and after.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "smwotnxwqnvkrwqkxqllskulznxkvkoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the moved rules at their new place in three strategies",
+      "body": "The landing preview refused the moves of the dispatcher's bundle list and of the check of campaign evidence. Three strategies name a production rule in these files. The checker of the line doesn't know the new places yet, reads the old name and finds only a forward there. The moved tree's own checker finds the rule by its table, so its checks could not show this.\n\nThe strategies now name the real files. The line's checker and the new one both accept the merged tree. A record keeps the defect and the step that was missing: judge the merged tree with the line's checker and read the full answer of the landing preview.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07bea4e5ac732b4b1a73d4f8abf9e392762f3241749cc2ce7c2824156e3ac60c"
+    },
+    {
+      "change_id": "zwnrsoymnpmyzmmloznooklslnzursuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look up the moved campaign records by their new name in a test",
+      "body": "One test of the borders asks for the area of the campaign evidence's records by the old dotted name. The list of modules names each one by the place where its code is, so the test found nothing after the move. It now gives the new name.\n\nThe quick rule can't start this file, and the watcher runs it. The same lookup by hand gives the expected area for the new name and nothing for the old one. No other test names a moved module this way, apart from those that try an old path on purpose. A record keeps the defect.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "14c9d2b5f6001d13643c79fbcc70ccdebf23cc31c3f39c6972fbf2270a2d36b2"
     }
   ],
   "logs": {
@@ -1084,6 +1178,33 @@
       "lines": 8886,
       "gzip_bytes": null,
       "cutId": "33f6b49d338453793f660698eca5ffa4c49733e601b7645d5313410da3df18b9",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a": {
+      "url": null,
+      "bytes": 9836194,
+      "lines": 8953,
+      "gzip_bytes": null,
+      "cutId": "616b9464ca729a42237d9e393547eb8b02a4ab300345c65ab565810df9037af2",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "07bea4e5ac732b4b1a73d4f8abf9e392762f3241749cc2ce7c2824156e3ac60c": {
+      "url": null,
+      "bytes": 10379834,
+      "lines": 9372,
+      "gzip_bytes": null,
+      "cutId": "ac7fbad7fa2b13821550c3bb28585d6d0a64d98fee54d286408ae2fb0eae6de2",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "14c9d2b5f6001d13643c79fbcc70ccdebf23cc31c3f39c6972fbf2270a2d36b2": {
+      "url": null,
+      "bytes": 10591010,
+      "lines": 9548,
+      "gzip_bytes": null,
+      "cutId": "630e1e7c9cfc00ce1170ad3accf46ddbabc60fbc9b788e242c08a9418a0dd6fc",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

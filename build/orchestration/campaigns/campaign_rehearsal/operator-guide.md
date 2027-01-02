@@ -1,12 +1,12 @@
 # Run a campaign, for its operator
 
 **A campaign can't be started today.** Its parts work only in throwaway folders with invented members, and there is no installed command.
-This page says how an operator would run one, so that Filip can decide about a first real campaign. The [joint rehearsal](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#the-joint-rehearsal) went through
+This page says how an operator would run one, so that Filip can decide about a first real campaign. The [joint rehearsal](../../../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#the-joint-rehearsal) went through
 these steps in such folders, except where this page says otherwise.
 
 A campaign lets two to five pairs work on one objective under one manager. Their work meets on a private branch and comes back to the line
 once. Use it when contributions touch each other and a check of the whole finds what no single review can see. If they don't touch each other,
-ordinary [Pairs](../pairs.md) has fewer steps and no manager.
+ordinary [Pairs](../../../../factory/pairs.md) has fewer steps and no manager.
 
 ## Who does what
 
@@ -29,22 +29,22 @@ Everything between the pairs stays with the manager until the combined return go
    It says nothing about the review, so compare each revision with its own handoff.
 2. **The rehearsal has shown it.** `results FOLDER` says `demonstrated` for each scenario. An open gap there is a reason not to start.
 3. **The line is guarded.** The writer refuses private work outside the combined return. Without that a private branch is only a name.
-4. **The seats are free.** Each pair has closed its last round and has no open delivery. [Admission](../campaigns.md#read-or-recover-ownership) takes all seats or none.
+4. **The seats are free.** Each pair has closed its last round and has no open delivery. [Admission](../../../../factory/campaigns.md#read-or-recover-ownership) takes all seats or none.
 5. **The objective is frozen**, with its required outcomes and the check of the whole. A change needs another admission.
-6. **Filip has signed the grant** for this campaign, these pairs, these tasks and at most 24 hours. The [limits](../campaign-dispatch.md#proposed-operator-approval)
+6. **Filip has signed the grant** for this campaign, these pairs, these tasks and at most 24 hours. The [limits](../../../../factory/campaign-dispatch.md#proposed-operator-approval)
    are 60 messages about work, 40 closes, 8 exchanges with the parent, 3 starts for each pair and 12 discoveries. Nothing renews itself.
 
-7. **The queue is connected.** Right after the grant and before the first assignment the dispatcher connects it to the [recorded receipts](../campaign-receipts.md). From then on it hears of messages and work only from the records, and nobody can enter them by hand.
+7. **The queue is connected.** Right after the grant and before the first assignment the dispatcher connects it to the [recorded receipts](../../../../factory/campaign-receipts.md). From then on it hears of messages and work only from the records, and nobody can enter them by hand.
 
 ## While it runs
 
 | To know | Read |
 | --- | --- |
-| Phase, manager, seats, holds, open work | [`Campaigns.inspect`](../campaigns.md#read-or-recover-ownership) |
-| What waits, and for whom | [`CampaignQueue.inspect`](../campaign-queue.md#read-a-result) |
-| The private branch, and whether a step is unfinished | [`Branches.inspect` and `survey`](../campaigns.md#work-on-a-private-head) |
-| Trials, reviews, freezes and the writer's answers | [`Integration.history`](../campaign-integration.md#recover-without-a-second-acceptance) |
-| Whether a message arrived | [`CampaignDispatch.status`](../campaign-dispatch.md#sender-and-recipient-interfaces) |
+| Phase, manager, seats, holds, open work | [`Campaigns.inspect`](../../../../factory/campaigns.md#read-or-recover-ownership) |
+| What waits, and for whom | [`CampaignQueue.inspect`](../../../../factory/campaign-queue.md#read-a-result) |
+| The private branch, and whether a step is unfinished | [`Branches.inspect` and `survey`](../../../../factory/campaigns.md#work-on-a-private-head) |
+| Trials, reviews, freezes and the writer's answers | [`Integration.history`](../../../../factory/campaign-integration.md#recover-without-a-second-acceptance) |
+| Whether a message arrived | [`CampaignDispatch.status`](../../../../factory/campaign-dispatch.md#sender-and-recipient-interfaces) |
 
 **Stop and ask Filip** if the scope or authority would change, if two tasks fail together or nobody can say which one is at fault, if the line went back
 instead of on, or if the manager changes during a correction. Pause first, then ask. A pause freezes the branch, the assignments, the return, the end and the
@@ -75,9 +75,9 @@ After the last pair, retire the integration workspace. The private branch and ev
 
 ## Open before any real campaign
 
-The [results page](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#can-the-factory-run-campaigns-now) has the evidence.
+The [results page](../../../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#can-the-factory-run-campaigns-now) has the evidence.
 
-- **A revoked grant stops the messages, and not the return.** In the rehearsal the return landed after the revocation. New tasks stop only where the [planning intake](../planning-dispatch.md) is enrolled. Until that is decided, pause the campaign first and then revoke the grant.
+- **A revoked grant stops the messages, and not the return.** In the rehearsal the return landed after the revocation. New tasks stop only where the [planning intake](../../../../factory/planning-dispatch.md) is enrolled. Until that is decided, pause the campaign first and then revoke the grant.
 - If a contribution with a good review doesn't fit the others, no message can ask its pair for a correction.
 - Everything was rehearsed with invented members. How long people wait for each other isn't known.
 

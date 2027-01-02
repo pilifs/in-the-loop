@@ -2,7 +2,7 @@
 
 ## Selection comparison
 
-The [earlier failure](../../factory/campaign-pilot/README.md#the-earlier-recording)
+The [earlier failure](../../build/orchestration/campaigns/campaign-pilot/README.md#the-earlier-recording)
 left an open selection question. In a disposable source tree, compare
 `test_costs.changed_selection` from `acd0da2a3587c0a9cdd7e7cb85b218462b7e88c9`
 and the correction. Use the same Python sources, test inventory and input
@@ -25,7 +25,7 @@ None selects a Rust binary. The table shows every additional file.
 | `side-by-side.facts.json` | — | V |
 | `two-pauses.json` | — | V |
 | `two-pauses.facts.json` | — | V |
-| [Pilot manifest](../../factory/campaign-pilot/pilot-evidence-v1.json) | P | P |
+| [Pilot manifest](../../build/orchestration/campaigns/campaign-pilot/pilot-evidence-v1.json) | P | P |
 | Each recording basename under `factory/campaign_rehearsal/records/` | — | — |
 | `elsewhere/the-return.json` or `elsewhere/the-return.facts.json` | — | — |
 | `pilot-evidence-v1.json` at the root or in `elsewhere/` | P | — |
@@ -35,7 +35,7 @@ None selects a Rust binary. The table shows every additional file.
 The baseline matched the manifest by its distinctive filename alone.
 The exact manifest still has the reason `it names`. The pilot's new
 recording reason names the manifest and the changed path. The verifier
-reason names the exact retained input. [The reader](../../factory/campaign_evidence/audit.py)
+reason names the exact retained input. [The reader](../../build/orchestration/campaigns/campaign_evidence/audit.py)
 opens a recording and its companion facts even when a caller keeps only
 the recording. The review uses the default `trace()` for the return.
 No recursive search of other JSON or file contents is needed.
@@ -53,7 +53,7 @@ on the selected tier, timing history and invocation.
 
 ## Pin control
 
-Use [the unchanged pilot](../../factory/campaign_pilot.py) with
+Use [the unchanged pilot](../../build/orchestration/campaigns/campaign_pilot.py) with
 `incomplete.json` at the pilot test's fixed time. Copy its inputs and
 manifest into a disposable root. The original and copied assessments
 agreed. Adding one newline to just the copied recording preserved its

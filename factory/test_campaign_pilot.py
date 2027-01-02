@@ -1,8 +1,10 @@
 """An invented packet. No manager, session, approval, journal, sender or writer is contacted."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from factory import campaign_pilot as pilot
 from factory.base.refs import encoded, key
@@ -127,6 +129,42 @@ class Pilot(unittest.TestCase):
         self.assertEqual((complete["blockers"], complete["activation"], complete["effectiveUntil"]), ([], False, AT+300))
         packet["kind"] = "assessment"
         self.assertIn("wrong source, kind", self.inspect(packet, rows))
+
+    def test_the_earlier_recording_is_read_at_its_new_place_and_nowhere_else(self):
+        """The manifest keeps the name from its pin. The bytes decide as before, and no second copy can stand in."""
+        new = "build/orchestration/campaigns/campaign_evidence/records/the-return.json"
+        bytes_, manifest = (pilot.ROOT / new).read_bytes(), pilot.document(pilot.SOURCE)
+        self.assertEqual(hashlib.sha256(bytes_).hexdigest(), manifest["partial"]["sha256"])
+        said = "Q113 prior sequence · no scenario, 4 stand-ins, Q112 version missing. Replace with a demonstrated run."
+        lost = "Q113 prior sequence missing or changed. Supply its owner’s updated result."
+
+        def put(name, data):
+            (self.folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.folder / name).write_bytes(data)
+
+        def last(name=pilot.EARLIER):
+            source = self.folder / "manifest.json"
+            source.write_text(json.dumps(dict(manifest, partial=dict(manifest["partial"], file=name))))
+            with patch.object(pilot, "ROOT", self.folder), patch.object(pilot, "SOURCE", source):
+                return pilot.check(pilot.PACKAGE / "incomplete.json", AT)["blockers"][-1]
+
+        self.assertEqual(manifest["partial"]["file"], pilot.EARLIER)
+        self.assertEqual(pilot.check(pilot.PACKAGE / "incomplete.json", AT)["blockers"][-1], said, "in this checkout, word for word")
+        put(pilot.EARLIER, bytes_)
+        self.assertEqual(last(), lost, "only the old place has it")
+        put(new, bytes_[:-2] + bytes([bytes_[-2] ^ 1]) + bytes_[-1:])
+        self.assertEqual(last(), lost, "one byte differs at the new place, and the old one still has the right bytes")
+        put(new, bytes_)
+        self.assertEqual(last(), said)
+        for other in ("factory/campaign_evidence/records/two-pauses.json", "factory/campaign_evidence/records/unknown.json", "factory/campaign_evidence/records/../records/the-return.json/../x.json",
+                      "factory/campaign_evidence/../campaign_evidence/records/the-return-2.json", "../the-return.json"):
+            with self.subTest(other):
+                self.assertEqual(last(other), lost)
+        put("build/orchestration/campaigns/campaign_evidence/records/two-pauses.json", bytes_)
+        self.assertEqual(last("factory/campaign_evidence/records/two-pauses.json"), lost, "another listed name isn't looked up, whatever lies at its new place")
+        (self.folder / new).unlink()
+        (self.folder / new).symlink_to(self.folder / pilot.EARLIER)
+        self.assertEqual(last(), lost, "a link to the old place")
 
     def test_altering_one_observation_changes_the_reason_even_with_a_fresh_file_digest(self):
         for name, field, bad, reason in (

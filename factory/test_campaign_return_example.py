@@ -18,7 +18,7 @@ PIN = "a81c01fdadcfb73810723c596a3523ba88206f72156aea54453efd4044ab9957"
 
 class ReturnExample(unittest.TestCase):
     def setUp(self):
-        raw = (Path(__file__).parent / "campaign-return/combined-only.json").read_bytes()
+        raw = (Path(__file__).parents[1] / "build/orchestration/campaigns/campaign-return/combined-only.json").read_bytes()
         self.assertEqual(sha256(raw).hexdigest(), PIN)
         self.recording = json.loads(raw)
         self.source = self.recording["throughPause"]
