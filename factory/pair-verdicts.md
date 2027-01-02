@@ -11,7 +11,7 @@ applicable holds and independent authority.
 
 ## Supply independent evidence
 
-The trusted reader constructs a [Target](rules/pair_verdicts.py) from a complete assignment
+The trusted reader constructs a [Target](../build/orchestration/pairs/rules/pair_verdicts.py) from a complete assignment
 and the principal's immutable work edition. Never copy expected evidence from the decision
 being checked. A list of observed responders cannot establish the required roster.
 

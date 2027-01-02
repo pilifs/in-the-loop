@@ -121,7 +121,7 @@ decision must come from its own evidence. In ma-r's independent sample,
 8 of 10 harmless titles passed as selected titles, 9 as list titles and
 none as ordinary message headings. The sample does not estimate future pass rates. A Q number alone is sufficient as a desk heading.
 
-The [Q201 source reader](../../factory/rules/queue_scope.py) still refuses
+The [Q201 source reader](../../build/orchestration/pairs/rules/queue_scope.py) still refuses
 a privileged instruction after an otherwise accepted title. The same
 checks apply to the full text, including claimed decisions. A heading,
 omission or quotation is never permission to act. A wording pass says

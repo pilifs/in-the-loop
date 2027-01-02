@@ -815,7 +815,7 @@ class Reviews(unittest.TestCase):
                         self.assertNotIn(name, ("pairs", "factory.services.pairs", "pair_moves", "pair_updates"))
                         if name == "subprocess":
                             self.assertEqual(module, "pair_briefing_journal")
-        script = ast.parse((ROOT / "factory/rules/pair_briefing_script.py").read_bytes())
+        script = ast.parse((ROOT / "build/orchestration/pairs/rules/pair_briefing_script.py").read_bytes())
         self.assertEqual([alias.name for node in ast.walk(script) if isinstance(node, ast.Import) for alias in node.names],
                          ["json"])
         self.assertFalse(any(isinstance(n, ast.ImportFrom) for n in ast.walk(script)))

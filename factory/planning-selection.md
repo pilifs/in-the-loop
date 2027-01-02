@@ -134,7 +134,7 @@ This is the committed inbox, with no planning scan, poller or delivery. For each
 receipt supply a complete map of exact IDs to plans in `decide(receipt, plans)`.
 Each needs a reason and one of `accepted`, `match`, `hold`, `decline` or `uncertain`.
 Matches refer to existing evidence. Acceptance needs an assignment and the desk's
-semantic overlap assessment in `objective`. The [rules](rules/planning_selection.py)
+semantic overlap assessment in `objective`. The [rules](../build/orchestration/pairs/rules/planning_selection.py)
 compare normalized titles and objectives too. The desk must identify paraphrases.
 A repeat or existing disposition cannot create another Q.
 

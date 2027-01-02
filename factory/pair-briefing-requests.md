@@ -102,7 +102,7 @@ The supervisor claims a 60-second lease, renews after 25 seconds when available
 and checks progress independently of reads. A 15-second observation refreshes the
 document with at most 60 seconds of validity. Recent status lists include the active
 request and up to 20 records total. The reviewer sees one immutable packet and can
-return one bounded, cited answer. Only [a script](rules/pair_briefing_script.py) plays
+return one bounded, cited answer. Only [a script](../build/orchestration/pairs/rules/pair_briefing_script.py) plays
 that role. The caller cannot pick an interpreter, supply a prompt or start a session.
 
 The [source](services/pair_briefing_source.py) checks the original owners, linked
