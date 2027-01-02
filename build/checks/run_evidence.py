@@ -45,8 +45,7 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "session_store_fixture", "session_stream_repair_example", "session_stream_repair_lab")),
          *((f"factory/{name}/", f"build/publication/sessions/{name}/") for name in (
              "session_release_stage.mjs", "session_release_worker.mjs")),
-         *((f"factory/briefs/{name}.py/", f"build/checks/{name}.py/") for name in (
-             "regression_record",)),
+         ("factory/briefs/regression_record.py/", "build/libs/regression_record.py/"),
          *((f"factory/briefs/{name}.py/", f"build/orchestration/queue/{name}.py/") for name in (
              "brief_queue", "dead_letter", "earlier_work", "early_dispatch", "early_setup", "handover_policy", "keeper_receipts", "machine_budget",
              "planned_hold", "preparation_upgrade", "preparation_withheld", "project_register", "queue_dispatch", "queue_history", "queue_keeping",
