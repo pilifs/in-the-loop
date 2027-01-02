@@ -90,6 +90,28 @@ class TheRegister(Fixture):
         self.put("llm-dlc/tools/new_run.py", '"""For one agent."""\n')
         self.assertEqual(retired.scan(self.root, found), [])
 
+    # guards: esc-96abee214675d9f7a39e479d94dfcfa1
+    def test_an_old_name_that_leads_to_a_living_file_is_no_use_of_a_retired_one(self):
+        """As the check of campaign evidence has an integration.py, and a retired workflow had one too."""
+        self.put("build/orchestration/evidence/old_run.py", "A = 1\n")
+        for first in ("", "#!/usr/bin/env python3\n"):
+            self.put("factory/evidence/old_run.py", first + '"""Moved to build/orchestration/evidence/old_run.py. This file keeps the old name working."""\nimport sys\n')
+            self.assertEqual(retired.scan(self.root, retired.register(self.root)), [])
+
+    def test_a_real_use_of_a_retired_name_is_found_in_such_a_file_too(self):
+        leads = '"""Moved to build/orchestration/evidence/old_run.py. This file keeps the old name working."""\n'
+        self.put("build/orchestration/evidence/old_run.py", "A = 1\n")
+        for text, line in ((leads + "RUN = 'old_run.py start'\n", 1), (leads + "\n# as old-run did\n", 3),
+                           (leads.replace("working.", "working. Start it with old_run.py."), 1),    # more than the one sentence
+                           (leads.replace("evidence/old_run.py", "nowhere/old_run.py"), 1),         # nothing is there
+                           (leads.replace("build/orchestration/evidence", "llm-dlc/tools"), 1),     # the retired file itself
+                           ("import os\n" + leads, 1)):                                            # not where an old name has it
+            with self.subTest(text):
+                self.put("llm-dlc/tools/old_run.py", "pass\n")
+                self.put("factory/evidence/old_run.py", text)
+                rows = [(r["file"], r["line"]) for r in retired.scan(self.root, retired.register(self.root))]
+                self.assertEqual(rows, [("factory/evidence/old_run.py", line)])
+
     def test_the_jobs_pipelines_folder_is_live_code_and_pages(self):
         """The neutral pipeline (jobs/) is instructions and code agents act on, whatever its depth: a page or a
         workload adapter there that sends a reader to a retired command is reported like any other live file."""

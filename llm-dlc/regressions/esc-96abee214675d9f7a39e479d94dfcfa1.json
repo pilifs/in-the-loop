@@ -1,0 +1,41 @@
+{
+  "id": "esc-96abee214675d9f7a39e479d94dfcfa1",
+  "date": "2027-01-02",
+  "head": "adfca4136cf5ede9f5c110d158cf77bbb1dbf058",
+  "firstFailure": "009df4f41539aa9ca91a6bbf1c0b4a0ecb0b0776",
+  "integrated": "e3aa928c475281df99e801bbe333a1912e3ba37a",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "use",
+  "classification": "escape",
+  "owner": "Retired names",
+  "component": "Check of retired names",
+  "paths": [
+    "build/commands/retired.py",
+    "factory/campaign_evidence/integration.py"
+  ],
+  "evidence": "llm-dlc/retired.md",
+  "symptom": "The check of retired names refused the old name of a moved file. The file is called integration.py, like a script of a retired workflow.",
+  "expected": "An old name that leads to a living file is no use of a retired one.",
+  "invariant": "A name is retired with the file it stood for. Another file may have the same name.",
+  "cause": "Moving the file left a short file whose first sentence gives the new path, and so the name integration.py. The check compares names and doesn't ask which file is meant.",
+  "miss": "test left out",
+  "whyMissed": "The author's series ran the check after each commit, but printed only the first 60 characters and ignored the exit code, so the one finding was cut off. The test that asks the whole repository takes over 0.2 s, so the quick rule leaves it out, and no changed file selects it.",
+  "lesson": "Judge a check by its exit code. For a move, ask the checks of the whole repository too, because no changed file selects them.",
+  "gap": "The landing doesn't ask this check.",
+  "next": "Ask it among the early questions for a move.",
+  "settledBy": "The early questions run retired.py check, or the landing refuses what it finds.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_retired.py::TheRegister.test_an_old_name_that_leads_to_a_living_file_is_no_use_of_a_retired_one",
+      "strategy": "deterministic test",
+      "claim": "The sentence by which an old name leads to a living file is not reported.",
+      "control": "Six files that differ from it in one point are all reported: a use below it, more text in the sentence, no file there, the retired file itself, or another place.",
+      "reason": "It asks the check about the text that a move writes.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/retired.md"
+      }
+    }
+  ]
+}

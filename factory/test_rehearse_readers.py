@@ -156,6 +156,36 @@ class Forward(unittest.TestCase):
         self.assertEqual(readers.borrowed(self.root, tests), {path: after for path, (_, after) in uses.items() if after})
         self.assertEqual(readers.borrowed(self.root, {}), {})
 
+    # guards: esc-e0440b0bec7440dbe4497f967c6f6d0d
+    @cost("tool")
+    def test_a_program_that_gets_a_neighbour_instead_of_pythons_own_module_is_named(self):
+        """As build/commands has a queue.py, and rehearse_move.py beside it loads Python's queue for its threads."""
+        folder = "build/orchestration/pairs"
+        bare = "import sys\nfrom queue import Queue\nif __name__ == '__main__':\n    raise SystemExit(open('ran', 'w').close())\n".replace("'__main__'", '"__main__"')
+        own = 'import sys\nif __name__ == "__main__":\n    del sys.path[0]\n' + bare
+        for name, text in {"queue.py": "A = 1\n", "bare.py": bare, "own.py": own, "idle.py": CODE, "library.py": "import queue\n"}.items():
+            (self.root / folder / name).write_text(text)
+        self.assertIn("cannot import name 'Queue' from 'queue'", self.run_python(str(self.root / folder / "bare.py"))[2])    # so a real start ends
+        said = f"{folder}/bare.py gets {folder}/queue instead of Python's own queue"
+        self.assertEqual(list(readers.shadowed(self.root, [NEW]).values()), [said])
+        self.assertFalse((self.root / "ran").exists())    # it loads a program and never does its work
+        # Nor does it where more follows the block, or where the work stands beside what sets the path. What the block loads still counts.
+        work = "open('ran', 'w').close()"
+        for block, after in ((work, "def helper(): pass"), (work, "import os"), (work, "class Kept: pass"), (f"del sys.path[0]; {work}", "import queue"),
+                             (f"sys.path[:] = sys.path[1:]\n    {work}", "import queue"), (f"{work}\nelse:\n    {work}", "A = 1"), (f"import queue\n    {work}", "A = 1")):
+            with self.subTest(block, after=after):
+                (self.root / folder / "late.py").write_text(f'import sys\nif __name__ == "__main__":\n    {block}\n{after}\n')
+                late = [text for (path, _), text in readers.shadowed(self.root, [NEW]).items() if path.endswith("/late.py")]
+                self.assertEqual(late, [said.replace("bare.py", "late.py")] if block.startswith("import queue") else [])
+                self.assertFalse((self.root / "ran").exists())
+        (self.root / folder / "late.py").unlink()
+        # An old name leaves its own folder on the path, where the repair in the new place doesn't reach.
+        (self.root / "factory/services/queue.py").write_text("A = 1\n")
+        (self.root / "factory/services/bare.py").write_text(readers.forward("factory/services/bare.py", f"{folder}/bare.py", bare))
+        self.assertEqual(list(readers.shadowed(self.root, [OLD]).values()), ["factory/services/bare.py gets factory/services/queue instead of Python's own queue"])
+        (self.root / folder / "queue.py").unlink()
+        self.assertEqual(readers.shadowed(self.root, [NEW]), {})
+
     def test_the_rehearsal_names_what_an_import_does_not_show(self):
         answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.rehearse_consumers.JUDGED: ["b: the landing's cost estimate no longer has it"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
 
@@ -168,13 +198,13 @@ class Forward(unittest.TestCase):
 
         (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
         said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
-        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], answers[readers.rehearse_consumers.JUDGED], True, ["clients"],
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, answers[readers.rehearse_consumers.JUDGED], True, ["clients"],
                                               [f"the viewer's snapshot read {OLD} and now misses {NEW}"], answers[readers.KEPT]])
         answers[readers.SNAPSHOT] = [NEW]
         (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
         result = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
         self.assertIs(list(result.values())[1], True)
-        self.assertIs(list(result.values())[5], True)
+        self.assertIs(list(result.values())[6], True)
 
 
 if __name__ == "__main__":

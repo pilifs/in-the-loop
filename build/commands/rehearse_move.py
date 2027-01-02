@@ -46,6 +46,7 @@ from pathlib import Path
 import re
 import subprocess
 import tarfile
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 if __name__ == "__main__":
@@ -297,10 +298,11 @@ def move(root: Path, folder: str, place: str) -> dict[str, str]:
 
 def startup(after, scratch_root):
     """Run without the checkout on the initial search path, with a competing build package."""
-    other = scratch_root / "unrelated"
+    own = Path(tempfile.mkdtemp(prefix="startup-", dir=scratch_root))    # other questions make a small copy there too
+    other = own / "unrelated"
     (other / "build").mkdir(parents=True)
     (other / "build/__init__.py").write_text("raise ImportError('wrong build package')\n")
-    small = scratch_root / "small"
+    small = own / "small"
     for folder in ("jobs", "llm-dlc/tools"):
         (small / folder).mkdir(parents=True)
     ask(after, small, "from factory import copies\ncopies.bring(there)\nsay = True")

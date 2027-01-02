@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tokenize
 
 from build.libs import layout
@@ -107,6 +108,63 @@ def borrowed(root: Path, tests: dict[str, str]) -> dict[str, str]:
     return found
 
 
+# Loads a program as a start by its path does, with its own folder first. Of a block that only a start runs it keeps what sets the search path
+# and the imports of Python's own modules, wherever the block stands. All else there is the program's work and is left out. Says which of
+# Python's own names it asked for and would have got from that folder, also when something else stopped it.
+SHADOWED = """
+import ast, importlib.machinery, sys, types
+code, folder, names, path = sys.argv[1], sys.argv[2], set(sys.argv[3].split()), sys.argv[4:]
+sys.path[:1] = path
+got = set()
+class Asked:
+    def find_spec(name, *rest):
+        if name in names:
+            spec = importlib.machinery.PathFinder.find_spec(name)
+            if spec and spec.origin and spec.origin.startswith(folder + "/"): got.add(name)
+sys.meta_path.insert(0, Asked)
+for name in names: sys.modules.pop(name, None)
+def loads(node):
+    if isinstance(node, ast.Import): return all(one.name.partition(".")[0] in sys.stdlib_module_names for one in node.names)
+    if isinstance(node, ast.ImportFrom): return not node.level and node.module.partition(".")[0] in sys.stdlib_module_names
+    sets = [node.value.func.value] if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute) else getattr(node, "targets", [])
+    return bool(sets) and all(ast.unparse(one).partition("[")[0] == "sys.path" for one in sets)
+tree = ast.parse(open(code, "rb").read())
+for node in tree.body:
+    if isinstance(node, ast.If) and any(isinstance(one, ast.Name) and one.id == "__name__" for one in ast.walk(node.test)):
+        node.body, node.orelse = [one for one in node.body if loads(one)] or [ast.Pass()], []
+ast.fix_missing_locations(tree)
+main = sys.modules["__main__"] = types.ModuleType("__main__")
+main.__file__, sys.argv = code, [code]
+try: exec(compile(tree, code, "exec"), main.__dict__)
+except BaseException: pass
+print("\\nasked", *sorted(got))
+"""
+
+
+def shadowed(root: Path, files) -> dict[tuple[str, str], str]:
+    """The programs in the folders of FILES that get a neighbour instead of one of Python's own modules when they are started by their path."""
+    found = {}
+    for folder in sorted({Path(path).parent.as_posix() for path in files}):
+        here = root / folder
+        hiding = {path.stem for path in here.glob("*.py")} | {path.parent.name for path in here.glob("*/__init__.py")}
+        if not (hiding := hiding & sys.stdlib_module_names):
+            continue
+        for path in sorted(here.glob("*.py")):
+            text = path.read_text()
+            if START not in text:
+                continue
+            # An old name puts the checkout first and then runs the code at its new place. Its own folder stays on the path.
+            leads = re.match(r'(?:#!.*\n)?"""Moved to (\S+\.py)\. ', text)
+            code, search = (root / leads[1], [root, here]) if leads else (path, [here])
+            if not code.is_file():
+                continue
+            done = subprocess.run([sys.executable, "-B", "-c", SHADOWED, code, here, " ".join(hiding), *search], cwd=root, capture_output=True, text=True,
+                                  stdin=subprocess.DEVNULL, timeout=60, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"ITL_UNDER_TEST": "1"})
+            for name in done.stdout.rpartition("\nasked")[2].split():
+                found[f"{folder}/{path.name}", name] = f"{folder}/{path.name} gets {folder}/{name} instead of Python's own {name}"
+    return found
+
+
 LISTED = """
 from factory.base import own_code
 from factory.briefs import brief_queue
@@ -176,6 +234,8 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], bor
 
     silent = programs(after, after, {path: new for old, new in names.items() for path in (old, new)})
     silent += [old for old, new in names.items() if (after / new).is_file() and f"\n{START}" in (after / new).read_text() and START not in (after / old).read_text()]
+    known = {(moved.get(path, path), name) for path, name in shadowed(Path(before), moved)}    # it was so before the move
+    hidden = [text for (path, name), text in shadowed(Path(after), {*moved, *moved.values()}).items() if (moved.get(path, path), name) not in known]
     lacking = ask(before, before, RECORDS)
     prior = set(ask(before, before, SNAPSHOT))
     capture = {}
@@ -185,6 +245,7 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], bor
         **capture,
         "every running program still watches the files it watched": said(LISTED, moved),
         "a module that can be started still starts under its old name": silent or True,
+        "a program that is started by its path still gets Python's own modules": hidden or True,
         "every list of changed paths judges a moved file as before": said(rehearse_consumers.JUDGED, moved),
         "the tests that load a moved test still load": said(LOADS, [path.removesuffix(".py").replace("/", ".") for path in borrowers]),
         "the recording check finds the same tools": said(RECORDS, judge=lambda found: sorted(set(found) - set(lacking))),

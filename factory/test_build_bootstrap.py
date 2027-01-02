@@ -112,6 +112,16 @@ class Bootstrap(unittest.TestCase):
                 "current.VALUE = 2; from factory.base import refs; assert refs is current and refs.VALUE == 2")
         subprocess.run([sys.executable, "-ISB", "-c", code, self.root], cwd=self.temp, check=True, timeout=5)
 
+    # guards: esc-30322fcb622312370cc8346f2ac47e48
+    def test_the_question_about_the_startup_leaves_the_scratch_folder_to_the_next_one(self):
+        """For factory/base a later question makes its own copies there, called small and small-before."""
+        with patch.object(rehearse_move, "ask"), patch.object(rehearse_move.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+            self.assertIs(rehearse_move.startup(self.root, self.temp), True)
+            for name in ("small", "small-before"):
+                (self.temp / name).mkdir()    # fails if the question has used the name
+            self.assertIs(rehearse_move.startup(self.root, self.temp), True)
+        self.assertEqual([list((self.temp / name).iterdir()) for name in ("small", "small-before")], [[], []])
+
     def test_both_entry_points_are_seen_without_claiming_other_build_folders(self):
         names = ("build/__init__.py", "build/__main__.py")
         for name in names:

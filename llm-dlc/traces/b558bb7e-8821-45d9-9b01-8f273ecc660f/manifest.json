@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T06:03:18.956Z",
-  "duration_seconds": 49740,
+  "ended": "2027-01-02T06:14:56.004Z",
+  "duration_seconds": 50437,
   "stats": {
-    "turns": 30,
-    "api_calls": 1012,
-    "tool_calls": 1255,
-    "tool_errors": 21,
+    "turns": 31,
+    "api_calls": 1029,
+    "tool_calls": 1275,
+    "tool_errors": 22,
     "compactions": 8,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 2288,
-      "output_tokens": 1398107,
-      "cache_read_input_tokens": 348731392,
-      "cache_creation_input_tokens": 4552961
+      "input_tokens": 2326,
+      "output_tokens": 1419850,
+      "cache_read_input_tokens": 353065366,
+      "cache_creation_input_tokens": 4594805
     }
   },
   "tools": {
-    "Bash": 1161,
-    "SendMessage": 72,
+    "Bash": 1178,
+    "SendMessage": 75,
     "ToolSearch": 11,
     "TaskStop": 7,
     "Write": 2,
@@ -157,24 +157,24 @@
     {
       "index": 8,
       "started": "2027-01-02T05:46:29.786Z",
-      "ended": "2027-01-02T06:03:18.956Z",
-      "turns": 0,
-      "api_calls": 28,
+      "ended": "2027-01-02T06:14:56.004Z",
+      "turns": 1,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 41376,
-        "cache_read_input_tokens": 5085192,
-        "cache_creation_input_tokens": 211350
+        "input_tokens": 102,
+        "output_tokens": 63119,
+        "cache_read_input_tokens": 9419166,
+        "cache_creation_input_tokens": 253194
       },
-      "peak_context_tokens": 232901
+      "peak_context_tokens": 274745
     }
   ],
   "log": {
-    "sha256": "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2",
-    "bytes": 11579261,
-    "lines": 10513,
+    "sha256": "44134dadb506f09acb873595bce650dd300f9049cca8c402daa9e95ec26a7c10",
+    "bytes": 11727543,
+    "lines": 10673,
     "gzip_bytes": null,
-    "cutId": "0516cc0b13e0db805b27566a5ff9d1551a60bbca5fa789270cfb7f28c147b2b3",
+    "cutId": "24de30da69fd959a059df9a5aa0a67f7b1cdcfd37821e6acb5dc056b26a1667f",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -755,6 +755,38 @@
       "summary": "Refuse files in folders without an owner at admission",
       "body": "Filip decided on 1 January 2027 that the check before every landing refuses files in folders without an owner. Until now only the border tests asked about it, and the admission does not run them.\n\nThe deprecation check, which every admission runs, now refuses a new production file whose folder has no area in the area map. It also refuses a change that takes the area away from a file. The answer names the folder and the table where the entry goes. A commit that brings the folder and its entry together is accepted. A module placed directly in llm-dlc/tools needs its name in the other table. Tests, test support, generated and hidden folders, other languages and folders outside the source roots are not asked. A file that had no owner before the change stays as it is. There is none today.\n\nIf the area map is missing or empty, or lies where the checker doesn't look, nobody has an owner, and the check stops. llm-dlc/tools holds modules of many areas, so an entry for the whole folder is refused and names no owner.\n\nThe question has a function of its own. An earlier draft put its exceptions into the function that every older rule asks, and so accepted closed old imports in such folders. That function is now as it was. Three records keep what the review and the watcher's trials found.\n\nThree made-up examples used a folder that their own area map did not name. Two of them got the entry, and their expected answers are unchanged. In the third the folder is left without an owner on purpose, and only this stops it.\n\nVerified with new tests, all saved cases and a comparison with the checker of the line over 214,861 made-up answers. It accepts nothing that the line refuses, and every new refusal is about a missing owner. Asked as if every file were new, it refuses nothing on the line. The admission uses the checker of the parent, so the rule counts from the first commit after this one lands.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3b4fe4c691d7ea1f8b0ba5f2a7f8b968ba12f1e184d87522bc988baadb54a5b2"
+    },
+    {
+      "change_id": "ymtlpuqkymqowtpnttqzpkqmnmpwvkmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell the old name of a living file from a use of a retired one",
+      "body": "The check of retired names refused factory/campaign_evidence/integration.py. That file only keeps an old name and leads to the check of campaign evidence. A retired workflow once had a script called integration.py too, and the check compares names.\n\nIt now leaves out the one sentence by which an old name leads on, if the file it gives is there and was never retired. Everything else in such a file is read as before. One test asks about such an old name, and one about six files that differ from it in a single point. All six are still reported.\n\nThe record says why nobody noticed: the author's series cut the line with the finding off and ignored the exit code, the quick rule leaves the test of the whole repository out, and no changed file selects it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ef7fdf3e8553304394e689dab320a7a6a9823de873805250f61c3dd83d13eb0"
+    },
+    {
+      "change_id": "pkuqmwvpttnvwouplpyqzvpuqqtqvumn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask in a rehearsal who gets a neighbour for a Python module",
+      "body": "A program that is started by its path has its own folder first on the search path. build/commands has a queue.py, so the move of rehearse_move.py to that folder made it load this file instead of Python's queue. An import doesn't show that.\n\nThe rehearsal of a move now loads each program of the folders that the move touches as such a start does, without doing the program's work. It names every program that would get a file beside it instead of one of Python's own modules, also under its old name. What was so before the move isn't reported. Imports that run only later, inside a function, aren't seen.\n\nTried on the last move: silent as it landed, and without the repair in rehearse_move.py it names that program.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ee953310635ac0413f4e599a405bd089bed4411fa8f966c03fa54832a639226"
+    },
+    {
+      "change_id": "qotpvyntpmyrwqyklqkrrtqnmquxknkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the rehearsal of factory/base reach its end",
+      "body": "The rehearsal of factory/base stopped with \"File exists\". Its question about the startup made a folder called small, and a later question that came with the moves below factory makes one with the same name.\n\nThe startup question now works in a scratch folder of its own. A test holds the names of the later copies free, and the record says why nobody noticed: factory/base had already moved by then.\n\nVerified by a complete rehearsal of the finished move of factory/base, which now gives all its answers. One of them is a true finding about that old revision: test strategies still named files by their old path.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ee953310635ac0413f4e599a405bd089bed4411fa8f966c03fa54832a639226"
+    },
+    {
+      "change_id": "xuqxulorxnvvntqltvloqqvkxszrvpwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load a program in the rehearsal without any of its work",
+      "body": "The question who gets a neighbour for a Python module left out a program's main block only at the end of the file. If a definition or an import followed, the rehearsal ran the program's work. in-r found it with made-up programs. No program in the folders that were tried has such a block.\n\nWherever the block stands, the question now runs only what sets the search path and what loads Python's own modules. Everything else in it is left out.\n\nIts test starts processes and was registered as a unit test, because the register doesn't look behind an imported helper. It now also starts one of its programs itself, which shows the real failure and gives it the right tier.\n\nVerified with seven made-up blocks that the earlier version runs, and with complete rehearsals of two finished moves.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "44134dadb506f09acb873595bce650dd300f9049cca8c402daa9e95ec26a7c10"
     }
   ],
   "logs": {
@@ -1286,6 +1318,33 @@
       "lines": 10513,
       "gzip_bytes": null,
       "cutId": "0516cc0b13e0db805b27566a5ff9d1551a60bbca5fa789270cfb7f28c147b2b3",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "1ef7fdf3e8553304394e689dab320a7a6a9823de873805250f61c3dd83d13eb0": {
+      "url": null,
+      "bytes": 11611268,
+      "lines": 10544,
+      "gzip_bytes": null,
+      "cutId": "088cf1a23c2ba5ed196ee53662dde6c8f6d7c5f1b528ae8dc76fcd7df5bc3855",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "8ee953310635ac0413f4e599a405bd089bed4411fa8f966c03fa54832a639226": {
+      "url": null,
+      "bytes": 11611334,
+      "lines": 10545,
+      "gzip_bytes": null,
+      "cutId": "9e2e9e676dbe722f8d4e3b9545f20c185aafc5fe943a151fb1853c7f508f0e56",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "44134dadb506f09acb873595bce650dd300f9049cca8c402daa9e95ec26a7c10": {
+      "url": null,
+      "bytes": 11727543,
+      "lines": 10673,
+      "gzip_bytes": null,
+      "cutId": "24de30da69fd959a059df9a5aa0a67f7b1cdcfd37821e6acb5dc056b26a1667f",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }
