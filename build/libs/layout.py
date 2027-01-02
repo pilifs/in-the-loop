@@ -21,6 +21,10 @@ PLANNED = {
     "engine": "core/engine",
     "examples": f"{JAVA}/examples",
     "factory/base": "build/libs",
+    **{f"llm-dlc/tools/{name}.py": f"build/publication/archive/{name}.py" for name in (
+        "agy_transcript", "artifacts", "capture_index", "capture_store", "codex_rollout", "metrics",
+        "opencode_transcript", "pi_transcript", "served_logs", "session_table", "trace_cut", "trace_publication",
+        "trace_publisher", "trace_store", "trace_uploader", "transfer_budget", "transfers")},
     **{f"llm-dlc/tools/{item}": f"build/publication/viewer/{item}" for item in (
         "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")},
     **{f"llm-dlc/tools/{name}.py": f"build/libs/{name}.py" for name in (

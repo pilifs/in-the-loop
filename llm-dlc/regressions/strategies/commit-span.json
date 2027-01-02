@@ -2,7 +2,7 @@
   "id": "commit-span",
   "behavior": "Which commits can affect a session cache?",
   "paths": [
-    "llm-dlc/tools/trace_store.py"
+    "build/publication/archive/trace_store.py"
   ],
   "claims": [
     {
@@ -11,7 +11,7 @@
       "tests": [
         "replay:spans:made-up/margins"
       ],
-      "rule": "llm-dlc/tools/trace_store.py::session_commits",
+      "rule": "build/publication/archive/trace_store.py::session_commits",
       "origin": "synthetic",
       "expected": "Include both 120-second edges, mutable rows and matching trailer prefixes. Exclude the next second beyond each edge."
     },

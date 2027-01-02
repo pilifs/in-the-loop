@@ -25,6 +25,10 @@ TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHO
 ENGINE_PREFIXES = ("engine/", "core/engine/")
 # Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
 MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
+         *((f"llm-dlc/tools/{name}.py/", f"build/publication/archive/{name}.py/") for name in (
+             "agy_transcript", "artifacts", "capture_index", "capture_store", "codex_rollout", "metrics",
+             "opencode_transcript", "pi_transcript", "served_logs", "session_table", "trace_cut", "trace_publication",
+             "trace_publisher", "trace_store", "trace_uploader", "transfer_budget", "transfers")),
          *((f"llm-dlc/tools/{item}/", f"build/publication/viewer/{item}/") for item in (
              "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")),
          *((f"llm-dlc/tools/{name}.py/", f"build/libs/{name}.py/") for name in (

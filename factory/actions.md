@@ -248,24 +248,24 @@ An action changes something: a file, a store, a process or something outside thi
 | Set or clear the low-space hold | `build/jobs/storage_capacity.py` `capacity` | storage journal | missing |
 | Copy a mirror into the volume | `build/jobs/replay_storage.py` `migrate_mirror` | storage journal | missing |
 | Accept a service run | `build/jobs/storage_service.py` `accept` | nowhere | missing |
-| Seal an original, a growing file or a redacted log | `llm-dlc/tools/artifacts.py` `capture` | archive journal | missing |
-| Record a missing input | `llm-dlc/tools/artifacts.py` `missing` | archive journal | missing |
-| Number or take over an attempt of a job | `llm-dlc/tools/artifacts.py` `begin_attempt` | archive journal | copied |
-| Upload an object | `llm-dlc/tools/artifacts.py` `upload_object` | archive journal | in part |
-| Write intent, receipt or stub to the store | `llm-dlc/tools/artifacts.py` `_finalize` | archive journal | missing |
-| Publish the mark of a withdrawal or closure | `llm-dlc/tools/artifacts.py` `_publish_marks` | archive journal | missing |
-| Put a bulk proof input straight into the store | `llm-dlc/tools/artifacts.py` `install_object` | archive journal | missing |
-| Withdraw items | `llm-dlc/tools/artifacts.py` `cmd_withdraw` | archive journal | missing |
-| Close a log to readers | `llm-dlc/tools/artifacts.py` `close_log` | archive journal | missing |
-| Reopen a log | `llm-dlc/tools/artifacts.py` `reopen_log` | archive journal | missing |
-| Analyse a restricted item | `llm-dlc/tools/artifacts.py` `analyze` | archive journal | missing |
-| Verify that a withheld log can be restored | `llm-dlc/tools/artifacts.py` `analyze` | archive journal | missing |
-| Upload something first, or again | `llm-dlc/tools/artifacts.py` `retry_now` | nowhere | missing |
-| Recover what was waiting for its upload | `llm-dlc/tools/artifacts.py` `recover` | archive journal | missing |
-| Start or hand over the uploader | `llm-dlc/tools/artifacts.py` `kick` | nowhere | missing |
-| Test the store's credentials | `llm-dlc/tools/artifacts.py` `canary` | nowhere | missing |
-| Ask for a copy of a session log | `llm-dlc/tools/capture_store.py` `request_capture` | nowhere | missing |
-| Seal a part of a session log | `llm-dlc/tools/capture_store.py` `save_cut` | capture store | missing |
+| Seal an original, a growing file or a redacted log | `build/publication/archive/artifacts.py` `capture` | archive journal | missing |
+| Record a missing input | `build/publication/archive/artifacts.py` `missing` | archive journal | missing |
+| Number or take over an attempt of a job | `build/publication/archive/artifacts.py` `begin_attempt` | archive journal | copied |
+| Upload an object | `build/publication/archive/artifacts.py` `upload_object` | archive journal | in part |
+| Write intent, receipt or stub to the store | `build/publication/archive/artifacts.py` `_finalize` | archive journal | missing |
+| Publish the mark of a withdrawal or closure | `build/publication/archive/artifacts.py` `_publish_marks` | archive journal | missing |
+| Put a bulk proof input straight into the store | `build/publication/archive/artifacts.py` `install_object` | archive journal | missing |
+| Withdraw items | `build/publication/archive/artifacts.py` `cmd_withdraw` | archive journal | missing |
+| Close a log to readers | `build/publication/archive/artifacts.py` `close_log` | archive journal | missing |
+| Reopen a log | `build/publication/archive/artifacts.py` `reopen_log` | archive journal | missing |
+| Analyse a restricted item | `build/publication/archive/artifacts.py` `analyze` | archive journal | missing |
+| Verify that a withheld log can be restored | `build/publication/archive/artifacts.py` `analyze` | archive journal | missing |
+| Upload something first, or again | `build/publication/archive/artifacts.py` `retry_now` | nowhere | missing |
+| Recover what was waiting for its upload | `build/publication/archive/artifacts.py` `recover` | archive journal | missing |
+| Start or hand over the uploader | `build/publication/archive/artifacts.py` `kick` | nowhere | missing |
+| Test the store's credentials | `build/publication/archive/artifacts.py` `canary` | nowhere | missing |
+| Ask for a copy of a session log | `build/publication/archive/capture_store.py` `request_capture` | nowhere | missing |
+| Seal a part of a session log | `build/publication/archive/capture_store.py` `save_cut` | capture store | missing |
 | Seal or verify an explicit offline worker checkpoint | `factory/older/sync_commands/writer.py` `offline_capture` | private capture store | missing |
 | Bring logs back from the archive | `factory/older/sync.py` `adopt_logs` | nowhere | missing |
 
@@ -312,7 +312,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Request a promotion | `factory/landing/writer_publication.py` `record_request` | ledger | copied |
 | Authorize each public log | `factory/landing/writer_publication.py` `record_request` | ledger | copied |
 | Publish a log | `factory/landing/writer_publication.py` `publish` | fact files | copied |
-| Seal a log again before upload | `llm-dlc/tools/trace_uploader.py` `sealed_again` | fact files | in part |
+| Seal a log again before upload | `build/publication/archive/trace_uploader.py` `sealed_again` | fact files | in part |
 | Take back a put that lost to a withdrawal | `factory/landing/writer_publication.py` `publish` | fence | missing |
 | Take a public log down | `factory/older/sync_commands/unpublish.py` `run` | fact files | in part |
 | Take over a workspace's marks of withheld logs | `llm-dlc/tools/promotion.py` `withheld_here` | fact files | missing |
@@ -329,7 +329,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Move the workspace of promotions | `llm-dlc/tools/promotion.py` `tests_checkout` | nowhere | missing |
 | Run a publishing consumer by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
 | Deploy the CDN Worker | a person, by hand | nowhere | missing |
-| Report or clear a wrong file at a public address | `llm-dlc/tools/transfers.py` `note_public` | transfer log | missing |
+| Report or clear a wrong file at a public address | `build/publication/archive/transfers.py` `note_public` | transfer log | missing |
 
 ## 8 Landing
 

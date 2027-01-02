@@ -23,11 +23,10 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
 AREAS = {
     "base": "checker_source immutable jdk queue_lock replay_inputs run_common",
     "publish": """
-        agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
-        disclosure experiment_results held_policy held_results hold_impact metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
-        review_attention review_index served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
-        trace_uploader transfer_budget transfers""",
-    "clients": "agy_guard opencode_transcript pi_transcript",  # The offline readers use the clients' native checks.
+        checkpoint decisions_store delegation detections disclosure experiment_results held_policy held_results hold_impact policy_client
+        profile_rules promotion promotion_records redaction_rules redactor release_delivery review_attention review_index sync_interfaces trace_literals""",
+    # Only the two offline readers in the archive have the clients' dependencies.
+    "clients": "agy_guard build.publication.archive.opencode_transcript build.publication.archive.pi_transcript",
     "landing": "",
     "jobs": """
         raw_logs_until_itl vm_inventory""",
