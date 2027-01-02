@@ -21,7 +21,7 @@ HANDLER = key(
     [
         hashlib.sha256((Path(__file__).resolve().parents[2] / name).read_bytes()).hexdigest()
         for name in ("llm-dlc/tools/project_review.py", "llm-dlc/tools/review_preparation.py", "llm-dlc/tools/project_observations.py",
-                     "llm-dlc/tools/writer_reviews.py", "factory/rules/review_inputs.py", "factory/landing/review_history.py", "factory/landing/change_log.py")
+                     "llm-dlc/tools/writer_reviews.py", "factory/rules/review_inputs.py", "build/landing/review_history.py", "build/landing/change_log.py")
     ]
 )
 JOB = re.compile(r'"(\d{8}-\d{6}-[A-Za-z0-9._-]+)"')

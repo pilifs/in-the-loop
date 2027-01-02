@@ -556,7 +556,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   (`allow approve`, `allow add`, `allow rekey`, `review accept`) leave a record of each decision on the machine, and `check`
   reports as an error a decision in either file that is neither in a published commit nor in that record
   ([specification](specification.md)). Such a decision waives nothing meanwhile (its finding stays raised),
-  the [writer](../factory/landing/writer_checks.py) checks the candidate's decision provenance before admission,
+  the [writer](../build/landing/writer_checks.py) checks the candidate's decision provenance before admission,
   and a push refuses while `check` has the error.
   [`.codex/rules/`](../.codex/rules/llm-dlc.rules) says the same for a person's own Codex in a trusted checkout.
 - **The same instructions.** Codex reads this repository's `CLAUDE.md` in place (`project_doc_fallback_filenames`,

@@ -320,7 +320,7 @@ Temporary replay is limited to 128 MiB of SQLite pages. Beyond that `compare` an
 including historical receipts that exceed today's warning threshold. Oversized input stops projection.
 Do not bypass a gap by discarding the saved position.
 
-Each document type has a table of keys and versioned JSON. The [reader](../../factory/landing/writer_window.py) captures
+Each document type has a table of keys and versioned JSON. The [reader](../landing/writer_window.py) captures
 the anchor, endpoint, descriptor cursor and bounded input in a short read transaction. The [source adapter](source.py)
 checks the original bytes, repository, journal lineage and current line. The [reducer](project.py) rechecks the
 predecessor under a write lock. One action or admission commits with all changed rows, version links,

@@ -423,7 +423,7 @@ def implementation(revision):
                                            cwd=ROOT,text=True).strip()
     project_pr.sha(revision, "collector revision")
     files = {}
-    for path in ("llm-dlc/tools/merge_discovery.py", "llm-dlc/tools/merge_provider.py", "llm-dlc/tools/project_pr.py", "factory/landing/writer_ledger.py"):
+    for path in ("llm-dlc/tools/merge_discovery.py", "llm-dlc/tools/merge_provider.py", "llm-dlc/tools/project_pr.py", "build/landing/writer_ledger.py"):
         blob = subprocess.check_output(["git","show",revision + ":" + path],cwd=ROOT)
         if (ROOT/path).read_bytes() != blob:
             raise ValueError(f"the running {path} differs from the selected collector revision")

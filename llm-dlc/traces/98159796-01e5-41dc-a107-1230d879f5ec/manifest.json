@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T01:35:44.096Z",
-  "duration_seconds": 968161,
+  "ended": "2027-01-02T02:44:19.196Z",
+  "duration_seconds": 972276,
   "stats": {
-    "turns": 178,
-    "api_calls": 5308,
-    "tool_calls": 7797,
-    "tool_errors": 91,
+    "turns": 181,
+    "api_calls": 5376,
+    "tool_calls": 7876,
+    "tool_errors": 93,
     "compactions": 66,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11196,
-      "output_tokens": 10893880,
-      "cache_read_input_tokens": 1806156577,
-      "cache_creation_input_tokens": 34496744
+      "input_tokens": 11356,
+      "output_tokens": 10991900,
+      "cache_read_input_tokens": 1836652030,
+      "cache_creation_input_tokens": 34705444
     }
   },
   "tools": {
-    "Bash": 7540,
-    "SendMessage": 62,
+    "Bash": 7610,
+    "SendMessage": 69,
     "Write": 53,
     "ToolSearch": 39,
     "Read": 35,
-    "TaskStop": 26,
+    "TaskStop": 28,
     "Agent": 21,
     "WebSearch": 10,
     "ListAgents": 4,
@@ -1020,24 +1020,24 @@
     {
       "index": 66,
       "started": "2027-01-02T00:34:43.984Z",
-      "ended": "2027-01-02T01:35:44.096Z",
-      "turns": 2,
-      "api_calls": 78,
+      "ended": "2027-01-02T02:44:19.196Z",
+      "turns": 5,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 95841,
-        "cache_read_input_tokens": 19560640,
-        "cache_creation_input_tokens": 327093
+        "input_tokens": 346,
+        "output_tokens": 193861,
+        "cache_read_input_tokens": 50056093,
+        "cache_creation_input_tokens": 535793
       },
-      "peak_context_tokens": 349948
+      "peak_context_tokens": 560123
     }
   ],
   "log": {
-    "sha256": "2d268d9eb25dbd4dab10560a51caef818dfdbd0da0bed83334002fd3dedeaf4a",
-    "bytes": 72701354,
-    "lines": 60990,
+    "sha256": "ecdeaf3fde775d7bb5c62c6431332f7abe0bf4a0b3af4cc00254a3ade5d46c09",
+    "bytes": 73380074,
+    "lines": 61642,
     "gzip_bytes": null,
-    "cutId": "7aefe41217c3018a76197b489c3f2c6834e0c8c8e7532053abe2576505ada303",
+    "cutId": "d684c7c8774eeb45150aa4f98c6c72c07663bcfcedc763e284a6a305334da1bb",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4116,6 +4116,14 @@
       "summary": "Keep Filip's decision on reverts apart from our working rule",
       "body": "The paragraph on the way back named two things as Filip's that were ours: that a fault in the other moves is repaired forward, and a reason for ruling out the changed comment. The first now stands by itself as the working rule of the watcher and the pairs. The reason is gone.\n\nOnly the plan changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2d268d9eb25dbd4dab10560a51caef818dfdbd0da0bed83334002fd3dedeaf4a"
+    },
+    {
+      "change_id": "xusmqrqpvmstnzzmyrrxvkknlprsmxxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the landing code to build/landing",
+      "body": "34 files go to build/landing. Every old name stays and loads the moved module. Guides link to the new places.\n\nTwo readers knew a landing file by its path and would have read only the old name from now on. The identity of the review rules and the collector's check of its own code follow the files.\n\nThe writer that is running judges and lands this commit with its own code. Then the maintenance service checks the new code and takes it over as the same process. The way back is a plain revert. The writer's maintenance may pause after it until Filip restarts the service, as Filip decided for this move.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ecdeaf3fde775d7bb5c62c6431332f7abe0bf4a0b3af4cc00254a3ade5d46c09"
     }
   ],
   "logs": {
@@ -6627,6 +6635,15 @@
       "lines": 60990,
       "gzip_bytes": null,
       "cutId": "7aefe41217c3018a76197b489c3f2c6834e0c8c8e7532053abe2576505ada303",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ecdeaf3fde775d7bb5c62c6431332f7abe0bf4a0b3af4cc00254a3ade5d46c09": {
+      "url": null,
+      "bytes": 73380074,
+      "lines": 61642,
+      "gzip_bytes": null,
+      "cutId": "d684c7c8774eeb45150aa4f98c6c72c07663bcfcedc763e284a6a305334da1bb",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

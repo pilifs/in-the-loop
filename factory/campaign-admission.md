@@ -14,7 +14,7 @@ and an empty redaction policy. [Workshop.begin](test_campaign_admission.py) show
 campaign has reserved and enrolls it in the writer's control state. That gives CAM-01's `writer` protection, so
 a campaign can't start without it. Call `reserve` again right after each release. What the released pair commits before that stays private.
 
-From then on the [writer](landing/campaign_line.py) refuses private work on every way to the line, also in a new process
+From then on the [writer](../build/landing/campaign_line.py) refuses private work on every way to the line, also in a new process
 and in a preview. It looks before its checks and again under its lock, right before the line moves. Private is
 
 - each commit that the campaign keeps: its heads, trials, pins and every revision that a member has reported
