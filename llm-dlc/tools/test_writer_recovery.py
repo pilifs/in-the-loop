@@ -35,6 +35,34 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
+# One ordinary landing in a restored repository: its root, a state folder and the line's commit.
+GO_ON = """
+import json, subprocess, sys
+from contextlib import ExitStack
+from pathlib import Path
+from unittest.mock import patch
+import sync
+from test_promotion_records import paths
+from factory.landing import commit_writer
+root, state, tip = Path(sys.argv[1]), *sys.argv[2:]
+def run(*command):
+    return subprocess.run(command, cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+if not (root / ".jj").exists():    # whoever goes on in a restored repository starts at its line
+    run("git", "update-ref", "refs/heads/main", tip)
+    run("jj", "git", "init", "--colocate")
+run("jj", "new", tip)
+(root / "after.txt").write_text("landed on the restored writer\n")
+run("jj", "commit", "-m", "Land after the restore")
+made = run("jj", "log", "--no-graph", "-r", "@-", "-T", "commit_id")
+with ExitStack() as stack:
+    for name, value in (paths(root) | {"STATE": Path(state)}).items():
+        stack.enter_context(patch.object(sync, name, value))
+    code = sync.run("writer", ["submit", "--submission", "after-restore", "--expected", tip, "--rev", made])
+print(json.dumps({"made": made, "code": commit_writer.__file__}))
+sys.exit(code)
+"""
+
+
 class Killed(BaseException):
     pass
 
@@ -716,6 +744,24 @@ with ExitStack() as stack:
             self.assertEqual(fresh.set_mode("active")["mode"], "active")
             with self.assertRaisesRegex(WriterError, "existing authority"):
                 writer_recovery.restore(fresh, backup)
+            # The restored writer goes on. A fresh process lands, so nothing of the old one is in memory.
+            with fresh.ledger() as ledger:
+                earlier = len(ledger.status())
+            env = {**os.environ, "PYTHONPATH": str(Path(__file__).parent), "JJ_USER": "Test", "JJ_EMAIL": "test@example.invalid"}
+            args = [str(empty), str(host.root.parent / "cold-state"), record["tip"]]
+            result = subprocess.run([sys.executable, "-c", GO_ON, *args], env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            landed = json.loads(result.stdout.splitlines()[-1])
+            self.assertEqual(landed["code"], commit_writer.__file__)
+            new = fresh.call("rev-list", f"{record['tip']}..{fresh.ref(LINE)}").decode().split()
+            self.assertEqual(new, [landed["made"]])
+            receipt = fresh.receipt("after-restore")
+            self.assertEqual((receipt["state"], receipt["before"], receipt["after"]), ("accepted", record["tip"], landed["made"]))
+            with fresh.ledger() as ledger:
+                self.assertEqual([fresh.reconcile(ledger)["indexed"] for _ in range(2)], [1, 0])
+                self.assertEqual(ledger.cursor(), fresh.ref(JOURNAL))
+                self.assertGreater(len(ledger.status()), earlier)
+            self.assertEqual((original.mode(), original.ref(LINE)), (boundary, record["tip"]))
 
     @cost("tool")
     def test_pre_admission_rollback_verifies_backup_cancels_unstarted_launch_and_retires_refs(self):
