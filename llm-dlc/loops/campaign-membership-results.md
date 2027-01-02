@@ -1,7 +1,7 @@
 # Campaign membership in a disposable journal
 
 The first handoff at `daf30d06af32cd1fc4781a94277325de70be0f32` exposed three gaps during independent review on 27 December 2026.
-All inputs below are invented. The [fixture](../../factory/services/campaign_fixture.py) uses a disposable Git repository and ITL journal.
+All inputs below are invented. The [fixture](../../build/orchestration/campaigns/campaign_fixture.py) uses a disposable Git repository and ITL journal.
 The three new checks in [test_campaigns.py](../../factory/test_campaigns.py) failed against that implementation
 in quick run `0b51111ade4f4aa3b445845a372eab91`. All three passed on their first attempt after the corrections
 in quick run `90acd0cf5ce043c7ad87388501c6b5ea`. The runs cover these checks only.

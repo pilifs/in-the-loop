@@ -18,8 +18,8 @@ python3 -m factory.campaign_rehearsal judge closure RUN.json
 | [facts.py](facts.py) | The words in which a run is told, what must never happen in any run, and what the comparison counts |
 | [evidence.py](evidence.py) | The parts and their revisions, and whether the facts follow from the kept records |
 | [examples.py](examples.py) | One invented good run of each scenario, to test the judge |
-| [campaign_rehearsal_lab.py](../services/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, with one method for each step of a participant |
-| [campaign_rehearsal_runs.py](../services/campaign_rehearsal_runs.py) | Each scenario on these parts, from an empty journal to its result |
+| [campaign_rehearsal_lab.py](../../build/orchestration/campaigns/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, with one method for each step of a participant |
+| [campaign_rehearsal_runs.py](../../build/orchestration/campaigns/campaign_rehearsal_runs.py) | Each scenario on these parts, from an empty journal to its result |
 | [reader.py](reader.py) | From the records of these parts to the facts of a run |
 
 ## What the judge says
@@ -47,7 +47,7 @@ python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehea
 python3 -m factory.campaign_rehearsal results FOLDER
 ```
 
-[campaign_rehearsal_runs.py](../services/campaign_rehearsal_runs.py) has one script for each scenario. It begins with an empty journal and ends with a file for `results`. Commit first: a run with
+[campaign_rehearsal_runs.py](../../build/orchestration/campaigns/campaign_rehearsal_runs.py) has one script for each scenario. It begins with an empty journal and ends with a file for `results`. Commit first: a run with
 changed files of the rehearsal names them as a gap, and one with changed parts doesn't start. Most take less than half a minute. `three-pairs` and `five-pairs` take 50 seconds on a quiet machine and 90 on a busy one, and work over a minute belongs in the job queue.
 
 `place` in campaign_rehearsal_lab.py holds one journal with a real private workspace for each seat, the queue, the messages with an invented key, the private integration and a writer with its own line.

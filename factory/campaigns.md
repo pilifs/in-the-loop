@@ -1,8 +1,8 @@
 # Campaign membership v1
 
-CAM-01 is available **only in isolated tests**. The [fixture](services/campaign_fixture.py)
+CAM-01 is available **only in isolated tests**. The [fixture](../build/orchestration/campaigns/campaign_fixture.py)
 creates a disposable Git repository, ITL Work journal and invented participants. It accepts no
-checkout or state directory. Its [event declarations](services/campaign-events.toml) stay
+checkout or state directory. Its [event declarations](../build/orchestration/campaigns/campaign-events.toml) stay
 outside the live registry. There is no operational campaign command.
 
 For decisions inside an admitted campaign see [the isolated task queue](campaign-queue.md).
@@ -42,7 +42,7 @@ and the current journal and dispatch control generations.
 
 ## Read or recover ownership
 
-[Campaigns](services/campaigns.py) replays the immutable admission and decisions for
+[Campaigns](../build/orchestration/campaigns/campaigns.py) replays the immutable admission and decisions for
 `campaign/v1/ID`. Supply the short ID, such as `atlas`, to `inspect`. Use `lookup(field, value)`
 for `parent`, `frozen`, `seat`, `team`, `workspace`, `folder` or `owner`. Absence from this index
 alone cannot establish availability. A new reservation checks the ordinary roster and offers too.
@@ -68,9 +68,9 @@ Never repair a marker by hand or infer release from inactivity.
 
 ### Take in a pair that has done ordinary work
 
-Each ordinary message to a session that has held one of the seats must be [settled](services/campaign_roster.py).
+Each ordinary message to a session that has held one of the seats must be [settled](../build/orchestration/campaigns/campaign_roster.py).
 What a message asked for comes from its signed text, so give the journal the dispatcher's private store
-with `journal.messages = dispatch.vault`. The [dispatch rehearsal](services/dispatch_campaign_lab.py) does that.
+with `journal.messages = dispatch.vault`. The [dispatch rehearsal](../build/orchestration/campaigns/dispatch_campaign_lab.py) does that.
 Only the declared category and round count. The words of a message are never interpreted.
 
 | Message | Settled when |
@@ -142,8 +142,8 @@ protections, so the fixture needs fresh evidence before any work can resume.
 ## Work on a private head
 
 CAM-03 gives a campaign one private branch and one integration workspace. `workshop()` in the
-[fixture](services/campaign_fixture.py) adds a disposable jj repository with a workspace per seat.
-[Branches](services/campaign_workspaces.py) takes only a journal with such workspaces.
+[fixture](../build/orchestration/campaigns/campaign_fixture.py) adds a disposable jj repository with a workspace per seat.
+[Branches](../build/orchestration/campaigns/campaign_workspaces.py) takes only a journal with such workspaces.
 
 ```python
 from factory.rules.campaigns import DISPATCHER
@@ -190,7 +190,7 @@ release. The integration workspace stays reserved until branch retirement, even 
 the last team leaves. A pause, abandonment, interrupted move or closed round frees none of them.
 
 In a disposable `campaign_fixture.workshop()`, enter
-[`campaign_retention.rehearsal(journal)`](services/campaign_retention.py) before admission or cleanup.
+[`campaign_retention.rehearsal(journal)`](../build/orchestration/campaigns/campaign_retention.py) before admission or cleanup.
 The [ordinary cleanup command](landing/prune_workspaces.py) then checks campaign
 history against the journal head and the reservations for both jj names and canonical
 folders. A marker in the disposable Git directory keeps a missing reader from looking
@@ -218,7 +218,7 @@ The guard does not order an ordinary process or queue owner arriving after its l
 For an isolated message path, see [Campaign dispatch](campaign-dispatch.md).
 It supports the isolated CAM-04 queue and uses private acceptance stand-ins.
 
-The [executable example](services/campaign_fixture.py) produces three views of the
+The [executable example](../build/orchestration/campaigns/campaign_fixture.py) produces three views of the
 same commission. Its invented references illustrate the interfaces without exercising
 dispatch, workspace movement, integration or canonical admission.
 

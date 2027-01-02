@@ -18,7 +18,7 @@ replacement gave just the missing recipient a new ID, with one charge
 for the original pair. After the reviewer closed independently, only the
 worker received the close. Revoking Orchard left Atlas able to report.
 
-Additional exercises used the same [fixture](../../factory/services/dispatch_campaign_lab.py)
+Additional exercises used the same [fixture](../../build/orchestration/campaigns/dispatch_campaign_lab.py)
 with one condition changed at a time.
 
 | Condition | Observation |

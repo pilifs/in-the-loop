@@ -3,7 +3,7 @@
 The [rehearsal](../../factory/campaign-restore.md) wrote a separate local copy
 and discarded the source workshop before opening it. The example used an ITL Work
 journal and real private Git objects. The invented assignment and trial history
-uses the [CAM-05 evidence format](../../factory/services/campaign_integration.py).
+uses the [CAM-05 evidence format](../../build/orchestration/campaigns/campaign_integration.py).
 The original integration reader returned all seven documents. The original queue,
 membership and branch readers agreed with the recovered history.
 
