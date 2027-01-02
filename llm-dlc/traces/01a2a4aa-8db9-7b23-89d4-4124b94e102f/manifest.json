@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-02T02:29:20.763Z",
-  "duration_seconds": 797904,
+  "ended": "2027-01-02T02:32:53.297Z",
+  "duration_seconds": 798117,
   "stats": {
     "turns": 100,
-    "api_calls": 8717,
-    "tool_calls": 16669,
-    "tool_errors": 232,
+    "api_calls": 8740,
+    "tool_calls": 16719,
+    "tool_errors": 234,
     "compactions": 19,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 12242520,
-      "output_tokens": 2480759,
-      "cache_read_input_tokens": 2509600607,
+      "input_tokens": 12269879,
+      "output_tokens": 2485463,
+      "cache_read_input_tokens": 2511543933,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7861,
-    "exec": 7861,
-    "apply_patch": 475,
-    "wait": 160,
+    "Bash": 7887,
+    "exec": 7883,
+    "apply_patch": 476,
+    "wait": 161,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -670,24 +670,24 @@
     {
       "index": 19,
       "started": "2027-01-02T02:26:03.799Z",
-      "ended": "2027-01-02T02:29:20.763Z",
+      "ended": "2027-01-02T02:32:53.297Z",
       "turns": 0,
-      "api_calls": 30,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 67656,
-        "output_tokens": 4357,
-        "cache_read_input_tokens": 1586441,
+        "input_tokens": 95015,
+        "output_tokens": 9061,
+        "cache_read_input_tokens": 3529767,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 70762
+      "peak_context_tokens": 97907
     }
   ],
   "log": {
-    "sha256": "49afcaa40e5c860dc78c440ebdc92d5ea116b847d40651158f708cb9d9b26764",
-    "bytes": 82218637,
-    "lines": 68084,
+    "sha256": "80f3f07ba934637adb7eb6f2df0098837cfd03893734371c1eb7d7e3f62fbeb6",
+    "bytes": 82489802,
+    "lines": 68257,
     "gzip_bytes": null,
-    "cutId": "0d351b3b3b3e64084444a8735de85f2dae98edfa362ef9f47474e0bcefd3bc90",
+    "cutId": "c7fd5c110ccc41cf4f4888353844f51a243af3f95414ef7f7976ea4c2e2ee4ce",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2284,6 +2284,14 @@
       "summary": "Load the moved archive from the job’s selected checkout",
       "body": "A loader holding the module it created missed the archive after the old name became a forward. Resolve that forward beside the selected checkout and keep the old module usable for runners already in memory. Fail if the moved code is missing. Exercise the real loader in move rehearsals.\n\nThe quick guard failed twice before the fix and passed afterwards. A synthetic job sealed both its log and output in six combinations of old and new runners and tools. The faulty revision sealed neither. Python lint and the test inventory agree. The quick filter omitted 13 slower tests.",
       "log_sha256": "49afcaa40e5c860dc78c440ebdc92d5ea116b847d40651158f708cb9d9b26764"
+    },
+    {
+      "change_id": "ktyxutrylvlwwzpnlzsrytqwowktolnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the six moved archive sources in the writer rehearsal",
+      "body": "The writer check still constructed six old filenames from short names. It would compare the forwarding files and miss a change to the implementation. Follow those six paths to the archive folder. The same seventeen tools are checked.\n\nIn a stand-in, the old list detected zero of six individual edits. The corrected list detected all six and contained no forwards. Three quick rehearsal tests passed. Eleven slower tests, including the full tool comparison, were filtered out.",
+      "log_sha256": "80f3f07ba934637adb7eb6f2df0098837cfd03893734371c1eb7d7e3f62fbeb6"
     }
   ],
   "logs": {
@@ -3949,6 +3957,15 @@
       "lines": 68084,
       "gzip_bytes": null,
       "cutId": "0d351b3b3b3e64084444a8735de85f2dae98edfa362ef9f47474e0bcefd3bc90",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "80f3f07ba934637adb7eb6f2df0098837cfd03893734371c1eb7d7e3f62fbeb6": {
+      "url": null,
+      "bytes": 82489802,
+      "lines": 68257,
+      "gzip_bytes": null,
+      "cutId": "c7fd5c110ccc41cf4f4888353844f51a243af3f95414ef7f7976ea4c2e2ee4ce",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
