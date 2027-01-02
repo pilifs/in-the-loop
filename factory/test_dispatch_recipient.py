@@ -39,6 +39,7 @@ class Bundle(unittest.TestCase):
         def observed(name, *args, **kwargs):
             loaded.add(name)
             if name == "factory.services.dispatch_entry":
+                loaded.add("build.orchestration.pairs.dispatch_entry")    # the code behind this name, which the stand-in replaces
                 return Mock(main=main)
             return __import__(name, *args, **kwargs)
 

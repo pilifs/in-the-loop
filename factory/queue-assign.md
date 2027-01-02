@@ -195,13 +195,13 @@ Keep prior reads as history and reconcile work already begun.
    that commits the check with the actual round. Recipient instructions also
    need to distinguish operator selection from desk assignment for both new
    message headers. These prerequisites are exercised only in the
-   [trial](services/queue_trial.py). Its simulated clients and local journal
+   [trial](../build/orchestration/pairs/queue_trial.py). Its simulated clients and local journal
    cannot establish identity on a shared host. Do not copy the trial keys,
    sessions, controlled clock, event declarations or executable into service.
 3. At a separately authorized pause, follow the [transition checks](planning-dispatch.md).
    Reconcile every prior Q, seat, source, pending command, hold and landing at
    one sealed cut. The exercise starts empty. The trial's
-   [additional declarations](services/selection-events.toml) for
+   [additional declarations](../build/orchestration/pairs/selection-events.toml) for
    `PlanningIntake` and `DispatchQueueApproval` have no live enrollment.
    A live implementation must supply reviewed declarations and custody,
    preserve history, disable alternate unchecked writers and verify the pins

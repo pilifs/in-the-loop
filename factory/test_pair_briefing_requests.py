@@ -804,15 +804,17 @@ class Reviews(unittest.TestCase):
         allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",
                    "pair_briefing_provider", "pair_briefing_requests", "pair_briefing_rehearsal", "pairs_provider"}
         for module in allowed - {"pairs_provider"}:
-            path = ROOT / "factory/services" / (module+".py")
+            path = ROOT / "build/orchestration/pairs" / (module+".py")
             tree = ast.parse(path.read_bytes())
             for node in ast.walk(tree):
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
-                    names = [alias.name for alias in node.names] + [getattr(node, "module", None) or ""]
+                    source = getattr(node, "module", None) or ""
+                    names = [alias.name for alias in node.names] + [source] + [f"{source}.{alias.name}" for alias in node.names if source]
                     for name in names:
                         self.assertNotIn("dispatch", name)
                         self.assertNotIn("commands", name.split("."))
-                        self.assertNotIn(name, ("pairs", "factory.services.pairs", "pair_moves", "pair_updates"))
+                        self.assertNotIn(name, {"pairs", "pair_moves", "pair_updates", *(f"{folder}.{module}" for folder in ("factory.services", "build.orchestration.pairs")
+                                                                                         for module in ("pairs", "pair_moves", "pair_updates"))})
                         if name == "subprocess":
                             self.assertEqual(module, "pair_briefing_journal")
         script = ast.parse((ROOT / "build/orchestration/pairs/rules/pair_briefing_script.py").read_bytes())

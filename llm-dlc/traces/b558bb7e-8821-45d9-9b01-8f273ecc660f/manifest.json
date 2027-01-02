@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T00:25:10.627Z",
-  "duration_seconds": 29452,
+  "ended": "2027-01-02T00:32:43.677Z",
+  "duration_seconds": 29905,
   "stats": {
     "turns": 26,
-    "api_calls": 577,
-    "tool_calls": 711,
+    "api_calls": 589,
+    "tool_calls": 727,
     "tool_errors": 10,
     "compactions": 4,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1306,
-      "output_tokens": 808233,
-      "cache_read_input_tokens": 196829342,
-      "cache_creation_input_tokens": 2563706
+      "input_tokens": 1332,
+      "output_tokens": 826364,
+      "cache_read_input_tokens": 202078460,
+      "cache_creation_input_tokens": 2617027
     }
   },
   "tools": {
-    "Bash": 666,
-    "SendMessage": 31,
+    "Bash": 681,
+    "SendMessage": 32,
     "TaskStop": 5,
     "ToolSearch": 5,
     "Write": 2,
@@ -101,24 +101,24 @@
     {
       "index": 4,
       "started": "2027-01-01T23:21:51.632Z",
-      "ended": "2027-01-02T00:25:10.627Z",
+      "ended": "2027-01-02T00:32:43.677Z",
       "turns": 0,
-      "api_calls": 83,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 120407,
-        "cache_read_input_tokens": 22250089,
-        "cache_creation_input_tokens": 390403
+        "input_tokens": 212,
+        "output_tokens": 138538,
+        "cache_read_input_tokens": 27499207,
+        "cache_creation_input_tokens": 443724
       },
-      "peak_context_tokens": 411954
+      "peak_context_tokens": 465275
     }
   ],
   "log": {
-    "sha256": "50f5a679690561ee481255427cbf2998466e36c80d39797dd6f1808f27012876",
-    "bytes": 6621370,
-    "lines": 5946,
+    "sha256": "f1ecb76f6f51a628cd8a831c1e12bf87ba09f835129727d0885f8ada77dffc3b",
+    "bytes": 6782770,
+    "lines": 6075,
     "gzip_bytes": null,
-    "cutId": "6afdd372e7d1ac611cd224ea75e896e217d4cf0779c4b08c916ce1d190bd0dea",
+    "cutId": "4190420d7c9214713153a4cfc885a6e90e60029706e1cc59f66b6ded023ac907",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -443,6 +443,14 @@
       "summary": "Move the campaigns' rules to build/orchestration/campaigns/rules",
       "body": "The rules of campaigns move from factory/rules to build/orchestration/campaigns/rules. This is H2.7 of the restructure. Seven files with code are left in factory/rules: the rules of landings, reviews, findings and watcher gates, and their reader of files. They belong to other steps.\n\nEvery old module name forwards. Nothing had to change by hand. The campaign rehearsal already asks about both places of its parts, and the pilot's list keeps its old paths, because it pins an old revision.\n\nVerified with the affected test files, all saved cases, borders, lint and links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "50f5a679690561ee481255427cbf2998466e36c80d39797dd6f1808f27012876"
+    },
+    {
+      "change_id": "vqlqrzvlnnmsxnmzmnqvpsoywtmwqsrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the pairs' services to build/orchestration/pairs",
+      "body": "The services of pairs, their dispatch, briefings and verdicts move from factory/services to build/orchestration/pairs. This is H2.8 of the restructure. The campaigns' services follow with H2.9.\n\nEvery old module name forwards. Four files leave no old name: the unit template of the two user services and three declarations of events. Nothing is installed or restarted by hand. The installed launcher already reads the new place, and the installed dispatcher runs its own copy.\n\nThese paths were changed by hand:\n\n- The dispatcher accepts itself only at one fixed path inside its bundle. The check is as strict as before and names the new path, for a bundle that is built later.\n- The operator's commands for a new launcher read it and the unit from the line. By the old path they would have installed the file that only keeps the old name.\n- The campaign fixture copied a declaration that lay beside it. It moves one step later and names the new place.\n\nThe test that no briefing module leads to the dispatcher follows the files. It also refuses the full names at the new place, and it failed on six imports that I planted there.\n\nVerified with the affected test files, all saved cases, borders, lint and links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f1ecb76f6f51a628cd8a831c1e12bf87ba09f835129727d0885f8ada77dffc3b"
     }
   ],
   "logs": {
@@ -785,6 +793,15 @@
       "lines": 5946,
       "gzip_bytes": null,
       "cutId": "6afdd372e7d1ac611cd224ea75e896e217d4cf0779c4b08c916ce1d190bd0dea",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "f1ecb76f6f51a628cd8a831c1e12bf87ba09f835129727d0885f8ada77dffc3b": {
+      "url": null,
+      "bytes": 6782770,
+      "lines": 6075,
+      "gzip_bytes": null,
+      "cutId": "4190420d7c9214713153a4cfc885a6e90e60029706e1cc59f66b6ded023ac907",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

@@ -55,7 +55,7 @@ campaign/atlas e1 /trial/planning/campaigns/atlas/handoffs/commission.md
 
 A trailing SHA-256 or an entry in `pins` supplies an earlier review digest, including
 for a cover. The panel marks other inputs for review as current snapshots.
-The [reader](services/selection_sources.py) opens the named files and the explicit
+The [reader](../build/orchestration/pairs/selection_sources.py) opens the named files and the explicit
 table rows in an eligible cover. It follows neither Markdown links nor indexes.
 It reads at most 32 outcomes, each at most 128 KiB, and checks every path component.
 The ID in the edition header survives a rename. The Advisor table can mix editions
@@ -76,7 +76,7 @@ with `manager="manager"` and `readiness=key("trial")`. Internal tasks receive no
 that owner needs the `ordinary` line label, a domain handoff ID, the explicit author
 `campaign/atlas owner` and `Scope — independent ordinary handoff`.
 
-A clean submission takes one intake signature. The [reviewer](services/selection_review.py)
+A clean submission takes one intake signature. The [reviewer](../build/orchestration/pairs/selection_review.py)
 checks for changes before and after signing and immediately before the conditional
 journal commit. A review lasts at most five minutes. On a mismatch, inspect the new
 snapshot and review again. The source text itself has no authority. The heuristic
@@ -85,7 +85,7 @@ permission claims. No page grants permission through this contract.
 
 ## Try a transfer and recover it
 
-Run the following Python from the repository root. The [fixture](services/selection_fixture.py)
+Run the following Python from the repository root. The [fixture](../build/orchestration/pairs/selection_fixture.py)
 uses a disposable repository, two disposable signers and a private vault. This
 scripted positive control is available only for isolated tests. Omitting `respond`
 refuses to sign. In a foreground rehearsal, a person can instead use
@@ -117,7 +117,7 @@ with rehearsal(respond=consent) as trial:
 ```
 
 A terminal loses the reply after committing. The operator can search the same
-[ledger](services/selection_ledger.py) with `find(member="factory/labels")`,
+[ledger](../build/orchestration/pairs/selection_ledger.py) with `find(member="factory/labels")`,
 `find(since="2026-12-27T07:30:00Z")` or `find(prefix=short)`. Resolve the full
 ID among the matches. `committed` means recover the receipt and member results.
 `absent` means the checked journal had no matching commit. On `unknown`, recover
@@ -129,7 +129,7 @@ same state. No private material survives in the checkout.
 
 ## Desk and verifier contract
 
-The enrolled [desk](services/planning_selection.py) reads `pending()` on demand.
+The enrolled [desk](../build/orchestration/pairs/planning_selection.py) reads `pending()` on demand.
 This is the committed inbox, with no planning scan, poller or delivery. For each
 receipt supply a complete map of exact IDs to plans in `decide(receipt, plans)`.
 Each needs a reason and one of `accepted`, `match`, `hold`, `decline` or `uncertain`.
@@ -192,7 +192,7 @@ Ambiguous rows receive no execution authority. The inventory is a separate sourc
 never an original submission. Rollback disables use and keeps the history. It cannot
 reopen the inventory or recycle numbers.
 
-The [event declaration](services/selection-events.toml) stays outside the live
+The [event declaration](../build/orchestration/pairs/selection-events.toml) stays outside the live
 registry. Only digests and event links enter the test journal. The two pinned
 OpenSSH namespaces separate operator selection and desk accounting. A deployable
 version would require the trusted root-owned installation, a separately protected

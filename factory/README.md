@@ -139,8 +139,8 @@ The [optional pairs observation](operational/README.md#observe-pairs) has a sepa
 `python3 factory store pairs` checks a published version without running the desk.
 
 After [operator approval](operational/pairs.md#before-any-live-use), the optional
-[user service template](services/itl-pairs@.service) can supervise the sole follower and
-the listener separately. Install the template and its [launcher](services/pairs_unit.py)
+[user service template](../build/orchestration/pairs/itl-pairs@.service) can supervise the sole follower and
+the listener separately. Install the template and its [launcher](../build/orchestration/pairs/pairs_unit.py)
 from one landed revision, and replace the launcher by [these steps](operational/pairs.md#replace-the-installed-launcher). The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
 code from the writer line and leaves data and permission checks with the integrated checkout.
 Use `systemctl --user status itl-pairs@follower.service itl-pairs@listener.service` to check
