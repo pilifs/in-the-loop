@@ -771,6 +771,14 @@
       "summary": "Ask in a rehearsal who gets a neighbour for a Python module",
       "body": "A program that is started by its path has its own folder first on the search path. build/commands has a queue.py, so the move of rehearse_move.py to that folder made it load this file instead of Python's queue. An import doesn't show that.\n\nThe rehearsal of a move now loads each program of the folders that the move touches as such a start does, without doing the program's work. It names every program that would get a file beside it instead of one of Python's own modules, also under its old name. What was so before the move isn't reported. Imports that run only later, inside a function, aren't seen.\n\nTried on the last move: silent as it landed, and without the repair in rehearse_move.py it names that program.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8ee953310635ac0413f4e599a405bd089bed4411fa8f966c03fa54832a639226"
+    },
+    {
+      "change_id": "qotpvyntpmyrwqyklqkrrtqnmquxknkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the rehearsal of factory/base reach its end",
+      "body": "The rehearsal of factory/base stopped with \"File exists\". Its question about the startup made a folder called small, and a later question that came with the moves below factory makes one with the same name.\n\nThe startup question now works in a scratch folder of its own. A test holds the names of the later copies free, and the record says why nobody noticed: factory/base had already moved by then.\n\nVerified by a complete rehearsal of the finished move of factory/base, which now gives all its answers. One of them is a true finding about that old revision: test strategies still named files by their old path.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ee953310635ac0413f4e599a405bd089bed4411fa8f966c03fa54832a639226"
     }
   ],
   "logs": {
