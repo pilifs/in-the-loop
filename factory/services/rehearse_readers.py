@@ -35,6 +35,22 @@ def forward(old: str, new: str, code: str) -> str:
     """The text that stays at OLD for the module that is now at NEW."""
     package, _, name = new.removesuffix(".py").replace("/", ".").rpartition(".")
     text = (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
+    if old.startswith("llm-dlc/tools/"):
+        # A bare import can start with only the old folder on sys.path. Preserve argv[0] for command usage.
+        text = f'''"""Moved to {new}. This file keeps the old name working."""
+import sys
+from pathlib import Path
+root = str(Path(__file__).resolve().parents[{old.count("/")}])
+if root not in sys.path:
+    sys.path.insert(0, root)
+'''
+        if f"\n{START}" in code:
+            text += f'''{START}
+    import runpy
+    runpy.run_module("{package}.{name}", run_name="__main__")
+    sys.exit()
+'''
+        text += f"from {package} import {name}\nsys.modules[__name__] = {name}\n"
     return code.partition("\n")[0] + "\n" + text if code.startswith("#!") else text
 
 
