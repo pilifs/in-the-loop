@@ -13,27 +13,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2027-01-02T04:47:00Z",
-  "duration_seconds": 506188,
+  "ended": "2027-01-02T04:51:38Z",
+  "duration_seconds": 506466,
   "stats": {
     "turns": 6,
-    "api_calls": 2064,
-    "tool_calls": 3190,
+    "api_calls": 2075,
+    "tool_calls": 3202,
     "tool_errors": 441,
     "compactions": 16,
     "peak_context_tokens": 512213,
     "usage": {
-      "input_tokens": 16792697,
-      "output_tokens": 2932590,
-      "cache_read_input_tokens": 557646982,
+      "input_tokens": 16823704,
+      "output_tokens": 2943123,
+      "cache_read_input_tokens": 561560403,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1433,
+    "Bash": 1441,
     "Read": 1094,
-    "Edit": 321,
-    "update_steps": 124,
+    "Edit": 324,
+    "update_steps": 125,
     "Write": 119,
     "manage_task": 98,
     "schedule": 1
@@ -450,24 +450,24 @@
     {
       "index": 16,
       "started": "2027-01-02T03:30:00Z",
-      "ended": "2027-01-02T04:47:00Z",
+      "ended": "2027-01-02T04:51:38Z",
       "turns": 0,
-      "api_calls": 87,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 732340,
-        "output_tokens": 115198,
-        "cache_read_input_tokens": 17876401,
+        "input_tokens": 763347,
+        "output_tokens": 125731,
+        "cache_read_input_tokens": 21789822,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 347600
+      "peak_context_tokens": 367087
     }
   ],
   "log": {
-    "sha256": "6fabdc52e83de75b5967cd8ba0157d5a7615580b30ef4fd3185140e97b079dfe",
-    "bytes": 22295535,
-    "lines": 5620,
+    "sha256": "2e64842f3ea7d627259ffe23571a118573fd265d10c112e1af614a475e3aa9f7",
+    "bytes": 22322210,
+    "lines": 5647,
     "gzip_bytes": null,
-    "cutId": "5b8422ea4f70319f3b76bce6d05c014b29017b9453f4b03edd2f6e737713ef54",
+    "cutId": "9a7ab50e65fa7ac9751b432a106a6e1462aa488d4052a7c9c56c23c9e3207524",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -784,6 +784,14 @@
       "summary": "Merge writer line 00a8050cf95f into lc-2-q347 Delivery 2",
       "body": "Merge protected writer line 00a8050cf95f231f1879569c2e43f0eca3032ac1 (including 50a9b9b68a worktree protection and the three new build/checks/test_{guard_answers,one_parse,rows_by_name}.py suites, which already use build.checks.* imports) into 3a328bc86ff12b444a8d1a22c9b03e9ea2bb0852. Clean 0-conflict merge; test_costs.py lint clean.",
       "log_sha256": "6fabdc52e83de75b5967cd8ba0157d5a7615580b30ef4fd3185140e97b079dfe"
+    },
+    {
+      "change_id": "qtpnvpymyssrllomysulsqwwxrkumznt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep duplicate-module check well under the 0.2 s quick threshold",
+      "body": "Pre-filter build/checks/test_*.py files for bare check imports or bare string patch targets before calling ast.parse in build/checks/test_moved_checks.py::Started.test_check_tests_use_full_names_and_load_no_second_copy, preserving exact AST verification while avoiding full-AST parsing of clean files so the check stays well under 0.2 s.",
+      "log_sha256": "2e64842f3ea7d627259ffe23571a118573fd265d10c112e1af614a475e3aa9f7"
     }
   ],
   "logs": {
@@ -1126,6 +1134,15 @@
       "lines": 5620,
       "gzip_bytes": null,
       "cutId": "5b8422ea4f70319f3b76bce6d05c014b29017b9453f4b03edd2f6e737713ef54",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "2e64842f3ea7d627259ffe23571a118573fd265d10c112e1af614a475e3aa9f7": {
+      "url": null,
+      "bytes": 22322210,
+      "lines": 5647,
+      "gzip_bytes": null,
+      "cutId": "9a7ab50e65fa7ac9751b432a106a6e1462aa488d4052a7c9c56c23c9e3207524",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

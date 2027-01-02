@@ -228,12 +228,20 @@ class Started(unittest.TestCase):
                          {"cost_tier.py": ["build.checks.cost_tier", "cost_tier"]})
 
         bare, patches, no_root = [], [], []
+        names = "|".join(sorted(modules))
+        hint = re.compile(
+            rf"(?:(?:^|[;:])[ \t]*(?:from[ \t]+(?:{names})\b|import[ \t]+[^#\n]*(?<!\.)\b(?:{names})\b)"
+            rf"|patch\(\s*['\"](?:{names})(?:\.|['\"]))",
+            re.M,
+        )
         for path in sorted(checks.glob("test_*.py")):
             if path.stem in ("test_costs", "tests_leave_nothing"):
                 continue
             source = path.read_text()
             if "parents[2]" not in source:
                 no_root.append(path.name)
+            if not hint.search(source.replace("\\\n", " ")):
+                continue
             tree = ast.parse(source, filename=str(path))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
