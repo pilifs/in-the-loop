@@ -1,8 +1,8 @@
 # Tests and job waits in the tool-time report
 
-[`tool_time.py`](../../factory/briefs/tool_time.py) reports how long agents were blocked, by what they ran. At
+[`tool_time.py`](../../build/orchestration/runs/tool_time.py) reports how long agents were blocked, by what they ran. At
 `cd9a38671aebff1b336a4aef4858d760232bef77` it didn't know the commands of `python3 factory`, and it took any mention of a test file for a test run.
-A turn's split ([`session_costs.call_kind`](../../factory/briefs/session_costs.py)) already told these apart. The report now asks it.
+A turn's split ([`session_costs.call_kind`](../../build/orchestration/runs/session_costs.py)) already told these apart. The report now asks it.
 
 ## Before and after
 

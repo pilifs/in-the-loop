@@ -39,7 +39,7 @@ it removed the note. The record stayed, so the run looked stopped while its agen
 ([VF-157](../../verification/findings.md#vf-157-a-stop-didnt-reach-two-runs-for-hours-and-their-newest-work-was-only-in-scratch)). `00` did the same.
 
 Two places each had their own rule for which line takes a stop back. Now one function has it, `allows_more` in
-[conductor.py](../../factory/briefs/conductor.py): a count above zero, `+` or `inf`. The note and the record go together or stay together.
+[conductor.py](../../build/orchestration/runs/conductor.py): a count above zero, `+` or `inf`. The note and the record go together or stay together.
 
 | Sent after a stop | Before | Now |
 |---|---|---|

@@ -217,27 +217,27 @@ KNOWN = {(user, name) for line in """
     build.orchestration.queue.early_dispatch: recording_archive
     planning.intake.intake_delivery: intake_events
     build.orchestration.queue.preparation_upgrade: recording_archive
-    factory.briefs.single_run: factory.older.sync recording_archive run_events
+    build.orchestration.runs.single_run: factory.older.sync recording_archive run_events
     build.orchestration.queue.upcoming_work: queue_events
     build.orchestration.queue.writer_upcoming: factory.services.writer_backlog
-    build.orchestration.clients.agent_client: client_events factory.briefs.tool_time loop_events
+    build.orchestration.clients.agent_client: client_events build.orchestration.runs.tool_time loop_events
     factory.landing.commit_writer: writer_events
     factory.landing.landing: build.orchestration.queue.queue_state
     factory.landing.merge_resolution: build.orchestration.queue.queue_state
     factory.landing.prune_workspaces: recording_archive
     factory.landing.writer_commit: build.orchestration.queue.keeper_receipts factory.older.sync factory.older.sync_commands.writer
-    factory.landing.writer_effects: build.orchestration.queue.writer_attention build.orchestration.queue.writer_polls factory.briefs.writer_runs
+    factory.landing.writer_effects: build.orchestration.queue.writer_attention build.orchestration.queue.writer_polls build.orchestration.runs.writer_runs
     factory.landing.writer_effects: finding_disclosure writer_projections writer_reviews
     factory.landing.writer_maintenance: build.orchestration.queue.queue_keeping
     factory.landing.writer_shadow: build.orchestration.queue.queue_state
     factory.landing.writer_workspace: planning.briefs.durable_brief build.orchestration.queue.early_setup build.orchestration.queue.queue_order
-    factory.landing.writer_workspace: build.orchestration.queue.queue_state factory.briefs.run_record factory.older.sync
+    factory.landing.writer_workspace: build.orchestration.queue.queue_state build.orchestration.runs.run_record factory.older.sync
     factory.landing.writer_workspace: factory.older.sync_commands.writer
     finding_workflow: factory.older.sync
     job_events: project_evidence
     lean: project_lean project_pr
     merge_discovery: discovery_events
-    project_evidence: factory.briefs.run_record
+    project_evidence: build.orchestration.runs.run_record
     project_plan: claim_events observation_roster plan_attempts
     project_review: factory.older.sync
     promotion: factory.landing.writer_publication factory.landing.writer_workspace

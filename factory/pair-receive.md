@@ -35,7 +35,7 @@ A displayed report describes what its author reported. An observed match
 compares the exact phase, base and revision across the current assignments.
 It says nothing about a person's activity, approval or the merits of a change.
 Use `--full` for report IDs and full revisions or `--json` for the complete
-structured answer. The [Q157 explanation](rules/review_continuity.py) and
+structured answer. The [Q157 explanation](../build/orchestration/pairs/rules/review_continuity.py) and
 writer evidence distinguish an earlier review, a changed candidate, a
 replaced base and known inclusion. A verified replacement can see the
 partner's report before making a first report. The predecessor's report

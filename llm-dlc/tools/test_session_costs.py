@@ -264,13 +264,13 @@ class TheEndOfATurn(unittest.TestCase):
 
     @cost("tool")
     def test_the_loop_asks_the_same_reader(self):
-        script = (Path(costs.__file__).parents[2] / "llm-dlc/tools/feature-loop.sh").read_text()
+        script = (Path(costs.__file__).parents[3] / "llm-dlc/tools/feature-loop.sh").read_text()
         asks = re.search(r"^turn_closed\(\) \{\n.*?^\}\n", script, re.M | re.S)[0]
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for name, events in (("open", [call("a"), {**says("Child finished."), "parent_tool_use_id": "a"}]), ("closed", [call("a"), back("a"), says("Done.")])):
             (folder / name).write_text("".join(json.dumps(e) + "\n" for e in events))
         both = subprocess.run(["bash", "-c", asks + 'turn_closed "$1" & turn_closed "$2"; echo $?; wait $!; echo $?', "loop", folder / "open", folder / "closed"],
-                              cwd=Path(costs.__file__).parents[2], capture_output=True, text=True)
+                              cwd=Path(costs.__file__).parents[3], capture_output=True, text=True)
         self.assertEqual((both.stdout.split(), both.stderr), (["0", "1"], ""))
 
     def test_a_file_that_cannot_be_read_to_its_end_says_nothing(self):

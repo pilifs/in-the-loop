@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-01T22:37:13.858Z",
-  "duration_seconds": 830428,
+  "ended": "2027-01-02T00:45:27.518Z",
+  "duration_seconds": 838121,
   "stats": {
-    "turns": 167,
-    "api_calls": 3283,
-    "tool_calls": 4204,
-    "tool_errors": 57,
-    "compactions": 35,
+    "turns": 172,
+    "api_calls": 3405,
+    "tool_calls": 4348,
+    "tool_errors": 60,
+    "compactions": 36,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7024,
-      "output_tokens": 5306291,
-      "cache_read_input_tokens": 1067766404,
-      "cache_creation_input_tokens": 18601704
+      "input_tokens": 7310,
+      "output_tokens": 5454104,
+      "cache_read_input_tokens": 1112435012,
+      "cache_creation_input_tokens": 19121538
     }
   },
   "tools": {
-    "Bash": 4116,
+    "Bash": 4254,
     "TaskStop": 29,
-    "ToolSearch": 23,
-    "SendMessage": 17,
+    "ToolSearch": 24,
+    "SendMessage": 22,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -542,24 +542,38 @@
     {
       "index": 35,
       "started": "2027-01-01T21:06:09.503Z",
-      "ended": "2027-01-01T22:37:13.858Z",
-      "turns": 1,
-      "api_calls": 84,
+      "ended": "2027-01-01T23:02:43.159Z",
+      "turns": 4,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 109638,
-        "cache_read_input_tokens": 26691312,
-        "cache_creation_input_tokens": 464727
+        "input_tokens": 264,
+        "output_tokens": 133368,
+        "cache_read_input_tokens": 40590525,
+        "cache_creation_input_tokens": 544671
       },
-      "peak_context_tokens": 486786
+      "peak_context_tokens": 566732
+    },
+    {
+      "index": 36,
+      "started": "2027-01-01T23:02:44.450Z",
+      "ended": "2027-01-02T00:45:27.518Z",
+      "turns": 2,
+      "api_calls": 95,
+      "usage": {
+        "input_tokens": 220,
+        "output_tokens": 124083,
+        "cache_read_input_tokens": 30769395,
+        "cache_creation_input_tokens": 439890
+      },
+      "peak_context_tokens": 461441
     }
   ],
   "log": {
-    "sha256": "cdf7306b68f3e016afe82486c864d5fe362fa7291483444b65013d9ea5ffeb57",
-    "bytes": 40480055,
-    "lines": 33724,
+    "sha256": "d909cb079a842010bbccbe71dce661e0d6411245c5c59970beb9812514aededd",
+    "bytes": 41752577,
+    "lines": 34947,
     "gzip_bytes": null,
-    "cutId": "c0cd0861debaee9ad720aa804089ee4cc50e566d3c0ea44e10ebbbbd2473fa7b",
+    "cutId": "5efe668c1da66d5342c166003781194635b1b445ef507ca723c1ed3b164abb6e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2868,6 +2882,22 @@
       "summary": "Merge the recorders' readers and read the runner by the same rule",
       "body": "The line now holds the readers for the move of the recorders, and C2. The check of a worker's sources follows the old names of the runner's three files by the same rule as the recorders', in place of a case of its own. It refuses an old name that leads elsewhere, also where the feature's name stands beside it. A quick test covers the runner's files.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cdf7306b68f3e016afe82486c864d5fe362fa7291483444b65013d9ea5ffeb57"
+    },
+    {
+      "change_id": "kqltunxxuvyrtktmrxonxqlrsnyrnpzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the follower's two kept helpers after their move",
+      "body": "The last control of the follower's restart test named jobs/claim_owner.py and jobs/staged_workspaces.py. Since the runner moved to build/jobs, the process keeps them under their new paths, so the test failed on the line. It now takes either place that the table of moves gives. The follower itself was right: it watches every file that its process keeps.\n\nThe record names the cause, why nobody saw it before the landing, and what a handoff of a move has to name from now on. A search over the 66 files that moved with the runner found no second test with a fixed path that a loaded module no longer has.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0cecb833872f404bf952f753f3f0d9a234f6be2f33d47e4c0c0d2f52edfdf66c"
+    },
+    {
+      "change_id": "rnlwrlqzzlxvlrrzxmonounumqpotslo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move five older tools to build/commands",
+      "body": "doc_links, retired, case_material, event_demo and evidence_demo move from factory/older to build/commands, the first part of H2.22. Every old module name stays, and the commands in llm-dlc/tools start as before. sync.py and its commands stay where they are, as decided.\n\nThe table sent doc_links and retired to build/checks. Modules there load by their short names, and a rule has closed the short name doc_links, so the move made a loop. Now all five go to build/commands. sync.py has no row any more until its place is decided. The register of retired names leaves itself out at its new place.\n\nThe plan splits H2.22 into four parts and names the one file whose relative path no rehearsal notices.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d909cb079a842010bbccbe71dce661e0d6411245c5c59970beb9812514aededd"
     }
   ],
   "logs": {
@@ -5118,6 +5148,24 @@
       "lines": 33724,
       "gzip_bytes": null,
       "cutId": "c0cd0861debaee9ad720aa804089ee4cc50e566d3c0ea44e10ebbbbd2473fa7b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "0cecb833872f404bf952f753f3f0d9a234f6be2f33d47e4c0c0d2f52edfdf66c": {
+      "url": null,
+      "bytes": 41661627,
+      "lines": 34816,
+      "gzip_bytes": null,
+      "cutId": "8d5b9ba394979b1266285410b6fb3e7e4a139b397e23f4723511ff3ad3f6207a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d909cb079a842010bbccbe71dce661e0d6411245c5c59970beb9812514aededd": {
+      "url": null,
+      "bytes": 41752577,
+      "lines": 34947,
+      "gzip_bytes": null,
+      "cutId": "5efe668c1da66d5342c166003781194635b1b445ef507ca723c1ed3b164abb6e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

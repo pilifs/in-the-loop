@@ -25,7 +25,7 @@ and the paths of the confirmed copies. Every page, title, team and Q is rederive
 The dispatcher never enumerates planning editions or reads a proposed filename to
 discover work.
 
-[Fixed messages](rules/planning_dispatch.py) bind the source, action and recipients.
+[Fixed messages](../build/orchestration/pairs/rules/planning_dispatch.py) bind the source, action and recipients.
 A landing condition can delay delivery. It cannot add an objective or extend the
 deadline. The reader displays the source and permitted part separately from the
 schedule. A question, answer or close uses fixed wording. A direct item outside

@@ -115,7 +115,7 @@ Inspect again before acting.
 ## Decide and release
 
 Use `change(actor, campaign, previous, generation, action, evidence, **fields)`.
-Pass the exact observed `head` as `previous`. The [rules](rules/campaigns.py) accept
+Pass the exact observed `head` as `previous`. The [rules](../build/orchestration/campaigns/rules/campaigns.py) accept
 only the invented dispatcher or the current manager. Evidence references are digests.
 Keep reasons, conditions for resumption and message bodies outside the journal.
 

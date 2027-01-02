@@ -17,7 +17,7 @@ python3 jobs/pipeline.py storage explain --job JOB
 python3 jobs/pipeline.py storage explain --key KEY
 ```
 
-The copies of a run’s scratch are such a folder too, with the run as its owner ([scratch_copy.py](../factory/briefs/scratch_copy.py)). Review and release it only once the run has landed and the user agrees.
+The copies of a run’s scratch are such a folder too, with the run as its owner ([scratch_copy.py](../build/orchestration/runs/scratch_copy.py)). Review and release it only once the run has landed and the user agrees.
 
 Scratch output includes the private writable directory and allocation ID. Keep the ID at handoff. The worker's checkout determines its access scope. Project lookup joins Git references to the journal by key and counts the matching local trees by inode. Its occupancy includes exclusive blocks and blocks with hard links outside the selection. The query counts the readiness symlink itself and leaves its target to the allocation that owns it. The public reference names the digest and file totals. The machine journal tracks paths, holders and deadlines. [Storage classes](storage-policy.json)
 

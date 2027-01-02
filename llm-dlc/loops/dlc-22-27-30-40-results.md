@@ -21,7 +21,7 @@ the same file came along.
 
 ## Whose message closes a turn
 
-[`turn_end`](../../factory/briefs/session_costs.py) follows the messages between the agent and its own calls. A turn is closed
+[`turn_end`](../../build/orchestration/runs/session_costs.py) follows the messages between the agent and its own calls. A turn is closed
 if the agent spoke last and every call of its own has come back. A child's messages and a client's words about an error of its
 own count for nothing. The loop asks this reader when a client reports an error after a commit, and the watcher reports the
 same message. Codex passes on no answers to calls, so there a message after a call counts as its end, as before.

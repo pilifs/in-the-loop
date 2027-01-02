@@ -1,0 +1,41 @@
+{
+  "id": "esc-feaa0815dbad42fead3f9d34d14bba13",
+  "date": "2027-01-02",
+  "head": "bfa81c15606c4d9d331b8ff71f01f35d6c128c42",
+  "firstFailure": "52d482417235bec82e76342e90eb9652c285eaad",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Job tooling maintainers",
+  "component": "Follower restart check",
+  "paths": [
+    "factory/operational/test_observe.py",
+    "build/jobs/claim_owner.py",
+    "build/jobs/staged_workspaces.py"
+  ],
+  "evidence": "restructure.md#a24-the-runner-moves-and-hands-over",
+  "symptom": "The follower's restart test failed on the line after the runner had moved. The follower itself was right.",
+  "expected": "The test finds the two recovery helpers wherever the table of moves puts them.",
+  "invariant": "A test that names a file to compare it with what a process loaded accepts every place that the table of moves gives it.",
+  "cause": "The last control compared two fixed paths in jobs/ with the files that the process keeps. After the move the process keeps the files in build/jobs, and the old names are only forwards.",
+  "miss": "test left out",
+  "whyMissed": "The test takes slightly more than the quick limit, so no quick run reached it. The handoff listed the slower tests of the moved folder and not those elsewhere that name a moved file.",
+  "lesson": "Before handing over a move, list every test that names a moved file by its old path and that the quick run leaves out, in all folders. Read each one, and name them for the run in full.",
+  "gap": "No quick check finds a fixed path in a slow test. A search by hand over the 66 files that moved from jobs/ and verification/ found no second one.",
+  "next": "Repeat the search for each later folder move and name the slow tests that it finds in the handoff.",
+  "settledBy": "The last folder move has landed, and its slow tests that name a moved file have passed in full.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "strategy": "deterministic test",
+      "claim": "The files of the two recovery helpers are among those that the follower's process keeps, and the other readers don't watch them.",
+      "control": "With the fixed paths in jobs/ the control fails on the line after the move.",
+      "reason": "It compares the modules that were really loaded, and takes a quarter of a second.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#a24-the-runner-moves-and-hands-over"
+      }
+    }
+  ]
+}

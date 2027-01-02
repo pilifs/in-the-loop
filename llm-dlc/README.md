@@ -55,7 +55,7 @@ llm-dlc/
                                     prepared or decided from its own folder, and the ones still to prove, in order;
                                     test_changes.py tests it
   tools/conductor.py                how a run's loop and the session that watches it talk: the loop's questions (a
-                                    cycle's end, a compaction during a turn: factory/briefs/compaction_watch.py) and the
+                                    cycle's end, a compaction during a turn: build/orchestration/runs/compaction_watch.py) and the
                                     verdicts; test_conductor.py tests both
   tools/checkpoint.py               `sync.py checkpoint`: one committed revision to origin's develop, forward only, after
                                     reading every git object and message the push would expose (specification.md#checkpoints);
@@ -225,7 +225,7 @@ An `In-The-Loop-Runtime` trailer identifies an untraced contribution from the
 
 ## Unattended loops
 
-[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](../factory/briefs/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
+[`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](../build/orchestration/runs/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
 
 Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. The record of a single run stays private (the user, 2026-12-24): it goes to the private archive with each commit ([when that fails](#run-records-that-are-not-archived-yet)), and nothing publishes it. What is public of a run is its commits, decisions, results page and redacted session logs. The records of the loops of before 2026-11-19 were published, as copies redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session each names. `check` still scans those copies as it scans an unpublished log. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
 
@@ -334,7 +334,7 @@ A run is one agent working toward one outcome, with one watcher outside it.
 ([`.claude/skills/orchestrate-run`](../.claude/skills/orchestrate-run/SKILL.md)) starts one, as the first loops
 here ran one instruction over and over, with two differences: a watcher
 judges after each cycle whether there is another, and a person can change what the later cycles are told while
-the run is under way. The watcher runs [the controller](../factory/briefs/single_run.py) and leaves the work to the agent.
+the run is under way. The watcher runs [the controller](../build/orchestration/runs/single_run.py) and leaves the work to the agent.
 Another watcher can resume from the files in `llm-dlc/loop-summaries/single-NAME/`.
 Job reports are acknowledged after the controller flushes its output. An interruption before
 acknowledgment can repeat a report. A flush alone says nothing about who read it.
@@ -376,17 +376,17 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   found (a new thread would know nothing of the run).
 - **Stopping and continuing.** `stop NAME` ends the run with the cycle under way. One turn can compact many times and go on
   for days, so the agent is told during it: the loop gives Claude Code a hook for each cycle, which looks for the stop after
-  every tool call and hands over a fixed text once ([conductor.py](../factory/briefs/conductor.py), `STOPPING`). The agent
+  every tool call and hands over a fixed text once ([conductor.py](../build/orchestration/runs/conductor.py), `STOPPING`). The agent
   commits what is tested, writes down the rest and ends its turn. An agent of Codex or Antigravity can't be told, and `stop`
   says so. `wait` reports a turn that still runs after 30 minutes. `stop NAME --now` interrupts it,
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count.
 - **Scratch.** The loop copies the agent's scratch, which is its `TMPDIR`, at each compaction and at the end of each turn,
-  and `stop NAME --now` copies it before it interrupts ([scratch_copy.py](../factory/briefs/scratch_copy.py)).
+  and `stop NAME --now` copies it before it interrupts ([scratch_copy.py](../build/orchestration/runs/scratch_copy.py)).
   `scratch NAME` lists the copies and restores one into an empty folder. They lie in a private folder of the
   [proof storage](../jobs/storage.md), because they can hold details of a possible security problem.
   Each copy is compared with the run's last commit. If changed copies of repository files are newer, the questions, `status`
-  and the handover name their folders ([scratch_newer.py](../factory/briefs/scratch_newer.py)). That blocks nothing.
+  and the handover name their folders ([scratch_newer.py](../build/orchestration/runs/scratch_newer.py)). That blocks nothing.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
   does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
@@ -417,7 +417,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   Older entries retain their original resolution rules.
   `brief_queue.py report NAME` says which sessions worked a brief, in
   order, and `report --session ID` which briefs a session worked, each run leg by leg
-  ([`tools/session_record.py`](../factory/briefs/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
+  ([`tools/session_record.py`](../build/orchestration/runs/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
   brief texts of its own, checked as they are set. A brief either gives a checkable `## Stopping point` or declares
   [`queue.ending: open`](../briefs/README.md#open-ended-briefs-north-stars) with `## Direction and progress`.
   For open domains the watcher judges progress against the brief and disregards completion claims on the results page.
@@ -532,7 +532,7 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   compaction during a turn is put to the run's watcher under either client.
 - **What a turn cost means the same under either client.** Claude Code ends a turn with its session's running
   total, and the Codex binding with the turn's own cost, priced from the thread's log (`turn_cost_usd`). The loop
-  records each turn once ([`tools/session_costs.py`](../factory/briefs/session_costs.py)): its own cost and the session's
+  records each turn once ([`tools/session_costs.py`](../build/orchestration/runs/session_costs.py)): its own cost and the session's
   total, for the session (`agent-sessions/costs/SESSION.jsonl`, where the total before a turn comes from when a
   later run continues the session) and for the run (`single-NAME/turns.jsonl`). The loop's `turn done` line gives
   both figures, and a run's `spent` is the sum of its own turns, never a session's total.
@@ -621,7 +621,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2027-01-01 18:12 UTC | [a2deb5ad-82a1-469d-8a93-acd245147166](traces/a2deb5ad-82a1-469d-8a93-acd245147166/summary.md) | 2 | 2 | open |
 | 2027-01-01 17:41 UTC | [01a2d256-1dfe-7443-a8a5-6f099f298f9b](traces/01a2d256-1dfe-7443-a8a5-6f099f298f9b/summary.md) | 11 | 20 | open |
 | 2027-01-01 17:31 UTC | [01a2d249-186c-7130-93f2-4ddf1ad90395](traces/01a2d249-186c-7130-93f2-4ddf1ad90395/summary.md) | 8 | 8 | open |
-| 2027-01-01 16:14 UTC | [Agent_client launcher kill gap](traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/summary.md) | 26 | 31 | open |
+| 2027-01-01 16:14 UTC | [Agent_client launcher kill gap](traces/b558bb7e-8821-45d9-9b01-8f273ecc660f/summary.md) | 26 | 35 | open |
 | 2027-01-01 15:32 UTC | [205d2f91-8fe0-47b7-8d6a-22d5b4043858](traces/205d2f91-8fe0-47b7-8d6a-22d5b4043858/summary.md) | 3 | 5 | open |
 | 2026-12-31 21:33 UTC | [06025ab5-2625-4da2-b4ca-02c2b6ca54b9](traces/06025ab5-2625-4da2-b4ca-02c2b6ca54b9/summary.md) | 3 | 2 | open |
 | 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 16 | 14 | open |
@@ -651,11 +651,11 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-26 23:57 UTC | [0b79a973-f33b-46ea-91f5-bbd8dda14368](traces/0b79a973-f33b-46ea-91f5-bbd8dda14368/summary.md) | 1 | 11 | open |
 | 2026-12-26 23:57 UTC | [01a2b4a7-d468-7103-b244-228cedc53fae](traces/01a2b4a7-d468-7103-b244-228cedc53fae/summary.md) | 11 | 10 | open |
 | 2026-12-26 23:57 UTC | [e6c06adf-80a7-4ece-a4b0-39cfa84d877f](traces/e6c06adf-80a7-4ece-a4b0-39cfa84d877f/summary.md) | 3 | 20 | open |
-| 2026-12-26 23:57 UTC | [01a2b4a7-cc08-7353-afeb-972e204de7f7](traces/01a2b4a7-cc08-7353-afeb-972e204de7f7/summary.md) | 24 | 22 | open |
+| 2026-12-26 23:57 UTC | [01a2b4a7-cc08-7353-afeb-972e204de7f7](traces/01a2b4a7-cc08-7353-afeb-972e204de7f7/summary.md) | 26 | 24 | open |
 | 2026-12-26 23:57 UTC | [0b233af2-1f61-4c4c-8cd7-7dff06de9654](traces/0b233af2-1f61-4c4c-8cd7-7dff06de9654/summary.md) | 4 | 13 | open |
 | 2026-12-26 23:57 UTC | [01a2b4a7-c493-77b1-8d24-ba11e3eb70bb](traces/01a2b4a7-c493-77b1-8d24-ba11e3eb70bb/summary.md) | 26 | 45 | open |
 | 2026-12-26 23:57 UTC | [d34f05c2-c2eb-473f-ad0b-8a208886f081](traces/d34f05c2-c2eb-473f-ad0b-8a208886f081/summary.md) | 2 | 16 | open |
-| 2026-12-26 23:57 UTC | [01a2b4a7-bc11-7f41-95f0-466b33705406](traces/01a2b4a7-bc11-7f41-95f0-466b33705406/summary.md) | 18 | 23 | open |
+| 2026-12-26 23:57 UTC | [01a2b4a7-bc11-7f41-95f0-466b33705406](traces/01a2b4a7-bc11-7f41-95f0-466b33705406/summary.md) | 20 | 26 | open |
 | 2026-12-26 23:56 UTC | [076af191-9430-48e3-99c3-e37efbd06797](traces/076af191-9430-48e3-99c3-e37efbd06797/summary.md) | 1 | 19 | open |
 | 2026-12-26 23:56 UTC | [01a2b4a7-b632-7c40-bff2-fb4a64f071fc](traces/01a2b4a7-b632-7c40-bff2-fb4a64f071fc/summary.md) | 18 | 24 | open |
 | 2026-12-25 19:42 UTC | [01a2aeb8-a925-76b2-9921-6ad7305b0e8e](traces/01a2aeb8-a925-76b2-9921-6ad7305b0e8e/summary.md) | 11 | 5 | open |
@@ -723,7 +723,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-22 01:15 UTC | [48fe74fc-51da-4bb8-ad49-791394cfdd40](traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 5 | 3 | open |
 | 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 50 | 87 | open |
 | 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 170 | 194 | open |
-| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 173 | 298 | open |
+| 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 173 | 299 | open |
 | 2026-12-21 18:15 UTC | [01a299d0-80c4-7242-85d3-e73c0f342578](traces/01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 5 | 32 | open |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 1 | 6 | open |
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 29 | 28 | open |

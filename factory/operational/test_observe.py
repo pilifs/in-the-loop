@@ -14,6 +14,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT
+from factory.base import layout
 from factory.operational import database, observe, revision
 import job_report
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -340,7 +341,7 @@ class Kept(unittest.TestCase):
             second = read(observe.pipeline(root))
         return {name for name, _ in first.keys() & second.keys()}
 
-    # guards: esc-acc2a19b75c7409fa28ee403fd4ba9c6 esc-911713ea0451432e88ce514730ddc756 esc-b5d19de31ee5427e90bbad8915b488ca
+    # guards: esc-acc2a19b75c7409fa28ee403fd4ba9c6 esc-911713ea0451432e88ce514730ddc756 esc-b5d19de31ee5427e90bbad8915b488ca esc-feaa0815dbad42fead3f9d34d14bba13
     def test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         retained = self.decisions(root)
@@ -350,9 +351,10 @@ class Kept(unittest.TestCase):
 
         # Preserve the two original recovery controls. Other readers share neither decision.
         for path in ("jobs/claim_owner.py", "jobs/staged_workspaces.py"):
-            self.assertIn(path, retained)
+            kept = retained.intersection(layout.places(path))    # the process has the module, which may have moved, and not its old name
+            self.assertTrue(kept, path)
             for pairs in (False, True):
-                self.assertNotIn(path, revision._paths(local=False, briefing=False, pairs=pairs))
+                self.assertEqual(kept.intersection(revision._paths(local=False, briefing=False, pairs=pairs)), set())
 
 
 if __name__ == "__main__":

@@ -31,12 +31,12 @@ A refusal does more harm in some places than in others, so these were changed to
   place of `state`. The writer gets the end of the leg, as `failed`, since nobody can say that it wasn't stopped.
 - A summary that wasn't saved isn't shown.
 - A copy of the scratch allocates no store that nobody has on record.
-- The commands of [`single_run.py`](../../factory/briefs/single_run.py) say that the state can't be read. `stop` still
+- The commands of [`single_run.py`](../../build/orchestration/runs/single_run.py) say that the state can't be read. `stop` still
   settles the writer's record of a dead leg first, and `collect` works as before.
 
 ## Costs and turns
 
-Both files of [`session_costs.py`](../../factory/briefs/session_costs.py) share one append. If a file doesn't end with a
+Both files of [`session_costs.py`](../../build/orchestration/runs/session_costs.py) share one append. If a file doesn't end with a
 line break, it writes one first. A whole last row without its line break stays a row.
 
 `turn_end` reads a turn's file once for each assessment, by the rules of the loop: only a line break ends an event, and a

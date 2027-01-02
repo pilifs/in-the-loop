@@ -1,40 +1,12 @@
-"""End of a successful cycle. Keep an unanswered idle session intact for inspection.
-
-Compatibility wrapper over `core/orchestration/cycle_decision.py`.
-"""
-from __future__ import annotations
-
-from pathlib import Path
+"""Moved to build/orchestration/runs/cycle_decision.py. This file keeps the old name working."""
 import sys
-
-if (root := str(Path(__file__).resolve().parents[2])) not in sys.path:
-    sys.path.append(root)
-
-from core.orchestration.cycle_decision import (  # noqa: F401
-    DECISION_SCHEMA,
-    EFFECTS,
-    IDLE_POLICIES,
-    OBSERVATION_SCHEMA,
-    POLICY_SCHEMA,
-    RESPONSES,
-    decide,
-    evaluate,
-    observation,
-    policy,
-    replay,
-    validate_observation,
-    validate_policy,
-)
-
-
 if __name__ == "__main__":
-    committed, left, requested, response, streak, limit = sys.argv[1:]
-    result = decide(
-        committed=committed == "yes",
-        exhausted=left == "0",
-        stop_requested=bool(requested),
-        response=response,
-        unwatched=int(streak),
-        limit=int(limit),
-    )
-    print(result["decision"], result["basis"], result["unwatched"], result["disposition"])
+    from pathlib import Path
+    import runpy
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    runpy.run_module("build.orchestration.runs.cycle_decision", run_name="__main__", alter_sys=True)
+    sys.exit()
+
+from build.orchestration.runs import cycle_decision
+
+sys.modules[__name__] = cycle_decision

@@ -163,14 +163,14 @@ An action changes something: a file, a store, a process or something outside thi
 | Upgrade or roll back a setup | `build/orchestration/queue/preparation_upgrade.py` `command` | setup receipt | missing |
 | Start an early setup | `build/orchestration/queue/early_dispatch.py` `poll` | queue log | copied |
 | Accept an early setup | `build/orchestration/queue/early_dispatch.py` `accept` | queue log | copied |
-| Declare a run finished | `factory/briefs/writer_runs.py` `_finish` | ledger | copied |
+| Declare a run finished | `build/orchestration/runs/writer_runs.py` `_finish` | ledger | copied |
 | Start a setup | `build/orchestration/queue/brief_queue.py` `launch_setup` | queue log | copied |
 | Start a domain | `build/orchestration/queue/brief_queue.py` `step` | queue log | copied |
 | Start a review | `build/orchestration/queue/brief_queue.py` `_start_review_step` | queue log | copied |
 | Start a final pass | `build/orchestration/queue/brief_queue.py` `_start_final_step` | queue log | copied |
 | Skip or warn about a review | `build/orchestration/queue/brief_queue.py` `_start_review_step` | queue log | copied |
 | Waive a review | `build/orchestration/queue/brief_queue.py` `cli_waive_review` | queue log | copied |
-| Save an agent's work, reset its workspace | `factory/briefs/final_review.py` `preserve_partial` | run folder | missing |
+| Save an agent's work, reset its workspace | `build/orchestration/runs/final_review.py` `preserve_partial` | run folder | missing |
 | Land a phase | `build/orchestration/queue/brief_queue.py` `land_phase` | queue log | copied |
 | Put review notes into the brief | `build/orchestration/queue/brief_queue.py` `step` | queue log | missing |
 | Copy review notes to an outside file | `build/orchestration/queue/brief_queue.py` `_mirror_review_notes` | queue log | copied |
@@ -179,35 +179,35 @@ An action changes something: a file, a store, a process or something outside thi
 | Mark a brief done | `build/orchestration/queue/brief_queue.py` `next_steps` | queue log | copied |
 | Restart the queue with new code | `build/orchestration/queue/brief_queue.py` `hand_over` | queue log | missing |
 | Write the files of a proof project | `llm-dlc/tools/project_plan.py` `observe_plan` | project files | in part |
-| Change a brief file directly | `factory/briefs/brief_records.py` `main` | brief file | missing |
-| Replace an approved brief | `factory/briefs/writer_runs.py` `replace_brief` | ledger | copied |
+| Change a brief file directly | `build/orchestration/runs/brief_records.py` `main` | brief file | missing |
+| Replace an approved brief | `build/orchestration/runs/writer_runs.py` `replace_brief` | ledger | copied |
 | Give the service the queue | `build/orchestration/queue/writer_polls.py` `configure` | ledger | copied |
-| Acknowledge a notice | `factory/briefs/conductor.py` `cmd_commands` | nowhere | missing |
+| Acknowledge a notice | `build/orchestration/runs/conductor.py` `cmd_commands` | nowhere | missing |
 
 ## 5 Runs
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
-| Start or continue a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
-| Make or move a workspace | `factory/briefs/single_run.py` `workspace_folder` | nowhere | missing |
+| Start or continue a leg | `build/orchestration/runs/single_run.py` `cmd_loop` | ledger | itself |
+| Make or move a workspace | `build/orchestration/runs/single_run.py` `workspace_folder` | nowhere | missing |
 | Reserve a session on the machine | `build/orchestration/queue/machine_budget.py` `reserve` | nowhere | missing |
-| Answer whether a run goes on | `factory/briefs/single_run.py` `cmd_answer` | decision files | in part |
+| Answer whether a run goes on | `build/orchestration/runs/single_run.py` `cmd_answer` | decision files | in part |
 | Decide after a cycle, including silence | `core/orchestration/cycle_decision.py` `decide` | decision files and decided event | itself |
 | Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
 | End a turn at a compaction | `llm-dlc/tools/loop_events.py` `check_compaction` | decision files | in part |
-| Change the continue message | `factory/briefs/single_run.py` `cmd_message` | run folder | missing |
-| Change the cycle count | `factory/briefs/single_run.py` `cmd_cycles` | nowhere | missing |
-| Change the summary interval | `factory/briefs/single_run.py` `main` | nowhere | missing |
-| Stop a run after its cycle | `factory/briefs/single_run.py` `cmd_stop` | ledger | copied |
-| Stop a run now | `factory/briefs/single_run.py` `cmd_stop` | ledger | copied |
-| Settle a run whose controller vanished | `factory/briefs/writer_runs.py` `reconcile_domain` | ledger | copied |
-| End a stuck wait | `factory/briefs/single_run.py` `cmd_unhang` | run folder | missing |
+| Change the continue message | `build/orchestration/runs/single_run.py` `cmd_message` | run folder | missing |
+| Change the cycle count | `build/orchestration/runs/single_run.py` `cmd_cycles` | nowhere | missing |
+| Change the summary interval | `build/orchestration/runs/single_run.py` `main` | nowhere | missing |
+| Stop a run after its cycle | `build/orchestration/runs/single_run.py` `cmd_stop` | ledger | copied |
+| Stop a run now | `build/orchestration/runs/single_run.py` `cmd_stop` | ledger | copied |
+| Settle a run whose controller vanished | `build/orchestration/runs/writer_runs.py` `reconcile_domain` | ledger | copied |
+| End a stuck wait | `build/orchestration/runs/single_run.py` `cmd_unhang` | run folder | missing |
 | Keep the jobs: collect, admit setup jobs, start the runner | `build/orchestration/queue/queue_keeping.py` `keep` | keeper's state | in part |
 | Start an upload | `build/orchestration/queue/queue_keeping.py` `transfer_cases` | archive journal | missing |
-| Land a run by hand | `factory/briefs/single_run.py` `cmd_land` | ledger | copied |
-| Write setup notes | `factory/briefs/single_run.py` `cmd_notes` | run folder | missing |
-| Tell a person to sign in | `factory/briefs/single_run.py` `tell_person` | nowhere | missing |
-| Record the end of a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
+| Land a run by hand | `build/orchestration/runs/single_run.py` `cmd_land` | ledger | copied |
+| Write setup notes | `build/orchestration/runs/single_run.py` `cmd_notes` | run folder | missing |
+| Tell a person to sign in | `build/orchestration/runs/single_run.py` `tell_person` | nowhere | missing |
+| Record the end of a leg | `build/orchestration/runs/single_run.py` `cmd_loop` | ledger | itself |
 | Start a turn | `llm-dlc/tools/claude_events.py` `launch` | run folder | itself |
 | Run an isolated OpenCode or Pi turn | `build/orchestration/clients/managed_worker.py` `run` | private session binding | in part |
 | Compact an isolated OpenCode or Pi session | `build/orchestration/clients/managed_worker.py` `run` | private session binding | missing |
@@ -219,9 +219,9 @@ An action changes something: a file, a store, a process or something outside thi
 | Compact a session | `llm-dlc/tools/feature-loop.sh` `compact_session` | run folder | itself |
 | Run the hooks after a turn | `build/orchestration/clients/agent_client.py` `after_turn` | run folder | missing |
 | Work in a session | `core/engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
-| Record the watcher's decision | `factory/briefs/conductor.py` `record_decision` | decision files | missing |
+| Record the watcher's decision | `build/orchestration/runs/conductor.py` `record_decision` | decision files | missing |
 | Record the user's review or answer | `llm-dlc/tools/decisions.py` `cmd_review` | decision files | missing |
-| Select a run's parent | `factory/briefs/writer_runs.py` `select_parent` | ledger | copied |
+| Select a run's parent | `build/orchestration/runs/writer_runs.py` `select_parent` | ledger | copied |
 | Change the recording policy | `llm-dlc/tools/managed_recording.py` `main` | nowhere | missing |
 | Seal a leg's recording | `llm-dlc/tools/recording_archive.py` `seal` | run folder | missing |
 
