@@ -138,9 +138,9 @@ def checks(files: list[str], since: str | None, only: str | None = None) -> dict
     Ruff reads only the changed Python files. Clippy builds the workspace of a changed Rust source, unless the tests
     were asked for Python alone. Which files those are is the linter's own rule. The links and the retired names are
     asked for like the script targets `guides` and `retired`."""
-    import script_targets
+    from ..checks import script_targets
 
-    lint = load("source_lint")
+    lint = load("build.checks.source_lint")
     from_ = ("--from", since) if since else ()
     about_tests = any(tests.can_hold_tests(f) or "/tests/" in f for f in files)
     python = any(f.endswith((".py", ".pyi")) or f == "ruff.toml" for f in files)

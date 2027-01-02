@@ -10,13 +10,11 @@ if __package__:
     from . import itl_jsonl, itl_turns
     from .itl_lineage import Thread, reconcile
     from .itl_session_types import Snapshot, is_handle, native_handle, session_handle
-    from .itl_sessions import compare
 else:
     import itl_jsonl
     import itl_turns
     from itl_lineage import Thread, reconcile
     from itl_session_types import Snapshot, is_handle, native_handle, session_handle
-    from itl_sessions import compare
 
 
 @dataclass(frozen=True, order=True)
@@ -107,6 +105,13 @@ def compare_attempts(data: bytes, threads, *, bindings=(), reports=()) -> dict:
     Hook reports compare at the session level. A whole session can span
     several attempts. Never assign its tools to an attempt by proximity.
     """
+    # The public entry point also exports this reader and the index that
+    # consumes it. Import the comparison only after initialization.
+    if __package__:
+        from .itl_sessions import compare
+    else:
+        from itl_sessions import compare
+
     launches, gaps = _launches(data)
     current = _family(threads, gaps)
     claims = defaultdict(set)

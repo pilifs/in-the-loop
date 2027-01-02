@@ -4,9 +4,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import guard_links as links
-from build.checks import test_guard_answers as answers
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from build.checks import guard_links as links, test_guard_answers as answers
 from build.checks.test_guard_answers import KEY, case
 
 

@@ -3,7 +3,7 @@ use crate::{fresh, past::LINES, sound, upkeep::{state, upgrade}, STOP};
 use itl_standard::{Client, View};
 use std::{collections::HashMap, fs::{self, DirBuilder}, os::unix::fs::{DirBuilderExt, PermissionsExt}, time::Duration};
 
-// Syncs cost nothing in memory. engine/tools/power_cut.py shows what a power cut does.
+// Syncs cost nothing in memory. core/engine/tools/power_cut.py shows what a power cut does.
 pub(crate) struct Temp(pub PathBuf);
 
 impl Temp {

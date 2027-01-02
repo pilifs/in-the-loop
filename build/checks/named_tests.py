@@ -7,12 +7,7 @@ import math
 from pathlib import Path
 import re
 
-import failed_again
-import guard_evidence
-import guard_links
-import quick_tests
-import run_evidence
-import test_costs
+from build.checks import failed_again, guard_evidence, guard_links, quick_tests, run_evidence, test_costs
 
 
 def _tree(value):

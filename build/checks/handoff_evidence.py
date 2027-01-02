@@ -6,13 +6,8 @@ decision. An observation can be useful on a tree that does not cover the request
 from collections import Counter
 import re
 
-import escapes
-import failed_again
-import guard_evidence
-import named_tests
-import quick_tests
-import run_evidence
-from unittest_evidence import name as method_name
+from build.checks import escapes, failed_again, guard_evidence, named_tests, quick_tests, run_evidence
+from build.checks.unittest_evidence import name as method_name
 
 
 # Only repository identities, never absolute or dot paths, shell words or diagnostic text.

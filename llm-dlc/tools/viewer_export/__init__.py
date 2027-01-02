@@ -1,64 +1,12 @@
-"""Continuous, read-only factory export for the in-the-loop viewer (schema in-the-loop@2)."""
+"""Moved to build/publication/viewer/viewer_export/__init__.py. Keep both names for each child module."""
+from importlib import import_module
+from pathlib import Path
+import sys
 
-from . import ledger_reader, live, outbox, readers, records_engine, store, wire
-from .live import LiveDgramReceiver, LivePublisher, send_live_event_nonblocking
-from .outbox import Outbox
-from .readers import ReadBundle, SourceInputs, read_pinned_bundle, read_pinned_rows
-from .records_engine import RecordsCycleResult, RecordsEngine
-from .store import LiveStore, RecordsStore
-from .wire import (
-    BATCH_FORMAT,
-    ENVELOPE_VERSION,
-    LIVE_TYPES,
-    MAX_SEGMENT_BYTES,
-    MAX_SEGMENT_ROWS,
-    RECEIPT_FORMAT,
-    RECORD_TYPES,
-    SCHEMA,
-    SEED_FORMAT,
-    STREAM,
-    BatchItem,
-    SchemaValidator,
-    load_seed_dir,
-    new_epoch,
-    prepare_batch,
-    validator,
-)
-
-__all__ = [
-    "BATCH_FORMAT",
-    "BatchItem",
-    "ENVELOPE_VERSION",
-    "LIVE_TYPES",
-    "LiveDgramReceiver",
-    "LivePublisher",
-    "LiveStore",
-    "MAX_SEGMENT_BYTES",
-    "MAX_SEGMENT_ROWS",
-    "Outbox",
-    "RECEIPT_FORMAT",
-    "RECORD_TYPES",
-    "ReadBundle",
-    "RecordsCycleResult",
-    "RecordsEngine",
-    "RecordsStore",
-    "SCHEMA",
-    "SEED_FORMAT",
-    "STREAM",
-    "SchemaValidator",
-    "SourceInputs",
-    "ledger_reader",
-    "live",
-    "load_seed_dir",
-    "new_epoch",
-    "outbox",
-    "prepare_batch",
-    "read_pinned_bundle",
-    "read_pinned_rows",
-    "readers",
-    "records_engine",
-    "send_live_event_nonblocking",
-    "store",
-    "validator",
-    "wire",
-]
+root = str(Path(__file__).resolve().parents[3])
+if root not in sys.path:
+    sys.path.insert(0, root)
+from build.publication.viewer import viewer_export
+sys.modules[__name__] = viewer_export
+for child in "activity cli coverage_policy disclosure finding_records ledger_reader live outbox readers records_engine store wire".split():
+    sys.modules[__name__ + "." + child] = import_module(viewer_export.__name__ + "." + child)

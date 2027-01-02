@@ -349,27 +349,24 @@ class StudyArena:
         self._run_cmd(root, env, "git", "remote", "add", "origin", str(remote))
 
         lib_tools_dir = REPO_ROOT / "lib/tools"
-        copied_paths = [
+        from factory import copies
+
+        # The tools that the study's checkout starts or imports later. What loads with them comes along, under its old and its new name.
+        starts = [
             *(
-                f"{place}/{p.name}"
-                for place in ("lib/tools", "build/checks")
+                f"lib/tools/{p.name}"
                 for p in sorted(lib_tools_dir.glob("*.py"))
                 if p.name == "test_costs.py"
                 or (not p.name.startswith("test_") and p.name != "tests_leave_nothing.py")
             ),
-            "llm-dlc/tools/git_objects.py", "llm-dlc/tools/measure.py",
-            *(name for name in ("build/libs/git_objects.py", "build/libs/measure.py") if (REPO_ROOT / name).is_file()),
+            "llm-dlc/tools/git_objects.py",
             "verification/layout.py",
-            "jobs/immutable.py",
             "jobs/script_inventory.py",
             "jobs/factory/__init__.py",
-            "factory/base/__init__.py",
-            "factory/base/person.py",
-            "build/__init__.py",
-            "build/libs/__init__.py",
-            "build/libs/person.py",
-            "factory/briefs/__init__.py",
             "factory/briefs/regression_record.py",
+        ]
+        copied_paths = [
+            *copies.needed(REPO_ROOT, starts, ("lib/tools", "build/checks", "jobs", "llm-dlc/tools")),
             ".itl/events/landings.toml",
             ".itl/events/pairs.toml",
             ".itl/events/pair-dispatch.toml",

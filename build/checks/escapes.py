@@ -8,7 +8,7 @@ import subprocess
 
 from factory.briefs import regression_record
 from factory.briefs.regression_record import FOLDER, GROUPS, ID, valid
-from run_evidence import recorded_path, recorded_places
+from build.checks.run_evidence import recorded_path, recorded_places
 
 PIN = "esc-9248288247824aef8feceefd20471776"
 
@@ -262,7 +262,7 @@ def patterns(rows, health="not checked"):
 
 def check_pin(record):
     """Preserve the named VF-150 check. Other views report recorded facts only."""
-    import replay
+    from build.checks import replay
 
     try:
         setups, = replay.components(["setups"])
@@ -300,7 +300,7 @@ def guard_summary(links, issues):
 
 
 def health(root, rows, *, inventory=None):
-    import guard_links
+    from build.checks import guard_links
     if not any(selectors(r) for r in rows):
         return {"guardHealth": "no linked guards", "guards": [], "issues": []}
     selected, issues = guard_links.inspect(root, rows, inventory=inventory, scope={r["id"] for r in rows})
@@ -310,8 +310,7 @@ def health(root, rows, *, inventory=None):
 
 def strategy(root, query=None):
     """A test can protect a fault while some of its claims still need review."""
-    import claim_strategy
-    import test_costs
+    from build.checks import claim_strategy, test_costs
     rows = lookup(root, query)
     all_rows = records(root)
     inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
@@ -324,8 +323,7 @@ def strategy(root, query=None):
         rows = [r for r in all_rows if r.get("strategy") in {g["id"] for g in groups}]
     data = health(root, rows)
     if any("unpairedGuards" in g for g in groups):
-        from build.checks import fixture_selection
-        import quick_tests
+        from build.checks import fixture_selection, quick_tests
         problems = quick_tests.TimingProblems()
         fixture_selection.timings(groups, quick_tests.times(root=root, problems=problems), problems)
     reviewed = {place for g in catalog.values() for c in g["claims"] for place in recorded_places(c["selector"])}

@@ -5,7 +5,7 @@ from .run import Answer, NO, Refused, START, WRONG, command
 
 def catalog():
     try:
-        doc = load("toolchains").read(ROOT)
+        doc = load("build.checks.toolchains").read(ROOT)
         return doc.get("scripts", {})
     except (OSError, ValueError) as error:
         raise Refused(str(error), WRONG) from None
@@ -13,7 +13,7 @@ def catalog():
 
 def describe(scripts, name):
     try:
-        return load("script_targets").plan(scripts, name)
+        return load("build.checks.script_targets").plan(scripts, name)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
 
@@ -25,9 +25,9 @@ def shown(target, since=None):
         return Answer([f"{name}  {row['summary']}" for name, row in entries.items()], entries)
     data = describe(entries, target)
     lines = [entries[target]["summary"], "Tools  " + ", ".join(data["tools"])]
-    if load("script_targets").about_files(data):
+    if load("build.checks.script_targets").about_files(data):
         for row in data["checks"]:
-            row["command"] = ["python3", *load("script_targets").words(row["action"], since)]
+            row["command"] = ["python3", *load("build.checks.script_targets").words(row["action"], since)]
     lines += ["  ".join([row["name"], row["action"], *([" ".join(row["command"])] if "command" in row else [])]) for row in data["checks"]]
     if data["publishes"]:
         lines.append("Then  checkpoint only with --publish")
@@ -71,7 +71,7 @@ def run(target, *, from_: "BASE" = None, rev: "REV" = None, workspace: "PATH" = 
     if dry_run and publish:
         raise Refused("choose --dry-run or --publish", WRONG)
     plan = describe(catalog(), target)
-    files = load("script_targets").about_files(plan)
+    files = load("build.checks.script_targets").about_files(plan)
     base = files and compares(plan, from_, rev, workspace)
     if dry_run:
         return shown(target, from_)

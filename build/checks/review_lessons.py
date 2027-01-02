@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 import re
 
-import escapes
+from build.checks import escapes
 
 
 # A failure category, the register vocabulary or a few common verbs alone are poor evidence.

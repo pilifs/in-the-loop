@@ -26,7 +26,7 @@ Requires existing consent. Never installs hooks or writes production history.
                                          Return up to 4096 rows after a verified head
 
 CLIENT is claude, codex or agy. Staged confirms a successful lane data sync.
-Neither capture outcome is a private commit. See engine/tools/inbox_lab/README.md.
+Neither capture outcome is a private commit. See core/engine/tools/inbox_lab/README.md.
 ";
 
 fn capture(name: &str, strict: bool, input: impl Read) -> Result<serde_json::Value> {

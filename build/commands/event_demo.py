@@ -362,8 +362,7 @@ def time_registration(history, folder):
     """Measure one real local unittest, retaining the tested tree and the native timing."""
     from unittest.mock import patch
     sys.path.insert(0, str(ROOT / "lib/tools"))
-    import cost_inventory
-    import cost_observations
+    from build.checks import cost_inventory, cost_observations
     tree = git("rev-parse", "HEAD^{tree}")
     call(sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "python", "test_registration.py",
          "--out", folder / "python.jsonl")
@@ -377,7 +376,7 @@ def time_registration(history, folder):
 def preview_costs(history, folder):
     """The local estimate uses the outstanding request. Only the writer can settle it."""
     from unittest.mock import patch
-    import cost_events
+    from build.checks import cost_events
     import test_costs
     request, = [r for r in history.read() if r["kind"] == "ProjectionRequested"
                 and r["data"]["payload"]["handler"] == "test-costs"]
@@ -581,7 +580,7 @@ def publish_review(history, folder, writer, base, case, result, local, submitted
             and not target.exists(),
             "reopening the reaction changed the recorded outcome or rendered again")
     replay = reader.read(offline=archive)
-    import cost_events
+    from build.checks import cost_events
     costs = [sys.executable, "-I", ROOT / "lib/tools/test_costs.py", "history",
              "--itl", history.executable, "--offline", archive, "--json"]
     timings = cost_events.observations(before)

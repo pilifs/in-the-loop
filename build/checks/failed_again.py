@@ -4,8 +4,7 @@ from datetime import datetime
 import math
 import re
 
-import guard_evidence
-import run_evidence
+from build.checks import guard_evidence, run_evidence
 from build.checks.unittest_evidence import name as method_name
 
 

@@ -13,7 +13,7 @@ from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT
-from factory.operational.test_pairs_wire import check_bundle
+from build.observability.test_pairs_wire import check_bundle
 from factory.services import pairs_provider
 
 BUNDLE = ROOT / "factory/contracts/pairs_briefing_v1"

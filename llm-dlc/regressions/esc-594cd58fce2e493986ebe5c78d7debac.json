@@ -26,7 +26,8 @@
   "owner": "Factory pairs provider",
   "guards": [
     {
-      "selector": "factory/operational/test_pairs_board.py::Mapping.test_a_long_reading_keeps_what_it_covered_while_the_journal_grows",
+      "selector": "build/observability/test_pairs_board.py::Mapping.test_a_long_reading_keeps_what_it_covered_while_the_journal_grows",
+      "replaces": "factory/operational/test_pairs_board.py::Mapping.test_a_long_reading_keeps_what_it_covered_while_the_journal_grows",
       "strategy": "unit",
       "claim": "A retry reads only what came after the covered part. A result resumed from an eligible prefix equals one from zero.",
       "control": "A short suffix is always finished. A journal that never stands still long enough and has nothing worth keeping is refused as before.",

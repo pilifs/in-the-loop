@@ -1,9 +1,7 @@
 """Resolve a focused request from reviewed claims. Only the normal test runner executes it."""
 from collections import defaultdict
 
-import claim_strategy
-import escapes
-import quick_tests
+from build.checks import claim_strategy, escapes, quick_tests
 
 __all__ = ["describe", "limits", "plan", "restrict", "timings"]
 

@@ -7,7 +7,7 @@ same busy hours, and a test left out gets no new time by itself. So a quick run 
 out but were quick once here, and each has a small chance of being drawn. It is back after one quick time. A test that was never quick
 stays out, and so does one that takes over a second. A test whose own text has changed runs too.
 
-    python3 lib/tools/quick_tests.py    # once: learn from the recorded runs which tests were quick
+    python3 build/checks/quick_tests.py    # once: learn from the recorded runs which tests were quick
 """
 import ast
 from collections import Counter, defaultdict
@@ -24,9 +24,18 @@ from pathlib import Path
 import random
 import re
 import subprocess
+import sys
 
-import run_evidence
-from unittest_evidence import name
+_HERE = str(Path(__file__).resolve().parent)
+_ROOT = str(Path(__file__).resolve().parents[2])
+if __name__ == "__main__":
+    if sys.path[:1] == [_HERE]:
+        sys.path.pop(0)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+
+from build.checks import run_evidence
+from build.checks.unittest_evidence import name
 
 LIMIT = 0.2  # seconds. A test that takes longer waits for `test_costs.py run --changed --slow`.
 TRIES = 3  # times that are kept, and that a test needs before it can count as slow
@@ -617,7 +626,7 @@ def automatic_whole(files):
 
 def quick_only_stop(root, runs, registered, known, again, whole, *, named=False):
     """Check the final worker exclusions, before splitting files. Do not change the plan or consult another draw."""
-    import cost_inventory
+    from build.checks import cost_inventory
 
     candidates, focused = {}, set()
     for file, _, env, _ in runs:
@@ -688,7 +697,7 @@ def quick_only_stop(root, runs, registered, known, again, whole, *, named=False)
 
 def _preview_rows(root, runs, rows, choices, known, scope):
     """Describe only retained files, before any division among workers. Never run discovery code."""
-    import cost_inventory
+    from build.checks import cost_inventory
 
     kept = {f: env for f, _, env, _ in runs if f.endswith(".py")}
     registered = defaultdict(lambda: defaultdict(list))

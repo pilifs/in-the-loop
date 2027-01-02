@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT
 from factory.contracts.pairs_briefing_v1 import check as wire
 from factory.operational import database
-from factory.operational.test_pairs_store import no_disk
+from build.observability.test_pairs_store import no_disk
 from factory.rules.pair_briefing_script import review
 from factory.services import pair_briefing_rehearsal as rehearsal, pair_briefing_store as store
 from factory.services.pair_briefing_requests import AuthError, Broker, Policy

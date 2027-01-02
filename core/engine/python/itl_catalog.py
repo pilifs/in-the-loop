@@ -10,19 +10,34 @@ import shlex
 import sys
 
 # Keep existing Python imports of the presentation helpers working.
-from itl_catalog_render import (
-    answer_target, describe, draft_flag, fields_target, frequency_label, group_counts, group_label, lookup_hint,
-    measure_label, origin_label, replay_options, roster_label, route_comparison, route_summary, sample_records,
-    saved_comparison, saved_target, show, show_agreement, show_bounds, show_case, show_challenge,
-    show_citations, show_cited, show_conditions, show_context, show_crossed, show_edits, show_eligibility,
-    show_exploration, show_field_gaps, show_fields, show_frequency, show_frequency_comparison,
-    show_group_changes, show_groups, show_impact, show_impact_groups, show_joint, show_lookup, show_match,
-    show_notes, show_origin_hint, show_origin_impact, show_patterns, show_plan, show_preview, show_private,
-    show_question, show_reading, show_record, show_recovery, show_repeats, show_replay_options,
-    show_restorations, show_resumed, show_roster, show_routes, show_saved_impact, show_scan, show_slots,
-    show_support, show_support_rule, show_thresholds, show_uncertainty, show_upstream, show_values,
-    show_verified_case, suggest_examples, support_flag, trace_options, withdrawal_label,
-)
+if __package__:
+    from .itl_catalog_render import (
+        answer_target, describe, draft_flag, fields_target, frequency_label, group_counts, group_label, lookup_hint,
+        measure_label, origin_label, replay_options, roster_label, route_comparison, route_summary, sample_records,
+        saved_comparison, saved_target, show, show_agreement, show_bounds, show_case, show_challenge,
+        show_citations, show_cited, show_conditions, show_context, show_crossed, show_edits, show_eligibility,
+        show_exploration, show_field_gaps, show_fields, show_frequency, show_frequency_comparison,
+        show_group_changes, show_groups, show_impact, show_impact_groups, show_joint, show_lookup, show_match,
+        show_notes, show_origin_hint, show_origin_impact, show_patterns, show_plan, show_preview, show_private,
+        show_question, show_reading, show_record, show_recovery, show_repeats, show_replay_options,
+        show_restorations, show_resumed, show_roster, show_routes, show_saved_impact, show_scan, show_slots,
+        show_support, show_support_rule, show_thresholds, show_uncertainty, show_upstream, show_values,
+        show_verified_case, suggest_examples, support_flag, trace_options, withdrawal_label,
+    )
+else:
+    from itl_catalog_render import (
+        answer_target, describe, draft_flag, fields_target, frequency_label, group_counts, group_label, lookup_hint,
+        measure_label, origin_label, replay_options, roster_label, route_comparison, route_summary, sample_records,
+        saved_comparison, saved_target, show, show_agreement, show_bounds, show_case, show_challenge,
+        show_citations, show_cited, show_conditions, show_context, show_crossed, show_edits, show_eligibility,
+        show_exploration, show_field_gaps, show_fields, show_frequency, show_frequency_comparison,
+        show_group_changes, show_groups, show_impact, show_impact_groups, show_joint, show_lookup, show_match,
+        show_notes, show_origin_hint, show_origin_impact, show_patterns, show_plan, show_preview, show_private,
+        show_question, show_reading, show_record, show_recovery, show_repeats, show_replay_options,
+        show_restorations, show_resumed, show_roster, show_routes, show_saved_impact, show_scan, show_slots,
+        show_support, show_support_rule, show_thresholds, show_uncertainty, show_upstream, show_values,
+        show_verified_case, suggest_examples, support_flag, trace_options, withdrawal_label,
+    )
 from itl_inference import Ledger, decode, encode, pin, require
 from itl_questions import (QuestionIndex, _add_sources, _case_readings, _case_settings, _challenge, _compare, _crossed,
                            _evaluate, case_examples, case_groups, check_examples, compare_inputs,

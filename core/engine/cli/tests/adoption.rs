@@ -4592,5 +4592,14 @@ row = dict(type='assistant', sessionId='trial-session', message=dict(content=[bl
 assert claude('trial-session', [row]).observations[0].tool == 'file_read'
 "#;
     good(command(here, "/usr/bin/python3").args(["-ISB", "-c", script]).env("PATH", "").output().unwrap());
+    // Run the same consumer as the source test, with only this export and
+    // the standard library. Import the package first in a fresh interpreter.
+    let consumer = concat!(
+        "import sys\nsys.path.insert(0, '.')\n",
+        include_str!("../../python/test_session_package.py"),
+        "\nassert not {'factory', 'build', 'core'} & sys.modules.keys()\nunittest.main()\n",
+    );
+    good(command(here, "/usr/bin/python3").args(["-ISB", "-c", consumer])
+         .env("PATH", "").env("TMPDIR", here).output().unwrap());
     assert_eq!(snapshot(here), before);
 }

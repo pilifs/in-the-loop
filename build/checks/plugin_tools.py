@@ -2,7 +2,7 @@
 import operator
 import re
 
-import toolchains
+from build.checks import toolchains
 
 
 COMPARISONS = {"==": operator.eq, ">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt}

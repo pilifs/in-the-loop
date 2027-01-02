@@ -4,8 +4,8 @@
   "classification": "escape",
   "stage": "automated checks",
   "component": "factory/operational",
-  "paths": ["factory/operational/test_observe.py", "jobs/attempts.py", "jobs/claim_owner.py"],
-  "symbols": ["factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations", "jobs/attempts.py::Attempt.state"],
+  "paths": ["build/observability/test_observe.py", "jobs/attempts.py", "jobs/claim_owner.py"],
+  "symbols": ["build/observability/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations", "jobs/attempts.py::Attempt.state"],
   "originalRun": "set-5b",
   "detectingRun": "58a15e8e69944ff39777cb2cde812a83",
   "head": "39da011d19365710894fbaa0511a96c2960c421c",
@@ -27,7 +27,8 @@
   "strategy": "job-recovery",
   "guards": [
     {
-      "selector": "factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations",
+      "selector": "build/observability/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations",
+      "replaces": "factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations",
       "strategy": "unit",
       "claim": "An unfinished local attempt whose process has exited appears as interrupted in the ordinary view and both briefings.",
       "control": "PID zero leaves ownership unknown and the attempt running. A finished attempt retains its recorded occurrence.",

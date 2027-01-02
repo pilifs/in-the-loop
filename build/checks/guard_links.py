@@ -11,9 +11,8 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parents[2]
 sys.path.extend([str(HERE), str(HERE / "llm-dlc/tools")])
-import cost_inventory
-import escapes
-from run_evidence import recorded_places
+from build.checks import cost_inventory, escapes
+from build.checks.run_evidence import recorded_places
 
 MARK = re.compile(r"^\s*(?:#|//) guards:\s*(.*?)\s*$")
 
@@ -77,7 +76,7 @@ def _sources(root, file, target, parsed=None):
 
 
 def _saved(root, selector, guard, cache):
-    import replay
+    from build.checks import replay
     path = root / selector
     component = path.parent.name
     if (path.parent.parent != root / "replays" or path.suffix != ".json" or path.name == "known.json"
@@ -119,7 +118,7 @@ class ByName:
 
 
 def _inventory(root):
-    import test_costs
+    from build.checks import test_costs
 
     return ByName(json.loads((root / test_costs.INVENTORY_PATH).read_bytes()))
 
@@ -144,7 +143,7 @@ class WorkingInventory:
 
 
 def _registered(root, selector, inventory, sources, parsed=None):
-    import test_costs
+    from build.checks import test_costs
     target, _, name = selector.partition("::")
     lang = "python" if target.endswith(".py") else "rust"
     # A record keeps the path that a test had. The answer names the place where the test is now.
@@ -167,7 +166,7 @@ def _registered(root, selector, inventory, sources, parsed=None):
 
 def fixture_member(root, member, tags):
     """A declared pair cannot admit a different tier through an outdated registration."""
-    import quick_tests
+    from build.checks import quick_tests
     if (member.get("kind") != "python" or member["tier"] not in ("unit", "tool")
             or not quick_tests.PYTHON_SELECTOR.fullmatch(member["identity"])):
         raise ValueError("fixtures need two default Python unit or tool tests")
@@ -189,7 +188,7 @@ def demonstrated(guard):
 
 def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None, parsed=None):
     """Return resolved guards and metadata errors. Never import or run the selected tests."""
-    import test_costs
+    from build.checks import test_costs
     root = Path(root).resolve()
     sources, cases, links, errors = {}, {}, [], []
     wanted = defaultdict(Counter)
@@ -289,7 +288,7 @@ def validate(root, changed, parents, *, previous=None, report=None, report_strat
     rows = escapes.records(root)
     parsed = {}    # for this run only
     _, errors = inspect(root, rows, changed, report=report, parsed=parsed)
-    import claim_strategy
+    from build.checks import claim_strategy
     try:
         if claim_strategy.affected(root, changed):
             claim_strategy.catalog(root, rows, parsed=parsed)

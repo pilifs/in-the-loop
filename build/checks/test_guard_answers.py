@@ -5,9 +5,8 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import claim_strategy
-import guard_links as links
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from build.checks import claim_strategy, guard_links as links
 
 KEY, OTHER = "esc-" + "a" * 32, "esc-" + "b" * 32
 READ, PARSE = "test_read.py::Read.test_one", "checks/test_parse.py::Parse.test_one"

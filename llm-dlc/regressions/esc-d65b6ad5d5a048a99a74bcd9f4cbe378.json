@@ -30,7 +30,8 @@
   },
   "guards": [
     {
-      "selector": "factory/operational/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules",
+      "selector": "build/observability/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules",
+      "replaces": "factory/operational/test_throttle.py::Pause.test_code_that_lands_right_after_a_look_at_it_never_saves_a_reading_by_the_old_rules",
       "strategy": "unit",
       "claim": "Code that lands right after a look at it stops the reading before it is saved, with the usual check and with the one that also polls the Pairs board.",
       "control": "With unchanged code the reading is saved, and the check for loops still skips a look within a second.",

@@ -4,10 +4,8 @@ from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import claim_strategy
-import guard_links as links
-from build.checks import test_guard_answers as answers
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from build.checks import claim_strategy, guard_links as links, test_guard_answers as answers
 from build.checks.test_guard_answers import KEY, OTHER, PARSE, READ
 
 

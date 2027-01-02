@@ -33,7 +33,7 @@ def lint(*paths: "PATH", changed=False, from_: "REV" = None, only: "LANGUAGE" = 
     Findings exit 1. An incomplete check exits 3. No automatic fixes or downloads.
     """
     try:
-        report = load("source_lint").run(ROOT, paths, changed=changed, base=from_, only=only, dry_run=dry_run)
+        report = load("build.checks.source_lint").run(ROOT, paths, changed=changed, base=from_, only=only, dry_run=dry_run)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:

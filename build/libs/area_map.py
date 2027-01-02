@@ -16,6 +16,7 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            "build/orchestration/campaigns": "commands", "build/orchestration/campaigns/rules": "proof",
            "build/landing/rules": "proof", "build/landing/service": "commands", "build/observability/recording": "recording",
            "build/publication/archive": "publish", "build/publication/sessions": "commands", "build/publication/viewer": "viewer",
+           "build/publication/viewer/viewer_export": "viewer", "build/publication/viewer/viewer_snapshot": "viewer",
            "build/orchestration/runs": "briefs", "planning/briefs": "briefs", "planning/intake": "briefs", "build/jobs": "jobs",
            "build/jobs/workloads": "jobs", "build/checks": "tests", "build/publication": "publish", "build/observability": "commands",
            "build/commands": "commands"}
@@ -43,8 +44,7 @@ AREAS = {
         review_findings review_preparation writer_projections writer_reviews writer_staging""",
     "briefs": "",
     "tests": "",
-    "viewer": """
-        brief_lifecycle viewer_export viewer_invalidations""",
+    "viewer": "",
     "recording": """
         attempt_events brief_evidence claim_events claude_events client_events discovery_events evidence_coverage
         evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
@@ -63,7 +63,7 @@ PACKAGES = ("factory", "build", "planning")
 ALONE = ("build/landing", "build/observability", "build/publication", "build/orchestration", "build/orchestration/pairs",
          "build/orchestration/pairs/rules", "build/orchestration/campaigns", "build/orchestration/campaigns/rules", "build/landing/rules",
          "build/landing/service", "build/observability/recording", "build/publication/archive", "build/publication/sessions",
-         "build/publication/viewer")
+         "build/publication/viewer", "build/publication/viewer/viewer_export", "build/publication/viewer/viewer_snapshot")
 # Walk source roots only. In particular, verification/ also holds project records and job outputs.
 RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jobs", "lib/tools")
 PREFIXES = tuple(root + "/" for root in RECURSIVE)

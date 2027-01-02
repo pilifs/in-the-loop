@@ -22,10 +22,11 @@
     },
     {
       "strategy": "real boundary",
-      "claim": "A statement failure during a refresh rolls back both a source replacement and the binding change.",
+      "claim": "An interrupted refresh rolls back source positions, links and launcher evidence together.",
       "tests": [
         "core/engine/python/test_session_index.py::Index.test_interruption_after_changing_the_source_rolls_back_both_sides",
-        "core/engine/python/test_index_threads.py::IndexThreads.test_interrupted_late_helper_rolls_back_facts_positions_and_claims"
+        "core/engine/python/test_index_threads.py::IndexThreads.test_interrupted_late_helper_rolls_back_facts_positions_and_claims",
+        "core/engine/python/test_index_attempts.py::IndexedAttempts.test_rollback_includes_launcher_and_preserves_gaps_and_hook_comparison"
       ],
       "reason": "Only a reopened SQLite database demonstrates persistence of the earlier cut. This does not simulate power failure.",
       "shrink": "Use one source, one commit and a temporary trigger that aborts withdrawal. Verify zero writes on refresh with the earlier inputs and compare the retry with a new database.",
@@ -43,6 +44,29 @@
       ],
       "reason": "Reconcile a fork with five copied rows and a helper reusing a response name. Check original positions and individual counts separately from totals. No real discovery or attempt linkage is exercised.",
       "alternative": "core/engine/python/test_index_threads.py::IndexThreads.test_interrupted_late_helper_rolls_back_facts_positions_and_claims"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only launcher evidence bound to a current family cut can supply an attempt link. Rebuilding has no dispatch effect.",
+      "tests": [
+        "core/engine/python/test_index_attempts.py::IndexedAttempts.test_first_last_twice_and_never_have_zero_actions_and_match_rebuilds",
+        "core/engine/python/test_index_attempts.py::IndexedAttempts.test_policy_change_conflict_withdrawal_and_disappearance_clear_old_bindings"
+      ],
+      "reason": "Compare cold and incremental reads at every stage and observe both emission methods. This does not measure delay in an installed hook.",
+      "alternative": "core/engine/python/test_index_attempts.py::IndexedAttempts.test_rollback_includes_launcher_and_preserves_gaps_and_hook_comparison"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the complete, frozen selection supplies roots to an indexed view. Missing evidence is distinct from withdrawal.",
+      "tests": [
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_selected_generation_policy_and_exact_launcher_cut_change_together",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_incomplete_scan_keeps_old_state_but_explicit_exclusion_withdraws_it",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_a_same_length_tail_change_or_wrong_session_cannot_reuse_the_cut",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_reordering_pinned_reports_is_a_no_op_and_failure_rolls_back_all_views",
+        "core/engine/python/test_index_selection.py::SelectedIndex.test_a_selected_antigravity_companion_alone_cannot_supply_steps"
+      ],
+      "reason": "Start at generation zero, mutate the partial tail, interrupt replacement and remove or exclude the file. Compare every permitted refresh with a fresh database. Host authorization and real retention are outside this experiment.",
+      "alternative": "core/engine/python/test_index_attempts.py::IndexedAttempts.test_policy_change_conflict_withdrawal_and_disappearance_clear_old_bindings"
     }
   ]
 }

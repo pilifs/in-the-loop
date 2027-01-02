@@ -25,6 +25,8 @@ TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHO
 ENGINE_PREFIXES = ("engine/", "core/engine/")
 # Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
 MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
+         *((f"llm-dlc/tools/{item}/", f"build/publication/viewer/{item}/") for item in (
+             "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")),
          *((f"llm-dlc/tools/{name}.py/", f"build/libs/{name}.py/") for name in (
              "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
              "repo_context", "unstale", "verified_bytes")),
@@ -181,7 +183,7 @@ def learn_later(folder, environ=os.environ):
     """Take in what a finished run noted, on its own, so that nobody waits for it."""
     try:
         with (folder / "learn.log").open("wb") as log:
-            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.parents[2] / "lib/tools/case_selection.py"), "learn"],
+            subprocess.Popen(["nice", "-n", "19", sys.executable, str(TEST_USES.parents[2] / "build/checks/case_selection.py"), "learn"],
                              stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                              env={k: v for k, v in environ.items() if k not in ("ITL_TEST_USES", "ITL_TEST_CASE")})
     except OSError as exc:

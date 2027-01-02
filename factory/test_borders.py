@@ -177,14 +177,18 @@ class Borders(unittest.TestCase):
         # The viewer package and the CLI file have the same name. Check both.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            tools = root / borders.FLAT
-            (tools / "viewer_export").mkdir(parents=True)
-            (tools / "viewer_export/__init__.py").write_text("import loop_events\n")
-            (tools / "viewer_export.py").write_text("import run_events\n")
-            (tools / "loop_events.py").touch()
-            (tools / "run_events.py").write_text("import brand_new\n")
-            (tools / "brand_new.py").write_text("import loop_events\n")    # has no area yet, which the first test says
-            self.assertEqual(borders.wrong(root), {("viewer_export", "loop_events"), ("viewer_export", "run_events")})
+            viewer = root / "build/publication/viewer"
+            recording = root / "build/observability/recording"
+            (viewer / "viewer_export").mkdir(parents=True)
+            recording.mkdir(parents=True)
+            (viewer / "viewer_export/__init__.py").write_text("import build.observability.recording.loop_events\n")
+            (viewer / "viewer_export.py").write_text("import build.observability.recording.run_events\n")
+            (recording / "loop_events.py").touch()
+            (recording / "run_events.py").write_text("import brand_new\n")
+            (root / borders.FLAT).mkdir(parents=True)
+            (root / borders.FLAT / "brand_new.py").write_text("import build.observability.recording.loop_events\n")  # unowned
+            self.assertEqual(borders.wrong(root), {("build.publication.viewer.viewer_export", "build.observability.recording." + name)
+                                                   for name in ("loop_events", "run_events")})
 
     def test_a_file_that_moved_leaves_only_its_old_name_behind(self):
         there, moved, left = borders.modules(), borders.moved(), borders._forwards(borders.ROOT)
@@ -314,7 +318,7 @@ class Borders(unittest.TestCase):
     def test_a_folder_below_a_planned_one_needs_an_owner_of_its_own(self):
         planned = ("landing", "landing/rules", "landing/service", "observability", "observability/recording", "orchestration", "orchestration/campaigns",
                    "orchestration/campaigns/rules", "orchestration/pairs", "orchestration/pairs/rules", "publication", "publication/archive",
-                   "publication/sessions", "publication/viewer")
+                   "publication/sessions", "publication/viewer", "publication/viewer/viewer_export", "publication/viewer/viewer_snapshot")
         with tempfile.TemporaryDirectory() as tmp:
             for folder in planned:
                 for name in ("reader.py", "unknown/reader.py", "unknown/deeper/reader.py"):

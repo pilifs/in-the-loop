@@ -134,7 +134,7 @@ The equal-cost plan starts A and C. A and B would require a changed input throug
 One failed comparison plus its explicit successor run summary once, comparison twice and audit once.
 Restoring the original request still shows the failure.
 
-The [recorder probe](../engine/tools/recorder_probe.py) uses one edit, one protected outcome, one attempt and no handoffs.
+The [recorder probe](../core/engine/tools/recorder_probe.py) uses one edit, one protected outcome, one attempt and no handoffs.
 With 26,878 unit offers the v1 request occupied 1,048,553 bytes.
 Adding one would take 1,048,592 bytes, which preparation refused.
 In one local release build run eight writers made 64 attempts, all with checked completions and zero missing.

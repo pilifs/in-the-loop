@@ -61,7 +61,7 @@ environment. Some older installers follow moving releases. Check their results a
   artifact. A version-only match cannot attest to identical bytes.
 - To update a pin, review the source, version and any artifact digest together. Keep related
   components together and check the affected groups and consumers. Preserve native package manifests,
-  lockfiles, job requirements and pinned case inputs. New probes belong in the [reader](../lib/tools/toolchains.py).
+  lockfiles, job requirements and pinned case inputs. New probes belong in the [reader](../build/checks/toolchains.py).
   Keep executable commands out of the manifest. Use `python3 factory lint toolchains.toml` to validate it
   without running the tools.
 
@@ -97,7 +97,7 @@ For example, the [Java review adapter](../loops/java-formal-verification/runs/co
 operations. Its optional Factory queue reader applies only to `catalog`. It has no external tool pin.
 Factory leaves its presence unknown and reports the declared reduction if absent.
 
-The [Factory check](../lib/tools/plugin_tools.py) uses the catalog resolver without loading providers.
+The [Factory check](../build/checks/plugin_tools.py) uses the catalog resolver without loading providers.
 By default it runs the same local checks as `tools show` once per distinct tool. Use `--pins-only`
 to avoid local probes. Neither mode installs tools, runs a provider, or determines permission to run it.
 The engine's catalog answers about availability and authorization stay unchanged.
@@ -121,7 +121,7 @@ trailing zeros ignored. A version suffix has no defined ordering against numeric
 
 For Ruff or Nextest, start with a reviewed stable release in `X.Y.Z` form and its published
 lowercase SHA-256. Use the Linux x86-64 GNU archive for Nextest. For Ruff, supply the matching
-manylinux x86-64 wheel URL from PyPI. The [preview](../lib/tools/tool_updates.py) uses those
+manylinux x86-64 wheel URL from PyPI. The [preview](../build/checks/tool_updates.py) uses those
 inputs offline. It cannot establish that the release exists or that the publisher supplied the digest.
 
 ```sh
@@ -202,7 +202,7 @@ without fetching, reading the archive or starting the tool. Missing inputs follo
 [Cargo-wide installer](../build/checks/install-nextest.sh) reads the same pin but downloads and replaces
 the binary in Cargo's bin directory. Factory never calls it.
 
-The [installer](../lib/tools/toolchains.py) checks the archive SHA-256, reads only the expected
+The [installer](../build/checks/toolchains.py) checks the archive SHA-256, reads only the expected
 executable, verifies its identity and exact version, then publishes a directory in one rename.
 Under `$XDG_DATA_HOME` (default `~/.local/share`) the path is
 `in-the-loop/toolchains/<tool>/<version>/<platform>/<archive-sha256>/`. Each checkout selects

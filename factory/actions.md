@@ -22,15 +22,15 @@ An action changes something: a file, a store, a process or something outside thi
 | Ask for a page to be rendered | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
 | Notice new evidence for a review | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
 | Publish a rendered page or a review | `llm-dlc/tools/writer_projections.py` `render` | ledger | copied |
-| Say what a landed job result asks of people | `factory/rules/landings.py` `receipt_fact` | ledger | copied |
+| Say what a landed job result asks of people | `build/landing/rules/landings.py` `receipt_fact` | ledger | copied |
 | Raise a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
 | Clear a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
-| Create the local operational store | `factory/operational/database.py` `init` | private database | missing |
-| Advance recorded actions, jobs and receipts | `factory/operational/project.py` `catch_up` | private database | missing |
-| Observe local job states and retained attempts | `factory/operational/local.py` `Session` | private database | missing |
-| Project retained brief and run events | `factory/operational/activity_events.py` `catch_up` | private database | missing |
-| Publish a verified observation of the briefing inputs | `factory/operational/briefing.py` `publish` | private database | missing |
-| Publish a private pairs observation | `factory/operational/pairs.py` `publish` | private database | missing |
+| Create the local operational store | `build/observability/database.py` `init` | private database | missing |
+| Advance recorded actions, jobs and receipts | `build/observability/project.py` `catch_up` | private database | missing |
+| Observe local job states and retained attempts | `build/observability/local.py` `Session` | private database | missing |
+| Project retained brief and run events | `build/observability/activity_events.py` `catch_up` | private database | missing |
+| Publish a verified observation of the briefing inputs | `build/observability/briefing.py` `publish` | private database | missing |
+| Publish a private pairs observation | `build/observability/pairs.py` `publish` | private database | missing |
 | Record invented briefing inputs and project the rehearsal | `build/orchestration/pairs/pair_briefing_store.py` `update` | private fixture database | missing |
 | Record an isolated campaign queue decision and its reservation | `build/orchestration/campaigns/campaign_queue.py` `_write` | temporary Work journal | itself |
 | Serve a disposable board and briefing | `build/orchestration/pairs/pair_briefing_rehearsal.py` `main` | temporary home and two Unix sockets | missing |
@@ -38,17 +38,17 @@ An action changes something: a file, a store, a process or something outside thi
 | Reserve a synthetic review | `build/orchestration/pairs/pair_briefing_journal.py` `accept` | temporary Work journal and private manifest | itself |
 | Claim or renew the scripted review | `build/orchestration/pairs/pair_briefing_journal.py` `claim` | temporary Work journal | itself |
 | Settle the scripted review and release its slot | `build/orchestration/pairs/pair_briefing_journal.py` `finish` | temporary Work journal and private receipt | itself |
-| Refuse or permit a private pairs observation | `factory/operational/pairs_policy.py` `configure` | local operator setting | missing |
+| Refuse or permit a private pairs observation | `build/observability/pairs_policy.py` `configure` | local operator setting | missing |
 | Start or stop the private pairs listener | `build/orchestration/pairs/pairs_provider.py` `serve` | local Unix socket | missing |
-| Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |
+| Replace the operational views after verified replay | `build/observability/maintenance.py` `_rebuild` | private database | missing |
 | Note an intervention in a run | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Count the interventions of a period | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
-| Close old work by a plan | `factory/services/writer_backlog.py` `reconcile` | ledger | in part |
-| Upload a landing's logs to the private archive | `factory/landing/writer_effects.py` `transfer` | archive journal | in part |
+| Close old work by a plan | `build/landing/service/writer_backlog.py` `reconcile` | ledger | in part |
+| Upload a landing's logs to the private archive | `build/landing/writer_effects.py` `transfer` | archive journal | in part |
 | Delay a page, or cover it by a later one | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | in part |
-| Take, keep, retry and finish a piece of work | `factory/landing/writer_ledger.py` `claim` | ledger | in part |
-| Give follow-up work to `itl`, or take it back | `factory/services/effects.py` `hand_over` | writer's control file | missing |
+| Take, keep, retry and finish a piece of work | `build/landing/writer_ledger.py` `claim` | ledger | in part |
+| Give follow-up work to `itl`, or take it back | `build/observability/effects.py` `hand_over` | writer's control file | missing |
 
 ## 2 Reviews
 
@@ -115,7 +115,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Set an unsealed result aside | `build/jobs/pipeline.py` `release_staged` | a folder | missing |
 | Delete a kept work folder (prune) | `build/jobs/pipeline.py` `prune_workdirs` | attempt file | missing |
 | Save the outputs of old failed runs | `build/jobs/pipeline.py` `recover_kept_outputs` | archive journal | missing |
-| Give the queue's upkeep to the service | `factory/landing/writer_maintenance.py` `configure` | ledger | missing |
+| Give the queue's upkeep to the service | `build/landing/writer_maintenance.py` `configure` | ledger | missing |
 | Start and settle an operation of the keeper | `build/orchestration/queue/keeper_receipts.py` `begin` | keeper's state | copied |
 | Raise or clear a keeper problem | `build/orchestration/queue/keeper_receipts.py` `observe` | ledger | copied |
 | Deliver results to a session | `build/orchestration/queue/queue_keeping.py` `_mail` | nowhere | missing |
@@ -303,17 +303,17 @@ An action changes something: a file, a store, a process or something outside thi
 | Send a guarded output | `llm-dlc/tools/publication_guard/__init__.py` `egress` | the guard's rehearsal | missing |
 | Accept a new public boundary | `llm-dlc/tools/publication_guard/gates.py` `acknowledge` | the guard's rehearsal | missing |
 | Install the guard | `llm-dlc/tools/publication_guard/__init__.py` `rehearsal` | the guard's rehearsal | missing |
-| Run the manifest checks and request the tested checkpoint | `factory/services/checkpoint_scripts.py` `publish` | watcher recording and checkpoint receipt | in part |
-| Request a checkpoint | `factory/landing/writer_publication.py` `request_checkpoint` | ledger | copied |
+| Run the manifest checks and request the tested checkpoint | `build/landing/service/checkpoint_scripts.py` `publish` | watcher recording and checkpoint receipt | in part |
+| Request a checkpoint | `build/landing/writer_publication.py` `request_checkpoint` | ledger | copied |
 | Push `develop` | `llm-dlc/tools/checkpoint.py` `_checkpoint` | checkpoint receipt | copied |
-| Accept that a later push covered a request | `factory/landing/writer_publication.py` `checkpoint_effect` | ledger | in part |
+| Accept that a later push covered a request | `build/landing/writer_publication.py` `checkpoint_effect` | ledger | in part |
 | Create `develop` on the remote | `llm-dlc/tools/checkpoint.py` `bootstrap` | nowhere | missing |
 | Bind commits to logs and jobs | `llm-dlc/tools/checkpoint.py` `bind` | binding files | missing |
-| Request a promotion | `factory/landing/writer_publication.py` `record_request` | ledger | copied |
-| Authorize each public log | `factory/landing/writer_publication.py` `record_request` | ledger | copied |
-| Publish a log | `factory/landing/writer_publication.py` `publish` | fact files | copied |
+| Request a promotion | `build/landing/writer_publication.py` `record_request` | ledger | copied |
+| Authorize each public log | `build/landing/writer_publication.py` `record_request` | ledger | copied |
+| Publish a log | `build/landing/writer_publication.py` `publish` | fact files | copied |
 | Seal a log again before upload | `llm-dlc/tools/trace_uploader.py` `sealed_again` | fact files | in part |
-| Take back a put that lost to a withdrawal | `factory/landing/writer_publication.py` `publish` | fence | missing |
+| Take back a put that lost to a withdrawal | `build/landing/writer_publication.py` `publish` | fence | missing |
 | Take a public log down | `factory/older/sync_commands/unpublish.py` `run` | fact files | in part |
 | Take over a workspace's marks of withheld logs | `llm-dlc/tools/promotion.py` `withheld_here` | fact files | missing |
 | Pass the test gate, or skip it | `llm-dlc/tools/promotion.py` `gate` | gate file | missing |
@@ -325,7 +325,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Seal the release receipt | `llm-dlc/tools/promotion.py` `_cut` | archive journal | missing |
 | Restore publication facts | `llm-dlc/tools/promotion.py` `restore_facts` | nowhere | missing |
 | Render pages after a release | `llm-dlc/tools/promotion.py` `cmd_render` | the pages | missing |
-| Rehearse a promotion, sweep old ones | `factory/landing/rehearsal.py` `_rehearse` | rehearsal file | missing |
+| Rehearse a promotion, sweep old ones | `build/landing/rehearsal.py` `_rehearse` | rehearsal file | missing |
 | Move the workspace of promotions | `llm-dlc/tools/promotion.py` `tests_checkout` | nowhere | missing |
 | Run a publishing consumer by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
 | Deploy the CDN Worker | a person, by hand | nowhere | missing |
@@ -338,31 +338,31 @@ An action changes something: a file, a store, a process or something outside thi
 | Switch ordinary Git recording on or off | `core/engine/cli/src/agents/git.rs` `run` | Git hooks and private manifest | missing |
 | Observe an ordinary Git commit | `core/engine/cli/src/events/observations.rs` `commit` | Git object | in part |
 | Record an amend or rebase mapping | `core/engine/cli/src/events/observations.rs` `rewrite` | Git rewrite notification | in part |
-| Ask to land a commit, or prepare a private one | `factory/landing/commit_writer.py` `request` | landing record | in part |
-| Relay prepared commits and landing outcomes after the writer releases its lock | `factory/landing/landing_relay.py` `deliver` | landing record and shared journal cursor | copied |
-| Bind a commit operation to its recorded caller or managed attempt | `factory/landing/commit_origin.py` `observe` | landing record | in part |
-| Record the incoming tip and selected resolutions | `factory/landing/writer_workspace.py` `_integration` | landing record | in part |
-| Land a commit | `factory/landing/commit_writer.py` `_admit` | landing record | copied |
-| Close a request whose commit is there already | `factory/landing/commit_writer.py` `_admit` | landing record | copied |
-| Set up the writer | `factory/landing/commit_writer.py` `initialize` | landing journal | copied |
-| Import the records from before the writer | `factory/services/writer_migration.py` `import_record` | ledger | copied |
-| Look which old pins could go | `factory/services/writer_gc.py` `collect` | ledger | copied |
-| Remove old pins | `factory/services/writer_gc.py` `collect` | ledger | copied |
-| Take over a push that was under way | `factory/services/writer_migration.py` `import_record` | ledger | copied |
-| Refuse a landing before its request | `factory/landing/writer_workspace.py` `land_candidate` | landing record | missing |
-| Refuse a brief's landing before its request | `factory/landing/writer_workspace.py` `land` | landing record | missing |
-| Refuse a commit before its request | `factory/landing/writer_commit.py` `commit` | nowhere | missing |
-| Refuse a landing because the work has an owner | `factory/landing/landing_record.py` `turn_away` | landing record | missing |
-| Refuse a landing after its checks, or during a pause | `factory/landing/commit_writer.py` `_admit` | landing record | in part |
-| Restart a landing because the line moved | `factory/landing/commit_writer.py` `pending` | landing record | in part |
-| Give up a request | `factory/landing/landing_record.py` `tend` | landing record | missing |
-| Close a private commit that another landing brought in | `factory/landing/landing_record.py` `_brought_in` | landing record | missing |
-| Repair a step that a crash cut off | `factory/landing/commit_writer.py` `settle_step` | nowhere | missing |
-| Pause the writer or let it go on | `factory/landing/commit_writer.py` `set_mode` | landing journal | missing |
-| Back up the writer's records | `factory/services/writer_recovery.py` `backup` | backup folder | missing |
-| Restore the writer's records | `factory/services/writer_recovery.py` `restore` | backup folder | missing |
-| Roll the writer back | `factory/services/writer_recovery.py` `rollback` | ledger | in part |
+| Ask to land a commit, or prepare a private one | `build/landing/commit_writer.py` `request` | landing record | in part |
+| Relay prepared commits and landing outcomes after the writer releases its lock | `build/landing/landing_relay.py` `deliver` | landing record and shared journal cursor | copied |
+| Bind a commit operation to its recorded caller or managed attempt | `build/landing/commit_origin.py` `observe` | landing record | in part |
+| Record the incoming tip and selected resolutions | `build/landing/writer_workspace.py` `_integration` | landing record | in part |
+| Land a commit | `build/landing/commit_writer.py` `_admit` | landing record | copied |
+| Close a request whose commit is there already | `build/landing/commit_writer.py` `_admit` | landing record | copied |
+| Set up the writer | `build/landing/commit_writer.py` `initialize` | landing journal | copied |
+| Import the records from before the writer | `build/landing/service/writer_migration.py` `import_record` | ledger | copied |
+| Look which old pins could go | `build/landing/service/writer_gc.py` `collect` | ledger | copied |
+| Remove old pins | `build/landing/service/writer_gc.py` `collect` | ledger | copied |
+| Take over a push that was under way | `build/landing/service/writer_migration.py` `import_record` | ledger | copied |
+| Refuse a landing before its request | `build/landing/writer_workspace.py` `land_candidate` | landing record | missing |
+| Refuse a brief's landing before its request | `build/landing/writer_workspace.py` `land` | landing record | missing |
+| Refuse a commit before its request | `build/landing/writer_commit.py` `commit` | nowhere | missing |
+| Refuse a landing because the work has an owner | `build/landing/landing_record.py` `turn_away` | landing record | missing |
+| Refuse a landing after its checks, or during a pause | `build/landing/commit_writer.py` `_admit` | landing record | in part |
+| Restart a landing because the line moved | `build/landing/commit_writer.py` `pending` | landing record | in part |
+| Give up a request | `build/landing/landing_record.py` `tend` | landing record | missing |
+| Close a private commit that another landing brought in | `build/landing/landing_record.py` `_brought_in` | landing record | missing |
+| Repair a step that a crash cut off | `build/landing/commit_writer.py` `settle_step` | nowhere | missing |
+| Pause the writer or let it go on | `build/landing/commit_writer.py` `set_mode` | landing journal | missing |
+| Back up the writer's records | `build/landing/service/writer_recovery.py` `backup` | backup folder | missing |
+| Restore the writer's records | `build/landing/service/writer_recovery.py` `restore` | backup folder | missing |
+| Roll the writer back | `build/landing/service/writer_recovery.py` `rollback` | ledger | in part |
 | Abandon empty heads | `factory/older/sync_commands/writer.py` `_prune_heads` | nowhere | missing |
-| Rebuild the ledger, or catch up from Git | `factory/landing/commit_writer.py` `reconcile` | nowhere | missing |
-| Move the main checkout to the new line | `factory/landing/writer_workspace.py` `refresh` | nowhere | missing |
-| Remove the workspace of a settled conflict | `factory/landing/writer_workspace.py` `_retire_resolution` | nowhere | missing |
+| Rebuild the ledger, or catch up from Git | `build/landing/commit_writer.py` `reconcile` | nowhere | missing |
+| Move the main checkout to the new line | `build/landing/writer_workspace.py` `refresh` | nowhere | missing |
+| Remove the workspace of a settled conflict | `build/landing/writer_workspace.py` `_retire_resolution` | nowhere | missing |

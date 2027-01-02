@@ -1,5 +1,6 @@
 """How recorded runs become saved cases and what a difference looks like (replay.py), on a small shop."""
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -607,6 +608,50 @@ class HistoricalCode(unittest.TestCase):
                 print(component.broken or component.run_evidence.answer)"""
         said = subprocess.check_output([sys.executable, "-I", "-c", child, replay.__file__, str(root), revision], text=True)
         self.assertEqual(said, "the requested one\n")
+
+    # guards: esc-caeba48f324248208620d6b04485a0dc
+    def test_direct_launch_resolves_sibling_checks_without_leaking_root_or_script_dir(self):
+        path = Path(replay.__file__).resolve()
+        root, here = path.parents[2], path.parent
+        source = compile(path.read_text(), str(path), "exec")
+        stdlib = [entry for entry in sys.path if entry and not Path(entry).resolve().is_relative_to(root)]
+
+        class _Resolved(BaseException):
+            def __init__(self, origin):
+                self.origin = origin
+
+        for argv, target in ((["review", "--from", "@-"], "test_costs"),
+                             (["break", "cycles"], "experiment"),
+                             (["save", "cycles"], "experiment")):
+            with self.subTest(argv=argv):
+                class _Probe:
+                    def find_spec(self, name, search_path=None, target_mod=None):
+                        if name in (target, f"build.checks.{target}"):
+                            sys.meta_path.remove(self)
+                            spec = importlib.util.find_spec(name)
+                            if spec is not None:
+                                raise _Resolved(spec.origin)
+                        return None
+
+                probe = _Probe()
+                with (mock.patch.object(sys, "path", [str(here), *stdlib]),
+                      mock.patch.object(sys, "argv", [str(path), *argv]),
+                      mock.patch.object(sys, "meta_path", [probe, *sys.meta_path]),
+                      mock.patch.object(sys, "addaudithook"),
+                      mock.patch.dict(sys.modules)):
+                    for mod in list(sys.modules):
+                        if mod in (target, "build") or mod.startswith("build."):
+                            sys.modules.pop(mod, None)
+                    with self.assertRaises(_Resolved) as caught:
+                        exec(source, {"__name__": "__main__", "__file__": str(path)})
+                    self.assertEqual(Path(caught.exception.origin).resolve(), here / f"{target}.py")
+                    self.assertNotIn(str(here), sys.path)
+
+        with (mock.patch.object(sys, "path", list(stdlib)),
+              mock.patch.object(sys, "addaudithook")):
+            exec(source, {"__name__": "replay", "__file__": str(path)})
+            self.assertNotIn(str(root), sys.path)
+            self.assertNotIn(str(here), sys.path)
 
 
 class HistoryInputs(unittest.TestCase):

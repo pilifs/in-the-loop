@@ -964,7 +964,7 @@ That used to fail `jobs/test_script_inventory.py` until someone rendered it by h
 ## The daily backup of itl's journals
 
 Every night `itl-backup.timer` makes one private file of everything in `~/.local/state/itl`, the old writer's ledger and its
-Git refs ([`backup.py`](../factory/services/backup.py)). It lies on both disks, in `~/.local/state/itl-backups` and in
+Git refs ([`backup.py`](../build/observability/backup.py)). It lies on both disks, in `~/.local/state/itl-backups` and in
 `/srv/in-the-loop/itl-backups`. Before a copy counts, `itl` reads each journal, and each still has to go on from the entry
 that ended it in the last good copy. When the primary disk has no good copy left, the latest good copy
 on the other disk supplies that comparison. A failed check leaves a `.problem` archive and all older copies in place.
@@ -1051,7 +1051,7 @@ Then `systemctl --user start itl-backup` makes a good copy at once.
 - **Switch the timer on** from the default checkout. `systemctl --user start itl-backup` makes a copy at once.
 
   ```sh
-  cp factory/services/itl-backup.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+  cp build/observability/itl-backup.* ~/.config/systemd/user/ && systemctl --user daemon-reload
   systemctl --user enable --now itl-backup.timer
   ```
 

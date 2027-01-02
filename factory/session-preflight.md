@@ -84,7 +84,7 @@ Its exact keys are `form` (`session-preflight/1`), `boundary` and `files`.
 | `base`, `revision`, `commits`, `writer` | Full 40-hex Git IDs. The ordered list excludes base, has 1–8,192 unique entries and ends at revision. The writer journal is pinned separately. |
 | `position`, `prefix` | Complete [Q171 position](session-continuation.md) and digest of the canonical logical event export in Q158 order. Preserve original request boundaries, generation, declarations and head. |
 | `policy`, `cutoff`, `stores` | Q172 policy digest also in Q171, positive owner cutoff, and one distinct location with positive generation as `[location,generation]` for each Q173 role. |
-| `workspaces`, `sources` | Workspace count 1–10,000. Give every [Q99 capture and event source](landing/session_inventory.py) and each `workspace-N` starting at zero an independent row count, including zeros. |
+| `workspaces`, `sources` | Workspace count 1–10,000. Give every [Q99 capture and event source](../build/landing/session_inventory.py) and each `workspace-N` starting at zero an independent row count, including zeros. |
 | `pending` | Digest of all expected outstanding Q171 effects in permission order, one canonical value plus LF per effect. Use the owner’s independent request backlog. Empty uses SHA-256 of zero bytes. |
 
 `files` names exactly `journal`, `inventory`, `supplement`, `portable`, `private`, `archive`,

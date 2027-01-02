@@ -26,7 +26,8 @@
   "lesson": "Advance an explicit clock between events in each catch-up loop while observing the board on the same writer.",
   "guards": [
     {
-      "selector": "factory/operational/test_pairs_store.py::Publication.test_follow_services_pairs_between_writer_transitions",
+      "selector": "build/observability/test_pairs_store.py::Publication.test_follow_services_pairs_between_writer_transitions",
+      "replaces": "factory/operational/test_pairs_store.py::Publication.test_follow_services_pairs_between_writer_transitions",
       "strategy": "unit",
       "claim": "A busy follower keeps observing pairs during writer and briefing catch-up without a reader request and checks its code at each event.",
       "control": "A one-shot ingest still takes just one observation.",

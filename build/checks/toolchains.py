@@ -123,7 +123,7 @@ def snapshot(root):
         if group == "engine" and files:
             # Resolve the pair together. A leftover lock in the other tree
             # cannot supply a missing file, even when its name still exists.
-            from rust_test_run import engine_workspace
+            from build.checks.rust_test_run import engine_workspace
 
             workspace = engine_workspace(root)
             if workspace:
@@ -134,7 +134,7 @@ def snapshot(root):
             require(isinstance(file, str) and not Path(file).is_absolute() and ".." not in Path(file).parts
                     and (root / file).resolve() == root / file and (root / file).is_file(), f"missing dependency file {file}")
     if "scripts" in doc:
-        import script_targets
+        from build.checks import script_targets
         script_targets.validate(doc["scripts"], tools)
     return doc, dict(path=MANIFEST, sha256=hashlib.sha256(raw).hexdigest())
 

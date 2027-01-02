@@ -1,7 +1,7 @@
 # Watcher exceptions · local rehearsal
 
 A watcher returning to a decision needs the exact revision, what stopped it, who can
-act and what evidence would settle it. The [private book](landing/watcher_exceptions.py)
+act and what evidence would settle it. The [private book](../build/landing/watcher_exceptions.py)
 retains those facts separately from the notice. There is no live caller, delivery channel,
 agent launch, polling loop or admission command. The existing
 [watcher procedure](../llm-dlc/operating-notes.md#ad-hoc-work-on-a-writer-line) stays in effect.
@@ -81,7 +81,7 @@ gates. A checkout retained for later edits after proven admission still needs at
 
 ## Recover an authored conflict
 
-[Inspection and preparation](services/watcher_repair.py) have separate entry points.
+[Inspection and preparation](../build/landing/service/watcher_repair.py) have separate entry points.
 `inspect(book, id)` reads only the local record. The existing `--prepare-on-conflict`
 option can admit a clean candidate. Never use it for inspection or preparation alone.
 

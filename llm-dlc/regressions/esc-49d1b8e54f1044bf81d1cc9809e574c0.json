@@ -21,7 +21,8 @@
   "lesson": "Stop the writer just before rename and check directory contents after recovery.",
   "guards": [
     {
-      "selector": "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
+      "selector": "build/observability/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
+      "replaces": "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness",
       "strategy": "unit",
       "claim": "A repeat publication clears the interrupted write. Retirement also recovers from a partial write.",
       "control": "The old seal remains intact until replacement. Unexpected bytes, another mode or a link at the reserved name never keep the board away, and unrelated files stay untouched.",

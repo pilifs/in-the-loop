@@ -1,0 +1,44 @@
+{
+  "id": "esc-caeba48f324248208620d6b04485a0dc",
+  "date": "2027-01-02",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Replay direct launch",
+  "owner": "Build checks",
+  "head": "68049737894dd1cc51d82c9cbd051a43ecfdae46",
+  "submitted": "68049737894dd1cc51d82c9cbd051a43ecfdae46",
+  "firstFailure": "68049737894dd1cc51d82c9cbd051a43ecfdae46",
+  "fix": "6cd93f5107a9fb2d4cbf4562d65b289a902e6efa",
+  "originalRun": "lc-2-q347",
+  "detectingRun": "lc-2-q347 review",
+  "paths": [
+    "build/checks/replay.py"
+  ],
+  "evidence": "lib/README.md#replays",
+  "symptom": "Direct launch of build/checks/replay.py without PYTHONPATH failed with ModuleNotFoundError for test_costs in review and for experiment in break and bulk save.",
+  "expected": "Direct launch of build/checks/replay.py resolves its sibling checks without build/checks on sys.path while keeping --code isolated to the requested revision.",
+  "invariant": "Popping build/checks from sys.path in a direct path launcher must leave every subcommand's sibling imports working without leaking the working checkout into --code.",
+  "cause": "build/checks/replay.py popped its own script directory from sys.path in __main__ while keeping bare import test_costs and import experiment inside functions, and inserted ROOT onto sys.path unconditionally.",
+  "miss": "missing scenario",
+  "whyMissed": "Isolated launcher verification only invoked --help and did not probe subcommands with deferred inside-function imports or non-__main__ --code loading.",
+  "lesson": "When popping the script directory from sys.path in a path launcher, qualify every sibling import (including deferred ones inside functions) and gate checkout-root insertion on __main__.",
+  "next": "Keep sibling check imports qualified in build/checks/replay.py and add ROOT only on demand outside --code.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "lib/README.md#replays",
+    "failure": "At 68049737894dd1cc51d82c9cbd051a43ecfdae46, direct launch of build/checks/replay.py review raised ModuleNotFoundError: No module named 'test_costs' and break/save raised ModuleNotFoundError: No module named 'experiment'.",
+    "fixed": "Direct launch of build/checks/replay.py pops build/checks from sys.path and resolves build.checks.test_costs and build.checks.experiment while non-__main__ loading leaves ROOT off sys.path."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_replay.py::HistoricalCode.test_direct_launch_resolves_sibling_checks_without_leaking_root_or_script_dir",
+      "strategy": "unit",
+      "claim": "Direct __main__ launch of build/checks/replay.py pops build/checks from sys.path and resolves test_costs in review and experiment in break and bulk save.",
+      "control": "Non-__main__ module loading leaves the working checkout root and build/checks off sys.path so --code stays isolated.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "lib/README.md#replays"
+      }
+    }
+  ]
+}

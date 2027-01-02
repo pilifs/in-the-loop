@@ -6,10 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-import default_run
-import guard_links
-import run_evidence
-import escapes
+from build.checks import default_run, escapes, guard_links, run_evidence
 
 
 def _read(folder, relative):
@@ -219,7 +216,7 @@ def _mixed_retry(doc, link, first, retry):
         if filters != ["--exact"] or profile["TEST_COST"] != "tool":
             return False
     elif profile["TEST_COST"] in ("proof", "timing"):
-        import unittest_evidence
+        from build.checks import unittest_evidence
 
         if (len(filters) % 2 or any(flag != "-k" for flag in filters[::2])
                 or not {unittest_evidence.name(n) for n in failed}.issubset(filters[1::2])):

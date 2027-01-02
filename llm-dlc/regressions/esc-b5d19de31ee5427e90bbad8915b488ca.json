@@ -6,7 +6,7 @@
   "component": "Operational store follower",
   "paths": [
     "factory/operational/revision.py",
-    "factory/operational/test_observe.py",
+    "build/observability/test_observe.py",
     "factory/base/brief_record.py",
     "jobs/storage_copy.py",
     "jobs/assembly_records.py"
@@ -35,7 +35,8 @@
   },
   "guards": [
     {
-      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "selector": "build/observability/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "replaces": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
       "strategy": "unit",
       "claim": "Retained decisions about a delivered brief, an early setup batch and a configured volume contribute to restart selection for local and briefing.",
       "control": "The same jobs are read with no configured volume and with a rejected mount. A delivered brief releases the job, a changed command stays invalid and the early setup still needs a permit.",

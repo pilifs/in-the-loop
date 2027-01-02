@@ -66,7 +66,7 @@ def failures(original: "ORIGINAL", later: "LATER"):
     Exit 1 flags incomplete or contradictory evidence or uncertain order. Exit 0 can
     include failed or absent tests. This starts nothing and clears no investigation."""
     try:
-        data = load("failed_again").compare(original, later)
+        data = load("build.checks.failed_again").compare(original, later)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     rows = data["failures"]
@@ -105,7 +105,7 @@ def added(first: "FIRST", second: "SECOND"):
     Use test failures to follow known failures. Exit 1 flags gaps or uncertain order.
     This starts nothing and can't tell whether a review was worth it."""
     try:
-        data = load("failed_again").added(first, second)
+        data = load("build.checks.failed_again").added(first, second)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     cases = data["cases"]
@@ -159,11 +159,11 @@ def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = No
     try:
         files = load("test_costs").changed_paths(ROOT, from_) if changed else None
         if related is not None:
-            lines, data = load("review_lessons").view(ROOT, query, files, related, load("factory.older.doc_links").anchors)
+            lines, data = load("build.checks.review_lessons").view(ROOT, query, files, related, load("factory.older.doc_links").anchors)
             if query and not changed and not data["records"] and query.startswith(("VF-", "esc-")) and data["complete"]:
                 raise Refused("no such record or finding in the current register", WRONG)
         else:
-            lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search,
+            lines, data = load("build.checks.escapes").view(ROOT, query, files=files, grouped=patterns, search=search,
                                                needs_work=needs_work, anchors=load("factory.older.doc_links").anchors if needs_work else None)
     except (OSError, ValueError, SystemExit) as error:
         raise Refused(str(error)) from None
@@ -191,7 +191,7 @@ def strategy(query: "PATH|ID|VF|TEST" = None):
     A tier says when a test runs. Tests without reviewed claims are unreviewed.
     Use --full for all claims or --json for the joined evidence. No guard runs here."""
     try:
-        lines, data = load("escapes").strategy(ROOT, query)
+        lines, data = load("build.checks.escapes").strategy(ROOT, query)
     except (OSError, ValueError) as exc:
         raise Refused(str(exc)) from None
     return Answer(lines, data, code=NO if data["issues"] else 0)
@@ -204,7 +204,7 @@ def guards(*, run: "RUN_ID", escape: "ID|VF" = None, guard: "SELECTOR" = (), rev
     By default check all active guards against the last jj snapshot. --rev selects a Git commit.
     Use --escape or --guard to narrow the obligations. A missing or incomplete match returns 1."""
     try:
-        data = load("guard_evidence").verify(ROOT, run, escape=escape, guard=guard, rev=rev)
+        data = load("build.checks.guard_evidence").verify(ROOT, run, escape=escape, guard=guard, rev=rev)
     except (OSError, ValueError) as exc:
         return Answer([str(exc)], dict(run=run, guards=[], passed=False, problem=str(exc)), code=NO)
     lines = [f"{run}  {data['revision'][:12]}  {len(data['guards'])} guards"]
@@ -222,10 +222,10 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     This read-only report returns 1 for a missing record, no guards or any missing match.
     A match alone leaves confirmation to the owner. No tests or replays run."""
     ids = (record, *others)
-    if not all(map(load("escapes").ID.fullmatch, ids)):
+    if not all(map(load("build.checks.escapes").ID.fullmatch, ids)):
         raise Refused("give exact esc- record IDs", WRONG)
     try:
-        data = load("guard_evidence").compare(ROOT, ids, run, rev, load("factory.older.doc_links").anchors)
+        data = load("build.checks.guard_evidence").compare(ROOT, ids, run, rev, load("factory.older.doc_links").anchors)
     except (OSError, ValueError) as exc:
         raise Refused(str(exc)) from None
     rows = data["records"]
@@ -303,7 +303,7 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     if not tests:
         raise Refused("name at least one test as FILE.py::Class.test", WRONG)
     try:
-        data = load("named_tests").read(ROOT, run, rev, tests)
+        data = load("build.checks.named_tests").read(ROOT, run, rev, tests)
     except (OSError, ValueError) as error:
         raise Refused(str(error)) from None
     rows = data["tests"]
@@ -458,7 +458,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Check invocation.drawGap before relying on the draw order.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
-        data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("factory.older.doc_links").anchors)
+        data = load("build.checks.handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("factory.older.doc_links").anchors)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except LookupError:
@@ -532,7 +532,7 @@ def handoff(files, since, output):
     """Reuse the quick check's file list and run receipt. An advisory can never fail a check."""
     lines, data = [], {}
     try:
-        log = load("escapes")
+        log = load("build.checks.escapes")
         ids = log.changed_ids(files)
         if ids:
             lines.append("Changed escape records  " + ", ".join(ids))
@@ -581,10 +581,10 @@ def _refusal(run: Said):
                 stop.extend(s for s in lines[i+2:] if s.startswith("  Timing gap · "))
             elif line.startswith("Quick tests stopped before launch · --quick-only · "):
                 stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
-                prefix = load("quick_tests").REFUSED
+                prefix = load("build.checks.quick_tests").REFUSED
                 if len(lines) == i + len(stop) + 1 and lines[-1].startswith(prefix):
                     try:
-                        return stop, load("handoff_evidence").refusal(json.loads(lines[-1][len(prefix):]))
+                        return stop, load("build.checks.handoff_evidence").refusal(json.loads(lines[-1][len(prefix):]))
                     except (ValueError, RecursionError):
                         pass
             return stop, None
@@ -614,7 +614,7 @@ def keep_refusal(run: Said, report: dict) -> tuple:
     details = stop[STOP_LINES:]
     if selection:
         report["refusedSelection"] = selection
-        details.append(load("quick_tests").REFUSED + json.dumps(selection))
+        details.append(load("build.checks.quick_tests").REFUSED + json.dumps(selection))
     return tuple(details)
 
 

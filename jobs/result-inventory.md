@@ -49,7 +49,7 @@ permission or identify a hold. Never infer clearance from the presence of a
 file or a commit. There is no live selection or hold lookup in this exercise.
 
 The reader checks event sequence, recorder, input links, facts and scope against
-the [landing relay](../factory/landing/landing_relay.py) and the Git record.
+the [landing relay](../build/landing/landing_relay.py) and the Git record.
 The history must begin at the writer baseline and end on `CommitLanded`.
 A preparation or a receipt observation cannot select a tree. The landing must
 follow the recorded request and checked admission for this repository.

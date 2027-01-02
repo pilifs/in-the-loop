@@ -152,15 +152,21 @@ class Forward(unittest.TestCase):
         answers = {readers.LISTED: ["the queue watched a and would miss b"], readers.LOADS: [], readers.SNAPSHOT: [], readers.KEPT: ["a rule: has changed"]}
 
         def ask(code, there, question, asked=None):
+            if question == readers.SNAPSHOT and code == "before":
+                return [OLD]
             if question == readers.RECORDS:
                 return ["events"] if code == "before" else ["clients", "events"]
             return {} if question == readers.KEEP else answers[question]
 
         (self.root / OLD).write_text(readers.FORWARD.format(path=NEW, package="build.orchestration.pairs", name="tool"))
         said = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
-        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"], True, answers[readers.KEPT]])
+        self.assertEqual(list(said.values()), [answers[readers.LISTED], [OLD], True, ["clients"],
+                                              [f"the viewer's snapshot read {OLD} and now misses {NEW}"], answers[readers.KEPT]])
+        answers[readers.SNAPSHOT] = [NEW]
         (self.root / OLD).write_text(readers.forward(OLD, NEW, CODE))
-        self.assertIs(list(readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW}).values())[1], True)
+        result = readers.checks(lambda code, *rest: ask("before" if code == "before" else "after", *rest), "before", self.root, {OLD: NEW}, {OLD: NEW})
+        self.assertIs(list(result.values())[1], True)
+        self.assertIs(list(result.values())[4], True)
 
 
 if __name__ == "__main__":

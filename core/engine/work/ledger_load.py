@@ -28,7 +28,7 @@ import time
 import tomllib
 
 CHECKOUT = Path(__file__).resolve().parents[2]
-if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+if CHECKOUT.name == "core" and not (CHECKOUT / "build/checks").is_dir() and not (CHECKOUT / "lib/tools").is_dir():
     CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "python"), str(CHECKOUT / "llm-dlc/tools")]
 from itl_work import UNKNOWN, Work, answer, claim, cover, issue, record, retry, service, settle, utc  # noqa: E402

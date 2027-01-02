@@ -154,7 +154,7 @@ const HELP: &str = "itl  ·  local agent history
   itl python --questions DIRECTORY Add itl_questions.py for use with itl_inference.py
   itl python --plugins DIRECTORY   Add itl_plugins.py to resolve this repository's plugins
   itl python --turns DIRECTORY     Add itl_turns.py to explain the turns of recorded agents
-  itl python --sessions DIRECTORY  Export the offline session readers and hook comparison
+  itl python --sessions DIRECTORY  Export offline session readers, comparisons and SQLite index
   itl python --share DIRECTORY      Add itl_share.py for limited disclosure
   itl inference [FROM TO]           What changed in the last two attempts?
   itl inference --source ID         Which later attempts list this input directly?
@@ -291,7 +291,17 @@ fn export_sessions(directory: &Path) -> Result<i32> {
         ("itl_claude.py", include_bytes!("../../python/itl_claude.py")),
         ("itl_codex.py", include_bytes!("../../python/itl_codex.py")),
         ("itl_jsonl.py", include_bytes!("../../python/itl_jsonl.py")),
-        ("__init__.py", include_bytes!("../../python/itl_sessions.py")),
+        ("itl_lineage.py", include_bytes!("../../python/itl_lineage.py")),
+        ("itl_antigravity.py", include_bytes!("../../python/itl_antigravity.py")),
+        ("itl_session_sources.py", include_bytes!("../../python/itl_session_sources.py")),
+        ("itl_responses.py", include_bytes!("../../python/itl_responses.py")),
+        ("itl_turns.py", include_bytes!("../../python/itl_turns.py")),
+        ("itl_attempts.py", include_bytes!("../../python/itl_attempts.py")),
+        ("itl_session_index.py", include_bytes!("../../python/itl_session_index.py")),
+        ("itl_sessions.py", include_bytes!("../../python/itl_sessions.py")),
+        // Keep one copy of the entry module. Internal relative imports and
+        // the consumer's package import must refer to exactly the same types.
+        ("__init__.py", b"from .itl_sessions import *\nfrom .itl_sessions import __all__\n"),
     ];
     let vacant = |name: &str| -> Result<()> {
         match fs::symlink_metadata(directory.join(name)) {
