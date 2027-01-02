@@ -1,0 +1,45 @@
+{
+  "id": "esc-4973bbd1f1f146c2b84b3c848c2ec3b6",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "70f6df8118ddb0c5fc40397945bac748155e7762",
+  "firstFailure": "70f6df8118ddb0c5fc40397945bac748155e7762",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_responses.py",
+    "core/engine/python/test_responses.py"
+  ],
+  "symptom": "A Claude stop reason overrode a contradictory interruption flag.",
+  "evidence": "core/engine/python/responses.md#recheck-conflicting-reports",
+  "next": "Compare contradictory and matching stop markers in one message.",
+  "expected": "Contradictions and malformed states remain unknown.",
+  "invariant": "Contradictions and malformed states remain unknown.",
+  "cause": "The last field took priority.",
+  "miss": "missing scenario",
+  "whyMissed": "The examples gave one signal at a time.",
+  "lesson": "Compare contradictory and matching stop markers in one message.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_responses.py::Responses.test_interruption_needs_consistent_evidence",
+      "strategy": "unit",
+      "claim": "Contradictions and malformed states remain unknown.",
+      "control": "Place a contradictory or malformed stop next to a completed chunk in both orders. Check an unambiguous cancellation too.",
+      "reason": "Vary one response condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/responses.md#recheck-conflicting-reports"
+      }
+    }
+  ],
+  "fix": "8b381f2cbc9a85aa72fb71861b0812f0ef8b60c3",
+  "sightings": [
+    {
+      "run": "Review of a conflicting interruption beside another chunk of the same message",
+      "stage": "review",
+      "head": "1409a6b9282386cab59ef0a03cc7044e83128004",
+      "evidence": "core/engine/python/responses.md#recheck-conflicting-reports"
+    }
+  ]
+}

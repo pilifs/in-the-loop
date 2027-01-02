@@ -1,0 +1,37 @@
+{
+  "id": "esc-e2ad3835e0ba425fa1a46e7cf6f7fa43",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "70f6df8118ddb0c5fc40397945bac748155e7762",
+  "firstFailure": "70f6df8118ddb0c5fc40397945bac748155e7762",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_responses.py",
+    "core/engine/python/test_responses.py"
+  ],
+  "symptom": "A reused call ID bound an unidentified operation to a later identified response.",
+  "evidence": "core/engine/python/responses.md#recheck-conflicting-reports",
+  "next": "Include a missing ID before or after a named claimant.",
+  "expected": "Leave the ownership of an ambiguous call open.",
+  "invariant": "Leave the ownership of an ambiguous call open.",
+  "cause": "A missing response did not enter the ownership check.",
+  "miss": "missing scenario",
+  "whyMissed": "The first ambiguity used two named responses.",
+  "lesson": "Include a missing ID before or after a named claimant.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_responses.py::Responses.test_anonymous_claim_blocks_reassignment",
+      "strategy": "unit",
+      "claim": "Leave the ownership of an ambiguous call open.",
+      "control": "Include a missing ID before or after a named claimant.",
+      "reason": "Vary one response condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/responses.md#recheck-conflicting-reports"
+      }
+    }
+  ],
+  "fix": "8b381f2cbc9a85aa72fb71861b0812f0ef8b60c3"
+}
