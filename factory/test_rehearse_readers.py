@@ -156,6 +156,8 @@ class Forward(unittest.TestCase):
         self.assertEqual(readers.borrowed(self.root, tests), {path: after for path, (_, after) in uses.items() if after})
         self.assertEqual(readers.borrowed(self.root, {}), {})
 
+    # guards: esc-e0440b0bec7440dbe4497f967c6f6d0d
+    @cost("tool")
     def test_a_program_that_gets_a_neighbour_instead_of_pythons_own_module_is_named(self):
         """As build/commands has a queue.py, and rehearse_move.py beside it loads Python's queue for its threads."""
         folder = "build/orchestration/pairs"
@@ -163,9 +165,20 @@ class Forward(unittest.TestCase):
         own = 'import sys\nif __name__ == "__main__":\n    del sys.path[0]\n' + bare
         for name, text in {"queue.py": "A = 1\n", "bare.py": bare, "own.py": own, "idle.py": CODE, "library.py": "import queue\n"}.items():
             (self.root / folder / name).write_text(text)
+        self.assertIn("cannot import name 'Queue' from 'queue'", self.run_python(str(self.root / folder / "bare.py"))[2])    # so a real start ends
         said = f"{folder}/bare.py gets {folder}/queue instead of Python's own queue"
         self.assertEqual(list(readers.shadowed(self.root, [NEW]).values()), [said])
         self.assertFalse((self.root / "ran").exists())    # it loads a program and never does its work
+        # Nor does it where more follows the block, or where the work stands beside what sets the path. What the block loads still counts.
+        work = "open('ran', 'w').close()"
+        for block, after in ((work, "def helper(): pass"), (work, "import os"), (work, "class Kept: pass"), (f"del sys.path[0]; {work}", "import queue"),
+                             (f"sys.path[:] = sys.path[1:]\n    {work}", "import queue"), (f"{work}\nelse:\n    {work}", "A = 1"), (f"import queue\n    {work}", "A = 1")):
+            with self.subTest(block, after=after):
+                (self.root / folder / "late.py").write_text(f'import sys\nif __name__ == "__main__":\n    {block}\n{after}\n')
+                late = [text for (path, _), text in readers.shadowed(self.root, [NEW]).items() if path.endswith("/late.py")]
+                self.assertEqual(late, [said.replace("bare.py", "late.py")] if block.startswith("import queue") else [])
+                self.assertFalse((self.root / "ran").exists())
+        (self.root / folder / "late.py").unlink()
         # An old name leaves its own folder on the path, where the repair in the new place doesn't reach.
         (self.root / "factory/services/queue.py").write_text("A = 1\n")
         (self.root / "factory/services/bare.py").write_text(readers.forward("factory/services/bare.py", f"{folder}/bare.py", bare))

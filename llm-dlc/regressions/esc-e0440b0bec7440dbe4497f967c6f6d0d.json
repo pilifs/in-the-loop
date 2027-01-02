@@ -1,0 +1,41 @@
+{
+  "id": "esc-e0440b0bec7440dbe4497f967c6f6d0d",
+  "date": "2027-01-02",
+  "head": "602eba37e5bb80f9ea99d5135740c7fab2d3f756",
+  "firstFailure": "cd5e432f313b5cd98ae07df07f74808818e3f354",
+  "integrated": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Move rehearsal",
+  "component": "Question about hidden modules",
+  "paths": [
+    "build/commands/rehearse_readers.py",
+    "factory/test_rehearse_readers.py"
+  ],
+  "evidence": "factory/README.md",
+  "symptom": "The question who gets a neighbour for a Python module ran the work of a program if a definition or an import followed its main block. Its test starts processes, and was registered as a unit test.",
+  "expected": "The question loads a program and never does its work. A test that starts a process is a tool test.",
+  "invariant": "Of a block that only a start runs, the rehearsal runs nothing but what sets the search path and loads Python's own modules.",
+  "cause": "The question left out only main blocks at the end of a file, to keep those that set the search path. It judged a block by its place and not by what it does.",
+  "miss": "missing scenario",
+  "whyMissed": "The author knew that a block in the middle would run, and took it for too rare to handle or to report. The register's estimate doesn't follow an imported helper to the process that it starts, and its tag replaced the right one.",
+  "lesson": "Code that runs parts of other programs names what it runs, not what it leaves out. After tagging, compare the tier with what the test really starts.",
+  "gap": "Work at the top level of a file, outside any block, runs as in every import.",
+  "next": "None.",
+  "settledBy": "The guard, and a real start in the test itself, which the register sees.",
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_readers.py::Forward.test_a_program_that_gets_a_neighbour_instead_of_pythons_own_module_is_named",
+      "strategy": "deterministic test",
+      "claim": "No main block does its work, whatever follows it or stands beside it in the block.",
+      "control": "A block that sets the path is honoured, and one that loads the hidden module is named.",
+      "reason": "It asks the real question about made-up programs that would leave a file behind.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md"
+      }
+    }
+  ]
+}

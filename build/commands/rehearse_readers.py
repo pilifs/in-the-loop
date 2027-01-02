@@ -108,8 +108,9 @@ def borrowed(root: Path, tests: dict[str, str]) -> dict[str, str]:
     return found
 
 
-# Loads a program as a start by its path does, with its own folder first, but leaves out what it would then do. Says which of Python's own
-# names it asked for and would have got from that folder, also when something else stopped it.
+# Loads a program as a start by its path does, with its own folder first. Of a block that only a start runs it keeps what sets the search path
+# and the imports of Python's own modules, wherever the block stands. All else there is the program's work and is left out. Says which of
+# Python's own names it asked for and would have got from that folder, also when something else stopped it.
 SHADOWED = """
 import ast, importlib.machinery, sys, types
 code, folder, names, path = sys.argv[1], sys.argv[2], set(sys.argv[3].split()), sys.argv[4:]
@@ -122,10 +123,16 @@ class Asked:
             if spec and spec.origin and spec.origin.startswith(folder + "/"): got.add(name)
 sys.meta_path.insert(0, Asked)
 for name in names: sys.modules.pop(name, None)
-tree, later = ast.parse(open(code, "rb").read()), False
-for node in reversed(tree.body[:]):
-    later = later or isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.ClassDef))
-    if not later and isinstance(node, ast.If) and ast.unparse(node.test) == "__name__ == '__main__'": tree.body.remove(node)
+def loads(node):
+    if isinstance(node, ast.Import): return all(one.name.partition(".")[0] in sys.stdlib_module_names for one in node.names)
+    if isinstance(node, ast.ImportFrom): return not node.level and node.module.partition(".")[0] in sys.stdlib_module_names
+    sets = [node.value.func.value] if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute) else getattr(node, "targets", [])
+    return bool(sets) and all(ast.unparse(one).partition("[")[0] == "sys.path" for one in sets)
+tree = ast.parse(open(code, "rb").read())
+for node in tree.body:
+    if isinstance(node, ast.If) and any(isinstance(one, ast.Name) and one.id == "__name__" for one in ast.walk(node.test)):
+        node.body, node.orelse = [one for one in node.body if loads(one)] or [ast.Pass()], []
+ast.fix_missing_locations(tree)
 main = sys.modules["__main__"] = types.ModuleType("__main__")
 main.__file__, sys.argv = code, [code]
 try: exec(compile(tree, code, "exec"), main.__dict__)
