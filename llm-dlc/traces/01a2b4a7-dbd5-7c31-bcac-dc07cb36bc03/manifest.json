@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2027-01-02T00:22:58.340Z",
-  "duration_seconds": 519939,
+  "ended": "2027-01-02T00:50:42.208Z",
+  "duration_seconds": 521603,
   "stats": {
     "turns": 24,
-    "api_calls": 1446,
-    "tool_calls": 2714,
-    "tool_errors": 38,
+    "api_calls": 1512,
+    "tool_calls": 2843,
+    "tool_errors": 39,
     "compactions": 3,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2645490,
-      "output_tokens": 498867,
-      "cache_read_input_tokens": 387339421,
+      "input_tokens": 2718387,
+      "output_tokens": 512969,
+      "cache_read_input_tokens": 398367849,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1416,
-    "Bash": 1175,
-    "apply_patch": 119,
+    "exec": 1482,
+    "Bash": 1236,
+    "apply_patch": 121,
     "wait": 4
   },
   "files_touched": [
@@ -41,7 +41,9 @@
     "~/code/in-the-loop-eff/factory/commands/tests.py",
     "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-eff/factory/older/event_demo.py",
+    "~/code/in-the-loop-eff/factory/operational/test_briefing.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
+    "~/code/in-the-loop-eff/factory/test_session_stream_repair.py",
     "~/code/in-the-loop-eff/jobs/README.md",
     "~/code/in-the-loop-eff/jobs/job_times.py",
     "~/code/in-the-loop-eff/jobs/pipeline.py",
@@ -139,24 +141,24 @@
     {
       "index": 3,
       "started": "2027-01-01T23:07:49.421Z",
-      "ended": "2027-01-02T00:22:58.340Z",
+      "ended": "2027-01-02T00:50:42.208Z",
       "turns": 1,
-      "api_calls": 79,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 122446,
-        "output_tokens": 15420,
-        "cache_read_input_tokens": 6916733,
+        "input_tokens": 195343,
+        "output_tokens": 29522,
+        "cache_read_input_tokens": 17945161,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 131817
+      "peak_context_tokens": 204226
     }
   ],
   "log": {
-    "sha256": "63258bdb1028288eab2d5774ec341e01365f1422749f15186ae83ad9461be105",
-    "bytes": 13034140,
-    "lines": 11726,
+    "sha256": "fcb25ce81e588ca8311a276ccbb380bbbd1ee0734d92b5e27843b226d3686fbe",
+    "bytes": 13734527,
+    "lines": 12225,
     "gzip_bytes": null,
-    "cutId": "e9a2057a231cc24ed8ca7c6a96d8a1e8be32f4d6935af1429a3f43cca9bacebb",
+    "cutId": "2d41b53179a91bcd3d6b2587088c151a37578de4e802cb472e943d777d7f51dd",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -441,6 +443,22 @@
       "summary": "Explain how test comparisons follow recorded folder moves",
       "body": "Describe the path and case matching rules for test failures and test added in command help and the library guide. Include changed module names, the uniqueness requirement for class and method, and separate results when a run includes both paths.\n\nBoth help pages rendered and the two move examples passed. Quick series 9afb3b2c9f0a4a3fba85a163e336c8b9 passed 348 of 349 targets and matched 295 replays. The isolated home lacked a default Rust toolchain for the Cargo metadata test. The Rust boundary check on the checkout and Python lint passed with the local tools. The full Rust layout test remains for integration.",
       "log_sha256": "63258bdb1028288eab2d5774ec341e01365f1422749f15186ae83ad9461be105"
+    },
+    {
+      "change_id": "moqvrlpzptptxvrnvouuopsoksnmzlxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow the sibling recovery exercise time to reopen under load",
+      "body": "The deadline covers two isolated children, including the complete disposable recovery. Profiling traced 83 subprocesses and substantial SQLite work during creation, restore and the final check. Keep the CLI, real storage, joint commit refusal and reopen. Use 20 seconds for the outer deadline to allow twice the reported 9.5 seconds under load.\n\nThree standalone sibling examples completed in 2.009 to 2.125 seconds. Quick file run 90b68f7305a04b2f9cdfdb8bb93225e5 passed eight eligible tests. The edited method exceeds the quick threshold and remains for integration. Tier lint and Ruff passed.",
+      "log_sha256": "02a4d009a1f383ad84a157d57c5006165ada176b7d383c94c211c26f8c0bb875"
+    },
+    {
+      "change_id": "qslwltrnuzwotqsswkwszqtyrpvwuzpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the runner inputs in the scheduling notice test",
+      "body": "The observation tracker stamps each runner code file independently of the job tree. Give this test its own three format and schema files so a concurrent source edit cannot invalidate the saved stamp. Keep the real notice, fingerprint and job explanation checks.\n\nA synthetic runner edit between ingestion and reading caused inputs-changed with shared files. With private inputs it preserved the answer, while a notice rewrite during the read still caused inputs-changed and a new reason caused jobs-changed. Quick file run c557042a9359455aadbb2317832a1f4d passed nine eligible tests. Tier lint and Ruff passed. The quick-only series preview refused the two edited slower methods before launch. Integration owns those checks.",
+      "log_sha256": "fcb25ce81e588ca8311a276ccbb380bbbd1ee0734d92b5e27843b226d3686fbe"
     }
   ],
   "logs": {
@@ -711,6 +729,24 @@
       "lines": 11726,
       "gzip_bytes": null,
       "cutId": "e9a2057a231cc24ed8ca7c6a96d8a1e8be32f4d6935af1429a3f43cca9bacebb",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "02a4d009a1f383ad84a157d57c5006165ada176b7d383c94c211c26f8c0bb875": {
+      "url": null,
+      "bytes": 13629633,
+      "lines": 12092,
+      "gzip_bytes": null,
+      "cutId": "3d22d737d7bf1251d7c6243655d1b73982a9e02d6b81de3e8573b93a47385a70",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "fcb25ce81e588ca8311a276ccbb380bbbd1ee0734d92b5e27843b226d3686fbe": {
+      "url": null,
+      "bytes": 13734527,
+      "lines": 12225,
+      "gzip_bytes": null,
+      "cutId": "2d41b53179a91bcd3d6b2587088c151a37578de4e802cb472e943d777d7f51dd",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
