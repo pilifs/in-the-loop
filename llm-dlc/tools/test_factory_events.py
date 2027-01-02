@@ -38,6 +38,41 @@ class History(events.Events):
 
 
 class Integration(unittest.TestCase):
+    def test_demo_follows_the_admitted_brief_back_to_a_shadow_discovery(self):
+        from factory.older import event_demo
+        import discovery_events
+
+        roster = dict(rows=[dict(event="merge", consumerDisposition="shadow")])
+        admitted = dict(version=1, source="intake", kind="BriefAdmitted", id="accepted",
+                        inputs=["merge"], data=dict(name="local-recheck", revision=1))
+        brief = dict(admission=dict(discoveries=[dict(event="merge")]))
+        discovery_events.handoffs(roster, [admitted])
+        event_demo.check_admission(roster, admitted, brief)
+        roster["rows"][0]["consumerDisposition"] = "blocked"
+        with self.assertRaisesRegex(RuntimeError, "shadow discovery"):
+            event_demo.check_admission(roster, admitted, brief)
+
+    def test_demo_review_follows_the_commit_that_collected_the_receipts(self):
+        from unittest.mock import Mock, patch
+        from factory.older import event_demo
+        import writer_reviews
+
+        writer, ledger, admit = object(), Mock(), Mock()
+        ledger.selected.return_value = {"command": "check"}
+        writer_tip = "a" * 40
+        command = dict(id="check", aggregate="review/local", payload={"source": writer_tip})
+        row = writer_reviews.Prepared({}, command, {}, {"case": "local"}, "Review", "Local check")
+        publish = event_demo.review_publisher(writer, writer_tip, command["id"], admit)
+        with patch.object(writer_reviews.writer_outputs, "publish", publish), \
+                patch.object(event_demo, "commit", return_value="reviewed") as commit:
+            writer_reviews._publish(None, writer, ledger, writer_tip, [row])
+            admit.assert_called_once_with("review/check", "reviewed", because={writer_tip},
+                                          preparedManifest=writer_reviews.key(row.manifest))
+            command["payload"]["source"] = "b" * 40
+            with self.assertRaisesRegex(RuntimeError, "collected receipts"):
+                writer_reviews._publish(None, writer, ledger, writer_tip, [row])
+            commit.assert_called_once()
+
     def test_discovery_uses_native_order_when_a_selected_merge_arrives_first(self):
         import discovery_events
         base = events.ROOT / "verification/experiments/merge-intake-hardening/text"

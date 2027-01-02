@@ -25,7 +25,7 @@ export TMPDIR="$HOME/.cache/in-the-loop"
 mkdir -p "$TMPDIR"
 lab=$(mktemp -d)
 itl="$PWD/core/engine/target/debug/itl"
-python3 -IB llm-dlc/tools/evidence_demo.py --itl "$itl" --out "$lab/capture" --omit write
+python3 -B llm-dlc/tools/evidence_demo.py --itl "$itl" --out "$lab/capture" --omit write
 python3 -IB llm-dlc/tools/evidence_coverage.py report --itl "$itl" \
   --manifest "$lab/capture/manifest.json" --out "$lab/report"
 ```

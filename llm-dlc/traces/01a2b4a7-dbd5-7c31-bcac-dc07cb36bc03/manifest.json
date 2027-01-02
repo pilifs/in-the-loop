@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-28T00:31:08.443Z",
-  "duration_seconds": 88429,
+  "ended": "2027-01-02T00:19:03.077Z",
+  "duration_seconds": 519703,
   "stats": {
-    "turns": 23,
-    "api_calls": 1352,
-    "tool_calls": 2537,
-    "tool_errors": 35,
-    "compactions": 2,
+    "turns": 24,
+    "api_calls": 1421,
+    "tool_calls": 2666,
+    "tool_errors": 36,
+    "compactions": 3,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2193824,
-      "output_tokens": 479155,
-      "cache_read_input_tokens": 375790780,
+      "input_tokens": 2621486,
+      "output_tokens": 493765,
+      "cache_read_input_tokens": 384415911,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1324,
-    "Bash": 1096,
-    "apply_patch": 113,
+    "exec": 1391,
+    "Bash": 1154,
+    "apply_patch": 117,
     "wait": 4
   },
   "files_touched": [
@@ -39,6 +39,7 @@
     "~/code/in-the-loop-eff/factory/commands/changes.py",
     "~/code/in-the-loop-eff/factory/commands/tests.py",
     "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
+    "~/code/in-the-loop-eff/factory/older/event_demo.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
     "~/code/in-the-loop-eff/jobs/README.md",
     "~/code/in-the-loop-eff/jobs/job_times.py",
@@ -63,6 +64,8 @@
     "~/code/in-the-loop-eff/lib/tools/test_quick_draw.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/evidence-coverage.md",
+    "~/code/in-the-loop-eff/llm-dlc/factory-events.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/guard-attempts-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/guard-inputs-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/job-waits-results.md",
@@ -85,6 +88,7 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-omissions.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-parents.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/workspace-recovery.json",
+    "~/code/in-the-loop-eff/llm-dlc/tools/test_factory_events.py",
     "~/code/in-the-loop-eff/llm-dlc/tools/test_prune_workspaces.py",
     "~/code/in-the-loop-eff/verification/experiments/checker-builds/compare.py"
   ],
@@ -120,24 +124,38 @@
     {
       "index": 2,
       "started": "2026-12-27T22:05:28.290Z",
-      "ended": "2026-12-28T00:31:08.443Z",
+      "ended": "2027-01-01T23:07:49.403Z",
       "turns": 3,
-      "api_calls": 292,
+      "api_calls": 307,
       "usage": {
-        "input_tokens": 490389,
-        "output_tokens": 94392,
-        "cache_read_input_tokens": 59161982,
+        "input_tokens": 819609,
+        "output_tokens": 98684,
+        "cache_read_input_tokens": 63793890,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 327643
+      "peak_context_tokens": 333243
+    },
+    {
+      "index": 3,
+      "started": "2027-01-01T23:07:49.421Z",
+      "ended": "2027-01-02T00:19:03.077Z",
+      "turns": 1,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 98442,
+        "output_tokens": 10318,
+        "cache_read_input_tokens": 3993223,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 107366
     }
   ],
   "log": {
-    "sha256": "084df80e53814d988556e9f0ce922c46f0fd5372f494c61b558d0091a9490edf",
-    "bytes": 11956596,
-    "lines": 11032,
+    "sha256": "048ba5556717594f253f698a0c4daefce2eddba902615db0975cf8f5223f6285",
+    "bytes": 12819111,
+    "lines": 11534,
     "gzip_bytes": null,
-    "cutId": "46dac70b7e44c72b054504fef9ca0f035099535f3a6b6eca985fac6827b69e56",
+    "cutId": "ccb64af8321d871af21ab4e79c2a621dc86e12fe40e3bd3337d24a1028e19567",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -406,6 +424,14 @@
       "summary": "Share attempt reads across guards of the same target",
       "body": "Group requested selectors for each assessment. Keep their original order and multiplicity, validate every reference and release attempt data before moving to the next target. A changed or missing attempt leaves that target unavailable. The named detail pass remains independent.\n\nIn synthetic folders the twelve-guard comparison fell from twelve reads to two, or from twenty-two to three with a retry. All 68 paired answers and 10,594 randomized results agreed. Quick run 3c79a5b86bb948b99e9cb749a76ae4dd passed 311 targets and matched 240 saved cases. Register and guide checks passed. Slower and full runs were omitted.",
       "log_sha256": "084df80e53814d988556e9f0ce922c46f0fd5372f494c61b558d0091a9490edf"
+    },
+    {
+      "change_id": "oyqwlwtkllunnrttkqlmmonktrzxpotm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore the local event and evidence demos after the factory move",
+      "body": "Let the launchers import the checkout package. The fixture publisher now checks and forwards the collection commit that prompted the review. Replay checks the admitted brief and shadow discovery together after retirement of round selections.\n\nThe Codex, agy and Claude stand-ins each reached accepted review and an unchanged repeat import. The missing-write demo reported one missing call and one verified result. Both quick files passed in 79e57ec1e8d948ef862c6898569fe45d. Tier lint and guide links passed.",
+      "log_sha256": "048ba5556717594f253f698a0c4daefce2eddba902615db0975cf8f5223f6285"
     }
   ],
   "logs": {
@@ -658,6 +684,15 @@
       "lines": 11032,
       "gzip_bytes": null,
       "cutId": "46dac70b7e44c72b054504fef9ca0f035099535f3a6b6eca985fac6827b69e56",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "048ba5556717594f253f698a0c4daefce2eddba902615db0975cf8f5223f6285": {
+      "url": null,
+      "bytes": 12819111,
+      "lines": 11534,
+      "gzip_bytes": null,
+      "cutId": "ccb64af8321d871af21ab4e79c2a621dc86e12fe40e3bd3337d24a1028e19567",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
