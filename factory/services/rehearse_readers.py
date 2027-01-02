@@ -126,6 +126,14 @@ with patch.object(Path, "read_bytes", observe):
     snapshot_inventory.readers_digest()
 say = sorted(seen)
 """
+CAPTURE = """
+import os
+from verification import capture
+os.environ.pop("ITL_ORIGINALS_OFF", None)
+os.environ["ITL_ARTIFACTS"] = str(there / "llm-dlc/tools/artifacts.py")
+tool = capture.tool(there)
+say = [] if callable(tool.Archive) and callable(tool.kick) and Path(tool.__file__) == there / asked else ["wrong archive module"]
+"""
 LOADS = """
 import importlib
 say = []
@@ -160,7 +168,11 @@ def checks(ask, before, after, moved: dict[str, str], names: dict[str, str], bor
     silent += [old for old, new in names.items() if (after / new).is_file() and f"\n{START}" in (after / new).read_text() and START not in (after / old).read_text()]
     lacking = ask(before, before, RECORDS)
     prior = set(ask(before, before, SNAPSHOT))
+    capture = {}
+    if archive := moved.get("llm-dlc/tools/artifacts.py"):
+        capture["the job runner loads the moved archive by file"] = said(CAPTURE, archive)
     return {
+        **capture,
         "every running program still watches the files it watched": said(LISTED, moved),
         "a module that can be started still starts under its old name": silent or True,
         "the tests that load a moved test still load": said(LOADS, [path.removesuffix(".py").replace("/", ".") for path in borrowers]),
