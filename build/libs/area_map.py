@@ -12,6 +12,7 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            # The planned places (layout.py), so that a file keeps its area when it moves. The project folders, where two
            # areas meet, get theirs from the change that splits them. Pairs and campaigns keep their rules in a folder of its own.
            "build": "commands", "build/libs": "base", "build/orchestration/clients": "clients", "build/landing": "landing", "build/orchestration/queue": "briefs",
+           "build/orchestration/clients/trials": "commands",
            "build/orchestration": "commands", "build/orchestration/pairs": "commands", "build/orchestration/pairs/rules": "proof",
            "build/orchestration/campaigns": "commands", "build/orchestration/campaigns/rules": "proof",
            "build/landing/rules": "proof", "build/landing/service": "commands", "build/observability/recording": "recording",
