@@ -1,6 +1,6 @@
 # Session history in ITL
 
-**Coordination plan · 1 January 2027 · starting line `10b682f74888`**
+**Coordination plan · 2 January 2027 · starting line `8fb9fe165ffb` · checked through `63cce79ca6c8`**
 
 **Product direction.** Install ITL, choose the local harness histories this project may read
 and keep working with Git or jj. With every optional hook off, a reviewer
@@ -20,7 +20,7 @@ This plan grants no access to restricted material.
 
 ```sh
 python3 factory test sessions s1-claude s1-codex
-python3 lib/tools/replay.py run session-tools
+python3 build/checks/replay.py run session-tools
 python3 factory guide session-restructure.md#work-log --full
 python3 factory guide session-restructure.md#production-decisions --full
 ```
@@ -66,7 +66,7 @@ A pin requires at least one agreement or partial match. Choose a fresh lowercase
 intentional reader change, keep the old result for review and create a new name explicitly.
 Store only aggregate conclusions in the work log.
 
-The [commands](factory/commands/sessions.py) call the [comparison service](build/publication/sessions/session_comparison.py).
+The [commands](build/commands/sessions.py) call the [comparison service](build/publication/sessions/session_comparison.py).
 It uses local Git objects, jj for workspace selection, the installed ITL CLI and the host's
 [verified redacted cuts](llm-dlc/tools/capture_store.py). It verifies the committed manifest,
 cut identity, stream, generation, digest and size. It checks local closures, withdrawals,
@@ -239,20 +239,26 @@ revision, checks and unresolved differences. Keep private inputs and identifiers
 
 | ID | State and owner | Depends on | Exit check |
 | --- | --- | --- | --- |
-| S1 · Tool comparison | Prepared · `session-foundation` | Existing tool report | [Two root readers](core/engine/python/sessions.md#use-already-decoded-rows), [common comparison](core/engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up](#rechecking-the-first-comparison) `0da64f40d1fe`. Verify admission next. |
-| S1.1 · Repeat a live comparison | Prepared · `session-foundation` on `c967be264876` | S1 | [Two references](#check-live-capture-evidence) repeated unchanged at `1ce6af595519` and after review `de54b05f96c0`. [Tests](factory/test_session_comparison.py) include equal-count drift and unavailable evidence. Verify admission next. |
-| S1.2 · Portable root readers | Prepared · main:4 in `session-foundation` on `869e35504d75` | S1, S1.1 | Initial `e54e957aec05`, review `f288bed679bf`, [reviewed implementation](#rechecking-resume-and-export) `b101cc12f567`. Both live references unchanged, including the Claude split. Verify admission before closing. |
-| S1.3 · Source discovery | Ready · open | S1.2 | In a disposable project find allowed root streams without callbacks. Include an excluded session, a non-committer, a rotation, unknown retention and two worktrees. Show the same selection with and without a hook hint. |
-| S2 · Thread lineage | Ready · open | S1.2 | Reconcile one parent, a helper and a fork with copied calls. Keep the original positions. Attribute each new action once, including after resume. Refuse an uncertain boundary. |
+| S1 · Tool comparison | Done · `session-foundation` | Existing tool report | [Two root readers](core/engine/python/sessions.md#use-already-decoded-rows), [common comparison](core/engine/python/itl_sessions.py) and [replays](replays/session-tools/). Original `744ebb842133`, review `3bf33fb25b12` and [follow-up](#rechecking-the-first-comparison) `0da64f40d1fe`. |
+| S1.1 · Repeat a live comparison | Done · `session-foundation` on `c967be264876` | S1 | [Two references](#check-live-capture-evidence) repeated unchanged at `1ce6af595519` and after review `de54b05f96c0`. [Tests](factory/test_session_comparison.py) include equal-count drift and unavailable evidence. |
+| S1.2 · Portable root readers | Done · main:4 in `session-foundation` on `869e35504d75` | S1, S1.1 | Initial `e54e957aec05`, review `f288bed679bf`, [reviewed implementation](#rechecking-resume-and-export) `b101cc12f567`. Both live references unchanged, including the Claude split. |
+| S1.3 · Source discovery | Prepared · je-r in `in-the-loop-jet-followup` on `ddee75dd4c9c` · reviewed at `6ac5d7c5f669` | S1.2 | Ten invented discovery tests cover two worktrees, an excluded session, a non-committer, rotation, unknown retention and equal selections with or without a hint. Admission pending at this cutoff. |
+| S2 · Thread lineage | Done · COR and co-r on `7f808fdf3d60` at `0cc072cc3592` | S1.2 | [Thread lineage](core/engine/python/sessions.md#check-one-family-of-supplied-threads) preserves positions through resume, counts a copied prefix only at its parent and refuses an uncertain boundary. [Nine checks](core/engine/python/test_lineage.py) include late ownership evidence. |
 | S3 · Antigravity | Done · EVI in `in-the-loop-evi` on `7f808fdf3d60` at `8d08122380c3` | S1.2 types | The [invented SQLite reader](core/engine/python/antigravity.md) reports missing step 11. [Seven tests](core/engine/python/test_antigravity.py) cover reversed results linked by tool ID and separate database and byte positions. Export integration and fixed comparisons remain open. |
-| S4 · Responses and usage | Waiting · open | S2, S3 | Count each Claude message once across blocks. Keep Codex running totals separate from per-response usage. Show a missing count, a real zero, an interrupted response and two effects of one call. Compare with [turn accounting](core/engine/python/turns.md). |
-| S5 · Launcher comparison | Waiting · open | S2, S4, [P4.2](restructure.md#agent-turns-across-clients) | Link attempts only with explicit evidence. Preserve a lost launch, compaction, cancellation and unmatched hooks. Show the same supported facts to a consumer without any provider installed. |
-| S6 · Rebuildable index | S2 and S4 integration prepared · EVI in `in-the-loop-evi` on `82a682fc87bb` | S1.3, S2–S5 | [SQLite trial](core/engine/python/session-index.md) admitted at `c5a29e3e48f2`. Incremental and clean rebuilds agree after append, truncation, rewrite, late helper and interrupted write. [Thread and usage measurements](core/engine/python/session-index.md#measure-growth) repeat after discard. [S1.3 and S5](core/engine/python/session-index.md#remaining-inputs) remain open. |
+| S4 · Responses and usage | Done · COR and co-r on `ddee75dd4c9c` at `79d07f3e2ca4` | S2, S3 | [Response accounting](core/engine/python/responses.md) counts each Claude message once across blocks and keeps Codex running totals separate. [Tests](core/engine/python/test_responses.py) compare [turn units](core/engine/python/turns.md) and distinguish missing counts, zero, interruption and two effects of one call. |
+| S5 · Launcher comparison | Done · COR and co-r on `79d07f3e2ca4` through `0441803d921f` | S2, S4 | [Launcher comparison](core/engine/python/attempts.md) needs an explicit reservation and cut. [Checks](core/engine/python/test_attempts.py) retain a lost launch, compaction, cancellation and unmatched ends. A provider-free consumer returned identical bytes. [P4.2](restructure.md#agent-turns-across-clients) is on the line. Live use stays off. |
+| S6 · Rebuildable index | In progress · EVI in `in-the-loop-evi` on `8e9239a6fb5f` at `9c455d04931b` | S1.3, S2–S5 | [SQLite trial](core/engine/python/session-index.md) admitted at `c5a29e3e48f2`. Incremental and clean rebuilds agree after append, truncation, rewrite, late helper and interrupted write. [Thread and usage measurements](core/engine/python/session-index.md#measure-growth) repeat after discard. [S1.3 and S5](core/engine/python/session-index.md#remaining-inputs) remain open. |
 | S7 · Historical comparison | Blocked · Filip and the data custodian | S6, [Q234 preflight](factory/session-preflight.md#later-export-and-invocation-for-filip) | Authorize a bounded immutable export and independent expected inventory at one cutoff. Reconcile [commit effects](factory/session-effects.md), retained versions, losses and all five store identities. Return approved conclusions and gaps only. |
+
+The [S3 reader](core/engine/python/antigravity.md) and the S2, S4 and S5 readers use invented
+inputs in this round. The shared package export is a separate step. S4 and S5 landed as
+single-parent changes after their earlier review. Quick run `ebbbe0f3405f4573ac579f56a9544631`
+covered `0441803d921f`. All seven linked S4 and S5 guards matched and 295 replays agreed.
+The fixed live comparisons and slower suite did not run in this round.
 
 ### Parallel handoff
 
-Start each workspace from the same revision containing `b101cc12f567`, the [S1.2 review fixes](#rechecking-resume-and-export).
+Start from `8fb9fe165ffb` or later. That line contains the [S1.2 review fixes](#rechecking-resume-and-export) at `b101cc12f567`.
 For the original implementation at `e54e957aec05`, focused run
 `01d7c7601e5345878da36ef2e5aeef1d` passed 39 tests. Merge run `701b2c20a0c743f19f0cd50bf2d4f652`
 passed all 31 session methods on the first attempt and all 293 saved replays agreed. The slower
@@ -295,7 +301,7 @@ each one. S7 and [the production decisions](#production-decisions) still apply.
 Run from a checkout. These commands read invented inputs and start no agent.
 
 ```sh
-python3 lib/tools/replay.py run session-tools
+python3 build/checks/replay.py run session-tools
 python3 - <<'PY'
 import json
 from pathlib import Path
