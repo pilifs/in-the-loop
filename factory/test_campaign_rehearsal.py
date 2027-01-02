@@ -827,6 +827,36 @@ class Judge(unittest.TestCase):
             self.assertEqual(evidence.versions(git.folder)["Q107"], (two, "legend.py is changed here"))
 
     @cost("tool")
+    def test_a_part_and_the_rehearsal_itself_are_followed_through_a_move(self):
+        places = [("factory/rules/campaign_queue.py", "build/orchestration/campaigns/rules/campaign_queue.py"),
+                  ("factory/services/campaign_rehearsal_lab.py", "build/orchestration/campaigns/campaign_rehearsal_lab.py")]
+        git, log = self.git.anew(), {}
+        for name, parent, (rule, lab), old in (("before", "base", "11", None), ("moved", "before", "11", "gone"), ("rule", "moved", "21", "gone"), ("lab", "rule", "22", "gone")):
+            files = {old: "the old name" for old, _ in places} | {new: text for (_, new), text in zip(places, (rule, lab))} if old else dict(zip((old for old, _ in places), (rule, lab)))
+            log[name] = git.commit((name, {**objective.BASE, **files}, parent))
+
+        def at(name):
+            git.git("update-ref", "--no-deref", "HEAD", log[name])
+            git.git("reset", "-q", "--hard")
+
+        with patch.dict(evidence.PARTS, {"Q110": (places[0][0],)}, clear=True):
+            for name, last in (("before", "before"), ("moved", "moved"), ("rule", "rule"), ("lab", "rule")):
+                at(name)
+                self.assertEqual(evidence.versions(git.folder), {"Q110": (log[last], None)}, name)
+                self.assertTrue(evidence.known("Q110", log["before"], log["before"], git.folder), name)    # a run from before the move stays what it was
+            self.assertTrue(evidence.known("Q110", log["rule"], log["lab"], git.folder))
+            self.assertFalse(evidence.known("Q110", log["moved"], log["lab"], git.folder))
+            self.assertEqual([evidence.moved_on(log[name], git.folder) for name in ("before", "moved", "rule", "lab")], [True, True, True, False])
+            at("rule")
+            self.assertFalse(evidence.moved_on(log["moved"], git.folder))    # only the part has changed
+            for (_, new), look in zip(places, (lambda: evidence.versions(git.folder)["Q110"][1], lambda: evidence.changed_here(git.folder))):
+                (git.folder / new).write_text("edited")
+                self.assertIn(new, look())
+            (git.folder / places[0][1]).unlink()
+            git.git("rm", "-q", "--cached", *(place for place in places[0]))
+            self.assertEqual(evidence.versions(git.folder, "base")["Q110"], (None, f"{places[0][0]} isn't there"))
+
+    @cost("tool")
     def test_the_comparison_counts_only_what_the_facts_say(self):
         campaign, ordinary = facts.counts(self.runs["five-pairs"]), facts.counts(self.runs["ordinary"])
         for name, both in {"landings on the line": (1, 6), "merges to the private branch": (5, 0), "textual conflicts": (1, 1), "seats that never close": (0, 0),
