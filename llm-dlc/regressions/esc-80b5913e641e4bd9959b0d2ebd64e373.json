@@ -1,0 +1,45 @@
+{
+  "id": "esc-80b5913e641e4bd9959b0d2ebd64e373",
+  "date": "2027-01-01",
+  "head": "cba15d27ef0d5a2919083d0c180ecd32ab027bf7",
+  "firstFailure": "ade7dc73db007051d81f35ea24776664d7796427",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Deprecation check",
+  "paths": [
+    "build/libs/dependencies.py"
+  ],
+  "evidence": "factory/README.md#the-areas-behind-the-commands",
+  "symptom": "In a folder without an owner the check let two kinds of production files pass that the border check reports: a file called test_costs.py and a launcher that only leads into a project.",
+  "expected": "The admission and the border check agree on which files need an owner.",
+  "invariant": "What the border check calls production without an owner is refused at admission.",
+  "cause": "The new rule had its own, wider words for tests and for forwards than the two readers that existed.",
+  "miss": "missing check",
+  "whyMissed": "I compared the rule with the files of this checkout, and none of them is of these two kinds.",
+  "lesson": "When a second reader asks the same question, compare both over made-up files of every kind.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#the-areas-behind-the-commands",
+    "failure": "In four folders the admission let files pass that the border check reports.",
+    "fixed": "Both readers give the same answer in all eleven folders."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_the_admission_and_the_border_check_agree_on_who_needs_an_owner",
+      "strategy": "deterministic test",
+      "claim": "For nine kinds of files in eleven folders the admission refuses what the border check reports.",
+      "control": "Tests, forwards within the host and generated folders are reported by neither.",
+      "reason": "It asks both readers about the same made-up files.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#the-areas-behind-the-commands"
+      }
+    }
+  ]
+}

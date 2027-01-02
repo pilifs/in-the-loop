@@ -131,7 +131,7 @@ class Decisions(unittest.TestCase):
         rule = dict(BASE, mode="visibility", targets={"files": [old + "a.py", old + "b.py"]}, visibleTo={"trees": [old]},
                     replacement={"pythonModule": "factory.base.api"})
         base = {RULE: json.dumps(rule), old + "a.py": "A = 1", old + "b.py": "B = 1", old + "api.py": "from . import a, b",
-                d.MAP: "FOLDERS = {'factory/base': 'base', 'build/libs': 'base'}\nAREAS = {'base': ''}"}
+                d.MAP: "FOLDERS = {'factory/base': 'base', 'build/libs': 'base', 'factory/commands': 'commands'}\nAREAS = {'base': '', 'commands': ''}"}
         there = {path.replace(old, new): data for path, data in base.items() if path.startswith(old)}
         gone = dict.fromkeys(path for path in base if path.startswith(old))
         place = "build/checks/deprecations/legacy.json"
@@ -291,6 +291,118 @@ class Decisions(unittest.TestCase):
         old = before | {"build/landing/new/more.py": "import queue_state\n"}
         self.assertTrue(d.replay(old, old | {"build/landing/new/more.py": "import queue_state\n# edited\n"})["ok"])
         self.assertFalse(d.replay(old, old | {"build/landing/new/more.py": "import queue_state\nimport queue_keeping\n"})["ok"])
+
+    def test_a_file_in_a_folder_without_an_owner_is_refused_until_the_map_names_it(self):
+        root = Path(__file__).resolve().parents[1]
+        rule, table = "build/checks/deprecations/doc-links-short-name.json", "build/libs/area_map.py"
+        before = {rule: (root / rule).read_text(), table: (root / table).read_text(), "llm-dlc/tools/doc_links.py": "", "factory/older/doc_links.py": "",
+                  "build/landing/land.py": "", "factory/briefs/order.py": "", "build/libs/refs.py": ""}
+
+        def owned(*folders):
+            return {table: before[table].replace("FOLDERS = {", "FOLDERS = {" + "".join(f'"{folder}": "commands", ' for folder in folders), 1)}
+
+        def stops(after):
+            return [(row["path"], row["message"], row["action"]) for row in d.replay(before, before | after)["findings"] if row["stop"]]
+
+        for folder in ("build/landing/new", "build/orchestration/new", "build/orchestration/pairs/new", "build/publication/viewer/new", "factory/unknown/deeper"):
+            file = f"{folder}/reader.py"
+            # A forbidden link into the folder changes nothing. The border tests ask about the link, and this check about the owner.
+            for link in ({}, {"build/libs/refs.py": f"from {folder.replace('/', '.')} import reader\n"}):
+                with self.subTest(folder, link=bool(link)):
+                    (path, message, action), = stops({file: "", **link})
+                    self.assertEqual((path, message), (file, f"the folder {folder} has no owner"))
+                    self.assertIn(f'Add "{folder}" with its area to FOLDERS in {table}', action)
+                    self.assertEqual(stops({file: "", **link, **owned(folder)}), [])
+        # A move passes if it brings the folder and its entry together, or if the folder has one already.
+        gone = {path: text for path, text in before.items() if path != "factory/briefs/order.py"}
+        for target, entry in (("build/orchestration/queue/order.py", {}), ("build/orchestration/new/order.py", owned("build/orchestration/new"))):
+            self.assertTrue(d.replay(before, gone | {target: "", "factory/briefs/order.py": f'"""Moved to {target}."""\n', **entry})["ok"], target)
+        self.assertFalse(d.replay(before, gone | {"build/orchestration/new/order.py": ""})["ok"])
+        # A module in the flat folder gets its area by name. An entry that is taken away leaves its files without an owner.
+        self.assertIn("AREAS", stops({"llm-dlc/tools/brand_new_helper.py": ""})[0][2])
+        later = before | owned("build/landing/new") | {"build/landing/new/reader.py": ""}
+        self.assertFalse(d.replay(later, later | {table: before[table]})["ok"])
+        for path in ("build/landing/new/test_reader.py", "build/landing/new/events.toml", "jobs/fixtures/new/dates.py", "build/jobs/target/made.py", "build/landing/new/.cache/made.py",
+                     "verification/projects/one/new/check.py", "projects/one/new/tool.py", "build/landing/more.py", "jobs/new/part.py",
+                     "build/jobs/__init__.py", "build/checks/__init__.py", "build/landing/__init__.py"):
+            with self.subTest(path):
+                self.assertEqual(stops({path: ""}), [])
+
+    # guards: esc-80b5913e641e4bd9959b0d2ebd64e373
+    def test_the_admission_and_the_border_check_agree_on_who_needs_an_owner(self):
+        from factory import borders
+        root = Path(__file__).resolve().parents[1]
+        table = (root / "build/libs/area_map.py").read_text()
+        kinds = {"plain.py": "", "__init__.py": "", "test_plain.py": "", "test_costs.py": "", "into_project.py": '"""Moved to projects/one/tool.py."""\n',
+                 "into_host.py": '"""Moved to build/libs/refs.py."""\n', "target/made.py": "", ".hidden/made.py": "", "deep/plain.py": ""}
+        folders = ("factory/unplanned", "build/landing/new", "build/landing", "build/jobs", "build/checks/new", "jobs", "llm-dlc/tools", "llm-dlc/tools/new", "planning/new", "planning/briefs", "jobs/fixtures")
+        for folder in folders:    # one tree for each, because bare folders share their names
+            files = {f"{folder}/{name}": text for name, text in kinds.items()} | {"projects/one/tool.py": "", "build/libs/refs.py": ""}
+            with self.subTest(folder), tempfile.TemporaryDirectory() as tmp:
+                for path, text in files.items():
+                    (Path(tmp) / path).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / path).write_text(text)
+                reported = {file.relative_to(tmp).as_posix() for area, file in borders.modules(Path(tmp)).values() if area is None}
+                tree = d.snapshot("made up", files | {"build/libs/area_map.py": table})
+                refused = {path for path in files if tree.unclaimed(path)}
+                self.assertEqual(refused - {"llm-dlc/tools/__init__.py"}, reported)    # nobody can import that one, so the border check has no name for it
+                if folder == "factory/unplanned":
+                    self.assertEqual({path.removeprefix(folder + "/") for path in refused}, {"plain.py", "__init__.py", "test_costs.py", "into_project.py", "deep/plain.py"})
+
+    # guards: esc-19bea0af02487af385da708851524cd8
+    def test_the_last_owner_counts_like_any_other_and_a_lost_map_is_no_answer(self):
+        root = Path(__file__).resolve().parents[1]
+        table, tool = "build/libs/area_map.py", "factory/example/tool.py"
+
+        def text(folders):
+            return f"FOLDERS = {folders!r}\nAREAS = {{'base': ''}}\n"
+
+        def stops(before, after):
+            return [row["message"] for row in d.replay(before, after)["findings"] if row["stop"]]
+
+        before = {table: text({"factory/example": "base", "build/libs": "base"}), tool: "x = 1\n"}
+        lost = "the area map is missing or empty, so no file has an owner"
+        for name, after, said in (
+                ("one of two", {table: text({"build/libs": "base"})}, "the folder factory/example has no owner"),
+                ("the last one", {table: text({})}, lost), ("no map", {}, lost), ("renamed", {"build/libs/areas.py": before[table]}, lost),
+                ("moved on", {"factory/base/area_map.py": '"""Moved to build/other/area_map.py."""\n', "build/other/area_map.py": before[table]}, lost)):
+            with self.subTest(name):
+                self.assertEqual(stops(before, after | {tool: "x = 1\n"}), [said])
+        for name, broken in (("empty file", ""), ("not Python", "FOLDERS = {"), ("one table", "FOLDERS = {}\n"), ("no literal", "FOLDERS = dict(a='base')\nAREAS = {'base': ''}\n")):
+            with self.subTest(name):
+                self.assertFalse(d.replay(before, before | {table: broken})["ok"])
+        # Between the two known places it can move. A tree that holds this checker needs a map, even if the one before had lost it.
+        self.assertTrue(d.replay({"factory/base/area_map.py": before[table], tool: "x = 1\n"}, before)["ok"])
+        blind = {"build/libs/deprecation.py": "", "build/libs/areas.py": before[table], tool: "x = 1\n"}
+        self.assertEqual(stops(blind, blind | {"factory/example/more.py": ""}), [lost])
+        self.assertEqual(stops(blind, blind | before), [], "the way back")
+        self.assertTrue(d.replay({tool: "x = 1\n"}, {tool: "x = 2\n"})["ok"], "a small made-up tree never had a map")
+
+        # The flat folder holds modules of many areas. There only a name counts, for a launcher into a project too.
+        real = {table: (root / table).read_text(), "projects/one/tool.py": ""}
+        whole = {table: real[table].replace("FOLDERS = {", 'FOLDERS = {"llm-dlc/tools": "commands", ', 1)}
+        general = "llm-dlc/tools holds modules of many areas, so the folder can't have one"
+        self.assertEqual(stops(real, real | whole), [general])
+        for code in ("", '"""Moved to projects/one/tool.py."""\n'):
+            self.assertEqual(stops(real, real | whole | {"llm-dlc/tools/free_example.py": code}), [general, "the module free_example has no owner"])
+        named = {table: real[table].replace("raw_logs_until_itl", "raw_logs_until_itl free_example", 1)}
+        self.assertTrue(d.replay(real, real | named | {"llm-dlc/tools/free_example.py": ""})["ok"])
+
+    # guards: esc-5c6d4e840c5fce03cd48132cdddb34e8
+    def test_a_folder_that_needs_no_owner_still_obeys_every_older_rule(self):
+        """An exception from the question about the owner opens no other rule. As window 0 tried it on a draft."""
+        root = Path(__file__).resolve().parents[1]
+        rule, table = "build/checks/deprecations/llm-dlc-tools-moved-forwarders.json", "build/libs/area_map.py"
+        before = {path: (root / path).read_text() for path in (rule, table, *json.loads((root / rule).read_text())["targets"]["files"])}
+        before |= {found[1] + ".py": "" for text in before.values() if (found := d.area_map.MOVED.search(text[:200]))}
+        for path in ("build/landing/out/tried.py", "build/landing/target/tried.py", "build/landing/.hidden/tried.py", "factory/build/tried.py", "jobs/node_modules/tried.py",
+                     "build/jobs/__init__.py", "build/checks/__init__.py", "jobs/__init__.py"):
+            with self.subTest(path):
+                self.assertEqual([row for row in d.replay(before, before | {path: "A = 1\n"})["findings"] if row["stop"]], [], "nobody asks for an owner here")
+                stops = [row for row in d.replay(before, before | {path: "import merge_resolution\n"})["findings"] if row["stop"]]
+                self.assertEqual([(row["rule"], row["path"]) for row in stops], [("llm-dlc-tools-moved-forwarders", path)])
+        nested = [row for row in d.replay(before, before | {"build/landing/nested/tried.py": "import merge_resolution\n"})["findings"] if row["stop"]]
+        self.assertEqual({row.get("rule") for row in nested}, {"llm-dlc-tools-moved-forwarders", None}, "here both answers stop it")
 
     def test_a_second_move_keeps_an_old_tool_name_closed_and_the_new_names_open(self):
         root = Path(__file__).resolve().parents[1]

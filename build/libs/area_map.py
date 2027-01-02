@@ -73,6 +73,7 @@ PREFIXES = tuple(root + "/" for root in RECURSIVE)
 TEST_SUPPORT = ("jobs/fixtures", "build/checks/fixtures")
 
 
+GENERATED = ("build", "target", "out", "__pycache__", "node_modules")    # folders of these names, and hidden ones, hold no source
 UNOWNED = "no area yet"    # what the deprecation check calls production code in a folder without an entry
 
 

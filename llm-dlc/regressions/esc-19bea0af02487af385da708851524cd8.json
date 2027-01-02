@@ -1,0 +1,41 @@
+{
+  "id": "esc-19bea0af02487af385da708851524cd8",
+  "date": "2027-01-02",
+  "head": "44ae09abaf7367ed93f69150f6312de97293a329",
+  "firstFailure": "d3a3d7da85a3ed559fd02d4d0dd24b48223cad14",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Deprecation policy",
+  "component": "Check for files without an owner",
+  "paths": [
+    "build/libs/dependencies.py",
+    "build/libs/deprecation.py",
+    "factory/test_deprecation.py"
+  ],
+  "evidence": "factory/deprecation.md",
+  "symptom": "The check for owners said nothing when a change emptied the area map, deleted it or moved it to a place that the checker doesn't know. It also accepted a new file directly in llm-dlc/tools if the same change gave the whole folder one area.",
+  "expected": "Without a readable map with entries the check stops. A file directly in llm-dlc/tools needs its own name in the map.",
+  "invariant": "A missing list of owners means that nobody has one, never that nobody needs one.",
+  "cause": "A tree without a map was treated like the small made-up trees of older tests, which have none. For the flat folder the check took the area of the folder when the name was missing.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests took one entry away and always left others. Every made-up map came from the real one, which gives the flat folder no area of its own.",
+  "lesson": "Ask a check what it says when the list that it reads is empty, missing or somewhere else.",
+  "gap": "A change to the places where the checker looks is noticed by the next landing, not by its own.",
+  "next": "Try the planted cases on the final revision.",
+  "settledBy": "The guard, and the watcher's planted cases.",
+  "guards": [
+    {
+      "selector": "factory/test_deprecation.py::Decisions.test_the_last_owner_counts_like_any_other_and_a_lost_map_is_no_answer",
+      "strategy": "deterministic test",
+      "claim": "A lost, empty, renamed or unreadable map stops the check, and an entry for the whole flat folder names no owner.",
+      "control": "One entry fewer is refused for its folder. A map that moves between the two known places passes, and so does a named module.",
+      "reason": "It gives the real check the maps that the earlier version accepted.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/deprecation.md"
+      }
+    }
+  ]
+}
