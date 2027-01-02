@@ -629,6 +629,12 @@ It also names [who still takes a moved file by its old path](services/rehearse_c
 beside itself, and a command in a guide's shell block or a shell script that copies, compares or shows the file. Starting a Python file by its old
 name is fine. Before the move this is work to do by hand. On the moving commit it has to be empty.
 
+It names [who loads a moved module by its file](services/rehearse_loaders.py), with `spec_from_file_location`, `SourceFileLoader`,
+`run_path` or `exec` of its text. The old name leads an import and a start to the real module, but such a caller keeps the small file with
+the old name. Afterwards it has to take the module from `sys.modules`, look up the new place with `forward`, or name the new place.
+The question works out a path from its parts within one file. It doesn't see a path that comes from the environment or from another file,
+and lists those places. Tests, records and finished experiments are left out.
+
 It compares the text in quotes of every moved module too. A module can write such a text somewhere or run it in another program,
 as the [bundle list](dispatch_bundle.py) of the dispatcher does. Only the names of moved files may change in it. A trial move stops at
 anything else. On the moving commit the rehearsal names the file and the line, because a person can have changed it on purpose.

@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T02:22:51.815Z",
-  "duration_seconds": 36513,
+  "ended": "2027-01-02T02:30:44.230Z",
+  "duration_seconds": 36986,
   "stats": {
     "turns": 30,
-    "api_calls": 741,
-    "tool_calls": 907,
+    "api_calls": 753,
+    "tool_calls": 920,
     "tool_errors": 18,
     "compactions": 5,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1688,
-      "output_tokens": 997180,
-      "cache_read_input_tokens": 251010305,
-      "cache_creation_input_tokens": 3138588
+      "input_tokens": 1714,
+      "output_tokens": 1018060,
+      "cache_read_input_tokens": 256616491,
+      "cache_creation_input_tokens": 3178310
     }
   },
   "tools": {
-    "Bash": 842,
-    "SendMessage": 48,
+    "Bash": 854,
+    "SendMessage": 49,
     "ToolSearch": 7,
     "TaskStop": 6,
     "Write": 2,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2027-01-02T00:45:33.423Z",
-      "ended": "2027-01-02T02:22:51.815Z",
+      "ended": "2027-01-02T02:30:44.230Z",
       "turns": 4,
-      "api_calls": 125,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 296,
-        "output_tokens": 129155,
-        "cache_read_input_tokens": 35172006,
-        "cache_creation_input_tokens": 421315
+        "input_tokens": 322,
+        "output_tokens": 150035,
+        "cache_read_input_tokens": 40778192,
+        "cache_creation_input_tokens": 461037
       },
-      "peak_context_tokens": 444523
+      "peak_context_tokens": 484243
     }
   ],
   "log": {
-    "sha256": "dcffdbbfec76227687f16c3f74cedce2af00e9896eb0c2011ebda8b7a9e54e87",
-    "bytes": 8217654,
-    "lines": 7575,
+    "sha256": "d9dbe312154f6711b683874389e2975a5d2019910330ecabf77235bd7c5f4e50",
+    "bytes": 8342206,
+    "lines": 7681,
     "gzip_bytes": null,
-    "cutId": "391bc4b60a29c7b130e01cad05a9e5af39e44bce2ed69318b4643a395962ab42",
+    "cutId": "d0fb5afa4c0fefe68d6ad879d9feb5f75d9aaf96c7d916572ef541195366f015",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -537,6 +537,14 @@
       "summary": "Leave text in quotes alone when a file moves",
       "body": "When a file moves further down, the move tool raises the count by which it finds the checkout's root. It did this by a word search. So in the dispatcher's bundle list it also raised the count inside the text that the builder writes into the bundle, and that program would have looked for its root at the wrong place (esc-af09d320401b47dcbb224ea145ff424f). The count in quotes stays now.\n\nThe rehearsal had said ok. It now compares the text in quotes of every moved module before and after. Only names of moved files may change in it. A trial move stops at anything else. On a finished commit it names the file and the line for the reviewer, because a person can have changed a text on purpose.\n\nNothing that has landed is affected. Among the 375 files of fourteen real moves the question names four, and each was a change by hand on purpose.\n\nVerified with two tests that failed before, and with the real case: with the earlier count the rehearsal of the bundle list now stops.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dcffdbbfec76227687f16c3f74cedce2af00e9896eb0c2011ebda8b7a9e54e87"
+    },
+    {
+      "change_id": "ouruqtmpxlymmsqyrsyuvmkrolykootw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask who loads a moved module by its file",
+      "body": "ma-r found that the move of the archive tools would have cut off the job runner. verification/capture.py loads artifacts.py by its file and keeps what it made. After the move it would have got the small file that only keeps the old name, and no original would have been kept any more. The rehearsal had said ok (esc-adf36d197d1140e4ad173007ae109dcc). That move hadn't landed.\n\nThe rehearsal now asks all production code for spec_from_file_location, SourceFileLoader, run_path and exec of a file's text. It works out a path from its parts, its names and the parameters that the same file gives. A caller that takes the real module from sys.modules afterwards, or looks up the new place first, isn't named. It lists the places whose path it can't see, such as one from the environment. Tests, records and finished experiments are left out.\n\nVerified with a new test that has the lines of capture.py. On the real move it names capture.py and nothing else. On the line, with 552 moved modules, nobody has the fault, and it tells the three places that do it right from the rest.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d9dbe312154f6711b683874389e2975a5d2019910330ecabf77235bd7c5f4e50"
     }
   ],
   "logs": {
@@ -960,6 +968,15 @@
       "lines": 7575,
       "gzip_bytes": null,
       "cutId": "391bc4b60a29c7b130e01cad05a9e5af39e44bce2ed69318b4643a395962ab42",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "d9dbe312154f6711b683874389e2975a5d2019910330ecabf77235bd7c5f4e50": {
+      "url": null,
+      "bytes": 8342206,
+      "lines": 7681,
+      "gzip_bytes": null,
+      "cutId": "d0fb5afa4c0fefe68d6ad879d9feb5f75d9aaf96c7d916572ef541195366f015",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

@@ -52,7 +52,7 @@ from factory import copies, dispatch_bundle
 from factory.base import area_map, layout
 from factory.base.places import scratch
 from factory.base.refs import LINE
-from factory.services import rehearse_checks, rehearse_commands, rehearse_consumers, rehearse_readers, rehearse_rules
+from factory.services import rehearse_checks, rehearse_commands, rehearse_consumers, rehearse_loaders, rehearse_readers, rehearse_rules
 
 # What the tools read of a checkout when they are imported or list their own code. No evidence, no examples, no records.
 # A path that a revision lacks is left out.
@@ -493,12 +493,14 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             todo += [f"{path} (it names a moved test)" for path in borrowers if path not in places]
             checks.update(rehearse_readers.checks(ask, before, after, places, names, [places.get(path, path) for path in borrowers if path.startswith("factory/")]))
             left, texts = rehearse_consumers.left(after, ROOT, rev, places), rehearse_consumers.rewritten(before, after, places)
+            misled, _, unseen = rehearse_loaders.asked(rehearse_loaders.production(after), {old: new for old, new in places.items() if old.endswith(".py")})
             if candidate:    # a person can have changed a text on purpose. The reviewer should see which
                 checks["nobody takes a moved file by its old path"] = left or True
+                checks["nobody loads a moved module by its old file"] = misled or True
                 todo += texts
             else:
                 checks["no text in quotes changes apart from moved paths"] = texts or True
-                todo += left
+                todo += left + misled + ([f"look by hand at what these load by file, their text doesn't show it: {' · '.join(unseen)}"] if unseen else [])
             said["ok"] = all(v is True for v in checks.values())
         if folder in layout.SPLIT or factory:
             earlier, small = Path(tmp) / "small-before", Path(tmp) / "small"
