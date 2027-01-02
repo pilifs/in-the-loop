@@ -76,6 +76,79 @@ comparison copies. A separate pass measures traced Python allocations, excluding
 memory. Linux reports peak resident memory for the whole process, cumulative across passes.
 These figures do not estimate live workloads or hook delay.
 
+## Keep a response with its thread
+
+Pass the [thread reader](sessions.md#check-one-family-of-supplied-threads) results and matching
+bytes to `family` before `refresh`. Use one root and the current children, each with a distinct
+physical stream. For example, the [invented family](session_index_growth.py) below adds a
+helper outside the original root stream.
+
+```python
+from contextlib import closing
+import sqlite3
+from itl_session_index import family, refresh
+from session_index_growth import history, root_of, helper
+
+data = history(4)
+root = root_of(data)
+child = helper(root)
+rows = family((root, data), child)
+with closing(sqlite3.connect(":memory:")) as db:
+    view = refresh(db, rows)
+parent = view["sources"][root.stream]["accounting"]
+assert parent["responses"][-1]["usage"]["tokens"]["output"] == 1
+assert parent["totals"][-1]["tokens"]["output"] == 2
+```
+
+Each member has its own `pin`. The parent retains its pin when a helper arrives.
+The index checks each selected family again before writing. Only one current cut per
+thread is allowed across all supplied families, even when the streams differ. A child separated from its
+pinned parent, mismatched bytes or a conflicting cut raises `ReadGap`. Resolve the input
+and obtain a fresh view. Never carry the previous answer forward as current.
+
+- `lineage` records the thread, kind, cut, parent and parent cut, copied row count and
+  reconciliation gaps. Original rows include the copied prefix. Only new operations and
+  responses belong to the fork. Inspect `snapshot` for observations at their original rows.
+- `accounting` preserves the [response projection](responses.md) for that thread. Message, call and
+  effect handles are session-scoped. Pair them with `lineage.thread` because a Claude helper
+  can share the root session and message IDs.
+  Keep individual `responses` separate from `totals`. A missing count stays missing, an explicit
+  zero remains zero and an interruption is independent of usage. A late conflicting marker
+  can withdraw previously visible facts. Inspect both sets of gaps.
+- An ordinary root reading or Antigravity image supplied directly to `refresh` has no response
+  projection. Missing accounting cannot establish zero usage.
+
+The [thread tests](test_index_threads.py) compare an append, truncation, same-length rewrite,
+late conflicting marker and a late helper with fresh builds. A fork copies five parent rows
+and records its first new usage on row seven. A forced statement failure rolls back a late
+helper and the simultaneous withdrawal of a commit link.
+
+## Measure growth
+
+Run `python3 core/engine/python/session_index_growth.py` in a private scratch environment.
+Two passes with response reader `82a682fc87bb` start from empty SQLite files. Each root has one metadata row followed by one
+effect and one usage sample per response. The same one-response helper arrives late.
+Every update with the helper matched both an immediate repeat and a new on-disk rebuild.
+Adding the helper wrote one row at all three sizes.
+
+| Root responses | Root bytes | Index bytes | Python peak bytes | Family ms | Late helper ms | Repeat ms | Rebuild ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 385 | 32,768 | 29,392 | 0.17 | 18.11 | 0.52 | 19.26 |
+| 32 | 10,747 | 53,248 | 169,708 | 1.32 | 24.36 | 0.59 | 21.70 |
+| 512 | 173,988 | 385,024 | 2,482,798 | 18.46 | 17.33 | 3.53 | 19.78 |
+| 1 | 385 | 32,768 | 28,891 | 0.19 | 13.81 | 0.37 | 20.71 |
+| 32 | 10,747 | 53,248 | 168,654 | 1.96 | 18.93 | 0.71 | 25.05 |
+| 512 | 173,988 | 385,024 | 2,481,237 | 22.67 | 20.33 | 7.85 | 13.91 |
+
+Family time covers root reconciliation, response extraction and encoding after reading the
+thread. Other times cover one `refresh` through commit and return, excluding opening the
+connection and preparing members. Size is the committed incremental database after the
+helper arrived. The separate allocation pass measures root decoding, family projection
+and an in-memory refresh with the helper. It excludes SQLite's native memory and input
+construction. The whole Linux process peaked at 38,048 KiB RSS across the six runs.
+These single observations show growth in allocation and output size. Write times vary
+with host load. They establish no speed advantage.
+
 ## Remaining inputs
 
 Keep [S6](../../../session-restructure.md#work-log) open. Before a broader comparison, supply
@@ -84,8 +157,6 @@ the following evidence from the other rows.
 | Row | Needed for the next check |
 | --- | --- |
 | S1.3 | An authorized enumeration by repository, worktree and stream with policy, generation, exclusions and explicit discovery gaps. Distinguish withdrawal from failed discovery. |
-| S2 | Original positions and scoped identities for excluded copies, late helpers and unresolved ownership. The trial supplies the helper independently and infers no family relationship. |
-| S4 | Response and effect identities, usage origin and missing counts distinct from zero. |
 | S5 | Attempt identities and explicit links with unmatched or ambiguous evidence. Later compare delivery orders, read volume, losses and delay with the existing path. |
 
 The trial supplies a single latest projection per stream and commit object. Multiple operations
