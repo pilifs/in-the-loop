@@ -38,7 +38,7 @@ ROOT = TOOLS.parents[1]
 QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "early_setup", "early_dispatch", "project_register",
                    "queue_order", "dead_letter", "session_record"}
 ENTRY_NAMES = {"entry", "e", "child", "parent", "target", "made", "old", "mine"}
-QUEUE_SCHEMA = json.loads((ROOT / "factory/briefs/queue.schema.json").read_bytes())
+QUEUE_SCHEMA = json.loads((ROOT / "build/orchestration/queue/queue.schema.json").read_bytes())
 ENTRY_FIELDS = set(QUEUE_SCHEMA["$defs"]["entry"]["properties"]) | {"nextStep"}
 QUEUE_FIELDS = set(QUEUE_SCHEMA["properties"])
 

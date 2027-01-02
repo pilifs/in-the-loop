@@ -82,7 +82,7 @@ still counts as other. Splits that are on record already stay as they are.
 ## A damaged recovery plan loses no queue decision (23)
 
 A change to the queue first writes a plan with its log rows and the file name of each, then the queue, then the rows. After an interruption
-[`recover_audit`](../../factory/briefs/queue_state.py) carries the plan out and deletes it. It paired rows and names without counting them. It now
+[`recover_audit`](../../build/orchestration/queue/queue_state.py) carries the plan out and deletes it. It paired rows and names without counting them. It now
 checks the whole plan before it writes the first row. If something is wrong, it writes nothing, keeps the plan and says what to do.
 
 | Plan with two decisions, in a made-up queue | Before | After |

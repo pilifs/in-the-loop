@@ -12,10 +12,9 @@ import subprocess
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
 # its path finds the checkout from here. The lines that hand out the module are those of the plain form, as the check of the callers
-# (build/libs/operation_callers.py) reads them. So the start ends by itself.
+# (build/libs/operation_callers.py) reads them. So the start ends by itself. With the first line of a program it has 13 lines, the most that factory/test_borders.py allows.
 STARTS = '''"""Moved to {path}. This file keeps the old name working."""
 import sys
-
 if __name__ == "__main__":
     from pathlib import Path
     import runpy

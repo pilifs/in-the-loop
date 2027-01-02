@@ -2,12 +2,12 @@
 
 On 25 December 2026, `5371bed262c7` still built a list of finished jobs and searched it for
 every outstanding ID. Prepared revision `1b13d571bcfdaf53d52c44381ac6dee75cf67156`
-introduced [one traversal](../../factory/briefs/machine_budget.py). The formatter counts finished
+introduced [one traversal](../../build/orchestration/queue/machine_budget.py). The formatter counts finished
 jobs, subtracts that count from the total and keeps the first names for each group in input order.
 The review follow-up computes the preview size before the loop. The measured final module has
 SHA-256 `590219cee31190d71e7f6338feecfc5652fca78b3dbcc92767b6483d667bf107`.
 
-[The setup check](../../factory/briefs/early_dispatch.py) asks about the jobs of one run and
+[The setup check](../../build/orchestration/queue/early_dispatch.py) asks about the jobs of one run and
 uses the default limit of three per group. The large backlogs below are synthetic stress cases.
 These measurements make no prediction about the duration of an ordinary watcher pass.
 

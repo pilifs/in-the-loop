@@ -68,6 +68,13 @@ class Forward(unittest.TestCase):
             copies.place(self.root / path, self.root / "small" / path)
             self.assertEqual(os.access(self.root / "small" / path, os.X_OK), path == new)
 
+    # guards: esc-c5ee7ccad25d4ddca19a4cb4ac408227
+    def test_every_form_of_an_old_name_is_short_enough_for_the_border_check(self):
+        for first in ("", "#!/usr/bin/env python3\n"):
+            for code in (CODE, "VALUE = []\n"):
+                with self.subTest(first + code):
+                    self.assertLess(readers.forward(OLD, NEW, first + code).count("\n"), 14)    # as factory/test_borders.py asks of every old name
+
     def test_both_forms_hand_out_the_module_in_the_same_lines(self):
         plain = readers.forward(OLD, NEW, "VALUE = []\n")
         handed = "\nfrom build.orchestration.pairs import tool\n\nsys.modules[__name__] = tool\n"

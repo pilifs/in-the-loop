@@ -19,7 +19,7 @@ handoff was established. Their correction dates alone cannot establish an escape
 | C5 | The job-file fixture retains one eligible row beside a non-object and an unavailable revision, each with a distinct reason. When the whole queue cannot be read, the keeper has no count. The wider field-type checks at `17f695e8ab` remain in place. |
 
 The [synthetic keeper replay](../../replays/keeper/made-up-interrupted-collection.json) exercises
-`dark_jobs.due`, the independent calculation. The [keeper](../../factory/briefs/queue_keeping.py)
+`dark_jobs.due`, the independent calculation. The [keeper](../../build/orchestration/queue/queue_keeping.py)
 decides what to do. C3 and C4 check those decisions against explicit expectations and the
 independent calculation. The [strategy](../regressions/strategies/job-recovery.json) separates
 these checks from the filesystem effects. The [stop-reason guard](../regressions/esc-564b3b140dbf4032b4ef85a71d441736.json)

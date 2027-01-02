@@ -9,7 +9,7 @@ Everything here was tried on made-up states. No run, brief or reservation of thi
 The writer reserves a share of the machine for a leg, and a moment later the run's state gets that leg. A look in between still saw the
 end of the leg before and gave the new reservation back. The agent then worked without one.
 
-The rule is now one function, `released` in [early_dispatch.py](../../factory/briefs/early_dispatch.py). It gives nothing back while the
+The rule is now one function, `released` in [early_dispatch.py](../../build/orchestration/queue/early_dispatch.py). It gives nothing back while the
 writer has another launch open than the one that the state shows. The question and the release share one transaction of the
 writer's ledger. The writer reserves in such a transaction too, so no launch can come in between. If the ledger doesn't answer, the
 reservation stays, and the next look asks again.

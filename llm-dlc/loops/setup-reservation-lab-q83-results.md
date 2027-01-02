@@ -6,7 +6,7 @@ Round `lab-q83`, 27 December 2026, on `b179311b833a`. The defect is recorded as
 ## What a failed read did
 
 An early setup holds up to three things: a share of the machine while its agent works, its place among the early setups until it is
-ready, and the permit for its jobs. [early_dispatch.py](../../factory/briefs/early_dispatch.py) looks at the run's state every 30
+ready, and the permit for its jobs. [early_dispatch.py](../../build/orchestration/queue/early_dispatch.py) looks at the run's state every 30
 seconds and decides what the setup keeps. It read the state the way a display does, where a file that can't be read counts as no run. One look
 read the file five to eight times.
 

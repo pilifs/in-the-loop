@@ -1,0 +1,45 @@
+{
+  "id": "esc-c5ee7ccad25d4ddca19a4cb4ac408227",
+  "date": "2027-01-01",
+  "head": "6fc96aa082ac4dbcc8c0556349c5768b6f325dd9",
+  "firstFailure": "6fc96aa082ac4dbcc8c0556349c5768b6f325dd9",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "automated checks",
+  "classification": "escape",
+  "owner": "Restructure",
+  "component": "Move rehearsal",
+  "paths": [
+    "factory/services/rehearse_readers.py"
+  ],
+  "evidence": "restructure.md#moving-agent-execution",
+  "symptom": "Two old names of the moved clients, codex_standin.py and agy_standin.py, have 14 lines. The border check allows at most 13, so the move failed in the watcher's full run.",
+  "expected": "Every old name that the rehearsal leaves behind is short enough for the border check.",
+  "invariant": "No form of the text at an old name has 14 lines or more.",
+  "cause": "The form for a module with a start of its own takes 13 lines, and a file that is started by its path gets one more for its first line.",
+  "miss": "missing check",
+  "whyMissed": "The rehearsal uses the form but does not ask about its length. The border check that does is too slow for a quick run, and it was named as not run.",
+  "lesson": "Ask in a fast test for what a slow check demands of generated text.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "restructure.md#moving-agent-execution",
+    "failure": "The form for a started program had 14 lines.",
+    "fixed": "It has 13, and no other form has more."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_readers.py::Forward.test_every_form_of_an_old_name_is_short_enough_for_the_border_check",
+      "strategy": "deterministic test",
+      "claim": "All four forms of the text at an old name have fewer than 14 lines.",
+      "control": "The plain form and the one without a first line were short enough before.",
+      "reason": "It asks the function that writes every old name.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#moving-agent-execution"
+      }
+    }
+  ]
+}

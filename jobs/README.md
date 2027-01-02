@@ -378,7 +378,7 @@ On the [direct commit path](../factory/older/sync_commands/commit.py), `sync.py 
 [`nudge_queue`](../factory/older/sync.py), which compares the committed change to its first parent.
 If job files or priorities changed, it passes that same Git commit to `pipeline.py nudge --rev COMMIT`.
 With a writer configured, the command returns through [`writer_commit.commit`](../factory/landing/writer_commit.py)
-before that step. For new waiting work, the keeper's [`ensure_runner`](../factory/briefs/queue_keeping.py)
+before that step. For new waiting work, the keeper's [`ensure_runner`](../build/orchestration/queue/queue_keeping.py)
 can nudge an active runner or start one separately. A nudge alone starts nothing.
 
 The keeper's [`nudge`](../llm-dlc/tools/run_common.py) passes no revision or job IDs. In [`pipeline.py`](pipeline.py),
@@ -526,7 +526,7 @@ resolution; another toolchain or profile is another key.
 **What happens.** The job that asks is `waiting`, alone: every other job goes on. The view lists the request
 under `readiness`, `unanswered` while no receipt is ready or withheld and no job is on its way. The watcher
 admits a **resolution job** for it by committing what `python3 jobs/pipeline.py resolve` writes
-([`queue_keeping.py`](../factory/briefs/queue_keeping.py) does it at each look), and that job runs through the same
+([`queue_keeping.py`](../build/orchestration/queue/queue_keeping.py) does it at each look), and that job runs through the same
 scheduler as any other. The [source policy](#readiness-sources) applies to the resolver.
 Only a resolution job's steps are told those sources.
 
@@ -1748,7 +1748,7 @@ an id is stable, so a job made again from a request written earlier keeps the id
 time an id begins with is when the request was first written, not when the job was submitted. `status` adds
 `(submitted DATE TIME, under an id of DATE)` to the line of such a job, and `report` says when each job was
 submitted. `status` is that view as lines, the keepers
-([`queue_keeping.py`](../factory/briefs/queue_keeping.py), [`run_common.py`](../llm-dlc/tools/run_common.py)) read it
+([`queue_keeping.py`](../build/orchestration/queue/queue_keeping.py), [`run_common.py`](../llm-dlc/tools/run_common.py)) read it
 as data, and nothing else decides what state a job is in.
 
 | State | What it means | What changes it |

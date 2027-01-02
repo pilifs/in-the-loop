@@ -1,0 +1,46 @@
+{
+  "id": "esc-01930e2876ba4296bc862a62a404db15",
+  "date": "2027-01-01",
+  "head": "599071cd53bcdcc92e245e00a77855974b7357a7",
+  "firstFailure": "599071cd53bcdcc92e245e00a77855974b7357a7",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Restructure",
+  "component": "Move rehearsal",
+  "paths": [
+    "factory/services/rehearse_move.py",
+    "factory/services/rehearse_workloads.py"
+  ],
+  "evidence": "restructure.md#moving-agent-execution",
+  "symptom": "The rehearsal of the move of the run files stopped with NOT READY, because the cycle rule in its copy did not find core.orchestration.",
+  "expected": "The copy holds the code that its files import.",
+  "invariant": "A file that a rehearsal copies finds every module of build, core and planning that it imports in the same copy.",
+  "cause": "The cycle rule moved to core/orchestration. The list of files for small test copies learned that, and the two lists of the rehearsals did not.",
+  "miss": "missing check",
+  "whyMissed": "The check of the copied lists followed the old names that forward, and the cycle rule is a wrapper that imports.",
+  "lesson": "When code starts to use a new folder, ask every list of copied files about its imports too.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "differential": {
+    "kind": "historical",
+    "evidence": "restructure.md#moving-agent-execution",
+    "failure": "Both lists lacked core/orchestration/cycle_decision.py, and the rehearsal of the run files stopped.",
+    "fixed": "Both lists hold every imported module, and the rehearsal passes."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_service_places.py::Lists.test_a_copy_holds_what_its_files_import",
+      "strategy": "deterministic test",
+      "claim": "Every module of build, core and planning that a file in the two copied lists imports is in the same list.",
+      "control": "A made-up list without the folder of the cycle rule names exactly the missing file.",
+      "reason": "It reads the imports of the real files, so a new folder is noticed without a list of its own.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#moving-agent-execution"
+      }
+    }
+  ]
+}

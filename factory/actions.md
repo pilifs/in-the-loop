@@ -23,8 +23,8 @@ An action changes something: a file, a store, a process or something outside thi
 | Notice new evidence for a review | `llm-dlc/tools/writer_projections.py` `schedule` | ledger | copied |
 | Publish a rendered page or a review | `llm-dlc/tools/writer_projections.py` `render` | ledger | copied |
 | Say what a landed job result asks of people | `factory/rules/landings.py` `receipt_fact` | ledger | copied |
-| Raise a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
-| Clear a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
+| Raise a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
+| Clear a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
 | Create the local operational store | `factory/operational/database.py` `init` | private database | missing |
 | Advance recorded actions, jobs and receipts | `factory/operational/project.py` `catch_up` | private database | missing |
 | Observe local job states and retained attempts | `factory/operational/local.py` `Session` | private database | missing |
@@ -41,8 +41,8 @@ An action changes something: a file, a store, a process or something outside thi
 | Refuse or permit a private pairs observation | `factory/operational/pairs_policy.py` `configure` | local operator setting | missing |
 | Start or stop the private pairs listener | `factory/services/pairs_provider.py` `serve` | local Unix socket | missing |
 | Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |
-| Note an intervention in a run | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
-| Count the interventions of a period | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
+| Note an intervention in a run | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
+| Count the interventions of a period | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |
 | Close old work by a plan | `factory/services/writer_backlog.py` `reconcile` | ledger | in part |
 | Upload a landing's logs to the private archive | `factory/landing/writer_effects.py` `transfer` | archive journal | in part |
@@ -81,11 +81,11 @@ An action changes something: a file, a store, a process or something outside thi
 | Ask for a collection now | `build/jobs/pipeline.py` `request_collection` | nowhere | missing |
 | Stop admission (drain) | `build/jobs/pipeline.py` `cmd_drain` | nowhere | missing |
 | Admit jobs again | `build/jobs/pipeline.py` `cmd_admit` | nowhere | missing |
-| Give or withdraw early-setup permits | `factory/briefs/brief_queue.py` `write_permits` | nowhere | missing |
+| Give or withdraw early-setup permits | `build/orchestration/queue/brief_queue.py` `write_permits` | nowhere | missing |
 | Allow a source | `build/jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
 | Approve a stand-in for a source | `build/jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
 | Commit pending or earlier source decisions | `build/jobs/source_grants.py` `record` | verification/source-grants | missing |
-| Start a runner | `factory/briefs/queue_keeping.py` `ensure_runner` | nowhere | missing |
+| Start a runner | `build/orchestration/queue/queue_keeping.py` `ensure_runner` | nowhere | missing |
 | Hand the runner over to landed code, or refuse | `build/jobs/pipeline.py` `handed_over` | handover log | missing |
 | End a runner | `build/jobs/pipeline.py` `cmd_run` | nowhere | missing |
 | Remove a dead runner's claim | `build/jobs/pipeline.py` `_release_dead_owners` | nowhere | missing |
@@ -116,10 +116,10 @@ An action changes something: a file, a store, a process or something outside thi
 | Delete a kept work folder (prune) | `build/jobs/pipeline.py` `prune_workdirs` | attempt file | missing |
 | Save the outputs of old failed runs | `build/jobs/pipeline.py` `recover_kept_outputs` | archive journal | missing |
 | Give the queue's upkeep to the service | `factory/landing/writer_maintenance.py` `configure` | ledger | missing |
-| Start and settle an operation of the keeper | `factory/briefs/keeper_receipts.py` `begin` | keeper's state | copied |
-| Raise or clear a keeper problem | `factory/briefs/keeper_receipts.py` `observe` | ledger | copied |
-| Deliver results to a session | `factory/briefs/queue_keeping.py` `_mail` | nowhere | missing |
-| Drop the note "collected, not committed" | `factory/briefs/queue_keeping.py` `_retire_marker` | nowhere | missing |
+| Start and settle an operation of the keeper | `build/orchestration/queue/keeper_receipts.py` `begin` | keeper's state | copied |
+| Raise or clear a keeper problem | `build/orchestration/queue/keeper_receipts.py` `observe` | ledger | copied |
+| Deliver results to a session | `build/orchestration/queue/queue_keeping.py` `_mail` | nowhere | missing |
+| Drop the note "collected, not committed" | `build/orchestration/queue/queue_keeping.py` `_retire_marker` | nowhere | missing |
 | Write or change a setup request | `projects/java-proof-workflow/workloads/setup.py` `edit_request` | setup files | missing |
 | Ask for one more task | `projects/java-proof-workflow/workloads/setup.py` `_add` | setup files | missing |
 | Map a planned task to the project's | `projects/java-proof-workflow/workloads/setup.py` `_map` | setup files | missing |
@@ -138,50 +138,50 @@ An action changes something: a file, a store, a process or something outside thi
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
-| Add a brief | `factory/briefs/brief_queue.py` `queued` | queue log | copied |
+| Add a brief | `build/orchestration/queue/brief_queue.py` `queued` | queue log | copied |
 | Admit after preview | `planning/intake/intake_delivery.py` `_apply` | intake receipt | in part |
 | Admit automatically | `planning/intake/intake_delivery.py` `_apply` | intake receipt | in part |
 | Amend a brief | `planning/intake/intake_delivery.py` `_apply` | intake receipt | in part |
 | Change the review of a stopped domain | `planning/intake/intake_delivery.py` `_apply` | queue log | missing |
 | Restart an untouched domain | `planning/intake/brief_intake.py` `restart_domain` | queue log | copied |
 | Finish an interrupted admission | `planning/intake/intake_delivery.py` `finish` | intake receipt | in part |
-| Change an entry's settings | `factory/briefs/brief_queue.py` `cli_set` | queue log | missing |
-| Point an entry at another run | `factory/briefs/brief_queue.py` `cli_set` | queue log | copied |
-| Change the queue's defaults | `factory/briefs/brief_queue.py` `cli_defaults` | queue log | missing |
-| Move an entry | `factory/briefs/brief_queue.py` `cli_move` | queue log | missing |
-| Remove an entry | `factory/briefs/brief_queue.py` `cli_remove` | queue log | copied |
-| Hold the queue | `factory/briefs/brief_queue.py` `cli_hold` | queue log | copied |
-| Resume the queue | `factory/briefs/brief_queue.py` `cli_resume` | queue log | copied |
-| Hold the queue automatically | `factory/briefs/brief_queue.py` `next_steps` | queue log | copied |
-| Set an entry aside | `factory/briefs/brief_queue.py` `cmd_hold_entry` | queue log | copied |
-| Return an entry | `factory/briefs/brief_queue.py` `cmd_release` | queue log | copied |
-| Archive an entry | `factory/briefs/brief_queue.py` `cli_archive` | queue log | missing |
-| Change the machine's limits | `factory/briefs/brief_queue.py` `cli_machine` | queue log | missing |
-| Limit or pause early setups | `factory/briefs/early_dispatch.py` `configure` | queue log | missing |
-| Allow, retry or skip an early setup | `factory/briefs/early_dispatch.py` `configure` | queue log | copied |
-| Decide about withheld evidence | `factory/briefs/preparation_withheld.py` `command` | queue log | copied |
-| Upgrade or roll back a setup | `factory/briefs/preparation_upgrade.py` `command` | setup receipt | missing |
-| Start an early setup | `factory/briefs/early_dispatch.py` `poll` | queue log | copied |
-| Accept an early setup | `factory/briefs/early_dispatch.py` `accept` | queue log | copied |
+| Change an entry's settings | `build/orchestration/queue/brief_queue.py` `cli_set` | queue log | missing |
+| Point an entry at another run | `build/orchestration/queue/brief_queue.py` `cli_set` | queue log | copied |
+| Change the queue's defaults | `build/orchestration/queue/brief_queue.py` `cli_defaults` | queue log | missing |
+| Move an entry | `build/orchestration/queue/brief_queue.py` `cli_move` | queue log | missing |
+| Remove an entry | `build/orchestration/queue/brief_queue.py` `cli_remove` | queue log | copied |
+| Hold the queue | `build/orchestration/queue/brief_queue.py` `cli_hold` | queue log | copied |
+| Resume the queue | `build/orchestration/queue/brief_queue.py` `cli_resume` | queue log | copied |
+| Hold the queue automatically | `build/orchestration/queue/brief_queue.py` `next_steps` | queue log | copied |
+| Set an entry aside | `build/orchestration/queue/brief_queue.py` `cmd_hold_entry` | queue log | copied |
+| Return an entry | `build/orchestration/queue/brief_queue.py` `cmd_release` | queue log | copied |
+| Archive an entry | `build/orchestration/queue/brief_queue.py` `cli_archive` | queue log | missing |
+| Change the machine's limits | `build/orchestration/queue/brief_queue.py` `cli_machine` | queue log | missing |
+| Limit or pause early setups | `build/orchestration/queue/early_dispatch.py` `configure` | queue log | missing |
+| Allow, retry or skip an early setup | `build/orchestration/queue/early_dispatch.py` `configure` | queue log | copied |
+| Decide about withheld evidence | `build/orchestration/queue/preparation_withheld.py` `command` | queue log | copied |
+| Upgrade or roll back a setup | `build/orchestration/queue/preparation_upgrade.py` `command` | setup receipt | missing |
+| Start an early setup | `build/orchestration/queue/early_dispatch.py` `poll` | queue log | copied |
+| Accept an early setup | `build/orchestration/queue/early_dispatch.py` `accept` | queue log | copied |
 | Declare a run finished | `factory/briefs/writer_runs.py` `_finish` | ledger | copied |
-| Start a setup | `factory/briefs/brief_queue.py` `launch_setup` | queue log | copied |
-| Start a domain | `factory/briefs/brief_queue.py` `step` | queue log | copied |
-| Start a review | `factory/briefs/brief_queue.py` `_start_review_step` | queue log | copied |
-| Start a final pass | `factory/briefs/brief_queue.py` `_start_final_step` | queue log | copied |
-| Skip or warn about a review | `factory/briefs/brief_queue.py` `_start_review_step` | queue log | copied |
-| Waive a review | `factory/briefs/brief_queue.py` `cli_waive_review` | queue log | copied |
+| Start a setup | `build/orchestration/queue/brief_queue.py` `launch_setup` | queue log | copied |
+| Start a domain | `build/orchestration/queue/brief_queue.py` `step` | queue log | copied |
+| Start a review | `build/orchestration/queue/brief_queue.py` `_start_review_step` | queue log | copied |
+| Start a final pass | `build/orchestration/queue/brief_queue.py` `_start_final_step` | queue log | copied |
+| Skip or warn about a review | `build/orchestration/queue/brief_queue.py` `_start_review_step` | queue log | copied |
+| Waive a review | `build/orchestration/queue/brief_queue.py` `cli_waive_review` | queue log | copied |
 | Save an agent's work, reset its workspace | `factory/briefs/final_review.py` `preserve_partial` | run folder | missing |
-| Land a phase | `factory/briefs/brief_queue.py` `land_phase` | queue log | copied |
-| Put review notes into the brief | `factory/briefs/brief_queue.py` `step` | queue log | missing |
-| Copy review notes to an outside file | `factory/briefs/brief_queue.py` `_mirror_review_notes` | queue log | copied |
-| Push a checkpoint after a brief | `factory/briefs/brief_queue.py` `checkpoint` | queue log | copied |
-| Clean up after a brief | `factory/briefs/brief_queue.py` `cleanup` | queue log | copied |
-| Mark a brief done | `factory/briefs/brief_queue.py` `next_steps` | queue log | copied |
-| Restart the queue with new code | `factory/briefs/brief_queue.py` `hand_over` | queue log | missing |
+| Land a phase | `build/orchestration/queue/brief_queue.py` `land_phase` | queue log | copied |
+| Put review notes into the brief | `build/orchestration/queue/brief_queue.py` `step` | queue log | missing |
+| Copy review notes to an outside file | `build/orchestration/queue/brief_queue.py` `_mirror_review_notes` | queue log | copied |
+| Push a checkpoint after a brief | `build/orchestration/queue/brief_queue.py` `checkpoint` | queue log | copied |
+| Clean up after a brief | `build/orchestration/queue/brief_queue.py` `cleanup` | queue log | copied |
+| Mark a brief done | `build/orchestration/queue/brief_queue.py` `next_steps` | queue log | copied |
+| Restart the queue with new code | `build/orchestration/queue/brief_queue.py` `hand_over` | queue log | missing |
 | Write the files of a proof project | `llm-dlc/tools/project_plan.py` `observe_plan` | project files | in part |
 | Change a brief file directly | `factory/briefs/brief_records.py` `main` | brief file | missing |
 | Replace an approved brief | `factory/briefs/writer_runs.py` `replace_brief` | ledger | copied |
-| Give the service the queue | `factory/briefs/writer_polls.py` `configure` | ledger | copied |
+| Give the service the queue | `build/orchestration/queue/writer_polls.py` `configure` | ledger | copied |
 | Acknowledge a notice | `factory/briefs/conductor.py` `cmd_commands` | nowhere | missing |
 
 ## 5 Runs
@@ -190,7 +190,7 @@ An action changes something: a file, a store, a process or something outside thi
 |---|---|---|---|
 | Start or continue a leg | `factory/briefs/single_run.py` `cmd_loop` | ledger | itself |
 | Make or move a workspace | `factory/briefs/single_run.py` `workspace_folder` | nowhere | missing |
-| Reserve a session on the machine | `factory/briefs/machine_budget.py` `reserve` | nowhere | missing |
+| Reserve a session on the machine | `build/orchestration/queue/machine_budget.py` `reserve` | nowhere | missing |
 | Answer whether a run goes on | `factory/briefs/single_run.py` `cmd_answer` | decision files | in part |
 | Decide after a cycle, including silence | `core/orchestration/cycle_decision.py` `decide` | decision files and decided event | itself |
 | Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
@@ -202,8 +202,8 @@ An action changes something: a file, a store, a process or something outside thi
 | Stop a run now | `factory/briefs/single_run.py` `cmd_stop` | ledger | copied |
 | Settle a run whose controller vanished | `factory/briefs/writer_runs.py` `reconcile_domain` | ledger | copied |
 | End a stuck wait | `factory/briefs/single_run.py` `cmd_unhang` | run folder | missing |
-| Keep the jobs: collect, admit setup jobs, start the runner | `factory/briefs/queue_keeping.py` `keep` | keeper's state | in part |
-| Start an upload | `factory/briefs/queue_keeping.py` `transfer_cases` | archive journal | missing |
+| Keep the jobs: collect, admit setup jobs, start the runner | `build/orchestration/queue/queue_keeping.py` `keep` | keeper's state | in part |
+| Start an upload | `build/orchestration/queue/queue_keeping.py` `transfer_cases` | archive journal | missing |
 | Land a run by hand | `factory/briefs/single_run.py` `cmd_land` | ledger | copied |
 | Write setup notes | `factory/briefs/single_run.py` `cmd_notes` | run folder | missing |
 | Tell a person to sign in | `factory/briefs/single_run.py` `tell_person` | nowhere | missing |

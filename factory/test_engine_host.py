@@ -46,7 +46,7 @@ class Lists(Tree):
             with self.subTest(name):
                 engine = {path for path in listed if path.startswith("engine/")}
                 self.assertTrue(engine)
-                self.assertEqual({path for path in listed if path.startswith("core/")}, {layout.planned(path) for path in engine})
+                self.assertEqual({path for path in listed if path.startswith("core/engine/")}, {layout.planned(path) for path in engine})
 
     def test_only_the_new_place_may_be_empty_and_only_while_no_old_name_leads_there(self):
         def read():

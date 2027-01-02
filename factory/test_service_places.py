@@ -1,4 +1,5 @@
 """The Pairs services, their bundle and the offline worker find code at its old and its planned place (base/layout.py)."""
+import ast
 from pathlib import Path
 import os
 import re
@@ -91,6 +92,27 @@ class Lists(unittest.TestCase):
             moved = {file: found[1].decode() for file in files if (found := pairs_unit.MOVED.match(file.read_bytes()[:400]))}
             self.assertTrue(moved)
             self.assertEqual(sorted(str(file) for file, place in moved.items() if not under(place, copied)), [])
+
+
+    # guards: esc-01930e2876ba4296bc862a62a404db15
+    def test_a_copy_holds_what_its_files_import(self):
+        line = re.compile(r"^[ \t]*(?:from|import) (?:build|core|planning)[. ]", re.M)
+        wanted = {}
+        for file in {file for path in {*rehearse_move.COPIED, *rehearse_workloads.COPIED} for file in (ROOT / path).rglob("*.py")}:
+            if not file.name.startswith("test_") and line.search(text := file.read_text()):
+                nodes = list(ast.walk(ast.parse(text)))
+                names = {name.name for node in nodes if isinstance(node, ast.Import) for name in node.names}
+                names |= {name for node in nodes if isinstance(node, ast.ImportFrom) and not node.level
+                          for name in (node.module, *(f"{node.module}.{part.name}" for part in node.names))}
+                wanted[file.relative_to(ROOT).as_posix()] = {at for name in names if name.partition(".")[0] in ("build", "core", "planning")
+                                                             if (ROOT / (at := name.replace(".", "/") + ".py")).is_file()}
+
+        def missing(copied):
+            return {at for file, places in wanted.items() if under(file, copied) for at in places if not under(at, copied)}
+
+        for copied in (rehearse_move.COPIED, rehearse_workloads.COPIED):
+            self.assertEqual(missing(copied), set())
+            self.assertEqual(missing([path for path in copied if not path.startswith("core/orchestration")]), {"core/orchestration/cycle_decision.py"})
 
 
 class Follower(Tree):
