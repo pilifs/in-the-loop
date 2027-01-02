@@ -10,16 +10,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import default_run
-import guard_evidence
-import quick_tests
-import run_evidence
-import test_costs
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory import run as cli
-from factory.commands import changes, tests
-from jobs import evidence
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import default_run, guard_evidence, quick_tests, run_evidence, test_costs  # noqa: E402
+from factory import run as cli  # noqa: E402
+from factory.commands import changes, tests  # noqa: E402
+from jobs import evidence  # noqa: E402
 
 
 class QuickDraw(unittest.TestCase):

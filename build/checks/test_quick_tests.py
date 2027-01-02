@@ -11,11 +11,10 @@ import textwrap
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import default_run
-import quick_tests
-import run_evidence
-import test_costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import default_run, quick_tests, run_evidence, test_costs  # noqa: E402
 
 PARENT = """
 class T:

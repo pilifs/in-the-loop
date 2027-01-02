@@ -4,9 +4,11 @@ import sys
 import textwrap
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import code_units
-from code_units import DOCS, IMPORTS, LOAD, SCRIPT
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import code_units  # noqa: E402
+from build.checks.code_units import DOCS, IMPORTS, LOAD, SCRIPT  # noqa: E402
 
 
 def read(text):

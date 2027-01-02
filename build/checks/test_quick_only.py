@@ -1,16 +1,23 @@
 """A quick-only check gates the worker's own plan. All workers and launch boundaries are simulated."""
 import json
 from pathlib import Path
+import sys
 import unittest
 from unittest.mock import patch
 
-import quick_tests as quick
-import run_evidence
-import script_targets
-import test_costs as runner
-from build.checks import test_quick_draw, test_quick_history
-from factory import run as cli
-from factory.commands import changes, tests
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import (  # noqa: E402
+    quick_tests as quick,
+    run_evidence,
+    script_targets,
+    test_costs as runner,
+    test_quick_draw,
+    test_quick_history,
+)
+from factory import run as cli  # noqa: E402
+from factory.commands import changes, tests  # noqa: E402
 
 
 class QuickOnly(unittest.TestCase):

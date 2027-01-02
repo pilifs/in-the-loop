@@ -6,9 +6,11 @@ import sys
 import tempfile
 import unittest
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
-from cost_view_tree import pinned
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks.cost_tier import cost  # noqa: E402
+from build.checks.cost_view_tree import pinned  # noqa: E402
 
 
 class CostViewTree(unittest.TestCase):
@@ -109,12 +111,12 @@ class CostViewTree(unittest.TestCase):
 from pathlib import Path
 import os, sys
 sys.path.insert(0, sys.argv[1])
-from cost_view_tree import pinned
+from build.checks.cost_view_tree import pinned
 with pinned(Path(sys.argv[2]), "past", cache=Path(sys.argv[3])) as (folder, _, _):
     (folder / "lib/src/lib.rs").write_bytes(b"")
     os._exit(37)
 """
-        args = [sys.executable, "-B", "-c", code, Path(__file__).resolve().parents[2] / "lib/tools", self.root, self.cache]
+        args = [sys.executable, "-B", "-c", code, ROOT, self.root, self.cache]
         self.assertEqual(subprocess.run(args, timeout=8).returncode, 37)
         stats = {}
         with self.pin(stats=stats) as (folder, _, _):

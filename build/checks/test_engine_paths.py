@@ -12,19 +12,24 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-import cost_inventory as ci
-import cost_observations as observations
-import cost_view
-import cost_view_tree
-from cost_tier import cost
-import claim_strategy
-import escapes
-import guard_evidence
-import run_evidence
-import rust_test_run as runner
-import test_costs as costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs as costs  # noqa: E402
+from build.checks import (  # noqa: E402
+    claim_strategy,
+    cost_inventory as ci,
+    cost_observations as observations,
+    cost_view,
+    cost_view_tree,
+    escapes,
+    guard_evidence,
+    run_evidence,
+    rust_test_run as runner,
+)
+from build.checks.cost_tier import cost  # noqa: E402
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "llm-dlc/tools"))
+sys.path.append(str(ROOT / "llm-dlc/tools"))
 from factory.base import layout  # noqa: E402
 from writer_projections import test_cost_input as selected_input  # noqa: E402
 

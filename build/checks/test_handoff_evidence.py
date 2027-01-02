@@ -6,14 +6,18 @@ import sys
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory import run as cli
-from factory.commands import changes, tests
-import failed_again
-import guard_evidence
-import quick_tests
-import run_evidence
-from build.checks import test_guard_evidence as fixture
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import (  # noqa: E402
+    failed_again,
+    guard_evidence,
+    quick_tests,
+    run_evidence,
+    test_guard_evidence as fixture,
+)
+from factory import run as cli  # noqa: E402
+from factory.commands import changes, tests  # noqa: E402
 
 
 class Handoff(unittest.TestCase):

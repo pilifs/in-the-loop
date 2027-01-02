@@ -11,16 +11,20 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from factory import run as cli
-from factory.commands import tests
-import git_objects
-import guard_evidence
-import failed_again
-import quick_tests
-import run_evidence
-import test_costs
-import unittest_evidence
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import (  # noqa: E402
+    failed_again,
+    guard_evidence,
+    quick_tests,
+    run_evidence,
+    test_costs,
+    unittest_evidence,
+)
+from factory import run as cli  # noqa: E402
+from factory.commands import tests  # noqa: E402
+import git_objects  # noqa: E402
 
 FLOW, SAME = "verification/test_flow.py", "other/test_flow.py"
 READS, BASELINE, ALIKE = FLOW + "::Flow.test_reads", FLOW + "::Flow.test_baseline", SAME + "::Flow.test_baseline"

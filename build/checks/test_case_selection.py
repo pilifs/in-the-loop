@@ -8,12 +8,11 @@ import textwrap
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import case_selection
-import code_units
-import run_evidence
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import case_selection, code_units, run_evidence  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 

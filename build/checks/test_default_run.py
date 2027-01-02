@@ -11,10 +11,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-import default_run as dr  # noqa: E402
-from cost_tier import cost  # noqa: E402
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import default_run as dr  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
 
 
 class Records(unittest.TestCase):
@@ -185,8 +186,8 @@ class Locking(unittest.TestCase):
             env = {**os.environ, "CARGO_TARGET_DIR": tmp}
             with mock.patch.dict(os.environ, {"CARGO_TARGET_DIR": tmp}):
                 held = dr.lock(Path(tmp))
-            code = ("import sys; sys.path.insert(0, %r); import default_run as d, pathlib; d.lock(pathlib.Path(%r))"
-                    % (str(Path(__file__).resolve().parents[2] / "lib/tools"), tmp))
+            code = ("import sys, pathlib; sys.path.insert(0, %r); from build.checks import default_run as d; d.lock(pathlib.Path(%r))"
+                    % (str(ROOT), tmp))
             second = subprocess.Popen([sys.executable, "-c", code], env=env, stdout=subprocess.PIPE, text=True)
             first_line = second.stdout.readline()
             self.assertIn("waiting: another test run holds", first_line)

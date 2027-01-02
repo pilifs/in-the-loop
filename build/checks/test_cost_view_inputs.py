@@ -5,14 +5,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-import cost_inventory
-import cost_observations as observations
-import cost_view
-import test_costs
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import test_costs  # noqa: E402
+from build.checks import cost_inventory, cost_observations as observations, cost_view  # noqa: E402
 
 
 class ViewInputs(unittest.TestCase):

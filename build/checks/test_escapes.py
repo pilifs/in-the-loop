@@ -10,14 +10,14 @@ import unittest
 from unittest import mock
 from uuid import uuid4
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "lib/tools"), str(Path(__file__).resolve().parents[2])]
-import escapes
-import replay
-from factory.commands import changes, tests
-from factory.run import render
-from factory.landing import finding_numbers
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from build.checks import escapes, replay  # noqa: E402
+from build.checks.cost_tier import cost  # noqa: E402
+from factory.commands import changes, tests  # noqa: E402
+from factory.run import render  # noqa: E402
+from factory.landing import finding_numbers  # noqa: E402
 
 
 def capture(root, **facts):
@@ -41,7 +41,7 @@ class Escapes(unittest.TestCase):
         self.assertEqual(tests.escapes(first["id"]).data["records"], [first])
         self.assertEqual(tests.escapes(search="first ENTRY").data["records"], [first])
         self.assertEqual(tests.escapes("jobs/read.py.bak").data["records"], [])
-        with mock.patch("test_costs.changed_paths", return_value=["jobs/read.py"]) as diff:
+        with mock.patch("build.checks.test_costs.changed_paths", return_value=["jobs/read.py"]) as diff:
             shown = tests.escapes(changed=True, from_="base")
             diff.assert_called_once_with(self.root, "base")
         self.assertEqual(shown.data["guardHealth"], "no linked guards")
@@ -126,7 +126,7 @@ class Escapes(unittest.TestCase):
 
     # guards: esc-7cceeef719564c5ea95658e00ab147fd esc-5abb12dee55e42beb32f153f2d68ac4b
     def test_each_guard_and_each_landing_fact_needs_its_own_current_evidence(self):
-        import guard_links
+        from build.checks import guard_links
 
         case = self.root / "test_read.py"
         names = ["Read.test_first", "Read.test_again"]
@@ -220,7 +220,7 @@ class Escapes(unittest.TestCase):
         record = capture(self.root, owner="reader", next="Ask about the first real delivery")
         file = f"{escapes.FOLDER}/{record['id']}.json"
         result = tests.Said(0, '- Escapes none\nITL test evidence {"run":"r1","suites":[]}\ndefault tier: 1 passed', Path("log"))
-        with (mock.patch("test_costs.changed_paths", return_value=[file]) as changed,
+        with (mock.patch("build.checks.test_costs.changed_paths", return_value=[file]) as changed,
               mock.patch.object(changes, "tool", return_value=result)):
             check = changes.check(from_="base")
             changed.assert_called_once()
@@ -266,7 +266,7 @@ class Escapes(unittest.TestCase):
         def answer(path, *args):
             return tests.Said(int(failed), text, Path("log")) if path == changes.RUNNER else tests.Said(0, "", Path("log"))
 
-        with (mock.patch("test_costs.changed_paths", return_value=[file]) as diff, mock.patch.object(changes, "tool", side_effect=answer) as tools):
+        with (mock.patch("build.checks.test_costs.changed_paths", return_value=[file]) as diff, mock.patch.object(changes, "tool", side_effect=answer) as tools):
             check = changes.check()
             diff.assert_called_once()
             self.assertEqual(sum(c.args[0] == changes.RUNNER for c in tools.call_args_list), 1)
@@ -304,9 +304,7 @@ class Escapes(unittest.TestCase):
             self.assertIn(line, render(failed))
 
     def test_replay_refusal_follows_the_exact_case_even_at_equal_totals(self):
-        import default_run
-        import guard_evidence
-        import run_evidence
+        from build.checks import default_run, guard_evidence, run_evidence
 
         folder = self.root / "replays/example"
         folder.mkdir(parents=True)
