@@ -21,8 +21,20 @@
   "miss": "missing check",
   "whyMissed": "The quick rule can't start this test file. The handoff said so, but nobody searched the tests for the moved names as text.",
   "lesson": "Search the tests for the dotted names and the paths of moved modules, above all in files that the author may not run.",
-  "gap": "The rehearsal doesn't name such a test yet.",
-  "next": "Add the question to the rehearsal of a move.",
-  "settledBy": "The rehearsal names the test on the refused version.",
-  "guards": []
+  "gap": "The question has not met a real move after this one yet.",
+  "next": "Rehearse the next move with it, and check the guard in the watcher's next integrated run.",
+  "settledBy": "The next move names such tests before the handoff, and the guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_consumers.py::Left.test_a_test_that_names_a_moved_module_as_text_is_listed",
+      "strategy": "deterministic test",
+      "claim": "A test that has the path or the dotted name of a moved module as text is listed with its lines.",
+      "control": "An import, a comment, the new name, a longer name and a file that is no test are not listed.",
+      "reason": "It asks the search about the line that the watcher's run refused.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
 }

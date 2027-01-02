@@ -640,6 +640,9 @@ old path. The checker of the line judges a landing, and it doesn't know the new 
 names a moved test, the line needs the new place in its tables before the test moves. Before a handoff also read the full answer of
 `python3 factory change preview REV --json`. Its `guardAdvice` is the verdict of the line's checker.
 
+It lists the tests that have a moved file or module as text, as `known["factory.bundle"]` does. No import leads such a name to the new
+place. Some tests try an old path on purpose, so look at each. The quick rule leaves some of these files out. Name them in the handoff.
+
 It compares the text in quotes of every moved module too. A module can write such a text somewhere or run it in another program,
 as the [bundle list](dispatch_bundle.py) of the dispatcher does. Only the names of moved files may change in it. A trial move stops at
 anything else. On the moving commit the rehearsal names the file and the line, because a person can have changed it on purpose.

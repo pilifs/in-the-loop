@@ -46,11 +46,29 @@ def quoted(code):
     return Counter(text for text, _ in found), dict(found)
 
 
+def namer(moved):
+    """All names of the moved files, each path and each module's dotted name, and a pattern that finds them in a text."""
+    names = {**moved, **{old.removesuffix(".py").replace("/", "."): new.removesuffix(".py").replace("/", ".") for old, new in moved.items() if old.endswith(".py")}}
+    return names, re.compile(r"(?<![\w.-])(?:" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")(?![\w-])")
+
+
+def tested(root, moved):
+    """The tests that have a moved file or module as a text in quotes, with the lines. No import leads such a name to the new place.
+    Some try an old name on purpose, so a person looks at each."""
+    _, named = namer(moved)
+    found = []
+    for path in sorted(root.rglob("test_*.py")):
+        text = path.read_text()
+        if named.search(text) and (lines := sorted({node.lineno for node in ast.walk(ast.parse(text)) if isinstance(node, ast.Constant)
+                                                    and isinstance(node.value, str) and named.search(node.value)})):
+            found.append(f"{path.relative_to(root).as_posix()} (look at line {', '.join(map(str, lines))}: a moved name as text)")
+    return found
+
+
 def rewritten(before, after, moved):
     """The moved modules with other text in quotes than before, apart from the names of moved files. BEFORE and AFTER are the two trees.
     What a program writes or starts elsewhere changes with such a text, and nothing else here would notice."""
-    names = {**moved, **{old.removesuffix(".py").replace("/", "."): new.removesuffix(".py").replace("/", ".") for old, new in moved.items() if old.endswith(".py")}}
-    named = re.compile(r"(?<![\w.-])(?:" + "|".join(map(re.escape, sorted(names, key=len, reverse=True))) + r")(?![\w-])")
+    names, named = namer(moved)
 
     def renamed(text):
         return named.sub(lambda found: names[found[0]], text) if isinstance(text, str) else renamed(text.decode("latin1")).encode("latin1")

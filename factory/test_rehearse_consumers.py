@@ -100,6 +100,18 @@ class Left(unittest.TestCase):
         self.put("after/build/orchestration/pairs/maker.py", right.replace("python3 -m build.orchestration.pairs.helper", moved["factory/helper.py"]))
         self.assertEqual(len(consumers.rewritten(before, after, moved)), 1, "a lost text")
 
+    # guards: esc-e47194c91f2e174f6a3e853f2bb341be
+    def test_a_test_that_names_a_moved_module_as_text_is_listed(self):
+        """As the test of the borders that looked up the campaign evidence's records."""
+        moved = {"factory/evidence/records.py": "build/orchestration/evidence/records.py"}
+        for text, lines in (('known["factory.evidence.records"][0]\n', "1"), ('\nread("factory/evidence/records.py")\nknown["factory.evidence.records"]\nread("factory/evidence/records.py")\n', "2, 3, 4"),
+                            ("from factory.evidence import records\n# factory/evidence/records.py\n", None), ('known["build.orchestration.evidence.records"]\n', None),
+                            ('known["factory.evidence.records_old"], known["my.factory.evidence.records"]\n', None)):
+            with self.subTest(text):
+                self.put("factory/test_borders.py", text)
+                self.put("factory/borders.py", 'KNOWN = "factory.evidence.records"\n')
+                self.assertEqual(consumers.tested(self.root, moved), [f"factory/test_borders.py (look at line {lines}: a moved name as text)"] if lines else [])
+
     def test_a_function_that_hands_everything_to_python_is_a_start(self):
         """As in the guides of the session release and of the watcher's checkpoint."""
         for last, named in (('env -i HOME="$D" \\\n      PATH=/usr/bin python3 -B "$@"', False), ('python3 "$@"', False), ('cp "$@" there', True), ('python3 check.py; cat "$@"', True)):

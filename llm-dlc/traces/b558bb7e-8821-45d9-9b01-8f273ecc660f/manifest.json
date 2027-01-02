@@ -717,6 +717,14 @@
       "summary": "Name test strategies that a move leaves with an old path",
       "body": "The landing preview refused a move because three test strategies named a rule in a moved file by its old path. The checker of the line judges a landing, and it doesn't know the new place yet.\n\nThe rehearsal of a move now names each such strategy with the path to give. Before the move this is work to do by hand, and on the moving commit it stops the rehearsal. A record of a defect keeps the path it had. If it names a moved test, the rehearsal says that the line needs the new place in its tables first.\n\nOn the refused version it names exactly the three strategies, and none on the repaired one. The guide also says to read the full answer of the landing preview, whose short form left the refusal out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7"
+    },
+    {
+      "change_id": "nqmvrxupqzzzttkuoopuznpxmmnxzxot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List tests that name a moving module as text",
+      "body": "The watcher's run refused a move because one test looked up a moved module by its old dotted name. No import leads such a name to the new place, and the quick rule can't start that test file.\n\nThe rehearsal of a move now lists each test that has the path or the dotted name of a moved module as text, with the lines. Some tests try an old path on purpose, so this stops nothing, and a person looks at each. On the version that was refused it names that line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56fca00dad72771275530fe1d9b07d3fa1c5580a1b7f721b5713db8e02973ef7"
     }
   ],
   "logs": {

@@ -495,7 +495,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
             left, texts = rehearse_consumers.left(after, ROOT, rev, places), rehearse_consumers.rewritten(before, after, places)
             misled, _, unseen = rehearse_loaders.asked(rehearse_loaders.production(after), {old: new for old, new in places.items() if old.endswith(".py")})
             named, kept = rehearse_consumers.claims(ROOT, rev, places)
-            todo += kept
+            todo += kept + rehearse_consumers.tested(after, places)
             if candidate:    # a person can have changed a text on purpose. The reviewer should see which
                 checks["no test strategy names a moved file by its old path"] = named or True
                 checks["nobody takes a moved file by its old path"] = left or True
