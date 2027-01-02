@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T00:26:37.979Z",
-  "duration_seconds": 964015,
+  "ended": "2027-01-02T00:39:52.500Z",
+  "duration_seconds": 964809,
   "stats": {
-    "turns": 175,
-    "api_calls": 5220,
-    "tool_calls": 7695,
+    "turns": 176,
+    "api_calls": 5235,
+    "tool_calls": 7712,
     "tool_errors": 90,
-    "compactions": 65,
+    "compactions": 66,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 10984,
-      "output_tokens": 10789734,
-      "cache_read_input_tokens": 1781046828,
-      "cache_creation_input_tokens": 34150558
+      "input_tokens": 11020,
+      "output_tokens": 10806138,
+      "cache_read_input_tokens": 1787268038,
+      "cache_creation_input_tokens": 34319980
     }
   },
   "tools": {
-    "Bash": 7452,
+    "Bash": 7467,
     "Write": 53,
-    "SendMessage": 50,
+    "SendMessage": 52,
     "ToolSearch": 38,
     "Read": 35,
     "TaskStop": 25,
@@ -1006,24 +1006,38 @@
     {
       "index": 65,
       "started": "2027-01-01T22:48:34.677Z",
-      "ended": "2027-01-02T00:26:37.979Z",
-      "turns": 2,
-      "api_calls": 125,
+      "ended": "2027-01-02T00:34:42.673Z",
+      "turns": 3,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 294,
-        "output_tokens": 177359,
-        "cache_read_input_tokens": 46187180,
-        "cache_creation_input_tokens": 525595
+        "input_tokens": 320,
+        "output_tokens": 185664,
+        "cache_read_input_tokens": 51736289,
+        "cache_creation_input_tokens": 544688
       },
-      "peak_context_tokens": 547651
+      "peak_context_tokens": 566744
+    },
+    {
+      "index": 66,
+      "started": "2027-01-02T00:34:43.984Z",
+      "ended": "2027-01-02T00:39:52.500Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 8099,
+        "cache_read_input_tokens": 672101,
+        "cache_creation_input_tokens": 150329
+      },
+      "peak_context_tokens": 171880
     }
   ],
   "log": {
-    "sha256": "4818a1ae697b357972a2f7220b0a0e5de2d1776cd72cb271b8767ac012c40a70",
-    "bytes": 71939350,
-    "lines": 60110,
+    "sha256": "a47304169f28962de08ff4ccc7b7bd3bd232439b7a1d3b170e9c35e8d298cd73",
+    "bytes": 72070048,
+    "lines": 60285,
     "gzip_bytes": null,
-    "cutId": "d469c5ab858df0f645ffaaff69f3f7cd48bf766ffed25cfee0d2bc22b28710a2",
+    "cutId": "eef52ac3510234ce4646cf5bc8097ddd1f22e3100347805211b4f340e1f39896",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4054,6 +4068,14 @@
       "summary": "Move the session exercises and Node programs to build/publication",
       "body": "The last 25 session files in factory go to build/publication/sessions, beside the code they exercise. 23 old names stay and load the moved module, and the programs among them still start. The two Node files leave no old name, because only the release code starts them, and it finds them at either place.\n\nThree files changed one line each, which finds the checkout or the Worker source. 25 starts of the exercises gave the same answers before and after. What is released, and who may release it, doesn't change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4818a1ae697b357972a2f7220b0a0e5de2d1776cd72cb271b8767ac012c40a70"
+    },
+    {
+      "change_id": "vnzwxqpoozousqwqvoqvvvvwwlnkoknp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let small copies leave out pages and service files after a move",
+      "body": "The new question in the rehearsal asked for every file that a small copy of the tree had before a move. So it refused three moves that are still to come, for two pages and six service files. A copy had those only because it took the old folder whole.\n\nIt now asks for modules, Node programs and declarations, and for any other kind it doesn't know. A new test has a case for each and fails with the earlier question. The fault is recorded, with the lesson to rehearse every remaining move after such a change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a47304169f28962de08ff4ccc7b7bd3bd232439b7a1d3b170e9c35e8d298cd73"
     }
   ],
   "logs": {
@@ -6520,6 +6542,15 @@
       "lines": 60110,
       "gzip_bytes": null,
       "cutId": "d469c5ab858df0f645ffaaff69f3f7cd48bf766ffed25cfee0d2bc22b28710a2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a47304169f28962de08ff4ccc7b7bd3bd232439b7a1d3b170e9c35e8d298cd73": {
+      "url": null,
+      "bytes": 72070048,
+      "lines": 60285,
+      "gzip_bytes": null,
+      "cutId": "eef52ac3510234ce4646cf5bc8097ddd1f22e3100347805211b4f340e1f39896",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

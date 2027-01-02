@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from build.libs import layout
+
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
 # For a module with a start of its own. Under `python3 -m OLD.NAME` the plain form does nothing and exits zero. A file that is started by
 # its path finds the checkout from here. The lines that hand out the module are those of the plain form, as the check of the callers
@@ -47,6 +49,13 @@ def leave(root: Path, old: str, new: str) -> None:
     (root / old).write_text(forward(old, new, (root / new).read_text()))
     if os.access(root / new, os.X_OK):
         (root / old).chmod((root / new).stat().st_mode)
+
+
+def lost(before: Path, after: Path, names: dict[str, str], held: list[str]) -> list[str]:
+    """What a small copy of the tree lacks after a move: a module with an old name, and any other file that the copy had before, such as a
+    declaration or a Node program. Pages and service files don't count. A copy took them only because it took the old folder whole."""
+    beside = [layout.planned(path) for path in held if (before / path).is_file() and not path.endswith((".md", ".service", ".timer"))]
+    return sorted(path for path in {*names.values(), *beside} if not (after / path).is_file())
 
 
 def programs(here: Path, there: Path, paths: dict[str, str]) -> list[str]:

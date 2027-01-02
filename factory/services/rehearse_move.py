@@ -495,9 +495,7 @@ def rehearse(folder: str, rev: str, before_rev: str | None = None) -> dict:
                 for part in ("jobs", "llm-dlc/tools"):
                     (copy / part).mkdir(parents=True)
                 ask(code, copy, "from factory import copies\ncopies.bring(there)\nsay = True")
-            # A file without an old name, such as a declaration or a Node program, counts if the copy had it before.
-            wanted = {*names.values(), *(layout.planned(path) for path in held if (earlier / path).is_file())}
-            checks["a small test copy brings the moved code"] = sorted(path for path in wanted if not (small / path).is_file()) or (
+            checks["a small test copy brings the moved code"] = rehearse_readers.lost(earlier, small, names, held) or (
                 rehearse_readers.programs(after, small, {path: new for old, new in names.items() for path in (old, new)}) or True)
             # A flat old name finds the checkout by itself. Nothing else put it on the path.
             flat = [name for name in (Path(path).stem for path in names) if (after / f"llm-dlc/tools/{name}.py").is_file()]
