@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2027-01-02T01:49:45.147Z",
-  "duration_seconds": 525154,
+  "ended": "2027-01-02T02:03:02.755Z",
+  "duration_seconds": 525951,
   "stats": {
     "turns": 20,
-    "api_calls": 1389,
-    "tool_calls": 2551,
-    "tool_errors": 41,
+    "api_calls": 1417,
+    "tool_calls": 2607,
+    "tool_errors": 45,
     "compactions": 2,
     "peak_context_tokens": 550054,
     "usage": {
-      "input_tokens": 1813460,
-      "output_tokens": 421908,
-      "cache_read_input_tokens": 410737608,
+      "input_tokens": 1827122,
+      "output_tokens": 426717,
+      "cache_read_input_tokens": 422158610,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1368,
-    "Bash": 1144,
+    "exec": 1396,
+    "Bash": 1172,
     "apply_patch": 39
   },
   "files_touched": [
@@ -81,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-27T23:12:17.554Z",
-      "ended": "2027-01-02T01:49:45.147Z",
+      "ended": "2027-01-02T02:03:02.755Z",
       "turns": 2,
-      "api_calls": 516,
+      "api_calls": 544,
       "usage": {
-        "input_tokens": 531858,
-        "output_tokens": 110940,
-        "cache_read_input_tokens": 125157426,
+        "input_tokens": 545520,
+        "output_tokens": 115749,
+        "cache_read_input_tokens": 136578428,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 401484
+      "peak_context_tokens": 415004
     }
   ],
   "log": {
-    "sha256": "bcb999c17575ba9c1ba93cdcde79b266b44e2dbae455a1cd609d435675cfade6",
-    "bytes": 13329123,
-    "lines": 10600,
+    "sha256": "99b10db1e66204ccbdcc4c72bce2b8b3ee6baaba921edfa7343dcba1eeb00c07",
+    "bytes": 13473884,
+    "lines": 10806,
     "gzip_bytes": null,
-    "cutId": "10c34081fcfe4d800d7ad79c2051fcfdc858483d6c791ec267e8e1200a2248e1",
+    "cutId": "18ee98f5dd8163d87a5e1173eee6a096649680d8b94cff2c7277b88816da2f01",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -351,6 +351,14 @@
       "summary": "Record admitted session readers and the remaining index work",
       "body": "Update both plans from the line at 63cce79ca6c8. Check admission for S1 through S5, recording source discovery as prepared at that cutoff. Keep S6 open for further integration. Refresh replay and command routes and limit the restructure edits to session work.\n\nQuick-only run 6d09b2f3f9174ba5883400a7bbd1d5be passed all four selected targets and 295 replays agreed. Two slower retirement checks were filtered. Guide links, retirement and deprecation checks passed.",
       "log_sha256": "bcb999c17575ba9c1ba93cdcde79b266b44e2dbae455a1cd609d435675cfade6"
+    },
+    {
+      "change_id": "wkrqtmxvtvuzzlywvzwqzpuwmlmvnuwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed discovery and helper moves into the session plan",
+      "body": "Keep the reviewed session status updates alongside H2.16 and the newly ready H2.17 and H2.18 rows. Mark S1.3 done at its admitted revision 6ac5d7c5f669. The only guide changes from the line are in the two plans.\n\nChecked the two parents and the resolution. All 281 guides passed the link check. The quick-only merge preview refused two slower timing-history draws. Tests and replays are pending for the watcher.",
+      "log_sha256": "99b10db1e66204ccbdcc4c72bce2b8b3ee6baaba921edfa7343dcba1eeb00c07"
     }
   ],
   "logs": {
@@ -612,6 +620,15 @@
       "lines": 10600,
       "gzip_bytes": null,
       "cutId": "10c34081fcfe4d800d7ad79c2051fcfdc858483d6c791ec267e8e1200a2248e1",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "99b10db1e66204ccbdcc4c72bce2b8b3ee6baaba921edfa7343dcba1eeb00c07": {
+      "url": null,
+      "bytes": 13473884,
+      "lines": 10806,
+      "gzip_bytes": null,
+      "cutId": "18ee98f5dd8163d87a5e1173eee6a096649680d8b94cff2c7277b88816da2f01",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }

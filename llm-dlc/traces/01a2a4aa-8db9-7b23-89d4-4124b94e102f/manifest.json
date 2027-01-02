@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-01T23:01:28.582Z",
-  "duration_seconds": 785432,
+  "ended": "2027-01-02T01:45:48.048Z",
+  "duration_seconds": 795291,
   "stats": {
-    "turns": 96,
-    "api_calls": 8175,
-    "tool_calls": 15597,
-    "tool_errors": 216,
+    "turns": 100,
+    "api_calls": 8483,
+    "tool_calls": 16214,
+    "tool_errors": 226,
     "compactions": 18,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 11804841,
-      "output_tokens": 2366418,
-      "cache_read_input_tokens": 2319003685,
+      "input_tokens": 12036288,
+      "output_tokens": 2429428,
+      "cache_read_input_tokens": 2411836398,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 7359,
-    "Bash": 7337,
-    "apply_patch": 465,
-    "wait": 124,
+    "exec": 7644,
+    "Bash": 7643,
+    "apply_patch": 471,
+    "wait": 144,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -48,7 +48,13 @@
     "~/code/in-the-loop-factory-views/.itl/operational-store.toml",
     "~/code/in-the-loop-factory-views/briefs/README.md",
     "~/code/in-the-loop-factory-views/build/checks/failed_again.py",
+    "~/code/in-the-loop-factory-views/build/checks/run_evidence.py",
     "~/code/in-the-loop-factory-views/build/checks/test_failed_again.py",
+    "~/code/in-the-loop-factory-views/build/checks/test_moved_checks.py",
+    "~/code/in-the-loop-factory-views/build/libs/area_map.py",
+    "~/code/in-the-loop-factory-views/build/libs/layout.py",
+    "~/code/in-the-loop-factory-views/build/publication/viewer/viewer_export/__main__.py",
+    "~/code/in-the-loop-factory-views/build/publication/viewer/viewer_snapshot/__main__.py",
     "~/code/in-the-loop-factory-views/docs/architecture.md",
     "~/code/in-the-loop-factory-views/engine/cli/README.md",
     "~/code/in-the-loop-factory-views/engine/python/itl_plugins.py",
@@ -211,6 +217,7 @@
     "~/code/in-the-loop-factory-views/factory/services/queue_installation.py",
     "~/code/in-the-loop-factory-views/factory/services/rehearse_engine.py",
     "~/code/in-the-loop-factory-views/factory/services/rehearse_move.py",
+    "~/code/in-the-loop-factory-views/factory/services/rehearse_readers.py",
     "~/code/in-the-loop-factory-views/factory/services/rehearse_review.py",
     "~/code/in-the-loop-factory-views/factory/services/reviewer_fallback_lab.py",
     "~/code/in-the-loop-factory-views/factory/services/selection-events.toml",
@@ -246,6 +253,7 @@
     "~/code/in-the-loop-factory-views/factory/test_queue_window.py",
     "~/code/in-the-loop-factory-views/factory/test_references.py",
     "~/code/in-the-loop-factory-views/factory/test_rehearse_engine.py",
+    "~/code/in-the-loop-factory-views/factory/test_rehearse_readers.py",
     "~/code/in-the-loop-factory-views/factory/test_reviewer_fallback.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
@@ -643,24 +651,24 @@
     {
       "index": 18,
       "started": "2027-01-01T21:58:25.775Z",
-      "ended": "2027-01-01T23:01:28.582Z",
-      "turns": 0,
-      "api_calls": 169,
+      "ended": "2027-01-02T01:45:48.048Z",
+      "turns": 4,
+      "api_calls": 477,
       "usage": {
-        "input_tokens": 181115,
-        "output_tokens": 29529,
-        "cache_read_input_tokens": 18852803,
+        "input_tokens": 412562,
+        "output_tokens": 92539,
+        "cache_read_input_tokens": 111685516,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 184006
+      "peak_context_tokens": 413262
     }
   ],
   "log": {
-    "sha256": "d8c4bc897e1d461b0c397a0726287fc3225455d740dbf05797ceaea3a7b4dbd3",
-    "bytes": 78249032,
-    "lines": 64052,
+    "sha256": "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48",
+    "bytes": 80448912,
+    "lines": 66361,
     "gzip_bytes": null,
-    "cutId": "fbf64f903152aafe5d89b36d71a1babe56656b1feff8c4c150dc325c9353381a",
+    "cutId": "43cf0902af8f76c88474a9ec700d0f9d523d5fb471c453455768e8108dab2d53",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2209,6 +2217,30 @@
       "summary": "Follow moved Python tests across two saved runs",
       "body": "Match reciprocal file locations and unique class and method names while retaining each attempt under its original name. Respect separate files in one receipt and keep gaps and retries visible. Record the checks that the four future tool moves still owe.\n\nThe quick-only series passed 117 tests with three regression guards and 294 saved replays. Four tests were filtered. Invented receipts cover movement in both directions, equal names elsewhere, an unreadable attempt and a failure that passes only on retry.",
       "log_sha256": "d8c4bc897e1d461b0c397a0726287fc3225455d740dbf05797ceaea3a7b4dbd3"
+    },
+    {
+      "change_id": "rvknvpstyklsmprmtvrupyksmlyzxlvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move eleven shared loop helpers and retire their flat area entries",
+      "body": "Keep both import orders, legacy commands, small checkout copies and the two Pairs restart paths. The first draft left obsolete entries in the flat area list. Remove them alongside the move and make the rehearsal catch a name that lost its implementation.\n\nThe revised inventory check found eleven obsolete names on 4cafd6a4e3ed and zero on the corrected tree and its parent. All eleven implementations have the base area. Lint and documentation links passed. The first quick-only series preview was refused. Integrated checks follow after the campaigns move.",
+      "log_sha256": "7fee54b76571be7053839d2c8a370509ad8a66e51267eeb3ed4febea4c1dd6b7"
+    },
+    {
+      "change_id": "rvyvkynkplwoxxttkyqnzrkpmqktzxmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the shared loop helpers after the campaign services move",
+      "body": "Keep the line as first parent and preserve its action locations, rehearsal checks for smaller copies and plan updates. The helper move now removes all obsolete flat area entries. Link the regression to its correction.\n\nAll 72 selected quick checks passed. The full quick-only preview refused three slower cases. Lint and documentation links passed. No slow tests ran.",
+      "log_sha256": "d22b1ac0356b81a6f800b024b4cbfecbf24dba6db354710b09885f5214c37d38"
+    },
+    {
+      "change_id": "upurtvwzrowqtuvtoxrwwnqympunnqtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point the engine replay at the moved worker protocol check",
+      "body": "The previous line still follows the file named in the strategy. Name the implementation in the source list and replay rule so the check reaches missing_tools after the move.",
+      "log_sha256": "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48"
     }
   ],
   "logs": {
@@ -3820,6 +3852,33 @@
       "lines": 64052,
       "gzip_bytes": null,
       "cutId": "fbf64f903152aafe5d89b36d71a1babe56656b1feff8c4c150dc325c9353381a",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "7fee54b76571be7053839d2c8a370509ad8a66e51267eeb3ed4febea4c1dd6b7": {
+      "url": null,
+      "bytes": 79730499,
+      "lines": 65534,
+      "gzip_bytes": null,
+      "cutId": "cf3df313ef193061109cf8aa83857ead397d6eadcfed645fe390dcda5af169ba",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "d22b1ac0356b81a6f800b024b4cbfecbf24dba6db354710b09885f5214c37d38": {
+      "url": null,
+      "bytes": 80053808,
+      "lines": 65919,
+      "gzip_bytes": null,
+      "cutId": "d808dee9768d0cae6bba13a28ab300aaaf41e4d841ea781ce3726d8111368fe0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "a67d4754d1e799da9c6f247efbbab8743d8641118f64978a2cd5f551cd715f48": {
+      "url": null,
+      "bytes": 80448912,
+      "lines": 66361,
+      "gzip_bytes": null,
+      "cutId": "43cf0902af8f76c88474a9ec700d0f9d523d5fb471c453455768e8108dab2d53",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

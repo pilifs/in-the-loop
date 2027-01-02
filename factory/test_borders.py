@@ -153,6 +153,7 @@ class Borders(unittest.TestCase):
             gaps = [g for g in borders.callers(root)["gaps"] if g.startswith("factory/peer.py:")]
             self.assertEqual([g.split(": ")[-1] for g in gaps], ["indirect module load"] + ["indirect module use"] * 3)
 
+    # guards: esc-5a62335d2bc9405ca06cf0ad88e295e0
     def test_every_module_has_one_area_and_every_listed_one_is_there(self):
         known, listed = borders.modules(), [name for names in borders.AREAS.values() for name in names.split()]
         self.assertEqual([name for name, (area, _) in known.items() if area is None], [], "give a new module its area in factory/base/area_map.py")
