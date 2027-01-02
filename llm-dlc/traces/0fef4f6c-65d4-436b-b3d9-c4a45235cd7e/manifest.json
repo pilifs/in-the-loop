@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T00:57:31.867Z",
-  "duration_seconds": 838846,
+  "ended": "2027-01-02T01:50:15.049Z",
+  "duration_seconds": 842009,
   "stats": {
-    "turns": 173,
-    "api_calls": 3424,
-    "tool_calls": 4366,
-    "tool_errors": 60,
-    "compactions": 36,
+    "turns": 177,
+    "api_calls": 3461,
+    "tool_calls": 4404,
+    "tool_errors": 62,
+    "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7352,
-      "output_tokens": 5475591,
-      "cache_read_input_tokens": 1121779438,
-      "cache_creation_input_tokens": 19195280
+      "input_tokens": 7444,
+      "output_tokens": 5508694,
+      "cache_read_input_tokens": 1133667173,
+      "cache_creation_input_tokens": 19397723
     }
   },
   "tools": {
-    "Bash": 4271,
+    "Bash": 4305,
     "TaskStop": 29,
-    "ToolSearch": 24,
-    "SendMessage": 23,
+    "SendMessage": 26,
+    "ToolSearch": 25,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -556,24 +556,38 @@
     {
       "index": 36,
       "started": "2027-01-01T23:02:44.450Z",
-      "ended": "2027-01-02T00:57:31.867Z",
-      "turns": 3,
-      "api_calls": 114,
+      "ended": "2027-01-02T01:11:55.415Z",
+      "turns": 5,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 262,
-        "output_tokens": 145570,
-        "cache_read_input_tokens": 40113821,
-        "cache_creation_input_tokens": 513632
+        "input_tokens": 300,
+        "output_tokens": 163269,
+        "cache_read_input_tokens": 48381068,
+        "cache_creation_input_tokens": 545169
       },
-      "peak_context_tokens": 535183
+      "peak_context_tokens": 566720
+    },
+    {
+      "index": 37,
+      "started": "2027-01-02T01:11:56.914Z",
+      "ended": "2027-01-02T01:50:15.049Z",
+      "turns": 2,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 15404,
+        "cache_read_input_tokens": 3620488,
+        "cache_creation_input_tokens": 170906
+      },
+      "peak_context_tokens": 192457
     }
   ],
   "log": {
-    "sha256": "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1",
-    "bytes": 41972355,
-    "lines": 35112,
+    "sha256": "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd",
+    "bytes": 42245719,
+    "lines": 35474,
     "gzip_bytes": null,
-    "cutId": "383f3a719ceaeef7346510e1613401c83aa110ada14bb2665707c5b69bafe087",
+    "cutId": "98f5b677141f226fd2e997f7b6f27eee7038e53e340b8a9ca4ad7a644d1d370e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2906,6 +2920,14 @@
       "summary": "Copy the code of a moved tool into the test's small checkout",
       "body": "A test of the first build package copied jobs/immutable.py by its old path into a made-up checkout. Since the runner moved to build/jobs, that file only leads to the code there, which wasn't copied. So the test failed on the line with \"No module named 'build.jobs'\". It now takes each file from the last place in the table of moves where it really lies.\n\nOnly the test was at fault. The partial trees that the product builds for the Pairs services and for an offline worker hold build/jobs, and the old name loads in both.\n\nThe record says why the search after the first fault of this move missed it: it looked for paths that are compared, and not for files that are copied.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f6e3b2a7812e04d74b2f28e6049174b621710b35fe0dbe13a758c902638260a1"
+    },
+    {
+      "change_id": "trkzollunnvrpwoutnqzxrvzxnpnxskk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the observations to build/observability",
+      "body": "factory/operational holds the operational store, the follower and the Pairs view. It moves whole to build/observability, with its tests and its two pages. The old module names forward. Tests and pages leave no old name, so the links, the guards of earlier mistakes, the test inventory and the operator table follow in this commit.\n\nThree tests name the folder itself and change with it. A fixture lands its files where the follower's test edits them. The rehearsal test takes a folder that hasn't moved yet and keeps its planted path. The search for retired names covers build/, because the two pages lie there now.\n\nBoth Pairs services take over the code by themselves after the landing. The way back is a plain revert of this commit. Two records of earlier mistakes now name the commits that repaired them.\n\nVerified by the rehearsal on the parent, links, inventory and quick tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd"
     }
   ],
   "logs": {
@@ -5183,6 +5205,15 @@
       "lines": 35112,
       "gzip_bytes": null,
       "cutId": "383f3a719ceaeef7346510e1613401c83aa110ada14bb2665707c5b69bafe087",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f287edc11ab97d41425cbf21cba8723fe478020af9173128c2821817462af8dd": {
+      "url": null,
+      "bytes": 42245719,
+      "lines": 35474,
+      "gzip_bytes": null,
+      "cutId": "98f5b677141f226fd2e997f7b6f27eee7038e53e340b8a9ca4ad7a644d1d370e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

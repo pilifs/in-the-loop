@@ -25,12 +25,12 @@ An action changes something: a file, a store, a process or something outside thi
 | Say what a landed job result asks of people | `factory/rules/landings.py` `receipt_fact` | ledger | copied |
 | Raise a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
 | Clear a problem of a job | `build/orchestration/queue/writer_attention.py` `record_job_actions` | ledger | copied |
-| Create the local operational store | `factory/operational/database.py` `init` | private database | missing |
-| Advance recorded actions, jobs and receipts | `factory/operational/project.py` `catch_up` | private database | missing |
-| Observe local job states and retained attempts | `factory/operational/local.py` `Session` | private database | missing |
-| Project retained brief and run events | `factory/operational/activity_events.py` `catch_up` | private database | missing |
-| Publish a verified observation of the briefing inputs | `factory/operational/briefing.py` `publish` | private database | missing |
-| Publish a private pairs observation | `factory/operational/pairs.py` `publish` | private database | missing |
+| Create the local operational store | `build/observability/database.py` `init` | private database | missing |
+| Advance recorded actions, jobs and receipts | `build/observability/project.py` `catch_up` | private database | missing |
+| Observe local job states and retained attempts | `build/observability/local.py` `Session` | private database | missing |
+| Project retained brief and run events | `build/observability/activity_events.py` `catch_up` | private database | missing |
+| Publish a verified observation of the briefing inputs | `build/observability/briefing.py` `publish` | private database | missing |
+| Publish a private pairs observation | `build/observability/pairs.py` `publish` | private database | missing |
 | Record invented briefing inputs and project the rehearsal | `build/orchestration/pairs/pair_briefing_store.py` `update` | private fixture database | missing |
 | Record an isolated campaign queue decision and its reservation | `build/orchestration/campaigns/campaign_queue.py` `_write` | temporary Work journal | itself |
 | Serve a disposable board and briefing | `build/orchestration/pairs/pair_briefing_rehearsal.py` `main` | temporary home and two Unix sockets | missing |
@@ -38,9 +38,9 @@ An action changes something: a file, a store, a process or something outside thi
 | Reserve a synthetic review | `build/orchestration/pairs/pair_briefing_journal.py` `accept` | temporary Work journal and private manifest | itself |
 | Claim or renew the scripted review | `build/orchestration/pairs/pair_briefing_journal.py` `claim` | temporary Work journal | itself |
 | Settle the scripted review and release its slot | `build/orchestration/pairs/pair_briefing_journal.py` `finish` | temporary Work journal and private receipt | itself |
-| Refuse or permit a private pairs observation | `factory/operational/pairs_policy.py` `configure` | local operator setting | missing |
+| Refuse or permit a private pairs observation | `build/observability/pairs_policy.py` `configure` | local operator setting | missing |
 | Start or stop the private pairs listener | `build/orchestration/pairs/pairs_provider.py` `serve` | local Unix socket | missing |
-| Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |
+| Replace the operational views after verified replay | `build/observability/maintenance.py` `_rebuild` | private database | missing |
 | Note an intervention in a run | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Count the interventions of a period | `build/orchestration/queue/writer_attention.py` `record_report` | ledger | copied |
 | Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |

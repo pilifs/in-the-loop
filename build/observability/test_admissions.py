@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory.base.refs import JOURNAL, LINE
 from factory.landing.commit_writer import FORMAT
 from factory.operational import admissions, source
-from factory.operational.test_source import fixture
+from build.observability.test_source import fixture
 from git_objects import git_blob_id
 from records import layout
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

@@ -15,9 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT, commands, run
 from factory.commands.open_jobs import REASON
 from factory.operational import database, disclosure, local, local_inputs, local_views, observe, open_jobs
-from factory.operational.test_admissions import AdmissionFixture
-from factory.operational.test_observe import ONE, TWO, THREE, put, spec
-from factory.operational.test_source import fixture
+from build.observability.test_admissions import AdmissionFixture
+from build.observability.test_observe import ONE, TWO, THREE, put, spec
+from build.observability.test_source import fixture
 import attempts
 import claim_owner
 import held_results

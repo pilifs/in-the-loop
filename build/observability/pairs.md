@@ -1,13 +1,13 @@
 # Private pairs board
 
-The board is a read-only observation of the [pairs desk](../pairs.md#read-the-advisors-overview).
+The board is a read-only observation of the [pairs desk](../../factory/pairs.md#read-the-advisors-overview).
 A match describes what active assignments reported. It establishes no verdict, permission to land,
 test result, watcher status or client availability. The normal desk and writer do not consult the board.
 
 ## Before any live use
 
 This feature is off by default. Keep using invented data until both owners accept the
-[Pairs v2 release](../contracts/README.md), an independent review is complete
+[Pairs v2 release](../../factory/contracts/README.md), an independent review is complete
 and the operator explicitly authorizes activation. Run the following checks from the
 integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
 
@@ -18,7 +18,7 @@ sha256sum --check factory/contracts/pairs_board_v2.sha256
 
 The SHA-256 of `SHA256SUMS` must match the viewer's pin,
 `a27aba7275fe8183cd031159e1414c2f829cd587b0c9d2fc3df6ad3cd9477690`.
-A mismatch stops adoption. The [v1 snapshot](../contracts/pairs_board_v1/README.md) is frozen.
+A mismatch stops adoption. The [v1 snapshot](../../factory/contracts/pairs_board_v1/README.md) is frozen.
 This provider serves only v2. An old permit or stored board cannot be reused. Keep the listener off
 until the viewer supports the v2 route, envelopes, round fields and evidence rules.
 
@@ -29,7 +29,7 @@ record at every check. A repack makes it locate the record again.
 * Use an integrated Linux checkout with its own `.git` directory, a checked ITL work journal,
   the writer and the same local account and state home used for the [operational store](README.md).
   Setup and repair are separate operator actions. Check `python3 factory store status` and the existing
-  [journal setup](../pairs.md#enable-the-shared-journal) first. Initialize a missing store only if
+  [journal setup](../../factory/pairs.md#enable-the-shared-journal) first. Initialize a missing store only if
   the operator has chosen to do so. Never initialize a second journal to clear an error.
 * **Audience.** The Unix socket checks for the same user. The approved viewer runs on loopback
   with **no sign-in**. Other accounts on this computer can open the page. Never tunnel the HTTP
@@ -59,8 +59,8 @@ record at every check. A repack makes it locate the record again.
 
 ## Rehearse with invented data
 
-The [test controller](../test_pairs_viewer.py) needs Linux, Git, curl, an existing ITL
-reader and the [v2 checker's dependencies](../contracts/README.md). Supply a private
+The [test controller](../../factory/test_pairs_viewer.py) needs Linux, Git, curl, an existing ITL
+reader and the [v2 checker's dependencies](../../factory/contracts/README.md). Supply a private
 directory of synthetic JSON successes outside the contract. Each file starts with a
 distinct scene ID such as `S3-worker-closed.json`. Use S1 through S4 for a match, a
 writer-only acceptance, worker closure and both closures. R1–R5 and G1–G6 are optional
@@ -255,7 +255,7 @@ history once. Subsequent starts, including one-shot ingestion, can resume from t
 pair event. A code update can still require restarting the follower in its terminal.
 
 The [checkpoint](pairs_checkpoint.py) contains the journal position and the immutable fields
-[selected from pair events](../../build/orchestration/pairs/pair_evidence.py). These include internal names,
+[selected from pair events](../orchestration/pairs/pair_evidence.py). These include internal names,
 revisions and opaque owner and topic keys. They exclude raw events, advice text, reports,
 current bindings and writer receipts. Keep the database and sidecars private. The reader
 passes back just the new facts. The ingester commits them with the board and binds their
@@ -283,10 +283,10 @@ responses without progress.
 
 ## Replace the installed launcher
 
-Both services start from a copy of [the launcher](../../build/orchestration/pairs/pairs_unit.py) outside the checkout. A landing never changes that copy.
+Both services start from a copy of [the launcher](../orchestration/pairs/pairs_unit.py) outside the checkout. A landing never changes that copy.
 The current launcher also reads the planned places of the [restructure](../../restructure.md#folder-map) and works before any
 move as well. So one replacement serves [C1.4 and H1.4](../../restructure.md#migration-status). Only the operator does this, from a
-terminal of their own. The [test](../test_service_places.py) runs exactly these commands in a made-up home folder with a stand-in
+terminal of their own. The [test](../../factory/test_service_places.py) runs exactly these commands in a made-up home folder with a stand-in
 for `systemctl`. They have not been run on the real services.
 
 **1. Compare.** The first `diff` shows what is new. The second has to end with `same unit`. The last command loads the code as the

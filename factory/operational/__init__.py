@@ -1,1 +1,1 @@
-"""Local, rebuildable views of retained evidence. Use query.read for a live, policy-checked answer."""
+"""The old names of build/observability."""

@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT, commands, run
 from factory.base.refs import BASE, encoded
 from factory.operational import database, pairs, pairs_policy as policy, pairs_read as guard, pairs_wire
-from factory.operational.test_pairs_store import SCOPE, no_disk
-from factory.operational.test_pairs_wire import example, reference, response
+from build.observability.test_pairs_store import SCOPE, no_disk
+from build.observability.test_pairs_wire import example, reference, response
 from factory.test_pairs_provider import GET, SocketFixture, provider
 import held_results
 from cost_tier import cost
@@ -142,7 +142,7 @@ class Access(SocketFixture, unittest.TestCase):
         self.assertIs(guard.read(self.root), guard.WITHHELD)
 
     def test_compare_checks_permission_and_the_publication_on_both_sides_of_the_terminal_read(self):
-        from factory.operational.test_pairs_board import PAIR, desk, pairs_board
+        from build.observability.test_pairs_board import PAIR, desk, pairs_board
         from factory.rules import pair_updates
 
         def publish():
@@ -195,7 +195,7 @@ class Access(SocketFixture, unittest.TestCase):
     def test_compare_counts_open_editor_rounds_only_at_matching_positions(self):
         from dataclasses import replace
         from factory.operational import pairs_compare
-        from factory.operational.test_pairs_board import PAIR, INFO, desk, pairs_board
+        from build.observability.test_pairs_board import PAIR, INFO, desk, pairs_board
         from factory.rules import pair_updates
 
         extra = replace(desk.WORKER, seq=5, id="helper", member="helper", seat="stand-in", role="advisor", round="advice")
@@ -279,7 +279,7 @@ class Access(SocketFixture, unittest.TestCase):
 
     def test_the_v2_reader_keeps_the_reviewers_receipt_after_the_worker_closes(self):
         from dataclasses import replace
-        from factory.operational.test_pairs_board import desk, evidence, show
+        from build.observability.test_pairs_board import desk, evidence, show
 
         def publish(doc):
             with database.writer(self.cfg, "local", False) as db:
@@ -321,7 +321,7 @@ class Access(SocketFixture, unittest.TestCase):
     @cost("tool")
     def test_v2_publications_reach_the_socket_and_command_with_the_same_evidence(self):
         from dataclasses import replace
-        from factory.operational.test_pairs_board import PAIR, desk, evidence, pairs_board, Inclusion
+        from build.observability.test_pairs_board import PAIR, desk, evidence, pairs_board, Inclusion
 
         self.path = self.root.parent / "runtime/board.sock"
         self.path.parent.mkdir(mode=0o700)

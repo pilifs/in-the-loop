@@ -18,8 +18,8 @@ from factory import ROOT, calls, commands, run
 from factory.base.refs import LINE, key
 from factory.briefs.writer_attention import record_job_actions
 from factory.operational import database, disclosure, follow, project, query, revision, source, wake
-from factory.operational.test_admissions import AdmissionFixture
-from factory.operational.test_source import fixture
+from build.observability.test_admissions import AdmissionFixture
+from build.observability.test_source import fixture
 import held_results as held
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -227,7 +227,7 @@ class FollowerStart(AdmissionFixture, unittest.TestCase):
         self.authority = fixture(self.root)
         paths = revision.FILES + revision.LOCAL_FILES + revision.BRIEFING_FILES + revision.PAIR_FILES
         files = {name: b"# fixture\n" for name in paths if name != "factory/operational"}
-        files["factory/operational/revision.py"] = files["factory/operational/pairs_read.py"] = b"pass\n"
+        files["build/observability/revision.py"] = files["build/observability/pairs_read.py"] = b"pass\n"
         files[".itl/operational-store.toml"] = (
             'name = "operational"\nformat = 1\nlocation = "in-the-loop/operational.sqlite"\n'
             f'max_age_seconds = 60\nsources = {json.dumps(["writer", *sources])}\n').encode()
@@ -272,7 +272,7 @@ class FollowerStart(AdmissionFixture, unittest.TestCase):
     def test_writer_ignores_optional_inputs_but_invocation_flags_still_select_them(self):
         self.checkout()
         for name, flag in (("jobs/pipeline.py", "local"), ("factory/briefs/queue_state.py", "briefing"),
-                           ("factory/base/pairing.py", "pairs"), ("factory/operational/pairs_read.py", "pairs")):
+                           ("factory/base/pairing.py", "pairs"), ("build/observability/pairs_read.py", "pairs")):
             with self.subTest(name=name), self.edit(name):
                 self.check("ready")
                 self.assertEqual(self.start(**{flag: True}), "restart-required")
@@ -291,7 +291,7 @@ class FollowerStart(AdmissionFixture, unittest.TestCase):
         self.checkout("pairs", "unknown")
         self.assertEqual(self.check("ready")["unavailable_sources"], ["unknown"])
         self.tool.assert_called_once_with()
-        with self.edit("factory/operational/pairs_read.py"):
+        with self.edit("build/observability/pairs_read.py"):
             self.check("restart-required")
         (self.root / "factory/base/pairing.py").unlink()
         self.check("restart-required")

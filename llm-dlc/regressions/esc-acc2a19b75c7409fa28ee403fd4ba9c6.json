@@ -29,7 +29,8 @@
   },
   "guards": [
     {
-      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "selector": "build/observability/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "replaces": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
       "strategy": "unit",
       "claim": "A reading takes both helpers from its own process, so their files are on the restart list for local and for briefing.",
       "control": "Neither file stops a follower of the writer alone or of Pairs.",

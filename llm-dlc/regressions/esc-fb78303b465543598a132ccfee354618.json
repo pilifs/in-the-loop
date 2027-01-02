@@ -12,7 +12,7 @@
   "paths": [
     "build/checks/test_costs.py"
   ],
-  "evidence": "factory/operational/pairs.md",
+  "evidence": "build/observability/pairs.md",
   "symptom": "An edit of build/libs/pairing.py or build/commands/store.py did not count as an input of the closed Pairs contract. At their old places both did.",
   "expected": "A file of the Pairs contract selects the reader, producer and transport checks wherever it lies.",
   "invariant": "A move changes no reason to run a test.",
@@ -25,7 +25,7 @@
   "settledBy": "The guard passes on the integrated line, and an edit of build/libs/pairing.py selects the contract's checks.",
   "differential": {
     "kind": "historical",
-    "evidence": "factory/operational/pairs.md",
+    "evidence": "build/observability/pairs.md",
     "failure": "Eight of eighteen places of the nine inputs did not count, two of them real files of today.",
     "fixed": "All places count, and exactly those two files count again in this checkout."
   },
@@ -38,7 +38,7 @@
       "reason": "It asks the pattern and the table and needs no move.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/operational/pairs.md"
+        "evidence": "build/observability/pairs.md"
       }
     }
   ]

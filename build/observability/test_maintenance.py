@@ -13,9 +13,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT, commands, run
 from factory.operational import catalog, database, follow, maintenance, project
-from factory.operational.test_admissions import AdmissionFixture
-from factory.operational.test_catalog import job, result, JOB, FLAT, RESULT, MOVED
-from factory.operational.test_source import fixture
+from build.observability.test_admissions import AdmissionFixture
+from build.observability.test_catalog import job, result, JOB, FLAT, RESULT, MOVED
+from build.observability.test_source import fixture
 from records import layout
 import held_results
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))

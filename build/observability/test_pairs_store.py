@@ -19,8 +19,8 @@ from factory import ROOT
 from factory.base.refs import encoded
 from factory.operational import database, follow, maintenance, pairs, pairs_capture, pairs_checkpoint, pairs_policy as policy, pairs_refresh
 from factory.operational import pairs_wire as wire
-from factory.operational.test_pairs_wire import example
-from factory.operational.test_source import fixture
+from build.observability.test_pairs_wire import example
+from build.observability.test_source import fixture
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
@@ -236,7 +236,7 @@ class Publication(unittest.TestCase):
                         self.assertEqual(publications, [(1, 1000)] * 4)
 
     def test_checkpoint_is_optional_bound_to_its_publication_and_appended_atomically(self):
-        from factory.operational.test_pairs_board import PAIR, desk, pairs_board
+        from build.observability.test_pairs_board import PAIR, desk, pairs_board
 
         def open_checkpoint(permit=ACCESS):
             checkpoint = pairs_checkpoint.Checkpoint(self.db, self.cfg, permit)
@@ -292,7 +292,7 @@ class Publication(unittest.TestCase):
     # guards: esc-964b965f94a64b50910c38c531ee632c
     def test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board(self):
         from factory.operational import source
-        from factory.operational.test_pairs_board import JournalReader, desk, evidence
+        from build.observability.test_pairs_board import JournalReader, desk, evidence
 
         home = self.base / "journal"
         home.mkdir()
@@ -386,7 +386,7 @@ class Publication(unittest.TestCase):
     # guards: esc-6fda19d16b7d46c79d1c02404924b977
     def test_a_full_read_yields_an_unservable_prefix_and_resumes_at_the_safe_event(self):
         from factory.operational import source
-        from factory.operational.test_pairs_board import JournalReader, desk, evidence
+        from build.observability.test_pairs_board import JournalReader, desk, evidence
 
         home = self.base / "journal"
         home.mkdir()
@@ -492,7 +492,7 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.read()["epoch"], first["epoch"])
 
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
-        from factory.operational.test_pairs_board import PAIR, desk
+        from build.observability.test_pairs_board import PAIR, desk
         from factory.operational import source
 
         home = self.base / "journal"
@@ -571,7 +571,7 @@ class Publication(unittest.TestCase):
                               ("published", 15), ("unavailable", 2)])
 
     def test_a_saved_part_hides_the_board_and_the_next_attempt_follows_at_once(self):
-        from factory.operational.test_pairs_board import PAIR
+        from build.observability.test_pairs_board import PAIR
 
         def tick(answer):
             def child(args, **_):

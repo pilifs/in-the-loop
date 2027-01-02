@@ -101,16 +101,16 @@ even when the relay has stopped. The dark journal stays separate.
 
 ## Recorded job actions
 
-Use the [operational store](operational/README.md) to see recorded problems and the observations each clear resolved.
+Use the [operational store](../build/observability/README.md) to see recorded problems and the observations each clear resolved.
 Run `python3 factory store status` to check coverage. After an explicit `store init` and `store ingest`,
 `python3 factory store actions --open` lists outstanding observations. `store changes --follow` streams their history.
 `python3 factory store result JOB --history` shows the canonical job and receipt at each admission that changed them.
 Use `store compare` to check the saved cut and `store rebuild` for a verified replacement or an action-only store upgrade.
-For [local job observations](operational/README.md#open-jobs-in-this-checkout), add `--local` to `store ingest`,
+For [local job observations](../build/observability/README.md#open-jobs-in-this-checkout), add `--local` to `store ingest`,
 then ask `python3 factory store open` or `python3 factory store open JOB`. Check the observation time before using it.
 The store has no role in admission or scheduling. Use `job show` for live work in progress.
 
-To try the [briefing preview](operational/README.md#compare-the-factory-briefing), run
+To try the [briefing preview](../build/observability/README.md#compare-the-factory-briefing), run
 `python3 factory store ingest --briefing`, then `python3 factory store compare --briefing`.
 `python3 factory store now` requires a verified observation. The ordinary `python3 factory now`
 continues to read its live providers and does not depend on the store.
@@ -135,19 +135,19 @@ Use [the synthetic briefing rehearsal](pair-briefing.md) to maintain invented
 advisor records and read their projection with `python3 factory pairs briefing`.
 This terminal exercise is separate from the live board and grants no new access.
 
-The [optional pairs observation](operational/README.md#observe-pairs) has a separate access policy.
+The [optional pairs observation](../build/observability/README.md#observe-pairs) has a separate access policy.
 `python3 factory store pairs` checks a published version without running the desk.
 
-After [operator approval](operational/pairs.md#before-any-live-use), the optional
+After [operator approval](../build/observability/pairs.md#before-any-live-use), the optional
 [user service template](../build/orchestration/pairs/itl-pairs@.service) can supervise the sole follower and
 the listener separately. Install the template and its [launcher](../build/orchestration/pairs/pairs_unit.py)
-from one landed revision, and replace the launcher by [these steps](operational/pairs.md#replace-the-installed-launcher). The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
+from one landed revision, and replace the launcher by [these steps](../build/observability/pairs.md#replace-the-installed-launcher). The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
 code from the writer line and leaves data and permission checks with the integrated checkout.
 Use `systemctl --user status itl-pairs@follower.service itl-pairs@listener.service` to check
 both processes. Substitute `start` or `stop` for `status` to control them. Stop any previous
 ingester first and preserve its declared sources. A code change can cause a restart while
 the checkout catches up. A restart grants no access. Only a new observation refreshes the board.
-See [refusal and recovery](operational/pairs.md#check-refuse-and-recover) for a board check.
+See [refusal and recovery](../build/observability/pairs.md#check-refuse-and-recover) for a board check.
 
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
 

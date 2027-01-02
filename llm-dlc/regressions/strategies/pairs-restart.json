@@ -14,30 +14,30 @@
       "strategy": "real boundary",
       "claim": "The sole writer reclaims only the reserved staging name, even when its contents are damaged. Recovery never promotes an unfinished witness.",
       "tests": [
-        "factory/operational/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness"
+        "build/observability/test_pairs_store.py::Publication.test_the_next_publication_reclaims_only_its_interrupted_witness"
       ],
       "reason": "A board omits the directory entries, file ownership, links and rename. A repeat update has to inspect real files.",
-      "alternative": "factory/operational/test_pairs_store.py::Publication.test_failure_during_swap_and_rollback_of_the_database_do_not_leak_the_old_epoch",
+      "alternative": "build/observability/test_pairs_store.py::Publication.test_failure_during_swap_and_rollback_of_the_database_do_not_leak_the_old_epoch",
       "shrink": "Interrupt one replacement after the write. Check the next publication and retirement against a scratch database and private temporary directory."
     },
     {
       "strategy": "real boundary",
       "claim": "The prefix belongs to the same permitted publication and extends only with the commit of a checked board.",
       "tests": [
-        "factory/operational/test_pairs_store.py::Publication.test_checkpoint_is_optional_bound_to_its_publication_and_appended_atomically"
+        "build/observability/test_pairs_store.py::Publication.test_checkpoint_is_optional_bound_to_its_publication_and_appended_atomically"
       ],
       "reason": "Only SQLite and the independent witness can show which chunks survive a failed swap and whether the old state is reusable.",
-      "alternative": "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
+      "alternative": "build/observability/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board",
       "shrink": "Use one temporary database and an anonymous file. Fail the publication after writing its new chunk and inspect the old rows and witness."
     },
     {
       "strategy": "deterministic test",
       "claim": "A restarted child checks the selection and original anchor before using a suffix and recomputes mutable evidence. Damage or a change to how events are read requires a full read.",
       "tests": [
-        "factory/operational/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board"
+        "build/observability/test_pairs_store.py::Publication.test_restarted_child_checks_the_anchor_and_never_reuses_the_saved_board"
       ],
       "reason": "An invented journal exposes every requested offset and controls independent changes to the writer, owner and selection. Only a new interpretation of an earlier report can change its state while leaving the last boundary intact. This cannot measure a live publication deadline.",
-      "alternative": "factory/operational/test_pairs_board.py::Mapping.test_suffix_matches_full_history_with_new_events_and_same_sequence_changes"
+      "alternative": "build/observability/test_pairs_board.py::Mapping.test_suffix_matches_full_history_with_new_events_and_same_sequence_changes"
     }
   ]
 }

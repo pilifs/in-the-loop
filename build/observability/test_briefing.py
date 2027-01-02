@@ -16,10 +16,10 @@ from factory.base.refs import key
 from factory.briefs import queue_state
 from factory.commands import now
 from factory.operational import activity_events, briefing, database, disclosure, job_order, observe
-from factory.operational.test_activity import queue, write
-from factory.operational.test_admissions import AdmissionFixture
-from factory.operational.test_observe import ONE, TWO, THEN, spec
-from factory.operational.test_source import fixture
+from build.observability.test_activity import queue, write
+from build.observability.test_admissions import AdmissionFixture
+from build.observability.test_observe import ONE, TWO, THEN, spec
+from build.observability.test_source import fixture
 from records import layout
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402

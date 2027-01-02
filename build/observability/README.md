@@ -1,13 +1,13 @@
 # Recorded job actions, specifications and receipts
 
-The watcher and keeper record observations and clears in the [writer ledger](../../build/orchestration/queue/writer_attention.py).
+The watcher and keeper record observations and clears in the [writer ledger](../orchestration/queue/writer_attention.py).
 A job can have several outstanding problems. A clear resolves a particular observation. A recurrence gets a new
 observation ID. A clear says nothing about whether the job passed, and silence says nothing about unrecorded work.
 
 ## Interface and dependencies
 
-`factory/operational/` owns the local SQLite operational projection (`python3 factory store ...`). Python callers use
-`factory.operational.query.read` and `factory.operational.follow.changes` for read-only, disclosure-checked queries.
+`build/observability/` owns the local SQLite operational projection (`python3 factory store ...`). Python callers use
+`build.observability.query.read` and `build.observability.follow.changes` for read-only, disclosure-checked queries.
 The ingester updates the store. It reads verified writer ledgers, Git objects and optional local job state
 using Python 3.11+ and `sqlite3`, with no role in commit admission or job scheduling. See
 [test_store.py](test_store.py) for offline controls.
@@ -36,8 +36,8 @@ An empty page can include withheld rows. Changes and individual job histories ca
 An actions cursor expires on a new observation or clear. If a cursor expires, read again from the beginning or take
 a fresh status for future events. Cursors are specific to this database instance, repository, question, filter and policy.
 
-Python callers use `factory.operational.query.read(root, "actions", open_only=True)` or
-`factory.operational.follow.changes(root, after=cursor, follow=True)`. Both use the same disclosure checks as the CLI.
+Python callers use `build.observability.query.read(root, "actions", open_only=True)` or
+`build.observability.follow.changes(root, after=cursor, follow=True)`. Both use the same disclosure checks as the CLI.
 Handle `state` before using a page. Keep results private and read again before showing them elsewhere.
 
 ## Read a canonical job and receipt
@@ -139,12 +139,12 @@ changing bundle contents, use explicit ingestion. A check requiring archive acce
 claim and dependency details, runner state and retained attempt records. It reads the inputs around the
 comparison. `inputs-changed` or `inputs-moved` means there was no equal cut to compare. Refresh and retry.
 An interrupted or unstable observation leaves the previous cut intact. The guarded Python API is
-`factory.operational.open_jobs.read(root, job=job)`. Live holds hide totals, uncertain local associations,
+`build.observability.open_jobs.read(root, job=job)`. Live holds hide totals, uncertain local associations,
 staged outcomes and dependency identities. Held attempts require a matching, permitted specification.
 
 ## Compare the Factory briefing
 
-The ordinary `python3 factory now` stays live. The preview uses the [same formatter](../commands/now.py)
+The ordinary `python3 factory now` stays live. The preview uses the [same formatter](../../factory/commands/now.py)
 and checks current inputs before and after rendering. Run these commands in the checkout whose jobs
 you want to see, after initializing the database.
 
@@ -272,7 +272,7 @@ One lock serializes ingestion and checkpointing. Another ingester gets `busy`. W
 last verified cut and use `store ingest` for explicit catch-up. Every writer, scheduler, comparison and live
 Factory briefing works independently of this store.
 
-The optional [systemd user unit](../services/itl-operational-store.service) assumes `~/code/in-the-loop`.
+The optional [systemd user unit](../../factory/services/itl-operational-store.service) assumes `~/code/in-the-loop`.
 Only the operator installs it after initialization. It caps memory at 256 MiB, disables swap and retries failures
 after ten seconds. The follower checks the store code and declaration against the integrated line, and once more
 right before it saves a local reading. Relevant changes cause `restart-required`, release ownership and leave the
@@ -320,7 +320,7 @@ Temporary replay is limited to 128 MiB of SQLite pages. Beyond that `compare` an
 including historical receipts that exceed today's warning threshold. Oversized input stops projection.
 Do not bypass a gap by discarding the saved position.
 
-Each document type has a table of keys and versioned JSON. The [reader](../landing/writer_window.py) captures
+Each document type has a table of keys and versioned JSON. The [reader](../../factory/landing/writer_window.py) captures
 the anchor, endpoint, descriptor cursor and bounded input in a short read transaction. The [source adapter](source.py)
 checks the original bytes, repository, journal lineage and current line. The [reducer](project.py) rechecks the
 predecessor under a write lock. One action or admission commits with all changed rows, version links,

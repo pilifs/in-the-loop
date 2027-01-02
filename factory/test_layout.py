@@ -234,11 +234,14 @@ class Rehearsal(unittest.TestCase):
     @cost("tool")
     def test_a_whole_folder_of_this_checkout_can_move(self):
         from factory.services import rehearse_move
-        said = rehearse_move.rehearse("factory/operational", "HEAD")
-        stops = {name: answer for name, answer in said["checks"].items() if answer is not True}
-        stops.pop("no other module is called build", None)    # that is about the last commit, and the next test asks the files here
-        self.assertEqual(stops, {})
-        self.assertGreater(said["names"], 20)
+        # One that is still at its old place. The tool refuses a folder whose move lies further back than the last commit.
+        folder = next((f for f in ("factory/landing", "factory/clients") if not (ROOT / layout.PLANNED[f] / rehearse_move.MARKERS[f]).exists()), None)
+        if folder:
+            said = rehearse_move.rehearse(folder, "HEAD")
+            stops = {name: answer for name, answer in said["checks"].items() if answer is not True}
+            stops.pop("no other module is called build", None)    # that is about the last commit, and the next test asks the files here
+            self.assertEqual(stops, {})
+            self.assertGreater(said["names"], 20)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(["git", "init", "-q", "--template="], cwd=root, check=True)
