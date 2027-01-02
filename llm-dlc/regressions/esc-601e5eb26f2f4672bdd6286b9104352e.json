@@ -1,0 +1,26 @@
+{
+  "id": "esc-601e5eb26f2f4672bdd6286b9104352e",
+  "date": "2027-01-02",
+  "head": "e1c3a6cc101e7239096ea48a5c64f87cb8af4272",
+  "firstFailure": "9a5dea028fe7fb41bd679de2e7b41c08fa37fa92",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "use",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Landing preview",
+  "paths": [
+    "build/commands/changes.py"
+  ],
+  "evidence": "build/commands/changes.py",
+  "symptom": "The short answer of `factory change preview` said \"planned, 0 errors, integrity passed\" and ended like a success for a revision whose guard check had found an error. Three strategies named a rule at its old place. The watcher then refused the landing.",
+  "expected": "Whoever asks before a handoff hears that the revision does not land as it is, and the command ends with an error.",
+  "invariant": "A short answer never says yes while the full one holds a reason to stop.",
+  "cause": "The guard check came into the full answer as advice that must not stop the writer. Nobody added it to the short answer or its exit code.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests of the check read the full answer, and the tests of the short answer had no check that found something.",
+  "lesson": "When a result gets a new field that can say no, look at every shorter answer made from it.",
+  "gap": "The short answer is not repaired yet. Until then read guardAdvice with --json.",
+  "next": "Name the result in the short answer and end with an error.",
+  "settledBy": "The guard passes on the integrated line."
+}
