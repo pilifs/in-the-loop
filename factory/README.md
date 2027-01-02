@@ -628,7 +628,7 @@ It also names [who still takes a moved file by its old path](services/rehearse_c
 beside itself, and a command in a guide or a shell script that copies, compares or shows the file. Starting a Python file by its old
 name is fine. Before the move this is work to do by hand. On the moving commit it has to be empty.
 
-It doesn't read programs installed outside the checkout, or a path that a program puts together from parts.
+It doesn't read programs installed outside the checkout, a command that copies a whole folder, or a path that is put together from parts.
 
 It doesn't run the programs that use the moved files either. So run the quick tests of every tool in two disposable clones, one before
 and one after the trial move, and compare them file by file. A test that reads a moved file as text by its old name can still pass,

@@ -1,0 +1,39 @@
+{
+  "id": "esc-65d3ce3cf46246acb50d3dbf8950615e",
+  "date": "2027-01-02",
+  "head": "50ced28e74b8fbd49786e6c297be8c0ccd8c0516",
+  "firstFailure": "778f72176732a19e623fe6a98c522427b4771ec5",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Build boundaries",
+  "component": "Rehearsal of a move",
+  "paths": [
+    "factory/services/rehearse_consumers.py"
+  ],
+  "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder",
+  "symptom": "The search for commands that take a moved file by its old path answered nothing for cp factory/services/itl-dark-run.* in factory/README.md.",
+  "expected": "A command that names moved files with a wildcard is named like one that writes the whole name.",
+  "invariant": "No command of a guide loses a moved file without a warning.",
+  "cause": "The search compared whole file names only.",
+  "miss": "weak assertion",
+  "whyMissed": "I tried the search on the moves that are still to come in this round. None of their guides uses a wildcard, and my made-up commands had none either.",
+  "lesson": "Try a word search on every command that the real guides have, also those of other people's moves.",
+  "gap": "The repair has not run in an integrated revision yet. A path that a command puts together from variables, and a copy of a whole folder, are still not seen.",
+  "next": "Check the guard in the watcher's next integrated run.",
+  "settledBy": "The guard passes on the integrated line.",
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_consumers.py::Left.test_a_guide_that_copies_two_units_by_a_wildcard_is_named",
+      "strategy": "deterministic test",
+      "claim": "A command that copies two moved units with a wildcard is named, in both kinds of code fence.",
+      "control": "The same command is not named for other moved files.",
+      "reason": "It asks the search about the command of the real guide and the real names in the table of moves.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rehearse-one-place-of-a-split-folder"
+      }
+    }
+  ]
+}

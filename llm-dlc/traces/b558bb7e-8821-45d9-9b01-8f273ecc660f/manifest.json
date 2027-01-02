@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2027-01-01T16:14:18.673Z",
-  "ended": "2027-01-02T00:51:42.391Z",
-  "duration_seconds": 31044,
+  "ended": "2027-01-02T00:58:35.662Z",
+  "duration_seconds": 31457,
   "stats": {
     "turns": 26,
-    "api_calls": 629,
-    "tool_calls": 773,
-    "tool_errors": 12,
+    "api_calls": 647,
+    "tool_calls": 796,
+    "tool_errors": 13,
     "compactions": 5,
     "peak_context_tokens": 566596,
     "usage": {
-      "input_tokens": 1418,
-      "output_tokens": 879951,
-      "cache_read_input_tokens": 217577028,
-      "cache_creation_input_tokens": 2850656
+      "input_tokens": 1460,
+      "output_tokens": 902178,
+      "cache_read_input_tokens": 220837175,
+      "cache_creation_input_tokens": 2910956
     }
   },
   "tools": {
-    "Bash": 725,
-    "SendMessage": 34,
+    "Bash": 745,
+    "SendMessage": 36,
+    "ToolSearch": 6,
     "TaskStop": 5,
-    "ToolSearch": 5,
     "Write": 2,
     "ListAgents": 1,
     "Read": 1
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2027-01-02T00:45:33.423Z",
-      "ended": "2027-01-02T00:51:42.391Z",
+      "ended": "2027-01-02T00:58:35.662Z",
       "turns": 0,
-      "api_calls": 13,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 11926,
-        "cache_read_input_tokens": 1738729,
-        "cache_creation_input_tokens": 133383
+        "input_tokens": 68,
+        "output_tokens": 34153,
+        "cache_read_input_tokens": 4998876,
+        "cache_creation_input_tokens": 193683
       },
-      "peak_context_tokens": 154934
+      "peak_context_tokens": 215234
     }
   ],
   "log": {
-    "sha256": "659f9c873a797b42098afe6b51b4dbb35376c3256ea4aae4a23911e38c72899e",
-    "bytes": 7201236,
-    "lines": 6472,
+    "sha256": "68c9c2ba2110c14c54863e2b577216a30ae88e98e19e6e5cf643e13e27498c2f",
+    "bytes": 7401060,
+    "lines": 6657,
     "gzip_bytes": null,
-    "cutId": "ef09b55b3325a45af92c9a862b827c40bad083cb0683d46e2f9130a307efbade",
+    "cutId": "6a80c17b290ae25a0302fe0e607e4e71acc6e5443eb539a50fa2215e3a58dca5",
     "generation": 1,
     "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f"
   },
@@ -481,6 +481,14 @@
       "summary": "Mark the first five moves of agent execution as done",
       "body": "The clients, the queue, the files of a run and the rules of pairs and campaigns are on the line at their new places. The rows H2.3 to H2.7 name the landed revisions now. Nothing else in the plan changes.\n\nEach row said that it is done when the running services have taken the move over. For the last two moves main:18 observed that after the landing: the job runner went on in the same process, and the Pairs services are active. The code they took over holds the three earlier moves too.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "659f9c873a797b42098afe6b51b4dbb35376c3256ea4aae4a23911e38c72899e"
+    },
+    {
+      "change_id": "yvyupxylptrlztsuzkytqlvkvnxrpmpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice moved files that a command takes by a wildcard",
+      "body": "in-r found two faults in the new questions of the rehearsal. Both were recorded before the repair.\n\nThe search for commands compared whole file names only. So it missed the command in factory/README.md that installs the two units of the dark run with itl-dark-run.*, and their move would have broken it without a warning (esc-65d3ce3cf46246acb50d3dbf8950615e). It now reads *, ?, [ab] and {a,b} within one folder, both kinds of code fence, and any number of spaces after python3. A copy of a whole folder and a path made of variables are still not seen, and the guide says so.\n\nOne new test started Python twice through an imported helper and was registered as a unit test, because the estimate does not follow helpers. It asks the question in its own process now and starts none. The earlier record of this pattern has the sighting (esc-28b79e63c7234543a775d22cad9ee664).\n\nVerified with a new test that the earlier search fails, with 16 affected test files and the saved cases. On the moving commits of the campaigns' rules and of the two drafts that follow, the rehearsal has no objection. The finished moves left no such command behind in any guide.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "68c9c2ba2110c14c54863e2b577216a30ae88e98e19e6e5cf643e13e27498c2f"
     }
   ],
   "logs": {
@@ -850,6 +858,15 @@
       "lines": 6472,
       "gzip_bytes": null,
       "cutId": "ef09b55b3325a45af92c9a862b827c40bad083cb0683d46e2f9130a307efbade",
+      "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
+      "generation": 1
+    },
+    "68c9c2ba2110c14c54863e2b577216a30ae88e98e19e6e5cf643e13e27498c2f": {
+      "url": null,
+      "bytes": 7401060,
+      "lines": 6657,
+      "gzip_bytes": null,
+      "cutId": "6a80c17b290ae25a0302fe0e607e4e71acc6e5443eb539a50fa2215e3a58dca5",
       "stream": "b558bb7e-8821-45d9-9b01-8f273ecc660f",
       "generation": 1
     }

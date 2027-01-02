@@ -4,10 +4,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT  # noqa: E402
-from factory.services import rehearse_consumers as consumers, rehearse_move, rehearse_readers  # noqa: E402
+from factory.base import layout  # noqa: E402
+from factory.services import rehearse_consumers as consumers, rehearse_readers  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 OLD, NEW = "factory/services/", "build/orchestration/pairs/"
@@ -35,6 +37,9 @@ class Left(unittest.TestCase):
     def test_a_command_that_takes_the_file_is_named_and_a_start_is_not(self):
         for line, named in ((f"git show LINE:{OLD}launcher.py > new.py", True), (f"cp {OLD}unit@.service ~/units", True), (f"diff a ~/code/{OLD}events.toml", True),
                             (f"python3 check.py | diff {OLD}launcher.py -", True), (f"python3 check.py --kinds {OLD}events.toml", True),
+                            (f"cp {OLD}unit@.* ~/units", True), (f"cp $TOP/{OLD}*.toml there", True), (f"cp {OLD}event?.toml there", True), (f"cp {OLD}[de]vents.toml there", True),
+                            (f"cp {OLD}{{events,other}}.toml there", True), (f"ls {OLD}*", True), (f"cp {OLD}other.* there", False), (f"cp {OLD}{{a,b}}.toml there", False),
+                            (f"cp {OLD}deeper/*.toml there", False), (f"cp {NEW}*.toml there", False), ("cp factory/*.toml there", False), (f"python3  -B  {OLD}launcher.py", False),
                             (f"python3 {OLD}launcher.py check", False), (f"python3 -I -B $TOP/{OLD}launcher.py", False),
                             (f"cp {NEW}launcher.py there", False), (f"cp {OLD}other.py there", False), (f"cp my{OLD}launcher.py there", False), (f"# {OLD}launcher.py", False)):
             with self.subTest(line):
@@ -42,14 +47,29 @@ class Left(unittest.TestCase):
                 self.assertEqual(consumers.commands(f"#!/bin/sh\n{line}\n", MOVED, script=True), [2] if named else [])
 
     def test_a_list_that_judges_a_file_otherwise_at_its_new_place_is_named(self):
-        def judged(moved):
-            return rehearse_move.ask(ROOT, self.root, consumers.JUDGED, moved)
+        self.enterContext(patch.object(sys, "path", [str(ROOT / folder) for folder in (".", "llm-dlc/tools", "jobs", "lib/tools")] + sys.path))
+
+        def judged(moved):    # the rehearsal asks this in a program of its own, in the tree after the move
+            said = {"sys": sys, "Path": Path, "asked": moved}
+            exec(consumers.JUDGED, said)
+            return said["say"]
 
         self.assertEqual(judged({OLD + "launcher.py": NEW + "launcher.py", "factory/clients/README.md": "build/orchestration/clients/README.md"}), [])
         self.assertEqual(judged({"factory/clients/README.md": "build/nowhere/deep/README.md", "llm-dlc/tools/metrics.py": "build/nowhere/metrics.py",
                                  "factory/test_borders.py": "build/nowhere/test_borders.py", "a/b/c.txt": "a/b/c.py"}),
                          ["a/b/c.py: the landing's cost estimate has it only now", "build/nowhere/deep/README.md: the guides searched for callers no longer has it",
                           "build/nowhere/test_borders.py: the tests run for every change no longer has it", "build/nowhere/metrics.py: the landing's session figures no longer has it"])
+
+    # guards: esc-65d3ce3cf46246acb50d3dbf8950615e
+    def test_a_guide_that_copies_two_units_by_a_wildcard_is_named(self):
+        """As factory/README.md installs the two units of the dark run."""
+        names = [name for name in layout.PLANNED if name.rpartition("/")[2].startswith("itl-dark-run.")]
+        self.assertEqual(len(names), 2)
+        text = "```sh\nmkdir -p ~/.config/systemd/user\ncp factory/services/itl-dark-run.* ~/.config/systemd/user/\n```\n"
+        self.assertEqual(consumers.commands(text, names), [3])
+        self.assertEqual(consumers.commands(text.replace("```", "~~~"), names), [3])
+        self.assertEqual(consumers.commands("```\n~~~\n" + text[6:], names), [4])
+        self.assertEqual(consumers.commands(text, [*MOVED]), [])
 
     @cost("tool")
     def test_the_guides_of_the_revision_count_and_records_do_not(self):

@@ -36,18 +36,27 @@ def beside(root, moved):
             for name in sorted(names) if re.search(rf"""["']{re.escape(name)}["']""", text)]
 
 
+def pattern(word):
+    """What a word of a command stands for in a shell: *, ?, [ab] and {a,b} within one folder."""
+    parts = re.split(r"(\*|\?|\[[^]/]+\]|\{[^{}/]*,[^{}/]*\})", word)
+    known = {"*": "[^/]*", "?": "[^/]"}
+    return re.compile("".join(known.get(part) or (part if part[:1] == "[" and part[-1:] == "]" else "(" + "|".join(map(re.escape, part[1:-1].split(","))) + ")"
+                                                  if part[:1] == "{" and part[-1:] == "}" else re.escape(part)) for part in parts))
+
+
 def commands(text, moved, *, script=False):
     """The lines of a guide's code blocks, or of a shell script, that take a moved file by its old path. Starting a Python file is fine."""
-    found, inside = [], script
+    found, fence = [], "script" if script else ""
     for number, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("```"):
-            inside = script or not inside
+        if not script and (mark := line.lstrip()[:3]) in ("```", "~~~"):
+            fence = mark if not fence else "" if mark == fence else fence
             continue
-        if not inside or line.lstrip().startswith("#"):
+        if not fence or line.lstrip().startswith("#"):
             continue
-        for named in re.finditer(r"(?<![\w.-])(?:[\w.@$~{}-]+/)*?(factory/[\w./@-]*\w)", line):
+        for named in re.finditer(r"(?<![\w.-])(?:[\w.@$~{}-]+/)*?(factory/[\w./@*?{},\[\]-]*[\w*?}\]])", line):
             before = re.split(r"[|;&]", line[:named.start(1)])[-1]
-            if named[1] in moved and not (named[1].endswith(".py") and re.search(r"\bpython3?\s(?:-\w+\s+)*\S*$", before)):
+            started = named[1].endswith(".py") and re.search(r"\bpython3?\s+(?:-\w+\s+)*\S*$", before)
+            if not started and any(map(pattern(named[1]).fullmatch, moved)):
                 found.append(number)
                 break
     return found
