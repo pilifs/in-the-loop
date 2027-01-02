@@ -26,6 +26,7 @@ from factory.services import dark_box, dark_run, effects  # noqa: E402
 sys.path.append(str(ROOT / "engine/python"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 NOW = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
 PAIR = {"url": "https://github.com/fixture/project/pull/4", "schema": "project-pr-comparison/v1", "kind": "landed", "entry": "fixture", "before": "1" * 40, "after": "2" * 40}

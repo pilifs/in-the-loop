@@ -17,6 +17,7 @@ from factory.operational import source
 from viewer_export import ledger_reader
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 
 def fixture(root: Path) -> Authority:

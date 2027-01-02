@@ -1,0 +1,46 @@
+{
+  "id": "esc-07077cb35d9043c282781ceb7b9d35ff",
+  "date": "2027-01-02",
+  "head": "b36c3db18916a343965d8f3d4ed8fb2867809198",
+  "firstFailure": "b36c3db18916a343965d8f3d4ed8fb2867809198",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Factory",
+  "component": "Test files that set up a writer",
+  "paths": [
+    "build/checks/own_git.py",
+    "llm-dlc/tools/test_writer_recovery.py"
+  ],
+  "evidence": "build/checks/test_own_git.py",
+  "symptom": "Started by itself with GIT_DIR set, a test file with a writer set-up of its own worked in the repository that GIT_DIR names.",
+  "expected": "Each test file that sets up a writer does so only in its temporary folder, also without the runner.",
+  "invariant": "A set-up that writes refs or settings never takes its repository from the environment.",
+  "cause": "Only the shared base dropped the variables. Classes with a set-up of their own started Git with everything they had inherited.",
+  "miss": "missing scenario",
+  "whyMissed": "The repair looked at the shared base and its users. The watcher then ran a whole file with a made-up GIT_DIR.",
+  "lesson": "After repairing a shared fixture, look for set-ups that do the same work without it.",
+  "gap": "Test files that start Git without setting up a writer are covered by the runner only.",
+  "next": "Import setUpModule from own_git.py in a new test file that sets up a writer itself.",
+  "settledBy": "The guard passes on the integrated line, and the named files leave a made-up GIT_DIR alone.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "build/checks/test_own_git.py",
+    "failure": "The inner file's setting lands in the made-up repository.",
+    "fixed": "It lands in the inner file's own repository, and the made-up one keeps its bytes."
+  },
+  "guards": [
+    {
+      "selector": "build/checks/test_own_git.py::OwnGit.test_a_file_started_by_itself_stays_out_of_the_repository_of_git_dir",
+      "strategy": "deterministic test",
+      "claim": "A file that imports the shared set-up leaves the repository of GIT_DIR alone, and the variable is back afterwards.",
+      "control": "Without the import the inner file writes into the made-up repository.",
+      "reason": "It starts a file as somebody would do it by hand, with the real Git.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "build/checks/test_own_git.py"
+      }
+    }
+  ]
+}

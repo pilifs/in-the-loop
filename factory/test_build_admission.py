@@ -13,6 +13,7 @@ from factory.base import deprecation, layout  # noqa: E402
 from factory.landing import writer_checks  # noqa: E402
 from factory.landing.commit_writer import Authority, ChecksRefused  # noqa: E402
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 BASE, LIBS = layout.places("factory/base")
 RULES, RECORDED = layout.places("factory/deprecations")

@@ -17,6 +17,7 @@ from git_objects import git_blob_id
 from records import layout
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 
 JOB = "20261201-demo"

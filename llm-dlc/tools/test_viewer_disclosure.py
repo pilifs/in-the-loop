@@ -15,6 +15,7 @@ import publication_guard
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 AT = "2026-12-15T11:22:45.123Z"
 MARKER = "synthetic-tulip-37504"

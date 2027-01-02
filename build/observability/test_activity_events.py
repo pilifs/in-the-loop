@@ -15,6 +15,7 @@ from build.observability.test_admissions import AdmissionFixture
 from build.observability.test_source import fixture
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 RUN, ENTRY = "fixture-domain", "fixture-entry"
 MEMBER = "older-generation"

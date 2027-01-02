@@ -21,6 +21,7 @@ from factory.older.sync_commands import writer
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 VARIABLES = (*(name for names in person.CLIENTS.values() for name in names), person.SERVICE)
 

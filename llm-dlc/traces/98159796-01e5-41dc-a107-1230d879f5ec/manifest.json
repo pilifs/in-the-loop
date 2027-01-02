@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T05:52:41.486Z",
-  "duration_seconds": 983578,
+  "ended": "2027-01-02T05:54:28.489Z",
+  "duration_seconds": 983685,
   "stats": {
     "turns": 189,
-    "api_calls": 5671,
-    "tool_calls": 8244,
+    "api_calls": 5673,
+    "tool_calls": 8246,
     "tool_errors": 100,
     "compactions": 69,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 12016,
-      "output_tokens": 11426873,
-      "cache_read_input_tokens": 1936393429,
-      "cache_creation_input_tokens": 36091543
+      "input_tokens": 12020,
+      "output_tokens": 11431458,
+      "cache_read_input_tokens": 1937034452,
+      "cache_creation_input_tokens": 36098836
     }
   },
   "tools": {
-    "Bash": 7937,
+    "Bash": 7939,
     "SendMessage": 107,
     "Write": 53,
     "ToolSearch": 42,
@@ -1062,24 +1062,24 @@
     {
       "index": 69,
       "started": "2027-01-02T05:34:49.949Z",
-      "ended": "2027-01-02T05:52:41.486Z",
+      "ended": "2027-01-02T05:54:28.489Z",
       "turns": 0,
-      "api_calls": 44,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 92,
-        "output_tokens": 67543,
-        "cache_read_input_tokens": 10263750,
-        "cache_creation_input_tokens": 296747
+        "input_tokens": 96,
+        "output_tokens": 72128,
+        "cache_read_input_tokens": 10904773,
+        "cache_creation_input_tokens": 304040
       },
-      "peak_context_tokens": 318298
+      "peak_context_tokens": 325591
     }
   ],
   "log": {
-    "sha256": "cd4c007f9bc5c3ec161d8d09e97151dfc34299cf5081003dd629a84bceb47e5f",
-    "bytes": 76624698,
-    "lines": 64645,
+    "sha256": "ebffaba9dcfc438c415e9bf8e05e40f22ae374745e2bae95c8ea4440ae11c947",
+    "bytes": 76642173,
+    "lines": 64661,
     "gzip_bytes": null,
-    "cutId": "cf9367629eeb42017be17d85b672150194b146769ba1aef0ccdc5262df2bd95c",
+    "cutId": "dfbdb1387d0232875af5ae8456c02b032fdebccc1153979efa52a7c8d68a509f",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4350,6 +4350,14 @@
       "summary": "Start every test without the variables that lead Git elsewhere",
       "body": "Git sets GIT_DIR and its like for a hook or an alias. The test runner passed them on, so a test that started Git in its own folder worked in the repository that had started the run. The runner now forgets these names before it chooses or starts anything. That covers test files one by one and in parallel, Rust, measured files, the replays and the runner's own questions to Git.\n\nGit's settings and the author still reach a test. Two tests show it with a made-up repository, and both fail without the repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cd4c007f9bc5c3ec161d8d09e97151dfc34299cf5081003dd629a84bceb47e5f"
+    },
+    {
+      "change_id": "pvulpzwsmpvyvuqomkxtrwtpvswnpmxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep writer test files out of a foreign repository on their own",
+      "body": "Twenty-five test files set up a writer without the shared base, or borrow such a set-up. Started by themselves with GIT_DIR set, they worked in the repository named there. One class even committed into it. Each now imports one shared setUpModule, which drops Git's variables for the whole file and brings them back afterwards.\n\nThe shared base uses the same function. A test starts a file by itself with GIT_DIR on a made-up repository, and fails without the import.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ebffaba9dcfc438c415e9bf8e05e40f22ae374745e2bae95c8ea4440ae11c947"
     }
   ],
   "logs": {
@@ -7077,6 +7085,15 @@
       "lines": 64645,
       "gzip_bytes": null,
       "cutId": "cf9367629eeb42017be17d85b672150194b146769ba1aef0ccdc5262df2bd95c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ebffaba9dcfc438c415e9bf8e05e40f22ae374745e2bae95c8ea4440ae11c947": {
+      "url": null,
+      "bytes": 76642173,
+      "lines": 64661,
+      "gzip_bytes": null,
+      "cutId": "dfbdb1387d0232875af5ae8456c02b032fdebccc1153979efa52a7c8d68a509f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

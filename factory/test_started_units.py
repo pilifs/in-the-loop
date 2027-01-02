@@ -21,6 +21,7 @@ from factory.services import rehearse_readers  # noqa: E402
 from factory.test_backup import ONE, record  # noqa: E402
 from factory.test_dark_run import Repository, able, git  # noqa: E402
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 
 UNITS = "factory/services", "build/observability"    # before the move and after it
 CODE = (".itl/events", "factory", "build", "planning/briefs", "planning/intake", "llm-dlc/tools", "jobs", "lib/tools", "engine/python", "core/engine/python",

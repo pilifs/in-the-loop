@@ -15,6 +15,7 @@ from factory.landing.commit_writer import Authority
 from factory.landing import writer_workspace
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
 

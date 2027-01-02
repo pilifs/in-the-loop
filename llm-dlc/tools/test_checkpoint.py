@@ -24,15 +24,11 @@ from factory.older import sync
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import without_git  # noqa: E402
 
 TOKEN = "gh" + "p_" + "Zx9" * 12          # the shape of a GitHub token, made up
 SESSION = "11111111-2222-4333-8444-555555555555"
 LOG = "ab" * 32
-
-
-def _without_git() -> dict[str, str]:
-    """This environment without GIT_DIR and its like, which would lead Git and jj to another repository."""
-    return {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
 
 def _sandbox_env(base: Path) -> dict[str, str]:
@@ -111,7 +107,7 @@ class Sandbox(unittest.TestCase):
         self.tmp = _SandboxDirectory(os.getpid())
         self.addCleanup(self.tmp.cleanup)
         base = Path(self.tmp.name)
-        self.enterContext(mock.patch.dict(os.environ, {**_without_git(), **_sandbox_env(base)}, clear=True))
+        self.enterContext(mock.patch.dict(os.environ, {**without_git(), **_sandbox_env(base)}, clear=True))
         self.root, self.remote = _copy_sandbox(base)
         changes = self.root / "llm-dlc"
         for name, value in {
@@ -189,7 +185,7 @@ class InheritedGit(unittest.TestCase):
     @cost("tool")
     def test_a_repository_named_by_git_dir_stays_untouched(self):
         decoy = Path(self.enterContext(tempfile.TemporaryDirectory())) / "decoy"
-        subprocess.run(["git", "init", "-q", str(decoy)], env=_without_git(), check=True)
+        subprocess.run(["git", "init", "-q", str(decoy)], env=without_git(), check=True)
         before = {path: path.read_bytes() for path in decoy.rglob("*") if path.is_file()}
         self.assertIn(decoy / ".git/config", before)
         _prepared_sandbox.cache_clear()    # so that the template is built here as well

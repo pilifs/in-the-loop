@@ -23,6 +23,7 @@ sys.path += [str(Path(__file__).resolve().parents[2] / name) for name in ("jobs"
 import held_back  # noqa: E402
 import pipeline  # noqa: E402
 from cost_tier import cost  # noqa: E402
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
 DAY = "verification/results/2026/12/24"

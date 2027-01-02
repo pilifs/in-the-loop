@@ -22,6 +22,7 @@ from factory.operational import pairs_wire as wire
 from build.observability.test_pairs_wire import example
 from build.observability.test_source import fixture
 from cost_tier import cost
+from build.checks.own_git import setUpModule  # noqa: E402, F401
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 
 SCOPE = "3"*32
