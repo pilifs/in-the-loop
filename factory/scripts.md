@@ -121,7 +121,7 @@ Declare a summary, a reviewed action and tool IDs from `[tools]`, or group disti
 These declarations describe dependencies. They never install packages or change the environment.
 Validate edits with `python3 factory lint toolchains.toml`.
 
-The [target reader](../lib/tools/script_targets.py) keeps the five actions of `preflight` (`REQUIRED`) apart from the
+The [target reader](../build/checks/script_targets.py) keeps the five actions of `preflight` (`REQUIRED`) apart from the
 checks of files (`FILES`), whose commands `change check` reads from it too. It rejects shell text, unknown actions,
 repeated checks, mixed kinds and nested groups. Adding an action requires reviewed code, tests and a manifest entry.
 Only `checkpoint` can publish, and it must depend on the full `preflight` group.

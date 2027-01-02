@@ -46,7 +46,7 @@ The [tests](test_script_dark.py) cover corruption and missing observations.
 | C, the result | Read both admitted regular blobs and compare the complete paths, bytes and SHA-256 digests with the private pair and receipt. A changed C needs B as its sole parent. An unchanged result needs an explicit satisfaction with C equal to B. |
 
 The [fixture](../build/observability/script_dark_fixture.py) maps disposable writer events with
-the [ledger importer](../engine/work/ledger_load.py). The landing-only journal
+the [ledger importer](../core/engine/work/ledger_load.py). The landing-only journal
 has different IDs and does not promise publication outcomes. Its existing
 [dark rules](../build/observability/dark_box.py) decide from Git independently of the recorded
 projection requests. The [landing replay](../replays/landings/component.py)

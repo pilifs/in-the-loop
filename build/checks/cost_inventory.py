@@ -204,7 +204,7 @@ def _module_prefix(rel: Path) -> tuple[str, ...]:
 
 def rust_files(root: Path = ROOT, *, read=Path.read_text) -> list[tuple[str, Path, list[Path]]]:
     """(binary as cargo names it, file with tests, the module files it declares) for every Rust test target."""
-    from rust_test_run import engine_packages
+    from build.checks.rust_test_run import engine_packages
     out = []
     for package in [root / "lib", *engine_packages(root)]:
         # Preserve the historical JVM binary names. Engine targets are relative to the repository.
@@ -322,7 +322,7 @@ def tier_calls(src: str, rel: str, rows: dict) -> tuple[str, int]:
     """SRC with each test's first statement the `tool_tier!` call its row in ROWS ({name: row}) asks for, and no
     other: (new source, tests changed). REL is the file's path from the repository root."""
     prefix = _module_prefix(Path(rel)) if "src" in Path(rel).parts else ()
-    from run_evidence import engine_prefix
+    from build.checks.run_evidence import engine_prefix
     engine = bool(engine_prefix(rel))
     krate = "crate" if rel.startswith("lib/src/") else "jvmcontract"
     edits, changed = [], 0  # edits: (start, end, text), applied from the end
@@ -532,8 +532,7 @@ def python_tests(root: Path = ROOT, files=None, *, probe=None, read=None) -> lis
     A view supplies the exact text it hashed with read(path), including None for missing candidates.
     """
     if files is None:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
-        from test_costs import python_test_files
+        from build.checks.test_costs import python_test_files
         files = python_test_files(root)
     def lookup(path):
         if probe is not None:
@@ -730,9 +729,8 @@ def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=(), *, hist
     """Cargo sections and Python runs from every loop session's redacted log tool_time.py finds, each with its source
     `log:SHA256`, and the sessions with no log here."""
     sys.path.insert(0, str(TOOLS))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib/tools"))
     from factory.briefs import tool_time
-    from test_costs import python_test_files
+    from build.checks.test_costs import python_test_files
     known: dict[str, list[str]] = {}
     for p in python_test_files(root):
         known.setdefault(p.name, []).append(str(p.relative_to(root)))

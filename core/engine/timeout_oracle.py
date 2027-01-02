@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 CHECKOUT = Path(__file__).resolve().parents[1]
-if CHECKOUT.name == "core" and not (CHECKOUT / "lib/tools").is_dir():
+if CHECKOUT.name == "core" and not (CHECKOUT / "build/checks").is_dir() and not (CHECKOUT / "lib/tools").is_dir():
     CHECKOUT = CHECKOUT.parent  # the engine's planned place is core/engine
 sys.path.insert(0, str(CHECKOUT / "jobs"))
 from pipeline import StepProgress  # noqa: E402

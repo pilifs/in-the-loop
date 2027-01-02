@@ -37,9 +37,17 @@ import json
 import os
 import subprocess
 import sys
-import run_evidence
 import time
 from pathlib import Path
+
+_HERE = str(Path(__file__).resolve().parent)
+_ROOT = str(Path(__file__).resolve().parents[2])
+if __name__ == "__main__":
+    if sys.path[:1] == [_HERE]:
+        sys.path.pop(0)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+from build.checks import run_evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop"

@@ -9,8 +9,8 @@ import threading
 import time
 import tomllib
 
+from build.checks import run_evidence as evidence
 import javac_cache
-import run_evidence as evidence
 
 
 PRINTING = threading.Lock()  # a binary's lines stay together, also beside another workspace's

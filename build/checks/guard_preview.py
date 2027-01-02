@@ -7,12 +7,14 @@ import sys
 
 if __name__ == "__main__":
     # The caller uses isolated mode. Neither the producer nor the temporary tree is on sys.path.
+    here = str(Path(__file__).resolve().parent)
+    if sys.path[:1] == [here]:
+        sys.path.pop(0)
     root = Path(__file__).resolve().parents[2]
-    sys.path[:0] = [str(root / "lib/tools"), str(root / "llm-dlc/tools"), str(root)]
+    sys.path[:0] = [str(root), str(root / "llm-dlc/tools")]
 
 import git_objects
-import guard_links
-import escapes
+from build.checks import escapes, guard_links
 
 
 def _local(name):

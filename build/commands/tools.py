@@ -5,7 +5,7 @@ from .run import Answer, CHANGE, LATER, WRONG, Refused, command
 
 def report(group=None, tool=None):
     try:
-        data = load("toolchains").check(ROOT, group, tool=tool)
+        data = load("build.checks.toolchains").check(ROOT, group, tool=tool)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:
@@ -62,7 +62,7 @@ def install(tool, *, wheel: "FILE" = None, archive: "FILE" = None, dry_run=False
     No downloads, system installation or shell changes.
     """
     try:
-        data = load("toolchains").install(ROOT, wheel, name=tool, archive=archive, dry_run=dry_run)
+        data = load("build.checks.toolchains").install(ROOT, wheel, name=tool, archive=archive, dry_run=dry_run)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:
@@ -82,7 +82,7 @@ def sync(group, *more: "GROUP", dry_run=False):
     Exit 3 reports outstanding work. No downloads or changes to system defaults.
     """
     try:
-        data = load("toolchains").sync(ROOT, [group, *more], dry_run=dry_run)
+        data = load("build.checks.toolchains").sync(ROOT, [group, *more], dry_run=dry_run)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:
@@ -101,7 +101,7 @@ def sync(group, *more: "GROUP", dry_run=False):
 
 def change_preview(tool, **kwargs):
     try:
-        data = load("tool_updates").preview(ROOT, tool, **kwargs)
+        data = load("build.checks.tool_updates").preview(ROOT, tool, **kwargs)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:
@@ -149,7 +149,7 @@ def plugin(provider=None, *, interface: "ID" = None, project: "NAME" = None, ope
     --json gives source digests, bounds and observations. No providers are loaded.
     """
     try:
-        data = load("plugin_tools").check(ROOT, provider, interface=interface, project=project,
+        data = load("build.checks.plugin_tools").check(ROOT, provider, interface=interface, project=project,
                                           operation=operation, pins_only=pins_only, all_interfaces=True)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
