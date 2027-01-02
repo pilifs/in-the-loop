@@ -435,6 +435,14 @@
       "summary": "Move the pairs' rules to build/orchestration/pairs/rules",
       "body": "The rules of pairs, their mailbox, briefings and dispatch move from factory/rules to build/orchestration/pairs/rules. This is H2.6 of the restructure. The campaigns' rules follow with H2.7, and the landing rules stay where they are.\n\nEvery old module name forwards. The installed dispatcher is not touched. It runs its own copy, and a new bundle would hold the code at the new place.\n\nOne test reads the script of the briefing rehearsal as text, to show that it can't reach a worker or the dispatcher. It reads the new place now and still fails on an import that I planted there.\n\nVerified with the affected test files, all saved cases, borders, lint and links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "50f5a679690561ee481255427cbf2998466e36c80d39797dd6f1808f27012876"
+    },
+    {
+      "change_id": "kqwqsqqnuvkvqpvxolqsoyqpymkpwzmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the campaigns' rules to build/orchestration/campaigns/rules",
+      "body": "The rules of campaigns move from factory/rules to build/orchestration/campaigns/rules. This is H2.7 of the restructure. Seven files with code are left in factory/rules: the rules of landings, reviews, findings and watcher gates, and their reader of files. They belong to other steps.\n\nEvery old module name forwards. Nothing had to change by hand. The campaign rehearsal already asks about both places of its parts, and the pilot's list keeps its old paths, because it pins an old revision.\n\nVerified with the affected test files, all saved cases, borders, lint and links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "50f5a679690561ee481255427cbf2998466e36c80d39797dd6f1808f27012876"
     }
   ],
   "logs": {

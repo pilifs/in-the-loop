@@ -48,7 +48,7 @@ stops the restore before a result is offered. There is no fallback to the line.
 The recovered files are an inert journal prefix, the private evidence, an inventory
 and the repository. The prior actors and workspace reservations remain evidence.
 No signing keys, active sessions, dispatch permissions or runnable journal are
-installed. Effects stay paused. A [lost reply](rules/campaign_restore.py) can
+installed. Effects stay paused. A [lost reply](../build/orchestration/campaigns/rules/campaign_restore.py) can
 identify an existing advance by its trial ID. An uncertain write with no receipt
 still needs reconciliation with the authority that could have recorded it.
 Neither answer allows a resend.
