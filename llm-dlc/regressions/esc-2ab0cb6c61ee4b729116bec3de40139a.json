@@ -1,0 +1,37 @@
+{
+  "id": "esc-2ab0cb6c61ee4b729116bec3de40139a",
+  "date": "2027-01-01",
+  "stage": "review",
+  "classification": "escape",
+  "head": "70f6df8118ddb0c5fc40397945bac748155e7762",
+  "firstFailure": "70f6df8118ddb0c5fc40397945bac748155e7762",
+  "component": "Session readers",
+  "paths": [
+    "core/engine/python/itl_responses.py",
+    "core/engine/python/test_responses.py"
+  ],
+  "symptom": "Two usage reports could imply more reasoning than output or hide conflicting input counts.",
+  "evidence": "core/engine/python/responses.md#recheck-conflicting-reports",
+  "next": "Split a whole and its part across two sources and then vary the raw input.",
+  "expected": "Reconcile raw counts before conversion and omit contradictory counts and their sources.",
+  "invariant": "Reconcile raw counts before conversion and omit contradictory counts and their sources.",
+  "cause": "Conversion dropped incomplete pairs before checking for conflict.",
+  "miss": "missing scenario",
+  "whyMissed": "Tests disagreed on a single output count but never on interdependent fields.",
+  "lesson": "Split a whole and its part across two sources and then vary the raw input.",
+  "strategy": "session-tools",
+  "guards": [
+    {
+      "selector": "core/engine/python/test_responses.py::Responses.test_usage_consistency_precedes_conversion",
+      "strategy": "unit",
+      "claim": "Reconcile raw counts before conversion and omit contradictory counts and their sources.",
+      "control": "Split a whole and its part across two sources and then vary the raw input.",
+      "reason": "Vary one response condition on invented streams.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "core/engine/python/responses.md#recheck-conflicting-reports"
+      }
+    }
+  ],
+  "fix": "8b381f2cbc9a85aa72fb71861b0812f0ef8b60c3"
+}

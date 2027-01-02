@@ -2,9 +2,26 @@
   "id": "session-tools",
   "behavior": "Which native tool operations can we identify in ITL's hook report, and what did each source observe?",
   "paths": ["core/engine/python/itl_sessions.py", "core/engine/python/itl_session_types.py", "core/engine/python/itl_jsonl.py",
-            "core/engine/python/itl_lineage.py", "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
+            "core/engine/python/itl_responses.py", "core/engine/python/itl_lineage.py", "core/engine/python/itl_claude.py", "core/engine/python/itl_codex.py", "factory/clients/session_tools.py",
             "factory/services/session_comparison.py", "factory/commands/sessions.py"],
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Preserve one usage per response, distinguish missing and zero counts and keep running totals separate from effects.",
+      "tests": [
+        "core/engine/python/test_responses.py::Responses.test_one_claude_message_across_blocks_and_rows_keeps_one_usage",
+        "core/engine/python/test_responses.py::Responses.test_two_effects_share_a_call_but_no_counter_and_no_position_is_added_twice",
+        "core/engine/python/test_responses.py::Responses.test_missing_conflicting_invalid_and_real_zero_remain_distinct",
+        "core/engine/python/test_responses.py::Responses.test_resume_replaces_the_view_and_never_reuses_an_uncertain_prefix",
+        "core/engine/python/test_responses.py::Responses.test_an_ambiguous_or_missing_outer_call_does_not_link_by_order",
+        "core/engine/python/test_responses.py::Responses.test_usage_consistency_precedes_conversion",
+        "core/engine/python/test_responses.py::Responses.test_interruption_needs_consistent_evidence",
+        "core/engine/python/test_responses.py::Responses.test_anonymous_claim_blocks_reassignment",
+        "core/engine/python/test_responses.py::Responses.test_empty_usage_records_cannot_disappear"
+      ],
+      "reason": "Compare invented response rows and conversation counters with turn accounting. The saved tool examples do not supply these counts.",
+      "alternative": "replay:session-tools:made-up/resume"
+    },
     {
       "strategy": "deterministic test",
       "claim": "Only a pinned, identical copied prefix and a matching child marker support a fork boundary. A resumed thread contributes each named action once.",
