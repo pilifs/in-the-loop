@@ -16,7 +16,7 @@ activation, standing grant, scheduling or publication follows from this work.
    edition and time window. The maintenance grant is separate. The runner checks
    the keeper's idle interval before each member and repeats the check at admission.
 3. Each member keeps its own SHA. A forward candidate uses it directly. Otherwise
-   the [writer](landing/writer_workspace.py) privately prepares a two-parent
+   the [writer](../build/landing/writer_workspace.py) privately prepares a two-parent
    candidate against the current line. Only ordinary documents directly under
    `docs/` with approved modes can enter. Campaign, managed, instruction, policy,
    runner, service and maintenance changes stay outside the pilot. So does everything below

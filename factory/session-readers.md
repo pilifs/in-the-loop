@@ -55,7 +55,7 @@ maker records belong in a page. The portable **input** includes the private even
    `session_history.encode` for canonical JSON. Keep the prefix, census and edition together at one cutoff.
 2. Build the census from the audited baseline, separately from the candidate pages. Supply
    `boundary`, the complete `revisions` list in scope, `occurrences` and `grants`.
-   Each occurrence retains the [identity fields](landing/session_inventory.py), custody `state`,
+   Each occurrence retains the [identity fields](../build/landing/session_inventory.py), custody `state`,
    `origin` (one of the three layout labels, `providers`, `raw` or `itl`), the v1 `cut` handle
    or null, `commits` as exact revisions, and the independent `visibility` and `current` decisions.
    A Q99 cut digest and an ITL cut handle have different roles. Use one current root per session.

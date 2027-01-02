@@ -34,7 +34,7 @@ after a lost reply works even if another landing has moved the line.
 
 ## What the request means
 
-The [existing relay](landing/landing_relay.py) supplies the landing events.
+The [existing relay](../build/landing/landing_relay.py) supplies the landing events.
 The rehearsal checks their continuity, recorder, facts and links against the
 writer record and requires the selected commit's admission receipt. A missing
 feed cannot establish an empty interval. An interval containing only this
@@ -46,7 +46,7 @@ repository, interval, prefix digest, writer controls, input commit and tree,
 parent, view, renderer, classifier and both path digests. The parent is the
 input itself. Later arrivals never change that choice.
 
-The [writer](landing/writer_outputs.py) receives the complete pair and the
+The [writer](../build/landing/writer_outputs.py) receives the complete pair and the
 selected landing as cause. Its normal admission checks and final parent
 comparison apply. The additional check under the admission lock verifies the
 private request, its cause, current holds, parent, message, paths and both

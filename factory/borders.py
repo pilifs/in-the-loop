@@ -212,7 +212,7 @@ def wrong(root: Path = ROOT) -> set[tuple[str, str]]:
 
 # The links that still break the rule. A cut one leaves this list, and none may join it.
 KNOWN = {(user, name) for line in """
-    checkpoint: factory.landing.writer_publication factory.landing.writer_workspace
+    checkpoint: build.landing.writer_publication build.landing.writer_workspace
     planning.intake.brief_intake: build.publication.viewer.brief_lifecycle factory_events intake_events
     build.orchestration.queue.early_dispatch: recording_archive
     planning.intake.intake_delivery: intake_events
@@ -221,18 +221,18 @@ KNOWN = {(user, name) for line in """
     build.orchestration.queue.upcoming_work: queue_events
     build.orchestration.queue.writer_upcoming: factory.services.writer_backlog
     build.orchestration.clients.agent_client: client_events build.orchestration.runs.tool_time loop_events
-    factory.landing.commit_writer: writer_events
-    factory.landing.landing: build.orchestration.queue.queue_state
-    factory.landing.merge_resolution: build.orchestration.queue.queue_state
-    factory.landing.prune_workspaces: recording_archive
-    factory.landing.writer_commit: build.orchestration.queue.keeper_receipts factory.older.sync factory.older.sync_commands.writer
-    factory.landing.writer_effects: build.orchestration.queue.writer_attention build.orchestration.queue.writer_polls build.orchestration.runs.writer_runs
-    factory.landing.writer_effects: finding_disclosure writer_projections writer_reviews
-    factory.landing.writer_maintenance: build.orchestration.queue.queue_keeping
-    factory.landing.writer_shadow: build.orchestration.queue.queue_state
-    factory.landing.writer_workspace: planning.briefs.durable_brief build.orchestration.queue.early_setup build.orchestration.queue.queue_order
-    factory.landing.writer_workspace: build.orchestration.queue.queue_state build.orchestration.runs.run_record factory.older.sync
-    factory.landing.writer_workspace: factory.older.sync_commands.writer
+    build.landing.commit_writer: writer_events
+    build.landing.landing: build.orchestration.queue.queue_state
+    build.landing.merge_resolution: build.orchestration.queue.queue_state
+    build.landing.prune_workspaces: recording_archive
+    build.landing.writer_commit: build.orchestration.queue.keeper_receipts factory.older.sync factory.older.sync_commands.writer
+    build.landing.writer_effects: build.orchestration.queue.writer_attention build.orchestration.queue.writer_polls build.orchestration.runs.writer_runs
+    build.landing.writer_effects: finding_disclosure writer_projections writer_reviews
+    build.landing.writer_maintenance: build.orchestration.queue.queue_keeping
+    build.landing.writer_shadow: build.orchestration.queue.queue_state
+    build.landing.writer_workspace: planning.briefs.durable_brief build.orchestration.queue.early_setup build.orchestration.queue.queue_order
+    build.landing.writer_workspace: build.orchestration.queue.queue_state build.orchestration.runs.run_record factory.older.sync
+    build.landing.writer_workspace: factory.older.sync_commands.writer
     finding_workflow: factory.older.sync
     job_events: project_evidence
     lean: project_lean project_pr
@@ -240,14 +240,14 @@ KNOWN = {(user, name) for line in """
     project_evidence: build.orchestration.runs.run_record
     project_plan: claim_events observation_roster plan_attempts
     project_review: factory.older.sync
-    promotion: factory.landing.writer_publication factory.landing.writer_workspace
+    promotion: build.landing.writer_publication build.landing.writer_workspace
     promotion_records: default_run
-    publication_guard: factory.landing.commit_writer
-    publication_guard.gates: factory.landing.writer_publication
+    publication_guard: build.landing.commit_writer
+    publication_guard.gates: build.landing.writer_publication
     publication_guard.projection: finding_disclosure
     result_inputs: writer_staging
     review_candidates: build.orchestration.queue.queue_state
-    trace_uploader: factory.landing.writer_workspace
+    trace_uploader: build.landing.writer_workspace
     build.publication.viewer.viewer_export.disclosure: factory.older.sync
     build.publication.viewer.viewer_export.readers: factory.older.sync
     build.publication.viewer.viewer_snapshot.snapshot_cut: factory.older.sync

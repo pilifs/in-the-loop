@@ -17,7 +17,7 @@ python3 lib/tools/replay.py run moves
 ```
 
 The [moves component](moves/component.py) passes two facts about Git
-ancestry to the [writer's decision function](../factory/landing/landing.py).
+ancestry to the [writer's decision function](../build/landing/landing.py).
 Each row is a saved case.
 
 | Relationship to the current tip | `already` | `forward` | Expected answer |

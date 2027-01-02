@@ -89,7 +89,7 @@ preferences remain in force. A managed Codex command can identify its live attem
 through its selection, delivery and thread binding. Workspace landings record which incoming commit and
 resolutions were selected, including when the writer had to make a merge.
 
-After releasing the writer lock, [the landing relay](landing/landing_relay.py) copies one page of declared
+After releasing the writer lock, [the landing relay](../build/landing/landing_relay.py) copies one page of declared
 landing facts into an existing shared journal with the matching [kinds](../.itl/events/landings.toml).
 It leaves setup to the operator. Each event uses `landing-record/` followed by its Git record ID.
 The same guarded request updates `feed/landing-record/v1`. Maintenance retries interrupted pages and

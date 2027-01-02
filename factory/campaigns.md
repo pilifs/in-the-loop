@@ -191,7 +191,7 @@ the last team leaves. A pause, abandonment, interrupted move or closed round fre
 
 In a disposable `campaign_fixture.workshop()`, enter
 [`campaign_retention.rehearsal(journal)`](../build/orchestration/campaigns/campaign_retention.py) before admission or cleanup.
-The [ordinary cleanup command](landing/prune_workspaces.py) then checks campaign
+The [ordinary cleanup command](../build/landing/prune_workspaces.py) then checks campaign
 history against the journal head and the reservations for both jj names and canonical
 folders. A marker in the disposable Git directory keeps a missing reader from looking
 like an empty list. If the reader is missing or disagrees with the journal, restore
