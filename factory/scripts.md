@@ -56,7 +56,7 @@ To actually rehearse the checkpoint without a push, run the `rehearse` target.
 | Target | What passes |
 | --- | --- |
 | `quick` | The saved invocation names the base and tested tree, with a clean first pass and matching replays. An empty selection must be recorded by the runner. |
-| `security` | The [proof review check](services/claim_review.py) can read the committed verdicts, including partial job outputs. Every name needing review is in the watcher's private `sec-ok.txt`. Empty or unreadable inventories stop the check. Only counts leave the reader. |
+| `security` | The [proof review check](../build/landing/service/claim_review.py) can read the committed verdicts, including partial job outputs. Every name needing review is in the watcher's private `sec-ok.txt`. Empty or unreadable inventories stop the check. Only counts leave the reader. |
 | `answers` | The [checkpoint reader](../llm-dlc/tools/checkpoint.py) clears holds and open answers on outgoing file versions, including merge parents. This includes the checks previously made by `push_asks.py`. |
 | `holds` | `python3 factory redaction impact --rev COMMIT --json` reports no hold in range. |
 | `rehearse` | `python3 llm-dlc/tools/sync.py checkpoint --dry-run --rev COMMIT` returns the expected receipt for the same base and target. It contacts origin. |
@@ -85,7 +85,7 @@ using stand-ins. It covers compact and multiline output, nested objects and wron
 
 **Temporary, needs a repair.** At `aa08fbd57519` the `security` target stopped with a `KeyError` on the
 real tree, so no preflight or checkpoint could pass. 96 summaries of the proof-01 campaign have `rows` where the
-[reader](services/claim_review.py) expects `checks`. The stand-ins only had the newer layout.
+[reader](../build/landing/service/claim_review.py) expects `checks`. The stand-ins only had the newer layout.
 
 For now a summary of that older layout counts as reviewed if the watcher's private `sec-ok.txt` has the
 line `unread:PATH` for it and develop already holds the same bytes. A new, changed or unlisted one still
@@ -104,7 +104,7 @@ python3 factory scripts run checkpoint --dry-run
 For an authorized push, replace `--dry-run` with `--publish` and supply `--workspace PATH` if needed.
 Factory checks the watcher's private records, runs a fresh preflight and waits for all results.
 A previous invocation cannot supply passes. A changed writer selection or develop base stops this
-invocation. The [runner](services/checkpoint_scripts.py) calls the existing recording wrapper
+invocation. The [runner](../build/landing/service/checkpoint_scripts.py) calls the existing recording wrapper
 with `sync.py checkpoint --rev COMMIT`, then confirms the exact remote develop commit.
 An interrupted or unconfirmed request needs a status check before retrying. Neither main nor a
 release tag is a target. [Checkpoint rules](../llm-dlc/specification.md#checkpoints) still apply.

@@ -219,7 +219,7 @@ KNOWN = {(user, name) for line in """
     build.orchestration.queue.preparation_upgrade: recording_archive
     build.orchestration.runs.single_run: factory.older.sync recording_archive run_events
     build.orchestration.queue.upcoming_work: queue_events
-    build.orchestration.queue.writer_upcoming: factory.services.writer_backlog
+    build.orchestration.queue.writer_upcoming: build.landing.service.writer_backlog
     build.orchestration.clients.agent_client: client_events build.orchestration.runs.tool_time loop_events
     build.landing.commit_writer: writer_events
     build.landing.landing: build.orchestration.queue.queue_state
