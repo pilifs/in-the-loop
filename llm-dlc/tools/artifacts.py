@@ -8,6 +8,6 @@ if root not in sys.path:
 if __name__ == "__main__":
     import runpy
     runpy.run_module("build.publication.archive.artifacts", run_name="__main__")
-    sys.exit()
 from build.publication.archive import artifacts
+__getattr__ = artifacts.__getattribute__
 sys.modules[__name__] = artifacts

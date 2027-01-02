@@ -1,0 +1,43 @@
+{
+  "id": "esc-23e0fa8c79534b9c8ee3db43916b8c99",
+  "date": "2027-01-02",
+  "head": "fd2c7644afeaab72ca7fb712d0c926c801f797fc",
+  "firstFailure": "fd2c7644afeaab72ca7fb712d0c926c801f797fc",
+  "stage": "review",
+  "classification": "escape",
+  "owner": "Job capture maintainers",
+  "component": "Job output capture",
+  "originalRun": "unknown",
+  "detectingRun": "e3016dd524bf433aae6b9dd74e8ba080",
+  "paths": [
+    "verification/capture.py",
+    "verification/test_capture.py",
+    "llm-dlc/tools/artifacts.py",
+    "build/publication/archive/artifacts.py",
+    "factory/services/rehearse_readers.py"
+  ],
+  "evidence": "restructure.md#moving-landing-publication-and-observations",
+  "symptom": "A synthetic job received no attempt number and sealed neither its log nor its output. The module held by the runner had no Archive attribute. A job can otherwise finish successfully.",
+  "expected": "A capture request uses the archive implementation belonging to the selected checkout. Missing code behind a forward is an error.",
+  "invariant": "A file loader must reach the same implementation after the module moves.",
+  "cause": "The compatibility file replaces its sys.modules entry. The job loader kept the original module object that it created before running the file.",
+  "miss": "missing scenario",
+  "whyMissed": "The rehearsal exercised imports and CLI starts. The quick selection omitted every test in verification/test_capture.py.",
+  "lesson": "Check file loaders that keep the module they create. Exercise one job capture through that loader across a move.",
+  "gap": "The corrected loader still needs confirmation on the integrated line.",
+  "next": "Check the new guard and a synthetic job capture on the integrated revision.",
+  "settledBy": "The guard passes and the synthetic job receives its attempt number and both capture receipts.",
+  "guards": [
+    {
+      "selector": "verification/test_capture.py::OldName.test_the_old_file_leads_to_the_code_of_the_same_checkout",
+      "strategy": "deterministic test",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "restructure.md#moving-landing-publication-and-observations"
+      },
+      "claim": "Job capture follows the archive forward to the selected checkout, including a separately named checkout.",
+      "control": "An original flat implementation still loads and a missing implementation behind a forward fails.",
+      "reason": "An ordinary import cannot distinguish a loader retaining its own module object from one following the moved source."
+    }
+  ]
+}
