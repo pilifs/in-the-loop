@@ -578,18 +578,16 @@ class OwnersInTheAudit(Audit):
     def test_an_owner_that_turns_up_after_the_audit_keeps_its_workspace(self):
         owned = {"entries": [{"name": "late", "state": "queued", "settings": {"workspace": "one"}}]}
         for change, reason in ((owned, "not deleted, owned by active queue entry late (queued)"), ("{", "not deleted, its owner can't be established")):
-            for when in ("the person decides", "its recording is saved", "jj forgets it"):
+            for when in ("the person decides", "its recording is saved"):    # the last look comes right before the files go, and jj after them
                 with self.subTest(reason, when=when):
                     self.write({"entries": []})
                     self.jj.reset_mock(), self.rmtree.reset_mock()
                     self.preserve.side_effect = lambda *_: when == "its recording is saved" and self.write(change)
-                    self.jj.side_effect = lambda *args: (when == "jj forgets it" and "forget" in args and self.write(change)) or ""
                     code, said = self.main("--delete", "one", "two", answer=lambda: when == "the person decides" and self.write(change))
                     self.assertEqual(code, 1)
-                    late = when == "jj forgets it"
-                    self.assertIn(f"one: forgotten by jj, but {self.spaces['one']} was {reason}" if late else f"one: {reason}", said)
+                    self.assertIn(f"one: {reason}", said)
                     others = ["two"] if change == owned else []   # nobody owns it, as long as the queue can be read
-                    self.assertEqual(self.forgotten(), ["one"] * late + others)
+                    self.assertEqual(self.forgotten(), others)
                     self.assertEqual([call.args[0] for call in self.rmtree.call_args_list], [self.spaces[name] for name in others])
 
 
@@ -825,7 +823,7 @@ class CampaignRetention(Audit):
         with mock.patch.object(shutil, "copy2", side_effect=lambda src, dest: race("copy") or copy(src, dest)):
             code, said = self.main("--delete", "--archive", str(self.root / "archive"), "Ash-W", lost=True, answer=lambda: None)
         self.assertEqual(code, 0, said)
-        self.assertEqual(effects, ["copy", "preserve", "forget", "remove"])
+        self.assertEqual(effects, ["copy", "preserve", "remove", "forget"])
         with self.assertRaisesRegex(Problem, "restore the assigned workspace"):
             self.admit()
 
@@ -846,16 +844,15 @@ class CampaignRetention(Audit):
         self.assertIsNone(self.campaigns.lookup("workspace", "one"))
 
     def test_source_loss_during_preservation_or_forget_stops_the_next_effect(self):
-        for when in ("preserve", "forget", "unlisted"):
+        for when in ("preserve", "unlisted"):
             self.unlisted = {"Ash-W"} if when == "unlisted" else set()
             self.source.marker.write_bytes(self.source.identity)
-            self.preserve.side_effect = lambda *_: when != "forget" and self.source.marker.unlink()
-            self.jj.side_effect = lambda *args: ("forget" in args and self.source.marker.unlink()) or ""
+            self.preserve.side_effect = lambda *_: self.source.marker.unlink()
             self.jj.reset_mock()
             code, said = self.main("--delete", "Ash-W", answer=lambda: None)
             self.assertEqual(code, 1)
             self.assertIn("restore the campaign", said)
-            self.assertEqual(self.forgotten(), ["Ash-W"] if when == "forget" else [])
+            self.assertEqual(self.forgotten(), [])
             self.assertFalse(self.rmtree.called)
 
 

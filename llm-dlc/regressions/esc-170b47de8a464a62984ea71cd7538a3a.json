@@ -10,11 +10,12 @@
   "owner": "Factory",
   "component": "Commit preparation",
   "paths": [
-    "llm-dlc/tools/run_common.py"
+    "llm-dlc/tools/run_common.py",
+    "build/landing/prune_workspaces.py"
   ],
   "evidence": "llm-dlc/tools/test_take_back.py",
   "symptom": "Taking back a workspace deleted at the same path twice. A new workspace that somebody made there in between would have lost its files.",
-  "expected": "Only the folder that was made is deleted, and only once.",
+  "expected": "Only the folder that was made, or that a person has confirmed, is deleted, and only once.",
   "invariant": "Whoever deletes a folder knows at that moment that it is still the same one, and does nothing at its path afterwards.",
   "cause": "The second deletion was there to clear away leftovers. By then jj had given the name free, and a run that is started again uses the same name and place.",
   "miss": "missing scenario",
@@ -26,7 +27,7 @@
   "differential": {
     "kind": "reconstruction",
     "evidence": "llm-dlc/tools/test_take_back.py",
-    "failure": "With the version before, the new workspace's file is gone.",
+    "failure": "With the version before, the new workspace's file is gone in both programs.",
     "fixed": "It stays. A folder that was replaced, or that can't be deleted, stays as well and is named."
   },
   "guards": [
@@ -47,6 +48,28 @@
       "claim": "A replaced folder stays, and so does one whose deletion fails.",
       "control": "The same folder is deleted in the other tests.",
       "reason": "The new folder gets the old one's path in the same moment.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::OutOfSight.test_a_confirmed_deletion_deletes_once",
+      "strategy": "deterministic test",
+      "claim": "The same holds for the deletion that a person confirms.",
+      "control": "The confirmed folder is gone first.",
+      "reason": "Real jj and Git.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/tools/test_take_back.py"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_take_back.py::OutOfSight.test_a_confirmed_deletion_leaves_a_folder_that_was_replaced_after_the_check",
+      "strategy": "deterministic test",
+      "claim": "A folder that was replaced between the check and the typed word stays.",
+      "control": "Every other workspace still works.",
+      "reason": "Real jj and Git.",
       "demonstration": {
         "kind": "reconstruction",
         "evidence": "llm-dlc/tools/test_take_back.py"

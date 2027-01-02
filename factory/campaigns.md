@@ -198,8 +198,8 @@ like an empty list. If the reader is missing or disagrees with the journal, rest
 it and reconcile through the owning protocol before retrying.
 
 Acquisition and cleanup use the same repository lock. Cleanup checks again inside
-the lock before copying recovery files, before and after preserving recordings and
-after forgetting a listed workspace. It holds the lock through removal. A competing
+the lock before copying recovery files and before and after preserving recordings.
+It then removes the folder and forgets a listed workspace last, all under the lock. A competing
 allocator retries and verifies the editor homes or vacant integration location
 under that lock. All ordinary ownership, merge and recovery checks still apply.
 

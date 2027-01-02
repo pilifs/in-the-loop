@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T04:21:19.385Z",
-  "duration_seconds": 978096,
+  "ended": "2027-01-02T04:24:07.426Z",
+  "duration_seconds": 978264,
   "stats": {
     "turns": 185,
-    "api_calls": 5526,
-    "tool_calls": 8058,
+    "api_calls": 5531,
+    "tool_calls": 8066,
     "tool_errors": 98,
     "compactions": 68,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11692,
-      "output_tokens": 11221437,
-      "cache_read_input_tokens": 1887293377,
-      "cache_creation_input_tokens": 35413450
+      "input_tokens": 11704,
+      "output_tokens": 11231674,
+      "cache_read_input_tokens": 1888253338,
+      "cache_creation_input_tokens": 35429992
     }
   },
   "tools": {
-    "Bash": 7770,
-    "SendMessage": 89,
+    "Bash": 7776,
+    "SendMessage": 91,
     "Write": 53,
     "ToolSearch": 41,
     "Read": 35,
@@ -1048,24 +1048,24 @@
     {
       "index": 68,
       "started": "2027-01-02T04:14:52.653Z",
-      "ended": "2027-01-02T04:21:19.385Z",
+      "ended": "2027-01-02T04:24:07.426Z",
       "turns": 1,
-      "api_calls": 16,
+      "api_calls": 21,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 25240,
-        "cache_read_input_tokens": 2530039,
-        "cache_creation_input_tokens": 162245
+        "input_tokens": 50,
+        "output_tokens": 35477,
+        "cache_read_input_tokens": 3490000,
+        "cache_creation_input_tokens": 178787
       },
-      "peak_context_tokens": 183796
+      "peak_context_tokens": 200338
     }
   ],
   "log": {
-    "sha256": "05e50022c7760234faf8d7f004f9934b69f7d9879611d28c504348e4c6094a92",
-    "bytes": 74880965,
-    "lines": 63155,
+    "sha256": "30dda1aaca0e80618de764fbf83339d0f8ae1298f32404d4f94a1074282d8ac1",
+    "bytes": 74935763,
+    "lines": 63220,
     "gzip_bytes": null,
-    "cutId": "248f5433a902754114f6f6ecfa834bdc0de0996a1783d289c385eaf9e34891cb",
+    "cutId": "e47513c7152388f0e879f0940940c03703a47241a33bbc616998f9e855b5663d",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4248,6 +4248,14 @@
       "summary": "Take back a temporary workspace without touching the others",
       "body": "While a workspace has its link to Git, jj also removes the Git entry of every workspace whose folder it can't see when it forgets this one. From a sandbox that was nearly all of them. So Git now takes away the one entry first, with its folder, and jj forgets the name last. If Git refuses, jj isn't asked, and the message says so.\n\nThe preparation of a commit and the failed start of a run share one function for it. It deletes once, and only the folder that the caller has made. The program keeps that folder open as proof, because a deleted folder's number is given to the next one at once. Whatever was replaced, is locked or can't be deleted stays and is named.\n\nA replay with two hidden workspaces fails on the code from before. The clean-up that a person starts still has the fault and gets its own repair.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "05e50022c7760234faf8d7f004f9934b69f7d9879611d28c504348e4c6094a92"
+    },
+    {
+      "change_id": "tmrzoxvnxwlktmszztwwoquxsvzpwnsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the confirmed clean-up prove the folder and remove one entry",
+      "body": "The clean-up that a person starts forgot the workspace first and then swept Git's entries. That removed the entry of every workspace out of sight that wasn't locked. Now Git removes the folder with its own entry, also a locked one, and jj forgets the name last.\n\nThe program keeps each folder open from its check on. It asks whether it is still the same one together with the owners: before the recording is saved and right before the deletion. Otherwise nothing of the folder is saved, changed or deleted. A workspace whose path is a link is refused before anything is read or copied through it.\n\nThree tests pinned the old order, in which jj came before the files. They now say that every step still runs under the lock and that no file goes once the owner is unknown.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "30dda1aaca0e80618de764fbf83339d0f8ae1298f32404d4f94a1074282d8ac1"
     }
   ],
   "logs": {
@@ -4744,6 +4752,15 @@
       "url": null,
       "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782",
+      "generation": 1
+    },
+    "30dda1aaca0e80618de764fbf83339d0f8ae1298f32404d4f94a1074282d8ac1": {
+      "bytes": 74935763,
+      "lines": 63220,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e47513c7152388f0e879f0940940c03703a47241a33bbc616998f9e855b5663d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
     "32dbc3e21629f045f2442e314044ec4e8d7ac7cdbdd90622f0dbfbf59eeb1df4": {
