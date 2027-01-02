@@ -1,0 +1,40 @@
+{
+  "id": "esc-4b92bba0782d4ee3bef31cf0b3a2fb0e",
+  "date": "2027-01-02",
+  "head": "6c541cc4784f91e055606ed89aa3c1a478ea495a",
+  "stage": "automated checks",
+  "classification": "escape",
+  "owner": "Factory maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "9271ba9a3ab04edfa22082e15c2db3f1",
+  "firstFailure": "6c541cc4784f91e055606ed89aa3c1a478ea495a",
+  "component": "Offline role rehearsal",
+  "paths": [
+    "build/orchestration/clients/trials/harness_roles.py",
+    "llm-dlc/tools/test_harness_roles.py"
+  ],
+  "evidence": "build/orchestration/clients/trials/harness_roles.py",
+  "symptom": "The role rehearsal sometimes reported incomplete checkpoint evidence under load. With the host paused at tool delivery both scripted clients had already saved a settled checkpoint when the host interrupted the turn.",
+  "expected": "An exercise of cancellation stops during a running inspection and the next turn can finish.",
+  "invariant": "The rehearsal must check a cancelled checkpoint for every forced interruption and a settled one for a normal turn.",
+  "cause": "The fixture allowed the command to finish before the host consumed its start. Delivery of the start does not block command execution.",
+  "miss": "missing scenario",
+  "whyMissed": "The host usually consumes the message before the inspection finishes.",
+  "lesson": "Keep the scripted inspection pending until the host can exercise cancellation.",
+  "gap": "The full queue-role rehearsal remains for the integrated check.",
+  "next": "Check both scripted clients under the same delayed delivery and on the integrated line.",
+  "settledBy": "Each interruption records a cancelled checkpoint and its continuation settles on the same session.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_harness_roles.py::Roles.test_only_interrupted_inspections_must_wait_for_the_host",
+      "strategy": "deterministic test",
+      "claim": "The interruption fixture holds only the inspection it intends to cancel.",
+      "control": "A normal role keeps the ordinary inspection.",
+      "reason": "A successful fast run cannot establish what happens if the host reads a start late.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "build/orchestration/clients/trials/harness_roles.py"
+      }
+    }
+  ]
+}

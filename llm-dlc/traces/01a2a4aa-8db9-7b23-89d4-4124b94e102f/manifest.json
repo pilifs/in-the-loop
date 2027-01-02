@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-02T05:03:51.370Z",
-  "duration_seconds": 807175,
+  "ended": "2027-01-02T05:06:59.370Z",
+  "duration_seconds": 807363,
   "stats": {
     "turns": 116,
-    "api_calls": 9112,
-    "tool_calls": 17393,
-    "tool_errors": 241,
+    "api_calls": 9133,
+    "tool_calls": 17439,
+    "tool_errors": 242,
     "compactions": 19,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 12521616,
-      "output_tokens": 2543356,
-      "cache_read_input_tokens": 2592242477,
+      "input_tokens": 12536585,
+      "output_tokens": 2547380,
+      "cache_read_input_tokens": 2599714724,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 8206,
-    "Bash": 8203,
+    "Bash": 8228,
+    "exec": 8226,
     "apply_patch": 478,
-    "wait": 194,
+    "wait": 195,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -674,24 +674,24 @@
     {
       "index": 19,
       "started": "2027-01-02T02:26:03.799Z",
-      "ended": "2027-01-02T05:03:51.370Z",
+      "ended": "2027-01-02T05:06:59.370Z",
       "turns": 16,
-      "api_calls": 425,
+      "api_calls": 446,
       "usage": {
-        "input_tokens": 346752,
-        "output_tokens": 66954,
-        "cache_read_input_tokens": 84228311,
+        "input_tokens": 361721,
+        "output_tokens": 70978,
+        "cache_read_input_tokens": 91700558,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 347394
+      "peak_context_tokens": 362086
     }
   ],
   "log": {
-    "sha256": "be0ae0cf6d8a67d1f999d249639f81ec454c83480545ab6c81d6ad0a4ef5810f",
-    "bytes": 85121410,
-    "lines": 70894,
+    "sha256": "756b0007bf00c23d966e65b8c1a86f8f3c80b11159ba7ef5fca92919d74323f7",
+    "bytes": 85287959,
+    "lines": 71063,
     "gzip_bytes": null,
-    "cutId": "5d2896e9e58f85d62a783bfe8058763420a28f837ea30accbb1660748d844f40",
+    "cutId": "07bd7c467e4157e1d9c629c745242fbe446484526114b722cd84350ebb944cb0",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2352,6 +2352,14 @@
       "summary": "Lock lasting run and campaign worktrees against pruning",
       "body": "Give Git a reason to keep each linked worktree when a process cannot see its folder. A run validates its opening before locking it. Campaign recovery finishes an interrupted opening without replacing an existing lock. Temporary preparations keep their existing cleanup path.\n\nA disposable repository showed both locks missing before the change. Afterwards both survived hidden folders, temporary cleanup refused both, and the confirmed removal sequence still worked. The focused quick run passed 59 tests, skipped two and filtered 50. Python lint and the inventory passed.",
       "log_sha256": "be0ae0cf6d8a67d1f999d249639f81ec454c83480545ab6c81d6ad0a4ef5810f"
+    },
+    {
+      "change_id": "uvtqlvzowlrpmmzroqvowuomntpklzut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold scripted inspections until the role rehearsal can cancel them",
+      "body": "A host scheduled late can receive the start of an inspection after the client has already settled the turn. Only scripted interruptions now ask for a pending inspection. Normal completions, checkpoint verification and time limits stay unchanged.\n\nWith a delayed host, both offline clients previously settled before interruption. Now each records a cancelled checkpoint and resumes the same session successfully. The new guard failed before the repair. All ten quick role tests passed after it. Python lint and inventory checks passed.",
+      "log_sha256": "756b0007bf00c23d966e65b8c1a86f8f3c80b11159ba7ef5fca92919d74323f7"
     }
   ],
   "logs": {
@@ -4089,6 +4097,15 @@
       "lines": 70894,
       "gzip_bytes": null,
       "cutId": "5d2896e9e58f85d62a783bfe8058763420a28f837ea30accbb1660748d844f40",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "756b0007bf00c23d966e65b8c1a86f8f3c80b11159ba7ef5fca92919d74323f7": {
+      "url": null,
+      "bytes": 85287959,
+      "lines": 71063,
+      "gzip_bytes": null,
+      "cutId": "07bd7c467e4157e1d9c629c745242fbe446484526114b722cd84350ebb944cb0",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

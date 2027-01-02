@@ -124,6 +124,21 @@ class Roles(unittest.TestCase):
                 with self.assertRaises(Problem):
                     read(*rows)
 
+    # guards: esc-4b92bba0782d4ee3bef31cf0b3a2fb0e
+    def test_only_interrupted_inspections_must_wait_for_the_host(self):
+        plan = roles.plans(dict(defaults={}), roles.fixture("pi"))[2]["domain"]
+        for stop in (TimeoutError, KeyboardInterrupt, None):
+            with self.subTest(stop=stop), patch.object(roles.agent_client, "binding", return_value=None), \
+                    patch.object(roles.agent_client, "main", side_effect=StopIteration) as start:
+                with self.assertRaises(StopIteration):
+                    roles.exercise_turn(Path("."), Path("state"), plan, "fixture", "Inspect", stop=stop)
+                args, = start.call_args.args
+                if stop:
+                    self.assertIn("--offline-commands", args)
+                    self.assertEqual(args[args.index("--offline-commands") + 1], "hold")
+                else:
+                    self.assertNotIn("--offline-commands", args)
+
     def test_managed_turn_uses_its_own_deadline(self):
         binding = Mock(record=dict(native=dict(id="session")))
         binding.begin.return_value = dict(message="prompt")
