@@ -17,7 +17,7 @@ python3 -B -m factory.script_observations_example --case parity
 python3 -B -m factory.script_observations_example --case published
 ```
 
-The [example](script_observations_example.py) prints counts, dispositions,
+The [example](../build/observability/script_observations_example.py) prints counts, dispositions,
 timings, sizes and an opaque digest. It fails if a control gives a different
 answer. An expected gap is a successful test of refusal. Only a complete
 cold comparison has `coldComplete` true. Every case is invented and contributes
