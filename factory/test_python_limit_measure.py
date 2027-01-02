@@ -103,6 +103,27 @@ class Judging(unittest.TestCase):
 
 
 class Counting(unittest.TestCase):
+    # guards: esc-c4c9595384ba419f9943c78314c7a4a0
+    def test_the_measured_reader_is_first_to_touch_the_file_pages(self):
+        from factory.services import rehearse_python_limit as rehearsal
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "file"
+            code = rehearsal.file_reader(path, 2)
+            self.assertFalse(path.exists())
+            # A short read must fail even if the file itself has the expected size.
+            with mock.patch("mmap.mmap") as mapped:
+                read = mapped.return_value.__enter__.return_value.read
+                read.side_effect = [b"x", b""]
+                with self.assertRaises(AssertionError):
+                    exec(code, {})
+                read.assert_called_with(MIB)
+            with self.assertRaises(FileExistsError):
+                exec(code, {})
+            path.unlink()
+            exec(code, {})
+            self.assertEqual(path.stat().st_size, 2 * MIB)
+
     def test_starts_and_the_record_are_paired_by_time(self):
         def go(seen, rows):
             silent, unseen = measure.pair([{"at": int(at * SECOND)} for at in seen], [{"began": int(at * SECOND)} for at in rows])

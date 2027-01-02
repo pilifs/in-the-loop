@@ -1,0 +1,36 @@
+{
+  "id": "esc-c4c9595384ba419f9943c78314c7a4a0",
+  "date": "2027-01-02",
+  "head": "a5cdb5f9a121d542213742f2d86cd7401c32513d",
+  "stage": "automated checks",
+  "classification": "escape",
+  "owner": "Factory maintainers",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "firstFailure": "a5cdb5f9a121d542213742f2d86cd7401c32513d",
+  "component": "Python memory rehearsal",
+  "paths": [
+    "build/orchestration/clients/rehearse_python_limit.py",
+    "factory/test_python_limit_measure.py"
+  ],
+  "evidence": "build/orchestration/clients/rehearse_python_limit.py",
+  "symptom": "Reading 150 MiB sometimes gave a peak of 145 to 149 MiB. In a disposable file trial the reader peaked at 156.9 MiB cold and 148.25 MiB with ten MiB still resident from the writer.",
+  "expected": "The reader is charged for the file while its own memory stays small.",
+  "invariant": "A file page used to exercise the limit must first be charged to the measured scope.",
+  "cause": "The parent dirtied every page before the reader started. An eviction hint does not guarantee that the kernel will discard each page or transfer its charge to the reader.",
+  "miss": "missing scenario",
+  "whyMissed": "On a quiet machine the eviction request usually emptied the cache.",
+  "lesson": "Make the scope that is being measured populate its own file pages.",
+  "gap": "The integrated rehearsal needs a host with working scope accounting.",
+  "next": "Check the measured reader in a fresh scope and run the complete measurement at integration.",
+  "settledBy": "The file peak remains in the original 150 to 175 MiB interval with a small private allocation.",
+  "guards": [
+    {
+      "selector": "factory/test_python_limit_measure.py::Counting.test_the_measured_reader_is_first_to_touch_the_file_pages",
+      "strategy": "deterministic test",
+      "claim": "The reader creates its own fresh file and reads the entire requested length with a bounded buffer.",
+      "control": "An existing file must not be reused, even if its length matches.",
+      "reason": "A stable peak on a single machine cannot show which scope first touched the pages."
+    }
+  ]
+}

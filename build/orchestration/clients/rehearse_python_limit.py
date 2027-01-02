@@ -349,6 +349,22 @@ def play(stage: Stage, switch: python_limit.Switch, home: Path, overrun: bool, s
     say("taking one back leaves the others. Taking back the last removes every file but the record of starts")
 
 
+def file_reader(path: Path, size_mib: int) -> str:
+    """Charge the file pages to the reader. A parent that writes them can keep
+    some of the charge even after fsync and POSIX_FADV_DONTNEED. Size a new
+    file without writing it and keep the pages mapped throughout the read."""
+    return f"""import mmap
+with open({str(path)!r}, "x+b") as file:
+    size = {size_mib} << 20
+    file.truncate(size)
+    with mmap.mmap(file.fileno(), size, access=mmap.ACCESS_READ) as pages:
+        read = 0
+        while chunk := pages.read(1 << 20):
+            read += len(chunk)
+        assert read == size
+"""
+
+
 def measure(stage: Stage, say) -> None:
     """Scripts whose number and memory are known, and what the measurement says of them."""
     switch, home, mib = stage.switch, stage.home, 1 << 20
@@ -357,16 +373,11 @@ def measure(stage: Stage, say) -> None:
     for name, client, word in (("INK", "claude", "c-ink"), ("JET", "claude", "c-jet"), ("AXE", "codex", "t-axe")):
         switch.on(name, start.digest(client, word))
     subprocess.run(["/usr/bin/python3", "-m", "venv", "--without-pip", str(home / "venv")], check=True, env=stage.env)
-    with open(home / "file", "wb") as file:
-        file.write(os.urandom(mib) * 150)
-        file.flush()
-        os.fsync(file.fileno())
-        os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)  # so that who reads it is charged for it
     hold = "import time; time.sleep(.5)"
     big = f"x = bytearray(90 * {mib}); {hold}"
     nested = f"import subprocess, sys; subprocess.run([sys.executable, '-S', '-c', {hold!r}])"
     limited = {"small": hold, "starts one with -S": nested, "90 MiB": big, "two children of 50 MiB": f"import subprocess, sys; [p.wait() for p in [subprocess.Popen([sys.executable, '-c', 'x = bytearray(50 * {mib}); {hold}']) for _ in range(2)]]",
-               "reads 150 MiB": f"f = open({str(home / 'file')!r}, 'rb')\nwhile f.read({mib}): pass\n{hold}"}
+               "reads 150 MiB": file_reader(home / "file", 150) + hold}
     skipping = {"-I": ("python3", "-I"), "-S after an option": ("python3", "-W", "ignore", "-S"), "venv": (str(home / "venv/bin/python3"),),
                 "no user site": ("env", "PYTHONNOUSERSITE=1", "python3"), "no mark": ("env", "-u", "CLAUDE_CODE_SESSION_ID", "python3")}
     watch, over = python_limit_measure.Watch(switch, "claude", "c-ink", ink.pid), threading.Event()
