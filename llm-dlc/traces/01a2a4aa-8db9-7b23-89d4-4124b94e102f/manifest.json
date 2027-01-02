@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2027-01-02T05:06:59.370Z",
-  "duration_seconds": 807363,
+  "ended": "2027-01-02T05:08:40.282Z",
+  "duration_seconds": 807464,
   "stats": {
     "turns": 116,
-    "api_calls": 9133,
-    "tool_calls": 17439,
-    "tool_errors": 242,
+    "api_calls": 9143,
+    "tool_calls": 17462,
+    "tool_errors": 243,
     "compactions": 19,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 12536585,
-      "output_tokens": 2547380,
-      "cache_read_input_tokens": 2599714724,
+      "input_tokens": 12543326,
+      "output_tokens": 2549616,
+      "cache_read_input_tokens": 2603359731,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 8228,
-    "exec": 8226,
+    "Bash": 8241,
+    "exec": 8235,
     "apply_patch": 478,
-    "wait": 195,
+    "wait": 196,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 53,
@@ -674,24 +674,24 @@
     {
       "index": 19,
       "started": "2027-01-02T02:26:03.799Z",
-      "ended": "2027-01-02T05:06:59.370Z",
+      "ended": "2027-01-02T05:08:40.282Z",
       "turns": 16,
-      "api_calls": 446,
+      "api_calls": 456,
       "usage": {
-        "input_tokens": 361721,
-        "output_tokens": 70978,
-        "cache_read_input_tokens": 91700558,
+        "input_tokens": 368462,
+        "output_tokens": 73214,
+        "cache_read_input_tokens": 95345565,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 362086
+      "peak_context_tokens": 368720
     }
   ],
   "log": {
-    "sha256": "756b0007bf00c23d966e65b8c1a86f8f3c80b11159ba7ef5fca92919d74323f7",
-    "bytes": 85287959,
-    "lines": 71063,
+    "sha256": "5ea6a826bdfa33895e54bd92dd8945988ff316cd1cabf8b92318b3f1f4d9302d",
+    "bytes": 85358435,
+    "lines": 71142,
     "gzip_bytes": null,
-    "cutId": "07bd7c467e4157e1d9c629c745242fbe446484526114b722cd84350ebb944cb0",
+    "cutId": "72f1004349a99d365590617a83c9d754d7c3eca89d261f69730c01c6a278e5bd",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -2360,6 +2360,14 @@
       "summary": "Hold scripted inspections until the role rehearsal can cancel them",
       "body": "A host scheduled late can receive the start of an inspection after the client has already settled the turn. Only scripted interruptions now ask for a pending inspection. Normal completions, checkpoint verification and time limits stay unchanged.\n\nWith a delayed host, both offline clients previously settled before interruption. Now each records a cancelled checkpoint and resumes the same session successfully. The new guard failed before the repair. All ten quick role tests passed after it. Python lint and inventory checks passed.",
       "log_sha256": "756b0007bf00c23d966e65b8c1a86f8f3c80b11159ba7ef5fca92919d74323f7"
+    },
+    {
+      "change_id": "ptwmwxmrukupusurpwlysrvlpullmnvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match campaign test names and strategy to the cleanup order",
+      "body": "State when loss of the ownership source blocks removal, both with and without a listed name. The existing competing-call test sees copying, preservation, folder removal and then forgetting. Update its name and both selectors with the inventory.\n\nThe quick run passed 22 methods including both renamed cases on the first attempt. Eighteen slower methods were omitted. The test inventory and Python lint passed.",
+      "log_sha256": "5ea6a826bdfa33895e54bd92dd8945988ff316cd1cabf8b92318b3f1f4d9302d"
     }
   ],
   "logs": {
@@ -4106,6 +4114,15 @@
       "lines": 71063,
       "gzip_bytes": null,
       "cutId": "07bd7c467e4157e1d9c629c745242fbe446484526114b722cd84350ebb944cb0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "5ea6a826bdfa33895e54bd92dd8945988ff316cd1cabf8b92318b3f1f4d9302d": {
+      "url": null,
+      "bytes": 85358435,
+      "lines": 71142,
+      "gzip_bytes": null,
+      "cutId": "72f1004349a99d365590617a83c9d754d7c3eca89d261f69730c01c6a278e5bd",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
