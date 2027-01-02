@@ -109,7 +109,7 @@ by a future service.
 
 ## Who sees a missing response
 
-The [operator procedure](../../factory/campaign_rehearsal/operator-guide.md)
+The [operator procedure](../../build/orchestration/campaigns/campaign_rehearsal/operator-guide.md)
 requires a pause first. The manager can identify a held assignment with
 `CampaignQueue.inspect`, a missing decision or review with
 `Integration.history`, and an unresolved delivery with

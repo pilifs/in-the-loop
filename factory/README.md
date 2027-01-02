@@ -128,7 +128,7 @@ The [campaign membership fixture](campaigns.md) reserves invented teams across
 rounds in a disposable ITL journal and gives a campaign [a private head](campaigns.md#work-on-a-private-head)
 in a disposable repository. It includes the common queue, sender and writer example for isolated tests.
 
-[The campaign rehearsal](campaign_rehearsal/README.md) has the scenarios, the small repositories and the judge
+[The campaign rehearsal](../build/orchestration/campaigns/campaign_rehearsal/README.md) has the scenarios, the small repositories and the judge
 for several pairs that return one reviewed change. No scenario has run and nothing in it is live.
 
 Use [the synthetic briefing rehearsal](pair-briefing.md) to maintain invented

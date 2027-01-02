@@ -2,7 +2,7 @@
 
 A campaign lets two to five pairs work on one objective. Their contributions meet on a private branch and reach the line once, as one
 reviewed return. This folder holds what is needed to rehearse that. Campaigns exist only in isolated tests, and nothing here can start one, send a message or move a line
-outside its own temporary folder. What has run and what came out is on the [results page](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md), and how somebody would run a campaign in the [operator guide](operator-guide.md).
+outside its own temporary folder. What has run and what came out is on the [results page](../../../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md), and how somebody would run a campaign in the [operator guide](operator-guide.md).
 
 ```sh
 python3 -m factory.campaign_rehearsal              # the scenarios, and which have run
@@ -18,8 +18,8 @@ python3 -m factory.campaign_rehearsal judge closure RUN.json
 | [facts.py](facts.py) | The words in which a run is told, what must never happen in any run, and what the comparison counts |
 | [evidence.py](evidence.py) | The parts and their revisions, and whether the facts follow from the kept records |
 | [examples.py](examples.py) | One invented good run of each scenario, to test the judge |
-| [campaign_rehearsal_lab.py](../../build/orchestration/campaigns/campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, with one method for each step of a participant |
-| [campaign_rehearsal_runs.py](../../build/orchestration/campaigns/campaign_rehearsal_runs.py) | Each scenario on these parts, from an empty journal to its result |
+| [campaign_rehearsal_lab.py](../campaign_rehearsal_lab.py) | A throwaway place in which the real parts work together, with one method for each step of a participant |
+| [campaign_rehearsal_runs.py](../campaign_rehearsal_runs.py) | Each scenario on these parts, from an empty journal to its result |
 | [reader.py](reader.py) | From the records of these parts to the facts of a run |
 
 ## What the judge says
@@ -47,7 +47,7 @@ python3 lib/tools/experiment.py -- python3 -B -m factory.services.campaign_rehea
 python3 -m factory.campaign_rehearsal results FOLDER
 ```
 
-[campaign_rehearsal_runs.py](../../build/orchestration/campaigns/campaign_rehearsal_runs.py) has one script for each scenario. It begins with an empty journal and ends with a file for `results`. Commit first: a run with
+[campaign_rehearsal_runs.py](../campaign_rehearsal_runs.py) has one script for each scenario. It begins with an empty journal and ends with a file for `results`. Commit first: a run with
 changed files of the rehearsal names them as a gap, and one with changed parts doesn't start. Most take less than half a minute. `three-pairs` and `five-pairs` take 50 seconds on a quiet machine and 90 on a busy one, and work over a minute belongs in the job queue.
 
 `place` in campaign_rehearsal_lab.py holds one journal with a real private workspace for each seat, the queue, the messages with an invented key, the private integration and a writer with its own line.
@@ -55,12 +55,12 @@ changed files of the rehearsal names them as a gap, and one with changed parts d
 that a check ran again after a pause, or that a call was refused. The rehearsal adds these, and the reader knows them by who wrote them. It keeps a call as refused only if the part gave the expected reason and nothing changed.
 
 **A step that a part can't do yet is left out and named.** `Record.cannot` makes the call, keeps the refusal and goes on. As soon as the part can do it, the run stops there, so that somebody writes the scenario to its end.
-The queue hears of deliveries and of the work from [Q146](../campaign-receipts.md), which reads the records of the messages and of the pairs. If it heard of them from the fixture instead, the report would find that in the
+The queue hears of deliveries and of the work from [Q146](../../../../factory/campaign-receipts.md), which reads the records of the messages and of the pairs. If it heard of them from the fixture instead, the report would find that in the
 records and name it as a stand-in, whether the run says so or not. Such a run doesn't count as a demonstration.
 
 `reader.read` turns the records into facts. It believes no summary that it can work out itself: it recomputes the result of each check from its parts and the digest of each assignment,
 and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. Every record has to come from whoever may write it, name its own document and belong to the state of the campaign at that moment.
-What the reader doesn't compare is listed as `OPEN` in the [test file](../test_campaign_rehearsal.py), and a test changes each field once to keep that list complete. An ordinary message is free text, so the reader
+What the reader doesn't compare is listed as `OPEN` in the [test file](../../../../factory/test_campaign_rehearsal.py), and a test changes each field once to keep that list complete. An ordinary message is free text, so the reader
 can't say what it asked for. No record names the work of an ordinary round either, so the rehearsal names each round after its work.
 
 [records](records) has what the parts wrote in five of the runs and in three shorter sequences of single steps. The tests read them, and change one thing in them at a time.

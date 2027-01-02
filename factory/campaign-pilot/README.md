@@ -1,6 +1,6 @@
 # Two-pair pilot · decision sheet 1
 
-**Keep campaigns off.** This package can check evidence for review. It cannot select a parent, approve a grant, enroll a journal, send a message or authorize a landing. Use the [Q113 operator guide](../campaign_rehearsal/operator-guide.md) for the rehearsal procedure.
+**Keep campaigns off.** This package can check evidence for review. It cannot select a parent, approve a grant, enroll a journal, send a message or authorize a landing. Use the [Q113 operator guide](../../build/orchestration/campaigns/campaign_rehearsal/operator-guide.md) for the rehearsal procedure.
 
 The [manifest](pilot-evidence-v1.json) pins the reviewed inputs to `4d7a12d621713d407b60c1e1db45afe6036fe56a`. For each component it lists the files, their combined build digest, the protocol and available earlier owner reports. Installed software versions and operator decisions are **unknown**. No real participants are selected. Run the [offline check](../campaign_pilot.py) from the checkout root with an explicit evaluation time in UTC seconds.
 
@@ -12,7 +12,7 @@ Expect exit 1 and a reason for each missing source. Exit 0 means only that the s
 
 ## The earlier recording
 
-The pilot uses [Q149’s exact copy of the earlier Q113 recording](../campaign_evidence/records/the-return.json). It names no scenario, has four stand-ins and no Q112 version. [Q112](../campaign-admission.md) is now present in source. The [Q113 reader](../campaign_rehearsal/evidence.py) still has no Q112 file inventory. Earlier results cannot fill this gap.
+The pilot uses [Q149’s exact copy of the earlier Q113 recording](../campaign_evidence/records/the-return.json). It names no scenario, has four stand-ins and no Q112 version. [Q112](../campaign-admission.md) is now present in source. The [Q113 reader](../../build/orchestration/campaigns/campaign_rehearsal/evidence.py) still has no Q112 file inventory. Earlier results cannot fill this gap.
 
 At `7b1752cbba84` on develop, the rehearsal had replaced its recording. The pilot correctly refused the changed bytes, so its test could no longer confirm the four stand-ins. The Q149 copy matches the original at `4d7a12d62171` byte for byte and keeps the reviewed digest unchanged.
 
@@ -29,7 +29,7 @@ Each row is a prerequisite for a future exercise. Stop at a missing or stale res
 | [CAM-03](../campaigns.md#work-on-a-private-head), [CAM-04](../campaign-queue.md), [CAM-05](../campaign-integration.md) (`isolation`, `outcomes`, `pause`, `correction`). Fixture queue and private workspace | Connect the actual branch and queue to the full edition and named checks. Demonstrate private-only moves, pause between decision and effect, and fresh review after the line changes. Fence pending work and return on grant loss. | Keep the last passing head, trials, holds and unresolved effects. Invalidate the old freeze and checks. |
 | Q147 and Q148 (`retention`, `restore`). [Test-only retention reader](../../build/landing/prune_workspaces.py) and [writer backup](../../build/landing/service/writer_recovery.py) | Demonstrate retention and cold restore of the same private head, workspaces, grants, vault, queue and writer attempts. The writer's ref inventory alone does not establish recovery of `refs/itl/campaign/v1/`. | Keep the prior backup and exact private refs. Do not prune or resume from an incomplete copy. |
 | Session capture and Q112 (`capture`, `exclusion`, `combined`). Trial without capture and disposable writer | Verify the current trace manifest, bindings, redaction, withdrawals and custody across the merge and cold restore. [Session cuts](../session-commits.md) remain isolated. Prove every ordinary route excludes private work and the writer accepts just one reviewed combined return. | Settle the original attempt. Accepted history stays. |
-| [Q113](../campaign_rehearsal/README.md), Q149 and test owner (`rehearsal`, `independent`, `suite`) | Run all eleven scenarios and the ordinary comparison on one integrated pin. Require independent record readback, including refusals and the actual writer receipts. Account for every omission and Filip's separate slower-suite decision. | Retain failed runs and prior decisions. Replace evidence when a build, base, check or scope changes. |
+| [Q113](../../build/orchestration/campaigns/campaign_rehearsal/README.md), Q149 and test owner (`rehearsal`, `independent`, `suite`) | Run all eleven scenarios and the ordinary comparison on one integrated pin. Require independent record readback, including refusals and the actual writer receipts. Account for every omission and Filip's separate slower-suite decision. | Retain failed runs and prior decisions. Replace evidence when a build, base, check or scope changes. |
 
 ## Proposed exercise, still unselected
 

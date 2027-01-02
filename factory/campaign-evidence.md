@@ -12,7 +12,7 @@ keeps its own copies in `factory/campaign_evidence/records/`. Each original
 JSON file has a separate `.facts.json` with the output of that revision's
 `reader.read(sources)`. [audit.py](campaign_evidence/audit.py) pins the
 two separately. The claims are the subject of the comparison. Only the
-source records can support them. [LAB](campaign_rehearsal/README.md) now
+source records can support them. [LAB](../build/orchestration/campaigns/campaign_rehearsal/README.md) now
 uses the same names for newer recordings in a different format.
 
 From the checkout root, use the isolated home, state, archive and caches

@@ -165,7 +165,7 @@ exact combined submission and reconcile an uncertain receipt before another atte
 | Accepted | Treat the writer answer as final. No reopening. The evidence has the canonical receipt and the heads before and after. |
 | Replaced | Follow the `reopen` entry to the earlier freeze, writer observation and failed trial. Follow the new queue attempt, `advance` and next `freeze` for the exact replacement. The new independent verdict binds a new submission ID. Unaffected receipt digests stay identical. |
 
-**LAB and CAM-07.** Use the [scenario](campaign_rehearsal/README.md) and read the
+**LAB and CAM-07.** Use the [scenario](../build/orchestration/campaigns/campaign_rehearsal/README.md) and read the
 actual decision IDs. Map the rejected trial, its prior head, failed check, affected
 task, moved line and settled submission before reporting a dispatcher reopening.
 Identify the fresh pair round, accepted repair and new combined verdict. Invented

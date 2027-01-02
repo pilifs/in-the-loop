@@ -2,7 +2,7 @@
 
 **Not ready for a real campaign yet, and two known points are left.** All eleven scenarios ran on 27 December 2026 with Q107 to Q112 and Q146, in throwaway folders with invented members. Nine of them count as a demonstration.
 In one, no message can ask for a correction. In one, a return lands although its grant was revoked, and that needs a decision of Filip.
-The [guide](../../factory/campaign_rehearsal/README.md) says how the rehearsal works, and the [operator guide](../../factory/campaign_rehearsal/operator-guide.md) how a campaign would be run.
+The [guide](../../build/orchestration/campaigns/campaign_rehearsal/README.md) says how the rehearsal works, and the [operator guide](../../build/orchestration/campaigns/campaign_rehearsal/operator-guide.md) how a campaign would be run.
 
 ## The joint rehearsal
 
@@ -196,7 +196,7 @@ Three faults were on the line already.
 ### The real parts, step by step
 
 Q111 landed during the round, so Q107 to Q111 could be tried together on `87eb58c5fe7e`. [Three sequences](../../build/orchestration/campaigns/campaign_rehearsal_lab.py) of single steps went through them in throwaway folders with
-invented members, and [their records](../../factory/campaign_rehearsal/records) are kept. They are no scenarios, and nothing of them counts as a demonstration.
+invented members, and [their records](../../build/orchestration/campaigns/campaign_rehearsal/records) are kept. They are no scenarios, and nothing of them counts as a demonstration.
 **The rehearsal played the writer.** It gave Q111 the answers about each return, and it put the ordinary changes on the line, which nobody has accepted. It also played the transport of the
 messages, every participant, the operator's key and the clock.
 

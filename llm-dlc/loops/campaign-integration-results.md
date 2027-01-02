@@ -73,7 +73,7 @@ zero ordinary deliveries. The prospective combined revision was
 a textual conflict, a missing check, late evidence, a hold during acceptance
 and a moved line before the first freeze. The [saved case](../../replays/campaign-integration/made-up-correction.json)
 shows the dispatcher decision with and without an established refusal.
-The [rehearsal](../../factory/campaign_rehearsal/README.md) still needs the
+The [rehearsal](../../build/orchestration/campaigns/campaign_rehearsal/README.md) still needs the
 real adapters and CAM-06 exclusion before it can demonstrate the workflow.
 
 ## Findings after handoff
