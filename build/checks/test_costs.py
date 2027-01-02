@@ -1413,7 +1413,7 @@ def _briefing_examples(source):
 # Use stems here. A complete filename in this module's literals would make
 # _names select the selector's own importers for unrelated namesakes.
 PILOT_TEST = "factory/test_campaign_pilot" + ".py"
-PILOT_MANIFEST = "factory/campaign-pilot/pilot-evidence-v1" + ".json"
+PILOT_MANIFEST = "build/orchestration/campaigns/campaign-pilot/pilot-evidence-v1" + ".json"
 EARLIER_RECORDINGS = {
     "factory/test_campaign_evidence" + ".py": ("the-return", "two-pauses", "side-by-side"),
     "factory/test_campaign_evidence_review" + ".py": ("the-return",),  # trace() uses its default
@@ -1424,7 +1424,7 @@ def _recording_inputs(root, test):
     """Only the pilot's partial.file and audit.earlier's retained recording and facts pairs."""
     if test == PILOT_TEST:
         source = root / PILOT_MANIFEST
-        inputs = {PILOT_MANIFEST: "it names"}
+        inputs = dict.fromkeys(run_evidence.recorded_places(PILOT_MANIFEST), "it names")    # a move names the old place too
         try:
             if source.is_file() and not source.is_symlink():
                 name = json.loads(source.read_bytes())["partial"]["file"]

@@ -129,7 +129,7 @@ in an isolated environment with local Git, jj, ITL Work and OpenSSH tools.
 Redirect stdout to a new private scratch file. The captured run took
 13.71 seconds. Fresh runs have new object, grant and journal identities.
 
-The [owned recording](../../factory/campaign-return/combined-only.json)
+The [owned recording](../../build/orchestration/campaigns/campaign-return/combined-only.json)
 has SHA-256 `a81c01fdadcfb73810723c596a3523ba88206f72156aea54453efd4044ab9957`.
 It contains 80 Q113 records through the pause, a separate revocation
 control and 14 records in the unrelated proposal journal. No existing

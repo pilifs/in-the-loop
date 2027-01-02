@@ -663,6 +663,14 @@
       "summary": "Move the check of campaign evidence to build/orchestration/campaigns",
       "body": "The modules that compare a campaign's reported facts with its sources are now in build/orchestration/campaigns/campaign_evidence, with the six kept recordings beside them. Each of the five modules leaves its old name, and python3 -m factory.campaign_evidence starts as before.\n\nOne change is more than a move. The pinned list of the campaign pilot names one of these recordings, the earlier run, by its old place. The pilot now opens this one recording at the place that the table of moves gives for its name. It still has to have exactly the pinned bytes. A changed or missing file is reported as before, and no other name is looked up. Without this the pilot would have lost the recording. The list itself stays as it is, and so does the comparison of its 19 components.\n\nThe choice of tests for a change knows the recordings at both places.\n\nVerified with the rehearsal of the move, the quick tests of every file that uses it, and the same report of the pilot before and after, word for word.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
+    },
+    {
+      "change_id": "sztouvzunokzqsnwtumsrqmwuymtkstr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the campaign pilot and its decision sheet to build/orchestration",
+      "body": "The offline check of the two-pair pilot is now build/orchestration/campaigns/campaign_pilot.py, with its decision sheet, evidence format, pinned list and incomplete packet beside it in campaign-pilot. The one kept example of a combined return lies in campaign-return there. The module leaves its old name, and python3 -m factory.campaign_pilot starts as before. The data leaves none, so the command in the decision sheet names the new place.\n\nThe pinned list has the same bytes as before. The choice of tests for a change knows it at both places.\n\nVerified with the rehearsal of the move, the quick tests of every file that uses it, and the same report of the pilot before and after.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa98652f0cf5ef6cc5ab4a174d2b4fa8a90610f91fe78e3a94661471f475822a"
     }
   ],
   "logs": {
