@@ -612,6 +612,7 @@ cover the same readers on small trees.
 
 Run `python3 factory/services/rehearse_move.py factory/rules:build/landing/rules --rev REV` for the files that one place of a split
 folder gets. The [table](../build/libs/layout.py) names them one by one. For a folder that moves whole give just its name.
+`factory:PLACE` stands for the files that lie directly in `factory/`, without the folders below it.
 Use the parent to try the move, or the moving commit to compare it with its parent.
 
 An old name that forwards helps an import only. So for every folder under `factory/` the rehearsal also asks
