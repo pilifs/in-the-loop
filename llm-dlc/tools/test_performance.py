@@ -37,6 +37,7 @@ import redaction_rules
 import redactor
 import verified_bytes
 from factory import borders, copies
+from build.libs import layout
 from factory.older import sync
 import trace_uploader
 import transfers
@@ -1569,6 +1570,11 @@ class Fingerprints(unittest.TestCase):
 
     TOOLS = Path(__file__).resolve().parent
 
+    @staticmethod
+    def implementation(tools, name):
+        moved = layout.planned("llm-dlc/tools/" + name)
+        return tools.parents[1] / moved if moved else tools / name
+
     @cost("tool")
     def test_two_running_scanners_keep_the_identity_they_loaded(self):
         snippet = (
@@ -1579,7 +1585,10 @@ class Fingerprints(unittest.TestCase):
             "print(json.dumps([detections.loaded_fingerprint(r),verified_bytes.BYTE_FORMAT]),flush=True)"
         )
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp) / "llm-dlc/tools"
+            root.mkdir(parents=True)
+            for source in copies.base_sources(self.TOOLS.parents[1]):
+                copies.place(source, Path(tmp) / source.relative_to(self.TOOLS.parents[1]))
             for name in ("redactor", "redaction_rules", "detections", "verified_bytes", "cache_files", "measure",
                          "repo_context", "policy_client"):
                 shutil.copyfile(self.TOOLS / (name + ".py"), root / (name + ".py"))
@@ -1588,7 +1597,7 @@ class Fingerprints(unittest.TestCase):
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             with start() as old:
                 a = json.loads(old.stdout.readline())
-                with (root / "verified_bytes.py").open("a") as f:
+                with self.implementation(root, "verified_bytes.py").open("a") as f:
                     f.write("\nVERIFIER_REVISION = 2\n")
                 with start() as verifier:
                     b = json.loads(verifier.stdout.readline())
@@ -1607,13 +1616,13 @@ class Fingerprints(unittest.TestCase):
                "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "session_table.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
-        tree = ast.parse((self.TOOLS / name).read_text())
+        tree = ast.parse(self.implementation(self.TOOLS, name).read_text())
         found = set()
         for node in ast.walk(tree):  # anywhere in the file, inside functions too
             if isinstance(node, ast.Import):
                 found |= {a.name.split(".")[0] for a in node.names}
             elif isinstance(node, ast.ImportFrom):
-                found.add((node.module or "").split(".")[0] if not node.level else ".")
+                found.add("." * node.level + (node.module or "").split(".")[0])
             elif isinstance(node, ast.Call) and getattr(node.func, "id", None) == "__import__":
                 found.add("__import__")
         return found
@@ -1621,8 +1630,8 @@ class Fingerprints(unittest.TestCase):
     def test_redactor_runs_nothing_from_sync_or_metrics(self):
         allowed = set(sys.stdlib_module_names) | {"__future__"}
         self.assertEqual(self.imports("redactor.py") - allowed, {"redaction_rules", "measure", "cache_files", "verified_bytes", "detections"})
-        self.assertEqual(self.imports("repo_context.py") - allowed, {"cache_files", "measure"})
-        self.assertEqual(self.imports("git_objects.py") - allowed, {"measure"})
+        self.assertEqual(self.imports("repo_context.py") - allowed, {".cache_files", ".measure"})
+        self.assertEqual(self.imports("git_objects.py") - allowed, {".measure"})
         self.assertEqual(self.imports("served_logs.py") - allowed, {"measure", "transfer_budget"})
         self.assertEqual(self.imports("trace_store.py") - allowed, set())
         self.assertEqual(self.imports("decisions_store.py") - allowed, {"factory", "measure", "repo_context", "redactor", "redaction_rules"})
@@ -1695,7 +1704,7 @@ class Fingerprints(unittest.TestCase):
                 shutil.copy(self.TOOLS / name, tools)
             if edited:
                 moved = Path(d) / "factory/older" / edited
-                with (moved if moved.exists() else tools / edited).open("a") as f:
+                with (moved if moved.exists() else self.implementation(tools, edited)).open("a") as f:
                     f.write("\n# a made-up edit\n")
             out = subprocess.run([sys.executable, "-I", "-c", FINGERPRINTS, tools], capture_output=True, text=True, check=True)
         return tuple(out.stdout.split())

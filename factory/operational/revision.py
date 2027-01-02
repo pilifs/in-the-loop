@@ -38,6 +38,7 @@ PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/serv
 PLACES = (("engine/python/", "core/engine/python/"), ("factory/base/", "build/libs/"), ("factory/commands/", "build/commands/"),
           ("factory/landing/", "build/landing/"), ("factory/operational", "build/observability"), ("factory/run.py", "build/commands/run.py"),
           ("verification/layout.py", "build/jobs/layout.py"),
+          *((f"llm-dlc/tools/{name}.py", f"build/libs/{name}.py") for name in ("git_objects", "local_tree")),
           ("jobs/project_inputs.py", "projects/java-proof-workflow/workloads/project_inputs.py"),
           *((f"factory/briefs/{name}", f"build/orchestration/queue/{name}") for name in (
               "queue_state.py", "queue_settings.py", "brief_queue.py", "dead_letter.py", "queue_order.py", "early_setup.py", "queue.schema.json")),

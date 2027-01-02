@@ -220,9 +220,9 @@ An action changes something: a file, a store, a process or something outside thi
 | Run the hooks after a turn | `build/orchestration/clients/agent_client.py` `after_turn` | run folder | missing |
 | Work in a session | `core/engine/cli/src/events/hooks.rs` `receive` | the client's own log | itself |
 | Record the watcher's decision | `build/orchestration/runs/conductor.py` `record_decision` | decision files | missing |
-| Record the user's review or answer | `llm-dlc/tools/decisions.py` `cmd_review` | decision files | missing |
+| Record the user's review or answer | `build/libs/decisions.py` `cmd_review` | decision files | missing |
 | Select a run's parent | `build/orchestration/runs/writer_runs.py` `select_parent` | ledger | copied |
-| Change the recording policy | `llm-dlc/tools/managed_recording.py` `main` | nowhere | missing |
+| Change the recording policy | `build/libs/managed_recording.py` `main` | nowhere | missing |
 | Seal a leg's recording | `llm-dlc/tools/recording_archive.py` `seal` | run folder | missing |
 
 ## 6 Archive and proof storage

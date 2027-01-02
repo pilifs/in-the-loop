@@ -21,6 +21,9 @@ PLANNED = {
     "engine": "core/engine",
     "examples": f"{JAVA}/examples",
     "factory/base": "build/libs",
+    **{f"llm-dlc/tools/{name}.py": f"build/libs/{name}.py" for name in (
+        "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
+        "repo_context", "unstale", "verified_bytes")},
     # What defines and admits a brief. The rest of factory/briefs runs it and is split below.
     **{f"factory/briefs/{name}.py": f"planning/briefs/{name}.py" for name in ("brief_artifacts", "brief_authoring", "brief_read", "durable_brief")},
     **{f"factory/briefs/{name}.py": f"planning/intake/{name}.py" for name in ("brief_inbox", "brief_intake", "intake_delivery")},
