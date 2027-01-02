@@ -26,7 +26,7 @@
       "strategy": "replay",
       "claim": "The independent keeper calculation requests collection of a written result and a runner for a different job.",
       "tests": ["replay:keeper:made-up/interrupted-collection"],
-      "rule": "factory/services/dark_jobs.py::due",
+      "rule": "build/observability/dark_jobs.py::due",
       "origin": "synthetic",
       "expected": "The review omitted the full queue snapshot. The uncommitted job alone needs collection. The remote workspace retains its result, a late receipt rules out another start and the clean sibling alone needs a runner."
     },
@@ -85,7 +85,7 @@
       "strategy": "replay",
       "claim": "A possible staged result prevents a repeated start and does not create work for the collector.",
       "tests": ["replay:keeper:made-up/staging-outage"],
-      "rule": "factory/services/dark_jobs.py::due",
+      "rule": "build/observability/dark_jobs.py::due",
       "origin": "synthetic",
       "expected": "With only one job affected by the inaccessible workspace, the independent job alone needs a runner. No readable receipt needs collection."
     },
