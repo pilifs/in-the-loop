@@ -420,9 +420,10 @@ the code it took over and the codes it tried since it was last started by hand, 
 back by itself. One that reached the old code through a handover stops at `restart-limit` until the operator starts it afresh. Landings go on while it is stopped, the follow-up work waits.
 This holds for every move here, because the service compares everything below `factory/`, `build/landing/`, `build/publication/`, `build/observability/` and `build/orchestration/`.
 
-**Decided by Filip, 2 January 2027, for seven moves:** H2.8, H2.9, H2.12, H2.13, H2.14, H2.19 and H2.20. Each may land once it is reviewed and the full run has passed. Their way back is a plain
-revert. The writer's maintenance may pause after it, and Filip then restarts the service in person. This is no rule for other moves. In the other moves of H2 a fault is repaired forward. A revert that also
-changes a comment brought the service back in a sandbox. It isn't used, because it gets past a stop that is there on purpose.
+**Decided by Filip, 2 January 2027, for seven moves:** H2.8, H2.9, H2.12, H2.13, H2.14, H2.19 and H2.20. Each may land once it is reviewed and the watcher's full run has passed. If one has to be
+reverted, the way back is a plain revert. The writer's maintenance may pause after it, and Filip then restarts the service in person. Filip ruled out a revert that also changes a comment. This is no rule for other moves.
+
+**Our own working rule,** between the watcher and the pairs: in the other moves of H2 a fault is repaired forward.
 
 **A repair forward** is a new version, so the service takes it over by itself. It did so in the sandbox after the move. A service that had stopped after a plain revert
 came back with the next landing that changed one of its files, without a start by hand.
