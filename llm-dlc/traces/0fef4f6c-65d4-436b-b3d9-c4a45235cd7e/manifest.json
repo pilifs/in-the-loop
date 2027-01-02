@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2027-01-02T02:29:43.617Z",
-  "duration_seconds": 844377,
+  "ended": "2027-01-02T03:23:30.340Z",
+  "duration_seconds": 847604,
   "stats": {
-    "turns": 179,
-    "api_calls": 3508,
-    "tool_calls": 4459,
+    "turns": 184,
+    "api_calls": 3569,
+    "tool_calls": 4525,
     "tool_errors": 63,
     "compactions": 37,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 7550,
-      "output_tokens": 5568244,
-      "cache_read_input_tokens": 1146045179,
-      "cache_creation_input_tokens": 19550912
+      "input_tokens": 7694,
+      "output_tokens": 5645557,
+      "cache_read_input_tokens": 1173199539,
+      "cache_creation_input_tokens": 19747903
     }
   },
   "tools": {
-    "Bash": 4356,
-    "SendMessage": 29,
-    "TaskStop": 29,
+    "Bash": 4415,
+    "SendMessage": 35,
+    "TaskStop": 30,
     "ToolSearch": 26,
     "Write": 7,
     "Read": 4,
@@ -570,24 +570,24 @@
     {
       "index": 37,
       "started": "2027-01-02T01:11:56.914Z",
-      "ended": "2027-01-02T02:29:43.617Z",
-      "turns": 4,
-      "api_calls": 69,
+      "ended": "2027-01-02T03:23:30.340Z",
+      "turns": 9,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 74954,
-        "cache_read_input_tokens": 15998494,
-        "cache_creation_input_tokens": 324095
+        "input_tokens": 304,
+        "output_tokens": 152267,
+        "cache_read_input_tokens": 43152854,
+        "cache_creation_input_tokens": 521086
       },
-      "peak_context_tokens": 345646
+      "peak_context_tokens": 542637
     }
   ],
   "log": {
-    "sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1",
-    "bytes": 42746028,
-    "lines": 35926,
+    "sha256": "59efcb665206668400478b6e3c6f6f08c41208cd182c2d3a8a9ec56dbab6b442",
+    "bytes": 43364855,
+    "lines": 36488,
     "gzip_bytes": null,
-    "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
+    "cutId": "435dc0c51a71553c250655aa324a1b01484580bb1c9d258b16ad665da0e2d973",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2952,6 +2952,14 @@
       "summary": "Move the three script examples to build/observability",
       "body": "script_dark_example, script_observations_example and script_sample_example go where the code that they show has lain since the last move. The old names forward and still start them, so the commands in both guides stay. Only three links follow.\n\nNo running program uses them and no code loads them by their path. The Pairs services restart once by themselves, because they watch this folder. The way back is a plain revert of this commit.\n\nVerified by the rehearsal on the parent, a start of each example by both names, the setups of the tests that use them, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "05b90040ecc559868266e9cc01e82e0f3d704a91652a07df299dff97ca34c7c1"
+    },
+    {
+      "change_id": "zozzsruqstlvqnyyqylmqlvwknomrlzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the three watcher fixtures to build/landing/service",
+      "body": "watcher_checkpoint_fixture, watcher_exception_fixture and watcher_runner_fixture go where the watcher's code that they exercise has lain since the last move. The old names forward and still start them, so the commands in the guides stay. Only three links follow.\n\nNo code loads them by their path or reads their text. The writer's service and the keeper of the brief queue watch this folder and take the new code by themselves. The way back is a plain revert of this commit.\n\nThis was the last of four parts, and the plan says that nothing stays open in this row.\n\nVerified by the rehearsal on the parent, a start of each exercise by both names in an isolated environment, the setups of the tests that use them, links and inventory.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59efcb665206668400478b6e3c6f6f08c41208cd182c2d3a8a9ec56dbab6b442"
     }
   ],
   "logs": {
@@ -5265,6 +5273,15 @@
       "lines": 35926,
       "gzip_bytes": null,
       "cutId": "7f7d446bb8d1ba7c3570fa92146edf9d0ccec29315e8bab2a16bfbea6b36d3d0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "59efcb665206668400478b6e3c6f6f08c41208cd182c2d3a8a9ec56dbab6b442": {
+      "url": null,
+      "bytes": 43364855,
+      "lines": 36488,
+      "gzip_bytes": null,
+      "cutId": "435dc0c51a71553c250655aa324a1b01484580bb1c9d258b16ad665da0e2d973",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

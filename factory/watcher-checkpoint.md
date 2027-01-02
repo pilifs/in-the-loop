@@ -1,7 +1,7 @@
 # Rehearse a develop checkpoint
 
 The [controller](../build/landing/service/watcher_checkpoint.py) has no live caller, timer or transport.
-Only the [invented exercise](watcher_checkpoint_fixture.py) and its tests call it.
+Only the [invented exercise](../build/landing/service/watcher_checkpoint_fixture.py) and its tests call it.
 It starts in shadow with unknown restrictions. The present immediate procedure,
 local admission rules, publication guard, dark run and human decisions stay in force.
 
