@@ -82,9 +82,10 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "blanket", "desk_changes", "desk_snapshot", "dispatch_settings", "pair_briefing", "pair_briefing_script", "pair_briefing_sources",
              "pair_dispatch", "pair_inbox", "pair_mailbox", "pair_receive", "pair_updates", "pair_verdicts", "pair_watch", "pairs",
              "planning_dispatch", "planning_selection", "queue_scope", "review_continuity", "standing", "watcher_collector")),
-         *((f"factory/services/{name}.py/", f"build/checks/{name}.py/") for name in (
-             "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_consumers", "rehearse_loaders", "rehearse_engine", "rehearse_engine_host", "rehearse_move",
-             "rehearse_planning", "rehearse_projects", "rehearse_readers", "rehearse_review", "rehearse_rules", "rehearse_workloads")),
+         *((f"factory/services/{name}.py/", f"build/commands/{name}.py/") for name in (
+             "file_checks", "interfaces", "rehearse_checks", "rehearse_commands", "rehearse_consumers", "rehearse_engine", "rehearse_engine_host", "rehearse_keeper",
+             "rehearse_loaders", "rehearse_move", "rehearse_planning", "rehearse_projects", "rehearse_readers", "rehearse_review", "rehearse_rules", "rehearse_runner",
+             "rehearse_workloads")),
          *((f"factory/services/{name}.py/", f"build/landing/service/{name}.py/") for name in (
              "checkpoint_scripts", "claim_review", "watcher_checkpoint", "watcher_gate_fixture", "watcher_gate_git", "watcher_gate_lab",
              "watcher_gate_paths", "watcher_gates", "watcher_repair", "watcher_runner", "watcher_runner_checks", "watcher_runner_evidence",
@@ -117,8 +118,6 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "selection_ledger", "selection_review", "selection_sources", "watcher_collector", "watcher_collector_fixture")),
          *((f"factory/services/{name}/", f"build/orchestration/pairs/{name}/") for name in (
              "itl-pairs@.service", "pair-briefing-events.toml", "pair-verdicts.toml", "selection-events.toml")),
-         *((f"factory/services/{name}.py/", f"build/orchestration/queue/{name}.py/") for name in (
-             "rehearse_keeper",)),
          *((f"factory/services/{name}.py/", f"build/publication/sessions/{name}.py/") for name in (
              "reviewer_fallback_lab", "session_archive", "session_archive_r2", "session_archive_source", "session_archive_store", "session_capture",
              "session_commits", "session_comparison", "session_cutover", "session_effects", "session_events", "session_history", "session_journal",

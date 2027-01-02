@@ -442,7 +442,7 @@ python3 factory guide 'scripts guides' --interface
 python3 factory guide projects/pelican-swarm-benchmark/runs/pelican_runs.py --interface --json
 ```
 
-The [lookup](services/interfaces.py) uses command help, [script plans](scripts.md), the nearest maintained
+The [lookup](../build/commands/interfaces.py) uses command help, [script plans](scripts.md), the nearest maintained
 README with an **Interface and dependencies** section, and literal Python `__all__` declarations in mapped
 areas as well as `core/`, `projects/` and `planning/`. For Python modules up to 1 MB in those areas and the
 legacy forwarder folders (`llm-dlc/tools/`, `engine/`, `loops/`), **About** quotes
@@ -581,7 +581,7 @@ without starting Cargo.
 #### Rehearse the base move
 
 Run `python3 factory/services/rehearse_move.py factory/base --rev REV --json` on a trusted local revision.
-The [rehearsal](services/rehearse_move.py) creates two temporary source trees, keeps the rules at
+The [rehearsal](../build/commands/rehearse_move.py) creates two temporary source trees, keeps the rules at
 `factory/deprecations/` and tries the proposed `build/libs/` package. On the moving commit, it exports that commit
 and its first parent instead of generating a move. Both isolated checkers must refuse a private
 import and accept the repair. The new checker must judge the change following the move too.
@@ -603,7 +603,7 @@ The [tests](test_build_bootstrap.py) also exercise an occupied destination and m
 Exit 1 reports a failed check. Exit 2 means the rehearsal could not finish. Inspect `byHand` even on success.
 This rehearsal starts no live service and exercises no installed program.
 
-For every folder under `factory/` the rehearsal also asks the [readers around the Pairs services](services/rehearse_engine_host.py)
+For every folder under `factory/` the rehearsal also asks the [readers around the Pairs services](../build/commands/rehearse_engine_host.py)
 with the moved code. The loader has to copy the package whole, an edit or a missing part has to restart the follower, the dispatcher
 bundle has to start, and an offline worker has to find its files with nothing else in its folder. The [tests](test_service_places.py)
 cover the same readers on small trees.
@@ -616,7 +616,7 @@ folder gets. The [table](../build/libs/layout.py) names them one by one. For a f
 Use the parent to try the move, or the moving commit to compare it with its parent.
 
 An old name that forwards helps an import only. So for every folder under `factory/` the rehearsal also asks
-[what an import doesn't show](services/rehearse_readers.py):
+[what an import doesn't show](../build/commands/rehearse_readers.py):
 
 - whether the queue, the job runner, the writer service and the Pairs follower still watch the files they watched
 - whether the lists that judge a changed path, such as those of a landing, say the same about the old and the new path
@@ -625,11 +625,11 @@ An old name that forwards helps an import only. So for every folder under `facto
 - whether the recording check, the viewer's snapshot and a kept client plan find the code and the declarations
 - whether the small checkouts of the tests get the moved code, and its programs as programs
 
-It also names [who still takes a moved file by its old path](services/rehearse_consumers.py): a module that stays and reads a declaration
+It also names [who still takes a moved file by its old path](../build/commands/rehearse_consumers.py): a module that stays and reads a declaration
 beside itself, and a command in a guide's shell block or a shell script that copies, compares or shows the file. Starting a Python file by its old
 name is fine. Before the move this is work to do by hand. On the moving commit it has to be empty.
 
-It names [who loads a moved module by its file](services/rehearse_loaders.py), with `spec_from_file_location`, `SourceFileLoader`,
+It names [who loads a moved module by its file](../build/commands/rehearse_loaders.py), with `spec_from_file_location`, `SourceFileLoader`,
 `run_path` or `exec` of its text. The old name leads an import and a start to the real module, but such a caller keeps the small file with
 the old name. Afterwards it has to take the module from `sys.modules`, look up the new place with `forward`, or name the new place.
 The question works out a path from its parts within one file. It doesn't see a path that comes from the environment or from another file,
@@ -656,22 +656,22 @@ because it finds the forward. Look for those separately.
 #### Rehearse the moves to projects
 
 Run `python3 factory/services/rehearse_move.py loops/pelican-swarm-benchmark --rev REV`, or the same with `loops/discovery`. The
-[rehearsal](services/rehearse_projects.py) tries the move on a revision before it, and compares the moving commit with its parent or
+[rehearsal](../build/commands/rehearse_projects.py) tries the move on a revision before it, and compares the moving commit with its parent or
 `--before BASE`. It imports the old folder in both orders, compares commands, scripted decisions and source pins, and lets each layout
 read a report that the other one saved. It calls no model and starts no test.
 
 Run `python3 factory/services/rehearse_move.py projects/java-proof-workflow/workloads --rev REV` for the commit that moved the Java side of `jobs/`, with
-`--before BASE` for a later one. The [rehearsal](services/rehearse_workloads.py) computes the key of every task of the committed setups on both sides.
+`--before BASE` for a later one. The [rehearsal](../build/commands/rehearse_workloads.py) computes the key of every task of the committed setups on both sides.
 They must agree, or a prepared task would be made again. It fetches nothing and submits no job.
 
 Run `python3 factory/services/rehearse_move.py jobs --rev REV` for the commit that moved the runner to `build/jobs/`. This
-[rehearsal](services/rehearse_runner.py) lets a stand-in runner live through the landing in a repository of its own, with made-up jobs, and takes the move back again.
+[rehearsal](../build/commands/rehearse_runner.py) lets a stand-in runner live through the landing in a repository of its own, with made-up jobs, and takes the move back again.
 It takes about a minute and touches no real queue, runner or store.
 
 #### Rehearse the command move
 
 Run `python3 factory/services/rehearse_move.py factory/commands --rev REV --json` with the prepared
-parent or the actual move. In [disposable copies](services/rehearse_commands.py) each adapter
+parent or the actual move. In [disposable copies](../build/commands/rehearse_commands.py) each adapter
 loads first in turn. Both launchers must keep the original help order, exit status and call records.
 A stand-in supplies the same quick selection and replay result. A streaming command receives
 an interrupt and, on a separate start, a kill signal. The standalone dispatcher keeps its own table.
@@ -679,7 +679,7 @@ an interrupt and, on a separate start, a kill signal. The standalone dispatcher 
 #### Rehearse the rule move
 
 Run `python3 factory/services/rehearse_move.py factory/deprecations --rev REV --json` with
-the parent or the moving commit. The [comparison](services/rehearse_rules.py) checks that
+the parent or the moving commit. The [comparison](../build/commands/rehearse_rules.py) checks that
 [one rules folder](../build/checks/deprecations/) holds the same files and decisions. It uses
 identical caller edits to compare findings, gaps and the number of callers checked. A second
 copy must stop admission. Test the next public repair with both isolated checkers.
@@ -690,7 +690,7 @@ Run `python3 factory/services/rehearse_move.py lib/tools --rev REV`. It leaves a
 [rules for the move](../restructure.md#one-name-for-each-build-module) ask, and starts real interpreters in the copies. Each old and new
 spelling of a module is imported first once, beside another package called `build`. The help of every launcher must stay the same.
 A program and its child each get one [recorder](../build/checks/test_uses/sitecustomize.py), and a stand-in for `itl` is asked once.
-The [questions](services/rehearse_checks.py) start no test. So run one test through its preview after the real move.
+The [questions](../build/commands/rehearse_checks.py) start no test. So run one test through its preview after the real move.
 
 At `00d7fa38974b` launcher help passed but five files failed twice in the integrated quick run.
 The older layout tool imported the package instead of `example_build`, the guide check read below
@@ -718,7 +718,7 @@ The first two move the files of `factory/briefs` that the [table](base/layout.py
 `factory/`. They end with what the moved code still uses of the queue and the clients. Give the moving commit itself to compare it with
 its first parent.
 
-The third tries the [cutover of the data](services/rehearse_planning.py) on a made-up checkout with made-up drafts. Give it the commit that
+The third tries the [cutover of the data](../build/commands/rehearse_planning.py) on a made-up checkout with made-up drafts. Give it the commit that
 changes the watched inbox and the folder of new definitions. That commit and its first parent take turns as they would at the cutover and on the way back. It checks the
 private drafts in Git, manual and automatic drafts, stale previews, one decision for each approved revision, and whether maintenance and the queue
 restart in both directions. It stops before it overwrites a draft of the same name. Only the delivery's own commit is replaced, by a plain one. The
@@ -729,7 +729,7 @@ restart in both directions. It stops before it overwrites a draft of the same na
 Run `python3 factory/services/rehearse_move.py engine --rev REV --json` from the
 checkout containing the readers you want to exercise. Give it the pre-move revision
 to try an unedited move or the moving commit itself to compare it with its first
-parent. The [engine rehearsal](services/rehearse_engine.py) reads committed files.
+parent. The [engine rehearsal](../build/commands/rehearse_engine.py) reads committed files.
 It keeps ignored build and Python cache files at the old location in scratch.
 It requires regular files for compatibility routes. A directory link cannot
 replace a directory containing those outputs.
@@ -743,7 +743,7 @@ sources, paths visible to Git, literal Rust includes and sparse installation rou
 The downstream consumer uses offline Cargo metadata with default features disabled.
 Its only dependencies should be `itl-engine` and `itl-sha`.
 
-The [host's readers](services/rehearse_engine_host.py) are asked before and after the move as well, each in a fresh
+The [host's readers](../build/commands/rehearse_engine_host.py) are asked before and after the move as well, each in a fresh
 process with the revision's own code. The old Python names must load the moved clients once, also for a caller without
 the checkout on its import path. The Pairs services and the dispatcher bundle must carry the code, an edit of it must
 restart the follower, and a worker must still be able to record. Before the moving commit exists the rehearsal writes

@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T04:48:03.823Z",
-  "duration_seconds": 979700,
+  "ended": "2027-01-02T05:04:57.866Z",
+  "duration_seconds": 980714,
   "stats": {
-    "turns": 187,
-    "api_calls": 5571,
-    "tool_calls": 8119,
-    "tool_errors": 98,
+    "turns": 188,
+    "api_calls": 5594,
+    "tool_calls": 8151,
+    "tool_errors": 99,
     "compactions": 68,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11794,
-      "output_tokens": 11279421,
-      "cache_read_input_tokens": 1899228809,
-      "cache_creation_input_tokens": 35598149
+      "input_tokens": 11846,
+      "output_tokens": 11312121,
+      "cache_read_input_tokens": 1908871309,
+      "cache_creation_input_tokens": 35716125
     }
   },
   "tools": {
-    "Bash": 7826,
-    "SendMessage": 94,
+    "Bash": 7856,
+    "SendMessage": 96,
     "Write": 53,
     "ToolSearch": 41,
     "Read": 35,
@@ -1048,24 +1048,24 @@
     {
       "index": 68,
       "started": "2027-01-02T04:14:52.653Z",
-      "ended": "2027-01-02T04:48:03.823Z",
-      "turns": 3,
-      "api_calls": 61,
+      "ended": "2027-01-02T05:04:57.866Z",
+      "turns": 4,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 83224,
-        "cache_read_input_tokens": 14465471,
-        "cache_creation_input_tokens": 346944
+        "input_tokens": 192,
+        "output_tokens": 115924,
+        "cache_read_input_tokens": 24107971,
+        "cache_creation_input_tokens": 464920
       },
-      "peak_context_tokens": 368495
+      "peak_context_tokens": 486471
     }
   ],
   "log": {
-    "sha256": "68f63f72b15365e5373277460c87d90eee604d6afb43f938ffdff589a510c73d",
-    "bytes": 75470024,
-    "lines": 63621,
+    "sha256": "8ee8e987aefb010186bced79da832e060228db95874abfee1eeaf093459a27e9",
+    "bytes": 75824112,
+    "lines": 63870,
     "gzip_bytes": null,
-    "cutId": "2de0379279bdb847a97bfa8f2f171181d7171eb15cdb8dcbaca3906fd492eb55",
+    "cutId": "1a55906d9cc9f5bc7b07e96c239d72d9f1414170469b3adb3b870ae0ea3514cb",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4280,6 +4280,22 @@
       "summary": "Move the memory limit for Python to build/orchestration/clients",
       "body": "The four files of the limit that an agent's own Python scripts get belong to the clients. They leave factory/services, and the old names keep working. This is step 2 of H2.24 in the plan.\n\nThe part that runs at the start of a script keeps its bytes, because the report compares it with the installed copy. Nothing installed changes: an agent that has the limit keeps it, also if the move is taken back. Two other files count one folder more to the root of the checkout.\n\nThe plan also gets row T7 for the faster guard check, which is on the line already.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "68f63f72b15365e5373277460c87d90eee604d6afb43f938ffdff589a510c73d"
+    },
+    {
+      "change_id": "rlqwqvmpvkxpyxntkzsrssosurulvwtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Send the last tools to build/commands in the table of moves",
+      "body": "The 17 tools that check files and rehearse moves use the board, the services and the commands. So they can't stand among the checks or the queue, where the table sent them, and one was missing in it. Nothing moves yet. Two of them now import by full names, because relative ones would break at the new place.\n\nThe rehearsal takes its own folder off Python's search path when it is started by its file. In build/commands a neighbour is called queue, like a module of Python, and the tool could not start there. A test starts it at its own place and under its old name.\n\nThis prepares step 3 of H2.24.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1170b1c4102e272563df10689a8272b742fb765b641aeeb9afc9b3cfbd63031e"
+    },
+    {
+      "change_id": "tsnwnospuntwlvqvvpvvkvwnklvosvyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the last tools that check and rehearse to build/commands",
+      "body": "file_checks.py, interfaces.py and 15 rehearsals leave factory/services, and the old names keep working. This is step 3 of H2.24, which is done with it. The rehearsal was asked about its own move by the version from before and by the moved one.\n\nThree test strategies name their rule at the new place, because the checker of the line doesn't know it otherwise. rehearse_planning.py leaves itself out of its own search by its path and now names both places. The other 16 files keep their bytes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ee8e987aefb010186bced79da832e060228db95874abfee1eeaf093459a27e9"
     }
   ],
   "logs": {
@@ -6944,6 +6960,24 @@
       "lines": 63621,
       "gzip_bytes": null,
       "cutId": "2de0379279bdb847a97bfa8f2f171181d7171eb15cdb8dcbaca3906fd492eb55",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1170b1c4102e272563df10689a8272b742fb765b641aeeb9afc9b3cfbd63031e": {
+      "url": null,
+      "bytes": 75816409,
+      "lines": 63863,
+      "gzip_bytes": null,
+      "cutId": "71cd3214b1f8d3f27bc8df392ef556a3f9c6ddc14bf93bdcd45c576306e4b041",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "8ee8e987aefb010186bced79da832e060228db95874abfee1eeaf093459a27e9": {
+      "url": null,
+      "bytes": 75824112,
+      "lines": 63870,
+      "gzip_bytes": null,
+      "cutId": "1a55906d9cc9f5bc7b07e96c239d72d9f1414170469b3adb3b870ae0ea3514cb",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
