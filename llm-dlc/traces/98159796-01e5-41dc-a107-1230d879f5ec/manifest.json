@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2027-01-02T02:24:50.693Z",
-  "duration_seconds": 971107,
+  "ended": "2027-01-02T03:03:14.057Z",
+  "duration_seconds": 973411,
   "stats": {
     "turns": 181,
-    "api_calls": 5356,
-    "tool_calls": 7850,
+    "api_calls": 5396,
+    "tool_calls": 7904,
     "tool_errors": 93,
-    "compactions": 66,
+    "compactions": 67,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 11308,
-      "output_tokens": 10967028,
-      "cache_read_input_tokens": 1826125113,
-      "cache_creation_input_tokens": 34633139
+      "input_tokens": 11398,
+      "output_tokens": 11015862,
+      "cache_read_input_tokens": 1840515622,
+      "cache_creation_input_tokens": 34896278
     }
   },
   "tools": {
-    "Bash": 7586,
-    "SendMessage": 67,
+    "Bash": 7634,
+    "SendMessage": 72,
     "Write": 53,
-    "ToolSearch": 39,
+    "ToolSearch": 40,
     "Read": 35,
     "TaskStop": 28,
     "Agent": 21,
@@ -1020,24 +1020,38 @@
     {
       "index": 66,
       "started": "2027-01-02T00:34:43.984Z",
-      "ended": "2027-01-02T02:24:50.693Z",
+      "ended": "2027-01-02T02:48:18.778Z",
       "turns": 5,
-      "api_calls": 126,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 298,
-        "output_tokens": 168989,
-        "cache_read_input_tokens": 39529176,
-        "cache_creation_input_tokens": 463488
+        "input_tokens": 348,
+        "output_tokens": 196388,
+        "cache_read_input_tokens": 50616214,
+        "cache_creation_input_tokens": 539620
       },
-      "peak_context_tokens": 487818
+      "peak_context_tokens": 563950
+    },
+    {
+      "index": 67,
+      "started": "2027-01-02T02:48:20.030Z",
+      "ended": "2027-01-02T03:03:14.057Z",
+      "turns": 0,
+      "api_calls": 19,
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 21435,
+        "cache_read_input_tokens": 3303471,
+        "cache_creation_input_tokens": 187007
+      },
+      "peak_context_tokens": 208558
     }
   ],
   "log": {
-    "sha256": "f15716a62ff75ca9a0385143c7300758080bd406d0d38e26eab1cc2afcd21fc0",
-    "bytes": 73152075,
-    "lines": 61430,
+    "sha256": "b99906555c86d51347177f6689e636eb4452812c62c0be5c07e420cb2c5b0247",
+    "bytes": 73598412,
+    "lines": 61887,
     "gzip_bytes": null,
-    "cutId": "d18379f4ab8276246c97a01aa310d69a14819750632e0dc33704cabbef3015a6",
+    "cutId": "deece0be7ab6f7e7d846c914bebf9f59dada865489ae52c3ec11556c5dadc4a1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -4148,6 +4162,14 @@
       "summary": "Find a guard's test by name instead of walking the list",
       "body": "For each guard the check walked the whole test inventory, now about 7,900 rows, and for each strategy again. One walk now sorts the rows by name for the rest of the check.\n\nIf a row isn't sound, each guard walks the list as before, so the errors stay the same word for word. New tests pin them, and the code before gives the same ones.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f15716a62ff75ca9a0385143c7300758080bd406d0d38e26eab1cc2afcd21fc0"
+    },
+    {
+      "change_id": "zumpykppwrxvyuyttkzzppqyozmmolvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the faster guard check as done",
+      "body": "The row T7 now says what the check does, what was measured and how the answers were compared.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b99906555c86d51347177f6689e636eb4452812c62c0be5c07e420cb2c5b0247"
     }
   ],
   "logs": {
@@ -6695,6 +6717,15 @@
       "lines": 61430,
       "gzip_bytes": null,
       "cutId": "d18379f4ab8276246c97a01aa310d69a14819750632e0dc33704cabbef3015a6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "b99906555c86d51347177f6689e636eb4452812c62c0be5c07e420cb2c5b0247": {
+      "url": null,
+      "bytes": 73598412,
+      "lines": 61887,
+      "gzip_bytes": null,
+      "cutId": "deece0be7ab6f7e7d846c914bebf9f59dada865489ae52c3ec11556c5dadc4a1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
