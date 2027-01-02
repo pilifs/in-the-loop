@@ -28,7 +28,8 @@ class Snapshot(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         read = Path.read_bytes
         original = inventory.readers_digest()
-        for name in ("build/libs/brief_paths.py", "build/libs/layout.py", "planning/briefs/brief_artifacts.py"):
+        for name in ("build/libs/brief_paths.py", "build/libs/layout.py", "planning/briefs/brief_artifacts.py",
+                     "build/publication/viewer/viewer_export/readers.py", "build/publication/viewer/viewer_snapshot/snapshot_cut.py"):
             target = root / name
 
             def edited(path):

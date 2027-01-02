@@ -21,6 +21,8 @@ PLANNED = {
     "engine": "core/engine",
     "examples": f"{JAVA}/examples",
     "factory/base": "build/libs",
+    **{f"llm-dlc/tools/{item}": f"build/publication/viewer/{item}" for item in (
+        "brief_lifecycle.py", "viewer_export.py", "viewer_export", "viewer_invalidations.py", "viewer_snapshot")},
     **{f"llm-dlc/tools/{name}.py": f"build/libs/{name}.py" for name in (
         "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
         "repo_context", "unstale", "verified_bytes")},

@@ -1,6 +1,6 @@
 # Initial snapshot reconciliation, 14 December 2026
 
-> The code for the fixed comparison of 9 December is no longer here. See [what went](../../retired.md#one-off-measurements).
+> The code for the fixed comparison of 9 December is no longer here. See [what went](../../../../llm-dlc/retired.md#one-off-measurements).
 
 The [replay commands](README.md) produced two separate private candidates. No writer delivery,
 exporter sequence or public generation was requested. The current candidate needs review of
