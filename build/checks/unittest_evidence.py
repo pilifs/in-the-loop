@@ -148,7 +148,12 @@ def main():
                 # Retain the actual charge in the receipt. A partial class cannot
                 # supply a representative sample for the ordinary timing filter.
                 selected_sizes = Counter(test_id.rpartition(".")[0] for test_id in found)
-                partial.update(cls for cls in selected_sizes if sizes[cls] != selected_sizes[cls])
+                # Module setup is charged to the first class that runs, which can
+                # change even when each selected class is complete.
+                if selected_sizes != sizes and getattr(sys.modules.get(args[0]), "setUpModule", None) is not None:
+                    partial.update(selected_sizes)
+                else:
+                    partial.update(cls for cls in selected_sizes if sizes[cls] != selected_sizes[cls])
                 sizes.clear()
                 sizes.update(selected_sizes)
             return super().run(suite)

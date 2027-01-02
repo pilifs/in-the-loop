@@ -164,8 +164,10 @@ class Recovery(unittest.TestCase):
 class Siblings(unittest.TestCase):
     @cost("tool")
     def test_surviving_stream_progresses_without_losing_the_refusal_on_reopen(self):
+        # The child creates, restores and reopens a real disposable owner. Allow
+        # twice the 9.5 s observed under load, rounded up, for the whole exercise.
         done = subprocess.run([sys.executable, "-B", "-m", "factory.session_stream_repair_example", "siblings"],
-                              cwd=Path(__file__).resolve().parents[1], capture_output=True, timeout=10, check=True)
+                              cwd=Path(__file__).resolve().parents[1], capture_output=True, timeout=20, check=True)
         result = json.loads(done.stdout)
         self.assertEqual((result["healthy"], result["incomplete"], result["unsent"]), (1,1,0))
         self.assertEqual((result["joint"],result["missingMember"]), ("blocked","blocked"))

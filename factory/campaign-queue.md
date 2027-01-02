@@ -43,8 +43,8 @@ with lab.rehearsal() as journal:
     print(rules.describe(reopened.inspect("atlas")))
 ```
 
-The [queue service](services/campaign_queue.py) requires the exact disposable
-journal type. The [entry declaration](services/campaign-queue-events.toml)
+The [queue service](../build/orchestration/campaigns/campaign_queue.py) requires the exact disposable
+journal type. The [entry declaration](../build/orchestration/campaigns/campaign-queue-events.toml)
 is copied only into that journal. The frozen edition in this fixture is a digest
 over the campaign ID, parent, edition and complete required task-to-check map.
 A missing required plan is already open work. The manager cannot shrink that
@@ -126,7 +126,7 @@ exercise consumers of the contracts. They do not confer real authority or
 prove Git ancestry. There is no call to the dispatcher.
 
 - **CAM-02.** Read `tasks[task]["held"]["work"]` after assignment. It matches
-  [the queue example](services/campaign_fixture.py), including the membership
+  [the queue example](../build/orchestration/campaigns/campaign_fixture.py), including the membership
   head before opening the item. Each attempt records the task version,
   inputs, private prerequisite receipts and any canonical cut separately.
   Observe `delivery` with `task`, `item` and `status` of `sent`, `received`

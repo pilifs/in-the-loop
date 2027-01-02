@@ -13,9 +13,9 @@ independent reader can verify a settled conflict on the exact reviewed
 handoff. Never model it as another start. Do not extend this to campaigns.
 
 **What happens now.** A correction can be *sent* even though the worker
-cannot move. The [source reader](../../factory/services/dispatch_sources.py)
+cannot move. The [source reader](../../build/orchestration/pairs/dispatch_sources.py)
 refuses the same target round with “target round already used”. The
-[standing path](../../factory/services/dispatch_standing.py) independently
+[standing path](../../build/orchestration/pairs/dispatch_standing.py) independently
 rejects reuse. Q201 retains the original Q reservation. But an eligible
 **review source** can support work messages with fresh round names.
 That path does not require an authenticated integration conflict.
@@ -81,7 +81,7 @@ or claim that equal endpoints prove completion.
 | Hidden changes, private head, pending submission or unknown workspace | No verified study-only result | Reconcile work first |
 | Replacement, replay, expiry, hold or uncertain notice | No new authority | Same stop and reconciliation rules as above |
 
-Both the [close reader](../../factory/services/dispatch_close.py) and the
+Both the [close reader](../../build/orchestration/pairs/dispatch_close.py) and the
 standing predecessor check need a revision distinct from the base.
 Today both final Pairs reports require full endpoints. An intentional
 study can name its existing base twice. The reports agree, but delegated

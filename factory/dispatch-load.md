@@ -76,7 +76,7 @@ In the revised 999-entry mailbox burst, 35 history scans took 7.43
 seconds summed over concurrent processes, including journal lookups.
 These stage times overlap. The wall clock was 4.21 seconds.
 
-The separate [Q201 fixture](services/queue_example.py) used its actual
+The separate [Q201 fixture](../build/orchestration/pairs/queue_example.py) used its actual
 queue selection and charge checks, with the twelve reads started together.
 The first burst went from five successes in 12.02 seconds to twelve in
 16.36 seconds. Both runs verified twelve original receipts after any

@@ -195,7 +195,7 @@ Three faults were on the line already.
 
 ### The real parts, step by step
 
-Q111 landed during the round, so Q107 to Q111 could be tried together on `87eb58c5fe7e`. [Three sequences](../../factory/services/campaign_rehearsal_lab.py) of single steps went through them in throwaway folders with
+Q111 landed during the round, so Q107 to Q111 could be tried together on `87eb58c5fe7e`. [Three sequences](../../build/orchestration/campaigns/campaign_rehearsal_lab.py) of single steps went through them in throwaway folders with
 invented members, and [their records](../../factory/campaign_rehearsal/records) are kept. They are no scenarios, and nothing of them counts as a demonstration.
 **The rehearsal played the writer.** It gave Q111 the answers about each return, and it put the ordinary changes on the line, which nobody has accepted. It also played the transport of the
 messages, every participant, the operator's key and the clock.

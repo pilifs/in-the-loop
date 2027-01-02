@@ -12,9 +12,9 @@ is needed. Run it under a test client with private stdin and stdout pipes from t
 python3 -B -m factory.services.pair_briefing_rehearsal
 ```
 
-The absolute path to [the launcher](services/pair_briefing_rehearsal.py) also works with
+The absolute path to [the launcher](../build/orchestration/pairs/pair_briefing_rehearsal.py) also works with
 `python3 -B` from another directory. It accepts no arguments. Each start makes a fresh
-private home under `~/.cache/in-the-loop/tmp`. It copies [the two proposed event kinds](services/pair-briefing-events.toml)
+private home under `~/.cache/in-the-loop/tmp`. It copies [the two proposed event kinds](../build/orchestration/pairs/pair-briefing-events.toml)
 into a disposable repository there. Its temporary Work journal, SQLite register,
 session authority and Unix sockets have no connection to an existing installation.
 The board control uses the existing GET-only handler and an invented v2 example.
@@ -90,9 +90,9 @@ or lost command reply is uncertain. Check the list and reuse its ID.
 
 ## Follow a review
 
-The [broker](services/pair_briefing_requests.py) binds the operator, exact parsed
+The [broker](../build/orchestration/pairs/pair_briefing_requests.py) binds the operator, exact parsed
 intent, eligible seats, interpreter generation, grant and five-minute deadline before
-issuing a command. The [journal adapter](services/pair_briefing_journal.py) reserves
+issuing a command. The [journal adapter](../build/orchestration/pairs/pair_briefing_journal.py) reserves
 one generation-checked slot together with `BriefingRequested`. A 202 follows durable
 acceptance. The journal contains typed references and digests. The private ledger
 keeps evidence outside Work. A retry resolves to the same request before checking the
@@ -105,7 +105,7 @@ request and up to 20 records total. The reviewer sees one immutable packet and c
 return one bounded, cited answer. Only [a script](../build/orchestration/pairs/rules/pair_briefing_script.py) plays
 that role. The caller cannot pick an interpreter, supply a prompt or start a session.
 
-The [source](services/pair_briefing_source.py) checks the original owners, linked
+The [source](../build/orchestration/pairs/pair_briefing_source.py) checks the original owners, linked
 evidence and previous wording again before publication. A new report keeps its
 warning. A successor never inherits another owner's text or credit. Only a cited
 item whose complete dependency set was covered can be confirmed. Omissions keep

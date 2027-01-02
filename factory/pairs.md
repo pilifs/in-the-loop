@@ -266,9 +266,9 @@ Use the [advisor's readiness checks](../.claude/skills/pairs/desk.md#overview-on
 
 ## What survives a retry
 
-The [queue](services/pairs.py) hands an item to a holding consumer. At a qualifying boundary, one ITL transaction checks assignment and topic versions, records an offer, takes the exact item and settles the held copy. Only the recipient's inbox gets that offer. Decisions settle the offered copy in the same request that records the decision. Deferrals create a new held item. No lease runs while somebody thinks. If the journal is unavailable, inspect the roster and inbox before retrying. Use the same IDs and content.
+The [queue](../build/orchestration/pairs/pairs.py) hands an item to a holding consumer. At a qualifying boundary, one ITL transaction checks assignment and topic versions, records an offer, takes the exact item and settles the held copy. Only the recipient's inbox gets that offer. Decisions settle the offered copy in the same request that records the decision. Deferrals create a new held item. No lease runs while somebody thinks. If the journal is unavailable, inspect the roster and inbox before retrying. Use the same IDs and content.
 
-The [workspace helper](services/pair_moves.py) locks the assigned checkout across a move and records the intended snapshot and destination before touching jj. A move receipt follows inspection. The same local lock protects a participant's commit. A changed session or assignment cannot take over another session's pending note by choosing its name.
+The [workspace helper](../build/orchestration/pairs/pair_moves.py) locks the assigned checkout across a move and records the intended snapshot and destination before touching jj. A move receipt follows inspection. The same local lock protects a participant's commit. A changed session or assignment cannot take over another session's pending note by choosing its name.
 
 ## Rehearse a signed message
 

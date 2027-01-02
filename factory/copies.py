@@ -78,7 +78,7 @@ def bring(root) -> None:
             raise ValueError(f"missing or indirect rule: {rule.relative_to(ROOT)}")
         sources.append(rule)
     sources.extend(p for place in PLANNING for p in (ROOT / place).glob("*.py") if not p.name.startswith("test_"))
-    sources.extend(p for part in PARTS for p in sorted((ROOT / part).rglob("*")) if p.suffix in (".py", ".json", ".toml") and not p.name.startswith("test_"))
+    sources.extend(p for part in PARTS for p in sorted((ROOT / part).rglob("*")) if p.suffix in (".py", ".json", ".toml", ".mjs") and not p.name.startswith("test_"))
     sources.extend(runtime_sources(ROOT))
     for folder in ("factory", "llm-dlc/tools/factory", "jobs/factory"):
         if (Path(root) / folder).parent.is_dir():

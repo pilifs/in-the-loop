@@ -76,12 +76,14 @@ class Bootstrap(unittest.TestCase):
                     copies.bring(self.temp / "partial")
                 self.assertFalse((self.temp / "partial").exists())
 
+    # guards: esc-c03390463350440785b684bf3f031652
     @cost("tool")
     def test_the_job_tool_and_check_paths_prefer_their_own_checkout(self):
         for path in ("jobs/factory/__init__.py", "llm-dlc/tools/factory/__init__.py", "jobs/immutable.py",
                      "lib/tools/cost_observations.py", "factory/copies.py", "factory/base/area_map.py", "factory/base/layout.py",
                      "factory/base/person.py"):
-            shutil.copyfile(ROOT / (layout.planned(path) if path.startswith(("factory/base/", "lib/tools/")) else path), self.write(path))
+            real = next(place for place in reversed(layout.places(path)) if (ROOT / place).is_file())    # an old name alone leads to code that isn't copied
+            shutil.copyfile(ROOT / real, self.write(path))
         self.move()
         self.assertIs(rehearse_move.startup(self.root, self.temp), True)
         # At the root the new name can load first. A write through it must reach the old name.

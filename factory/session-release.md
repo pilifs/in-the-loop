@@ -1,6 +1,6 @@
 # Rehearse a session release and withdrawal
 
-Everything in this exercise is disposable. The only caller supplies [invented records](session_release_fixture.py).
+Everything in this exercise is disposable. The only caller supplies [invented records](../build/publication/sessions/session_release_fixture.py).
 There is no flag on the real checkpoint, promotion or unpublish commands. The real review,
 disclosure, test, hold, writer, publication and human-only gates stay in force.
 The exercise cannot promote a checkout, connect to an origin or change a route.
@@ -105,7 +105,7 @@ network, latency, request charge, eviction rate or deployed service.
 
 ## Worker and remaining checks
 
-The [bridge](session_release_worker.mjs) loads the actual [Worker source](../llm-dlc/infra/cdn/src/worker.js)
+The [bridge](../build/publication/sessions/session_release_worker.mjs) loads the actual [Worker source](../llm-dlc/infra/cdn/src/worker.js)
 and calls only its isolated `releaseTrial` export. The default handler never selects it.
 Only the synthetic `release.invalid` request origin is admitted. The path remains
 `raw-traces/UUID/SHA256.jsonl.gz`. No segment, descriptor or latest pointer is served.

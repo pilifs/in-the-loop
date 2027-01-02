@@ -3,7 +3,7 @@
 This private exercise extends the [commit rehearsal](session-commits.md). The
 [reader](../build/publication/sessions/session_occurrences.py) has no caller on the live path. Its documents,
 identifiers, mappings, counts and answers stay with the local evidence owner. The
-[disposable example](session_occurrence_fixture.py) uses only invented data. It changes
+[disposable example](../build/publication/sessions/session_occurrence_fixture.py) uses only invented data. It changes
 no event declaration, grant, publication rule or dark-run counter.
 
 ## Follow one occurrence
@@ -190,7 +190,7 @@ passed after the example changed. The guard appends a later boundary after
 acceptance, observes the owner check inside the pointer write and requires one
 receipt under the earlier binding. The later boundary stays unauthorized.
 
-The [disposable example](session_occurrence_fixture.py) also passed with local
+The [disposable example](../build/publication/sessions/session_occurrence_fixture.py) also passed with local
 Git and ITL. One of eight occurrences had a verified archive receipt and seven
 lacked permission. A fresh reader restored the exact accepted occurrence after
 reopening custody. The repeated request added no second receipt. The correction

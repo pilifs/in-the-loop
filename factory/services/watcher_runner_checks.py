@@ -11,7 +11,8 @@ from factory.landing import writer_workspace
 from factory.services import watcher_gate_git as graph, watcher_gate_paths as paths
 
 ROOTS = ["docs"]
-RUNNER = ["factory", "lib/tools", "llm-dlc/tools"]
+# The pilot never accepts a change below these by itself, also where a file has gone or will go in a move (build/libs/layout.py).
+RUNNER = ["build", "factory", "lib/tools", "llm-dlc/tools", "planning", "projects"]
 DOCUMENT = re.compile(r"docs/[a-zA-Z0-9_-]{1,64}\.md")
 MAX_FILES, MAX_BYTES = 64, 256 << 10
 

@@ -1,6 +1,6 @@
 # Rehearse a commit against an exact session cut
 
-The [example](session_commit_fixture.py) selects the [isolated adapter](../build/publication/sessions/session_commits.py).
+The [example](../build/publication/sessions/session_commit_fixture.py) selects the [isolated adapter](../build/publication/sessions/session_commits.py).
 There is no command, setting, hook or live journal that selects it. Ordinary `sync.py commit` still
 uses manifests. The existing admission, outbound, archive and release checks stay in force.
 

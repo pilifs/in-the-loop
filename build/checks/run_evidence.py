@@ -25,6 +25,9 @@ TEST_USES = Path(__file__).resolve().with_name("test_uses")  # on a test's PYTHO
 ENGINE_PREFIXES = ("engine/", "core/engine/")
 # Everything that moves whole and that a test, a guard or a claim can name, today's place first (factory/base/layout.py).
 MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "build/libs/"), ("factory/clients/", "build/orchestration/clients/"),
+         *((f"llm-dlc/tools/{name}.py/", f"build/libs/{name}.py/") for name in (
+             "cache_files", "decisions", "doctor", "git_objects", "local_tree", "managed_recording", "measure", "operation_events",
+             "repo_context", "unstale", "verified_bytes")),
          ("factory/commands/", "build/commands/"), ("factory/deprecations/", "build/checks/deprecations/"), ("factory/landing/", "build/landing/"),
          ("factory/operational/", "build/observability/"), ("loops/discovery/", "projects/discovery/"),
          ("loops/pelican-swarm-benchmark/", "projects/pelican-swarm-benchmark/"), *((f"factory/{name}.py/", f"build/commands/{name}.py/") for name in ("areas", "calls", "run", "words")),
@@ -45,8 +48,7 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
              "session_store_fixture", "session_stream_repair_example", "session_stream_repair_lab")),
          *((f"factory/{name}/", f"build/publication/sessions/{name}/") for name in (
              "session_release_stage.mjs", "session_release_worker.mjs")),
-         *((f"factory/briefs/{name}.py/", f"build/checks/{name}.py/") for name in (
-             "regression_record",)),
+         ("factory/briefs/regression_record.py/", "build/libs/regression_record.py/"),
          *((f"factory/briefs/{name}.py/", f"build/orchestration/queue/{name}.py/") for name in (
              "brief_queue", "dead_letter", "earlier_work", "early_dispatch", "early_setup", "handover_policy", "keeper_receipts", "machine_budget",
              "planned_hold", "preparation_upgrade", "preparation_withheld", "project_register", "queue_dispatch", "queue_history", "queue_keeping",
@@ -56,10 +58,8 @@ MOVES = (ENGINE_PREFIXES, ("lib/tools/", "build/checks/"), ("factory/base/", "bu
          *((f"factory/briefs/{name}.py/", f"build/orchestration/runs/{name}.py/") for name in (
              "brief_records", "compaction_watch", "conductor", "cycle_decision", "final_review", "launch_look", "phase_rules", "run_record",
              "scratch_copy", "scratch_newer", "session_costs", "session_record", "single_run", "tool_time", "writer_runs")),
-         *((f"factory/older/{name}.py/", f"build/checks/{name}.py/") for name in (
-             "doc_links", "retired")),
          *((f"factory/older/{name}.py/", f"build/commands/{name}.py/") for name in (
-             "case_material", "event_demo", "evidence_demo", "sync")),
+             "case_material", "doc_links", "event_demo", "evidence_demo", "retired")),
          *((f"factory/rules/{name}.py/", f"build/landing/rules/{name}.py/") for name in (
              "files", "findings", "landings", "watcher_gate_holds", "watcher_gates")),
          *((f"factory/rules/{name}.py/", f"build/orchestration/campaigns/rules/{name}.py/") for name in (

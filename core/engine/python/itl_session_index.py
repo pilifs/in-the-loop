@@ -5,7 +5,7 @@ licenses reuse of an old answer. No discovery, dispatch, retention or permission
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from hashlib import sha256
 import json
 import re
@@ -13,10 +13,14 @@ import sqlite3
 
 if __package__:
     from . import itl_antigravity, itl_jsonl
+    from .itl_lineage import Thread, reconcile
+    from .itl_responses import responses
     from .itl_session_types import is_handle
 else:
     import itl_antigravity
     import itl_jsonl
+    from itl_lineage import Thread, reconcile
+    from itl_responses import responses
     from itl_session_types import is_handle
 
 
@@ -44,8 +48,51 @@ def _json(value):
     return json.dumps(value, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
 
 
+@dataclass(frozen=True)
+class _Member:
+    thread: Thread
+    body: str = field(repr=False)
+
+    @property
+    def stream(self):
+        return self.thread.stream
+
+
+def family(root: tuple[Thread, bytes], *children: tuple[Thread, bytes]) -> tuple[_Member, ...]:
+    """Reconcile one supplied family and check response evidence against each exact cut.
+
+    Return separate, immutable source projections for refresh and pin. The input bytes
+    are discarded. Copied rows remain positions in the fork but supply no new facts.
+    """
+    pairs = (root, *children)
+    result = reconcile(*(thread for thread, _ in pairs))
+    if len(result["cuts"]) > 1 and root[0]._reading.pending_bytes:
+        raise itl_jsonl.ReadGap("uncertain-parent")
+    gaps = {key: [] for key in result["cuts"]}
+    for key, row, why in result["gaps"]:
+        gaps[key].append((row, why))
+    members = {}
+    for thread, data in pairs:
+        accounting = responses(thread, data)
+        cursor = thread._reading
+        body = _json(dict(
+            stream=thread.stream, generation=cursor.generation, policy=cursor.policy, decoder=cursor.decoder,
+            offset=cursor.offset, sha256=cursor.sha256, pending_bytes=cursor.pending_bytes,
+            snapshot=asdict(thread.snapshot), accounting=accounting,
+            lineage=dict(thread=thread.thread, kind=thread.kind, cut=thread.cut, parent=thread.parent,
+                         parent_cut=thread.parent_cut, copied=thread.copied, gaps=gaps[thread.thread])))
+        # S2 identifies a cut by the complete prefix. Two different pending lengths
+        # still describe different current views. Never let iteration order choose one.
+        if thread.thread in members and members[thread.thread].body != body:
+            raise itl_jsonl.ReadGap("conflicting-thread")
+        members[thread.thread] = _Member(thread, body)
+    return tuple(members.values())
+
+
 def _source(reading):
     # Project public metadata only. In particular, omit the JSONL decoder's private resume state.
+    if type(reading) is _Member:
+        return sha256(reading.body.encode()).hexdigest(), reading.body
     if type(reading) not in (itl_jsonl.Reading, itl_antigravity.Reading):
         raise ValueError("expected a core reading")
     data = dict(snapshot=asdict(reading.snapshot), stream=reading.stream, generation=reading.generation,
@@ -70,11 +117,31 @@ def _inputs(readings, commits, unavailable):
         if not is_handle(stream) or stream in sources:
             raise ValueError("invalid or duplicate unavailable stream")
         sources[stream] = (None, None)
+    roots, children, threads = {}, {}, set()
     for reading in readings:
+        if type(reading) is _Member:
+            thread = reading.thread
+            if thread.thread in threads:
+                raise itl_jsonl.ReadGap("conflicting-thread")
+            threads.add(thread.thread)
+            if thread.kind == "root":
+                roots[thread.cut] = thread
+            else:
+                children.setdefault(thread.parent_cut, []).append(thread)
         record = _source(reading)
         if reading.stream in sources:
             raise ValueError("ambiguous stream selection")
         sources[reading.stream] = record
+    # Callers can select or combine members from separate reads. Recheck the
+    # resulting relationships before replacing even one source in the database.
+    for cut, group in children.items():
+        if cut not in roots:
+            raise itl_jsonl.ReadGap("missing-parent")
+        # A cut covers the complete prefix only. A newer partial tail with the
+        # same digest cannot serve as a parent under read_thread's contract.
+        if roots[cut]._reading.pending_bytes:
+            raise itl_jsonl.ReadGap("uncertain-parent")
+        reconcile(roots[cut], *group)
     for commit in commits:
         if type(commit) is not Commit or commit.oid in objects:
             raise ValueError("invalid or duplicate commit")

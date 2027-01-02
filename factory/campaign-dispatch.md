@@ -10,7 +10,7 @@ authorizes a canonical landing, publication, permission or exception.
 ## Exercise two managers and ordinary delivery
 
 From the checkout root, the following command uses only the
-[disposable lab](services/dispatch_campaign_lab.py). It returns the IDs
+[disposable lab](../build/orchestration/campaigns/dispatch_campaign_lab.py). It returns the IDs
 of the invented decisions, evidence and replacement delivery, then
 discards the fixture. It requires the existing local ITL client.
 
@@ -37,7 +37,7 @@ See the [evidence and limits](../llm-dlc/loops/campaign-dispatch-results.md).
 
 ## Preview a proposal without sending
 
-The [preview](services/campaign_preview.py) is for a supplied isolated campaign
+The [preview](../build/orchestration/campaigns/campaign_preview.py) is for a supplied isolated campaign
 dispatcher and its readers. There is no installed command. The ordinary dispatch
 readiness report is unchanged. Before signing, pass the decoded approval proposal,
 the intended manager actor and the journal head at which the inputs were gathered.
@@ -158,7 +158,7 @@ to the signed document itself requires the operator to review it again.
 ## Sender and recipient interfaces
 
 Use `CampaignDispatch(trial.d)` from the
-[dispatcher service](services/dispatch_campaign.py). A manager actor
+[dispatcher service](../build/orchestration/campaigns/dispatch_campaign.py). A manager actor
 is the exact invented session, for example `campaign_fixture.agent("atlas")`.
 A role label, window or arbitrary address cannot select the recipient.
 
@@ -317,7 +317,7 @@ private acceptance. Both members close independently. In the standalone
 dispatch fixture the queue observations remain separate inputs.
 
 `desk.evidence.supply(campaign, item, kind, actor, **fields)` in the
-[evidence fixture](services/dispatch_campaign_evidence.py) returns a
+[evidence fixture](../build/orchestration/campaigns/dispatch_campaign_evidence.py) returns a
 journal ID. Use the assigned worker for `handoff` with a full `revision`,
 the reviewer for `review` with `handoff` and Boolean `positive`, and the
 fixture's `WRITER` for `local-acceptance` with `review` and a `checks`
@@ -337,7 +337,7 @@ Check that the unchanged case succeeds. Compare ordinary delivery on
 a separate, unreserved team. Also check refusal for an ordinary watcher,
 a reallocated task, an exhausted budget and a global stop.
 
-[Private declarations](services/campaign-dispatch-events.toml) are
+[Private declarations](../build/orchestration/campaigns/campaign-dispatch-events.toml) are
 copied only by the CAM-01 fixture. The campaign service accepts only
 that concrete journal. Its sender and recipient methods cannot connect
 to client programs. A live design, registration, independent operating

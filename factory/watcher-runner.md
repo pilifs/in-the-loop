@@ -19,7 +19,8 @@ activation, standing grant, scheduling or publication follows from this work.
    the [writer](landing/writer_workspace.py) privately prepares a two-parent
    candidate against the current line. Only ordinary documents directly under
    `docs/` with approved modes can enter. Campaign, managed, instruction, policy,
-   runner, service and maintenance changes stay outside the pilot. The pilot
+   runner, service and maintenance changes stay outside the pilot. So does everything below
+   the folders that the [checks](services/watcher_runner_checks.py) name, also after a move. The pilot
    excludes generated changes too. The incoming tree supplies no executable checks.
 4. [Candidate checks](services/watcher_runner_checks.py) inspect Git objects with
    replacements disabled. The receipt records the line-to-result comparison and

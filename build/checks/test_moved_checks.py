@@ -33,7 +33,7 @@ class Places(unittest.TestCase):
         for old, new in run_evidence.MOVES:
             self.assertIn(new[:-1], layout.places(old[:-1])[1:])
         covered = {old[:-1] for old, _ in run_evidence.MOVES}
-        self.assertEqual(covered, {path for path in layout.PLANNED if path.startswith(("engine", "factory/", "lib/tools", "loops/discovery", "loops/pelican"))
+        self.assertEqual(covered, {path for path in layout.PLANNED if path.startswith(("engine", "factory/", "lib/tools", "llm-dlc/tools/", "loops/discovery", "loops/pelican"))
                                    or path in {f"jobs/{name}.py" for name in layout.JAVA_JOBS}} | {"jobs", "verification/capture.py", "verification/layout.py"})
 
     def test_the_content_is_read_where_it_lies(self):

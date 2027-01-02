@@ -139,8 +139,8 @@ The [optional pairs observation](operational/README.md#observe-pairs) has a sepa
 `python3 factory store pairs` checks a published version without running the desk.
 
 After [operator approval](operational/pairs.md#before-any-live-use), the optional
-[user service template](services/itl-pairs@.service) can supervise the sole follower and
-the listener separately. Install the template and its [launcher](services/pairs_unit.py)
+[user service template](../build/orchestration/pairs/itl-pairs@.service) can supervise the sole follower and
+the listener separately. Install the template and its [launcher](../build/orchestration/pairs/pairs_unit.py)
 from one landed revision, and replace the launcher by [these steps](operational/pairs.md#replace-the-installed-launcher). The launcher runs from `~/.local/lib/itl/pairs_unit.py`, reads
 code from the writer line and leaves data and permission checks with the integrated checkout.
 Use `systemctl --user status itl-pairs@follower.service itl-pairs@listener.service` to check
@@ -612,6 +612,7 @@ cover the same readers on small trees.
 
 Run `python3 factory/services/rehearse_move.py factory/rules:build/landing/rules --rev REV` for the files that one place of a split
 folder gets. The [table](../build/libs/layout.py) names them one by one. For a folder that moves whole give just its name.
+`factory:PLACE` stands for the files that lie directly in `factory/`, without the folders below it.
 Use the parent to try the move, or the moving commit to compare it with its parent.
 
 An old name that forwards helps an import only. So for every folder under `factory/` the rehearsal also asks

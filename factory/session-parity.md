@@ -24,7 +24,7 @@ empty=$(parity_fixture_command factory.session_parity_fixture "$D/empty" --empty
 parity_fixture_command factory.landing.session_parity compare "$D/empty" --pin "$empty" || test "$?" = 1
 ```
 
-The [fixture](session_parity_fixture.py) fixes the answers by hand. Expect 13 occurrences in 10 sessions, including a helper, a tail, an uncommitted log and a detached output. Four occurrences and one withdrawal depend solely on manifests. One earlier log has a recorded absence and no cut ID. One output is excluded. The three public captures include two with identical bytes. Both public origins verify three, even though the replacement uses four objects. The empty control reports four missing objects only at the replacement.
+The [fixture](../build/publication/sessions/session_parity_fixture.py) fixes the answers by hand. Expect 13 occurrences in 10 sessions, including a helper, a tail, an uncommitted log and a detached output. Four occurrences and one withdrawal depend solely on manifests. One earlier log has a recorded absence and no cut ID. One output is excluded. The three public captures include two with identical bytes. Both public origins verify three, even though the replacement uses four objects. The empty control reports four missing objects only at the replacement.
 
 ## Comparison interface for cutover
 

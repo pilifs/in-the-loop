@@ -1,0 +1,46 @@
+{
+  "id": "esc-eadf5d4eafa1473d8cdd07c545f34a41",
+  "date": "2027-01-02",
+  "head": "b6aec9fa10399a2e53577ea52a147f67bcd560f1",
+  "firstFailure": "b6aec9fa10399a2e53577ea52a147f67bcd560f1",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "stage": "integration",
+  "classification": "escape",
+  "owner": "Restructure",
+  "component": "Move rehearsal",
+  "paths": [
+    "factory/services/rehearse_move.py",
+    "factory/services/rehearse_readers.py"
+  ],
+  "evidence": "factory/test_rehearse_readers.py",
+  "symptom": "The rehearsal of factory/operational to build/observability said NOT READY, because a small copy of the tree lacked README.md and pairs.md. The moves of the backup files and of the pairs stopped the same way at their service files.",
+  "expected": "A move whose programs and declarations all reach a small copy passes this question.",
+  "invariant": "The rehearsal reports a program or a declaration that a small copy loses in a move, and no page or service file.",
+  "cause": "A small copy takes the old folders whole, but from build/ only programs and declarations. The new question asked for every file that the copy had before.",
+  "miss": "missing scenario",
+  "whyMissed": "The question was tried only on the move in the same delivery, which has neither pages nor service files.",
+  "lesson": "After a change to a shared rehearsal, run it for every move that is still to come.",
+  "gap": "The repair has not run in an integrated revision yet.",
+  "next": "Check the rehearsal of factory/operational in the watcher's next integrated run.",
+  "settledBy": "That rehearsal and the guard pass on the integrated line.",
+  "differential": {
+    "kind": "reconstruction",
+    "evidence": "factory/test_rehearse_readers.py",
+    "failure": "With the question that asked for every earlier file the guard reports the page and the two service files.",
+    "fixed": "It reports none of the three and still reports a lost module, Node program and declaration."
+  },
+  "guards": [
+    {
+      "selector": "factory/test_rehearse_readers.py::Lost.test_a_small_copy_may_lose_a_page_or_a_service_file_but_no_program_or_declaration",
+      "strategy": "deterministic test",
+      "claim": "A small copy may lack pages and service files after a move. Every lost module, Node program or declaration is reported.",
+      "control": "Nothing is reported while all programs and declarations are there, or for a file that the copy never had.",
+      "reason": "It asks the function that the rehearsal uses, once for each kind of file.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "factory/test_rehearse_readers.py"
+      }
+    }
+  ]
+}

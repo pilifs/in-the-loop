@@ -1,7 +1,7 @@
 # Compare local session effects after a commit
 
 This is an inactive exercise with invented sources. The
-[runner](session_effects_example.py) creates a child in a fresh directory,
+[runner](../build/publication/sessions/session_effects_example.py) creates a child in a fresh directory,
 isolates its home, caches, journals, archives and stores before importing
 the implementations and checks for an empty list. Each side gets a new
 disposable checkout. There is no live reader, network destination, release
@@ -54,7 +54,7 @@ store and binding destination. A missing effect fails even when both sides
 omit it. An intentionally excluded effect fails if observed. A failed
 predecessor blocks later credit only in that stream.
 
-The [local fixture](session_effects_lab.py) checks a durable Git receipt,
+The [local fixture](../build/publication/sessions/session_effects_lab.py) checks a durable Git receipt,
 the candidate and selected tree, activity link, stored descriptors and actual
 redacted bytes. It reads the restricted inventory and packed member back,
 verifies its exact destination, reconstructs every prefix in predecessor order
@@ -63,7 +63,7 @@ originals in a separate database. The exercise reads those suffixes in order
 and verifies the materialized cut against the admission and the journal.
 A local spool receipt supplies no evidence of a remote copy.
 
-The [fault controls](session_effects_cases.py) interrupt calls in the fixture
+The [fault controls](../build/publication/sessions/session_effects_cases.py) interrupt calls in the fixture
 process. They reuse the same durable submission and reopen the stores. They
 do not simulate a power loss. The three independent captures in `siblings`
 are separate requests. A joint request with an unavailable input remains a

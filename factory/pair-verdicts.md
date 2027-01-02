@@ -1,6 +1,6 @@
 # Verify an ordinary Pairs review
 
-This is an isolated rehearsal. The [review decision](services/pair-verdicts.toml) lives outside
+This is an isolated rehearsal. The [review decision](../build/orchestration/pairs/pair-verdicts.toml) lives outside
 the active declarations. No live command writes it and no current reader, close rule, hold or
 permission depends on it. The [ordinary procedure](pairs.md#review-and-handoff) remains in force.
 
@@ -45,7 +45,7 @@ Use ordinary worker and reviewer rooms in the **same disposable repository**. Th
 [examples](test_pair_verdicts.py) exercise ordinary joins and status reporting, with
 stand-ins for workspace location and readiness. The actual Git and jj scope check runs.
 Here `target` is the independent Target above. `reviewer` and `worker` are Pairs instances.
-The optional [adapter](services/pair_verdicts.py) is an explicit second step for the reviewer.
+The optional [adapter](../build/orchestration/pairs/pair_verdicts.py) is an explicit second step for the reviewer.
 
 ```python
 from factory.services import pair_verdicts

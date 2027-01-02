@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from build.libs import layout
 from factory.services import rehearse_consumers
 
 FORWARD = '"""Moved to {path}. This file keeps the old name working."""\nimport sys\n\nfrom {package} import {name}\n\nsys.modules[__name__] = {name}\n'
@@ -35,6 +36,22 @@ def forward(old: str, new: str, code: str) -> str:
     """The text that stays at OLD for the module that is now at NEW."""
     package, _, name = new.removesuffix(".py").replace("/", ".").rpartition(".")
     text = (STARTS if f"\n{START}" in code else FORWARD).format(path=new, package=package, name=name, depth=old.count("/"))
+    if old.startswith("llm-dlc/tools/"):
+        # A bare import can start with only the old folder on sys.path. Preserve argv[0] for command usage.
+        text = f'''"""Moved to {new}. This file keeps the old name working."""
+import sys
+from pathlib import Path
+root = str(Path(__file__).resolve().parents[{old.count("/")}])
+if root not in sys.path:
+    sys.path.insert(0, root)
+'''
+        if f"\n{START}" in code:
+            text += f'''{START}
+    import runpy
+    runpy.run_module("{package}.{name}", run_name="__main__")
+    sys.exit()
+'''
+        text += f"from {package} import {name}\nsys.modules[__name__] = {name}\n"
     return code.partition("\n")[0] + "\n" + text if code.startswith("#!") else text
 
 
@@ -49,6 +66,13 @@ def leave(root: Path, old: str, new: str) -> None:
     (root / old).write_text(forward(old, new, (root / new).read_text()))
     if os.access(root / new, os.X_OK):
         (root / old).chmod((root / new).stat().st_mode)
+
+
+def lost(before: Path, after: Path, names: dict[str, str], held: list[str]) -> list[str]:
+    """What a small copy of the tree lacks after a move: a module with an old name, and any other file that the copy had before, such as a
+    declaration or a Node program. Pages and service files don't count. A copy took them only because it took the old folder whole."""
+    beside = [layout.planned(path) for path in held if (before / path).is_file() and not path.endswith((".md", ".service", ".timer"))]
+    return sorted(path for path in {*names.values(), *beside} if not (after / path).is_file())
 
 
 def programs(here: Path, there: Path, paths: dict[str, str]) -> list[str]:

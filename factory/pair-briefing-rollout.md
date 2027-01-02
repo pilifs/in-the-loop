@@ -107,7 +107,7 @@ command, expected status and independent reversal before proceeding.
    the Factory overview. If checks fail, leave the new service disabled.
    Keep the board's `pairs-access`, listener and ingester unchanged.
 
-2. **Check event kinds.** The [fixture declaration](services/pair-briefing-events.toml)
+2. **Check event kinds.** The [fixture declaration](../build/orchestration/pairs/pair-briefing-events.toml)
    registers `BriefingRequested` and `BriefingAnswered` only in a temporary
    Work repository. A future installation needs a reviewed declaration, real
    service actor, dedicated consumer and private custody. Its operator would
