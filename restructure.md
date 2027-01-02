@@ -580,6 +580,9 @@ Eight modules and the adapter are in [the project's folder](projects/java-proof-
   changed schema. Look for such readers in each move, and plant a violation at the new place.
 - **Services.** The units start old names. The installed copy changes only when the operator installs again.
 
+A slow test of the follower still compared two fixed paths in `jobs/` with the files that its process had loaded, and failed on the line after this move
+(`esc-feaa0815dbad42fead3f9d34d14bba13`). No quick run reaches it. So a handoff of a move names every slow test, in any folder, that names a moved file by its old path.
+
 ### Planning
 
 | Destination | Current source and public interface | Dependencies and limits |
